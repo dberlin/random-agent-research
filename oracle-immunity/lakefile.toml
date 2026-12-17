@@ -1,0 +1,22 @@
+name = "oracleimmunity"
+version = "0.1.0"
+defaultTargets = ["OracleImmunity"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+[[lean_lib]]
+name = "OracleImmunity"
+roots = [
+  "Endpoint", "Schedule", "Exact", "Hierarchy", "Relativization", "Circuits", "FieldSource",
+  "Estimates", "Space", "Resources", "LogForms", "Widths", "Uniform", "OracleImmunity",
+  "Capital", "Betting", "Precision",
+  "FoolProofSwitch", "FoolProofWalsh", "FoolProofSlice", "FoolProofLMN", "FoolProofTransfer",
+  "FoolProofGate", "FoolProofPeel", "FoolProofParams", "FoolProofOracle", "FoolProof",
+  "DepthProofCube", "DepthProofBias", "DepthProofTrim", "DepthProofBase", "DepthProofTwo",
+  "DepthProofMass", "DepthProofRestriction", "DepthProofSwitch", "DepthProofKernel",
+  "DepthProofFiber", "DepthProofReduce", "DepthProofMoments", "DepthProofRoot", "DepthProofStep",
+  "DepthProofParams", "DepthProofIterate", "DepthProofTree", "DepthProof", "Headline"
+]

@@ -1,0 +1,23 @@
+name = "randomizedDivisorBounds"
+defaultTargets = ["RandomizedProofs"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+[[require]]
+name = "adaptiveDivisorBounds"
+path = "../adaptive-divisor-bounds"
+
+[[require]]
+name = "leastPrimeBitBounds"
+path = "../least-prime-bit-bounds"
+
+[[lean_lib]]
+name = "RandomizedProofs"
+roots = ["RandomizedDivisorBounds", "RandomPrograms", "SieveAverage", "SieveMass",
+         "SignedTest", "SignedRectangles", "SignedCharge", "RandomScale", "RandomNumerics",
+         "RandomBin", "RandomDeadline", "RandomAsymptotic", "RandomApplications",
+         "RandomLeastCharge", "RandomLeastTransfer", "RandomLeastTime",
+         "NarrowEnvelopeScale", "NarrowEnvelope", "NarrowEnvelopeTransfer"]

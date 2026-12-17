@@ -1,0 +1,12 @@
+name = "partialComposition"
+defaultTargets = ["Proofs"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+[[lean_lib]]
+name = "Proofs"
+roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseGrowth", "TaylorCut", "WholeCube", "UpperComposition", "SignedWitness", "Spectral", "LegalVectors", "Evolution", "Polytorus", "ProductEvolution", "Recovery", "LowerComposition", "ShareLaw", "MaskMixing", "DigitCorrection", "SparseTransfer", "Shuffle", "Colored", "Amplify", "ExplicitList", "ScaleBounds", "Certificates"]
+leanOptions = { warningAsError = true }

@@ -1,0 +1,27 @@
+name = "growingBudget"
+defaultTargets = ["Proofs"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+[[require]]
+name = "restrictionEnvelope"
+path = "../restriction-envelope"
+
+[[lean_lib]]
+name = "Proofs"
+roots = [
+  "GrowingBudget", "PrimeDensity", "BudgetRate", "Programs", "Deadlines",
+  "FourCycle", "Exceptional", "Extraction", "FirstHit", "Tradeoff", "Posterior",
+  "FairMasks", "FullWidth", "Parameters", "FourierReduction", "BernoulliLayers", "CellLaw",
+  "BuildMasks", "DeadlineBound", "RestrictedLabels", "GroupScale",
+  "RestrictedLawSample", "RestrictedLawFiber", "RestrictedLawCost", "RestrictedLawSize", "RestrictedLaw",
+  "TwoWindowsPhase", "TwoWindowsSpacing", "TwoWindowsSieve", "TwoWindows",
+  "LiftedFrequency", "LiftedDigits", "GoodPrime", "LiftedTrace", "LiftedExpand", "LiftedCombine", "LiftedMoment",
+  "EntropyData", "RegularTree", "RegularOwners", "RegularNoise", "RegularMerge", "RegularPairs",
+  "EntropyGrowth", "EntropyBridge", "EntropySizes",
+  "EntropyScale", "EntropyMargins", "EntropyProfile", "FormalEntropy", "GoodPrimeCount",
+  "FrequencyIsolation", "FrequencyCount", "FrequencyLayout", "FrequencyPrivate", "FrequencyRank", "Superlinear"
+]

@@ -1,0 +1,11 @@
+name = "rankprefixes"
+version = "0.1.0"
+defaultTargets = ["RankPrefixes"]
+
+[[require]]
+name = "linearavoid"
+path = "../linear-avoid"
+
+[[lean_lib]]
+name = "RankPrefixes"
+roots = ["RankPrefixes", "StackCode", "Scales", "Printer"]

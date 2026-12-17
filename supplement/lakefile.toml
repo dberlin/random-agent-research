@@ -1,0 +1,11 @@
+name = "factoring"
+version = "0.1.0"
+defaultTargets = ["Factoring"]
+
+[[require]]
+name = "shortGRHFactoring"
+path = ".lake/packages/int-fac/formal/short-grh"
+
+[[lean_lib]]
+name = "Factoring"
+roots = ["Divisor", "Factoring"]

@@ -1,0 +1,12 @@
+name = "xoravoid"
+version = "0.1.0"
+defaultTargets = ["MissingWord"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+[[lean_lib]]
+name = "MissingWord"
+roots = ["GridGap", "SquareGrid", "Spectrum", "Amplification", "MissingWord", "Filling", "XorMoments", "Counts", "Plant", "Anchors", "Hardness", "Bipartite", "QuantumLower", "BlockSearch", "Fingerprints", "SearchGain", "QFlow", "QWires", "QShared", "QMix", "QCompiler", "QTrial", "QBatch", "QErrors", "QuantumUpper"]

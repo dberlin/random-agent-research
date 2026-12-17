@@ -1,0 +1,12 @@
+name = "modularFactorBounds"
+defaultTargets = ["Proofs"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+[[lean_lib]]
+name = "Proofs"
+roots = ["ModularFactorBounds", "CubeDegree", "ModularCircuit", "Projection", "PromiseDensity",
+         "Sampling", "Trials", "FiniteBound", "Scales", "RecoveryBounds"]

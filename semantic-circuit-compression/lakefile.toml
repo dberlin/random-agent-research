@@ -1,0 +1,6 @@
+name = "semanticCircuitCompression"
+defaultTargets = ["Proofs"]
+
+[[lean_lib]]
+name = "Proofs"
+roots = ["SemanticCompression", "GraphOrder", "ReferenceCount", "ReferenceProduct", "DescriptionCount", "OrderedCount"]

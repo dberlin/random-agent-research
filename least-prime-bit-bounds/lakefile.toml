@@ -1,0 +1,29 @@
+name = "leastPrimeBitBounds"
+defaultTargets = ["LeastPrimeProofs"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+[[require]]
+name = "adaptiveDivisorBounds"
+path = "../adaptive-divisor-bounds"
+
+[[require]]
+name = "GRH"
+git = "https://github.com/leanprover-community/riemann-hypothesis"
+rev = "2d39be8e0f21c2e58b067f6e70e6d21dc63a4c99"
+
+[[lean_lib]]
+name = "LeastPrimeProofs"
+roots = ["LeastPrimeBitBounds", "PrimePeriods", "PrimeEnvelope", "PrimeCycles", "PrimeTransfer",
+  "PrimeIndependence", "PrimeGrouping", "PrimeMoment", "BitAverages", "BitPrimeMass",
+  "BitProgression", "BitRectangles", "BitTaper", "BitSieve", "BitScale", "BitNumerics",
+  "BitDensity", "BitSquarefree", "BitCharge", "BitCover", "BitDeadline", "BitTime", "BitInput",
+  "NarrowBase", "NarrowPrimes", "NarrowPrimeDensity", "NarrowCoverScale", "NarrowCoverPaint",
+  "NarrowCoverThin", "NarrowCover", "NarrowTailCount", "NarrowTailRepeat", "NarrowTail",
+  "NarrowMass", "NarrowScales", "NarrowScalesMoment", "NarrowWeights", "NarrowErrorCube",
+  "NarrowErrorScale", "NarrowError", "NarrowCovariance", "NarrowCenter", "NarrowMoment",
+  "NarrowSignal", "NarrowMean", "NarrowPay", "NarrowShort", "NarrowGrowth", "NarrowTrace",
+  "NarrowPacking", "NarrowSize", "NarrowPromise", "NarrowTransfer"]

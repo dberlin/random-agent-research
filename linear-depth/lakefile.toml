@@ -1,0 +1,11 @@
+name = "lineardepth"
+version = "0.1.0"
+defaultTargets = ["LinearDepth"]
+
+[[require]]
+name = "jointprobes"
+path = "../joint-probes"
+
+[[lean_lib]]
+name = "LinearDepth"
+roots = ["Spread", "LinearDepth", "Eligibility", "Experiments", "Occurrences", "DepthBound"]

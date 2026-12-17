@@ -1,0 +1,11 @@
+name = "affineorders"
+version = "0.1.0"
+defaultTargets = ["AffineOrders"]
+
+[[require]]
+name = "separateprobes"
+path = "../separate-probes"
+
+[[lean_lib]]
+name = "AffineOrders"
+roots = ["Prices", "Flats", "AffineOrders", "Replay"]

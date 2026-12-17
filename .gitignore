@@ -1,0 +1,26 @@
+# Lake, local toolchains and Lean compiler output
+.lake/
+.toolchain/
+__pycache__/
+*.pyc
+*.olean
+*.olean.*
+*.ilean
+*.ir
+
+# TeX intermediates (published PDFs are tracked)
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.xdv
+main.pdf
+
+# Local editor and OS files
+/.vscode/
+/.idea/
+.DS_Store
+Thumbs.db

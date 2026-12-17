@@ -1,0 +1,32 @@
+name = "divisorProfiles"
+defaultTargets = ["Proofs"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+# Compile the companion paper's checked digit-window and moment estimates here.
+[[lean_lib]]
+name = "WindowBounds"
+srcDir = "../growing-budget"
+roots = [
+  "GrowingBudget", "PrimeDensity", "BudgetRate", "Programs", "Deadlines",
+  "FourCycle", "Exceptional", "Extraction", "FirstHit", "Tradeoff", "Posterior",
+  "FairMasks", "FullWidth", "Parameters", "FourierReduction",
+  "TwoWindowsPhase", "TwoWindowsSpacing", "TwoWindowsSieve", "TwoWindows",
+  "LiftedFrequency", "LiftedDigits", "GoodPrime", "GoodPrimeCount", "LiftedTrace",
+  "LiftedExpand", "LiftedCombine", "LiftedMoment", "FrequencyIsolation",
+  "FrequencyCount", "FrequencyLayout", "FrequencyPrivate", "FrequencyRank"
+]
+
+[[lean_lib]]
+name = "Proofs"
+roots = [
+  "DivisorProfiles", "ProfileModels", "ProfileSieve", "ProfileBlocks", "ProfileBounds",
+  "PrimeIntervals", "BalancedProducts", "ProfileExponent", "PrimeReciprocals",
+  "ErrorSampling", "ErrorFourier", "ErrorMass", "ErrorMoment",
+  "ErrorRows", "ErrorProfiles", "ErrorBounds",
+  "SieveWeight", "WeightMass",
+  "RankTest", "RankAmplify", "RankMoments", "RankWitness", "RankBounds"
+]

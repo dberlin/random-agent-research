@@ -1,0 +1,11 @@
+name = "jointprobes"
+version = "0.1.0"
+defaultTargets = ["JointProbes"]
+
+[[require]]
+name = "separateprobes"
+path = "../separate-probes"
+
+[[lean_lib]]
+name = "JointProbes"
+roots = ["JointProbes", "SparseGame", "Voters", "JointModel", "Pooling", "Play", "Advice", "JointBound"]

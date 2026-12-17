@@ -1,0 +1,279 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dom}{\operatorname{dom}}
+\title{Bounded approximate degree composes\\for partial Boolean functions}
+\author{}
+\date{\vspace{-3em}}
+\begin{document}
+\maketitle
+\begin{abstract}
+For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)b(g))$, where $b$ is constant-error approximate degree with a bound on the entire Boolean cube. For the upper bound we approximate a coordinatewise smooth rounding of a degree-$d$ polynomial to constant error in degree $O(d)$, uniformly on the whole real cube. For the lower bound we compress the spectral construction of Pednekar and Podder to the two legal output sets. A signed extension of the low-degree moments permits this compression with constant loss. As an application, for each $\epsilon>0$ we obtain partial functions of bounded approximate degree $\Omega(n^{1-\epsilon})$ with a unique constant-width certificate on every legal input, for both outputs. Without the global bound these functions have constant exact degree on the promise.
+\end{abstract}
+
+\section{The composition theorem}
+Write $\mathcal C_n=\{-1,1\}^n$. A partial Boolean function $f$ has domain $\dom f\subseteq\mathcal C_n$ and values in $\{-1,1\}$. Define $b(f)$ as the least degree of a real polynomial $p$ satisfying
+\[
+ |p(x)|\le1\quad(x\in\mathcal C_n),\qquad f(x)p(x)\ge1/3\quad(x\in\dom f).
+\]
+After affine recoding this is approximation to error $1/3$ in the $0,1$ convention, with range in $[0,1]$ on the whole Boolean cube. We may multilinearize on the cube without increasing the degree. A multilinear polynomial so bounded is also bounded by one on $[-1,1]^n$, by interpolation in each coordinate.
+
+In $f\circ(g_1,\ldots,g_n)$ the blocks are disjoint. An input is legal precisely when each block is legal for its own function and the resulting output string belongs to $\dom f$. Write $f\circ g$ when the inner functions coincide.
+
+\begin{theorem}\label{th:main}
+There are absolute constants $c,C>0$ such that for all partial Boolean functions and $n\ge1$,
+\[
+ c\,b(f)\min_i b(g_i)\le b\bigl(f\circ(g_1,\ldots,g_n)\bigr)\le C\,b(f)\max_i b(g_i).
+\]
+In particular $b(f\circ g)=\Theta(b(f)b(g))$. The same bounds hold if illegal blocks are treated as wildcards and an input is accepted into the promise whenever all completions of the wildcards are legal for $f$ and have the same output.
+\end{theorem}
+
+The two bounds face different problems off the promise. In the upper bound a single illegal block can send an inner approximant anywhere in the interval, including the gap between its two legal ranges. In the lower bound a dual witness can charge illegal inputs. Allowing even a small fixed probability of an illegal input in each of many independent blocks would not suffice. We obtain distributions supported exactly on the legal sets.
+
+\begin{theorem}\label{th:iso}
+For every $0<\epsilon<1$ and all sufficiently large $n$ there is a list of $n^{O_\epsilon(1)}$ conjunctions of width $O_\epsilon(1)$ on $n$ bits, each colored $+1$ or $-1$. On the promise that exactly one conjunction is true, returning its color has bounded approximate degree $\Omega_\epsilon(n^{1-\epsilon})$. There is also an explicit version on $n+O_\epsilon(\log n)$ bits with width $O_\epsilon(\log n)$ and the same degree bound.
+\end{theorem}
+
+Here uniqueness is on the promise: the conjunctions may overlap on illegal inputs. Each true conjunction certifies the output among legal inputs. Their signed sum is exact on the promise, but need not be bounded elsewhere. Section~\ref{sec:iso} also gives fixed-depth compositions with the same separation.
+
+\paragraph{Related work.}
+Sherstov's robustification theorem \cite[Theorem 6.2]{robust} approximates the values at Boolean corners throughout fixed neighborhoods of those corners. It gives the composition upper bound for total functions. Its stated approximation region leaves a gap in each coordinate. Ben-David, Bouland, Garg and Kothari \cite[Theorems 11, 16 and 17]{bbgk} discuss a lower bound of order $b(f)^2b(g)/n$ for partial functions, a Promise-OR lower bound, and robustness obtained from quantum query algorithms. Chakraborty et al.\ \cite[Definition 3.9 and Theorem 2.8]{ck} use the global bound above and prove a lower bound of order $\sqrt n\min_i b(g_i)/\log n$ for Promise-OR composed with partial inner functions. Pednekar and Podder \cite[Theorem 18]{pp} prove the general lower bound for total Boolean functions; their Section 3.2 also treats an inner promise threshold. We use their polynomial filtration, unitary evolution and squarefree extraction. We give the details, including a direct complex-variable estimate for the extraction, to separate the use of global boundedness from the use of the promise. The hardness input for Theorem~\ref{th:iso} is Sherstov's large-error DNF theorem \cite[Theorem 1.2]{dnf}.
+
+\paragraph{Changing the margin.}
+For any fixed $0<a<1$, an input margin $a$ can be raised to $1/3$ at a constant degree cost while retaining the unit bound. Let $M_k(t)$ be the expected majority of $k$ independent signs of mean $t$, for odd $k$. This is an odd polynomial of degree at most $k$, bounded by one on $[-1,1]$. For $t\ge a$ the probability of a wrong majority is at most $1/(ka^2)$ by the variance bound. Take $k\ge3/a^2$. We write $C_a$ for one such odd integer. Empty promises and constant functions have degree zero; conversely, degree zero forces at most one output.
+
+\section{Rounding on the whole real cube}
+\begin{lemma}\label{le:tube}
+Let $p$ have degree at most $d$ and absolute value at most one on $[-1,1]^n$. If every coordinate of $w\in\mathbb C^n$ has distance at most $\delta$ from $[-1,1]$, then
+\[
+ |p(w)|\le \exp(d\sqrt{2\delta}).
+\]
+\end{lemma}
+\begin{proof}
+Assume $\delta>0$ and put $a=1+\delta=\cosh t$, $t>0$. Each coordinate $x+iy$ satisfies $|x+iy-1|+|x+iy+1|\le2a$ by comparison with a nearest point of the interval. Squaring gives
+\[
+ (a^2-1)x^2+a^2y^2\le a^2(a^2-1).
+\]
+Thus $w=u\cosh t+i v\sinh t$ with $u_i^2+v_i^2\le1$. The trigonometric polynomial $p(u\cos\theta+v\sin\theta)$ has order at most $d$ and absolute value at most one for real $\theta$. In $z=e^{i\theta}$, multiplication by $z^d$ gives an ordinary polynomial bounded by one on the unit circle. Apply the maximum modulus principle at $z=e^{-t}$ to get $|p(w)|\le e^{dt}$. Finally $\cosh t\ge1+t^2/2$.
+\end{proof}
+
+\begin{lemma}\label{le:round}
+Fix a smooth function $H:[-1,1]\to[-1,1]$. For every $p$ as in Lemma~\ref{le:tube}, there is a real polynomial $R$ of degree $O_H(d)$ such that
+\[
+ \sup_{x\in[-1,1]^n}|R(x)-p(H(x_1),\ldots,H(x_n))|\le1/32.
+\]
+The implied constant is independent of the dimension.
+\end{lemma}
+\begin{proof}
+The assertion is immediate for constants. For $j\ge0$ let $H_j$ be the Chebyshev partial sum through degree $2^j$. The even periodic function $H(\cos\theta)$ has Fourier coefficients $O_H((1+|k|)^{-9})$ by nine integrations by parts. Summing the tail gives $\|H-H_j\|_\infty\le C_H2^{-8j}$. Put $\Delta_j=H_j-H_{j-1}$ for $j\ge1$. All these functions act coordinatewise on vectors.
+
+For a finite $K$ introduce one scalar variable per scale and expand
+\[
+ F_x(z)=p\left(H_0(x)+\sum_{j=1}^K z_j\Delta_j(x)\right)=\sum_\alpha c_\alpha(x)z^\alpha.
+\]
+Keep precisely the terms with $\alpha_j\le A d\,4^{-j}$ for every $j$, and evaluate the retained sum at $z=\mathbf 1$. Here $A$ is a fixed constant chosen below. Each retained coefficient has degree in $x$ at most
+\[
+ d+\sum_{j=1}^K 2^j\alpha_j\le (1+A)d,
+\]
+since the undifferentiated factors $H_0$ have degree at most one. The result stabilizes as $K$ increases: all sufficiently late exponents must be zero, and the constant term in a new variable is obtained by setting it to zero.
+
+Group discarded terms by the \emph{largest} index $j$ violating the cutoff. For such a group the earlier exponents are unrestricted, so first set $z_1=\cdots=z_{j-1}=1$. This step sums the earlier coefficients before any absolute values are taken. For $\ell\ge j$ take circles of radii $R_\ell=128\cdot 2^\ell$. At these points every argument of $p$ lies within
+\[
+ \|H_{j-1}-H\|_\infty+\sum_{\ell=j}^K R_\ell\|\Delta_\ell\|_\infty\le C'_H2^{-7j}
+\]
+of its real value under $H$. By Lemma~\ref{le:tube}, the modulus of the specialized polynomial is at most $\exp(B_H d\,2^{-7j/2})$. Choose $A\ge B_H/\log 2$, where $\log$ is natural. With $N=\lfloor Ad\,4^{-j}\rfloor+1$ this bound is at most $2^N$.
+
+Cauchy's coefficient estimate now bounds the modulus of the entire group by
+\[
+ 2^N R_j^{-N}\prod_{\ell=j}^K (1-R_\ell^{-1})^{-1}\le 4/R_j.
+\]
+Indeed the exponent at $j$ is at least $N$, and after taking absolute values the later restrictions can be dropped. The product is at most two since $\sum_{\ell\ge1}R_\ell^{-1}=1/128$. Summing over $j$ costs at most $1/32$. Since $F_x(\mathbf 1)=p(H_K(x))\to p(H(x))$, the stabilized polynomial proves the claim.
+\end{proof}
+
+\begin{proof}[Upper bound in Theorem~\ref{th:main}]
+Choose a fixed smooth $H$ equal to $\operatorname{sgn}(t)$ for $|t|\ge1/3$, for instance by integrating a nonnegative smooth bump of integral two supported in $(-1/3,1/3)$ and subtracting one. Apply Lemma~\ref{le:round} to a multilinear optimal approximant for $f$. Substitute optimal inner approximants into $R$ and divide by $33/32$. The result is globally bounded by one even if every block is illegal. On a legal input the rounded vector is the exact inner output string. In the wildcard version, the rounded values at unknown coordinates lie in $[-1,1]$, and multilinear interpolation averages the outer approximant over completions with a common correct sign. In either case the margin is at least $(1/3-1/32)/(33/32)=29/99$. Amplification gives the upper bound.
+\end{proof}
+
+\section{Compressing a spectral witness to the promise}
+Fix a nonconstant inner function $g$ on $m$ bits and set $r=\lceil b(g)/C_{1/8}\rceil$. Extend $g$ by zero at illegal points. Write $\mathcal P_j$ for restrictions to $\mathcal C_m$ of polynomials of degree at most $j$.
+
+\begin{lemma}\label{le:dual}
+There are a probability measure $\mu$ supported on $\dom g$ and a real vector $\psi$ on the cube such that
+\[
+ \psi\perp\mathcal P_{r-1},\qquad \|\mu g-\psi\|_1\le1/8.
+\]
+\end{lemma}
+\begin{proof}
+No polynomial in the unit ball of $\mathcal P_{r-1}$ for the cube supremum norm has margin $1/8$ on the promise: amplifying would give degree at most $C_{1/8}(r-1)<b(g)$. By finite-dimensional minimax applied to this compact convex ball and the simplex of legal inputs there is a distribution $\mu$ for which $\langle\mu g,p\rangle\le1/8$ on the ball. Symmetry gives the absolute bound. Extend this linear functional to the full cube function space with the same norm by Hahn--Banach. Its representing vector $E$ satisfies $\|E\|_1\le1/8$, and $\psi=\mu g-E$ has the required orthogonality.
+\end{proof}
+
+Work on $X=\operatorname{supp}\psi$, with the ordinary Euclidean inner product. Set $v=\sqrt{|\psi|}$ and $w=\operatorname{sgn}(\psi)v$ coordinatewise. Let $V_j=v\mathcal P_j$ on $X$, $V_{-1}=0$, and let $\Pi_j$ project onto $V_j\ominus V_{j-1}$. Since $V_m=\mathbb R^X$, the projections resolve the identity. As in the polynomial filtration of \cite[Section 4]{pp}, define
+\[
+ A=\sum_{j=0}^m (r-j)_+\Pi_j,\qquad 0\preceq A\preceq rI,\quad Av=rv,\quad Aw=0.
+\]
+The last equality follows from $\langle w,vp\rangle=\langle\psi,p\rangle$ for $p\in\mathcal P_{r-1}$. If $M_p$ denotes multiplication by a polynomial of degree at most $k$, then
+\[
+ \Pi_a M_p\Pi_b=0\quad\text{for }|a-b|>k.
+\]
+Indeed $M_p V_b\subseteq V_{b+k}$, and symmetry gives the reverse direction.
+
+\begin{lemma}\label{le:compress}
+Let $P_+,P_-$ be the coordinate projections onto the two legal output sets in $X$. Then $\lambda=\|P_+AP_-\|\ge5r/18$ in Euclidean operator norm.
+\end{lemma}
+\begin{proof}
+Keep $v_x$ in a vector $p$ precisely when $g(x)=1$ and $\psi_x>0$, and in $q$ precisely when $g(x)=-1$ and $\psi_x<0$. All other entries are zero. Put $s=p+q$, $t=p-q$. Extend $A$ and these vectors by zero off $X$. On the whole cube,
+\[
+ 2v_xs_x-v_x^2-(w_x-t_x)^2\ \ge\ \mu_x-3|\mu_x g(x)-\psi_x|.
+\]
+At a retained coordinate the left side is $|\psi_x|$; elsewhere it is $-2|\psi_x|$ and the absolute value on the right is $\mu_x+|\psi_x|$. Summation gives a lower bound of $5/8$. Also $\|p\|^2+\|q\|^2\le\|\psi\|_1\le9/8$. Now
+\[
+\begin{aligned}
+ 4\langle p,Aq\rangle
+ &=\langle s,As\rangle-\langle t,At\rangle\\
+ &\ge r\bigl(2\langle v,s\rangle-\|v\|^2-\|w-t\|^2\bigr)\ge 5r/8.
+\end{aligned}
+\]
+For the first term expand around $v$ and use positivity on $s-v$; for the second use $Aw=0$ and $A\preceq rI$. Since $2\|p\|\|q\|\le9/8$ and $\langle p,Aq\rangle\le\lambda\|p\|\|q\|$, the claim follows.
+\end{proof}
+
+Only the cross-block used to choose singular vectors has been compressed. The evolution below uses the original $A$ on $X$, including any illegal coordinates. This preserves the filtration bound.
+
+\begin{lemma}\label{le:wave}
+There are probability measures $\nu_+,\nu_-$ supported on the respective legal sets and a family of probability measures $\rho_\theta$ on $X$, $\theta\in\mathbb R$, such that
+\[
+ \nu_z=\rho_0+\frac{z}{2\lambda}\rho'_0\qquad(z\in\{-1,1\}).
+\]
+For every degree-$k$ polynomial $h$, the expectation $\E_{\rho_\theta}h$ is a trigonometric polynomial of order at most $k$.
+\end{lemma}
+\begin{proof}
+Take real unit singular vectors $u_+,u_-$ in the two legal subspaces, with $P_+Au_-=\lambda u_+$ and $P_-Au_+=\lambda u_-$. Put
+\[
+ \xi=(u_+-i u_-)/\sqrt2,\qquad \rho_\theta(x)=|(e^{i\theta A}\xi)_x|^2,\qquad \nu_\pm(x)=u_\pm(x)^2.
+\]
+Unitarity gives total mass one. At zero the law is $(\nu_++\nu_-)/2$ and its derivative is $u_+(Au_-)-u_-(Au_+)=\lambda(\nu_+-\nu_-)$, with products taken coordinatewise. This identity also holds at illegal points, where both vectors vanish. Finally $\xi^*e^{-i\theta A}M_he^{i\theta A}\xi$ has frequencies $(r-b)_+-(r-a)_+$ only where $\Pi_a M_h\Pi_b\ne0$. These are integers of absolute value at most $|a-b|\le k$.
+\end{proof}
+
+\section{Recovering the outer approximant}
+A trigonometric polynomial $T(\theta)=\sum_k t_k e^{i k\cdot\theta}$ has total frequency at most $D$ if every occurring $k\in\mathbb Z^n$ has $\sum_i|k_i|\le D$. For a set $S$ let $\partial_S$ differentiate once in each coordinate of $S$. We use the following estimate in place of the two successive norm estimates in \cite[Lemmas 4 and 5]{pp}.
+
+\begin{lemma}\label{le:extract}
+If $|T|\le1$ on $\mathbb R^n$ and its total frequency is at most $D$, then for $1\le j\le n$ and $z\in[-1,1]^n$,
+\[
+ \left|\sum_{|S|=j}\partial_ST(0)\prod_{i\in S}z_i\right|\le (2eD/j)^j.
+\]
+\end{lemma}
+\begin{proof}
+First, $|T(\theta)|\le e^{Du}$ when $|\operatorname{Im}\theta_i|\le u$. In the variables $e^{i\theta_i}$ the Laurent polynomial is maximized on the product of boundary circles of the annuli $e^{-u}\le|e^{i\theta_i}|\le e^u$, by applying the maximum modulus principle one variable at a time. Every such point corresponds to $\theta=x+i u\sigma$ for real $x$ and a sign vector $\sigma$. The one-variable polynomial $T(x+t\sigma)$ has order at most $D$, so the circle argument of Lemma~\ref{le:tube} gives the estimate at $t=iu$.
+
+Take independent $Y_i=e^{i\phi_i}$ with angular densities $(1+z_i\cos\phi_i)/(2\pi)$. Then $\E Y_i=z_i/2$ and $\E Y_i^k=0$ for all integers $k\ge2$. In the entire function $\E T(tY)$ the coefficient of $t^j$ is exactly $2^{-j}$ times the sum in the assertion, by uniform convergence on compact sets. Cauchy's estimate on $|t|=u$ bounds this coefficient by $e^{Du}/u^j$. Take $u=j/D$; for $D=0$ the claim is immediate.
+\end{proof}
+
+\begin{proof}[Lower bound in Theorem~\ref{th:main}]
+Assume $b(f)>0$ and $b_* = \min_i b(g_i)>0$, so every sign string has legal block representatives. Let $Q$ be an optimal approximant of degree $D$ for the composition. Apply Lemmas~\ref{le:dual}--\ref{le:wave} separately to each inner function, and write $\lambda_* =\min_i\lambda_i\ge 5b_* /(18 C_{1/8})$. Independently averaging the blocks gives
+\[
+ T(\theta)=\E_{X_i\sim\rho^{(i)}_{\theta_i}}Q(X_1,\ldots,X_n).
+\]
+On real arguments $|T|\le1$ by the global bound. Each monomial factors across the blocks; its block degrees sum to at most $D$, so Lemma~\ref{le:wave} gives total frequency at most $D$.
+
+For $z\in\mathcal C_n$ the exact legal average is
+\[
+ L(z)=\E_{X_i\sim\nu^{(i)}_{z_i}}Q(X_1,\ldots,X_n)
+ =\sum_{S\subseteq[n]}\partial_S T(0)\prod_{i\in S}\frac{z_i}{2\lambda_i}.
+\]
+Indeed expanding the product of the measures in Lemma~\ref{le:wave} differentiates each chosen factor exactly once, as in \cite[Lemma 7]{pp}. Hence $|L|\le1$ everywhere on the Boolean cube and $f(z)L(z)\ge1/3$ on $\dom f$.
+
+By Lemma~\ref{le:extract} at coordinates $z_i\lambda_*/\lambda_i$, the degree-$j$ summand has norm at most $(eD/(j\lambda_*))^j$. Retain degrees at most $k=\lfloor 16eD/\lambda_*\rfloor$. The discarded sum is bounded by $\sum_{j\ge1}16^{-j}=1/15$ uniformly. Divide the truncation by $16/15$ to get a globally unit-bounded polynomial of margin at least $1/4$. Consequently
+\[
+ b(f)\le C_{1/4}k\le16e C_{1/4}D/\lambda_*.
+\]
+This proves the lower bound. Enlarging the promise by the wildcard rule cannot decrease bounded approximate degree, so the same lower bound applies there.
+\end{proof}
+
+\section{An upper bound for small error}
+Write $b_\epsilon$ for the same measure with margin $1-2\epsilon$ and the same global bound. In ordinary composition every block is legal whenever small error is required. This permits a sharper estimate near the corners than on the rest of the cube.
+
+\begin{proposition}\label{pr:small}
+For ordinary composition and $0<\epsilon\le1/3$,
+\[
+ b_\epsilon\bigl(f\circ(g_1,\ldots,g_n)\bigr)
+ \le O\bigl((b_\epsilon(f)+\log(1/\epsilon))\max_i b(g_i)\bigr).
+\]
+\end{proposition}
+\begin{proof}
+For $\epsilon\ge1/9$ this follows from Theorem~\ref{th:main} and constant amplification, using a majority long enough to have error at most $1/9$. Suppose $\epsilon<1/9$ and let $p$ be a multilinear outer approximant of degree $d=b_\epsilon(f)$. We modify Lemma~\ref{le:round} to get absolute error $\epsilon$ where all $|x_i|\ge1/3$, while keeping error $1/32$ globally.
+
+First choose smooth $H$ already equal to the sign for $|x|\ge1/6$. We need polynomials $H_j$ of degree at most $8\cdot2^j$ with both
+\[
+ \|H_j-H\|_\infty=O(2^{-8j}),\qquad
+ \sup_{|x|\ge1/3,\ |x|\le1}|H_j(x)-H(x)|=O(\exp(-c2^j))
+\]
+for an absolute $c>0$. Let $B_NH(x)$ be the expectation of $H$ at the average of $N$ independent signs of mean $x$. This is a polynomial of degree at most $N$. Take
+\[
+ H_j=\sum_{h=1}^8 a_h B_{h2^j}H,\qquad
+ \sum_{h=1}^8 a_h=1,\qquad \sum_{h=1}^8 a_h h^{-k}=0\quad(1\le k\le7),
+\]
+using the Vandermonde system at the distinct points $1/h$. To check the first bound, Taylor expand $H$ about $x$ through order fifteen. The $k$th centered moment of the average, for $k\ge1$, is a polynomial in $1/N$ starting at power at least $\lceil k/2\rceil$, with uniformly bounded coefficients for fixed $k$. Indeed, in the expanded product each distinct sample index must occur at least twice to survive expectation, and a pattern with $r$ indices has $N(N-1)\cdots(N-r+1)$ assignments before dividing by $N^k$. The sixteenth moment thus bounds the remainder by $O(N^{-8})$, and the weights cancel the lower powers. The second bound follows from Hoeffding's inequality: to change the value of $H$ for $|x|\ge1/3$, the average must deviate from $x$ by at least $1/6$.
+
+In the expansion of $F_x$ retain precisely those terms satisfying, for every $1\le j\le K$,
+\[
+ \sum_{\ell=j}^K 2^\ell\alpha_\ell\le D+2Ad\,2^{-j}.
+\]
+The retained degree is at most $8(d+D+Ad)$ by the first constraint, and the polynomial again stabilizes. In a discarded group with largest violation $j$, subtract the next constraint (or use a zero tail at $j=K$) to obtain $\alpha_j>Ad\,4^{-j}$. Earlier indices are still unrestricted. Thus the same global estimate as in Lemma~\ref{le:round} applies with $A$ chosen for these new approximants.
+
+Where all $|x_i|\ge1/3$, we instead apply Cauchy's estimate in all variables simultaneously, with radii $\exp(c'2^\ell)$ for a sufficiently small fixed $c'>0$. The exponential approximation bound makes the sum of the radii times $\|\Delta_\ell\|$ on this region finite. Hence every argument of $p$ stays within a constant distance of the interval, and Lemma~\ref{le:tube} bounds the modulus by $\exp(O(d))$. Each discarded term has $\sum_\ell 2^\ell\alpha_\ell>D$. Summing coefficient bounds costs at most
+\[
+ \exp(O(d)-c'D/2)\prod_{\ell\ge1}(1-\exp(-c'2^\ell/2))^{-1}.
+\]
+The product converges, so $D=C(d+\log(1/\epsilon))$ with sufficiently large absolute $C$ gives error at most $\epsilon$.
+
+After substituting the inner approximants of margin $1/3$ we have range in $[-33/32,33/32]$ and distance at most $3\epsilon$ from the correct sign on legal inputs. The cubic $V(t)=(3t-t^3)/2$ maps $[-2,2]$ into $[-1,1]$ and $1-V(t)=(1-t)^2(t+2)/2$. By oddness the resulting error from either sign is at most $18\epsilon^2\le2\epsilon$, as required.
+\end{proof}
+
+\section{Isolating and coloring a DNF witness}\label{sec:iso}
+For a DNF $F=\bigvee_{j=1}^M T_j$ with $M\ge1$, take term indicators $T_j\in\{0,1\}$ and view $F$ as $0,1$-valued. Select indices $H\subseteq[M]$ and assign signs $\sigma_j$ to them. Let $g_{H,\sigma}$ return the color of the unique true selected term, undefined if their number is not one. Write $\deg_\eta(F)$ for ordinary uniform approximation to error $\eta$ on the Boolean cube.
+
+\begin{proposition}\label{pr:transfer}
+If the width is at most $w$ and $s_*=\lceil\log_2(2M)\rceil$, then
+\[
+ \deg_{1/2-1/(288s_*)}(F)\le w+2\max_{H,\sigma} b(g_{H,\sigma}).
+\]
+\end{proposition}
+\begin{proof}
+Write $D$ for the maximum. For a fixed selection choose random signs with $\E\sigma_i\sigma_j=0$ for distinct indices. For each coloring take a globally bounded approximant $p_{H,\sigma}$ of degree at most $D$. Form
+\[
+ q_H(x)=\sum_{j\in H} T_j(x)\left(\E_\sigma\sigma_j p_{H,\sigma}(x)\right)^2.
+\]
+This has degree at most $w+2D$ since each term is a product of affine literal indicators. For each $x$, Bessel's inequality for the orthonormal signs bounds the sum of squared coefficients by $\E_\sigma p_{H,\sigma}(x)^2\le1$. Thus $0\le q_H\le1$ even with many matches. It vanishes on every false input. If exactly one selected term is true, its coefficient is at least $1/3$ by the margin for every coloring, giving $q_H\ge1/9$.
+
+Choose $s$ uniformly in $\{1,\ldots,s_*\}$ and select each term with probability $2^{-s}$, pairwise independently. For an input with $K\ge1$ true terms use the scale $s=\lceil\log_2(2K)\rceil$. At that scale the number $Z$ of selected true terms has mean $t=K2^{-s}\in[1/4,1/2]$ and $\E Z(Z-1)\le t^2$. Since $\mathbf 1_{Z=1}\ge Z-Z(Z-1)$, the isolation probability is at least $t-t^2\ge1/8$. Consequently $q=\E_H q_H$ is zero when $F=0$ and lies in $[\gamma,1]$ when $F=1$, with $\gamma=1/(72s_*)$. The polynomial $(1-\gamma/2+q)/2$ has error at most $1/2-\gamma/4$, as required.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:iso}]
+For every fixed $0<\epsilon<1$, Sherstov \cite[Theorem 1.2, with $C=2$]{dnf} gives explicit polynomial-size constant-width DNFs on $n$ bits with $\deg_{1/2-n^{-2}}(F)=\Omega_\epsilon(n^{1-\epsilon})$. For large $n$, $1/(288s_*)\ge n^{-2}$. Proposition~\ref{pr:transfer} therefore yields a fixed selection and coloring with the claimed degree. This choice is existential.
+
+For the explicit version, label the terms by distinct elements $a_j$ of the field of size $2^{s_*}$, in a fixed binary basis. Include as input the scale $s$, field elements $u,v$, and a binary vector $b$ of length $s_*$. Select $j$ if the first $s$ bits of $u a_j+v$ are zero; color it by $(-1)^{b\cdot a_j}$ using binary coordinates. Declare invalid scales illegal. Under independent uniform $u,v$, any pair of distinct labels has independent uniform images, by invertibility of the two affine equations. Uniform $b$ gives orthogonal signs. Thus the proof of Proposition~\ref{pr:transfer} uses only these seeds. Restricting any approximant for the seeded problem to each seed supplies the family of polynomials used there, so the same lower bound holds. There are only polynomially many seeds: conjoin each selected term with its complete seed assignment. This adds $O_\epsilon(\log n)$ literals and preserves uniqueness on the promise. Field arithmetic can use the first monic irreducible binary polynomial of degree $s_*$, found even by exhaustive trial division in time polynomial in $M$.
+\end{proof}
+
+\paragraph{Iteration.}
+For fixed $h$, compose the fixed-list problem with itself in $h$ levels on $N=n^h$ bits. Theorem~\ref{th:main} gives bounded approximate degree $\Omega_{h,\epsilon}(N^{1-\epsilon})$. Substitute a certificate for the required child sign at each literal, first removing repeated literals and contradictory terms. Each legal input has exactly one matching expanded certificate, by induction. The width is at most $w^h$, so the signed sum of expanded certificates still has constant exact degree on the iterated promise. The promise requires legality throughout the tree, including subtrees not visited by a certificate.
+
+\section{Finite proofs}
+\texttt{PartialComposition.lean} proves the ellipse inequality in Lemma~\ref{le:tube} and the finite sum of shifted coefficient bounds in Lemma~\ref{le:round}. It proves the coupling and length bounds in Lemma~\ref{le:compress} from the signed witness and the spectral form inequalities, and the coordinate recovery identity in Lemma~\ref{le:wave}. For Proposition~\ref{pr:transfer} it proves the masked Bessel bound, the isolated coefficient bound and the factorial-moment estimate. The analytic approximation, duality, spectral construction and degree arguments are given above.
+
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{robust} A. A. Sherstov. \href{https://theoryofcomputing.org/articles/v009a018/}{Making polynomials robust to noise}. Theory of Computing 9 (2013), 593--615.
+\bibitem{bbgk} S. Ben-David, A. Bouland, A. Garg and R. Kothari. \href{https://arxiv.org/abs/1807.06256}{Classical lower bounds from quantum upper bounds}. arXiv:1807.06256 (2018).
+\bibitem{ck} S. Chakraborty, C. Kayal, R. Mittal, M. Paraashar, S. Sanyal and N. Saurabh. \href{https://eccc.weizmann.ac.il/report/2023/099/revision/1/download/}{On the composition of randomized query complexity and approximate degree}. ECCC TR23-099, revision 1 (2023).
+\bibitem{pp} S. Pednekar and S. Podder. \href{https://arxiv.org/abs/2609.30139v2}{A general composition theorem for approximate degree}. arXiv:2609.30139, version 2 (2026).
+\bibitem{dnf} A. A. Sherstov. \href{https://eccc.weizmann.ac.il/report/2022/123/download/}{The approximate degree of DNF and CNF formulas}. ECCC TR22-123 (2022).
+\end{thebibliography}
+\end{document}

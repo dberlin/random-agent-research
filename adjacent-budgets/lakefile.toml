@@ -1,0 +1,26 @@
+name = "adjacentbudgets"
+version = "0.1.0"
+defaultTargets = ["AdjacentBudgets"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+[[lean_lib]]
+name = "AdjacentBudgets"
+roots = [
+  "AdjacentBudgets", "Batching", "Comparison", "Selectors", "Queries", "Lengths", "Physical",
+  "Asymptotic", "Protocol", "DirectProduct", "Uniform", "Composition", "HashQueries", "Inversion",
+  "Machine", "Isolation", "Plant", "Density", "Compute", "Runtime", "Portfolio", "External", "Scan",
+  "Decision", "Formula", "DistNP", "FiniteMaps", "Breakers", "Buckets",
+  "IdentitySampler", "Forward", "Reverse", "ReverseProof", "ReverseWork", "MaskWriter",
+  "ProductLift", "Common", "CommonProof", "CommonCharacterization",
+  "Printable", "NumericOps", "StackCode", "MachineCode", "StackBaseMacros", "StackBaseStore",
+  "StackBase", "StackLoops", "FastTools", "FastArithmetic", "StackCompiler",
+  "UniversalWordState", "UniversalWordCodec", "UniversalWordStep", "UniversalWord",
+  "HashWordBits", "HashWordDecode", "HashWordLayout", "HashWordOps", "HashWord", "ProductMachine",
+  "FastSatState", "FastSat", "MixtureExpr", "MixtureLogic", "MixtureBound", "MixtureList",
+  "MixtureTable", "MixtureFast", "MixtureWord", "MixtureLayout", "MixtureChecks",
+  "MixturePolicy", "MixturePrinter", "MixtureNP", "Headline"
+]
