@@ -1,6 +1,6 @@
 # Papers and Lean proofs
 
-Forty papers on complexity theory, communication, coding, and discrete optimization. Each headline result links to the manuscript or its source directory. Each paper can be compiled separately.
+Forty-one papers on complexity theory, communication, coding, and discrete optimization. Each headline result links to the manuscript or its source directory. Each paper can be compiled separately.
 
 | Headline result | PDF |
 |---|---|
@@ -10,6 +10,7 @@ Forty papers on complexity theory, communication, coding, and discrete optimizat
 | [Facet recognition is DP-complete for correlation and complete-graph cut polytopes. Six coefficient values suffice in correlation coordinates.](correlation-facets/) | [PDF](correlation-facets/paper.pdf) |
 | [Both colors of one balanced Boolean family of degree at most five require exponential-size nondeterministic branching programs at every fixed linear deadline.](boolean-transfer/) | [PDF](boolean-transfer/paper.pdf) |
 | [Common zeros of degree-$d$ Boolean polynomials at density $2^{-a}$ shatter at least $n-O_d(a)$ coordinates, and at least $n-9a$ for quadratics.](repair-coordinates/) | [PDF](repair-coordinates/paper.pdf) |
+| [Any binary formula combining $n$ points in three dimensions by Minkowski sums and convex hulls of unions has only polynomially many vertices.](cut-separators/) | [PDF](cut-separators/paper.pdf) |
 | [Finding a word missing from $N$ aligned XORs costs $\Theta_s(\sqrt N)$ qubits for fixed success $1/2<s<1$, even with prior entanglement.](xor-avoid/papers/MissingWord.md) | [PDF](xor-avoid/papers/MissingWord.pdf) |
 | [For one efficient Boolean family with certificate complexity $K\le N^{1/2+\varepsilon}$, search at $K$ characterizes heuristic schemes for all of DistNP. At $K+1$, eventual or infinitely-often success characterizes the absence of infinitely-often or ordinary one-way functions, respectively. At $K+2$, deterministic search always succeeds.](adjacent-budgets/Paper.typ) | [PDF](adjacent-budgets/Paper.pdf) |
 | [With queries of VC dimension at most $d$, exact nondeterministic disjointness and bounded-error randomized inner product both cost $\Theta(n/d)$.](vc-communication/Paper.typ) | [PDF](vc-communication/Paper.pdf) |
