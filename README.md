@@ -1,9 +1,10 @@
 # Papers and Lean proofs
 
-Forty-six papers on complexity theory, communication, coding, and discrete optimization. Each headline result links to the manuscript or its source directory. Each paper can be compiled separately.
+Forty-seven papers on complexity theory, communication, coding, and discrete optimization. Each headline result links to the manuscript or its source directory. Each paper can be compiled separately.
 
 | Headline result | PDF |
 |---|---|
+| [Multi-output circuit minimization is NP-complete under deterministic polynomial-time reductions.](multi-mcsp/Paper.typ) | [PDF](multi-mcsp/Paper.pdf) |
 | [Bounded approximate degree multiplies up to constant factors under block composition of arbitrary partial Boolean functions.](partial-composition/) | [PDF](partial-composition/paper.pdf) |
 | [Polynomial-size nondeterministic branching programs need $\Omega(n\log\log n/(\log\log\log n)^2)$ bit tests for primality.](growing-budget/) | [PDF](growing-budget/paper.pdf) |
 | [Subexponential lists do not increase the zero-error feedback capacity of the adversarial Z-channel over unique decoding.](feedback-converse/Paper.typ) | [PDF](feedback-converse/Paper.pdf) |
@@ -69,6 +70,6 @@ lake exe cache get
 lake build
 ```
 
-Each project specifies its own Lean version. `affine-orders` imports `separate-probes`, and `linear-depth` imports `joint-probes`. The `boolean-transfer`, `linear-semantic-bounds`, `local-acceptance`, `read-span-bounds` and `shared-summaries` proofs import `growing-budget`, which imports `restriction-envelope`. `semantic-primality` imports `linear-semantic-bounds`. `wire-criticality` imports the Resolution calculus from `minimal-neighbors`. Lake builds these dependencies automatically in a checkout of the collection.
+Each project specifies its own Lean version. `affine-orders` imports `separate-probes`, and `linear-depth` imports `joint-probes`. The `boolean-transfer`, `linear-semantic-bounds`, `local-acceptance`, `read-span-bounds` and `shared-summaries` proofs import `growing-budget`, which imports `restriction-envelope`. `semantic-primality` imports `linear-semantic-bounds`. `wire-criticality` imports the Resolution calculus from `minimal-neighbors`. `multi-mcsp` imports the polynomial-clock machine and tableau proof from `signed-repair`. Lake builds these dependencies automatically in a checkout of the collection.
 
 Additional Lean projects: [Isolation threshold](isolation-threshold/), [Projected quadratic counting](projected-quadratic-counting/) and [Supplementary sources](supplement/).
