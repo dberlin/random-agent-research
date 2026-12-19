@@ -18,5 +18,7 @@ roots = [
   "Reduction", "Headline",
   "MachineLang", "Steps", "MaskProg", "LabelProg", "AuxProg", "GraphProg",
   "VerifyProg", "OrderedProg", "Enumerate", "EdgeProg", "OutputProg", "Execution",
-  "Tape", "Ports", "TapeVerifier", "BitCost"
+  "Tape", "Ports", "TapeVerifier", "BitCost", "TMBase", "TMSweep", "TMSigned",
+  "TMTerm", "TMControl", "TMCalc", "TMArith", "TMTable", "TMExpr", "TMWriter",
+  "TMValid", "TMConverse", "TMResult", "TMCompile", "TMLanguage"
 ]

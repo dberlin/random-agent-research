@@ -73,6 +73,6 @@ lake build
 
 Each project specifies its own Lean version. `affine-orders` imports `separate-probes`, and `linear-depth` imports `joint-probes`. The `boolean-transfer`, `linear-semantic-bounds`, `local-acceptance`, `read-span-bounds` and `shared-summaries` proofs import `growing-budget`, which imports `restriction-envelope`. `semantic-primality` imports `linear-semantic-bounds`. `wire-criticality` imports the Resolution calculus from `minimal-neighbors`. `multi-mcsp` imports the polynomial-clock machine and tableau proof from `signed-repair`. Lake builds these dependencies automatically in a checkout of the collection.
 
-For `multi-mcsp`, Lean checks a word-machine certificate verifier and a reduction from nondeterministic Turing-machine NP. Section 6 of the paper gives the tape simulation and the equivalence of the two NP formulations.
+For `multi-mcsp`, Lean proves membership and hardness for the same polynomial-clock one-tape NP class. It verifies the deterministic one-tape reduction, including every output bit, and proves the equivalence with polynomially bounded word-machine verification.
 
 Additional Lean projects: [Isolation threshold](isolation-threshold/), [Projected quadratic counting](projected-quadratic-counting/) and [Supplementary sources](supplement/).
