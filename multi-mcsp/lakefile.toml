@@ -17,5 +17,6 @@ roots = [
   "Model", "Codes", "Dictionary", "Charge", "Synthesis", "Verifier", "Tableau",
   "Reduction", "Headline",
   "MachineLang", "Steps", "MaskProg", "LabelProg", "AuxProg", "GraphProg",
-  "VerifyProg", "OrderedProg", "Enumerate", "EdgeProg", "OutputProg", "Execution"
+  "VerifyProg", "OrderedProg", "Enumerate", "EdgeProg", "OutputProg", "Execution",
+  "Tape", "Ports", "TapeVerifier", "BitCost"
 ]
