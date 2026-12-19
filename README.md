@@ -1,6 +1,6 @@
 # Papers and Lean proofs
 
-Forty-one papers on complexity theory, communication, coding, and discrete optimization. Each headline result links to the manuscript or its source directory. Each paper can be compiled separately.
+Forty-two papers on complexity theory, communication, coding, and discrete optimization. Each headline result links to the manuscript or its source directory. Each paper can be compiled separately.
 
 | Headline result | PDF |
 |---|---|
@@ -15,6 +15,7 @@ Forty-one papers on complexity theory, communication, coding, and discrete optim
 | [For one efficient Boolean family with certificate complexity $K\le N^{1/2+\varepsilon}$, search at $K$ characterizes heuristic schemes for all of DistNP. At $K+1$, eventual or infinitely-often success characterizes the absence of infinitely-often or ordinary one-way functions, respectively. At $K+2$, deterministic search always succeeds.](adjacent-budgets/Paper.typ) | [PDF](adjacent-budgets/Paper.pdf) |
 | [With queries of VC dimension at most $d$, exact nondeterministic disjointness and bounded-error randomized inner product both cost $\Theta(n/d)$.](vc-communication/Paper.typ) | [PDF](vc-communication/Paper.pdf) |
 | [Outside the success set of one polynomial-space martingale, $\Sigma_k^P$ and $\Pi_k^P$ each contain a tally language immune to the other for every $k\ge1$.](oracle-immunity/Paper.typ) | [PDF](oracle-immunity/Paper.pdf) |
+| [Redirecting one wire can make Resolution proofs exponentially longer without changing any wire’s function. Every clause is indispensable in both encodings.](wire-criticality/Paper.typ) | [PDF](wire-criticality/Paper.pdf) |
 | [Linear-time nondeterministic branching programs for primality require exponential size, even with unboundedly many witnesses.](linear-semantic-bounds/) | [PDF](linear-semantic-bounds/paper.pdf) |
 | [If $\mathrm{NP}\ne\mathrm{RP}$, for every randomized polynomial-time CircuitSAT solver and integer $c\ge1$ there is an efficient sampler on which an independent efficient finder succeeds while the solver fails with probability at least $1-n^{-c}$ infinitely often.](public-counterexamples/Paper.typ) | [PDF](public-counterexamples/Paper.pdf) |
 | [Reducing negative mass in a signed table is NP-hard even with one negative count and pairwise marginal errors up to $\alpha$ times the mass removed for any fixed $0\le\alpha<1$.](signed-repair/) | [PDF](signed-repair/paper.pdf) |
@@ -64,6 +65,6 @@ lake exe cache get
 lake build
 ```
 
-Each project specifies its own Lean version. `affine-orders` imports `separate-probes`, and `linear-depth` imports `joint-probes`. The `boolean-transfer`, `linear-semantic-bounds`, `local-acceptance`, `read-span-bounds` and `shared-summaries` proofs import `growing-budget`, which imports `restriction-envelope`. `semantic-primality` imports `linear-semantic-bounds`. Lake builds these dependencies automatically in a checkout of the collection.
+Each project specifies its own Lean version. `affine-orders` imports `separate-probes`, and `linear-depth` imports `joint-probes`. The `boolean-transfer`, `linear-semantic-bounds`, `local-acceptance`, `read-span-bounds` and `shared-summaries` proofs import `growing-budget`, which imports `restriction-envelope`. `semantic-primality` imports `linear-semantic-bounds`. `wire-criticality` imports the Resolution calculus from `minimal-neighbors`. Lake builds these dependencies automatically in a checkout of the collection.
 
 Additional Lean projects: [Isolation threshold](isolation-threshold/), [Projected quadratic counting](projected-quadratic-counting/) and [Supplementary sources](supplement/).
