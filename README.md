@@ -1,6 +1,6 @@
 # Papers and Lean proofs
 
-Forty-two papers on complexity theory, communication, coding, and discrete optimization. Each headline result links to the manuscript or its source directory. Each paper can be compiled separately.
+Forty-three papers on complexity theory, communication, coding, and discrete optimization. Each headline result links to the manuscript or its source directory. Each paper can be compiled separately.
 
 | Headline result | PDF |
 |---|---|
@@ -8,14 +8,15 @@ Forty-two papers on complexity theory, communication, coding, and discrete optim
 | [Polynomial-size nondeterministic branching programs need $\Omega(n\log\log n/(\log\log\log n)^2)$ bit tests for primality.](growing-budget/) | [PDF](growing-budget/paper.pdf) |
 | [Subexponential lists do not increase the zero-error feedback capacity of the adversarial Z-channel over unique decoding.](feedback-converse/Paper.typ) | [PDF](feedback-converse/Paper.pdf) |
 | [Facet recognition is DP-complete for correlation and complete-graph cut polytopes. Six coefficient values suffice in correlation coordinates.](correlation-facets/) | [PDF](correlation-facets/paper.pdf) |
+| [For $1\le g\le K\le 2^{\lfloor n/4\rfloor}$, distinguishing at most $K$ errors from at least $K+g$ errors in the best small circuit for an $n$-input truth table takes $\min\{K,(K/g)^2\}$ bits in one pass, up to polylogarithmic factors.](noisy-distance/Paper.typ) | [PDF](noisy-distance/Paper.pdf) |
 | [Both colors of one balanced Boolean family of degree at most five require exponential-size nondeterministic branching programs at every fixed linear deadline.](boolean-transfer/) | [PDF](boolean-transfer/paper.pdf) |
+| [For one efficient Boolean family with certificate complexity $K\le N^{1/2+\varepsilon}$, search at $K$ characterizes heuristic schemes for all of DistNP. At $K+1$, eventual or infinitely-often success characterizes the absence of infinitely-often or ordinary one-way functions, respectively. At $K+2$, deterministic search always succeeds.](adjacent-budgets/Paper.typ) | [PDF](adjacent-budgets/Paper.pdf) |
+| [Redirecting one wire can make Resolution proofs exponentially longer without changing any wire’s function. Every clause is indispensable in both encodings.](wire-criticality/Paper.typ) | [PDF](wire-criticality/Paper.pdf) |
 | [Common zeros of degree-$d$ Boolean polynomials at density $2^{-a}$ shatter at least $n-O_d(a)$ coordinates, and at least $n-9a$ for quadratics.](repair-coordinates/) | [PDF](repair-coordinates/paper.pdf) |
 | [Any binary formula combining $n$ points in three dimensions by Minkowski sums and convex hulls of unions has only polynomially many vertices.](cut-separators/) | [PDF](cut-separators/paper.pdf) |
 | [Finding a word missing from $N$ aligned XORs costs $\Theta_s(\sqrt N)$ qubits for fixed success $1/2<s<1$, even with prior entanglement.](xor-avoid/papers/MissingWord.md) | [PDF](xor-avoid/papers/MissingWord.pdf) |
-| [For one efficient Boolean family with certificate complexity $K\le N^{1/2+\varepsilon}$, search at $K$ characterizes heuristic schemes for all of DistNP. At $K+1$, eventual or infinitely-often success characterizes the absence of infinitely-often or ordinary one-way functions, respectively. At $K+2$, deterministic search always succeeds.](adjacent-budgets/Paper.typ) | [PDF](adjacent-budgets/Paper.pdf) |
 | [With queries of VC dimension at most $d$, exact nondeterministic disjointness and bounded-error randomized inner product both cost $\Theta(n/d)$.](vc-communication/Paper.typ) | [PDF](vc-communication/Paper.pdf) |
 | [Outside the success set of one polynomial-space martingale, $\Sigma_k^P$ and $\Pi_k^P$ each contain a tally language immune to the other for every $k\ge1$.](oracle-immunity/Paper.typ) | [PDF](oracle-immunity/Paper.pdf) |
-| [Redirecting one wire can make Resolution proofs exponentially longer without changing any wire’s function. Every clause is indispensable in both encodings.](wire-criticality/Paper.typ) | [PDF](wire-criticality/Paper.pdf) |
 | [Linear-time nondeterministic branching programs for primality require exponential size, even with unboundedly many witnesses.](linear-semantic-bounds/) | [PDF](linear-semantic-bounds/paper.pdf) |
 | [If $\mathrm{NP}\ne\mathrm{RP}$, for every randomized polynomial-time CircuitSAT solver and integer $c\ge1$ there is an efficient sampler on which an independent efficient finder succeeds while the solver fails with probability at least $1-n^{-c}$ infinitely often.](public-counterexamples/Paper.typ) | [PDF](public-counterexamples/Paper.pdf) |
 | [Reducing negative mass in a signed table is NP-hard even with one negative count and pairwise marginal errors up to $\alpha$ times the mass removed for any fixed $0\le\alpha<1$.](signed-repair/) | [PDF](signed-repair/paper.pdf) |
