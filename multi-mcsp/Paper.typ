@@ -23,7 +23,7 @@ An instance of #mc consists of positive integers $d,h,s$ in unary and the $h dot
 
 *Theorem 1.* Multi-output circuit minimization is NP-complete under deterministic polynomial-time many-one reductions. Hardness holds for distinct positive conjunctions, even though the minimizing circuit is unrestricted over the stated basis.
 
-The reduction requests two kinds of columns. Some build the vertex labels and some encode the edges. Requesting the labels and their partial products as outputs fixes their cost independently of how the circuit builds them. The saving from sharing is then visible in the number of gates *beyond* the number of columns. This use of several output wires is essential to the argument; the result does not settle single-output circuit minimization.
+The reduction requests two kinds of columns. Some build the vertex labels and some encode the edges. Requesting the labels and their partial products as outputs fixes their cost independently of how the circuit builds them. The saving from sharing is then visible in the number of gates *beyond* the number of columns. Section 5 explains why the distinction between computing one selected output and computing all outputs matters for the Murray–Williams argument.
 
 #pagebreak()
 = Encoding a graph on a small cube
@@ -88,8 +88,28 @@ For membership, guess at most $s$ entire truth columns in gate order. For each c
 
 *Formal statement.* `Multi.multi_mcsp_np_complete` in `Headline.lean` combines a polynomial certificate verifier with a deterministic reduction for every language accepted by a polynomial-clock nondeterministic machine. The reduction uses the tableau theorem in `signed-repair`. The cost model charges indexed word operations and full scans, including unsuccessful candidates and the printed table. The indices have logarithmic bit length in the source size for each fixed machine, so bit simulation costs at most polynomial overhead. `Multi.vertex_cover` proves @identity at every threshold. `Multi.transfer_gap` proves the relative gap transfer; the hardness of the source approximation problem is from \[3\].
 
+#pagebreak()
+= Computing one output versus computing them all
+
+Murray and Williams \[4, Theorem 1.6\] proved that deterministic polynomial-time NP-hardness of *single-output* MCSP would imply $"EXP" != "ZPP"$. Ilango, Loff and Oliveira \[2, p. 22:8\] raised the question of whether this connection extends to #mc. The distinction arises in the proof of \[4, Theorem 4.1\].
+
+Starting with an input of length $ell$ to a language in NEXP, Murray and Williams pad it to obtain an instance of a sparse language in NP. They then apply the hypothesized reduction to MCSP. Although the resulting truth table can be exponentially long in $ell$, an address in it has length polynomial in $ell$. Under the assumption $"EXP" subset.eq "P/poly"$, the algorithm that computes a bit of the reduction's output has circuits of size polynomial in $ell$. Fixing the original input leaves a circuit whose input is the address of a truth-table entry.
+
+For one output, the address is just a row. The circuit therefore computes the very function being minimized. If the budget exceeds this polynomial bound, the answer is yes; otherwise one can enumerate all circuits up to the budget in deterministic exponential time in $ell$. This gives $"NEXP" = "EXP"$. If $"EXP" = "ZPP"$, the circuit assumption holds and $"EXP" subset.eq "NP"$, contradicting the nondeterministic time hierarchy.
+
+For $h$ outputs, the address specifies both a row $u$ and a column $j$. The same argument bounds the size of a circuit for $(u,j) mapsto f_j (u)$. The budget in #mc applies instead to a circuit for $u mapsto (f_1 (u), dots, f_h (u))$. Fixing $j$ separately in $h$ copies of the first circuit can cost a factor of $h$, which can be exponential in $ell$.
+
+*Example.* On inputs $x_1, dots, x_r, y, z$, request one output for each subset $S subset.eq {1, dots, r}$:
+$ f_S (x,y,z) = y and z and ⋀_(i in S) x_i. $
+The $2^r$ outputs are distinct and none is an input, so they need at least $2^r$ gates. Exactly that many suffice. Compute $y and z$ for the empty set, then process nonempty sets by increasing size, computing $f_S$ from $f_(S without {i})$ and $x_i$ for any $i in S$. In contrast, given the indicator vector $a$ of $S$, the selected output is
+$ y and z and ⋀_(i=1)^r (not a_i or x_i), $
+which costs at most $3r+1$ gates on the same basis.
+
+In Theorem 4 the $A+m$ distinct noninput columns already require $A+m$ gates. The decision at budget $A+m+k$ turns on whether $k$ *additional* gates suffice. A small circuit for a selected entry gives no such guarantee. Thus the compression step above does not yield $"EXP" != "ZPP"$ from Theorem 1. Whether another argument gives that implication is a separate question.
+
 = References
 
 \[1\] J. Arpe and B. Manthey. #link("https://doi.org/10.4230/DagSemProc.06111.4")[_Approximability of Minimum AND-Circuits._] Dagstuhl Seminar Proceedings 06111, 2006. \
 \[2\] R. Ilango, B. Loff and I. C. Oliveira. #link("https://doi.org/10.4230/LIPIcs.CCC.2020.22")[_NP-Hardness of Circuit Minimization for Multi-Output Functions._] CCC, 2020. \
-\[3\] P. Alimonti and V. Kann. #link("https://doi.org/10.1007/3-540-62592-5_80")[_Hardness of Approximating Problems on Cubic Graphs._] CIAC, 1997.
+\[3\] P. Alimonti and V. Kann. #link("https://doi.org/10.1007/3-540-62592-5_80")[_Hardness of Approximating Problems on Cubic Graphs._] CIAC, 1997. \
+\[4\] C. D. Murray and R. Williams. #link("https://doi.org/10.4086/toc.2017.v013a004")[_On the (Non) NP-Hardness of Computing Circuit Complexity._] Theory of Computing, 2017.
