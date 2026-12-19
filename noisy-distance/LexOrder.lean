@@ -52,7 +52,7 @@ private theorem sortedPart {X Y : Type} [DecidableEq X] [LinearOrder Y] (f : X �
     (hf : Function.Injective f) (A : Finset X) :
     ∃ l : List X, l.Nodup ∧ l.toFinset = A ∧ l.Pairwise (fun x y => f x ≤ f y) := by
   let _ := LinearOrder.lift' f hf
-  exact ⟨A.sort (· ≤ ·), A.sort_nodup _, A.sort_toFinset _, A.pairwise_sort _⟩
+  exact ⟨A.sort (· ≤ ·), A.sort_nodup _, A.sort_toFinset _, A.pairwise_sort (· ≤ ·)⟩
 
 theorem lex_cut (t q a d : ℕ) : ∃ l r : List (Point t q a d),
     CutOrder l r ∧ (l ++ r).Pairwise (fun x y => lexKey x ≤ lexKey y) := by

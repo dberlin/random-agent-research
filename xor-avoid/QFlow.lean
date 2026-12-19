@@ -39,7 +39,9 @@ def enc (e : U ↪ V) : Amp V U := Matrix.of fun i j => if e j=i then 1 else 0
 
 omit [Fintype U] in
 theorem enc_iso (e : U ↪ V) : Isometry (enc e) := by
-  ext i j; simp [Matrix.mul_apply,enc,one_apply,eq_comm]
+  ext i j
+  rw [Matrix.one_apply]
+  simp [Matrix.mul_apply,enc,eq_comm]
 
 omit [Fintype U] [Fintype B] in
 theorem right_enc (p : Amp B V) (e : U ↪ V) (i j) : (p*enc e) i j=p i (e j) := by

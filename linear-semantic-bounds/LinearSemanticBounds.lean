@@ -74,17 +74,17 @@ theorem mix {I J : Type} [DecidableEq I] {Path : I → Type}
     ∀ i, fits i (if i ∈ red then left i else right i) (fun j => if j ∈ A then y j else z j) := by
   intro i
   by_cases hi : i ∈ red
-  · rw [if_pos hi]
+  · rw [ite_eq_left hi]
     apply locality i _ y _ (first i hi)
     intro j hj
     by_cases h : j ∈ A
-    · exact (if_pos h).symm
+    · exact (ite_eq_left h).symm
     · have hB := Set.disjoint_left.mp (missB i hi) hj
       simp [h, legA j h, legB j hB]
-  · rw [if_neg hi]
+  · rw [ite_eq_right hi]
     apply locality i _ z _ (second i hi)
     intro j hj
-    exact (if_neg (Set.disjoint_left.mp (missA i hi) hj)).symm
+    exact (ite_eq_right (Set.disjoint_left.mp (missA i hi) hj)).symm
 
 #print axioms small_classes
 #print axioms select_mask

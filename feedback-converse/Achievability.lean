@@ -256,7 +256,7 @@ theorem achieve (hb : 0 < b) (ha : 0 < a) (hi : a ≤ 1)
   have charge : d*a ≤ 1 := by unfold d; nlinarith [sq_nonneg (1-a)]
   change (S.card:ℝ)*d^(2^b+b)*K^(h/b) ≤ d^h*a^e at small
   induction h using Nat.strong_induction_on generalizing S e with
-  | h h ih =>
+  | ind h ih =>
     by_cases one : S.card ≤ 1
     · exact ⟨fun _ _ => false,fun _ _ => (card_filter_le _ _).trans one⟩
     have room : e + (2^b+b) < h := by

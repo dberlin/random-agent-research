@@ -52,7 +52,7 @@ private theorem sum_one_hit (w k b t : Nat) (A : Nat → Nat) (h : b ≤ t) :
       have hmul := Nat.mul_sub (A k) t b
       have hle := Nat.mul_le_mul_left (A k) h
       omega
-    · simp only [if_neg hw, show k < w+1 ↔ k < w by omega]
+    · simp only [ite_eq_right hw, show k < w+1 ↔ k < w by omega]
       omega
 
 private theorem sum_hit (w k b t : Nat) (h : b ≤ t) :
@@ -73,7 +73,7 @@ private theorem one_draw (w n m : Nat) (b t : Nat → Nat) (h : ∀ i, b i ≤ t
       intro x _
       apply prod_mono
       intro i hi
-      rw [if_neg (by omega : n+m ≠ n+i)]
+      rw [ite_eq_right (by omega : n+m ≠ n+i)]
       split
       · exact h i
       · exact Nat.le_refl _
@@ -183,14 +183,14 @@ theorem marginal_value (n p q i r : Nat) (h : p ≤ q) (s : Bool) :
     change _ + missing n (i+1) r * (if i+1 ≤ r then w-1 else w) * _ = total n r * w * q
     rw [Nat.mul_right_comm (total n r), ← hs, Nat.mul_right_comm (missing _ _ _)]
     by_cases hi : i+1 ≤ r
-    · rw [if_pos hi, if_pos (show n+i < w by unfold w; omega)]
+    · rw [ite_eq_left hi, ite_eq_left (show n+i < w by unfold w; omega)]
       have hw : w = (w-1).succ := by unfold w; omega
       rw [Nat.add_mul (marginal n p q i r s), Nat.mul_comm w a]
       have hd' := Nat.mul_succ (missing n (i+1) r * (q - weight p q s)) (w-1)
       rw [← hw] at hd'
       unfold a
       omega
-    · rw [if_neg hi, if_neg (show ¬ n+i < w by unfold w; omega), Nat.add_zero,
+    · rw [ite_eq_right hi, ite_eq_right (show ¬ n+i < w by unfold w; omega), Nat.add_zero,
         Nat.add_mul (marginal n p q i r s)]
       unfold a
       ac_rfl

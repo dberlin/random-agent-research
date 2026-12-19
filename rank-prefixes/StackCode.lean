@@ -97,7 +97,7 @@ private theorem emit (wire : ℕ → Table m)
       bs.length = length q r ∧ ∀ (i : Fin (2^m)) (tail : List Bool) (fuel : ℕ), j < fuel →
       run q fuel (bs ++ tail) (values wire i st) = ⟨wire j i,values wire i next,tail,2*r+1⟩ := by
   induction j using Nat.strong_induction_on generalizing st with
-  | h j ih =>
+  | ind j ih =>
     by_cases mem : j ∈ st
     · refine ⟨0,false::List.ofFn (digits q (st.idxOf j)),st,ok,fun a h => Or.inl h,rfl,
         by simp [length,Nat.add_comm],?_⟩

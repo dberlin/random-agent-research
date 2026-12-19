@@ -27,7 +27,7 @@ theorem level_lower (m p : ℕ) : m^2 ≤ 2^(level m p) := by
 
 theorem cost_bound (hm : 2 ≤ m) (H p : ℕ) : 2^(4*H*level m p) ≤ m^(4*H*(2*(p+2))) := by
   have hq : 2^(Nat.clog 2 m) ≤ m^2 := by
-    have hp := Nat.pow_pred_clog_lt_self (by decide : 1 < 2) hm
+    have hp := Nat.pow_pred_clog_lt_self 2 hm
     have ht := Nat.clog_pos (by decide : 1 < 2) hm
     calc
       _ = 2^(Nat.clog 2 m).pred * 2 := by rw [← pow_succ, ← Nat.succ_eq_add_one, Nat.succ_pred_eq_of_pos ht]
@@ -46,8 +46,7 @@ theorem clog_sublinear (c : ℕ) : ∀ᶠ m : ℕ in atTop, c * Nat.clog 2 m ≤
   filter_upwards [eventually_ge_atTop (2^(4*c+3)+1), eventually_ge_atTop 2] with m hm hm'
   let n := Nat.clog 2 m
   have hn : 4*c+3 < n := (Nat.lt_clog_iff_pow_lt (by decide : 1 < 2)).mpr hm
-  have he := (Nat.choose_le_two_pow n.pred 2).trans_lt (Nat.pow_pred_clog_lt_self
-    (by decide : 1 < 2) hm')
+  have he := (Nat.choose_le_two_pow n.pred 2).trans_lt (Nat.pow_pred_clog_lt_self 2 hm')
   rw [Nat.choose_two_right, Nat.div_lt_iff_lt_mul (by decide : 0 < 2)] at he
   change c*n ≤ m
   have hpred : n.pred + 1 = n := Nat.succ_pred_eq_of_pos (by omega)

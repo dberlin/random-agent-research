@@ -160,7 +160,7 @@ It follows by subtracting the Fourier series of the second Bernoulli polynomial 
 
 ## Lean proof
 
-Run `lake exe cache get` and `lake build`. The project uses Lean 4.35.0 and a pinned Mathlib revision. `tectonic main.tex` produces `main.pdf`.
+Run `lake exe cache get` and `lake build`. The project uses Lean 4.36.0 and a pinned Mathlib revision. `tectonic main.tex` produces `main.pdf`.
 
 [Source](Source.lean) defines the observation likelihood and machine. [Converse](Converse.lean) bounds every machine by a discounted mixture of suffix densities. [Direct](Direct.lean) selects a deterministic machine. [Buffer](Buffer.lean), [Moments](Moments.lean) and [Rates](Rates.lean) give the finite and asymptotic bounds used in [CriticalMemory](CriticalMemory.lean): `comparison`, `memory_law` and `leading_constant`. The formal scale is the maximum of the two terms in Theorem 1, equivalent to their sum up to a factor of two.
 

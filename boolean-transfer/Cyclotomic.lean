@@ -10,9 +10,10 @@ open Polynomial Module
 
 /-- Exact 3-adic lifting of the order of four. -/
 theorem lift_four (j : ℕ) : padicValNat 3 (4^(3^j) - 1) = j + 1 := by
-  have h := padicValNat.pow_sub_pow (show Odd 3 from ⟨1,rfl⟩) (by decide : 1 < 4)
+  rw [Nat.padicValNat_def]
+  have h := Nat.multiplicity_pow_sub_pow (show Odd 3 from ⟨1,rfl⟩) (by decide : 1 < 4)
     (by decide) (by decide) (show (3:ℕ)^j ≠ 0 by positivity)
-  rw [one_pow, padicValNat.prime_pow, show 4-1=3 by rfl, padicValNat.self (by decide)] at h
+  rw [one_pow, Nat.multiplicity_prime_pow, show 4-1=3 by rfl, Nat.multiplicity_self (by decide)] at h
   exact h.trans (Nat.add_comm _ _)
 
 theorem binary_order (j : ℕ) (hc : Nat.Coprime 2 (3^(j+1))) :
@@ -20,7 +21,7 @@ theorem binary_order (j : ℕ) (hc : Nat.Coprime 2 (3^(j+1))) :
   let u := ZMod.unitOfCoprime 2 hc
   have he : Nat.totient (3^(j+1)) = 2*3^j := by
     rw [Nat.totient_prime_pow Nat.prime_three (by omega)]; simp [mul_comm]
-  apply orderOf_eq_of_pow_and_pow_div_prime (by positivity)
+  apply orderOf_eq_of_pow_and_pow_div_prime
   · rw [← he]; exact ZMod.pow_totient _
   intro p hp hp' hpw
   have hpow : (2:ℕ)^(2*3^j/p) ≡ 1 [MOD 3^(j+1)] := by
@@ -42,7 +43,7 @@ theorem binary_order (j : ℕ) (hc : Nat.Coprime 2 (3^(j+1))) :
         show (2:ℕ)^2 = 4 by rfl] at hpow
       have hlt : 1 < 4^(3^j) := Nat.one_lt_pow (by positivity) (by decide)
       have hv := (Nat.modEq_iff_dvd' hlt.le).mp hpow.symm
-      rw [padicValNat_dvd_iff_le (by omega : 4^(3^j)-1 ≠ 0), lift_four] at hv
+      rw [multiplicity_dvd_iff_le (by omega : 4^(3^j)-1 ≠ 0), ← Nat.padicValNat_def, lift_four] at hv
       omega
 
 def modulus (j : ℕ) := cyclotomic (3^(j+1)) Bit

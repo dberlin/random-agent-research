@@ -190,9 +190,9 @@ theorem same_answer (m : d.message w b = d.message u b) (h : prior j w = prior j
 theorem identical (m : d.message w b = d.message u b) (h : prior j w = prior j u)
     (hj : j<T) (ij : i≤j) (hr : r≤b) : d.batch w i r = d.batch u i r := by
   induction i using Nat.strong_induction_on generalizing r with
-  | h i prev =>
+  | ind i prev =>
     induction r using Nat.strong_induction_on with
-    | h r ih =>
+    | ind r ih =>
       have same := fun c (l : c<r) => ih c l (l.le.trans hr)
       have equal := d.test_eq h m ij
       have hist : (d.test w i).hist (d.table w i) r = (d.test w i).hist (d.table u i) r := by

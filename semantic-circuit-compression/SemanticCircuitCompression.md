@@ -184,18 +184,13 @@ Here $0\le v(x)<1$ and $-\ln(1-v)\ge v+v^2/2$. To sum through $s$, note that $p_
 
 ## Reproduction
 
-Run `tectonic main.tex` to typeset the paper. The two Lean projects have independent pins. For the original standard-library finite counting proofs, run this in `semantic-circuit-compression/`:
+Run `tectonic main.tex` to typeset the paper. Both projects use Lean 4.36.0. With Elan installed, run these commands from `semantic-circuit-compression/` to build the standard-library counting proofs and then the complete proof with Mathlib:
 
 ```sh
-.toolchain/lean-4.24.0-windows/bin/lake.exe --wfail build
+lake --wfail build
+cd Complete
+lake exe cache get
+lake --wfail build
 ```
-
-For the Lean 4.35.0 and Mathlib project, run this in `semantic-circuit-compression/Complete/` with the shared local package cache:
-
-```sh
-../../supplement/.toolchain/lean-4.35.0-windows/bin/lake.exe --packages=E:/sources/papersandlean/.lake/local.json --wfail build
-```
-
-On a fresh checkout with Elan, use `lake --wfail build` in the corresponding directory, running `lake exe cache get` first in `Complete/`.
 
 The nested project proves the rounded bounds by an alternative code. It expands the larger remaining dependency cone first, uses a triangular rank for disjoint equal-size cones, and gives late references wider intervals to pay for repeated uses. This avoids testing functional equivalence and does not require independence of the hit events. See `BinaryBound.function_count` in [Headline.lean](Complete/Headline.lean) and `BinaryBound.uniform_decoder` in [Uniform.lean](Complete/Uniform.lean). The cost is for the explicit bounded-word evaluation model in [Work.lean](Complete/Work.lean) and [Uniform.lean](Complete/Uniform.lean), with a cubic bit charge per word operation, not a measurement of the Lean runtime.

@@ -155,7 +155,8 @@ theorem F_ins (U : Vec I) (a b : Bool) (i : I) (S : Finset I) (hi : i ∉ S) :
   have hx (k : Coord I) : x (a,b,{i}) k = x (a,b,∅) k + unitBit i k :=
     x_insert a b ∅ i (notMem_empty _) k
   have hc (d : Bool) (V : Finset I) : x (a,b,V) (some (.inl d)) = x (I := I) (a,b,∅) (some (.inl d)) := by cases d <;> rfl
-  simp only [L, Pi.add_apply, Pi.sub_apply, sum_apply, F, e, P, score, hc, hw, he, ho,
+  rw [Pi.add_apply, Finset.sum_apply]
+  simp only [L, Pi.add_apply, Pi.sub_apply, F, e, P, score, hc, hw, he, ho,
     G.qins i S hi, Q_empty, Q_one, x_insert a b S i hi, hx, Nat.cast_add, Nat.cast_zero,
     Nat.cast_sum, sum_sub_distrib, sum_add_distrib, ← mul_sum, ← sum_mul]
   rw [x_set a b S t.1, x_set a b S t.2]

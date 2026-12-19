@@ -17,7 +17,7 @@ noncomputable def cone (l : List (Step n)) (S : List (Table n)) (x : Table n) : 
 
 theorem dep_self (l : List (Step n)) (x) : dep l x x := fun _ _ h => h
 
-theorem dep_down (l : List (Step n)) (x) : Down l (dep l x) := by
+theorem dep_down (l : List (Step n)) (x) : Down l {y | dep l x y} := by
   intro a u v
   exact ⟨fun T h t => (h _ u (v T h t)).1,fun T h t => (h _ u (v T h t)).2⟩
 
@@ -64,8 +64,8 @@ theorem Oriented.ready (u : Oriented l a) {T} (g : Down l T) (e : a.value ∈ T)
 theorem Best.cones (h : Best (inputs n) l f) (u : Oriented l a) (v : a.value ∉ S) :
     cone l S a.value = insert a.value (cone l S a.x ∪ cone l S a.y) ∧
     a.value ∉ cone l S a.x ∪ cone l S a.y := by
-  have j : a.ready (dep l a.value) := u.ready (dep_down _ _) (dep_self l _)
-  have k : Down l (insert a.value (dep l a.x ∪ dep l a.y)) := by
+  have j : a.ready {z | dep l a.value z} := u.ready (dep_down _ _) (dep_self l _)
+  have k : Down l (insert a.value ({z | dep l a.x z} ∪ {z | dep l a.y z})) := by
     intro b t m
     have g := (dep_down l a.x).union (dep_down l a.y)
     rcases m with m|m
@@ -204,7 +204,7 @@ theorem Best.dfs (h : Best (inputs n) l f) (c : ℕ) (s : Down l {z | z ∈ S})
     (base : ∀ z ∈ inputs n,z ∈ S) (hd : 3 ≤ S.length)
     (r : x ∈ stock (inputs n) l) : ∃ t p,Drawn l S x c t p := by
   induction k : (cone l S x).card using Nat.strong_induction_on generalizing S x with
-  | h size ih =>
+  | ind size ih =>
     by_cases e : x ∈ S
     · have ce : cone l S x = ∅ := by
         ext y; simp only [cone_mem,notMem_empty,iff_false]
@@ -232,7 +232,7 @@ theorem Best.dfs (h : Best (inputs n) l f) (c : ℕ) (s : Down l {z | z ∈ S})
     have df : cone l T a.y = cone l S a.y \ cone l S a.x := by
       ext j; simp only [T,cone_mem,List.mem_append,mem_sdiff,← List.mem_toFinset (l:=u.vals),hu.vals]; tauto
     have st : Down l {z | z ∈ T} := by
-      have eq : {z | z ∈ T} = {z | z ∈ S} ∪ dep l a.x := by
+      have eq : {z | z ∈ T} = {z | z ∈ S} ∪ {z | dep l a.x z} := by
         ext j; change j ∈ T ↔ j ∈ S ∨ dep l a.x j
         simp only [T,List.mem_append,← List.mem_toFinset (l:=u.vals),hu.vals,cone_mem]; tauto
       rw [eq]; exact s.union (dep_down _ _)

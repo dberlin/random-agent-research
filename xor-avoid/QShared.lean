@@ -29,7 +29,7 @@ theorem expand_iso [Nonempty J] (e : J ↪ Wire m) : Isometry (expandBy (I:=I) e
   have p : (Fintype.card J:ℂ) * ((scale J:ℂ)*(scale J:ℂ))=1 := by
     rw [← Complex.ofReal_mul,← sq,scale_sq,Complex.ofReal_inv,Complex.ofReal_natCast,mul_inv_cancel₀ (by exact_mod_cast (Fintype.card_pos (α:=J)).ne')]
   simp only [Matrix.mul_apply,Fintype.sum_prod_type,conjTranspose_apply,expandBy,of_apply]
-  rw [one_apply]; by_cases h : i=j
+  rw [Matrix.one_apply]; by_cases h : i=j
   · subst j; rw [ite_eq_left rfl,sum_comm]
     have q (a : Prop) [Decidable a] (u : ℂ) : star (if a then u else 0)*(if a then u else 0)=
         if a then star u*u else 0 := by split <;> simp

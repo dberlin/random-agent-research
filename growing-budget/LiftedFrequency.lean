@@ -15,7 +15,7 @@ abbrev Freq (Q : Finset ℕ) := (q : ↥Q) × {k : ℕ // 0 < k ∧ k < q.val}
 variable {t h m : ℕ} {Q : Finset ℕ}
 
 instance numFintype (q : ℕ) : Fintype {k : ℕ // 0 < k ∧ k < q} :=
-  Fintype.ofFinset (Ioo 0 q) (fun _ => mem_Ioo)
+  Fintype.subtype (Ioo 0 q) (fun _ => mem_Ioo)
 
 def freq (x : Freq Q) : ℚ := x.2.val / (x.1.val : ℚ)
 

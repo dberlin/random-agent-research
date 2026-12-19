@@ -26,7 +26,7 @@ def width (m : ℕ) := 2*3^(Nat.clog 3 ((11*m+1)/2))
 theorem width_bounds (hm : 1 ≤ m) : 11*m ≤ width m ∧ width m < 33*m := by
   have hlo := Nat.le_pow_clog (by decide : 1 < 3) ((11*m+1)/2)
   have hx : 1 < (11*m+1)/2 := by omega
-  have hhi := Nat.pow_pred_clog_lt_self (by decide : 1 < 3) hx
+  have hhi := Nat.pow_pred_clog_lt_self 3 hx
   have hu := Nat.clog_pos (by decide : 1 < 3) hx
   unfold width; constructor
   · omega

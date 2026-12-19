@@ -25,7 +25,7 @@ private theorem before (n i r : Nat) (h : r ≤ i) : missing n i r = total n r :
   | succ r ih =>
     have lt : ¬ i ≤ r := by omega
     change missing n i r * (if i ≤ r then n+r-1 else n+r) = total n r * (n+r)
-    rw [if_neg lt, ih (by omega)]
+    rw [ite_eq_right lt, ih (by omega)]
 
 /-- The probability of missing i is (n+i−1)/(n+s), for 1 ≤ i ≤ s. -/
 theorem missing_fraction (n i s : Nat) (h : i ≤ s) :
@@ -35,14 +35,14 @@ theorem missing_fraction (n i s : Nat) (h : i ≤ s) :
   | zero =>
     change missing n i i * (if i ≤ i then n+i-1 else n+i) * (n+i) =
       total n i * (n+i) * (n+i-1)
-    rw [if_pos (Nat.le_refl i), before n i i (Nat.le_refl i)]
+    rw [ite_eq_left (Nat.le_refl i), before n i i (Nat.le_refl i)]
     ac_rfl
   | succ k ih =>
     let s := i+k
     have step : i ≤ s+1 := by unfold s; omega
     change missing n i (s+1) * (if i ≤ s+1 then n+(s+1)-1 else n+(s+1)) * (n+(s+1)) =
       total n (s+1) * (n+(s+1)) * (n+i-1)
-    rw [if_pos step, show n+(s+1)-1 = n+s by omega, ih (Nat.le_add_right i k)]
+    rw [ite_eq_left step, show n+(s+1)-1 = n+s by omega, ih (Nat.le_add_right i k)]
     ac_rfl
 
 /-- Sum over i=1,...,m. Equivalently, count (word, missing gate) pairs. -/

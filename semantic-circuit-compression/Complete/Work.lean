@@ -121,7 +121,7 @@ theorem visit (c : ℕ) (hd : d+k≤2*N) (hk : k≤N) (hz : z≤bound N) :
     ∃ t,Visit N c d k z a t ∧ t ≤ (2*k+1)*(10000*(N+1)^5) ∧
       a.obj.gates=k ∧ a.start≤z ∧ a.width≤44^(k+1) := by
   induction k using Nat.strong_induction_on generalizing d z with
-  | h k ih =>
+  | ind k ih =>
     cases k with
     | zero =>
       simp only [unrank]; refine ⟨_,Visit.leaf hd hz,?_,rfl,?_,?_⟩

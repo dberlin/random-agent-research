@@ -144,7 +144,7 @@ theorem planted_density (bad : Query s × Ω → Prop) :
 theorem clog_bound {x : ℕ} (hx : 1 ≤ x) : 2^Nat.clog 2 x ≤ 2*x := by
   by_cases he : x = 1
   · simp [he]
-  have lt := Nat.pow_pred_clog_lt_self (by decide : 1 < 2) (show 1 < x by omega)
+  have lt := Nat.pow_pred_clog_lt_self 2 (show 1 < x by omega)
   have h : Nat.clog 2 x ≠ 0 := by
     intro e
     have t := Nat.le_pow_clog (by decide : 1 < 2) x

@@ -25,7 +25,7 @@ private theorem restrict_valid {T U V : Set (Table n)} (h : valid T l) (d : Down
 theorem Best.need (h : Best (inputs n) l f) (j : x ∈ stock (inputs n) l)
     (out : ∃ b,f=flip b x) (m : a ∈ l) : dep l x a.value := by
   let q := fun a : Step n => decide (dep l x a.value)
-  have w := restrict_valid h.1.1 (dep_down l x) (Set.inter_subset_left (t:=dep l x))
+  have w := restrict_valid h.1.1 (dep_down l x) (Set.inter_subset_left (t:={y | dep l x y}))
   obtain ⟨b,rfl⟩ := out
   have u : x ∈ stock (inputs n) (l.filter q) := by
     rcases j with j|⟨a,m,rfl⟩
