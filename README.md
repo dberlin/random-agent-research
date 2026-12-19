@@ -1,14 +1,15 @@
 # Papers and Lean proofs
 
-Forty-three papers on complexity theory, communication, coding, and discrete optimization. Each headline result links to the manuscript or its source directory. Each paper can be compiled separately.
+Forty-six papers on complexity theory, communication, coding, and discrete optimization. Each headline result links to the manuscript or its source directory. Each paper can be compiled separately.
 
 | Headline result | PDF |
 |---|---|
 | [Bounded approximate degree multiplies up to constant factors under block composition of arbitrary partial Boolean functions.](partial-composition/) | [PDF](partial-composition/paper.pdf) |
 | [Polynomial-size nondeterministic branching programs need $\Omega(n\log\log n/(\log\log\log n)^2)$ bit tests for primality.](growing-budget/) | [PDF](growing-budget/paper.pdf) |
 | [Subexponential lists do not increase the zero-error feedback capacity of the adversarial Z-channel over unique decoding.](feedback-converse/Paper.typ) | [PDF](feedback-converse/Paper.pdf) |
+| [For biased bits erased at the entropy threshold, the minimum divergence from erased fair bits over causal encoders with $W$ states is $\Theta(\sqrt n+n/(1+\log W))$.](critical-memory/) | [PDF](critical-memory/paper.pdf) |
 | [Facet recognition is DP-complete for correlation and complete-graph cut polytopes. Six coefficient values suffice in correlation coordinates.](correlation-facets/) | [PDF](correlation-facets/paper.pdf) |
-| [For $1\le g\le K\le 2^{\lfloor n/4\rfloor}$, distinguishing at most $K$ errors from at least $K+g$ errors in the best small circuit for an $n$-input truth table takes $\min\{K,(K/g)^2\}$ bits in one pass, up to polylogarithmic factors.](noisy-distance/Paper.typ) | [PDF](noisy-distance/Paper.pdf) |
+| [For $n\le s\le n^c$ with fixed $c$ and $1\le g\le K\le 2^{\lfloor n/4\rfloor}$, distinguishing at most $K$ errors from at least $K+g$ errors in the best $s$-gate fit to an $n$-input truth table takes $\min\{K,(K/g)^2\}$ bits in one lexicographic pass, up to factors polynomial in $n$.](noisy-distance/Paper.typ) | [PDF](noisy-distance/Paper.pdf) |
 | [Both colors of one balanced Boolean family of degree at most five require exponential-size nondeterministic branching programs at every fixed linear deadline.](boolean-transfer/) | [PDF](boolean-transfer/paper.pdf) |
 | [For one efficient Boolean family with certificate complexity $K\le N^{1/2+\varepsilon}$, search at $K$ characterizes heuristic schemes for all of DistNP. At $K+1$, eventual or infinitely-often success characterizes the absence of infinitely-often or ordinary one-way functions, respectively. At $K+2$, deterministic search always succeeds.](adjacent-budgets/Paper.typ) | [PDF](adjacent-budgets/Paper.pdf) |
 | [Redirecting one wire can make Resolution proofs exponentially longer without changing any wire’s function. Every clause is indispensable in both encodings.](wire-criticality/Paper.typ) | [PDF](wire-criticality/Paper.pdf) |
@@ -22,7 +23,9 @@ Forty-three papers on complexity theory, communication, coding, and discrete opt
 | [Reducing negative mass in a signed table is NP-hard even with one negative count and pairwise marginal errors up to $\alpha$ times the mass removed for any fixed $0\le\alpha<1$.](signed-repair/) | [PDF](signed-repair/paper.pdf) |
 | [For every oracle from $n$ to $n+1$ bits, the least key of a polynomial-time comparable order on $2n+O(\log n)$-bit keys encodes a missing output.](linear-avoid/Paper.typ) | [PDF](linear-avoid/Paper.pdf) |
 | [For $p>d\ge3$, the fewest pair interactions needed to put the $p$-bit cube in convex position in $\mathbb R^d$ are attained by $d-1$ balanced blocks.](cube-interactions/) | [PDF](cube-interactions/paper.pdf) |
+| [Any two unsatisfiable CNFs transfer their Resolution lengths, up to additive linear overhead, to minimally unsatisfiable formulas differing in one literal. The fewest corresponding deletions that distinguish their model sets equal the smaller minimum violation count of the inputs.](minimal-neighbors/Paper.typ) | [PDF](minimal-neighbors/Paper.pdf) |
 | [All $2^n$ cuts can win uniquely in a two-parameter source-sink monotone network with $O(n)$ bits per datum. This order is optimal.](linear-cut-data/) | [PDF](linear-cut-data/paper.pdf) |
+| [With fixed sink capacities and two linear source parameters sharing a direction of strict increase, making every cut uniquely optimal somewhere forces $\Omega(n^2)$ fixed integer internal capacities to use $\Omega(n)$ bits each.](cut-capacity-tail/) | [PDF](cut-capacity-tail/paper.pdf) |
 | [Bounded-error randomized branching programs with sublinear space need superlinear query time for both small-divisor detection and primality.](randomized-divisor-bounds/) | [PDF](randomized-divisor-bounds/paper.pdf) |
 | [Given normalized residual entropy at least $\lambda$, within $O(\delta^{-1}\log(1/\lambda)+1)$ available retention doublings some maximizing label tuple has conditional total correlation at most $\delta$ times its residual entropy, regardless of the number of tuples.](restriction-envelope/Paper.typ) | [PDF](restriction-envelope/Paper.pdf) |
 | [Polynomial-size nondeterministic branching programs accepting a constant fraction of $(m+1)$-bit primes in linear time also accept at least $2^m/m^{O(1)}$ composites by the same deadline.](local-acceptance/Paper.typ) | [PDF](local-acceptance/Paper.pdf) |

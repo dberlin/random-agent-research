@@ -1,17 +1,17 @@
-#set document(title: "Testing distance to small circuits in one pass")
+#set document(title: "A square-root gap separates two space regimes for testing distance to small circuits")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
-#set par(justify: true, leading: 0.58em)
+#set par(justify: true, leading: 0.54em)
 #set heading(numbering: "1.")
 #show heading.where(level: 1): set text(size: 14pt)
 #let opt = math.upright("OPT")
 #let gap = $min {K, (K/g)^2}$
 
-#align(center)[#text(size: 19pt, weight: "bold")[Testing distance to small circuits in one pass]
+#align(center)[#text(size: 19pt, weight: "bold")[A square-root gap separates two space regimes \ for testing distance to small circuits]
 
 19 December 2026]
 
-*Abstract.* How much memory does it take to tell whether a truth table is within $K$ errors of a small circuit or at least $K+g$ errors from every such circuit? Up to factors polynomial in $log N$, the answer in one pass is #gap bits, where $N=2^n$ is the table length, the gate budget is between $n$ and a fixed polynomial in $n$, and $1 <= g <= K <= 2^floor(n/4)$. The lower bound allows randomization. The upper bound is deterministic. The transition occurs at $g=sqrt(K)$: below it, listing the errors is essentially optimal; above it, a short signed sample suffices. For the lower bound we make the unread part of the table force a particular circuit. Its errors on the part already read then reveal the sign of a chosen Walsh coefficient.
+*Abstract.* Distinguishing a truth table within $K$ errors of a small circuit from one at least $K+g$ errors from every such circuit takes #gap bits in one lexicographic pass, up to factors polynomial in $log N$. Here $N=2^n$ is the table length, the gate budget lies between $n$ and a fixed polynomial in $n$, and $1 <= g <= K <= 2^floor(n/4)$. The lower bound allows randomization. The upper bound is deterministic. Earlier methods merge exact circuit descriptions of adjacent blocks. We allow errors in each block: below $g=sqrt(K)$, listing the errors is essentially optimal, while above it a short signed sample suffices. For the lower bound we make the unread part of the table force a particular circuit. Its errors on the part already read then reveal the sign of a chosen Walsh coefficient.
 
 = The memory needed to tolerate errors
 
