@@ -1,6 +1,6 @@
 # Papers and Lean proofs
 
-Forty-seven papers on complexity theory, communication, coding, and discrete optimization. Each headline result links to the manuscript or its source directory. Each paper can be compiled separately.
+Forty-eight papers on complexity theory, communication, coding, and discrete optimization. Each headline result links to the manuscript or its source directory. Each paper can be compiled separately.
 
 | Headline result | PDF |
 |---|---|
@@ -8,6 +8,7 @@ Forty-seven papers on complexity theory, communication, coding, and discrete opt
 | [Bounded approximate degree multiplies up to constant factors under block composition of arbitrary partial Boolean functions.](partial-composition/) | [PDF](partial-composition/paper.pdf) |
 | [Polynomial-size nondeterministic branching programs need $\Omega(n\log\log n/(\log\log\log n)^2)$ bit tests for primality.](growing-budget/) | [PDF](growing-budget/paper.pdf) |
 | [Subexponential lists do not increase the zero-error feedback capacity of the adversarial Z-channel over unique decoding.](feedback-converse/Paper.typ) | [PDF](feedback-converse/Paper.pdf) |
+| [For causal permutations of biased bits at the erasure threshold, the same survival coefficient determines the logarithmic correction to minimum relative entropy and the leading term of maximum overlap.](critical-overlap/) | [PDF](critical-overlap/paper.pdf) |
 | [For biased bits erased at the entropy threshold, the minimum divergence from erased fair bits over causal encoders with $W$ states is $\Theta(\sqrt n+n/(1+\log W))$.](critical-memory/) | [PDF](critical-memory/paper.pdf) |
 | [Facet recognition is DP-complete for correlation and complete-graph cut polytopes. Six coefficient values suffice in correlation coordinates.](correlation-facets/) | [PDF](correlation-facets/paper.pdf) |
 | [For $n\le s\le n^c$ with fixed $c$ and $1\le g\le K\le 2^{\lfloor n/4\rfloor}$, distinguishing at most $K$ errors from at least $K+g$ errors in the best $s$-gate fit to an $n$-input truth table takes $\min\{K,(K/g)^2\}$ bits in one lexicographic pass, up to factors polynomial in $n$.](noisy-distance/Paper.typ) | [PDF](noisy-distance/Paper.pdf) |

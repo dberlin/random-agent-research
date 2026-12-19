@@ -1,0 +1,41 @@
+name = "criticalOverlap"
+defaultTargets = ["CriticalOverlap"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[require]]
+name = "FormalPapers"
+git = "https://github.com/google-deepmind/formal-papers"
+rev = "6fbdced1be1cb1154052f19f5ca64052e32dc819"
+
+[[lean_lib]]
+name = "CriticalOverlap"
+roots = [
+  "Mask", "Packing", "HashFamily", "Capacity", "Energy", "Transfer", "Average",
+  "Barrier", "CriticalOverlap", "OptPacking", "OptEntropy", "Walk", "Endpoint",
+  "Survival", "CriticalSource", "Association", "Occupation", "CriticalRates",
+  "DensityTransfer", "RecordPrefix", "RecordSuffix", "MaskSplit", "Arcsine",
+  "RecordRate", "Clipping", "TwoStage", "ClippedOverlap", "OrderedMass",
+  "TruncatedLoad", "OrderedEntropy", "Escape", "PeakVisits", "EntropyBounds",
+  "RecordLikelihood", "ReturnBound", "EntropyTransfer", "NearEntropy", "WindowTail",
+  "Separated", "PeakWindow", "EdgeVisits", "LocalizationScale", "LocalizedEntropy", "BarrierLimit",
+  "GridLaw", "SurvivalScale", "GaussianGrid", "NormalSlope", "ScoreLaw", "BrownianGrid",
+  "KmtCompare", "SharpSurvival", "KilledKernel", "StripScale", "BarrierAlgebra",
+  "StripComparison", "EndpointEnvelopes", "SurvivalModulus", "IntegratedTests",
+  "SourceStage", "TestWidth", "ShiftedBarrier", "ClippedLimit", "ExitFactor",
+  "ZeroHeight", "SuffixWeights", "NormalizeTests", "ZeroSmoothing", "CommonRate",
+  "MaskChannel", "ChannelContinuity", "ChannelMaps", "ChannelShell", "ChannelScale",
+  "FiniteChannel", "GridCoupling", "GaussianTransfer", "WienerChannel", "PathSampling",
+  "ChannelGrid", "ChannelIdentity", "BlendMotion", "VarianceSplit", "ConditioningRate",
+  "ContinuousRate", "LogBlock", "RadialWindow", "IncrementEntropy", "HitReflection",
+  "KilledEndpoint", "RadialMoment", "RadialMass", "WindowLaw", "WeightLimit",
+  "ParameterLimit", "TripleIndependence", "FlowSplit", "GeometricBlocks", "BlockEntropy",
+  "ProductTests", "DrawIndependent", "WindowAverages", "BlockSums", "FiniteToReal",
+  "IntervalLaws", "PairTriples", "WindowIntegral", "InteriorLimit", "ProfileBounds",
+  "EventLogTests", "TestPrice", "ComplementPrice", "ComplementLimits", "VariationalKL",
+  "Orthogonal", "BesselIncrements", "MixedEntropy", "HiddenTail", "SeparatedTail",
+  "PositiveTest", "EntropyRate", "TheoremThree"
+]
