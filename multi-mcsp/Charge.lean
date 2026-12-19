@@ -30,7 +30,7 @@ private theorem edge_eq (hs : Separates S) (hg : Graph E) (he : e ∈ E) (ht : t
   eq_of_subset_of_card_le (edge_subset hs (by rw [hg t ht]; decide) h)
     (by rw [hg t ht, hg e he])
 
-private theorem count_targets (hs : Separates S) (hg : Graph E) (A : Finset (Finset D)) :
+theorem count_targets (hs : Separates S) (hg : Graph E) (A : Finset (Finset D)) :
     (targets S A E).card = A.card + E.card := by
   have hm : Function.Injective (mono (D := D)) := by
     intro a b h

@@ -3,6 +3,10 @@ module
 public import Reduction
 public import Tableau
 
+/- The `Run.cost` annotations assume indicator arrays for bit masks and ordered
+   endpoints for edges. Lean bounds the assigned counts; neither the storage
+   representation nor its machine operations are formalized here. -/
+
 @[expose] public section
 namespace Multi.Printer
 noncomputable section
@@ -12,8 +16,7 @@ open SignedRepair (Run)
 
 variable {α β : Type} {n : ℕ}
 
-/-- Full scans charge even failed tests. Finite sets of bit masks are stored as
-    indicator arrays; two-vertex sets are stored by their ordered endpoints. -/
+/-- Full scans charge even failed tests. -/
 def select (B : Finset α) (test : α → Run Bool) : Run (Finset α) :=
   ⟨B.filter (fun a => (test a).value = true), ∑ a ∈ B, (1 + (test a).cost)⟩
 

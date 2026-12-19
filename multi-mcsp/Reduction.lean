@@ -49,12 +49,25 @@ def emit (idx : D → ℕ) (idv : V → ℕ) (S : V → Finset D)
 theorem emit_length (idx : D → ℕ) (idv : V → ℕ) :
     (emit idx idv S A E).length = A.card + E.card := by simp [emit]
 
-theorem emit_correct (idx : D → ℕ) (idv : V → ℕ) (s : ℕ) :
-    realizes (emit idx idv S A E) s ↔ Fits (targets S A E) s := by
-  unfold realizes
-  suffices ((emit idx idv S A E).map readBits).toFinset = targets S A E by rw [this]
+private theorem emit_targets (idx : D → ℕ) (idv : V → ℕ) :
+    ((emit idx idv S A E).map readBits).toFinset = targets S A E := by
   ext f
   simp [emit, targets, Function.comp_def]
+
+theorem emit_correct (idx : D → ℕ) (idv : V → ℕ) (s : ℕ) :
+    realizes (emit idx idv S A E) s ↔ Fits (targets S A E) s := by
+  rw [realizes, emit_targets]
+
+/-- The decoded target set has as many members as the list has columns,
+    so no two printed truth tables coincide. -/
+theorem emit_nodup (idx : D → ℕ) (idv : V → ℕ) (hs : Separates S) (hg : Graph E) :
+    (emit idx idv S A E).Nodup := by
+  let decoded := (emit idx idv S A E).map readBits
+  have h : decoded.toFinset.card = decoded.length := by
+    unfold decoded
+    rw [emit_targets, count_targets hs hg, List.length_map, emit_length]
+  exact List.Nodup.of_map readBits
+    ((Multiset.toFinset_card_eq_card_iff_nodup (m := Multiset.ofList decoded)).mp h)
 
 /-- A nonempty conjunction of positive variables, with an optional guard. -/
 def Positive (u : Bits D) : Prop :=
@@ -112,15 +125,15 @@ def base (E : Finset (Finset (Fin n))) := (aux n).card + E.card
 theorem columns_length (E : Finset (Finset (Fin n))) : (columns E).length = base E :=
   emit_length ..
 
-/-- One deterministic list per graph, valid simultaneously at every budget. -/
+/-- One list of distinct positive conjunctions per graph, valid at every budget. -/
 theorem vertex_cover (hn : 2 ≤ n) {G : Finset (Finset (Fin n))} (hg : Graph G) :
-    (columns G ≠ []) ∧ (∀ u ∈ columns G, Positive u) ∧
+    columns G ≠ [] ∧ (columns G).Nodup ∧ (∀ u ∈ columns G, Positive u) ∧
     (columns G).length = base G ∧ base G ≤ 512*n + G.card ∧
     rows (CodeBit n) ≤ 2 * (2*n)^128 ∧
     ∀ s, realizes (columns G) s ↔ ∃ C, Cover G C ∧ base G + C.card ≤ s := by
   obtain ⟨ha,hs⟩ := aux_spec hn
-  refine ⟨?_,emit_positive _ _ (code_separates n) hg ha,columns_length _,
-    Nat.add_le_add_right hs _,code_rows_le hn, fun s => ?_⟩
+  refine ⟨?_, emit_nodup _ _ (code_separates n) hg, emit_positive _ _ (code_separates n) hg ha,
+    columns_length _, Nat.add_le_add_right hs _, code_rows_le hn, fun s => ?_⟩
   · apply List.ne_nil_of_length_pos
     rw [columns_length, base]
     have := card_pos.mpr (aux_nonempty hn); omega
@@ -133,7 +146,8 @@ theorem transfer_gap (hn : 2 ≤ n) {G : Finset (Finset (Fin n))} (hg : Graph G)
     (h : ∀ C, Cover G C → (d+1)*k < d*C.card) :
     ∀ s, realizes (columns G) s → (1030*d+1)*(base G + k) < (1030*d)*s := by
   intro s hs
-  obtain ⟨C,hc,hsize⟩ := ((vertex_cover hn hg).2.2.2.2.2 s).mp hs
+  obtain ⟨_, _, _, _, _, _, hcost⟩ := vertex_cover hn hg
+  obtain ⟨C,hc,hsize⟩ := (hcost s).mp hs
   have hbase : base G + k ≤ 1030*k := by
     unfold base; have := (aux_spec hn).2; omega
   have hm' := Nat.mul_le_mul_left (1030*d) hsize

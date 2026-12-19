@@ -3,6 +3,10 @@ module
 public import Codes
 public import RepairNP
 
+/- `Run.cost` records hand-assigned operation counts for the greedy code.
+   The value and arithmetic bounds are proved separately; the counts are not
+   derived from execution in a machine model. -/
+
 @[expose] public section
 namespace Multi.GreedyRun
 open Finset
@@ -10,9 +14,8 @@ open SignedRepair (Run)
 
 variable {L k : ℕ}
 
-/-- Count equal positions by a full scan. A word is stored as its base-32 rank;
-    even computing a digit by repeated division takes at most `4*L+1` steps.
-    Tuple lookup is charged separately in the previous-word loop. -/
+/-- Scan all positions, allowing `4*L+1` units per digit for repeated division
+    of a base-32 rank. Tuple lookup is charged in the previous-word loop. -/
 def matchesRun (x y : Greedy.Word L) : Run ℕ :=
   ⟨(univ.filter fun i => x i = y i).card, 1 + (4*L) * (2*(4*L+1)+1)⟩
 

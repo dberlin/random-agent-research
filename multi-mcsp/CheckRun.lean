@@ -3,6 +3,10 @@ module
 public import Verifier
 public import RepairNP
 
+/- `Run.cost` is a hand-assigned operation count. The bounds below concern
+   this annotation, not the execution of a machine. For example, `rowRun`
+   assigns eight units per row without deriving the cost of function lookup. -/
+
 @[expose] public section
 namespace Multi
 noncomputable section
@@ -71,9 +75,8 @@ def withWires (l : List (Bits D)) (f : List (Bits D) → Run Bool) : Run Bool :=
   let t := f w
   ⟨t.value, 4 * w.length + t.cost⟩
 
-/-- Rows are indexed by a guard and a bit mask. Each step generates the row
-    index, reads the proposed bit and up to two source bits, applies at most
-    one connective and compares. The row index fits in a table address. -/
+/-- The row allowance covers indexing by guard and mask, reading the proposed
+    bit and up to two source bits, applying one connective and comparing. -/
 def rowRun (u v : Bits D) : Run Bool :=
   scan (· && ·) true (fun p => ⟨u p == v p, 8⟩) (univ : Finset (Bool × Finset D)).toList
 
@@ -168,6 +171,7 @@ def verifyRun (out : List (Bits D)) (s : ℕ) (l : List (Bits D)) : Run Bool :=
     (combine (· && ·) ⟨decide (l.length ≤ s), l.length + s + 2⟩ (programRun l))
     (outputsRun out l)
 
+/-- Upper bound on the verifier's assigned count for unary-budget input size `z`. -/
 def verifyBudget (z : ℕ) :=
   2 + (2 + (z + z + 2) + cap z (gateCap z)) + (4 * z + cap z (cap z (cap z 8)))
 

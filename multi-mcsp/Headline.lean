@@ -4,6 +4,11 @@ public import Printer
 public import GreedyRun
 public import CheckRun
 
+/- `SignedRepair.Run` pairs a value with an independent natural number. The
+   operation counts below include the assigned `Machine.matrixWork` allowance;
+   their polynomial bounds do not certify execution times. The source machine's
+   acceptance clock is separate from these annotations. -/
+
 @[expose] public section
 namespace Multi
 noncomputable section
@@ -76,10 +81,11 @@ def reduce (M : Machine s a) (d : ℕ) (w : Word n) : Run (Instance (CodeBit (or
   let t := compile g (order s a d n - need d n)
   ⟨t.value, Machine.matrixWork d (order s a d n) + t.cost⟩
 
-def timeBound (s a d n : ℕ) :=
+/-- Common upper bound on the serialized instance size and the assigned count. -/
+def reductionCountBound (s a d n : ℕ) :=
   Machine.matrixWork d (order s a d n) + graphBound (order s a d n)
 
-theorem polynomial (s a d : ℕ) : Poly (timeBound s a d) := by
+theorem reductionCountBound_poly (s a d : ℕ) : Poly (reductionCountBound s a d) := by
   have v := order_poly s a d
   have p := v.add (.const 1)
   have b := (Poly.const 128).mul p
@@ -102,26 +108,31 @@ theorem polynomial (s a d : ℕ) : Poly (timeBound s a d) := by
 
 private theorem at_budget {G : Finset (Finset (Fin n))} (hn : 2 ≤ n) (hg : Graph G) (k : ℕ) :
     (∃ C, Cover G C ∧ C.card ≤ k) ↔ realizes (columns G) (base G + k) := by
-  rw [(vertex_cover hn hg).2.2.2.2.2]
+  obtain ⟨_, _, _, _, _, _, hcost⟩ := vertex_cover hn hg
+  rw [hcost]
   simp only [Nat.add_le_add_iff_left]
 
 theorem reduces (M : Machine s a) (d : ℕ) (w : Word n) :
     let t := reduce M d w
-    inputSize t.value.out t.value.budget ≤ t.cost ∧ t.cost ≤ timeBound s a d n ∧
-    t.value.out ≠ [] ∧ (∀ u ∈ t.value.out, Positive u) ∧
+    inputSize t.value.out t.value.budget ≤ reductionCountBound s a d n ∧
+    inputSize t.value.out t.value.budget ≤ t.cost ∧ t.cost ≤ reductionCountBound s a d n ∧
+    t.value.out ≠ [] ∧ t.value.out.Nodup ∧ (∀ u ∈ t.value.out, Positive u) ∧
     (M.Accepts w (SignedRepair.clock d n) ↔ realizes t.value.out t.value.budget) := by
   have hv := (order_bounds s a d n).1.trans (order_bounds s a d n).2
   have hg : Graph (graphOf M d w) := conflicts_graph _
-  have props := vertex_cover hv hg
+  obtain ⟨ne, nd, hp, _⟩ := vertex_cover hv hg
   intro t
-  refine ⟨(Nat.le_add_left ..).trans (Nat.le_add_left ..),
-    Nat.add_le_add_left (compile_cost _ _ hv (Nat.sub_le ..)) _, ?_⟩
+  have sz : inputSize t.value.out t.value.budget ≤ t.cost :=
+    (Nat.le_add_left ..).trans (Nat.le_add_left ..)
+  have count : t.cost ≤ reductionCountBound s a d n :=
+    Nat.add_le_add_left (compile_cost _ _ hv (Nat.sub_le ..)) _
+  refine ⟨sz.trans count, sz, count, ?_⟩
   simp only [t,reduce,Machine.indexed_eq,compile_value]
-  exact ⟨props.1,props.2.1,(machine_cover M d w).symm.trans (at_budget hv hg _)⟩
+  exact ⟨ne, nd, hp, (machine_cover M d w).symm.trans (at_budget hv hg _)⟩
 
-/-- NP membership in the verifier formulation. Each witness consists of
-    at most `budget` full columns. The size field counts bits, not columns. -/
-def InNP : Prop :=
+/-- Verifier correctness, witness bit length and a polynomial bound on the
+    assigned operation count. The gate budget is unary in `inputSize`. -/
+def VerifierSpec : Prop :=
   Poly verifyBudget ∧ ∀ (D : Type) [Fintype D] (out : List (Bits D)) (budget : ℕ), out ≠ [] →
     let z := inputSize out budget
     (realizes out budget ↔ ∃ l : List (Bits D), l.length ≤ budget ∧
@@ -129,19 +140,21 @@ def InNP : Prop :=
     ∀ l : List (Bits D), l.length ≤ budget → l.length * rows D ≤ z^2 ∧
       (verifyRun out budget l).cost ≤ verifyBudget z
 
-/-- A single uniform deterministic many-one map per polynomial-clock language,
-    with polynomial running time and a conjunction at every output. -/
-def HardOnConjunctions : Prop :=
+/-- One map per source language, preserving membership and producing distinct
+    positive conjunctions. The polynomial bounds both the full unary-budget
+    instance size and the assigned operation count. -/
+def ReductionSpec : Prop :=
   ∀ L : SignedRepair.Language, SignedRepair.NP L → ∃ s a d : ℕ, ∃ M : Machine s a,
-    Poly (timeBound s a d) ∧ ∀ n (w : Word n),
+    Poly (reductionCountBound s a d) ∧ ∀ n (w : Word n),
       let t := reduce M d w
-      inputSize t.value.out t.value.budget ≤ t.cost ∧ t.cost ≤ timeBound s a d n ∧
-      t.value.out ≠ [] ∧ (∀ u ∈ t.value.out, Positive u) ∧
+      inputSize t.value.out t.value.budget ≤ reductionCountBound s a d n ∧
+      inputSize t.value.out t.value.budget ≤ t.cost ∧ t.cost ≤ reductionCountBound s a d n ∧
+      t.value.out ≠ [] ∧ t.value.out.Nodup ∧ (∀ u ∈ t.value.out, Positive u) ∧
       (L n w ↔ realizes t.value.out t.value.budget)
 
-/-- Multi-output circuit minimization is NP-complete under deterministic
-    polynomial-time reductions. -/
-theorem multi_mcsp_np_complete : InNP ∧ HardOnConjunctions := by
+/-- Correctness of the verifier and reduction, polynomial witness and output
+    sizes, and polynomial bounds on hand-assigned counts, not machine steps. -/
+theorem multi_mcsp_spec : VerifierSpec ∧ ReductionSpec := by
   constructor
   · refine ⟨verifyBudget_poly, ?_⟩
     intro D _ out b ne z
@@ -153,13 +166,13 @@ theorem multi_mcsp_np_complete : InNP ∧ HardOnConjunctions := by
       rw [sq]
       exact Nat.mul_le_mul (by unfold z inputSize; omega) (by unfold z inputSize; omega)
   · rintro L ⟨s,a,d,M,hM⟩
-    refine ⟨s,a,d,M,polynomial s a d,fun n w => ?_⟩
-    obtain ⟨sz,tm,ne,hp,ok⟩ := reduces M d w
-    exact ⟨sz,tm,ne,hp,(hM n w).trans ok⟩
+    refine ⟨s,a,d,M,reductionCountBound_poly s a d,fun n w => ?_⟩
+    obtain ⟨size, sz, count, ne, nd, hp, ok⟩ := reduces M d w
+    exact ⟨size, sz, count, ne, nd, hp, (hM n w).trans ok⟩
 
 #print axioms vertex_cover
 #print axioms transfer_gap
-#print axioms multi_mcsp_np_complete
+#print axioms multi_mcsp_spec
 
 end
 end Multi

@@ -121,7 +121,8 @@ theorem verify_iff (out : List (Bits D)) (s : ℕ) :
 
 def rows (D : Type) [Fintype D] := Fintype.card (Bool × Finset D)
 
-/-- Unary dimensions and threshold, plus the explicitly supplied table. -/
+/-- The data width, gate budget `s` and output count are unary. Include three
+    separators and every bit of every output table, including both guard values. -/
 def inputSize (out : List (Bits D)) (s : ℕ) :=
   Fintype.card D + s + 3 + out.length + out.length * rows D
 
