@@ -1,6 +1,10 @@
 # Papers and Lean proofs
 
-Forty-eight papers on complexity theory, communication, coding, and discrete optimization. Each headline result links to the manuscript or its source directory. Each paper can be compiled separately.
+Papers on complexity theory, communication, coding, and discrete optimization. Each headline result links to the manuscript or its source directory. Each paper can be compiled separately.
+
+Some of these are quite useful or important (multi-mcsp for example, resolves a significant open question), some of these don't matter at all and were simply results proved along the way to something i was personally interested in.  
+I use an auto-formalization workflow, and then those that are truly worth it, i have a few adversarial review rounds done on the formalizations.
+They are listed roughly in order of how much i think anyone else would care about them.
 
 | Headline result | PDF |
 |---|---|
