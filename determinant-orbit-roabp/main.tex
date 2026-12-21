@@ -1,0 +1,649 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\Mat}{\mathrm M}
+\newcommand{\Det}{\Delta}
+\hypersetup{pdftitle={The determinant and the Pfaffian in affine orbits of read-once oblivious algebraic branching programs}}
+\title{The determinant and the Pfaffian in affine orbits of\\read-once oblivious algebraic branching programs}
+\author{}
+\date{\vspace{-3em}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $\Det_d$ be the determinant of a $d\times d$ matrix of independent variables. We show that over every field, every read-once oblivious algebraic branching program (ROABP) that computes $\Det_d(Ax+b)$ for an invertible affine change of variables $x\mapsto Ax+b$, in any variable order, has width at least $B_{\lfloor d/2\rfloor}=\Omega(2^d/\sqrt d)$, where $B_t$ is an explicit count of pairs of subsets of $\{1,\ldots,t\}$. The bound survives any number of dummy variables added before the change of variables. The row order gives width $\binom{d+1}{\lfloor (d+1)/2\rfloor}$ without any change of variables, so the minimum width over the affine orbit of the determinant is $\Theta(2^d/\sqrt d)$. In terms of the number $n=d^2$ of variables this is an explicit lower bound $2^{\Omega(\sqrt n)}$ for orbits of ROABPs. Without dummy variables the bound also holds for the Zariski closure of the union of these orbits in each space of bounded degree. The proof bounds the coefficient rank of $\Det_d(Z+A+B)$ across two half-dimensional spaces $A\in U$, $B\in V$ of matrices, maximized over the translation $Z$. A simultaneous torus degeneration and shears reduce any pair of spaces to two north-west Ferrers diagrams, and a band of cells common to all such diagrams carries many complementary pairs of nonvanishing minors. A shorter argument, based on a sharp simultaneous compression of matrix spaces, gives the bound $\binom{2r}{r}$ with $r\approx(1-1/\sqrt2)d$; it is the larger of the two for most $d\le45$, and the exact value of $B_{\lfloor d/2\rfloor}$ is larger for all $d\ge46$. The proved constant in $\Omega(2^d/\sqrt d)$ is tiny, so we also tabulate $B_t$ exactly. For $2\le d\le 8$ a computer-assisted certificate gives the exact minimum of the cut rank over all pairs of half-dimensional spaces: $2,4,6,18,20,68,70$; for even $d$ these equal $\binom d{d/2}$. For the Pfaffian $\operatorname{Pf}_n$ of an $n\times n$ skew-symmetric matrix of variables we prove, by a degeneration to shifted graphs under simultaneous congruence and a deletion-closed minor, that the least ROABP width over all affine orbits, orders and paddings is $\Theta(\phi^n/\sqrt n)$, $\phi$ the golden ratio, attained by the row order; here the best single cut gives only $\Theta(2^{0.69202n}/\sqrt n)$, and the width bound comes from three nested cuts. The constants in the Pfaffian bounds are absolute but astronomically small.
+\end{abstract}
+
+\section{Setting and results}\label{sec:intro}
+
+Throughout, $F$ is a field and $K$ denotes an algebraically closed field containing $F$. All polynomials are formal polynomials; we never pass to functions on finite sets. For $d\ge2$ write $N=d^2$, identify $F^N$ with the space $\Mat_d(F)$ of $d\times d$ matrices by a fixed ordering of the entries, and let $\Det_d\in F[x_1,\ldots,x_N]$ be the determinant of the matrix of the $N$ variables.
+
+\begin{definition}
+An \emph{ROABP} of width at most $w$ on the variables $y_1,\ldots,y_n$ in the order $\pi$ (a permutation of $[n]$) is a product
+\[
+ H(y)=u\,M_1(y_{\pi(1)})\,M_2(y_{\pi(2)})\cdots M_n(y_{\pi(n)})\,v,
+\]
+where $u\in F^{1\times w_0}$ and $v\in F^{w_n\times1}$ are constant, each $M_k$ is a $w_{k-1}\times w_k$ matrix whose entries are univariate polynomials in $y_{\pi(k)}$, and $w_0,\ldots,w_n\le w$. A polynomial $f\in F[x_1,\ldots,x_n]$ lies in the \emph{affine orbit} of $H$ if $f(x)=H(Ax+b)$ for some $A\in\GL_n(F)$ and $b\in F^n$.
+\end{definition}
+
+Equivalently, $H(y)=f(A^{-1}(y-b))$, so asking for the least width of an ROABP in the affine orbit of which $f$ lies is the same as asking for the least width of an ROABP, in any order, computing some polynomial $f(Ax+b)$ of the affine orbit of $f$. Permutations of the variables are among the allowed $A$, so the order plays no role in this question. Factors and endpoints are arbitrary, so the definition agrees with the usual one up to padding the matrices by zeros.
+
+To add dummy variables, let $p\ge0$, $n=N+p$, and let $\rho:F^n\to\Mat_d(F)$ keep the first $N$ coordinates. The polynomial $\Det_d\circ\rho\in F[x_1,\ldots,x_n]$ is the determinant viewed in $n$ variables.
+
+For $t\ge1$ let $B_t$ be the number of ordered pairs $(I,J)$ of subsets of $[t]=\{1,\ldots,t\}$ with $|I|=|J|$ such that, if $i_1<\cdots<i_k$ and $j_1<\cdots<j_k$ list $I$ and $J$, and $i'_1<\cdots<i'_{t-k}$ and $j'_1<\cdots<j'_{t-k}$ list their complements, then
+\begin{equation}\label{eq:band}
+ 8|i_m-j_m|\le\min(i_m,t+1-i_m)\quad\text{and}\quad 8|i'_m-j'_m|\le\min(i'_m,t+1-i'_m)\qquad\text{for all }m.
+\end{equation}
+Pairs with $I=J$ qualify, so $B_t\ge2^t$; and $B_t\le\sum_k\binom tk^2=\binom{2t}t$.
+
+\begin{theorem}\label{th:main}
+Let $F$ be a field, $d\ge2$, $p\ge0$ and $n=d^2+p$. Let $r=d-\lfloor\sqrt{\lceil d^2/2\rceil}\rfloor$ and $t=\lfloor d/2\rfloor$. If an ROABP $H$ over $F$ on $n$ variables, in any order, satisfies $H(x)=\Det_d(\rho(Ax+b))$ for some $A\in\GL_n(F)$ and $b\in F^n$, then its width is at least
+\[
+ \max\left\{\binom{2r}{r},\,B_t\right\},\qquad\text{where}\qquad B_t\ge\max\left\{2^t,\ \frac{4^t}{12\cdot4^{8192}\sqrt t}\right\}.
+\]
+Conversely, $\Det_d$ is computed over $F$ by an ROABP of width $\binom{d+1}{\lfloor(d+1)/2\rfloor}$ in the row order, with one factor of degree at most one per variable. Hence the least width of an ROABP in whose affine orbit $\Det_d\circ\rho$ lies is $\Theta(2^d/\sqrt d)$, uniformly in $p$ and $F$.
+\end{theorem}
+
+Here $r=(1-1/\sqrt2)d+O(1)$ is the largest $j\le d$ with $(j-1)(2d-j+1)<\lfloor d^2/2\rfloor$ (Section~\ref{sec:elementary}). Both $r$ and $t$ are at least one, so the width is at least two: $\Det_d$ is never in the orbit of a product of univariate polynomials. Theorem~\ref{th:main} combines Theorem~\ref{th:elementary} (the bound $\binom{2r}{r}$), Theorem~\ref{th:sharp} (the bound $B_t$), Lemma~\ref{le:count} (the estimates for $B_t$) and Proposition~\ref{pr:upper} (the upper bound). The constant $4^{-8192}/12$ is far from the truth: the closed form exceeds $\binom{2r}r$ only for $d\ge39566$, whereas the exact value of $B_{\lfloor d/2\rfloor}$ exceeds $\binom{2r}{r}$ for all $d\ge46$ (Section~\ref{sec:numbers}). The two lower bounds are compared in Table~\ref{tab:bounds}.
+
+\begin{theorem}\label{th:border}
+Let $K$ be algebraically closed, $d\ge2$, $N=d^2$, $D\ge d$, and let $\mathcal P_D$ be the space of polynomials of degree at most $D$ in $K[x_1,\ldots,x_N]$ with its Zariski topology. Let $W$ be the set of polynomials of degree at most $D$ that lie in the affine orbit of an ROABP over $K$ on $N$ variables of width less than $\max\{\binom{2r}r,B_{\lfloor d/2\rfloor}\}$, with all orders, factors, endpoints and changes of variables allowed. Then $\Det_d$ does not lie in the Zariski closure of $W$ in $\mathcal P_D$.
+\end{theorem}
+
+Section~\ref{sec:pf} states and Section~\ref{sec:pfproofs} proves the analogous result for the Pfaffian (Theorem~\ref{th:pf}): its affine ROABP width is $\Theta(\phi^n/\sqrt n)$, while one cut only gives $\Theta(2^{0.69202n}/\sqrt n)$. Theorem~\ref{th:border} is proved in Section~\ref{sec:border}. It is stated without dummy variables, and Section~\ref{sec:scope} shows that it fails with polynomially many of them. Section~\ref{sec:scope} also records the limits of Theorem~\ref{th:main}: dummy variables must be added before the change of variables, and an injective linear map into many more variables is not covered (with up to $d^2/2$ extra variables a weaker bound survives, Proposition~\ref{pr:slice}).
+
+\paragraph{The method.} An ROABP of width $w$ in a fixed order is a sum of at most $w$ products of a polynomial in the first $k$ variables and a polynomial in the others, for every $k$. In the coordinates in which $\Det_d$ is evaluated, the first $k$ variables span a space of matrices, and we choose $k$ so that this space $U$ has dimension $h=\lfloor d^2/2\rfloor$; the remaining variables span a space containing an $h$-dimensional $V$. The change of variables may make $U$ and $V$ intersect, even coincide. The translation $b$ is not fixed in advance: shifting the input of the ROABP keeps it an ROABP of the same width, so we may use every translation $Z$. The question becomes: for any two $h$-dimensional spaces $U,V$ of matrices, is there a translation $Z$ for which $\Det_d(Z+A+B)$, with $A\in U$ and $B\in V$ in independent coordinates, has large coefficient rank across $A\mid B$? For $Z=0$ the answer can be no (Remark~\ref{re:zero}). Section~\ref{sec:elementary} answers it with a compression of both spaces onto all $r\times r$ matrices, Section~\ref{sec:sharp} with a degeneration to north-west Ferrers diagrams.
+
+\section{Coefficient rank and cuts}\label{sec:rank}
+
+For disjoint lists of variables $a=(a_1,\ldots,a_k)$ and $b=(b_1,\ldots,b_l)$ and $g\in K[a,b]$, let $C_{a|b}(g)$ be the matrix whose rows are indexed by monomials $a^\alpha$, whose columns are indexed by monomials $b^\beta$, and whose $(\alpha,\beta)$ entry is the coefficient of $a^\alpha b^\beta$ in $g$. Only finitely many rows and columns are nonzero, and we let $\rk_{a|b}(g)$ be the rank of $C_{a|b}(g)$.
+
+\begin{lemma}\label{le:rank}
+\begin{enumerate}
+\item[(a)] $\rk_{a|b}(g)$ is the least $s$ such that $g=\sum_{i=1}^s l_i(a)m_i(b)$ with polynomials $l_i,m_i$.
+\item[(b)] If $\phi$ and $\psi$ are lists of polynomials in new disjoint lists of variables $a'$ and $b'$, then $\rk_{a'|b'}g(\phi(a'),\psi(b'))\le\rk_{a|b}(g)$, with equality if $\phi$ and $\psi$ are invertible affine maps.
+\item[(c)] $\rk_{a|b}(\lambda g)=\rk_{a|b}(g)$ for $\lambda\ne0$, and the rank does not change under extension of the field or when variables that do not occur in $g$ are added to $a$ or to $b$.
+\item[(d)] If the coefficients of $g$ are polynomials in parameters $z$, then for each $w$ the set of parameter values at which $\rk_{a|b}(g)\le w$ is the common zero set of finitely many polynomials in $z$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) A product $l(a)m(b)$ has $C_{a|b}=xy^\top$ for the coefficient vectors $x,y$ of $l,m$, so a sum of $s$ products has rank at most $s$. Conversely a matrix of rank $s$ is a sum of $s$ outer products $x_iy_i^\top$, and $l_i=\sum_\alpha x_i(\alpha)a^\alpha$, $m_i=\sum_\beta y_i(\beta)b^\beta$ give $g$. (b) Substitute into a shortest decomposition from (a). For invertible affine maps apply the inequality to the inverse maps as well. (c) The first claim is clear; the rank of a matrix does not depend on the field containing its entries; added variables add zero rows or columns. (d) Restrict to the finitely many monomials of degree at most the degree of $g$ in $a$ and $b$; the condition is the vanishing of all $(w+1)$-minors, which are polynomials in $z$.
+\end{proof}
+
+\begin{lemma}[cuts]\label{le:cut}
+Let $H$ be an ROABP of width at most $w$ on $y_1,\ldots,y_n$ in the order $\pi$, and for $0\le k\le n$ let $E_k\subseteq K^n$ be spanned by the coordinate vectors $e_{\pi(1)},\ldots,e_{\pi(k)}$ and $E'_k$ by the others. For every $y_0\in K^n$ and all linear maps $\alpha:K^{s}\to E_k$ and $\beta:K^{s'}\to E'_k$,
+\[
+ \rk_{a|b}\,H\big(y_0+\alpha(a)+\beta(b)\big)\le w.
+\]
+\end{lemma}
+
+\begin{proof}
+Write $H=\sum_{i=1}^{w_k}P_i\,S_i$, where $P_i$ is the $i$-th entry of $uM_1\cdots M_k$, a polynomial in $y_{\pi(1)},\ldots,y_{\pi(k)}$, and $S_i$ is the $i$-th entry of $M_{k+1}\cdots M_nv$, a polynomial in the other variables. After the substitution, the coordinates $y_{\pi(1)},\ldots,y_{\pi(k)}$ depend only on $a$ and the others only on $b$. Apply Lemma~\ref{le:rank}(a).
+\end{proof}
+
+For linear subspaces $U,V\subseteq\Mat_d(K)$ with bases $U_1,\ldots,U_k$ and $V_1,\ldots,V_l$ put $A(a)=\sum_ia_iU_i$ and $B(b)=\sum_jb_jV_j$, with independent lists $a,b$ even if $U$ and $V$ intersect, and
+\[
+ R(U,V)=\max_{Z\in\Mat_d(K)}\rk_{a|b}\Det_d\big(Z+A(a)+B(b)\big).
+\]
+The maximum exists because the rank is at most the number of monomials of degree at most $d$ in $a$.
+
+\begin{lemma}\label{le:R}
+\begin{enumerate}
+\item[(a)] $R(U,V)$ does not depend on the bases, and $R(U,V)=R(V,U)$.
+\item[(b)] If $U'\subseteq U$ and $V'\subseteq V$, then $R(U',V')\le R(U,V)$.
+\item[(c)] $R(PUQ,PVQ)=R(U,V)$ for all $P,Q\in\GL_d(K)$.
+\item[(d)] Let $U_1(s),\ldots,U_k(s)$ and $V_1(s),\ldots,V_l(s)$ be matrices whose entries are polynomials in one variable $s$. Suppose that for every $s\ne0$ each list is linearly independent and the spaces $U(s),V(s)$ they span satisfy $R(U(s),V(s))\le w$, and that the lists are linearly independent at $s=0$. Then $R(U(0),V(0))\le w$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) A change of basis is an invertible linear substitution in $a$ or in $b$ (Lemma~\ref{le:rank}(b)); exchanging the roles of $a$ and $b$ transposes the coefficient matrix. (b) Bases of $U',V'$ extend to bases of $U,V$; set the extra variables to zero. (c) With the bases $PU_iQ$ and $PV_jQ$,
+\[
+\Det_d(Z+PA(a)Q+PB(b)Q)=\det P\det Q\,\Det_d(P^{-1}ZQ^{-1}+A(a)+B(b)),
+\]
+and $P^{-1}ZQ^{-1}$ ranges over $\Mat_d(K)$ with $Z$. (d) Fix $Z$. The coefficients of $\Det_d(Z+\sum_ia_iU_i(s)+\sum_jb_jV_j(s))$ are polynomials in $s$, so every $(w+1)$-minor of its coefficient matrix (restricted to monomials of degree at most $d$) is a polynomial in $s$. By hypothesis it vanishes for all $s\ne0$, hence identically, since $K$ is infinite. At $s=0$ the lists are bases, so the rank at $Z$ for $(U(0),V(0))$ is at most $w$.
+\end{proof}
+
+\begin{lemma}[translated cut]\label{le:translated}
+Let $H$ be an ROABP over $F$ of width at most $w$ on $n\ge d^2$ variables, and suppose $H(x)=\Det_d(Z_0+Lx)$ for a surjective linear map $L:F^n\to\Mat_d(F)$ and $Z_0\in\Mat_d(F)$. Then for every $m\le\lfloor d^2/2\rfloor$ there are subspaces $U,V\subseteq\Mat_d(K)$ of dimension $m$ with $R(U,V)\le w$.
+\end{lemma}
+
+\begin{proof}
+Work over $K$; the identity and the surjectivity persist. Let $E_k,E'_k$ be as in Lemma~\ref{le:cut}. The dimension of $L(E_k)$ is $0$ for $k=0$ and $N$ for $k=n$, and it grows by at most one from $k$ to $k+1$, since $L(E_{k+1})=L(E_k)+K\,L(e_{\pi(k+1)})$. Choose $k$ with $\dim L(E_k)=m$ and let $U=L(E_k)$. Since $L(E_k)+L(E'_k)=\Mat_d(K)$, the space $L(E'_k)$ has dimension at least $N-m\ge m$; let $V\subseteq L(E'_k)$ have dimension $m$. Choose bases $U_i=Lu_i$ and $V_j=Lv_j$ with $u_i\in E_k$ and $v_j\in E'_k$, and put $\alpha(a)=\sum_ia_iu_i$, $\beta(b)=\sum_jb_jv_j$. For $Z\in\Mat_d(K)$ choose $y_0$ with $Ly_0=Z-Z_0$. Then
+\[
+ H\big(y_0+\alpha(a)+\beta(b)\big)=\Det_d\big(Z+A(a)+B(b)\big),
+\]
+and Lemma~\ref{le:cut} bounds its rank by $w$ for every $Z$.
+\end{proof}
+
+If $H(x)=\Det_d(\rho(Ax+b))$ as in Theorem~\ref{th:main}, then $L=\rho A$ is surjective and $Z_0=\rho(b)$, so Lemma~\ref{le:translated} applies with any number $p$ of dummy variables. Theorem~\ref{th:main} therefore follows from lower bounds on $R(U,V)$ for pairs of spaces of dimension $h=\lfloor d^2/2\rfloor$, which occupy Sections~\ref{sec:elementary} and~\ref{sec:sharp}.
+
+\begin{remark}\label{re:zero}
+The maximum over $Z$ is essential. For $d=2$ and $U=V$ the matrices supported on the first row, $\Det_2(A+B)=0$, while $\Det_2(E_{22}+A+B)=a_1+b_1$ has rank two. In general, if $U=V$, the coefficient rank at $Z=0$ is the rank of $\Det_d(A+B)$ restricted to $U$, which vanishes whenever $U$ consists of singular matrices.
+\end{remark}
+
+\section{The elementary bound}\label{sec:elementary}
+
+Write $T_d(r)=(r-1)(2d-r+1)=d^2-(d-r+1)^2$ for $1\le r\le d$.
+
+\begin{lemma}[simultaneous compression]\label{le:compress}
+Let $K$ be an infinite field, $1\le r\le d$, and let $\mathcal U$ be a finite family of subspaces of $\Mat_d(K)$, each of dimension greater than $T_d(r)$. Then there are $X\in K^{d\times r}$ and $Y\in K^{r\times d}$ such that $YUX=\Mat_r(K)$ for every $U\in\mathcal U$.
+\end{lemma}
+
+\begin{proof}
+We use that finitely many nonzero polynomials over an infinite field have a common non-root (their product is a nonzero polynomial).
+
+\emph{One space.} Fix $U\in\mathcal U$. Choose distinct columns $j_1,\ldots,j_r$ as follows. At step $i\le r$ let $U_i=\{A\in U:Ae_{j_\ell}=0\text{ for }\ell<i\}$. It has codimension at most $(i-1)d$ in $U$, so
+\[
+ \dim U_i>T_d(r)-(i-1)d=(r-1)(d-i+1)+(r-i)(d-r+1)\ge(r-1)(d-i+1),
+\]
+as one checks by expanding. A matrix of $U_i$ is determined by its $d-i+1$ columns outside $\{j_1,\ldots,j_{i-1}\}$, so if each space $U_ie_j$ for such $j$ had dimension at most $r-1$ we would have $\dim U_i\le(r-1)(d-i+1)$. Choose $j_i$ with $W_i=U_ie_{j_i}$ of dimension at least $r$, and put $X=(e_{j_1},\ldots,e_{j_r})$. For each $i$ let $D_i\in K^{d\times r}$ have $r$ independent columns in $W_i$. The polynomial $\det(YD_i)$ in the entries of $Y$ is nonzero, since $D_i$ has a left inverse; choose $Y$ at which all $r$ of them are nonzero, so that $YW_i=K^r$ for every $i$. Given $C\in\Mat_r(K)$, start from $A^{(0)}=0$ and for $i=1,\ldots,r$ choose $A_i\in U_i$ with $YA_ie_{j_i}=Ce_i-YA^{(i-1)}e_{j_i}$, and put $A^{(i)}=A^{(i-1)}+A_i$. Since $A_i$ vanishes on the columns $j_\ell$, $\ell<i$, the earlier columns of $YA^{(i)}X$ are unchanged. Hence $YA^{(r)}X=C$ with $A^{(r)}\in U$.
+
+\emph{The family.} For $U\in\mathcal U$ with basis $B_1,\ldots,B_m$ consider the $r^2\times m$ matrix with columns the entries of $YB_jX$. It has rank $r^2$ exactly when $YUX=\Mat_r(K)$. By the first part some $r^2$-minor is nonzero at some $(X,Y)$, so it is a nonzero polynomial in the entries of $X$ and $Y$. The product of one such minor for each $U\in\mathcal U$ has a non-root.
+\end{proof}
+
+\begin{remark}\label{re:compress}
+The threshold is sharp, over every field. Let $U_0$ be spanned by the matrix units $E_{ij}$ with $i\le r-1$ or $j\le r-1$; it has dimension $T_d(r)$. For any $X,Y$ there are nonzero $\xi,\eta\in K^r$ with $(\xi^\top Y)_i=0$ and $(X\eta)_i=0$ for $i\le r-1$ ($r-1$ linear conditions on $r$ unknowns each). Then $\xi^\top YE_{ij}X\eta=(\xi^\top Y)_i(X\eta)_j=0$ for all units of $U_0$, while $C\mapsto\xi^\top C\eta$ is a nonzero functional on $\Mat_r(K)$; so $YU_0X\ne\Mat_r(K)$. $U_0$ is the sum of the space of matrices supported on the first $r-1$ rows and the space of those supported on the first $r-1$ columns.
+
+Both finiteness and infinitude are needed. Over a finite field $\mathbb F_q$ take $d=2$, $r=1$ and the $q+1$ lines spanned by $e_1v^\top$, $v$ running over representatives of the points of the projective line. For $X=x\in\mathbb F_q^{2}$ there is such a $v$ with $v^\top x=0$, and then $Ye_1v^\top X=0$. Over $\mathbb F_2$ these are the lines spanned by $E_{11}$, $E_{12}$ and $E_{11}+E_{12}$ (checked exhaustively in \texttt{Check.py}). Over an infinite field the infinite family of all these lines fails for the same reason. The proof of Theorem~\ref{th:main} applies Lemma~\ref{le:compress} only over $K$ and only to two spaces; no witness needs to lie over $F$.
+\end{remark}
+
+\begin{lemma}\label{le:sum}
+Let $S$ and $T$ be $r\times r$ matrices of independent variables. Over every field, $\rk_{S|T}\det(S+T)=\binom{2r}r$.
+\end{lemma}
+
+\begin{proof}
+Expanding each factor of each term of the Leibniz formula and grouping by the set $I$ of rows that contribute an entry of $S$ and by its image $J$,
+\begin{equation}\label{eq:laplace}
+ \det(S+T)=\sum_{j=0}^r\sum_{|I|=|J|=j}\epsilon_{I,J}\det S[I,J]\det T[I^c,J^c],
+\end{equation}
+with empty minors equal to one. Here $\epsilon_{I,J}=\pm1$: a permutation $\sigma$ with $\sigma(I)=J$ is $\tau_J\circ(\sigma_1\oplus\sigma_2)\circ\tau_I^{-1}$, where $\tau_I$ lists $I$ in increasing order followed by $I^c$ in increasing order and $\sigma_1,\sigma_2$ are the induced bijections $I\to J$ and $I^c\to J^c$ in these orders, so $\operatorname{sgn}\sigma=\operatorname{sgn}\tau_I\operatorname{sgn}\tau_J\operatorname{sgn}\sigma_1\operatorname{sgn}\sigma_2$. Each minor $\det S[I,J]$ is a nonzero polynomial: distinct bijections $I\to J$ give distinct monomials with coefficients $\pm1$. A monomial in the entries of $S$ determines the sets of rows and columns it uses, so the coefficient vectors of the $\binom{2r}r$ minors $\det S[I,J]$ have pairwise disjoint supports and are linearly independent; the same holds for the minors $\det T[I^c,J^c]$. By \eqref{eq:laplace}, $C_{S|T}(\det(S+T))=\sum\epsilon_{I,J}x_{I,J}y_{I,J}^\top$ with independent families $(x_{I,J})$ and $(y_{I,J})$, so its rank is the number of terms, $\sum_j\binom rj^2=\binom{2r}r$.
+\end{proof}
+
+\begin{proposition}\label{pr:elementary}
+Let $1\le r\le d$. If $U,V\subseteq\Mat_d(K)$ both have dimension greater than $T_d(r)$, then $R(U,V)\ge\binom{2r}r$.
+\end{proposition}
+
+\begin{proof}
+Let $w=R(U,V)$ and write $C=A(a)+B(b)$. For $P\in\GL_d(K)$ the polynomial $\det P\cdot\Det_d(P^{-1}+C)=\det(I_d+PC)$ has rank at most $w$ (Lemma~\ref{le:rank}(c)). Its coefficient matrix has entries polynomial in $P$, so each $(w+1)$-minor $q(P)$ vanishes on $\GL_d(K)$. Then $q(P)\det P$ vanishes on $\Mat_d(K)$, hence is the zero polynomial, so $q=0$. Thus $\rk\det(I_d+PC)\le w$ for every $P\in\Mat_d(K)$. Take $P=XY$ with $X,Y$ from Lemma~\ref{le:compress} applied to $\{U,V\}$. The identity
+\[
+ \det\begin{pmatrix}I_d&X\\-YC&I_r\end{pmatrix}=\det(I_d+XYC)=\det(I_r+YCX),
+\]
+obtained by eliminating either off-diagonal block with the adjacent identity block, gives $\rk\det(I_r+YA(a)X+YB(b)X)\le w$. The linear maps $a\mapsto YA(a)X$ and $b\mapsto YB(b)X$ onto $\Mat_r(K)$ have linear right inverses $\sigma_U,\sigma_V$. For $r\times r$ matrices $S,T$ of new variables substitute $a=\sigma_U(S-I_r)$ and $b=\sigma_V(T)$. This gives $\det(S+T)$ with rank at most $w$ (Lemma~\ref{le:rank}(b)), and Lemma~\ref{le:sum} finishes the proof.
+\end{proof}
+
+Since $T_d(j)<\lfloor d^2/2\rfloor$ is equivalent to $(d-j+1)^2>\lceil d^2/2\rceil$, that is, to $d-j+1\ge\lfloor\sqrt{\lceil d^2/2\rceil}\rfloor+1$, the largest $j\in[1,d]$ with $T_d(j)<\lfloor d^2/2\rfloor$ is $r=d-\lfloor\sqrt{\lceil d^2/2\rceil}\rfloor\ge1$. Since $\sqrt{\lceil d^2/2\rceil}$ differs from $d/\sqrt2$ by less than one, $r=(1-1/\sqrt2)d+O(1)$, and $\binom{2r}r\ge4^r/(2r+1)=2^{(2-\sqrt2)d-O(\log d)}$.
+
+\begin{theorem}\label{th:elementary}
+Under the hypotheses of Theorem~\ref{th:main}, the width of $H$ is at least $\binom{2r}r$.
+\end{theorem}
+
+\begin{proof}
+Lemma~\ref{le:translated} with $m=\lfloor d^2/2\rfloor>T_d(r)$ and Proposition~\ref{pr:elementary}.
+\end{proof}
+
+For $d=2,3,\ldots,8$ the bound is $2,2,6,6,6,6,20$. The proposition is tight for $d=2$ and $d=4$: there $r=d/2$, and Proposition~\ref{pr:rows} below gives spaces of dimension $h$ with $R=\binom d{d/2}=\binom{2r}r$. By Remark~\ref{re:compress} the compression threshold itself cannot be lowered, so improving the exponent $2-\sqrt2$ requires a different argument.
+
+\section{The upper bound}\label{sec:upper}
+
+\begin{proposition}\label{pr:upper}
+Over every field, $\Det_d$ is computed by an ROABP in the row order $x_{11},x_{12},\ldots,x_{1d},x_{21},\ldots,x_{dd}$ whose factors have entries of degree at most one and whose width is $\max_i\big(\binom d{i-1}+\binom di\big)=\binom{d+1}{\lfloor(d+1)/2\rfloor}$.
+\end{proposition}
+
+\begin{proof}
+For $0\le i\le d$ and an $i$-subset $T\subseteq[d]$ let $m_T$ be the minor of the matrix on rows $1,\ldots,i$ and columns $T$, with $m_\emptyset=1$. Expanding along row $i$, for $|T|=i$,
+\[
+ m_T=\sum_{j\in T}(-1)^{|\{s\in T\setminus\{j\}:s>j\}|}x_{ij}\,m_{T\setminus\{j\}},
+\]
+since $j$ is in position $1+|\{s\in T:s<j\}|$ of $T$ and $(-1)^{i+1+|\{s<j\}|}=(-1)^{|\{s>j\}|}$. During row $i$ keep a row vector $(a,b)$ with $a$ indexed by $(i-1)$-subsets and $b$ by $i$-subsets, starting from $a=(m_S)_S$ and $b=0$. The factor for $x_{ij}$ is the block matrix $\left(\begin{smallmatrix}I&x_{ij}N_j\\0&I\end{smallmatrix}\right)$, where $N_j$ has entry $(-1)^{|\{s\in S:s>j\}|}$ at $(S,S\cup\{j\})$ for $j\notin S$ and zero elsewhere. After $x_{id}$ we have $b=(m_T)_T$. The zero extension $a\mapsto(a,0)$ is folded into the factor of $x_{i1}$ and the projection $(a,b)\mapsto b$ into the factor of $x_{id}$; for $d\ge2$ these are different factors. The endpoints are $u=(1)$ and $v=(1)$, and the output is $m_{[d]}=\Det_d$. All signs are $\pm1$, so this works over every field. The dimensions are $\binom d{i-1}+\binom di=\binom{d+1}i$.
+\end{proof}
+
+Dropping the signs gives the same width for the permanent. Since $\binom{2k}k\le4^k/\sqrt{3k+1}$ for $k\ge1$ (induction on $k$) and $\binom{2k+1}k=\frac12\binom{2k+2}{k+1}$, the width is $O(2^d/\sqrt d)$. The script \texttt{Check.py} evaluates this program for $d\le6$.
+
+\begin{remark}
+For any invertible affine change of variables, the coefficient rank of $\Det_d(Z_0+Lx)$ across any cut is at most $\binom{2d}d$, by \eqref{eq:laplace} applied to the prefix and suffix parts. By Nisan's characterization of the width of an ROABP in a fixed order as the maximum coefficient rank over its cuts \cite{nisan,fs}, every polynomial in the affine orbit of $\Det_d$ has width at most $\binom{2d}d$ in every order. Proposition~\ref{pr:upper} is better by a factor of order $2^d$ but uses one order and no change of variables.
+\end{remark}
+
+\section{The sharpened bound}\label{sec:sharp}
+
+\begin{theorem}\label{th:sharp}
+Let $1\le t\le\lfloor d/2\rfloor$ and $d\le4(t+1)$. If $U,V\subseteq\Mat_d(K)$ both have dimension at least $dt$, then $R(U,V)\ge B_t$. Consequently the width in Theorem~\ref{th:main} is at least $B_{\lfloor d/2\rfloor}$.
+\end{theorem}
+
+The consequence follows from Lemma~\ref{le:translated}: for $t=\lfloor d/2\rfloor$ we have $dt=d^2/2$ if $d$ is even and $dt=\lfloor d^2/2\rfloor-t$ if $d$ is odd, so $\lfloor d^2/2\rfloor\ge dt$, and $d\le2t+1\le4(t+1)$. The rest of this section proves the first statement.
+
+\subsection{Reduction to north-west diagrams}
+
+Index the entries of $d\times d$ matrices by cells $(i,j)\in[d]^2$ and give the cell $(i,j)$ the weight $\lambda_{ij}=d(i-1)+(j-1)$. The weights are distinct, and $\lambda_{ij}=\alpha_i+\beta_j$ with $\alpha_i=d(i-1)$ and $\beta_j=j-1$. A \emph{coordinate space} is the span of the matrix units $E_c$, $c\in D$, of a set $D$ of cells; we identify it with $D$ and write $\Lambda(D)=\sum_{c\in D}\lambda_c$. Every subspace $U\ne0$ has an \emph{echelon basis} $U_1,\ldots,U_m$: there are distinct cells $c_1,\ldots,c_m$ such that $U_k$ has coefficient one at $c_k$ and every other cell in the support of $U_k$ has weight greater than $\lambda_{c_k}$ (Gaussian elimination with the cells ordered by weight). Let $\operatorname{in}(U)$ be the coordinate space of $\{c_1,\ldots,c_m\}$, of dimension $\dim U$. It does not depend on the echelon basis: since the $c_k$ are distinct, the cell of least weight in the support of a nonzero combination of the $U_k$ is one of the $c_k$, so $\{c_1,\ldots,c_m\}$ is the set of such cells over all nonzero vectors of $U$.
+
+\begin{lemma}[torus degeneration]\label{le:torus}
+For all subspaces $U,V\subseteq\Mat_d(K)$, $R(\operatorname{in}(U),\operatorname{in}(V))\le R(U,V)$.
+\end{lemma}
+
+\begin{proof}
+For $s\ne0$ let $P_s=\operatorname{diag}(s^{\alpha_1},\ldots,s^{\alpha_d})$ and $Q_s=\operatorname{diag}(s^{\beta_1},\ldots,s^{\beta_d})$, so that $P_sE_{ij}Q_s=s^{\lambda_{ij}}E_{ij}$. For an echelon basis of $U$,
+\[
+ U_k(s)=s^{-\lambda_{c_k}}P_sU_kQ_s=E_{c_k}+\sum_{c\ne c_k}u_{k,c}\,s^{\lambda_c-\lambda_{c_k}}E_c
+\]
+is a polynomial in $s$ (all exponents are positive) with $U_k(0)=E_{c_k}$. For $s\ne0$ the $U_k(s)$ form a basis of $P_sUQ_s$. Do the same for $V$ with its own echelon basis and the same $P_s,Q_s$. By Lemma~\ref{le:R}(c), $R(P_sUQ_s,P_sVQ_s)=R(U,V)$ for $s\ne0$, and Lemma~\ref{le:R}(d) gives the claim.
+\end{proof}
+
+For cells $i'<i$ in a column, the \emph{row move} $\sigma_{i'\leftarrow i}$ sends a set $D$ of cells to the set obtained by replacing each $(i,l)\in D$ with $(i',l)\notin D$ by $(i',l)$. The \emph{column move} $\sigma^{j'\leftarrow j}$ for $j'<j$ replaces each $(k,j)\in D$ with $(k,j')\notin D$ by $(k,j')$.
+
+\begin{lemma}[shears]\label{le:shear}
+For sets of cells $D_1,D_2$ and each move $\sigma$, $R(\sigma D_1,\sigma D_2)\le R(D_1,D_2)$.
+\end{lemma}
+
+\begin{proof}
+For the row move let $P=I+E_{i'i}$, so $PE_{kl}=E_{kl}$ for $k\ne i$ and $PE_{il}=E_{il}+E_{i'l}$. The space $PD$ is spanned by the units $E_c$, $c\in D$, except those $E_{il}$ with $(i',l)\notin D$, together with $E_{il}+E_{i'l}$ for these $l$; where both $(i,l)$ and $(i',l)$ lie in $D$, the vectors $E_{il}+E_{i'l}$ and $E_{i'l}$ span the same plane as $E_{il},E_{i'l}$. This basis is an echelon basis: the leading cells are the cells of $D$ kept as units and the cells $(i',l)\notin D$, which are distinct, and the other cell $(i,l)$ of $E_{il}+E_{i'l}$ has greater weight. Hence $\operatorname{in}(PD)=\sigma D$, and Lemmas~\ref{le:torus} and~\ref{le:R}(c) give $R(\sigma D_1,\sigma D_2)\le R(PD_1,PD_2)=R(D_1,D_2)$. For the column move use $Q=I+E_{jj'}$, acting on the right: $E_{kj}Q=E_{kj}+E_{kj'}$, and $(k,j')$ has smaller weight than $(k,j)$.
+\end{proof}
+
+A set $D$ of cells is a \emph{north-west diagram} if $(i,j)\in D$ implies $(i',j)\in D$ for $i'<i$ and $(i,j')\in D$ for $j'<j$; equivalently, each row of $D$ is an initial segment of $[d]$ and the row lengths are non-increasing.
+
+\begin{lemma}\label{le:nw}
+For all subspaces $U,V\subseteq\Mat_d(K)$ there are north-west diagrams $D_1,D_2$ with $|D_1|=\dim U$, $|D_2|=\dim V$ and $R(D_1,D_2)\le R(U,V)$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{le:torus} the set of pairs of sets of cells of sizes $\dim U$, $\dim V$ with $R\le R(U,V)$ is not empty. Choose such a pair minimizing $\Lambda(D_1)+\Lambda(D_2)$. If one of them, say $D_1$, contains $(i,l)$ but not $(i',l)$ with $i'<i$, then $\sigma=\sigma_{i'\leftarrow i}$ moves $(i,l)$, so $\Lambda(\sigma D_1)\le\Lambda(D_1)-d(i-i')$, while $\Lambda(\sigma D_2)\le\Lambda(D_2)$ because moves never increase weights. By Lemma~\ref{le:shear} the pair $(\sigma D_1,\sigma D_2)$ contradicts the minimality. Columns are treated in the same way with column moves. Hence both sets are north-west diagrams.
+\end{proof}
+
+The two diagrams may differ or coincide. Nothing in this subsection depends on the characteristic.
+
+\subsection{A band common to all large diagrams}
+
+\begin{lemma}\label{le:bandcells}
+Let $1\le t\le\lfloor d/2\rfloor$, $d\le4(t+1)$, and let $D$ be a north-west diagram with $|D|\ge dt$. For $i,j\in[t]$, the cell $(i,t+1-j)$ lies in $D$ whenever $i\le j$ or $8(i-j)\le\min(i,t+1-i)$.
+\end{lemma}
+
+\begin{proof}
+If a north-west diagram misses the cell $(i,\ell)$, it misses every $(i'',\ell'')$ with $i''\ge i$ and $\ell''\ge\ell$, so it has at most $d^2-(d-i+1)(d-\ell+1)$ cells. For $\ell=t+1-j$ this number equals
+\[
+ dt+d(i-j-1)-(i-1)(t-j).
+\]
+If $i\le j$, it is at most $dt-d<dt$. Let $i>j$ and $8(i-j)\le b=\min(i,t+1-i)$; in particular $b\ge8$. Since $t-j\ge t+1-i$, we have $(i-1)(t-j)\ge(i-1)(t+1-i)\ge(b-1)(t+1)/2$: if $b=i$ use $t+1-i\ge(t+1)/2$, and if $b=t+1-i<i$ use $i-1\ge t/2$ and $tb\ge(b-1)(t+1)$. On the other hand $d(i-j-1)\le4(t+1)(b/8-1)=(t+1)(b-8)/2<(t+1)(b-1)/2$. So in both cases the bound is less than $dt\le|D|$, and the cell lies in $D$.
+\end{proof}
+
+\begin{lemma}\label{le:bandrank}
+Under the hypotheses of Lemma~\ref{le:bandcells}, if $D_1$ and $D_2$ are north-west diagrams with at least $dt$ cells each, then $R(D_1,D_2)\ge B_t$.
+\end{lemma}
+
+\begin{proof}
+Let $G\subseteq[t]^2$ be the set of $(i,j)$ with $i\le j$ or $8(i-j)\le\min(i,t+1-i)$. By Lemma~\ref{le:bandcells} the cells $(i,t+1-j)$, $(i,j)\in G$, lie in both diagrams. Set all variables at other cells to zero (Lemma~\ref{le:rank}(b)) and take $Z$ with ones at the diagonal cells $(k,k)$, $k>t$, and zeros elsewhere. Then $Z+A+B$ is block diagonal with blocks $S'+T'$ and $I_{d-t}$, where $S'$ and $T'$ are $t\times t$ with independent variables at the cells $(i,t+1-j)$, $(i,j)\in G$, and zeros elsewhere. Reversing the order of the columns, $\Det_d(Z+A+B)=\pm\det(S+T)$, where $S,T$ have independent variables exactly at the cells of $G$. Expand by \eqref{eq:laplace}. A minor $\det S[I,J]$ is nonzero if and only if $G$ contains a perfect matching from $I$ to $J$, since distinct matchings give distinct monomials with coefficients $\pm1$; the same holds for $T$. As in Lemma~\ref{le:sum}, the nonzero minors on each side have disjoint supports, so the rank equals the number of pairs $(I,J)$, $|I|=|J|$, for which $G$ contains perfect matchings $I\to J$ and $I^c\to J^c$. For a pair counted by $B_t$, the increasing matchings of $I$ to $J$ and of $I^c$ to $J^c$ use only cells of $G$: a pair $(i,j)$ satisfying \eqref{eq:band} lies in $G$ if $i\le j$ by the first clause and otherwise by the second. The rank is at least $B_t$ in every characteristic.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:sharp}]
+By Lemma~\ref{le:R}(b) we may assume $\dim U=\dim V=dt$. Lemma~\ref{le:nw} gives north-west diagrams with $dt$ cells and $R(D_1,D_2)\le R(U,V)$, and Lemma~\ref{le:bandrank} gives $R(D_1,D_2)\ge B_t$.
+\end{proof}
+
+Checking only the matching $I\to J$ would not suffice. For $d=8$, $t=4$, in the intersection of all north-west diagrams with $32$ cells (in reversed columns) rows $1,2$ can be matched to columns $3,4$, but rows $3$ and $4$ both see only column $2$ among columns $1,2$, so the complementary minor vanishes.
+
+\subsection{Counting}
+
+\begin{lemma}\label{le:count}
+$B_t\ge2^t$ for all $t\ge1$, and $B_t\ge4^{t}/(12\cdot4^{2K}\sqrt t)$ with $K=4096$.
+\end{lemma}
+
+\begin{proof}
+Pairs with $I=J$ give $2^t$. If $t\le2K$, then $4^t/(12\cdot4^{2K}\sqrt t)\le2^t$. Let $t>2K$ and $m=t-2K$. Consider masks (subsets of $[t]$) containing none of the positions $1,\ldots,K$ and $t-K+1,\ldots,t$, with the $m$ interior positions chosen independently and uniformly. For $1\le k\le m$ let $O_k$ be the number of elements among the first $k$ interior positions and $O'_k$ among the last $k$. Call a mask \emph{good} if $|O_k-k/2|\le(K+k)/34$ and $|O'_k-k/2|\le(K+k)/34$ for all $k$, and $|O_m-m/2|\le\sqrt m$.
+
+For a sum of $k$ independent fair bits, $\mathbb E\,e^{s(O_k-k/2)}=\cosh(s/2)^k\le e^{ks^2/8}$ (compare the series), so the exponential Markov inequality with $s=4x/k$ gives $\Pr[|O_k-k/2|>x]\le2e^{-2x^2/k}$. With $x=(K+k)/34$ and $(K+k)^2/k\ge2K+k$, the probability that a prefix or suffix condition fails is at most
+\[
+ 4\sum_{k\ge1}e^{-2(2K+k)/34^2}=\frac{4e^{-4K/34^2}}{e^{2/34^2}-1}<\frac14 .
+\]
+The last condition fails with probability at most $1/4$ by Chebyshev's inequality, since $O_m$ has variance $m/4$. So at least $2^{m-1}$ masks are good. Their element counts take at most $2\sqrt m+1\le3\sqrt m$ values, so by the Cauchy--Schwarz inequality there are at least $(2^{m-1})^2/(3\sqrt m)=4^m/(12\sqrt m)$ ordered pairs of good masks with the same number of elements.
+
+Let $(I,J)$ be such a pair. Let the $k$-th elements of $I$ and $J$ be $i$ and $j$; both are interior, at interior positions $i-K$ and $j-K$, where the prefix counts of $I$ and $J$ both equal $k$. Hence $|k-(i-K)/2|\le i/34$ and $|k-(j-K)/2|\le j/34$, so $|i-j|/2\le(i+j)/34$; with $j\le i+|i-j|$ this gives $16|i-j|\le2i$, that is, $8|i-j|\le i$. Since $|I|=|J|$, the suffix counts from $i$ and from $j$ also agree, and the same argument from the right gives $8|i-j|\le t+1-i$. For the complements: the first $K$ and the last $K$ elements of $I^c$ and of $J^c$ are the pinned positions themselves (both complements have $t-|I|$ elements), matched to equal positions. An interior element of $I^c$ and the element of $J^c$ of the same rank have equal prefix counts of non-elements, and $|(k'-O_{k'})-k'/2|=|O_{k'}-k'/2|$, so the same two estimates hold. Every such pair is counted by $B_t$, and $4^m/(12\sqrt m)\ge4^{t}/(12\cdot4^{2K}\sqrt t)$.
+\end{proof}
+
+Since $4^{\lfloor d/2\rfloor}\ge2^{d-1}$, Lemma~\ref{le:count} gives $B_{\lfloor d/2\rfloor}=\Omega(2^d/\sqrt d)$, which with Proposition~\ref{pr:upper} proves the $\Theta$ statement of Theorem~\ref{th:main}.
+
+\subsection{The upper end}
+
+\begin{proposition}\label{pr:rows}
+Let $1\le t\le d$ and let $U=V$ be the space of matrices supported on the first $t$ rows. Then $R(U,U)=\binom{2t}t$. If $d=2t$, these spaces have dimension $\lfloor d^2/2\rfloor$.
+\end{proposition}
+
+\begin{proof}
+Fix $Z$. The last $d-t$ rows of $Z+A+B$ are those of $Z$. If they are dependent, the determinant vanishes. Otherwise there is $Q\in\GL_d(K)$ such that these rows of $ZQ$ are $(0\;I_{d-t})$. Right multiplication by $Q$ multiplies the determinant by $\det Q$ and is an invertible linear substitution of the variables on each side, after which the matrix has the form $\left(\begin{smallmatrix}Z'+A'+B'\\0\;\;I_{d-t}\end{smallmatrix}\right)$ with $A',B'$ full $t\times d$ matrices of independent variables. The determinant is the determinant of the left $t\times t$ block $Z''+S+T$, whose rank is that of $\det(S+T)$ (translate $S$), that is $\binom{2t}t$ by Lemma~\ref{le:sum}, with equality for $Z$ whose last rows are $(0\;I_{d-t})$.
+\end{proof}
+
+So the least value of $R(U,V)$ over pairs of spaces of dimension $dt$ lies between $B_t$ and $\binom{2t}t$, both of order $4^t/\sqrt t$. For odd $d$ the matrices supported on the first $t+1$ rows contain spaces of dimension $\lfloor d^2/2\rfloor$, so at the dimension used in Theorem~\ref{th:main} the least value is at most $\binom{2t+2}{t+1}$.
+
+\section{Constants and small cases}\label{sec:numbers}
+
+\paragraph{Exact counts.} The script \texttt{Check.py} computes $B_t$ exactly by a dynamic program over positions that keeps the unmatched elements of the leading mask, validated against brute force for $t\le10$. We have $B_t=2^t$ for $t\le15$, $B_{16}=98304$, $B_{20}=5373952\approx2^{22.4}$, $B_{40}\approx2^{53.7}$ and $B_{48}\approx2^{67.4}$, against $\binom{2t}{t}\approx2^{37.0}$, $2^{76.5}$, $2^{92.4}$ for $t=20,40,48$. Table~\ref{tab:bounds} compares the two lower bounds of Theorem~\ref{th:main} with the upper bound. The exact value $B_{\lfloor d/2\rfloor}$ exceeds $\binom{2r}r$ for every $d$ with $46\le d\le96$ (and for $d=6,7,10,16,17,20,34,36,37,40,\ldots,44$); for the other $d\le45$ the elementary bound is at least as large. The closed form $4^t/(12\cdot4^{8192}\sqrt t)$ first exceeds $\binom{2r}r$ at $d=39566$.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrr|rrrrr}
+$d$&$\binom{2r}r$&$B_{\lfloor d/2\rfloor}$&$\mu_d$&upper&$d$&$\binom{2r}r$&$B_{\lfloor d/2\rfloor}$&&upper\\\hline
+2&2&2&2&3&12&70&64&&1716\\
+3&2&2&4&6&16&252&256&&24310\\
+4&6&4&6&10&20&924&1024&&352716\\
+5&6&4&18&20&24&$2^{13.7}$&$2^{12.0}$&&$2^{22.3}$\\
+6&6&8&20&35&32&$2^{17.5}$&$2^{16.6}$&&$2^{30.1}$\\
+7&6&8&68&70&40&$2^{21.4}$&$2^{22.4}$&&$2^{38.0}$\\
+8&20&16&70&126&48&$2^{27.2}$&$2^{28.2}$&&$2^{45.8}$\\
+9&20&16&&252&64&$2^{35.0}$&$2^{40.2}$&&$2^{61.6}$\\
+10&20&32&&462&80&$2^{44.9}$&$2^{53.7}$&&$2^{77.5}$\\
+11&70&32&&924&96&$2^{54.7}$&$2^{67.4}$&&$2^{93.4}$
+\end{tabular}
+\caption{Lower bounds $\binom{2r}r$ (Theorem~\ref{th:elementary}) and $B_{\lfloor d/2\rfloor}$ (Theorem~\ref{th:sharp}), the exact minimum $\mu_d$ of $R$ over pairs of $\lfloor d^2/2\rfloor$-dimensional spaces (Proposition~\ref{pr:small}), and the upper bound $\binom{d+1}{\lfloor(d+1)/2\rfloor}$ of Proposition~\ref{pr:upper}. Values written as powers of two are rounded.}\label{tab:bounds}
+\end{table}
+
+\paragraph{The exact minimum for small $d$.} Let $\mu_d$ be the least value of $R(U,V)$ over pairs of subspaces of $\Mat_d(K)$ of dimension $h=\lfloor d^2/2\rfloor$. By Lemma~\ref{le:translated}, every ROABP as in Theorem~\ref{th:main} has width at least $\mu_d$, and by Lemma~\ref{le:nw}, $\mu_d$ is the least value of $R$ over pairs of north-west diagrams with $h$ cells. Two further facts make this a finite computation.
+
+\begin{lemma}\label{le:identity}
+If $D_1,D_2$ are north-west diagrams, then $R(D_1,D_2)$ is the coefficient rank of $\Det_d(I+A+B)$.
+\end{lemma}
+
+\begin{proof}
+Let $P$ be invertible upper triangular and $Q$ invertible lower triangular. Then $PD_iQ=D_i$: $(PE_{kl}Q)$ is supported on cells $(k',l')$ with $k'\le k$ and $l'\le l$. As in Lemma~\ref{le:R}(c), the rank at $Z$ equals the rank at $P^{-1}ZQ^{-1}$, so the rank is constant on the set of products $PQ$, which contains every matrix whose trailing principal minors (on the last $k$ rows and columns, $1\le k\le d$) are all nonzero. That set is a nonempty Zariski open subset of $\Mat_d(K)$ containing $I$. By Lemma~\ref{le:rank}(d) the set of $Z$ where the rank is at least $R(D_1,D_2)$ is a nonempty Zariski open set; since $\Mat_d(K)$ is irreducible, the two open sets meet, so the rank at $I$ is $R(D_1,D_2)$.
+\end{proof}
+
+\begin{lemma}\label{le:blocks}
+Let $D_1,D_2$ be sets of cells. Write $\mathcal M(D)$ for the set of pairs $(R,C)$ of subsets of $[d]$ such that $D$ contains a perfect matching from the rows $R$ to the columns $C$. Up to signs of rows and columns and up to repeated rows and columns, the coefficient matrix of $\Det_d(I+A+B)$ is block diagonal. Its blocks are indexed by pairs $(P,Q)$ of disjoint subsets of $[d]$; the block $(P,Q)$ has rows indexed by the sets $I$ disjoint from $P\cup Q$ with $(P\cup I,Q\cup I)\in\mathcal M(D_1)$, columns indexed by the sets $J$ disjoint from $P\cup Q$ with $(Q\cup J,P\cup J)\in\mathcal M(D_2)$, and entry one if $I\cap J=\emptyset$ and zero otherwise.
+\end{lemma}
+
+\begin{proof}
+A monomial $a^S$ with nonzero coefficient corresponds to a partial matching $S\subseteq D_1$ from rows $R$ to columns $C$; similarly $b^T$ with $T\subseteq D_2$ from $R'$ to $C'$. The coefficient of $a^Sb^T$ is nonzero only if $R\cap R'=C\cap C'=\emptyset$, and then it is $\operatorname{sgn}(S)\operatorname{sgn}(T)(-1)^{\operatorname{inv}(R,R')+\operatorname{inv}(C,C')}$ times the minor of $I$ on the rows outside $R\cup R'$ and the columns outside $C\cup C'$. Here $\operatorname{sgn}(S)$ is the sign of $S$ as a bijection between increasingly ordered sets and $\operatorname{inv}(X,Y)=|\{(x,y)\in X\times Y:x>y\}|$; this is the sign of the merge, as in the proof of Lemma~\ref{le:sum}. The minor of $I$ is nonzero, and then equal to one, exactly when $R\cup R'=C\cup C'$. So rows with the same $(R,C)$ are equal up to sign, and so are columns with the same $(R',C')$; keep one of each. Put $P=R\setminus C$, $Q=C\setminus R$ and $I=R\cap C$. A nonzero entry forces $R'=Q\cup J$ and $C'=P\cup J$ with $J$ disjoint from $P\cup Q\cup I$, so $(R'\setminus C',C'\setminus R')=(Q,P)$, which gives the blocks. Within a block, modulo two,
+\[
+ \operatorname{inv}(P\cup I,Q\cup J)+\operatorname{inv}(Q\cup I,P\cup J)\equiv|P||Q|+\big(\operatorname{inv}(I,Q)+\operatorname{inv}(I,P)\big)+\big(\operatorname{inv}(P,J)+\operatorname{inv}(Q,J)\big),
+\]
+because $\operatorname{inv}(P,Q)+\operatorname{inv}(Q,P)=|P||Q|$ and the two terms $\operatorname{inv}(I,J)$ cancel. The middle term depends only on the row and the last only on the column, so after multiplying rows and columns by signs the block is the disjointness matrix.
+\end{proof}
+
+\begin{proposition}[computer-assisted]\label{pr:small}
+Over every algebraically closed field, $\mu_d=2$, $4$, $6$, $18$, $20$, $68$, $70$ for $d=2,\ldots,8$ respectively. Consequently, for these $d$ every ROABP as in Theorem~\ref{th:main} has width at least $\mu_d$.
+\end{proposition}
+
+\begin{proof}
+The script \texttt{FerrersMin.py} enumerates the north-west diagrams with $h$ cells ($2$, $3$, $8$, $20$, $58$, $169$ and $526$ of them) and all unordered pairs of them, including equal pairs ($R$ is symmetric by Lemma~\ref{le:R}(a)). For each pair it computes, block by block as in Lemma~\ref{le:blocks}, a lower bound for the rank of the disjointness matrix by elimination over the integers using only pivots equal to $\pm1$. Such an elimination is valid modulo every prime, so the number of pivots is a lower bound for the rank over every field; it stops when the claimed value is reached. For even $d=2t$, a pair whose diagrams both contain the $t\times t$ square of the first $t$ rows and columns is settled without computation: restricting to the variables of that square and taking $Z=\operatorname{diag}(0,I_t)$ gives $\det(S+T)$ on $t\times t$ matrices, so $R\ge\binom{2t}t=\binom d{d/2}$ by Lemma~\ref{le:sum} (this settles $3$, $36$, $1431$ and $105111$ of the $3$, $36$, $1711$ and $138601$ pairs for $d=2,4,6,8$). Every pair reaches the claimed value, which proves the lower bounds $\mu_d\ge2$, $4$, $6$, $18$, $20$, $68$, $70$. For the upper bound the script takes the equal pair of the diagram with rows $(d,\ldots,d,\lfloor d/2\rfloor,0,\ldots,0)$ for odd $d$ (with $\lfloor d/2\rfloor$ full rows) and with $d/2$ full rows for even $d$, and checks that the elimination with unit pivots ends with a zero residual and exactly the claimed number of pivots; then the rank at $Z=I$ equals the claimed value in every characteristic, and by Lemma~\ref{le:identity} so does $R$. For even $d$ this also follows from Proposition~\ref{pr:rows}. The run takes about ten seconds; its output is in \texttt{FerrersMin-output.txt}.
+\end{proof}
+
+The values for even $d$ match the upper bound of Proposition~\ref{pr:rows}, and they are far above Theorem~\ref{th:main} for small $d$ ($2,2,6,6,8,8,20$ for $d=2,\ldots,8$). We make no claim that the attaining pairs are unique. Independently, \texttt{Check.py} recomputes, for $d\le5$ and every pair of north-west diagrams, the rank of $\Det_d(I+A+B)$ by direct expansion, compares it with the block formula of Lemma~\ref{le:blocks} over $\mathbb Q$ and over $\mathbb F_2$, and compares it with the rank at a random $Z$ modulo $2^{61}-1$; all agree. It also computes the exact minimum at $Z=I$ for $d\le6$ over $\mathbb Q$ and over $\mathbb F_2$ (with arbitrary pivots), obtaining $2,4,6,18,20$. Among north-west pairs the minimum is attained, over both fields, only by equal pairs: for $d=5$ by the diagrams with rows $(5,5,2,0,0)$ and $(5,5,1,1,0)$ and their transposes, for $d=4,6$ by the first $d/2$ rows and its transpose, and for $d=3$ by $(3,1,0)$ and its transpose. For $d=7$ we only know that $(7,7,7,3,0,0,0)$ attains $68$.
+
+\begin{conjecture}\label{cj:even}
+For every even $d$, $\mu_d=\binom d{d/2}$.
+\end{conjecture}
+
+By Proposition~\ref{pr:rows}, $\mu_d\le\binom d{d/2}$ for even $d$, and Proposition~\ref{pr:small} confirms the conjecture for $d=2,4,6,8$. If it holds, the least width in Theorem~\ref{th:main} lies between $\binom d{d/2}$ and $\binom{d+1}{d/2}$ for even $d$, within a factor less than $2$. We have no conjecture for odd $d$; the values $4,18,68$ at $d=3,5,7$ lie strictly between $\binom{d-1}{(d-1)/2}$ and $\binom{d+1}{(d+1)/2}$.
+
+\section{Border width}\label{sec:border}
+
+\begin{proof}[Proof of Theorem~\ref{th:border}]
+Let $w=\max\{\binom{2r}r,B_{\lfloor d/2\rfloor}\}-1$, $h=\lfloor N/2\rfloor$ and $G=\operatorname{Gr}(h,K^N)$, the Grassmannian of $h$-dimensional subspaces, a projective variety. Let $\mathcal I\subseteq\mathcal P_D\times G\times G$ be the set of triples $(f,U,V)$ such that
+\begin{equation}\label{eq:incidence}
+ \rk_{a|b}f\big(Z+A(a)+B(b)\big)\le w\qquad\text{for all }Z\in K^N,
+\end{equation}
+with $A,B$ in bases of $U,V$ as before; by Lemma~\ref{le:rank}(b) the condition does not depend on the bases.
+
+\emph{$\mathcal I$ is closed.} For an $h$-subset $J\subseteq[N]$, the planes $U$ whose basis matrices have an invertible $J$-rows minor form an open chart of $G$; such a plane has a unique basis matrix $M_U\in K^{N\times h}$ whose $J$-rows form $I_h$, and the other entries are affine coordinates on the chart. On a product of two charts, the coefficients of $f(Z+M_Ua+M_Vb)$ in $a,b$ are polynomials in the coefficients of $f$, the chart coordinates and $Z$, and only monomials of degree at most $D$ occur. Condition~\eqref{eq:incidence} says that all $(w+1)$-minors of the coefficient matrix vanish for all $Z$; since $K$ is infinite this is equivalent to the vanishing of all their coefficients as polynomials in $Z$. So $\mathcal I$ is closed in each product of charts, and these open sets cover $\mathcal P_D\times G\times G$.
+
+\emph{The projection.} Since $G\times G$ is projective, the projection $\mathcal P_D\times G\times G\to\mathcal P_D$ maps closed sets to closed sets, by the main theorem of elimination theory (see, e.g., \cite[Chapter~1, \S5.2]{shafarevich}). Let $\mathcal J$ be the image of $\mathcal I$, a closed set.
+
+\emph{$W\subseteq\mathcal J$.} Let $f(x)=H(Qx+c)$ with $H$ of width at most $w$ in the order $\pi$, $Q\in\GL_N(K)$ and $c\in K^N$. Let $E\subseteq K^N$ be spanned by $e_{\pi(1)},\ldots,e_{\pi(h)}$ and $E''$ by $h$ of the remaining $N-h\ge h$ coordinate vectors, and let $U=Q^{-1}E$, $V=Q^{-1}E''$, with the bases $Q^{-1}e$ for the coordinate vectors $e$ in $E$ and $E''$. If $\alpha(a)$ and $\beta(b)$ are the corresponding combinations of coordinate vectors, then for every $Z$, $f(Z+Q^{-1}\alpha(a)+Q^{-1}\beta(b))=H(QZ+c+\alpha(a)+\beta(b))$, so Lemma~\ref{le:cut} with $k=h$ gives~\eqref{eq:incidence}.
+
+\emph{$\Det_d\notin\mathcal J$.} For $f=\Det_d$, condition~\eqref{eq:incidence} says $R(U,V)\le w$, which contradicts Proposition~\ref{pr:elementary} or Theorem~\ref{th:sharp} for every pair of $h$-dimensional spaces.
+
+Hence the closure of $W$ is contained in $\mathcal J$, which does not contain $\Det_d$.
+\end{proof}
+
+The proof uses that the planes in~\eqref{eq:incidence} may intersect or coincide: limits of transverse planes need not be transverse, and the lower bounds of Sections~\ref{sec:elementary} and~\ref{sec:sharp} hold for all pairs. It also uses the quantifier order ``there are $U,V$ such that for all $Z$''; allowing the planes to depend on $Z$ would break the reduction in Proposition~\ref{pr:elementary}.
+
+\section{The Pfaffian}\label{sec:pf}
+
+The second main theorem concerns the Pfaffian, with the same model and the same method (degeneration, then counting), but a different degeneration group, different extremal configurations, and a different answer: for the Pfaffian, one cut of an ROABP does not give the right exponent, while the width does.
+
+\paragraph{Setting.} Let $n\ge2$ be even, $N=\binom n2$ and $h=\lfloor N/2\rfloor$. Let $\operatorname{Alt}_n$ be the space of matrices $X$ with $X_{ji}=-X_{ij}$ and zero diagonal (also in characteristic two); its coordinates are the $N$ upper entries, indexed by the edges $ij$, $i<j$, of the complete graph on $[n]$. For a perfect matching, orient each edge smaller endpoint first, concatenate the edges in any order, and take the sign of the resulting sequence as a permutation of $1,\ldots,n$; exchanging two edges is even. The Pfaffian $\operatorname{Pf}_n$ is the sum of the matching monomials with these signs; the empty Pfaffian is one. For subspaces $U,V\subseteq\operatorname{Alt}_n(K)$ with bases giving $A(u)$, $B(v)$ in independent parameter lists (even if $U$ and $V$ intersect) and a polynomial $f$ on $\operatorname{Alt}_n$, put
+\[
+ R_f(U,V)=\max_{Z\in\operatorname{Alt}_n(K)}\rk_{u|v}f\big(Z+A(u)+B(v)\big),
+\]
+$R=R_{\operatorname{Pf}_n}$ and $m(s,t)=\min\{R(U,V):\dim U=s,\ \dim V=t\}$.
+For a set $J\subseteq\{0,\ldots,N\}$ let $\lambda(J)$ be the least value of $\max_{j\in J}R(U_j,V_j)$ over \emph{nested systems}: one family of pairs with $\dim U_j=j$, $\dim V_j=N-j$, $U_i\subseteq U_j$ and $V_i\supseteq V_j$ for $i<j$, with no complementarity or other incidence condition between $U_j$ and $V_j$. Put
+\[
+ b_0=\tfrac1{\sqrt2},\quad b_*=\tfrac12\Big(1+\tfrac1{\sqrt5}\Big),\quad a_0=1-b_0,\quad a_*=1-b_*,\quad \phi=\tfrac{1+\sqrt5}2,
+\]
+$H(x)=-x\log_2x-(1-x)\log_2(1-x)$,
+$E(b)=bH((1-b)/b)$, $\beta_n=\binom{\lfloor b_0n\rfloor}{\lfloor a_0n\rfloor}$, $W_n=\phi^n/\sqrt n$, $q=\lfloor(1-b_*^2)N\rfloor$ and $J_3=\{q,h,N-q\}$.
+
+\begin{theorem}\label{th:pf}
+Let $n$ be even and $K$ algebraically closed. The implied constants below are absolute: independent of $n$, of $K$, of the field $F$, of the padding and of the degree cap.
+\begin{enumerate}
+\item[(A)] $m(h,h)$, $m(h,N-h)$ and $\max_{0\le j\le N}m(j,N-j)$ are each $\Theta(\beta_n)=\Theta(2^{E(b_0)n}/\sqrt n)$, $E(b_0)=0.69201\ldots$.
+\item[(B)] $\lambda(J_3)$ and $\lambda(\{0,\ldots,N\})$ are each $\Theta(W_n)=\Theta(2^{0.69424\ldots n}/\sqrt n)$.
+\item[(C)] For every field $F$ and every $p\ge0$, the least width of an ROABP over $F$ on $N+p$ variables, in any order, computing $\operatorname{Pf}_n(\rho(Ax+b))$ for some invertible affine change of variables ($\rho$ keeps the $N$ active coordinates) is $\Theta(W_n)$; the upper bound is attained in the identity frame in the row order. Without padding, over $K$, for every degree cap $D\ge n/2$, the least $w$ such that $\operatorname{Pf}_n$ lies in the Zariski closure in $\mathcal P_D$ of the set of polynomials of degree at most $D$ in affine orbits of ROABPs of width at most $w$ is also $\Theta(W_n)$. Both lower bounds hold for every polynomial on the active coordinates whose highest homogeneous component is $\operatorname{Pf}_n$.
+\end{enumerate}
+Moreover, for even $n,M,d$ with $0\le d\le M\le n$, let $S_d$ be the coordinate space of the edges meeting $[d]$ and $K_M$ that of the edges inside $[M]$. Then
+\begin{equation}\label{eq:pfexact}
+ R(S_d,K_M)=\sum_{0\le t\le d,\ t\equiv d\ (2)}\binom Mt .
+\end{equation}
+\end{theorem}
+
+Since $\log_2\phi=E(b_*)=\max_bE(b)>E(b_0)$, (A) and (C) show that, unlike for the determinant, the rank at the best single prescribed cut is exponentially smaller than the width: the exponents are $0.69202$ and $0.69424$. The ROABP is forced to be large because no order is good at the three cuts $q$, $h$, $N-q$ simultaneously.
+
+\paragraph{Honest constants.} The constants are absolute but astronomically small. The counting argument uses a trimming parameter $K_0$ and a size threshold $n_0$; we take $K_0=10^9$ and $n_0=10^{13}$. The union bound in the counting step alone needs $K_0$ above $10^8$, and the lower bounds carry a factor $2^{-4K_0-15}$, so the implied constant in the lower bounds of (B) and (C) is below $2^{-4\cdot10^8}$ for any admissible choice of $K_0$, and below $2^{-4\cdot10^9}$ for ours; sizes $n<n_0$ are absorbed into the constant. So the $\Theta$ statements are literally true and vacuous at every feasible size, and the separation of the exponents $0.69202<0.69424$ is asymptotic: it is not visible at computable sizes (Table~\ref{tab:pf}).
+
+\paragraph{No inheritance.} Theorem~\ref{th:pf} does not follow from Theorem~\ref{th:main}. The determinant is a restriction of the Pfaffian, but restriction to a subspace is not an operation under which these bounds transfer (Section~\ref{sec:scope}); the proof below is independent of Sections~\ref{sec:elementary}--\ref{sec:sharp}.
+
+\paragraph{Small values.} The script \texttt{Pfaffian.py} computes the coefficient rank, at a pseudo-random shift modulo the primes $2^{61}-1$ and $2^{31}-1$, for the row order and for all pairs of shifted graphs (defined in Section~\ref{sec:pfproofs}); by the degeneration of Lemma~\ref{le:pfshift} the minima over shifted pairs are the minima over all pairs. Each computed rank is a lower bound for $R$ in that characteristic, and equals $R$ unless the shift lies on a proper Zariski-closed set; both primes give the same values. Table~\ref{tab:pf} lists what our run gives.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrrrrr}
+&&\multicolumn{2}{c}{row order}&\multicolumn{2}{c}{$\min R$ at}&&\\
+$n$&$N$&boundaries&all cuts&$(h,N-h)$&$(h,h)$&$\lambda(\{0,\ldots,N\})$&$\max_k\binom{n-k}k$\\\hline
+4&6&3&3&2&2&2&3\\
+6&15&7&10&7&6&7&6\\
+8&28&16&25&20&20&20&15\\
+10&45&42&63&40&38&54&35
+\end{tabular}
+\caption{Small values for the Pfaffian, computed by \texttt{Pfaffian.py} at a pseudo-random shift modulo $2^{61}-1$ and modulo $2^{31}-1$ (both agree; for $n=10$ only modulo $2^{61}-1$). Columns 3--4: the maximum rank over the row-order cuts at row boundaries (where it equals $D_k$ for every $k$) and over all cuts. The last column is the size of the signed permutation minor at the best row boundary, a lower bound for the width of the row-order program; it is not computed by the script. Columns 5--7: minima over all pairs of shifted graphs (8, 32, 128, 512 graphs; 10, 76, 760, 8556 pairs with $|G|+|H|=N$), which equal the minima over all pairs by Lemma~\ref{le:pfshift}. At these sizes $q$ is within two of $h$, the dense/sparse threshold is not meaningful, and the exponential gaps of Theorem~\ref{th:pf} are invisible.}\label{tab:pf}
+\end{table}
+
+\section{Proofs for the Pfaffian}\label{sec:pfproofs}
+
+\subsection{Congruence and degeneration to shifted graphs}
+
+Lemma~\ref{le:rank} holds verbatim for $\rk_{u|v}$, so $R_f$ does not depend on the bases, is symmetric, and is monotone under restriction of either space. For $Q\in\GL_n(K)$,
+\begin{equation}\label{eq:pfcong}
+ \operatorname{Pf}_n(QXQ^\top)=\det(Q)\operatorname{Pf}_n(X).
+\end{equation}
+Indeed, over $\mathbb Q$ the $(n/2)$-th exterior power of $\sum_{i<j}X_{ij}e_i\wedge e_j$ is $(n/2)!\operatorname{Pf}_n(X)\,e_1\wedge\cdots\wedge e_n$ by the matching expansion; applying $Q$ to the $e_i$ and cancelling $(n/2)!$ over $\mathbb Q$ gives an identity with integer coefficients, valid in every characteristic. Hence, as in Lemma~\ref{le:R}(c), $R(QUQ^\top,QVQ^\top)=R(U,V)$, and the same simultaneous congruence may be applied to all spaces of a nested system. The analogue of Lemma~\ref{le:R}(d) holds with the same proof, and also for nested systems, since inclusions $U_i(s)\subseteq U_j(s)$ are rank conditions on concatenated bases.
+
+A \emph{shifted graph} is a set $G$ of edges such that $ij\in G$, $i<j$, implies $i'j'\in G$ whenever $i'\le i$, $j'\le j$, $i'<j'$ (replacing an endpoint by a smaller vertex keeps the edge).
+
+\begin{lemma}\label{le:pfshift}
+Let $w$ bound $R(U_j,V_j)$ for every $j$ in a nested system (or for a single pair). Then there is a nested system (or pair) of coordinate spaces of the same dimensions, all of whose graphs are shifted, with the same bound $w$.
+\end{lemma}
+
+\begin{proof}
+Give vertex $i$ the weight $2^i$ and edge $ij$ the weight $2^i+2^j$; distinct edges have distinct weights. Take echelon bases in increasing edge weight, apply the common congruence $\operatorname{diag}(s^{2^1},\ldots,s^{2^n})$ to all spaces and divide each basis vector by $s$ to the weight of its leading edge, exactly as in Lemma~\ref{le:torus}. The congruence analogue of Lemma~\ref{le:R}(d) gives a feasible system of coordinate spaces, with the nesting preserved. Among the finitely many feasible coordinate systems, choose one minimizing the total weight of all occupied edges. For $i<j$ apply the common congruence $e_j\mapsto e_j+e_i$ followed by the same degeneration. In each space and for $k\notin\{i,j\}$ the two coordinates $ik$, $jk$ form a block: if both are present they keep their span, a lone $ik$ stays, and a lone $jk$ becomes $ik$ up to sign; $ij$ stays. No space gains weight, and if some space contains $jk$ but not $ik$ the total weight drops. By minimality every graph is shifted.
+\end{proof}
+
+\subsection{Missing edges}
+
+If a shifted graph $G$ misses $ij$, $i<j$, then every edge of $G$ meets $[i-1]$ or lies inside $[i,j-1]$, so
+\begin{equation}\label{eq:pfmiss}
+ |G|\le(i-1)n-\tbinom i2+\tbinom{j-i}2 .
+\end{equation}
+Fix $K_0=10^9$, $n_0=10^{13}$ and $L=\lfloor0.46n\rfloor$; call $G$ \emph{dense} if it contains the clique on $[L]$ and \emph{sparse} otherwise. A shifted graph is dense if and only if it contains the edge $(L-1)L$, so subgraphs of sparse graphs are sparse and supergraphs of dense graphs are dense. With $x=i/n$, $y=j/n$, twice the right side of \eqref{eq:pfmiss} is $n^2F(x,y)+n(-2+2x-y)$ with $F=2x-x^2+(y-x)^2$. In a sparse graph with $i<L-1$ the $\binom{\max(0,j-L+1)}2$ edges inside $[L-1,j-1]$ are missing as well. Hence if $|G|\ge\rho N-1$ and $ij\notin G$, then
+\begin{equation}\label{eq:pfcap}
+ \rho\le F(x,y)+10/n,\qquad\text{and}\qquad \rho\le F_s(x,y)+10/n\ \text{ if $G$ is sparse and $i<L-1$},
+\end{equation}
+where $F_s=F-(y-0.46)_+^2$.
+
+\begin{lemma}[strips]\label{le:strips}
+Let $n\ge n_0$.
+\begin{enumerate}
+\item[(a)] Let $(a,b)$ be $(a_0,b_0)$, $(a_*,b_*)$ or $(a_0,0.74)$ and $s=(b-a)/a$. A sparse shifted graph with at least $(2a-a^2)N-1$ edges contains every edge $ij$ with $i\le an-K_0$ and $i<j\le bn-si+0.01(an-i)$.
+\item[(b)] Let $b\in\{0.70,b_0,b_*\}$. A dense shifted graph with at least $b^2N-1$ edges contains every edge $ij$ with $i<j\le bn-0.99i-100$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Here $i<L-1$. For $x\le a$ and $y\ge x$ the function $F_s$ is nondecreasing in $y$. Along the line $y=b-sx+0.01(a-x)$, with $\delta=s+0.01$, it is a quadratic in $x$ with leading coefficient $(1+\delta)^2-1$ where the subtraction is inactive and $2\delta$ where it is active, with matching first derivatives at the junction; so it is convex. Its value at $x=a$ is $2a-a^2$ and at $x=0$ it is $0.46(2(b+0.01a)-0.46)$, namely $0.44163$, $0.45667$, $0.47190$ for the three choices, while $2a-a^2$ is $0.5$, $0.47639$, $0.5$; the chord slopes divided by $a$ are $0.199$, $0.071$, $0.096$, all above $0.05$ (rigorous brackets $0.70710678118<b_0<0.70710678119$, $0.72360679774<b_*<0.72360679776$ suffice). By convexity $F_s$ lies below its value at $x=a$ by at least $0.05(a-x)\ge0.05K_0/n>10/n$ on the line, which contradicts \eqref{eq:pfcap} with $\rho=2a-a^2$ for a missing edge on or below the line.
+
+(b) Only $j>L$ needs proof; then $x<(b-0.46)/0.99<0.267$. At $y'=b-0.99x$, $F(x,y')-b^2=x\{2-3.98b+(1.99^2-1)x\}$, and the bracket, increasing in $x$, is at most $-0.0684$ at $x=(b-0.46)/0.99$ for $b\in[0.70,0.724]$. Since $\partial F/\partial y=2(y-x)>0.386$ between $y$ and $y'$, lowering $y$ by $100/n$ lowers $F$ by more than $38.6/n$, contradicting \eqref{eq:pfcap} with $\rho=b^2$.
+\end{proof}
+
+\subsection{Concentration}
+
+If $X$ counts the selected elements among $l$ fixed positions of a uniformly random subset of fixed size and density $p$ of a finite set, then for $z>0$
+\begin{equation}\label{eq:hyper}
+ \Pr\big(|X-pl|\ge z\big)\le2e^{-2z^2/l}.
+\end{equation}
+Indeed $\mathbb E\prod(1+(e^u-1)\mathbf 1_{\rm sel})\le(1-p+pe^u)^l$ for $u\ge0$, since the probability that $k$ given positions are all selected is at most $p^k$; the logarithm of $(1-p+pe^u)e^{-plu}$ has value and derivative zero at $u=0$ and second derivative at most $l/4$, so it is at most $lu^2/8$; take $u=4z/l$ and apply the same argument to the complement. The bound also holds for independent bits of density $p$.
+
+\subsection{The paired-rim minor}
+
+Let $c,r\ge0$ be even, $m=c+r\le n$, centers $C=[c]$, rim $D=[c+1,m]$ and tail $[m+1,n]$. Pair consecutive vertices of the rim, and of the tail; let $\sigma$ exchange the two vertices of each rim pair. Let $G_1$, $G_2$ be the graphs of two coordinate spaces. Take the shift equal to the sum of the unit edges of the rim and tail pairs, and set to zero all variables at edges meeting the tail. For $A\subseteq C$ and $S\subseteq D$ put
+\begin{equation}\label{eq:rimindex}
+ I=A\cup S,\qquad J=(C\setminus A)\cup\sigma(S).
+\end{equation}
+Call $(A,S)$ \emph{admissible} if $I$ has a perfect matching in $G_1$ and $J$ one in $G_2$, and this remains true after deleting from $S$ (and correspondingly from $\sigma(S)$) any collection of whole rim pairs contained in $S$.
+
+\begin{lemma}\label{le:rim}
+The coefficient rank of $\operatorname{Pf}_n(Z+A(u)+B(v))$ across $u|v$, with these spaces and this shift, is at least the number of admissible $(A,S)$, in every characteristic.
+\end{lemma}
+
+\begin{proof}
+For each admissible index choose a matching monomial of $G_1$ on $I$ (a row) and of $G_2$ on $J$ (a column). The endpoint sets recover the index. A row and a column give a nonzero entry only if their variable edges together with shift edges form a perfect matching; on the centers this forces complementary center sets, so the same $A$. On a rim pair, a vertex covered by one side and not the other must be covered by the other side through its mate, since a lone vertex of a rim pair cannot be covered by a shift edge; so the singletons of $S$ in the row determine those in the column. Group rows and columns by $A$, by the positions of singletons of $S$, and by the row monomial restricted to those; within a group, rows and columns are indexed by the same family $\mathcal D$ of sets of full rim pairs, which is a downset by the deletion condition. For $X,Y\in\mathcal D$ the entry is nonzero exactly when $X\cap Y=\varnothing$: then the remaining vertices are covered in exactly one way by shift edges, and the chosen monomials decide which edges are variables, so each entry is a single signed matching term. After removing the internal signs of the chosen matchings by scaling rows and columns, the sign of a term is that of the shuffle of the sorted row set, column set and unused shift pairs. A full adjacent pair contributes an even number of inversions against any disjoint list, since no vertex lies strictly between its two members; so the sign depends only on the group, and after one more scaling the block is
+\[
+ \big([X\cap Y=\varnothing]\big)_{X,Y\in\mathcal D}=\sum_{T\in\mathcal D}[T\subseteq X](-1)^{|T|}[T\subseteq Y],
+\]
+where we used that all subsets of $X\cap Y$ lie in $\mathcal D$. The inclusion matrix is unitriangular in size order and the middle factor is diagonal with entries $\pm1$, so every block is invertible over every field.
+\end{proof}
+
+The deletion closure cannot be dropped: for the family consisting of one full pair alone the block is the $1\times1$ matrix $(0)$, while together with the empty set it is $\left(\begin{smallmatrix}1&1\\1&0\end{smallmatrix}\right)$. So the count is a count of indices \emph{inside} a deletion-closed admissible family; the sampled indices below need not form a downset.
+
+\subsection{Matching tests and counting}
+
+For the mixed and both-sparse cases take $(a,b)$ from Lemma~\ref{le:strips}(a), $s=(b-a)/a$,
+\[
+ c=2\lfloor(an-K_0)/2\rfloor,\qquad r=2\lfloor(b-a)n/2\rfloor,\qquad m=c+r,
+\]
+so $c>(a-0.000101)n$ and $r/c\le s+0.002$ for $n\ge n_0$. For the both-dense case take $m=2\lfloor(0.70n-K_0)/2\rfloor$.
+
+\emph{Sparse test.} Let $|S|=|A|$. For $1\le t\le c$ require that the first $q_t=\min\{r,\lceil(r/c)t+0.005(K_0+t)\rceil\}$ rim positions contain at least as many elements of $S$ as the last $t$ center positions contain elements of $A$. The center $c-t+1$ is adjacent in the sparse graph to all of these $q_t$ rim vertices, by Lemma~\ref{le:strips}(a): the right end of the strip exceeds $c+q_t$ by at least $(1+s+0.005)K_0+0.003t-s-1.01>0$. Processing the selected centers in decreasing order and matching each to an unused selected rim vertex in the current prefix succeeds, and uses all selected rim vertices since $|S|=|A|$. Deleting whole selected rim pairs frees an even number of centers, which can be paired inside the center clique (Lemma~\ref{le:strips}(a) with $i\le an-K_0$ gives all edges inside $C$). The same applies to $C\setminus A$ and $\sigma(S)$ when their sizes agree.
+
+\emph{Dense test.} For an even set $T\subseteq[m]$ and $1\le t\le m-L$ require that the first $p_t=\lceil t+0.005(K_0+t)\rceil$ vertices contain at least as many elements of $T$ as the last $t$ vertices of $[m]$. The largest prefix used has length at most $1.005((b-0.46)n-K_0+1)+0.005K_0+1$, which lies inside $C$ in the mixed cases (its leading coefficient is below $a$ by more than $0.0114$) and inside $[L]$ in the dense case, and $bn-0.99p_t-100-(m-t+1)>0$; so by Lemma~\ref{le:strips}(b) every vertex $m-t+1>L$ is adjacent to the whole prefix. Matching the selected vertices above $L$ from the largest down succeeds, and the even remainder is matched in the clique $[L]$. Deleting full rim pairs cannot deplete a tested prefix and only decreases suffix counts, so the test implies matchability after all deletions.
+
+\emph{Counting.} In a mixed pair put the sparse graph first (transposing if necessary). Choose $T$ uniformly among the $c$-subsets of $[m]$ and put $A=C\setminus T$, $S=\sigma(T\cap D)$; then $J=T$ in \eqref{eq:rimindex}, this is a bijection onto the indices with $|A|=|S|$, and both sides are even. The expected surplus in each unsaturated sparse test is $(c/m)q_t-(r/m)t\ge0.005(c/m)(K_0+t)$, and in each dense test $(c/m)(p_t-t)\ge0.005(c/m)(K_0+t)$; with $c/m>(a-0.000101)/b$ both are at least $0.001(K_0+t)$. For two sparse graphs take $(a,b)=(a_0,0.74)$ and choose $A\subseteq C$ and $S\subseteq D$ independently uniformly of size $c/2$; the expected surplus of each unsaturated test is at least $0.005(c/(2r))(K_0+t)\ge0.001(K_0+t)$. Each count involves at most $3(K_0+t)$ positions, so a failure needs a deviation of at least $0.0005(K_0+t)$ in one count, of probability at most $2e^{-(K_0+t)/6\cdot10^6}$ by \eqref{eq:hyper}. Summing over $t$, the two sides and the two counts,
+\[
+ 8\sum_{t\ge1}e^{-(K_0+t)/(6\cdot10^6)}<2\cdot10^{-65}<\tfrac14 .
+\]
+No independence between tests is used. By Lemma~\ref{le:rim}, in the mixed and in the both-sparse case
+\begin{equation}\label{eq:pfcount}
+ R\ge\tfrac34\binom mc,\qquad R\ge\tfrac34\binom c{c/2}\binom r{c/2}.
+\end{equation}
+For two dense graphs choose a uniformly random subset of $[m]$ and test it and its complement; at least $2^m/4$ even sets pass both tests, and with the shift supported on the tail only, the two monomials must be complementary on $[m]$, giving a signed permutation minor of size at least $2^m/4$.
+
+\subsection{Orders and the lower bounds}
+
+For $1/2<b<1$, $E(b)=b\log_2b-(1-b)\log_2(1-b)-(2b-1)\log_2(2b-1)$ and $E'(b)=\log_2\frac{b(1-b)}{(2b-1)^2}$, which vanishes only at the root $b_*$ of $5b^2-5b+1$; there $a_*/b_*=\phi^{-2}$, $(2b_*-1)/b_*=\phi^{-1}$ and $E(b_*)=\log_2\phi$. Numerically $0.6920171<E(b_0)<0.6920173$, $0.6942418<\log_2\phi<0.6942420$, the exponent of the second bound in \eqref{eq:pfcount} is $\eta=a_0+(0.74-a_0)H(a_0/(2(0.74-a_0)))\in(0.70083,0.70084)$, and $H(0.1)<0.469$ (series for $\ln\frac{1+u}{1-u}$ with 30 terms). By Stirling's inequalities, for integers $x\in[n/4,n]$ and $y/x\in[0.1,0.51]$,
+\[
+ \frac{2^{G(x,y)}}{4\sqrt n}\le\binom xy\le\frac{8\cdot2^{G(x,y)}}{\sqrt n},\qquad G(x,y)=xH(y/x),
+\]
+and the partial derivatives of $G$ have absolute value at most $2$ on the relevant range. Hence $\beta_n$ is within the factors $1/64$ and $128$ of $2^{E(b_0)n}/\sqrt n$; the first bound in \eqref{eq:pfcount} is at least $2^{-4K_0-15}2^{E(b)n}/\sqrt n$; the second is at least $\frac3{64}2^{\eta n-2K_0-8}/n$; the dense bound is at least $2^{0.70n-K_0-4}$. Since $\eta$ and $0.70$ exceed $\log_2\phi$ by more than $0.0057$, the last two are $\Omega(W_n)$ for $n\ge n_0$.
+
+\emph{Half cut.} By Lemma~\ref{le:pfshift} a pair with $\dim U=\dim V=h$ and $R\le w$ yields shifted graphs with at least $N/2-1$ edges each and $R\le w$. If both are dense or both sparse, the estimates above give $w=\Omega(W_n)$, more than needed. If the types differ, the mixed estimate at $(a_0,b_0)$ applies, since $2a_0-a_0^2=b_0^2=1/2$, and gives $w=\Omega(\beta_n)$. Restricting the larger space, the same holds for $m(h,N-h)$ and hence for $\max_jm(j,N-j)$.
+
+\emph{Three cuts.} Apply Lemma~\ref{le:pfshift} once to the whole nested system on $J_3$. If the two graphs at $h$ have the same type we are done. Otherwise, if the increasing side is sparse at $h$, pass to the index $q$, and if the decreasing side is sparse, to $N-q$: the shrinking sparse side stays sparse, the growing dense side stays dense, and the sizes are at least $(2a_*-a_*^2)N-1$ and $b_*^2N$, since $1-b_*^2=2a_*-a_*^2$. The mixed estimate at $(a_*,b_*)$ gives $w=\Omega(W_n)$. The same holds for all indices, which contain $J_3$. Choosing independent congruences at different cuts would not justify this step; the single degeneration of the whole system does.
+
+\subsection{Upper bounds}
+
+\emph{The exact formula \eqref{eq:pfexact}.} Write the translated matrix as $\left(\begin{smallmatrix}X&B\\-B^\top&D'\end{smallmatrix}\right)$ with the tail beyond $M$ split off; $D'$ is constant and invertible for shifts in a nonempty open set (e.g.\ unit pairs on the tail). There, congruence by $\left(\begin{smallmatrix}1&-BD'^{-1}\\0&1\end{smallmatrix}\right)$ gives the direct sum of $X+BD'^{-1}B^\top$ and $D'$, by \eqref{eq:pfcong} over the parameter ring; $D'^{-1}$ is alternating, so is the new block. The correction terms involving star variables are supported on rows or columns in $[d]$ and depend only on the star list; collect the clique variables and constants in one alternating matrix and the rest in another. Expanding the Pfaffian of a sum of two alternating matrices by the endpoint set $I$ of the edges taken from the star part gives one separated product per even set $I$ whose star part can be nonzero: $I$ has $u$ centers and $v'\le u$ non-centers with $u+v'$ even. Toggling $[d]$ maps such $I$ bijectively to sets of size at most $d$ and parity $d$, so the rank is at most the right side of \eqref{eq:pfexact} on the open set, and everywhere since larger minors are polynomials in the shift. For the lower bound take $c=d$, $r=M-d$ in Lemma~\ref{le:rim}, star first: every even $I=A\cup S$ with $|S|\le|A|$ is matchable in the star (match the rim into centers and pair the remaining centers), also after deleting rim pairs, and $J$ is matchable in the clique; the toggling bijection shows that these indices number exactly the right side of \eqref{eq:pfexact}.
+
+\emph{Prescribed cuts.} For dimensions $(j,N-j)$ let $v=\min(j,N-j)$ and $b=\sqrt{v/N}\le b_0$; let $M$ be the least even integer $\ge bn+2$, so the smaller space fits into $K_M$. If $b<0.69$, grouping by the clique-side endpoints gives rank at most $2^M\le16\cdot2^{0.69n}=O(\beta_n)$. If $0.69\le b\le b_0$, let $d=\lceil(1-b)n+2\rceil$; then $S_d$ contains a space of dimension $N-v$, and \eqref{eq:pfexact} with ratios of consecutive binomials at most $0.45/0.55$ gives at most $6\binom Md\le48\cdot2^{14}\cdot2^{E(b)n}/\sqrt n=O(\beta_n)$, since $E$ increases on $[0.69,b_0]$. So $m(j,N-j)=O(\beta_n)$ for every $j$, and restricting once more, $m(h,h)=O(\beta_n)$.
+
+\emph{Row order.} Order the variables $X_{ij}$, $i<j$, by $i$ and then $j$. After the first $k$ rows the state is the set $S\subseteq[k+1,n]$ of later vertices already covered; every edge chosen so far meets $[k]$, so $|S|\le k$ and $|S|\equiv k\pmod2$. The register of $S$ holds the signed sum of the partial matching monomials with that state. In row $i=k+1$, states with $i\in S$ move to completed registers $b_{S\setminus\{i\}}$ and the others to pending registers $a_S$; at the variable $X_{ij}$ every register is carried and $b_{S\cup\{j\}}\mathrel{+}=(-1)^{|S\cap(i,j)|}X_{ij}a_S$ for $j\notin S$ (a vertex of $S$ between $i$ and $j$ adds one inversion, one above $j$ adds two). Pending registers are discarded at the end of the row. Every perfect matching gives exactly one path, with its sign, over $\mathbb Z$ and hence over every field. The width at a row boundary is at most $D_k=\sum_{t\le k,\ t\equiv k\ (2)}\binom{n-k}t$ and inside a row at most $D_k+D_{k+1}$. For $k\ge0.31n$, $D_k\le2^{0.69n}$; for $0.1n\le k<0.31n$, $D_k\le6\binom{n-k}k\le48W_n$ by the estimates above, since $E$ is maximized at $b_*$; for $k<0.1n$, $D_k\le2^{H(0.1)n}$. So the width is $O(W_n)$; splitting this ROABP at each position gives one coordinate nested system with all ranks $O(W_n)$, which proves the upper bounds in (B) and (C). At a boundary $k\le n/2$ a signed permutation minor of size $\binom{n-k}k$ exists, so this ROABP has width of order $W_n$.
+
+\subsection{Width, border and small \texorpdfstring{$n$}{n}}
+
+\emph{Exact width with padding.} As in Lemma~\ref{le:translated}, write the computed polynomial as $f(Z_0+Ly)$ with $L$ surjective onto $\operatorname{Alt}_n(K)$, in the coordinates $y$ read by the ROABP. Scan the columns of $L$ in the order of reading and keep each one that increases the span; this selects an ordered basis. Stop after the $j$-th selection at that position of the ROABP: the first $j$ selected columns lie in the prefix and the last $N-j$ in the suffix, and their spans $U_j$, $V_j$ form a nested system with $\dim U_j=j$, $\dim V_j=N-j$. For each shift $Z$ solve $Ly_0=Z-Z_0$ and vary the selected coordinates about $y_0$; Lemma~\ref{le:cut} gives $R_f(U_j,V_j)\le w$ for every $j$. With (B) this proves the lower bound in (C) for any finite padding.
+
+\emph{Border.} Without padding, consider the incidence of $f\in\mathcal P_D$ with one nested system $(U_j,V_j)_{j\in J_3}$ in a product of six Grassmannians, defined by the inclusions (closed, by minors of concatenated bases) and by $R_f(U_j,V_j)\le w$ for all $j$ (closed, as in the proof of Theorem~\ref{th:border}). Its projection to $\mathcal P_D$ is closed by the main theorem of elimination theory applied once to the whole product. By the scan, every unpadded ROABP of width at most $w$ in an affine frame lies in the projection, hence so does the closure; at $\operatorname{Pf}_n$ the retained nested system forces $w=\Omega(W_n)$. Complementarity of limit spaces is not needed and not imposed.
+
+\emph{Top homogeneous component.} If $f=\sum_{i\le n/2}f_i$ with $f_{n/2}=\operatorname{Pf}_n$ satisfies $R_f(U_j,V_j)\le w$ on a nested system, then so does $f^{(s)}(X)=s^{n/2}f(X/s)$ for $s\ne0$ (replace $Z$ by $Z/s$ and rescale both lists), and its minors are polynomials in $s$ vanishing for $s\ne0$; at $s=0$, $f^{(0)}=\operatorname{Pf}_n$.
+
+\emph{Small $n$.} For $n<n_0$ all quantities lie between $1$ and $2^{n+1}$: a shift by a perfect matching of unit edges gives $\operatorname{Pf}_n$ constant coefficient one, so every $R\ge1$; grouping by the endpoints of first-list edges gives $R\le2^n$, and the row-order program has at most $2^{n+1}$ registers. So constant factors $2^{\pm2n_0}$ cover these sizes, and Theorem~\ref{th:pf} holds for all even $n$. Equation \eqref{eq:pfexact} was proved for all sizes directly.
+
+\section{Scope and limits}\label{sec:scope}
+
+\paragraph{Dummy variables and injective maps.} Theorem~\ref{th:main} allows any number of dummy variables, but they are added before an invertible change of all variables. It does not cover representations $\Det_d(x)=H(Mx+c)$ with an injective linear map $M$ into an unbounded number of variables, and for these no exponential bound holds. Indeed, $\Det_d$ has an algebraic branching program of size polynomial in $d$ \cite{mv}, that is, it is an entry of a product of $\ell$ matrices of size at most $s$ whose entries are affine-linear forms, with $\ell,s$ polynomial in $d$. A layer $C_0+\sum_ix_iC_i$ of width $s$ is simulated on row vectors of length $2s$ by $(u,0)\mapsto(u,uC_0)$, then $(u,v)\mapsto(u,v+y\,uC_i)$ for each variable occurring in it (one univariate factor each), and finally $(u,v)\mapsto(v,0)$; constant factors fold into their neighbours. Giving every occurrence of a variable its own coordinate $y$ yields an ROABP of width $2s$ in which $\Det_d(x)=H(Mx)$, where $M$ copies each $x_i$ into all its occurrences. For a bounded number of extra variables a weaker bound survives:
+
+\begin{proposition}\label{pr:slice}
+Let $d\ge4$, $0\le p\le d^2/2$ and $n=d^2+p$. Let $H$ be an ROABP over $F$ of width $w$ on $n$ variables, in any order, and suppose $H(\phi(X))=\lambda\Det_d(X)$ for an injective affine map $\phi:\Mat_d(F)\to F^n$ and some $\lambda\ne0$. Then $w\ge B_t$ with $t=\lfloor(d^2-p)/(2d)\rfloor$, so $w=\Omega(2^{d-p/d}/\sqrt d)$.
+\end{proposition}
+
+\begin{proof}
+Write $\phi(X)=MX+c$ and work over $K$. Let $E=E_k$ and $E'=E'_k$ be as in Lemma~\ref{le:cut} with $k=\lfloor n/2\rfloor$, and let $U=M^{-1}(E\cap M\Mat_d)$, $V=M^{-1}(E'\cap M\Mat_d)$. Since $M\Mat_d$ has dimension $d^2=n-p$, both have dimension at least $\lfloor n/2\rfloor-p=\lfloor(d^2-p)/2\rfloor\ge dt$. For every $Z$, $H(\phi(Z)+MA(a)+MB(b))=\lambda\Det_d(Z+A(a)+B(b))$ with $MA(a)\in E$ and $MB(b)\in E'$, so $R(U,V)\le w$ by Lemmas~\ref{le:cut} and~\ref{le:rank}(c). Finally $1\le t\le\lfloor d/2\rfloor$ because $p\le d^2/2\le d^2-2d$, and $4(t+1)>4(d^2-p)/(2d)\ge d$; apply Theorem~\ref{th:sharp}.
+\end{proof}
+
+The hypothesis covers $H$ in the affine orbit of an ROABP as well, by composing $\phi$ with the change of variables.
+
+\paragraph{Border width with dummy variables.} Theorem~\ref{th:border} has no dummy variables, and with polynomially many of them its conclusion fails. In the construction above, keep the first occurrence of each $x_i$ as $x_i$ and replace the later occurrences by $x_i+\tau z_{ij}$ with fresh variables $z_{ij}$. For $\tau\ne0$ this is an invertible linear change of the variables $(x,z)$, so $H_\tau(x,z)=H(\ldots,x_i+\tau z_{ij},\ldots)$ lies in the affine orbit of an ROABP of width $2s$ on $d^2+p$ variables, $p$ the number of repeated occurrences. Its coefficients are polynomials in $\tau$, its degree is at most $\ell$, and at $\tau=0$ it equals $\Det_d(x)$. Every polynomial equation in the coefficients that vanishes on all polynomials of degree at most $D$ in the affine orbits of ROABPs of width $2s$ on $d^2+p$ variables vanishes at $H_\tau$ for all $\tau\ne0$, hence at $\tau=0$. So for $D\ge\ell$ the padded determinant lies in the closure of polynomial-width affine orbits. The exact bound with dummy variables is unaffected: at $\tau=0$ the change of variables is singular.
+
+\paragraph{The Pfaffian.} Theorem~\ref{th:pf} is proved directly; it is not inherited from Theorem~\ref{th:main}, and Theorem~\ref{th:main} is not inherited from it. The determinant is a restriction of the Pfaffian, $\operatorname{Pf}\left(\begin{smallmatrix}0&X\\-X^\top&0\end{smallmatrix}\right)=\pm\Det_d(X)$, but a restriction to a subspace is not one of the operations under which our bounds transfer: it is not the addition of dummy variables, and Proposition~\ref{pr:slice} would need at most $d^2/2$ extra variables, whereas $\operatorname{Pf}_{2d}$ has $d^2-d$ more variables than $\Det_d$.
+
+\paragraph{Other models.} The argument uses one cut of one product. It says nothing about sums of ROABPs in different frames, about ROABPs that read a variable more than once (the construction above shows that two reads of shared variables already allow polynomial width), about general algebraic branching programs, or about evaluation on Boolean inputs. The determinant is easy to compute; the theorem bounds one representation of it.
+
+\section{Related work}\label{sec:related}
+
+In the standard basis, Jansen, Qiao and Sarma \cite{jqs} prove that every ordered algebraic branching program computing the determinant or the permanent, in any variable order, has exponential size (their abstract states $\Omega(2^n/n)$ for $n\times n$ matrices). Such bounds do not transfer to affine orbits. Andrews, Armand, Dwivedi, Hansen, Limaye, Srinivasan and Tavenas \cite{closure} show, over fields of characteristic zero, that a circulant polynomial requires ROABPs of exponential size in every variable order. That polynomial is a product of affine forms $\prod_j(1+\sum_i\omega^{ji}y_i)$ with $\omega$ a root of unity (its top homogeneous component is the determinant of a circulant matrix when the numbers of factors and variables agree). When the linear parts are linearly independent, as their Vandermonde form gives when there are at most as many factors as variables, a linear change of variables turns it into a product of univariate polynomials, an ROABP of width one. So an every-order bound in the original variables can hold for polynomials of width one in a suitable frame, and it does not imply a bound for the affine orbit.
+
+Saha and Thankey \cite{st} study hitting sets for orbits of circuit classes, among them ROABPs, whose orbits are dense in the classes of their affine projections. In the conclusion of their full version (Section~7 of the version on the first author's web page) they note that an explicit hitting set for the orbits of ROABPs would imply a lower bound for the same model computing an explicit polynomial, write that to their knowledge ``no explicit lower bound is known for the orbits of ROABPs'', and ask whether such a lower bound can be proved first. Their ROABPs read $x_1,\ldots,x_n$ in this order, and the orbit of $f$ is $\{f(Ax+b):A\in\GL_n(F),b\in F^n\}$, so Theorem~\ref{th:main} is a lower bound of this kind: the explicit polynomial $\Det_d$, in $n=d^2$ variables, is not in the orbit of any ROABP of width $2^{o(\sqrt n)}$, over every field. In an appendix of the same version they exhibit a sparse polynomial with a member of its orbit that requires exponential ROABP width; that is a bound for one member of an orbit, whereas Theorem~\ref{th:main} bounds every member. To our knowledge Theorem~\ref{th:main} and the compression lemma are new; our search of the literature was not exhaustive.
+
+Upper bounds in every frame come from partial derivatives: the width of an ROABP in a fixed order equals the maximum coefficient rank over its cuts \cite{nisan,fs}, and Bhargava and Tengse \cite{bt} show that a bound on the dimension of the space of partial derivatives bounds ROABP complexity in any order and also commutative ROABP width. Section~\ref{sec:upper} gives a smaller upper bound for the determinant.
+
+\section{Computations}\label{sec:computations}
+
+Three scripts accompany the paper. All use only the Python standard library, are deterministic, and are not used in any proof except the finite certificate of Proposition~\ref{pr:small}.
+
+\texttt{FerrersMin.py} proves Proposition~\ref{pr:small} as described there, in about ten seconds; its output is \texttt{FerrersMin-output.txt}.
+
+\texttt{Check.py} (about a minute; output in \texttt{Check-output.txt}) checks: Lemma~\ref{le:sum} for $r\le4$ over $\mathbb Q$ and $\mathbb F_2$ by direct expansion; Remark~\ref{re:zero}; for $d\le5$ and all $r$, that the extremal space of Remark~\ref{re:compress} never compresses and random spaces of one more dimension do (modulo $2^{61}-1$), and the $\mathbb F_2$ example; the program of Proposition~\ref{pr:upper} for $d\le6$ at random points and, for $d\le3$, on all of $\mathbb F_2^{d\times d}$; Lemma~\ref{le:bandcells} for all north-west diagrams with $dt$ cells, $d\le10$; the values of $B_t$ for $t\le48$ and the comparisons of Section~\ref{sec:numbers}; and the cross-checks of Lemmas~\ref{le:identity} and~\ref{le:blocks} and the minima for $d\le6$ reported after Proposition~\ref{pr:small}. Random tests use a fixed seed.
+
+\texttt{Pfaffian.py} computes Table~\ref{tab:pf} (a few seconds for $n\le8$ and the row order at $n=10$; the exhaustive $n=10$ values need the option \texttt{--n10} and took about six and a half minutes); \texttt{Pfaffian-output.txt} is the output of a run with \texttt{--n10}. The values are ranks at one pseudo-random shift, hence lower bounds for $R$ over the algebraic closure of $\mathbb F_p$, $p=2^{61}-1$ and $p=2^{31}-1$ (for the exhaustive $n=10$ values only the first), equal to $R$ unless the shift is special; they are not certified. It also asserts that the row-order rank at every row boundary equals $D_k$ for $n\le10$.
+
+\section{Formalization}\label{sec:lean}
+
+The Lean~4 files (Mathlib) in the paper folder formalize the following statements; nothing else in the paper is formalized. Every listed theorem depends only on the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} (\texttt{Headline.lean} prints them); there is no \texttt{sorry} and no \texttt{native\_decide}.
+
+\begin{itemize}
+\item \texttt{Basic.lean}. \texttt{Sep S g w}: $g$ is a sum of at most $w$ products of a polynomial in the variables of $S$ and one in the others. \texttt{Roabp}: an ROABP of width $w$ (uniform width, smaller layers padded by zeros) reading the variables in an order \texttt{order : Fin n ≃ σ}, with univariate polynomial matrix factors. \texttt{Sep.card\_le\_of\_testMinor}: over any field, a nonsingular square submatrix of the coefficient matrix with rows indexed by monomials in $S$ and columns by monomials outside $S$ has at most $w$ rows (one direction of Lemma~\ref{le:rank}(a)). \texttt{Roabp.sep\_cut}: the cut lemma (Lemma~\ref{le:cut} with $y_0=0$ and identity substitutions). \texttt{Roabp.card\_le\_width\_of\_testMinor} combines the two.
+\item \texttt{Laplace.lean}. \texttt{choose\_le\_of\_sep\_det\_sumMat} and \texttt{choose\_le\_width\_det\_sumMat}: over any field, $\det(S+T)$ for $r\times r$ matrices of independent variables is not a sum of fewer than $\binom{2r}r$ separated products, and every ROABP computing it that reads all entries of $S$ before those of $T$ has width at least $\binom{2r}r$ (the lower bound of Lemma~\ref{le:sum}, via an explicit diagonal test minor with entries $\pm1$).
+\item \texttt{Compression.lean}. \texttt{exists\_compress}: Lemma~\ref{le:compress} in full: over an infinite field, for $1\le r\le d$ and a finite family of subspaces of $\Mat_d(K)$ of dimension greater than $(r-1)(2d-r+1)$, there are $X\in K^{d\times r}$, $Y\in K^{r\times d}$ with $YUX=\Mat_r(K)$ for every member; \texttt{exists\_compress\_one} is the one-space case.
+\item \texttt{Band.lean}. \texttt{mem\_of\_band}: Lemma~\ref{le:bandcells}. \texttt{B} is $B_t$ as defined by \eqref{eq:band}; \texttt{two\_pow\_le\_B} and \texttt{B\_le\_choose}: $2^t\le B_t\le\binom{2t}t$. \texttt{bandPair\_cells\_mem}: for every pair counted by $B_t$, both increasing matchings use only cells $(i,t+1-j)$ lying in every north-west diagram with at least $dt$ cells (the combinatorial part of Lemma~\ref{le:bandrank}).
+\item \texttt{PfaffianCount.lean}. \texttt{card\_states}: the row-order program for the Pfaffian has $D_k$ registers after $k$ rows; \texttt{choose\_le\_D}, \texttt{D\_le\_two\_pow}: $\binom{n-k}k\le D_k\le2^{n-k}$; \texttt{D\_ten}: the ten values of $D_k$ for $n=10$, by \texttt{decide} in the kernel. \texttt{disjoint\_eq\_sum\_downset}: on a deletion-closed family, $[X\cap Y=\varnothing]=\sum_{T}[T\subseteq X](-1)^{|T|}[T\subseteq Y]$, the identity in the proof of Lemma~\ref{le:rim}; \texttt{single\_pair\_block} records that without deletion closure the block can vanish. \texttt{IsShifted} and \texttt{dense\_iff}: shifted graphs, and a shifted graph contains the clique on $[L]$ iff it contains the edge $(L-1)L$.
+\end{itemize}
+
+Not formalized: the translated cut (Lemma~\ref{le:translated}), the reduction in Proposition~\ref{pr:elementary} (the passage from invertible to singular $P$ and the substitution), and hence the assembly of Theorems~\ref{th:main} and~\ref{th:elementary}; the degeneration (Lemmas~\ref{le:torus}--\ref{le:nw}); the algebraic part of Lemma~\ref{le:bandrank}; the estimate of Lemma~\ref{le:count}; Proposition~\ref{pr:small} (no small case of $\mu_d$ is kernel-checked); Theorem~\ref{th:border}; and, for the Pfaffian, the Pfaffian itself, the congruence degeneration, the strips, the counting and Theorem~\ref{th:pf}. The Lean files are checked offline against a fixed Mathlib revision.
+
+\begin{thebibliography}{9}
+\bibitem{closure} R. Andrews, J. Armand, P. Dwivedi, M. R. D. Hansen, N. Limaye, S. Srinivasan and S. Tavenas. \href{https://doi.org/10.4230/LIPIcs.ITCS.2026.9}{On closure properties of read-once oblivious algebraic branching programs}. ITCS 2026, LIPIcs 362, 9:1--9:21; \href{https://arxiv.org/abs/2509.10725}{arXiv:2509.10725}.
+\bibitem{bt} V. Bhargava and A. Tengse. \href{https://arxiv.org/abs/2407.10143}{Explicit commutative ROABPs from partial derivatives}. arXiv:2407.10143 (2024).
+\bibitem{fs} M. A. Forbes and A. Shpilka. \href{https://arxiv.org/abs/1209.2408}{Quasipolynomial-time identity testing of non-commutative and read-once oblivious algebraic branching programs}. FOCS 2013; arXiv:1209.2408.
+\bibitem{jqs} M. Jansen, Y. Qiao and J. Sarma M. N. \href{https://doi.org/10.4230/LIPIcs.FSTTCS.2010.296}{Deterministic black-box identity testing $\pi$-ordered algebraic branching programs}. FSTTCS 2010, LIPIcs 8, 296--307; \href{https://arxiv.org/abs/1002.1496}{arXiv:1002.1496}.
+\bibitem{mv} M. Mahajan and V. Vinay. Determinant: combinatorics, algorithms, and complexity. Chicago Journal of Theoretical Computer Science 1997, Article 5.
+\bibitem{nisan} N. Nisan. Lower bounds for non-commutative computation. STOC 1991, 410--418.
+\bibitem{st} C. Saha and B. Thankey. \href{https://doi.org/10.4230/LIPIcs.APPROX/RANDOM.2021.50}{Hitting sets for orbits of circuit classes and polynomial families}. APPROX/RANDOM 2021, LIPIcs 207, 50:1--50:26; full version ECCC TR21-015 and \href{https://www.csa.iisc.ac.in/~chandan/research/hitting_sets_for_orbits.pdf}{author's web page}.
+\bibitem{shafarevich} I. R. Shafarevich. Basic Algebraic Geometry 1. Third edition, Springer, 2013.
+\end{thebibliography}
+\end{document}

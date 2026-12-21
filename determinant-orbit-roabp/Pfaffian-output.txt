@@ -1,0 +1,10 @@
+n  field  shifted_graphs  pairs  rowmax_boundary  rowmax_all  min(h,N-h)  min(h,h)  flag_minmax  max_k_D_k
+4  2305843009213693951  8  10  3  3  2  2  2  3
+4  2147483647  8  10  3  3  2  2  2  3
+6  2305843009213693951  32  76  7  10  7  6  7  7
+6  2147483647  32  76  7  10  7  6  7  7
+8  2305843009213693951  128  760  16  25  20  20  20  16
+8  2147483647  128  760  16  25  20  20  20  16
+10  2305843009213693951  row-order ranks at row boundaries: [1, 9, 29, 42, 31, 16, 8, 4, 2, 1]; max at boundaries 42; max over all cuts 63
+10  2305843009213693951  512  8556  min(h,N-h) 40  min(h,h) 38  flag_minmax 54
+All checks passed in 387 s.

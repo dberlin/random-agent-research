@@ -1,0 +1,107 @@
+1. rank of det(S+T) across S|T (direct expansion):
+   r = 1: rank over Q = 2, over GF(2) = 2, binom(2r,r) = 2
+   r = 2: rank over Q = 6, over GF(2) = 6, binom(2r,r) = 6
+   r = 3: rank over Q = 20, over GF(2) = 20, binom(2r,r) = 20
+   r = 4: rank over Q = 70, over GF(2) = 70, binom(2r,r) = 70
+2. d = 2, U = V = row one: rank 0 at Z = 0, rank 2 at Z = E_22
+3. compression lemma:
+   d = 2..5, all r: extremal space of dimension (r-1)(2d-r+1) never compresses; random spaces of one more dimension compress (mod 2^61-1)
+   over F_2, d = 2, r = 1: no X, Y in F_2 compress all of E_11, E_12, E_11+E_12
+4. row-order program:
+   d = 2: agrees with det at 20 random points; max width 3 = binom(3,1)
+   d = 3: agrees with det at 20 random points; max width 6 = binom(4,2)
+   d = 4: agrees with det at 20 random points; max width 10 = binom(5,2)
+   d = 5: agrees with det at 20 random points; max width 20 = binom(6,3)
+   d = 6: agrees with det at 20 random points; max width 35 = binom(7,3)
+   d = 2, 3: agrees with det on all of GF(2)^(d x d)
+5. forced cells (i <= j or the band) lie in all 16074 north-west diagrams of area d*t, d <= 10, 1 <= t <= d/2, d <= 4(t+1)
+6. B_t dynamic program agrees with brute force for t <= 10
+   B_t = 2^t exactly for t <= 15; 2^t <= B_t <= binom(2t,t) for t <= 48
+
+     t           B_t   log2 B_t   log2 binom(2t,t)
+     1             2       1.00         1.00
+     2             4       2.00         2.58
+     3             8       3.00         4.32
+     4            16       4.00         6.13
+     5            32       5.00         7.98
+     6            64       6.00         9.85
+     7           128       7.00        11.74
+     8           256       8.00        13.65
+     9           512       9.00        15.57
+    10          1024      10.00        17.50
+    11          2048      11.00        19.43
+    12          4096      12.00        21.37
+    13          8192      13.00        23.31
+    14         16384      14.00        25.26
+    15         32768      15.00        27.21
+    16         98304      16.58        29.16
+    17        262144      18.00        31.12
+    18        720896      19.46        33.08
+    19       1966080      20.91        35.04
+    20       5373952      22.36        37.00
+    24     299368448      28.16        44.87
+    28   16678649856      33.96        52.76
+    32 1250082947072      40.19        60.67
+    36 133803490148352      46.93        68.58
+    40 14601880445386752      53.70        76.51
+    44 1593923722085924864      60.47        84.44
+    48 199208547012436819968      67.43        92.38
+
+     d    r  binom(2r,r)   B_floor(d/2)   upper binom(d+1,floor((d+1)/2))
+     2    1            2              2                      3
+     3    1            2              2                      6
+     4    2            6              4                     10
+     5    2            6              4                     20
+     6    2            6              8                     35
+     7    2            6              8                     70
+     8    3           20             16                    126
+     9    3           20             16                    252
+    10    3           20             32                    462
+    11    4           70             32                    924
+    12    4           70             64                   1716
+    13    4           70             64                   3432
+    14    5          252            128                   6435
+    15    5          252            128                  12870
+    16    5          252            256                  24310
+    17    5          252            256                  48620
+    18    6          924            512                  92378
+    19    6          924            512                 184756
+    20    6          924           1024                 352716
+    21    7         3432           1024                 705432
+    22    7         3432           2048                1352078
+    23    7         3432           2048                2704156
+    24    8        12870           4096                5200300
+    31   10       184756          32768              601080390
+    32   10       184756          98304             1166803110
+    33   10       184756          98304             2333606220
+    35   11       705432         262144             9075135300
+    37   11       705432         720896            35345263800
+    39   12      2704156        1966080           137846528820
+    40   12      2704156        5373952           269128937220
+    41   12      2704156        5373952           538257874440
+    48   15    155117520      299368448         63205303218876
+    56   17   2333606220    16678649856      15033633249770520
+    64   19  35345263800  1250082947072    3609714217008132870
+    72   22 2104098963720 133803490148352  873065282167813104916
+    80   24 32247603683100 14601880445386752 212392290424395860814420
+    88   26 495918532948104 1593923722085924864 51913710643776705684835560
+    96   29 30067266499541040 199208547012436819968 12738806129490428451365214300
+   exact B_floor(d/2) > binom(2r,r) for every d with 46 <= d <= 96; below 46 only for d in [6, 7, 10, 16, 17, 20, 34, 36, 37, 40, 41, 42, 43, 44]
+   closed form 4^(-8192) 4^t/(12 sqrt t) exceeds binom(2r,r) first at d = 39566, for every d >= 39566 in [38500, 41500]
+7. north-west pairs of area floor(d^2/2):
+   d = 2: 3 unordered pairs; direct expansion at Z = I equals the block formula over Q and GF(2), and equals the rank at a random Z mod 2^61-1
+   d = 3: 6 unordered pairs; direct expansion at Z = I equals the block formula over Q and GF(2), and equals the rank at a random Z mod 2^61-1
+   d = 4: 36 unordered pairs; direct expansion at Z = I equals the block formula over Q and GF(2), and equals the rank at a random Z mod 2^61-1
+   d = 5: 210 unordered pairs; direct expansion at Z = I equals the block formula over Q and GF(2), and equals the rank at a random Z mod 2^61-1
+   d = 2, Q: 2 diagrams, minimum 2 at Z = I, attained by 2 unordered pair(s): (1, 1) (1, 1); (2, 0) (2, 0)
+   d = 2, GF(2): 2 diagrams, minimum 2 at Z = I, attained by 2 unordered pair(s): (1, 1) (1, 1); (2, 0) (2, 0)
+   d = 3, Q: 3 diagrams, minimum 4 at Z = I, attained by 2 unordered pair(s): (2, 1, 1) (2, 1, 1); (3, 1, 0) (3, 1, 0)
+   d = 3, GF(2): 3 diagrams, minimum 4 at Z = I, attained by 2 unordered pair(s): (2, 1, 1) (2, 1, 1); (3, 1, 0) (3, 1, 0)
+   d = 4, Q: 8 diagrams, minimum 6 at Z = I, attained by 2 unordered pair(s): (2, 2, 2, 2) (2, 2, 2, 2); (4, 4, 0, 0) (4, 4, 0, 0)
+   d = 4, GF(2): 8 diagrams, minimum 6 at Z = I, attained by 2 unordered pair(s): (2, 2, 2, 2) (2, 2, 2, 2); (4, 4, 0, 0) (4, 4, 0, 0)
+   d = 5, Q: 20 diagrams, minimum 18 at Z = I, attained by 4 unordered pair(s): (3, 3, 2, 2, 2) (3, 3, 2, 2, 2); (4, 2, 2, 2, 2) (4, 2, 2, 2, 2); (5, 5, 1, 1, 0) (5, 5, 1, 1, 0); (5, 5, 2, 0, 0) (5, 5, 2, 0, 0)
+   d = 5, GF(2): 20 diagrams, minimum 18 at Z = I, attained by 4 unordered pair(s): (3, 3, 2, 2, 2) (3, 3, 2, 2, 2); (4, 2, 2, 2, 2) (4, 2, 2, 2, 2); (5, 5, 1, 1, 0) (5, 5, 1, 1, 0); (5, 5, 2, 0, 0) (5, 5, 2, 0, 0)
+   d = 6, Q: 58 diagrams, minimum 20 at Z = I, attained by 2 unordered pair(s): (3, 3, 3, 3, 3, 3) (3, 3, 3, 3, 3, 3); (6, 6, 6, 0, 0, 0) (6, 6, 6, 0, 0, 0)
+   d = 6, GF(2): 58 diagrams, minimum 20 at Z = I, attained by 2 unordered pair(s): (3, 3, 3, 3, 3, 3) (3, 3, 3, 3, 3, 3); (6, 6, 6, 0, 0, 0) (6, 6, 6, 0, 0, 0)
+
+All checks passed in 54 s.
