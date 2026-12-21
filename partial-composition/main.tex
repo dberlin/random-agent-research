@@ -7,6 +7,8 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
 \newcommand{\E}{\mathbb E}
 \newcommand{\dom}{\operatorname{dom}}
 \title{Bounded approximate degree composes\\for partial Boolean functions}
@@ -15,7 +17,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)b(g))$, where $b$ is constant-error approximate degree with a bound on the entire Boolean cube. For the upper bound we approximate a coordinatewise smooth rounding of a degree-$d$ polynomial to constant error in degree $O(d)$, uniformly on the whole real cube. For the lower bound we compress the spectral construction of Pednekar and Podder to the two legal output sets. A signed extension of the low-degree moments permits this compression with constant loss. As an application, for each $\epsilon>0$ we obtain partial functions of bounded approximate degree $\Omega(n^{1-\epsilon})$ with a unique constant-width certificate on every legal input, for both outputs. Without the global bound these functions have constant exact degree on the promise.
+For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)b(g))$, where $b$ is constant-error approximate degree with a bound on the entire Boolean cube. For the upper bound we approximate a coordinatewise smooth rounding of a degree-$d$ polynomial to constant error in degree $O(d)$, uniformly on the whole real cube. For the lower bound we compress the spectral construction of Pednekar and Podder to the two legal output sets. A signed extension of the low-degree moments permits this compression with constant loss. As an application, for each $\epsilon>0$ we obtain partial functions of bounded approximate degree $\Omega(n^{1-\epsilon})$ with a unique constant-width certificate on every legal input, for both outputs. Without the global bound these functions have constant exact degree on the promise. Lifted by Sherstov's pattern matrix method, they give communication problems with unambiguous nondeterministic complexity $O(\log n)$ for both outputs and bounded-error quantum communication complexity $\Omega(n^{1-\epsilon})$. When the global bound is dropped, exact degree on the promise composes multiplicatively, but the approximate degree of a composition is not bounded by any function of the degrees of its factors.
 \end{abstract}
 
 \section{The composition theorem}
@@ -41,7 +43,7 @@ The two bounds face different problems off the promise. In the upper bound a sin
 For every $0<\epsilon<1$ and all sufficiently large $n$ there is a list of $n^{O_\epsilon(1)}$ conjunctions of width $O_\epsilon(1)$ on $n$ bits, each colored $+1$ or $-1$. On the promise that exactly one conjunction is true, returning its color has bounded approximate degree $\Omega_\epsilon(n^{1-\epsilon})$. There is also an explicit version on $n+O_\epsilon(\log n)$ bits with width $O_\epsilon(\log n)$ and the same degree bound.
 \end{theorem}
 
-Here uniqueness is on the promise: the conjunctions may overlap on illegal inputs. Each true conjunction certifies the output among legal inputs. Their signed sum is exact on the promise, but need not be bounded elsewhere. Section~\ref{sec:iso} also gives fixed-depth compositions with the same separation.
+Here uniqueness is on the promise: the conjunctions may overlap on illegal inputs. Each true conjunction certifies the output among legal inputs. Their signed sum is exact on the promise, but need not be bounded elsewhere. Section~\ref{sec:iso} also gives fixed-depth compositions with the same separation. Section~\ref{sec:global} lifts Theorem~\ref{th:iso} to communication complexity and treats composition without the global bound.
 
 \paragraph{Related work.}
 Sherstov's robustification theorem \cite[Theorem 6.2]{robust} approximates the values at Boolean corners throughout fixed neighborhoods of those corners. It gives the composition upper bound for total functions. Its stated approximation region leaves a gap in each coordinate. Ben-David, Bouland, Garg and Kothari \cite[Theorems 11, 16 and 17]{bbgk} discuss a lower bound of order $b(f)^2b(g)/n$ for partial functions, a Promise-OR lower bound, and robustness obtained from quantum query algorithms. Chakraborty et al.\ \cite[Definition 3.9 and Theorem 2.8]{ck} use the global bound above and prove a lower bound of order $\sqrt n\min_i b(g_i)/\log n$ for Promise-OR composed with partial inner functions. Pednekar and Podder \cite[Theorem 18]{pp} prove the general lower bound for total Boolean functions; their Section 3.2 also treats an inner promise threshold. We use their polynomial filtration, unitary evolution and squarefree extraction. We give the details, including a direct complex-variable estimate for the extraction, to separate the use of global boundedness from the use of the promise. The hardness input for Theorem~\ref{th:iso} is Sherstov's large-error DNF theorem \cite[Theorem 1.2]{dnf}.
@@ -264,8 +266,141 @@ For the explicit version, label the terms by distinct elements $a_j$ of the fiel
 \paragraph{Iteration.}
 For fixed $h$, compose the fixed-list problem with itself in $h$ levels on $N=n^h$ bits. Theorem~\ref{th:main} gives bounded approximate degree $\Omega_{h,\epsilon}(N^{1-\epsilon})$. Substitute a certificate for the required child sign at each literal, first removing repeated literals and contradictory terms. Each legal input has exactly one matching expanded certificate, by induction. The width is at most $w^h$, so the signed sum of expanded certificates still has constant exact degree on the iterated promise. The promise requires legality throughout the tree, including subtrees not visited by a certificate.
 
+\section{Communication and the role of the global bound}\label{sec:global}
+This section lifts Theorem~\ref{th:iso} to communication complexity and records what survives of composition when the global bound is dropped.
+
+\paragraph{Pattern matrices.}
+For a function $h$ on $\mathcal C_n$ and $k\ge2$, Alice receives $x\in\mathcal C_{kn}$, split into blocks $x^{(1)},\ldots,x^{(n)}$ of $k$ bits, and Bob receives $J\in[k]^n$ and $\beta\in\mathcal C_n$. Put $z(x,J,\beta)_i=x^{(i)}_{J_i}\beta_i$ and let $[h]_k$ be the matrix with entries $h(z(x,J,\beta))$, with rows indexed by $X=\mathcal C_{kn}$ and columns by $Y=[k]^n\times\mathcal C_n$. For a partial $F$ the partial matrix $[F]_k$, defined where $z\in\dom F$, is the pattern matrix of Sherstov \cite{pattern}. Write $\bar b_a$ for the measure $b$ with margin $a$ in place of $1/3$, so that $b=\bar b_{1/3}$. Let $\gamma_2(R)$ be the least value of $\max_x\|U_x\|\max_y\|W_y\|$ over factorizations $R=UW^{\mathsf T}$, where $U_x$ and $W_y$ are rows.
+
+\begin{proposition}\label{pr:lift}
+Let $F$ be a nonconstant partial Boolean function on $\mathcal C_n$, $k\ge2$, $0<\eta<\alpha\le1$ and $r=\bar b_\eta(F)$. Every real matrix $R$ on $X\times Y$ with $|R_{x,y}|\le1$ at every entry and $F(z)R_{x,y}\ge\alpha$ wherever $z=z(x,y)\in\dom F$ satisfies
+\[
+ \gamma_2(R)\ge\frac{\alpha-\eta}{1+\eta}\,k^{r/2},\qquad \operatorname{rk}R\ge\Bigl(\frac{\alpha-\eta}{1+\eta}\Bigr)^2k^{r}.
+\]
+\end{proposition}
+\begin{proof}
+No polynomial of degree at most $r-1$ is bounded by one on $\mathcal C_n$ with margin $\eta$ on $\dom F$. The proof of Lemma~\ref{le:dual}, with this margin and degree in place of amplification, gives a probability measure $\mu$ on $\dom F$ and a vector $E$ with $\|E\|_1\le\eta$ such that $\psi=\mu F-E\perp\mathcal P_{r-1}$. Since $\|\psi\|_1\le1+\eta$, the Fourier coefficients $\hat\psi(S)=2^{-n}\sum_z\psi(z)\chi_S(z)$ vanish for $|S|<r$ and are at most $2^{-n}(1+\eta)$ in absolute value.
+
+Expand $[\psi]_k=\sum_S\hat\psi(S)A_S$ with $A_S=[\chi_S]_k$, whose entries are $\chi_S(x|_J)\chi_S(\beta)$ for $x|_J=(x^{(i)}_{J_i})_i$. Summing over $\beta$ gives $A_SA_T^{\mathsf T}=0$ for $S\ne T$. Summing over $x$ gives $A_S^{\mathsf T}A_T=0$ for $S\ne T$, since the monomials $\chi_S(x|_J)$ and $\chi_T(x|_{J'})$ in $x$ coincide only if $S=T$ and $J,J'$ agree on $S$. In that case
+\[
+ (A_S^{\mathsf T}A_S)[(J,\beta),(J',\beta')]=2^{kn}\chi_S(\beta)\chi_S(\beta')\prod_{i\in S}\mathbf 1[J_i=J'_i],
+\]
+which is $2^{kn}\sum_v u_vu_v^{\mathsf T}$ for the $k^{|S|}$ vectors $u_v(J,\beta)=\chi_S(\beta)\mathbf 1[J|_S=v]$. These are orthogonal with squared norm $k^{n-|S|}2^n$. Hence every nonzero singular value of $A_S$ equals $\sqrt{|X||Y|}\,k^{-|S|/2}$, and the matrices $A_S$ have mutually orthogonal row spaces and column spaces. Therefore
+\[
+ \|[\psi]_k\|=\sqrt{|X||Y|}\max_S|\hat\psi(S)|\,k^{-|S|/2}\le\sqrt{|X||Y|}\,2^{-n}(1+\eta)k^{-r/2}.
+\]
+For fixed $(x,J)$ the map $\beta\mapsto z$ is a bijection, so each $z\in\mathcal C_n$ has $N=|X||Y|2^{-n}$ preimages. Since $\mu$ vanishes off $\dom F$, $\langle[\mu F]_k,R\rangle\ge\alpha N$. Since $|R|\le1$ at every entry, including legal ones where $E$ may be nonzero, $|\langle[E]_k,R\rangle|\le N\|E\|_1\le\eta N$. Thus $\langle[\psi]_k,R\rangle\ge(\alpha-\eta)N$, and trace duality gives
+\[
+ \|R\|_{\mathrm{tr}}\ge\sqrt{|X||Y|}\,\frac{\alpha-\eta}{1+\eta}\,k^{r/2}.
+\]
+Finally $\|R\|_{\mathrm{tr}}\le\sqrt{\operatorname{rk}R}\,\|R\|_F\le\sqrt{|X||Y|\operatorname{rk}R}$, and for $R=UW^{\mathsf T}$ also $\|R\|_{\mathrm{tr}}\le\|U\|_F\|W\|_F\le\sqrt{|X||Y|}\max_x\|U_x\|\max_y\|W_y\|$.
+\end{proof}
+
+The bound $|R|\le1$ is required at every entry of $X\times Y$, and not only off the promise, because $E$ may charge legal entries. This is the convention of Anshu et al.\ \cite[footnote 2]{abgjkl}, who observe that without a bound off the promise large separations for partial functions are easy to construct. The convention holds automatically for the acceptance-bias matrix $R$ of a bounded-error protocol, whose entries are acceptance minus rejection probabilities. For an entanglement-assisted quantum protocol with $c$ qubits of communication, the factorization-norm bound of Linial and Shraibman \cite{ls} gives $\log\gamma_2(R)=O(c+1)$. Proposition~\ref{pr:lift} is thus Sherstov's method applied to partial functions under this convention, not a new lifting theorem.
+
+\begin{proposition}\label{pr:upcc}
+For every $0<\epsilon<1$ and all sufficiently large $n$, let $F$ be either function of Theorem~\ref{th:iso}, on $n'=n+O_\epsilon(\log n)$ bits, and let $M=[F]_2$ with its promise, so that each party holds $2n'$ bits. Every legal input of $M$ lies in exactly one of $n^{O_\epsilon(1)}$ rectangles, each containing legal inputs of only one output. Thus $M$ has unambiguous nondeterministic communication complexity $O_\epsilon(\log n)$ for both outputs and agrees on the promise with a matrix of rank $n^{O_\epsilon(1)}$. Every $R$ as in Proposition~\ref{pr:lift} with $\alpha=1/3$ satisfies $\log_2\gamma_2(R)\ge b(F)/26-3$. Consequently the entanglement-assisted bounded-error quantum communication complexity of $M$ is $\Omega_\epsilon(n^{1-\epsilon})$.
+\end{proposition}
+\begin{proof}
+A conjunction $T$ of width $w$ reads $w$ coordinates of $z$, in distinct blocks. Fix Bob's values of $(J_i,\beta_i)$ on these coordinates in one of $4^w$ ways. Then $T(z)=1$ is a condition on $w$ bits of Alice, so $\{T(z)=1\}$ is a disjoint union of $4^w$ rectangles. On a legal input exactly one conjunction is true, so exactly one of these rectangles, over all conjunctions, contains the input. Every legal input in a rectangle of $T$ has $T$ as its unique true conjunction and so carries the color of $T$. The number of rectangles is $n^{O_\epsilon(1)}4^w=n^{O_\epsilon(1)}$ in both versions, since $w=O_\epsilon(\log n)$. A protocol for either output guesses a rectangle of that color and checks membership with two further bits; on legal inputs it has exactly one accepting guess or none. The signed sum of the indicator matrices of the rectangles is exact on the promise.
+
+For the lower bound, the odd polynomial $M_{13}$ of the margin paragraph in Section~1 is increasing on $[-1,1]$, and exact computation gives
+\[
+ M_{11}(1/8)=\frac{725084700673}{2^{41}}<\frac13<M_{13}(1/8)=\frac{200064612382567}{2^{49}}\approx0.355386.
+\]
+Hence $M_{13}$ raises margin $1/8$ to margin $1/3$ with the unit bound, so $b(F)\le13\,\bar b_{1/8}(F)$. The variance estimate of Section~1 would require $C_{1/8}\ge193$; by direct evaluation of $M_1,M_3,\ldots,M_{11}$ at $1/8$, the degree $13$ is the least odd one that works. Proposition~\ref{pr:lift} with $k=2$, $\alpha=1/3$ and $\eta=1/8$ gives $\gamma_2(R)\ge\frac5{27}2^{b(F)/26}$, and $\log_2(27/5)<3$. Applying this to the acceptance-bias matrix of a protocol, with the bound of \cite{ls}, gives the last claim, since $b(F)=\Omega_\epsilon(n^{1-\epsilon})$ by Theorem~\ref{th:iso}.
+\end{proof}
+
+\paragraph{Without the global bound.}
+Write $u_\epsilon(f)$ for the least degree of a polynomial $p$ with $|p-f|\le\epsilon$ on $\dom f$ and no condition elsewhere, and $u=u_{1/3}$. Write $u_0(f)$ for the least degree of a polynomial equal to $f$ on $\dom f$, and $\deg_\pm(f)$ for the least degree of a polynomial $p$ with $f(x)p(x)>0$ on $\dom f$. Composition and legality are as in Section~1. By linear programming duality, $u_\epsilon(f)>d$ precisely when some $\psi$ supported on $\dom f$ satisfies $\psi\perp\mathcal P_d$ and $\langle\psi,f\rangle>\epsilon\|\psi\|_1$. Similarly $u_0(f)>d$ precisely when some such $\psi\perp\mathcal P_d$ has $\langle\psi,f\rangle\ne0$, and $\deg_\pm(f)>d$ precisely when some nonzero such $\psi\perp\mathcal P_d$ has $f\psi\ge0$.
+
+Margin and error are interchangeable at constant cost. If $p$ approximates $f$ to error $1/3$ on $\dom f$, then $3p/4$ is bounded by one there with margin $1/2$. Conversely, let $|p|\le1$ and $fp\ge a$ on $\dom f$. The cubic $V$ of Proposition~\ref{pr:small} is odd and increasing on $[-1,1]$, and $V(V(1/3))=13117/19683$. Hence $\frac65V(V(M_{C_a}(p)))$ has error at most $1/3$ on $\dom f$, at degree $9C_a\deg p$.
+
+\begin{proposition}\label{pr:exact}
+For nonconstant partial Boolean functions $f,g$,
+\[
+ u_0(f\circ g)=u_0(f)\,u_0(g).
+\]
+\end{proposition}
+\begin{proof}
+Substituting exact polynomials for $g$ into an exact polynomial for $f$ gives the upper bound. For the lower bound put $d_f=u_0(f)$ and $d_g=u_0(g)$, both at least one. Take duals $\psi_f$ on $\dom f$ and $\psi_g$ on $\dom g$ with $\psi_f\perp\mathcal P_{d_f-1}$, $\psi_g\perp\mathcal P_{d_g-1}$ and nonzero correlations. Since $\psi_g\perp\mathcal P_0$, its sums over $g^{-1}(1)$ and $g^{-1}(-1)$ are $\pm\langle\psi_g,g\rangle/2$; rescale so that these are $\pm1$. Put $\phi_+=\psi_g\mathbf 1_{g=1}$ and $\phi_-=-\psi_g\mathbf 1_{g=-1}$, so that both have sum one and $\phi_+-\phi_-=\psi_g$. Define
+\[
+ \Psi(x^{(1)},\ldots,x^{(n)})=\sum_{z\in\dom f}\psi_f(z)\prod_i\phi_{z_i}(x^{(i)}).
+\]
+The term of $z$ is supported on legal inputs with inner output string $z$, so $\langle\Psi,f\circ g\rangle=\langle\psi_f,f\rangle\ne0$. Writing $\phi_{\pm}=\mu_0\pm\psi_g/2$ with $\mu_0=(\phi_++\phi_-)/2$ and expanding gives
+\[
+ \Psi=\sum_{S}\Bigl(\sum_z\psi_f(z)\chi_S(z)\Bigr)\prod_{i\in S}\frac{\psi_g(x^{(i)})}2\prod_{i\notin S}\mu_0(x^{(i)}),
+\]
+where only $|S|\ge d_f$ contributes. A monomial of total degree below $d_fd_g$ has degree below $d_g$ in some block of such an $S$, where it is orthogonal to $\psi_g$. Hence $\Psi\perp\mathcal P_{d_fd_g-1}$.
+\end{proof}
+
+\begin{proposition}\label{pr:unb}
+Let $f,g$ be nonconstant partial Boolean functions and $0<\epsilon<1$.
+\begin{enumerate}
+\item $u(f\circ g)=O(b(f)\,u(g))$.
+\item $u_\epsilon(f\circ g)\ge\max\bigl(u_\epsilon(f),\,u_{\sqrt\epsilon}(g),\,u_\epsilon(f)\deg_\pm(g)\bigr)$. In particular $u(f\circ g)\ge u(g)/9$.
+\item If $f$ is total, then $u(f\circ g)=\Theta(u(f)\,u(g))$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) Let $p$ approximate $g$ to error $1/3$, so that $3p/4$ takes values in $[-1,-1/2]\cup[1/2,1]$ with the correct sign on $\dom g$. In the upper bound proof of Theorem~\ref{th:main}, substitute $3p/4$ for the inner approximants. On a legal input every block is legal, so the rounded vector is the inner output string, and the margin is at least $29/99$ with values at most one in absolute value. Convert margin to error as above.
+
+(2) For the first term pick $a_\pm\in g^{-1}(\pm1)$ and substitute $\frac{1+y_i}2a_++\frac{1-y_i}2a_-$ for block $i$. This maps $\dom f$ into the promise of $f\circ g$ without increasing degree. For the third term let $d_f=u_\epsilon(f)$ and $d_g=\deg_\pm(g)$. Take $\psi_f$ on $\dom f$ with $\psi_f\perp\mathcal P_{d_f-1}$ and $\langle\psi_f,f\rangle>\epsilon\|\psi_f\|_1$, and a sign-consistent $\psi_g\perp\mathcal P_{d_g-1}$ on $\dom g$. Now $\phi_\pm$ as in Proposition~\ref{pr:exact} are nonnegative with sum one. The vector $\Psi$ built there has the same orthogonality and correlation, and its terms have disjoint supports and norms $|\psi_f(z)|$, so $\|\Psi\|_1=\|\psi_f\|_1$ and the ratio exceeds $\epsilon$.
+
+For the second term pick $z^\pm\in f^{-1}(\pm1)$ and fix each block $i$ with $z^+_i=z^-_i$ to a legal input with that output. Identify all blocks with $z^+_i=1$, $z^-_i=-1$ with one block $x$, and all blocks with $z^+_i=-1$, $z^-_i=1$ with one block $y$. This does not increase degree. If only $x$ occurs, the restriction is $g(x)$; if only $y$ occurs, it is $-g(y)$. Both give $u_\epsilon(f\circ g)\ge u_\epsilon(g)\ge u_{\sqrt\epsilon}(g)$. If both occur, the restriction agrees with $h(x,y)=g(x)$ on the promise $g(x)\ne g(y)$, which is the composition of $g$ with the anti-diagonal function on $\{(1,-1),(-1,1)\}$ returning its first coordinate. Let $d=u_{\sqrt\epsilon}(g)-1\ge0$ and take $\psi_g$ on $\dom g$ with $\psi_g\perp\mathcal P_d$ and $\langle\psi_g,g\rangle>\sqrt\epsilon\|\psi_g\|_1$. Put $\phi_+=\psi_g\mathbf 1_{g=1}$ and $\phi_-=-\psi_g\mathbf 1_{g=-1}$, with common sum $c>0$ and norms $A,B$, so $2c/(A+B)>\sqrt\epsilon$. Then
+\[
+ \Psi(x,y)=\phi_+(x)\phi_-(y)-\phi_-(x)\phi_+(y)
+\]
+is supported on $\dom h$ in two disjoint pieces. It is orthogonal to every $M_1(x)M_2(y)$ of total degree at most $d$, since $\langle\phi_+,M_j\rangle=\langle\phi_-,M_j\rangle$. Its correlation with $h$ is $2c^2$, its norm is $2AB$, and $c^2/AB\ge(2c/(A+B))^2>\epsilon$. Hence $u_\epsilon(h)>d$.
+
+For the last claim let $|p-g|\le1/\sqrt3$ on $\dom g$. Then $gp/(1+1/\sqrt3)\in[2-\sqrt3,1]$ there, and $2-\sqrt3>1/4$. Since $V(V(1/4))=2206321/4194304>1/2$, the polynomial $\frac43V(V(p/(1+1/\sqrt3)))$ has error below $1/3$ on $\dom g$. Thus $u(g)\le9\,u_{1/\sqrt3}(g)$.
+
+(3) For total $f$, $b(f)\le u(f)=O(b(f))$, so the upper bound is (1). For the lower bound let $r=\lceil u(g)/(9C_{1/8})\rceil\ge1$. By the conversion above, no polynomial of degree below $r$ that is bounded by one on $\dom g$ has margin $1/8$ there. Run the proof of Lemma~\ref{le:dual} in the space of functions on $\dom g$ with its own supremum norm. It gives $\mu$ and $\psi$ as in Lemma~\ref{le:dual}, with $\psi$ supported in $\dom g$. Lemmas~\ref{le:compress} and \ref{le:wave} then apply verbatim on $X=\operatorname{supp}\psi\subseteq\dom g$, with $\lambda\ge5r/18$ and all laws supported in $\dom g$. Let $Q$ of degree $D$ be bounded by one with margin $1/2$ on the promise of $f\circ g$. Since $f$ is total, every tuple of legal blocks is legal. So in the lower bound proof of Theorem~\ref{th:main} we still have $|T|\le1$ and $|L|\le1$ on $\mathcal C_n$, and that proof gives $b(f)\le16eC_{1/4}D/\lambda=O(D/u(g))$.
+\end{proof}
+
+The constant in part~(2) cannot be raised to one. Let $f$ be the anti-diagonal function above and $g=\mathrm{OR}_2$, which is $-1$ only at the all-ones input. Write $|x|$ for the number of coordinates of $x$ equal to $-1$. The linear polynomial $\frac23(|x|-|y|)$ has error exactly $1/3$ on all six legal inputs, so $u(f\circ g)=1$. On the other hand $u(\mathrm{OR}_2)=2$: the levels $0,1,2$ with weights $-1,2,-1$, spread uniformly within each level, give a dual orthogonal to $\mathcal P_1$ with correlation $2$ and norm $4$. Thus $u(f\circ g)=1<2=u(g)$.
+
+The next proposition shows that part~(1) fails with $u(f)$ in place of $b(f)$: the upper bound needs the global bound on the outer function.
+
+\begin{proposition}\label{pr:slice}
+Let $\mathrm{SLICE}_{2m-1}(z)=\sum_iz_i$ on the promise $\sum_iz_i=\pm1$ in $\mathcal C_{2m-1}$, with $m\ge1$. For $k\ge16$ let $\mathrm{PromiseGapOR}_k(x)$ be $-1$ if $|x|=0$ and $1$ if $|x|\ge\lceil3k/4\rceil$, undefined otherwise. Then $u(\mathrm{SLICE}_{2m-1})=u(\mathrm{PromiseGapOR}_k)=b(\mathrm{PromiseGapOR}_k)=1$, while
+\[
+ u(\mathrm{SLICE}_{2m-1}\circ\mathrm{PromiseGapOR}_k)=\Theta(\min(k,1+\log m)).
+\]
+In particular $b(\mathrm{SLICE}_{2m-1})=\Omega(1+\log m)$.
+\end{proposition}
+\begin{proof}
+Write $f=\mathrm{SLICE}_{2m-1}$, $g=\mathrm{PromiseGapOR}_k$ and $a=\lceil3k/4\rceil$. The first three values are witnessed by $\sum_iz_i$, by $-1+\frac{20}{9k}|x|$ and by $-1+\frac2k|x|$; nonconstant functions have positive degree.
+
+For the upper bound let $\ell(t)=(2t-a-k)/(k-a)$. Since $a\ge3(k-a)$, $|\ell(0)|\ge7$. Put $q(t)=1-2T_d(\ell(t))/T_d(\ell(0))$ with the Chebyshev polynomial $T_d$. Then $q(0)=-1$ and $|q(t)-1|\le2/T_d(7)\le4\cdot13^{-d}$ on $[a,k]$. With $d=\lceil\log_{13}(24m)\rceil$, $q(|x|)$ approximates $g$ to error $1/(6m)$; an exact multilinear representative has degree $k$. Summing such an approximant over the $2m-1$ blocks has error at most $(2m-1)/(6m)<1/3$ on the promise.
+
+For the lower bound fix $m-1$ blocks to the all-ones input. The remaining function $H$ on $m$ blocks is $1$ when all blocks are in $g^{-1}(1)$ and $-1$ when exactly one block is the all-ones input and the others are in $g^{-1}(1)$; it suffices to bound $u(H)$. A function $\phi$ on levels $\{0,\ldots,k\}$ with $\sum_t\phi(t)t^j=0$ for $j\le d$ lifts to $\phi(|x|)/\binom k{|x|}$, which is orthogonal to $\mathcal P_d$ on $\mathcal C_k$: averaging a polynomial of degree at most $d$ over permutations gives a combination of $\binom{|x|}j$, $j\le d$.
+
+Let $1\le d\le\lfloor k/8\rfloor$ and $s=\lfloor\lfloor k/4\rfloor/d\rfloor$. Since $\lfloor k/4\rfloor\ge2d$ we have $s\ge2$, and $k\le4\lfloor k/4\rfloor+3<4(s+1)d+3\le8sd$. The nodes $a_j=a+js$, $0\le j\le d$, lie in $[a,k]$. Put $\phi_+(a_j)=\prod_{l\ne j}a_l/(a_l-a_j)$, the Lagrange weights at $0$, and $\phi=\phi_+-\mathbf 1_{\{0\}}$. Then $\phi$ is orthogonal to polynomials of degree at most $d$ in $t$, and $\sum_j\phi_+(a_j)=1$. The part $\phi_+$ has norm
+\[
+ L=\sum_j|\phi_+(a_j)|\le\sum_j\frac{(k/s)^d}{j!\,(d-j)!}=\frac{(2k/s)^d}{d!}\le\frac{(16d)^d}{d!}\le(16e)^d<44^d.
+\]
+Lift $\phi$ to a block function $\Phi$, and let $\nu$ be the lift of $|\phi_+|/L$, a probability measure on $g^{-1}(1)$. Define
+\[
+ \Psi(x^{(1)},\ldots,x^{(m)})=\sum_{i=1}^m\Phi(x^{(i)})\prod_{j\ne i}\nu(x^{(j)}).
+\]
+It is supported on $\dom H$ and orthogonal to $\mathcal P_d$, since each term is orthogonal in its block $i$. On the inputs with one all-ones block only one term survives; these contribute $m$ to the correlation and $m$ to the norm. On the remaining support $\Psi=L\prod_j\nu(x^{(j)})\sum_iS_i$, where $S_i=\operatorname{sgn}\phi_+(|x^{(i)}|)$. Under $\nu^{\otimes m}$ the $S_i$ are independent with mean $1/L$. This part contributes $m$ to the correlation and
+\[
+ L\,\E\Bigl|\sum_iS_i\Bigr|\le L\sqrt{m+m^2/L^2}\le L\sqrt m+m
+\]
+to the norm. Hence the ratio is at least $2m/(2m+L\sqrt m)$, which exceeds $1/3$ when $L<4\sqrt m$. Take $d=\min(\lfloor k/8\rfloor,\lfloor\log(4\sqrt m)/\log44\rfloor)$ when this is positive, so that $L<44^d\le4\sqrt m$ and $u(H)\ge d+1$. Otherwise use $u\ge1$. Since $\lfloor k/8\rfloor\ge k/16$, this is the lower bound. The final claim follows from part~(1) of Proposition~\ref{pr:unb} with $k\ge1+\log m$.
+\end{proof}
+
+\begin{remark}[stated without proof]\label{re:or}
+For total inner $\mathrm{OR}_k$, which is $-1$ only at $|x|=0$, and $k\ge16$, we claim
+\[
+ u(\mathrm{SLICE}_{2m-1}\circ\mathrm{OR}_k)=\Theta\bigl(\min(k,\sqrt{k(1+\log m)})\bigr).
+\]
+The lower bound would come from the construction in the proof of Proposition~\ref{pr:slice} with nodes $1,\ldots,t+1$ followed by $\lfloor cj^2\rfloor$, where $c=k/d^2$ and $t=\lceil4/c\rceil$. We do not give the details here, and nothing else in the paper depends on this claim.
+\end{remark}
+
 \section{Finite proofs}
-\texttt{PartialComposition.lean} proves the ellipse inequality in Lemma~\ref{le:tube} and the finite sum of shifted coefficient bounds in Lemma~\ref{le:round}. It proves the coupling and length bounds in Lemma~\ref{le:compress} from the signed witness and the spectral form inequalities, and the coordinate recovery identity in Lemma~\ref{le:wave}. For Proposition~\ref{pr:transfer} it proves the masked Bessel bound, the isolated coefficient bound and the factorial-moment estimate. The analytic approximation, duality, spectral construction and degree arguments are given above.
+\texttt{PartialComposition.lean} proves the ellipse inequality in Lemma~\ref{le:tube} and the finite sum of shifted coefficient bounds in Lemma~\ref{le:round}. It proves the coupling and length bounds in Lemma~\ref{le:compress} from the signed witness and the spectral form inequalities, and the coordinate recovery identity in Lemma~\ref{le:wave}. For Proposition~\ref{pr:transfer} it proves the masked Bessel bound, the isolated coefficient bound and the factorial-moment estimate. The analytic approximation, duality, spectral construction and degree arguments are given above. Section~\ref{sec:global} is not formalized: none of its statements or proofs is machine-checked.
 
 \small
 \begin{thebibliography}{9}
@@ -275,5 +410,8 @@ For fixed $h$, compose the fixed-list problem with itself in $h$ levels on $N=n^
 \bibitem{ck} S. Chakraborty, C. Kayal, R. Mittal, M. Paraashar, S. Sanyal and N. Saurabh. \href{https://eccc.weizmann.ac.il/report/2023/099/revision/1/download/}{On the composition of randomized query complexity and approximate degree}. ECCC TR23-099, revision 1 (2023).
 \bibitem{pp} S. Pednekar and S. Podder. \href{https://arxiv.org/abs/2609.30139v2}{A general composition theorem for approximate degree}. arXiv:2609.30139, version 2 (2026).
 \bibitem{dnf} A. A. Sherstov. \href{https://eccc.weizmann.ac.il/report/2022/123/download/}{The approximate degree of DNF and CNF formulas}. ECCC TR22-123 (2022).
+\bibitem{pattern} A. A. Sherstov. \href{https://arxiv.org/abs/0906.4291}{The pattern matrix method}. SIAM J. Comput. 40 (2011), 1969--2000.
+\bibitem{ls} N. Linial and A. Shraibman. Lower bounds in communication complexity based on factorization norms. Random Structures Algorithms 34 (2009), 368--394.
+\bibitem{abgjkl} A. Anshu, S. Ben-David, A. Garg, R. Jain, R. Kothari and T. Lee. \href{https://arxiv.org/abs/1611.05754}{Separating quantum communication and approximate rank}. CCC 2017; arXiv:1611.05754.
 \end{thebibliography}
 \end{document}

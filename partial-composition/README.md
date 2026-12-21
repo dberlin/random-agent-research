@@ -4,7 +4,7 @@
 
 ## Abstract
 
-For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)b(g))$, where $b$ is constant-error approximate degree with a bound on the entire Boolean cube. For the upper bound we approximate a coordinatewise smooth rounding of a degree-$d$ polynomial to constant error in degree $O(d)$, uniformly on the whole real cube. For the lower bound we compress the spectral construction of Pednekar and Podder to the two legal output sets. A signed extension of the low-degree moments permits this compression with constant loss. As an application, for each $\epsilon>0$ we obtain partial functions of bounded approximate degree $\Omega(n^{1-\epsilon})$ with a unique constant-width certificate on every legal input, for both outputs. Without the global bound these functions have constant exact degree on the promise.
+For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)b(g))$, where $b$ is constant-error approximate degree with a bound on the entire Boolean cube. For the upper bound we approximate a coordinatewise smooth rounding of a degree-$d$ polynomial to constant error in degree $O(d)$, uniformly on the whole real cube. For the lower bound we compress the spectral construction of Pednekar and Podder to the two legal output sets. A signed extension of the low-degree moments permits this compression with constant loss. As an application, for each $\epsilon>0$ we obtain partial functions of bounded approximate degree $\Omega(n^{1-\epsilon})$ with a unique constant-width certificate on every legal input, for both outputs. Without the global bound these functions have constant exact degree on the promise. Lifted by Sherstov's pattern matrix method, they give communication problems with unambiguous nondeterministic complexity $O(\log n)$ for both outputs and bounded-error quantum communication complexity $\Omega(n^{1-\epsilon})$. When the global bound is dropped, exact degree on the promise composes multiplicatively, but the approximate degree of a composition is not bounded by any function of the degrees of its factors.
 
 ## 1. The composition theorem
 
@@ -34,7 +34,7 @@ The two bounds face different problems off the promise. In the upper bound a sin
 **Theorem 2.**
 For every $0<\epsilon<1$ and all sufficiently large $n$ there is a list of $n^{O_\epsilon(1)}$ conjunctions of width $O_\epsilon(1)$ on $n$ bits, each colored $+1$ or $-1$. On the promise that exactly one conjunction is true, returning its color has bounded approximate degree $\Omega_\epsilon(n^{1-\epsilon})$. There is also an explicit version on $n+O_\epsilon(\log n)$ bits with width $O_\epsilon(\log n)$ and the same degree bound.
 
-Here uniqueness is on the promise: the conjunctions may overlap on illegal inputs. Each true conjunction certifies the output among legal inputs. Their signed sum is exact on the promise, but need not be bounded elsewhere. Section 6 also gives fixed-depth compositions with the same separation.
+Here uniqueness is on the promise: the conjunctions may overlap on illegal inputs. Each true conjunction certifies the output among legal inputs. Their signed sum is exact on the promise, but need not be bounded elsewhere. Section 6 also gives fixed-depth compositions with the same separation. Section 7 lifts Theorem 2 to communication complexity and treats composition without the global bound.
 
 **Related work.**
 
@@ -346,9 +346,13 @@ $\square$
 
 For fixed $h$, compose the fixed-list problem with itself in $h$ levels on $N=n^h$ bits. Theorem 1 gives bounded approximate degree $\Omega_{h,\epsilon}(N^{1-\epsilon})$. Substitute a certificate for the required child sign at each literal, first removing repeated literals and contradictory terms. Each legal input has exactly one matching expanded certificate, by induction. The width is at most $w^h$, so the signed sum of expanded certificates still has constant exact degree on the iterated promise. The promise requires legality throughout the tree, including subtrees not visited by a certificate.
 
-## 7. Finite proofs
+## 7. Communication and the role of the global bound
 
-`PartialComposition.lean` proves the ellipse inequality in Lemma 3 and the finite sum of shifted coefficient bounds in Lemma 4. It proves the coupling and length bounds in Lemma 6 from the signed witness and the spectral form inequalities, and the coordinate recovery identity in Lemma 7. For Proposition 10 it proves the masked Bessel bound, the isolated coefficient bound and the factorial-moment estimate. The analytic approximation, duality, spectral construction and degree arguments are given above.
+Statements and proofs are in [main.tex](main.tex). Proposition 11 lifts bounded approximate degree through Sherstov's pattern matrices [6] for matrices bounded at every entry, the convention of [8, footnote 2], and with [7] Proposition 12 gives, for the functions of Theorem 2, unambiguous nondeterministic communication $O_\epsilon(\log n)$ for both outputs against bounded-error quantum communication $\Omega_\epsilon(n^{1-\epsilon})$. Without the global bound, Propositions 13–15 show that exact degree on the promise composes multiplicatively, that approximate degree $u$ satisfies $u(g)/9\le u(f\circ g)=O(b(f)u(g))$, and that $u(\mathrm{SLICE}_{2m-1}\circ\mathrm{PromiseGapOR}_k)=\Theta(\min(k,1+\log m))$ although both factors have $u=1$; Remark 16 is stated without proof.
+
+## 8. Finite proofs
+
+`PartialComposition.lean` proves the ellipse inequality in Lemma 3 and the finite sum of shifted coefficient bounds in Lemma 4. It proves the coupling and length bounds in Lemma 6 from the signed witness and the spectral form inequalities, and the coordinate recovery identity in Lemma 7. For Proposition 10 it proves the masked Bessel bound, the isolated coefficient bound and the factorial-moment estimate. The analytic approximation, duality, spectral construction and degree arguments are given above. Section 7 is not formalized: none of its statements or proofs is machine-checked.
 
 ## References
 
@@ -357,6 +361,9 @@ For fixed $h$, compose the fixed-list problem with itself in $h$ levels on $N=n^
 3. S. Chakraborty, C. Kayal, R. Mittal, M. Paraashar, S. Sanyal and N. Saurabh. [On the composition of randomized query complexity and approximate degree](https://eccc.weizmann.ac.il/report/2023/099/revision/1/download/). ECCC TR23-099, revision 1 (2023).
 4. S. Pednekar and S. Podder. [A general composition theorem for approximate degree](https://arxiv.org/abs/2609.30139v2). arXiv:2609.30139, version 2 (2026).
 5. A. A. Sherstov. [The approximate degree of DNF and CNF formulas](https://eccc.weizmann.ac.il/report/2022/123/download/). ECCC TR22-123 (2022).
+6. A. A. Sherstov. [The pattern matrix method](https://arxiv.org/abs/0906.4291). SIAM J. Comput. 40 (2011), 1969–2000.
+7. N. Linial and A. Shraibman. Lower bounds in communication complexity based on factorization norms. Random Structures Algorithms 34 (2009), 368–394.
+8. A. Anshu, S. Ben-David, A. Garg, R. Jain, R. Kothari and T. Lee. [Separating quantum communication and approximate rank](https://arxiv.org/abs/1611.05754). CCC 2017; arXiv:1611.05754.
 
 ## Reproduction
 
