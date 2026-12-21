@@ -1,0 +1,12 @@
+name = "depthThreeWires"
+version = "0.1.0"
+defaultTargets = ["DepthThreeWires"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "DepthThreeWires"
+roots = ["Words", "Rectangle", "Model", "Layout", "Core", "Numeric", "Headline", "BlockFn", "Cylinder", "Upper", "Local", "Kinds", "Engine", "Restrict", "WordsLocal", "HeadlineLocal", "BlockLower", "Standard", "Separation", "Uniform", "Groups", "GroupsPerm", "Composition"]
