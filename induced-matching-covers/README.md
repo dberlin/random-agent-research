@@ -22,12 +22,12 @@ particular if every matching has at least `v/4` edges.
 | Proposition 11 | `∑_{e inside U} (6 + 2 x_e) - ∑_{y ∈ U} (2 d_y - t)⁺ ≤ 3 |U| log₂ K(U)`, `K(U)` the number of distinct codes on `U`. | `R_le` (with `R_decomp`, `rhs_superadd`, `pair_bound`) | `Exact.lean` |
 | End of the proof | At all vertices the left side is at least `3 t v / 2` if `t v ≤ 4 m`. | `R_univ_ge`, `bipartite_exact` | `Exact.lean` |
 | Theorem 1(b), proof | The bipartite double cover. | `isInducedPartition_lift`, `card_lift` | `DoubleCover.lean` |
-| Lemma 12 (`ℓ = 1`) | Split lemma for weighted edges under condition (⋆); covariance bound. | `exists_good_coord`, `node_ineq`, `cov_le` | `Split.lean`, `Numeric.lean` |
-| Lemma 13 | Induction on vertex sets with the potential `f_C(N) = N log₂ N/4 + C N`. | `pot_induction` (with `pot_add`, `sum_pot_le`) | `Induction.lean`, `Numeric.lean` |
+| Inequality (12) | The counting inequality in the proof of Proposition 5. | `node_ineq` | `Numeric.lean` |
 
 Both bounds are attained: by the hypercube `Q_k` (bipartite, `t = 2k`, `v = 2^k`) and, for even
 `k`, by `Q_k` with two antipodal matchings added (`t = 2k + 2`), for instance `K_4` (`k = 2`) and
-the Clebsch graph (`k = 4`, `v = 16`, `t = 10`).
+the Clebsch graph (`k = 4`, `v = 16`, `t = 10`). By Theorem 3(b) of the paper (not formalized),
+these are the only graphs and partitions attaining them.
 
 Every theorem in the table depends only on `propext`, `Classical.choice` and `Quot.sound`
 (`Headline.lean` ends with `#print axioms` for the headline theorems). There is no `sorry`, no
@@ -36,16 +36,35 @@ added axiom and no `native_decide`.
 The development also keeps the earlier, weaker theorems `headline` (`t ≤ 2 log₂ v + 84`) and
 `headline_general` (`t ≤ 2 log₂ (2v) + 84`), with the same hypotheses, proved by a different
 argument (bands of codes, Claims A and B: `Bound.lean`, `level0` and `levelB` in
-`Induction.lean`). The exact theorems supersede them; the paper no longer describes that proof.
+`Induction.lean`; a split lemma for weighted edges, `exists_good_coord` with `cov_le`, in
+`Split.lean`; an induction on vertex sets with the potential `N log₂ N/4 + C N`, `pot_induction`
+with `pot_add`, `sum_pot_le`, in `Induction.lean` and `Numeric.lean`). The exact theorems
+supersede them; the paper no longer describes that proof.
 
-Proved in the paper and not formalized:
+Proved in the paper and not formalized. These proofs have been read independently but are not
+machine-checked; the Lean development covers partitions (`ℓ = 1`) and Theorem 1 only.
 
-- Theorem 3: for `ℓ`-fold covers by `r` induced matchings, `T = r/ℓ`, `m ≥ v T/4` implies
-  `T ≤ 2 log₂ w` if `T` is an integer (the proof of Theorem 1 with a factor `ℓ`), and
-  `T ≤ 2 log₂ w + 1640` for every `T` (Lemmas 12 and 13 with edge weights and bands), where
-  `w = v` for bipartite graphs and `w = 2v` otherwise. The case `ℓ = 1` of the first statement is
-  Theorem 1. The proof of Theorem 1 needs `T` to be an integer; whether the exact bound holds for
-  other `T` is open.
+- Theorem 3(a): for `ℓ`-fold covers by `r` induced matchings, `T = r/ℓ`, `m ≥ v T/4` implies
+  `T ≤ 2 log₂ w` for every value of `T`, where `w = v` for bipartite graphs and `w = 2v`
+  otherwise. For integral `T` this is the proof of Theorem 1 with a factor `ℓ`; for other `T` the
+  paper uses a potential in which the edges with `x_e > 0` are charged at their endpoints by
+  increments that grow with the number of such edges still inside the set (Proposition 12,
+  Lemma 13). The case `ℓ = 1` (integral `T`) is Theorem 1. This replaces the earlier bound
+  `T ≤ 2 log₂ w + 1640` for non-integral `T`.
+- Theorem 3(b), equality cases (also for `ℓ = 1`): for bipartite `G`, `T = 2 log₂ v` if and only
+  if `G ≅ Q_k` (`k ≥ 1`) and the list is `ℓ` copies of each of the `2k` matchings `M_(i,p)`
+  (edges in direction `i` whose endpoints have parity `p` on the other coordinates); for
+  non-bipartite `G`, `T = 2 log₂ (2v)` if and only if `G ≅ Q_k^+` (`Q_k` plus antipodal edges,
+  `k` even `≥ 2`) and the list is `ℓ` copies of each of its `2k + 2` matchings. Lemma 15 proves
+  that the maximum induced matchings of `Q_k` are exactly the `2k` matchings `M_(i,p)`, a fact
+  stated without proof by Kahn and Park (arXiv:1909.04283).
+- Corollary 16: if the fractional strong chromatic index `χ*` satisfies `4m ≥ v χ*`, then
+  `χ* ≤ 2 log₂ w`, with equality only for `Q_k` (`k ≥ 2`) and `Q_k^+` (`k` even `≥ 2`), where
+  the optimal fractional colouring is unique (weight 1 on each `M_(i,p)`).
+- A stability statement for the equality cases is recorded in Section 8 as a remark **without
+  proof** (the proof is not included in the paper). It has content only for large `k`: since
+  `n` is an integer, every non-equality case already has `Δ ≥ log₂(1 + 2^(-k))`, which exceeds the
+  stated bounds for `k ≤ 22` (general) and `k ≤ 14` (regular).
 - Theorem 4 and Section 6: for every `1 < c < 2`, graphs partitioned into `t` induced matchings
   of one common size `r` with `t / log₂ v → c` and `(4r/v - 1) log₂ v → a > 0`, so
   `r = v/4 + Θ(v / log v)`. The limit is approached slowly: the instances that can be built
@@ -72,8 +91,9 @@ plausible" and ask to improve the constant `6` to `2`. Theorem 1(b) proves that 
 weaker hypothesis on the average size of the matchings, and Theorem 1(a) gives `2 log₂ n` for
 bipartite graphs. Their second question asks for a family bridging the Kneser graph and the
 hypercube, with `t = c log₂ n`, `c ∈ [1, 2]`, and `r - n/4 = Ω(n / log n)`; Theorem 4 gives such
-a family for every `1 < c < 2` in the limit. We did not find these results in the literature; the
-search was not exhaustive and is not a proof of priority (Section 1 of the paper).
+a family for every `1 < c < 2` in the limit. We did not find these results, the bound for
+non-integral `T` or the equality cases in the literature; the search was not exhaustive and is not
+a proof of priority (Section 1 of the paper).
 
 ## Definitions (`Basic.lean`, `Split.lean`, `Induction.lean`, `Swap.lean`, `Exact.lean`, `DoubleCover.lean`)
 
@@ -94,22 +114,22 @@ search was not exhaustive and is not a proof of priority (Section 1 of the paper
 - General graphs: `G : SimpleGraph V`, classes `M : Fin t → Finset (Sym2 V)`; `liftE`, `liftM`
   are the bipartite double cover and the lifted classes.
 
-Differences between the formal proofs and the text are listed in Section 8 of the paper.
+Differences between the formal proofs and the text are listed in Section 9 of the paper.
 
 ## Files
 
 | File | Content |
 |---|---|
 | `Basic.lean` | Definitions; Lemma 6. |
-| `Numeric.lean` | Lemma 9(a), `Hn`, the potential `pot`, inequality (5), the offset count of the earlier proof. |
-| `Split.lean` | Lemma 12 and the covariance bound. |
-| `Induction.lean` | Lemma 13; weights and Claims A and B of the earlier proof. |
+| `Numeric.lean` | Lemma 9(a), `Hn`, the potential `pot`, inequality (12), the offset count of the earlier proof. |
+| `Split.lean` | Split lemma and covariance bound of the earlier proof. |
+| `Induction.lean` | Induction lemma, weights and Claims A and B of the earlier proof. |
 | `Bound.lean` | The earlier proof: bands and offsets, `t ≤ 2 log₂ v + 84` as `bipartite_bound`. |
 | `Swap.lean` | Lemmas 7, 8 and 10. |
 | `Exact.lean` | Lemma 9(b), Proposition 11, the end of the proof; Theorem 1(a) as `bipartite_exact`. |
 | `DoubleCover.lean` | The bipartite double cover. |
 | `Headline.lean` | Theorem 1(a) and (b) (`headline_exact`, `headline_general_exact`), the earlier `+ 84` statements, `#print axioms`. |
-| `Check.py` | Finite checks, standard library only: the hypercube examples for `k ≤ 8`, with and without antipodal matchings (including `K_4` and the Clebsch graph); the construction of Section 6 for `(q, d) = (5,1), (6,1), (7,1), (9,2)`, built from the definitions and checked edge by edge (`v = 660, 3600, 16800, 154560`, `t = 10, 12, 14, 18`, `r = 171, 940, 4380, 39200`); Lemma 6, inequality (5) and Lemma 12 on 47 bipartite instances; the induction of the earlier `+ 84` proof run as an algorithm on them; the trade-off on a grid. Exact fractions for weights, floating point for entropy terms; not part of any proof. Run with `python Check.py` (under ten seconds). |
+| `Check.py` | Finite checks, standard library only: the hypercube examples for `k ≤ 8`, with and without antipodal matchings (including `K_4` and the Clebsch graph); the construction of Section 6 for `(q, d) = (5,1), (6,1), (7,1), (9,2)`, built from the definitions and checked edge by edge (`v = 660, 3600, 16800, 154560`, `t = 10, 12, 14, 18`, `r = 171, 940, 4380, 39200`); Lemma 6, inequality (12) and the split lemma of the earlier proof on 47 bipartite instances; the induction of the earlier `+ 84` proof run as an algorithm on them; the trade-off on a grid. Exact fractions for weights, floating point for entropy terms; not part of any proof, and it does not test the arguments of Sections 4 and 8 of the paper. Run with `python Check.py` (under ten seconds). |
 | `work/` | Scratch files; not part of the build. |
 
 ## Build
