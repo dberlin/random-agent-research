@@ -45,8 +45,29 @@ deterministic communication complexity (least depth of a protocol tree). Logarit
   Hence `D = O(min{R + 1, log²(2+r)} log² d)` (**Corollary 6**), with no dependence on `n`.
   For empty versus the `n` singletons, `B = n`; with each pattern used at most once it would be
   `1`, and the theorem would be false. For total AND-functions (`d = 2ⁿ`) the bound is much
-  weaker than that of Knop, Lovett, McGuire and Yuan; the point is the promise setting. The case
-  of inputs of a fixed size is not treated.
+  weaker than that of Knop, Lovett, McGuire and Yuan; the point is the promise setting.
+  The lower bounds use the full cubes, not just sets of one size.
+- **Theorem 7 (exact recovery on layers, Section 7).** Both inputs have size `k` in `[n]`,
+  `g = n − 2k ≥ 0`, and their intersection is promised to be one of `d ≥ 1` public labels,
+  possibly including the empty set. If each coordinate occurs in at most `h ≥ 1` labels and
+  every nonempty label has size at least `g`, both players recover the intersection in
+  `O(h² log²(2d))` deterministic bits, even on further restrictions of the inputs. At `n = 2k`
+  no size condition remains. For minimum nonempty size `s` the general bound is
+  `O(h² (1 + g/s)² log²(2d))`. This suffices for any colour; it is not a characterization
+  of the cost of computing one colour on layers.
+  - **Lemma 13.** For `a,b ∈ [0,1]^p` with `‖a−b‖₁ ≤ K`, `K ≥ 1`, a one-way message of
+    `O(K² log(2p))` bits lets Bob estimate every coordinate of `a−b` to error below `1/8`.
+    A common set of possible differences between rounded sign measurements gives a
+    finite graph colouring for decoding with Bob's side information.
+  - **Lemma 14.** Test a prefix of labels in decreasing size using probability weights on
+    them. A very negative signed sum already certifies membership; otherwise Lemma 13
+    produces a short list to check by containment of the **whole** labels. If the sum of
+    the two load bounds is at most `H` on the queried prefixes, binary search costs
+    `O(H² log²(2d))` bits.
+  - For Theorem 7, test only half of the light labels and keep **all** nonlight labels on
+    either answer. Each step removes at least a quarter of all labels. The same proof
+    allows representative subsets of relative size `ρ` at cost `O((h/ρ)² log²(2d))`
+    when `s ≥ g`, counting frequency in the **original** labels on their union.
 - **Remarks.** The full product `X × Y` is essential: under the promise `|x ∩ y| ≤ 1` there are
   `n + 1` possible answers but the task contains unique disjointness (`Ω(n)` bits). The argument
   extends to `p` parties on a blackboard with cost `3p(2p+1)b² + 3p` (stated without proof).
@@ -75,6 +96,9 @@ exponent `2`, in the literature.
 | Lemma 10 | Greedy packing; without a witness of size `B + 1`, discarding heavy labels loses `≥ 1/(4(B+1))`. | `forbidden_sum`, `greedy`, `IsWitness`, `light_witness`, `light_loss` | `Promise.lean` |
 | Theorem 5(a), arithmetic | Initial potential `≤ d²/4`; `k ≤ 8(B+1) ln(d/2)` phases; total bits. | `potential_init`, `phases_le`, `phases_le_packing`, `promise_bits` | `Promise.lean` |
 | Lemma 12 | A rectangle without singleton intersections holds at most `2 ^ G.card` disjoint pairs. | `rect_disjoint_le` | `Promise.lean` |
+| Lemma 13 | Uniqueness for side-information decoding given a proper colouring. | `Layer.decode_unique` | `Layer.lean` |
+| Lemma 14 | Score identity, missing-set size, floor bounds, shortcut, difference budget, list cap and exact test given accurate estimates. | `Layer.score_eq`, `Layer.missing_card`, `Layer.lower_bounds`, `Layer.prefix_test` | `Layer.lean` |
+| Theorem 7 | Load double count, uniform prefix bound, at least three quarters light, truth preservation and progress for either answer. | `Layer.load_sum`, `Layer.uniform_bound`, `Layer.light_many`, `Layer.shield_step` | `Layer.lean` |
 
 The constant proved in Lean is exactly the paper's: `30 b² + 6` with `b = Nat.clog 2 d`.
 `Axioms.lean` prints the axioms of the main theorems: all use only `propext`, `Classical.choice`
@@ -87,6 +111,18 @@ assembly of its cost), Lemma 11 (the embedding), the step from Lemma 12 to Theor
 Theorem 5(c) (information theory) and Theorem 5(d) (Markov's inequality for polynomials, nuclear
 norm). The sharper bound `3d/4` of Lemma 4 for `d ≥ 4` is in the paper but only `7d/8` is
 stated in Lean (it is all the proof uses).
+
+For Section 7, Lean assumes the size implications of sorting, the load bounds and (on
+continuation) the estimate accuracy in `Layer.prefix_test`. `Layer.light_many` takes a
+nonnegative aggregate measure of total mass at most the pool size and frequency bounded
+on its support. `Layer.shield_step` requires a correct answer only for a light truth.
+The sign-matrix construction, covering count and error analysis, choice of measures and
+prefixes, representative variant, protocol trees and asymptotic bit accounting are on paper.
+
+`Check.py` tests layer prefixes and recovery with exact fractions, including ties, the empty
+label, a false representative hit, the negative shortcut, positive gaps and a frequency-two
+family with a shielded truth under both possible replies. Its small orthogonal transforms
+and modular messages exercise decoding, not the asymptotic bit bound.
 
 ## Building
 

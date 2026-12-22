@@ -2,6 +2,7 @@ import Basic
 import Phase
 import Main
 import Promise
+import Layer
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
@@ -39,3 +40,12 @@ open IntersectionProtocol
 #print axioms light_witness
 #print axioms light_loss
 #print axioms rect_disjoint_le
+#print axioms Layer.decode_unique
+#print axioms Layer.score_eq
+#print axioms Layer.missing_card
+#print axioms Layer.lower_bounds
+#print axioms Layer.prefix_test
+#print axioms Layer.load_sum
+#print axioms Layer.uniform_bound
+#print axioms Layer.light_many
+#print axioms Layer.shield_step

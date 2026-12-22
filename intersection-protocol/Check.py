@@ -21,6 +21,8 @@ Checks:
     in every branch of every phase, phases and bits within Theorem 5(a)); Lemma 12 on small
     rectangles; the density formula and the derivative identity of Section 5.5 on random
     matrices; the numerical side conditions.
+  * Section 7: prefix tests with exact rational arithmetic and a short-instance sign transform;
+    light-label shielding, including both possible answers when the true label is shielded.
 None of this is part of a proof.
 """
 
@@ -550,6 +552,115 @@ def check_promise_arith():
     return "arithmetic: (1-x)(1-y) <= 1-(x+y)/2, the greedy margin, the phase count"
 
 
+# Section 7: recovery on layers. The transforms below test the decoding logic, not bit costs.
+
+def check_layers():
+    # Tied sizes, an optional empty label, unequal sizes and positive gaps (including s = g).
+    cases = [(4, 2, (3, 5, 1, 2, 4, 8, 0)), (5, 2, (9, 10, 1, 4, 0)),
+             (6, 2, (3, 5, 9, 17, 0)), (6, 2, (3, 5, 1, 4)), (6, 3, (7, 14, 3, 8, 16))]
+    checks = 0
+    for n, k, labels in cases:
+        layer = [x for x in range(1 << n) if x.bit_count() == k]
+        for x, y in product(layer, repeat=2):
+            if x & y not in labels:
+                continue
+            for end in range(1, len(labels) + 1):
+                if not labels[end - 1]:
+                    break
+                answer, _ = layer_test(n, k, labels, end, x, y)
+                assert answer == (x & y in labels[:end])
+                checks += 1
+            assert shielded_answers(n, k, labels, x, y) == {x & y}
+
+    # The whole label 3 is contained in Bob's set but not Alice's; its representative 1
+    # scores one. Swapping the inputs forces Bob's containment test instead.
+    for x, y in ((5, 3), (3, 5)):
+        assert layer_test(4, 2, (3, 1), 1, x, y, {3: 1}) == (False, False)
+    # The missing-both set can be larger than g + L on a positive instance.
+    assert layer_test(8, 4, (15, 16, 32, 64, 128), 5, 15, 15) == (True, True)
+    assert shielded_answers(0, 0, (0,), 0, 0) == {0}
+
+    # One large label covers eight singletons: V(255) = 9 > 4h = 8.
+    family = (255,) + tuple(1 << i for i in range(8)) + (0,)
+    for truth in family:
+        y = truth | ((1 << (8 - truth.bit_count())) - 1) << 8
+        assert shielded_answers(16, 8, family, 255, y) == {truth}
+    return f"layers: {checks} prefix decisions; whole labels, negative shortcut and shielding"
+
+
+def layer_estimates(a, b, budget):
+    """Orthogonal sign columns; send floor measurements modulo a public integer. Unlike
+    the paper's colouring this test code can spend an extra log(budget) per row."""
+    rows = 1 << clog(len(a))
+    signs = [tuple((-1) ** (i & j).bit_count() for i in range(len(a))) for j in range(rows)]
+    radius = math.ceil(16 * budget)
+    modulus = 2 * radius + 1
+    residuals = []
+    for row in signs:
+        ua = math.floor(16 * sum(s * v for s, v in zip(row, a)))
+        message = ua % modulus
+        projected = sum(s * v for s, v in zip(row, b))
+        ub = math.floor(16 * projected)
+        decoded = ub + (message - ub + radius) % modulus - radius
+        assert decoded == ua
+        residuals.append(Fraction(decoded, 16) - projected)
+    return [sum(row[i] * r for row, r in zip(signs, residuals)) / rows for i in range(len(a))]
+
+
+def layer_test(n, k, labels, end, x, y, representatives=None):
+    """Return (prefix membership, used very negative shortcut) on the given list."""
+    prefix = labels[:end]
+    supports = [(representatives or {}).get(s, s) for s in prefix]
+    assert all(r and sub(r, s) for r, s in zip(supports, prefix))
+
+    def weights(u):
+        return [Fraction((u & r).bit_count(), r.bit_count()) for r in supports]
+
+    positive = max(sum(weights(s)) for s in labels)
+    limit = n - 2 * k + prefix[-1].bit_count()
+    loads = sorted((sum(weights(1 << i)) for i in range(n)), reverse=True)
+    negative = sum(loads[:limit])
+    a = weights(x)
+    b = [1 - v for v in weights(y)]
+    z = [u - v for u, v in zip(a, b)]
+    assert sum(max(v, 0) for v in z) <= positive
+    lower = Fraction(math.floor(4 * sum(a)), 4) - sum(b)
+    assert lower <= sum(z) < lower + Fraction(1, 4)
+    if lower < -negative - Fraction(1, 4):
+        return True, True
+    budget = 2 * positive + negative + 1
+    assert sum(map(abs, z)) <= budget
+    estimates = layer_estimates(a, b, budget)
+    assert all(abs(est - v) < Fraction(1, 8) for est, v in zip(estimates, z))
+    named = [s for s, est in zip(prefix, estimates) if est >= Fraction(3, 4) and sub(s, y)]
+    assert len(named) <= 2 * positive
+    return any(sub(s, x) for s in named), False
+
+
+def shielded_answers(n, k, labels, x, y):
+    """All possible results if every off-list test is answered adversarially."""
+    m = len(labels)
+    if m == 1:
+        return set(labels)
+    h = max(sum((s >> i) & 1 for s in labels) for i in range(n))
+    loads = {s: sum(Fraction((s & t).bit_count(), t.bit_count()) for t in labels if t)
+             for s in labels}
+    light = tuple(s for s in labels if loads[s] <= 4 * h)
+    half = len(light) // 2
+    assert 4 * len(light) > 3 * m and half and light[half - 1]
+    if x & y in light:
+        answers = (layer_test(n, k, light, half, x, y)[0],)
+    else:
+        answers = (False, True)
+    results = set()
+    for answer in answers:
+        removed = light[half:] if answer else light[:half]
+        kept = tuple(s for s in labels if s not in removed)
+        assert x & y in kept and 4 * len(kept) <= 3 * m
+        results.update(shielded_answers(n, k, kept, x, y))
+    return results
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("run with assertions enabled")
@@ -557,7 +668,8 @@ if __name__ == "__main__":
     start = time.time()
     for fn in (lambda: check_protocol(rng), lambda: check_trivial(rng), check_arithmetic,
                lambda: check_encodings(rng), lambda: check_promise_protocol(rng),
-               lambda: check_rectangles(rng), lambda: check_derivative(rng), check_promise_arith):
+               lambda: check_rectangles(rng), lambda: check_derivative(rng), check_promise_arith,
+               check_layers):
         t0 = time.time()
         msg = fn()
         print(f"{msg}  [{time.time() - t0:.1f}s]")
