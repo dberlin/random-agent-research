@@ -83,6 +83,13 @@ deterministic communication complexity (least depth of a protocol tree). Logarit
   most `h`, with `ℓ = log₂(2p)`. Suppose each label has a fractional cover of weight
   at most `w` by blocks contained in it. The colour cost is
   `O(h²w³ℓ³ + hw²qℓ + hw² log(2q)ℓ² + qb²)`. No label frequency bound is needed.
+- **Theorem 13.** A weighted search and one conditioned pass improve the fractional
+  cover cost to `O(h²w³ℓ² + hqwℓ + qb²)`. For bounded `h,w` this is `O(qb²)`.
+- **Theorems 14–15.** Measures separating far opposite-colour pairs suffice. If the
+  positive augmented sizes lie within a factor `ρ` and `p` counts nonempty incidence
+  patterns, the full-layer cost is `O(ρ H b² + log₂(2+p)b)`, where
+  `H = min(1+R, log₂²(2+r))`. The private restriction argument keeps the original
+  packing number; the comparison to randomized cost and rank is on full layers.
 - **Remarks.** The full product `X × Y` is essential: under the promise `|x ∩ y| ≤ 1` there are
   `n + 1` possible answers but the task contains unique disjointness (`Ω(n)` bits). The argument
   extends to `p` parties on a blackboard with cost `3p(2p+1)b² + 3p` (stated without proof).
@@ -118,6 +125,8 @@ exponent `2`, in the literature.
 | Theorem 11 | Threshold signs and recovery of a sufficient core from the positive scale bracket. | `Threshold.type_test`, `Threshold.grid_bounds`, `Threshold.incidence_core` | `Threshold.lean` |
 | Theorem 12 | Sparse rounding, support reduction and a uniform list with hit cap `4h` per small block and mean negative count at most `hu/L + 2`, where `u` counts missing points. | `Schedule.sparse_schedule`, `Schedule.tuple_charge`, `Schedule.fine_schedule` | `Schedule.lean` |
 | Theorem 12 | Verification of whole blocks from the tuple purity and count bounds. | `Threshold.verified_recovery` | `Threshold.lean` |
+| Theorem 13 | Residual cover charge, shortcut bracket, restart bounds, one fine pass and conditional load. | `Window.Cover.verified_step`, `Window.bracket_exit`, `Window.restart_bound`, `Window.Cover.fine_pass`, `Window.conditional_load` | `Window.lean` |
+| Theorems 14–15 | Role tests, simultaneous separation, private packing budgets, physical loads and window separation. The sampling of successful lists and bit costs remain on paper. | `Window.role_test`, `Window.select_separators`, `Window.private_budgets`, `Window.window_loads`, `Window.window_separation` | `Window.lean` |
 
 The constant proved in Lean is exactly the paper's: `30 b² + 6` with `b = Nat.clog 2 d`.
 `Axioms.lean` prints the axioms of the main theorems: all use only `propext`, `Classical.choice`

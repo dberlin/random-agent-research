@@ -5,6 +5,7 @@ import Promise
 import Layer
 import Threshold
 import Schedule
+import Window
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
@@ -78,3 +79,31 @@ open IntersectionProtocol
 #print axioms Threshold.fine_budget
 #print axioms Threshold.disjoint_load
 #print axioms Threshold.incidence_core
+#print axioms Window.incidence_sum
+#print axioms Window.Cover.residual
+#print axioms Window.Cover.integrate
+#print axioms Window.Cover.card_bound
+#print axioms Window.Cover.tail
+#print axioms Window.Cover.verified_step
+#print axioms Window.narrow_adjacent
+#print axioms Window.shortcut
+#print axioms Window.bracket_exit
+#print axioms Window.maximum_charge
+#print axioms Window.restart_bound
+#print axioms Window.envelope_bounds
+#print axioms Window.score_budget
+#print axioms Window.report_cap
+#print axioms Window.exact_upper
+#print axioms Window.large_step
+#print axioms Window.Cover.fine_pass
+#print axioms Window.conditional_load
+#print axioms Window.role_test
+#print axioms Window.negative_grid
+#print axioms Window.select_separators
+#print axioms Window.private_budgets
+#print axioms Window.uniform_mass
+#print axioms Window.physical_roles
+#print axioms Window.physical_load
+#print axioms Window.physical_caps
+#print axioms Window.window_loads
+#print axioms Window.window_separation

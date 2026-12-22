@@ -778,6 +778,43 @@ def check_signed_layers():
     return f"signed layers: {count} promised core completions, threshold signs and shared types"
 
 
+def check_window():
+    """Exercise the far-pair and load tests with and without a zero scale."""
+    cases = 0
+    for n, k in ((6, 3), (7, 3)):
+        layer = [s for s in range(1 << n) if s.bit_count() == k]
+        gap = n - 2*k
+        for labels in ((0, 1, 3, 7, 12), (1, 2, 4, 8, 16, 32), (0, 3, 5, 6, 24)):
+            scale = min(gap + s.bit_count() for s in labels if gap or s)
+            types = {}
+            for j in range(n):
+                role = tuple(s >> j & 1 for s in labels)
+                if any(role):
+                    types[role] = types.get(role, 0) | (1 << j)
+            for q in (1, 2, 3):
+                for i, s in enumerate(labels):
+                    for j, t in enumerate(labels):
+                        if 2*q*max((s & ~t).bit_count(), (t & ~s).bit_count()) <= gap + (s & t).bit_count():
+                            continue
+                        different = sum(v.bit_count() for a, v in types.items() if a[i] != a[j])
+                        assert (2*q + 1)*different >= scale
+                        cases += 1
+                for x, y in product(layer, repeat=2):
+                    if x & y not in labels:
+                        continue
+                    missing = ((1 << n) - 1) ^ (x | y)
+                    assert missing.bit_count() == gap + (x & y).bit_count()
+                    assert sum((v & missing).bit_count() for v in types.values()) <= missing.bit_count()
+                    for v in types.values():
+                        strong = sub(v, x & y)
+                        zero = not (v & x & y)
+                        for j in range(1, 5):
+                            a = 12 * (v & x).bit_count() >= (4+j)*v.bit_count()
+                            b = 12 * (v & ~y).bit_count() >= (4+j)*v.bit_count()
+                            assert (not strong or (a and not b)) and (not zero or not a or b)
+    return f"window: {cases} far-pair separation tests; role grids and missing loads"
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("run with assertions enabled")
@@ -786,7 +823,7 @@ if __name__ == "__main__":
     for fn in (lambda: check_protocol(rng), lambda: check_trivial(rng), check_arithmetic,
                lambda: check_encodings(rng), lambda: check_promise_protocol(rng),
                lambda: check_rectangles(rng), lambda: check_derivative(rng), check_promise_arith,
-               check_layers, check_signed_layers):
+               check_layers, check_signed_layers, check_window):
         t0 = time.time()
         msg = fn()
         print(f"{msg}  [{time.time() - t0:.1f}s]")

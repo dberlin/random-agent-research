@@ -22,7 +22,7 @@
 
 A promise on the pair of inputs changes the problem. Suppose the intersection belongs to a public list of $d$ patterns. On the full cubes, deciding a prescribed nonconstant colour costs between $B log(3\/2)$ and $O(B log^2 d)$ bits for a sunflower-type packing number $B$. We show $B = O(R + 1)$ for randomized complexity $R$, and $B = O(log^2 (2 + r))$ for $[0,1]$-valued rank-$r$ approximations with error $1\/3$ on the promise.
 
-On the $k$-layers of $[n]$, with $g = n - 2k >= 0$, we give an _exact recovery_ protocol using $O(h^2 log^2 (2d))$ bits if each coordinate occurs in at most $h >= 1$ patterns and each nonempty pattern has size at least $g$. For _colour_ we allow all sizes and all such gaps. With $q$ one more than the packing number subject to two layer size constraints, $O(h^2 q^2 log^2 (2d))$ bits suffice even if the frequency bound holds only for patterns larger than $g\/(2q)$. We also give protocols for patterns covered by public blocks, including fractional covers. Both comparisons with randomization and bounded rank extend to the layer packing number. The full-product theorem and parts of the promise arguments are formalized in Lean 4 with Mathlib (Section 12).#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/intersection-protocol")]
+On the $k$-layers of $[n]$, with $g = n - 2k >= 0$, we give an _exact recovery_ protocol using $O(h^2 log^2 (2d))$ bits if each coordinate occurs in at most $h >= 1$ patterns and each nonempty pattern has size at least $g$. For _colour_ we allow all sizes and all such gaps. With $q$ one more than the packing number subject to two layer size constraints, $O(h^2 q^2 log^2 (2d))$ bits suffice even if the frequency bound holds only for patterns larger than $g\/(2q)$. Both comparisons with randomization and bounded rank extend to the layer packing number. We obtain $O(q log^2 (2d))$ bits for fractional covers of bounded weight by blocks of bounded coordinate frequency, regardless of the number of blocks. Without a frequency bound, the same cost holds when the positive values of $g+|S|$ for listed patterns $S$ are within a constant factor and $n$ is polynomial in $d$. The full-product theorem and parts of the promise arguments are formalized in Lean 4 with Mathlib (Section 14).#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/intersection-protocol")]
 
 = Results
 
@@ -37,6 +37,8 @@ The lower bound holds because the leaves of a protocol tree must carry at least 
 Section 7 returns to recovering the intersection itself. If the inputs have equal size $k$ and the list has bounded coordinate frequency, Theorem 7 gives a sufficient condition for recovery with no dependence on the largest pattern size. In particular, empty and the singletons, the hard example on full cubes, admit $O(log^2 (2d))$ bits on the middle layer.
 
 Sections 8–10 ask how much of the intersection the players need to recover to decide its colour on equal layers. Theorem 8 gives a stopping rule: once they know a sufficiently large common subset, they can finish without naming the intersection. Theorems 9 and 10 use approximate covers and bounded frequency, respectively. For patterns made up of at most $w$ incidence types, Theorem 11 gives a bound linear in the layer packing parameter for fixed $w$. Theorem 12 allows overlapping blocks and an exact fractional cover in place of a decomposition into types.
+
+Section 11 improves Theorem 12 by separating the search for a scale from the recovery of blocks. A weighted test locates two adjacent thresholds even though its answers need not be monotone. One final selection then suffices to reach the stopping rule (Theorem 13). Section 12 takes a different route: it suffices to separate pairs of opposite colours whose differences are large relative to their common part and the gap (Theorem 14). When the positive sizes $g+|S|$ lie in a narrow window, the cost depends only logarithmically on the total number of incidence types, with no bound on the number in a single pattern (Theorem 15).
 
 _What is new._ A polylogarithmic bound $Dcc(X, Y) = O(log^3 d)$ already follows from known results: Möbius inversion over the poset $P$ shows that every predicate "$x inter y$ lies in an up-set of $P$" has a matrix whose complement has rank at most $d$ and whose ones are covered by at most $d$ rectangles, the rank–cover bound of Lovász and Saks then gives $O(log^2 d)$ bits per predicate, and binary search over a linear extension of $P$ needs $ceil(log d)$ predicates (Proposition 4 in Section 6). The new part of Theorem 1 is the exponent $2$, which is optimal (Proposition 3), and an explicit constant.
 
@@ -519,16 +521,143 @@ since $w >= 1$. Empty residual dictionaries require no selections: @residual-cov
 
 These bounds charge communication, not the time to discover an unspecified dictionary or to construct a public schedule. The parameters count points, listed intersections and dictionary blocks. No decision-time or circuit lower bound follows from these protocols.
 
+= Fractional covers with one fine pass
+
+In Theorem 12 a decision about the maximum contained size may require a scan of many batches, and the fine calls search several size ranges. We now avoid both searches for exact sizes. Keep the dictionary, $h,w,p,ell$ and the residual notation of Section 10.
+
+*Theorem 13 (weighted search and conditioned selection).* Under the hypotheses of Theorem 12:
+
++ Both players can learn a public $T subset.eq Z$ with $T=Z$ or $|Z without T| < g+|T|$ in $O(h^2 w^3 ell^2)$ bits.
++ Both can learn the colour deterministically in
+  $ O(h^2 w^3 ell^2 + h q w ell + q b_d^2) $
+  bits. For bounded $h,w$ this gives $O(q b_d^2)$ independently of the supplied dictionary size.
+
+Here and in Section 12 the full-layer comparisons of Theorem 11 apply to the original $q$. Neither a randomized protocol nor an approximating matrix is needed to run the deterministic protocol.
+
+== Finding adjacent thresholds
+
+_Proof of the first assertion._ Start at $T=emptyset$. For the analysis fix _one_ cover of $Z$ by original names, with weights $alpha_C$, zero on unused names. Each round deletes $T$ as in Section 10; write $x',y'$ for the residual inputs. The surviving weights still cover $Z'$, and @residual-cover holds. In particular, an empty residual dictionary certifies $T=Z$. Neither the weights nor $m,M,u$ need be known.
+
+List the distinct positive residual sizes at least $a\/w$, including also $a\/w$ itself if positive, in increasing order without ties. At such a threshold $L$ test blocks of size at least $L$. On residual points define
+$ v_e = max_(D : e in D, med |D| >= L) 1\/|D|, quad v(E)=sum_(e in E) v_e, quad B_v=v(Z'), quad N_v=v(U), $
+with empty maximum zero. Each tested block has measure at least one. Each point has weight at most $1\/L$, and the total measure is at most $p$ by replacing maxima by sums. We have
+$ N_v-B_v = v([n] without T)-v(x')-v(y'). $
+Alice sends $ceil(v(x'))$ in $O(ell)$ bits. Substitution gives Bob a lower estimate short by less than one. He signals a _shortcut_ exactly when the estimate is strictly greater than $2w$. If $M <= L$, then $u=a+m <= w L + w M <= 2w L$ by @residual-cover, so $N_v <= 2w$. Thus a shortcut implies $M>L$ strictly. Without a shortcut we know only
+$ N_v <= B_v+2w+1. $ <weighted-missing>
+
+Add a lower sentinel declared a shortcut, with no implication about $M$, and an upper sentinel at infinity declared a nonshortcut, with no tests and zero measure. Starting with these endpoints, query the middle index and replace the endpoint with the same answer until the endpoints are adjacent. This needs no monotonicity: the two answers persist and the interval halves up to rounding. At most $p+1$ real thresholds give cost $O(ell^2)$. Freeze the measure at the _upper_ endpoint, which satisfies @weighted-missing even at the sentinel.
+
+== Verifying blocks and charging progress
+
+For every surviving name, tested or not, Alice computes $a_C'=v(C inter x')$ and Bob computes $b_C'=v(C without y')$. Counting each point at most $h$ times gives
+$ z_C = a_C'-b_C' = v(C inter Z')-v(C inter U), quad sum_C (z_C)_+ <= h B_v, $
+$ norm(z)_1 <= h(B_v+N_v) <= h(2B_v+2w+1). $ <weighted-score>
+A contained block scores $v(C)$.
+
+For public $s_0>0$ with $norm(z)_1 <= s_0 K$, $K >= 1$, Bob can estimate every score to error strictly less than $s_0\/8$ for $O(K^2 ell)$ bits. Indeed apply the proof of Lemma 13 to the two vectors divided by $s_0$, padding by zeros. Their entries lie in $[0,p\/s_0]$ rather than necessarily in $[0,1]$. The centres in that proof use only the difference, and the floor errors are independent of the operands. Hence the same difference set $E$ works. Enlarge the integer box for the colouring to coordinate bound $ceil(16p^2\/s_0)+16p$; the degree bound $|E|^2$ and decoding argument are unchanged. Multiply the estimates by $s_0$.
+
+Maintain $B_v <= G$, initially $G=p$. While $G>4w$, take $s_0=G\/(4w)$ and $K=16h w$, sufficient by @weighted-score since $4h w(2+(2w+1)\/G) <= 16h w$. Bob reports all estimates at least $3G\/(32w)$. The error is less than $G\/(32w)$, so every contained block of measure at least $G\/(8w)$ is reported. Every report scores more than $G\/(16w)$, so there are at most $16h w$ by the positive sum bound. Jointly verify containment of each reported block and let $V$ be the union of the verified blocks. Compare the measure of this _union_, not the sum of overlapping measures, with $G\/4$.
+
++ If $v(V)<G\/4$, every truth point outside $V$ is covered to weight one by unreported names of positive weight, each of measure below $G\/(8w)$. Hence $B_v <= v(V)+w G\/(8w)<G\/2$. Halve $G$ without changing the measure.
++ Otherwise $B_v >= G\/4$. Let $gamma$ be the sum of the fixed weights of verified names. Integrate the cover against $v$: each verified block has measure at most $B_v$ and the remaining positive-weight terms contribute at most $G\/8$. Thus $B_v <= gamma B_v+G\/8$, giving $gamma >= 1\/2$. Add $V$ to $T$ and restart the round. All verified names disappear permanently, even when residual blocks coincide. These charges to the original cover sum to at most $w$, so this happens at most $2w$ times.
+
+On reaching $G <= 4w$, take $s_0=1$, $K=12h w$ by @weighted-score. Bob reports _tested_ names with estimates at least $3\/4$. This includes every contained tested block, and each report scores more than $1\/2$, giving at most $2h B_v <= 8h w$ reports. Joint verification now gives exactly the contained tested blocks.
+
+If any pass, the largest passing size is $M$, since the test includes all blocks at least as large. Add one such maximum block to $T$ and restart. Now $a <= w M$ and $m <= w M$, so this adds at least $u\/(2w)$ points with $u>0$. Since $u$ is invariant and all additions are disjoint subsets of $Z$, of total size at most $u$, there are at most $2w$ such restarts, separately from the cover charges.
+
+If none pass, $M$ lies strictly below the upper endpoint. A real lower endpoint $L$ would imply $M>L >= a\/w$, making $M$ a listed size strictly between adjacent endpoints. So the lower endpoint is the sentinel. If $a>0$, the first threshold is $a\/w$ and $m <= w M < a$. If $a=0$, every positive size was listed, so $M=0$ and $T=Z$. This includes the case of no real thresholds.
+
+Each round costs $O(ell^2)$ bits for bisection and at most $O(ell)$ estimates of the score vector at $O(h^2 w^2 ell)$ bits each, including reports and verification. There is no score recovery inside bisection. With at most $4w$ restarts and one terminal round this proves the first assertion. $square$
+
+== Conditioning on all candidate labels
+
+_Proof of the second assertion._ Branch only on the public $a$. If $a=0$ the first assertion forces $T=Z$ and gives the colour. Otherwise $m<a$ even if $T=Z$; use the following pass without testing equality. Test all residual blocks $D$ of size at least $L=a\/(2q w)$. If $V$ is the union of the contained tested blocks, points of $Z' without V$ are covered by blocks of size below $L$, so
+$ |Z' without V| <= w L = a\/(2q). $
+Thus $T union V$ satisfies @layer-core. An empty test list already gives $V=emptyset$.
+
+For nonempty tests, partition points according to _all_ incident residual names as in Section 10.2. There are at most $(p+1)^h$ types. Keep as candidates $S'=S without T$ for labels containing $T$ with $|S'| <= a$. This includes $Z'$. Each type lies wholly inside or wholly outside each candidate: a point inside is covered by a contained residual block, which includes its whole type.
+
+Independently at each tested position $D$ choose a nonempty type $t_D subset.eq D$ with probability $|t_D|\/|D|$. For a fixed candidate let $W$ count positions choosing a type inside it, with repetitions. Its mean is
+$ mu = sum_D |D inter S'|\/|D| <= h |S'|\/L <= 2h q w. $
+By independence $op("E") 2^W = product_D (1+Pr[t_D subset.eq S']) <= exp(mu)$. For $P_1=4h q w+b_d$ the probability of $W>P_1$ is at most $exp(2h q w) 2^(-P_1) <= 1\/(2d)$, since $2 < 4 ln 2$. Condition on every candidate satisfying this cap, a public event of probability at least one half. For any legal $U$, the nonnegative sum
+$ W_U = sum_D |t_D inter U|\/|t_D| $
+had mean $sum_D |D inter U|\/|D| <= h u\/L$ before conditioning, so its conditional mean is at most $2h u\/L <= 8h q w$ as $u=a+m<2a$. We do not condition on $U$.
+
+Apply the short uniform list argument of Section 10.2 to the _conditional_ position/type indicators, of dimension at most $p(p+1)^h$. The affine elimination preserves every mean $W_U$ simultaneously by linearity, not necessarily the original unconditioned marginals. With $s <= p(p+1)^h+1$ retained tuples, rounding to $p s$ copies changes the mean by at most one since $0 <= W_U <= p$. Every retained tuple still obeys all caps.
+
+Pair each copy with all $p$ common thresholds of @type-sign. Use the bits there for the selected type at each position. At every choice $n_(10) <= P_1$, since only true types give $10$. The mean of $n_(01)$ is at most $8h q w+2$, allowing one each for rounding and threshold discretization. In Lemma 15, $N=p^2 s$ gives $H=O(h ell)$ with $h <= p$. At the selected choice jointly verify the _whole blocks_ at all reported positions. Each contained tested block always gives $10$ and all other hits fail verification. Thus the players learn $V$ for
+$ O(h ell^2+(h q w+b_d) ell) $
+bits. Add the first assertion and Theorem 8, using $2b_d ell <= b_d^2+ell^2$.
+
+Finally, for bounded $h,w$, choose a public cover of each label and keep only its names of weight at least $1\/h$. At each covered point some incident weight reaches this threshold. At most $h w$ names remain per label. Take the union dictionary with at most $d h w$ names, frequency at most $h$, and _unit_ weights on each label's selected names, with new bound $h w$. If no names remain only the empty label is possible. Otherwise the new logarithmic size is $O(b_d)$, proving the last claim. $square$
+
+= Separating opposite colours
+
+Assume $1 <= k <= n\/2$. We now dispense with covers. Call two labels $S,T$ _far_ if they have opposite colours and
+$ 2q max(|S without T|, |T without S|) > g+|S inter T|. $ <far-pair>
+The aim is to remove at least one member of each such pair without removing $Z$.
+
+== A sufficient separation condition
+
+Give finitely many public probability measures $mu_i$ on $[n]$ nonnegative masses $lambda_i$. The _role_ of a label $S$ at $i$ is zero, partial or strong according as $mu_i(S)=0$, $0<mu_i(S)<3\/4$ or $mu_i(S) >= 3\/4$. A measure touches a label if its role is nonzero. Let $p$ now count distinct role vectors across the $d$ labels among measures of positive mass.
+
+*Theorem 14 (separation).* For fixed $c >= 1$ suppose $Lambda=sum_i lambda_i <= (2d)^c$. Suppose each far pair has total mass at least one of measures strong on one member and zero on the other, in either orientation. For some $J >= 1$ assume
+$ sum_(i : mu_i(S)>0) lambda_i <= J quad "for each label", quad sum_i lambda_i mu_i(U) <= J quad "for each legal pair". $
+Both players can learn the colour deterministically in
+$ O_c((J+q)b_d^2 + log(2+p)b_d) $
+bits. On private restrictions the second load bound need hold only there, with the original $q$. If the role vectors encoded by touched and strong labels have VC dimension $v$, then $log(2+p)=O(1+v b_d)$.
+
+_Proof._ First consider any public sublist containing $Z$ but no far pair. We claim that the phases of Theorem 8 work starting each phase at the empty set, _without_ its initial size filter. The only use of that filter was to rule out $q$ labels of each colour containing the current core $A$, with disjoint petals and all labels contained in $x$. For such a collection, pair each indexed label with any opposite member. Their intersection is exactly $A$, including for repeated empty petals. Since they are not far, each petal has size at most $(g+|A|)\/(2q)$. Summation gives the second layer budget, and disjointness inside $x without A$ gives the first. This contradicts the original $q$ and remains impossible on every sublist. Thus the failed request in Theorem 8 still occurs by request $2q$, including when $q$ copies of $A$ supply one colour. The same containment tests, reports and frequency reductions finish in $O(q b_d^2)$ bits. This covers in particular the case of no far pair initially.
+
+Otherwise $Lambda >= 1$. Discard zero masses and combine each class with identical role vector into its mass-weighted mixture, adding masses. Each role interval is convex, so all roles persist. This preserves both the separation and touch masses and the weighted sum for every $U$. There are now $p <= 3^d$ measures.
+
+_Preserving simultaneous separations._ Put $L=64 ceil(b_d)$ and $m=ceil(Lambda L)$. Draw a list of $m$ independent indices with probabilities $lambda_i\/Lambda$. A given far pair fails to be separated at any position with probability at most $(1-1\/Lambda)^m <= exp(-L)$. For a label the number $W$ of touched positions has mean at most $m J\/Lambda <= 2J L$. As in Section 11.3,
+$ Pr[W>8J L] <= exp(2J L) 2^(-8J L) <= 2^(-4J L). $
+The probability of any failed separation or cap is at most
+$ d^2 exp(-L)+d 2^(-4J L) <= d^2 (2d)^(-64)+d (2d)^(-256) < 1\/2. $
+Condition on simultaneous success. For any legal $U$ the sum of $mu_i(U)$ over the sampled positions had expectation at most $m J\/Lambda <= 2J L$ and hence now has expectation at most $4J L$. This is the only step requiring the load bound on legal pairs.
+
+Use the short uniform list argument of Section 10.2 on the count vector in $RR^p$ of indices in a successful list. The sum for every $U$ is linear in this vector and lies in $[0,m]$. Retain $s <= p+1$ lists and round their probabilities to multiples of $1\/(m s)$, giving $m s$ copies with mean sum at most $4J L+1$. Each copy is an entire successful list in public order; sampling positions anew from the mean counts would not preserve separation.
+
+_From roles to bits._ Pair each copy with all common thresholds $t_j=(1+j\/m)\/3$, $1 <= j <= m$. At a position with measure $mu$ take bits $[a >= t_j]$, $[b >= t_j]$ for $a=mu(x)$ and $b=1-mu(y)$. A strong role for $Z$ gives $a >= 3\/4$, $b <= 1\/4$, hence $10$ throughout the grid. Since $b-a=mu(U)-mu(Z)$, a zero role precludes $10$. Partial roles need not decide the outcome. Thus $n_(10) <= 8J L$ at every choice. The fraction giving $01$ counts grid points in $(a,b]$ and is at most $3(b-a)_+ + 1\/m <= 3mu(U)+1\/m$ by spacing. Summing and averaging gives mean $n_(01) <= 12J L+4$.
+
+Use the proof of Lemma 15 on $m$ positions and $N=m^2 s$ choices. With $F=max(1,ceil(log N))$, before simplifying the cost of a rounded mean that proof gives
+$ O(F log(2m F)+(1+K_1+P_1)log(2m)) $
+bits without a restriction on $F$: only the bisection messages use the precision $1\/(4F)$. Here $P_1=8J L$, $K_1=12J L+4$. Since $m <= 2(2d)^c L$, we have $log(2m)=O_c(b_d)$ and $F=O_c(b_d+log(2+p))$. Even if $p$ is exponential, $p <= 3^d$ gives $F=O_c(d)$, so $log(2m F)=O_c(b_d)$. The report therefore costs $O_c(J b_d^2+log(2+p)b_d)$ bits including selection.
+
+Discard labels with a zero role at a reported position or a strong role at an unreported position of the chosen list. The truth survives. Each far pair has a strong/zero position and either report status eliminates one member. The first paragraph of the proof now finishes.
+
+_Support size._ Encode each vector as a subset of $2d$ names, one copy for touched labels and one for strong labels. This is injective. For a nonempty family on $N$ names let $v$ be the maximum size of a set on which all traces occur. Its size is at most $sum_(i=0)^v binom(N,i)$: split by the last name and project it away. The size is the sum of the sizes of the union and intersection of the two projected families. The union has dimension at most $v$; a set shattered by the intersection extends to one shattered with the last name, so the intersection has dimension at most $v-1$ and is empty for $v=0$. Induction from $N=0$ and Pascal's identity give the bound, with empty families contributing zero. Encoding subsets of size at most $v$ by sorted indices padded with zeros gives $p <= (2d+1)^v$, as claimed. Empty support satisfies the logarithmic bound trivially. $square$
+
+== A window of augmented sizes
+
+*Theorem 15 (window).* On the full layers suppose all positive values $g+|S|$ over listed labels are within a factor $rho >= 1$ of one another. Let $p$ count distinct nonempty sets of label indices containing a physical point, and put $H=min(1+R,log^2(2+r))$ with $R,r$ as in Theorem 11. Both players can learn the colour deterministically in
+$ O(rho H b_d^2 + log(2+p)b_d) $
+bits. For bounded $rho$ and $p <= (2d)^(O(H))$ this is $O(H b_d^2)$, in particular for bounded $rho$ and $n$ polynomial in $d$.
+
+_Proof._ The empty-only list is trivial. For $rho>d$ use the $d+1$ bits of direct containment from Theorem 11, sufficient even with $q$ in place of $H$. Otherwise let $s$ be the minimum positive augmented size. Group points into the $p$ nonempty incidence types of Section 9, omitting points in no label. Give the uniform measure on each class $C$ mass
+$ lambda_C=(2q+1)|C|\/s. $
+Every touched role is strong and the role vectors are distinct. Since $q <= d+1$ by the distinct nonempty petals in a packing,
+$ Lambda <= (2q+1) sum_S |S|\/s <= (2q+1)d rho <= (2d+3)d^2 <= (2d)^3. $
+The touched mass of $S$ is $(2q+1)|S|\/s <= (2q+1)rho$. The weighted sum for $U$ is at most $(2q+1)|U|\/s <= (2q+1)rho$ since $|U|=g+|Z|$, including zero when $g=0$ and $Z=emptyset$.
+
+For a far pair let $A=S inter T$ and $D=max(|S without T|,|T without S|)>0$. The label with larger petal has positive augmented size, so
+$ s <= g+|A|+D < (2q+1)D. $
+It is the label, not the possibly unlisted core, that supplies the first inequality. The larger petal is a union of classes strong on that label and zero on the other. Their mass $(2q+1)D\/s$ exceeds one. Theorem 14 with $c=3$ and $J=(2q+1)rho$ gives $O(rho q b_d^2+log(2+p)b_d)$ bits. Apply Theorem 11 to $q$ on the full layers and use $p <= n$ for the last assertion. $square$
+
 = Open questions
 
 + The constants. The proof gives $30 b^2 + 6$. On the small random instances tried in `Check.py` (ground sets of at most $10$ elements) the protocol never used more than $4 b^2$ bits; this is a remark about small instances only. Is $b^2 + O(b)$ achievable?
 + Promises. Which restrictions on the product (for instance, unions of few product sets) still allow $"polylog"(d)$ bits? For the decision problem of Section 5 on full cubes the answer is: those with $B = "polylog"(d)$. Can the factor $log^2 d$ in Corollary 6 be lowered?
-+ Layers. Can the quadratic dependence on $h$ in Theorem 7 or on $q$ in Theorem 10 be improved? What characterizes lists allowing polylogarithmic recovery beyond the load criterion? For colour, can one dispense with the frequency and cover hypotheses and bound the cost by a polynomial in $q$ and $log(2d)$ alone?
++ Layers. Can the quadratic dependence on $h$ in Theorem 7 or on $q$ in Theorem 10 be improved? What characterizes lists allowing polylogarithmic recovery beyond the load criterion?
++ Colour on unrestricted layers. Can one achieve $O(q b_d^2)$ bits for every list, or even a polynomial in $q$ and $b_d$ alone? Theorem 13 needs a suitable dictionary for the first rate. Can one instead eliminate far opposite pairs adaptively, avoiding both the window and the logarithmic support cost of Theorem 15?
 + Randomized protocols. Is the randomized complexity $O(b)$, or $O(b log b)$?
 + Many parties. Is the dependence $p^2 b^2$ of the remark in Section 4 necessary, and what happens in the number-on-forehead model?
 + Efficiency. Can the players compute their messages in time polynomial in $b$ and the description of their own input, given suitable access to the families?
 
 = Lean formalization
+
+For Sections 11–12, `Window.lean` proves the residual-cover charges, adjacent bracket and shortcut implications, the restart bound and fine-pass inequality, conditional load, threshold roles, elimination of separated pairs, private packing budgets and the incidence and separation estimates for the window. It takes the numerical accuracy and simultaneous list guarantees as hypotheses. Their construction and the end-to-end bit bounds are proved on paper.
 
 The Lean 4 / Mathlib files (namespace `IntersectionProtocol`) formalize Lemmas 1 to 8 and Theorem 1 with the constant $30 b^2 + 6$, and, for Section 5, Lemma 9, Lemma 10, Lemma 12 and the arithmetic of the proof of Theorem 5(a) (file `Promise.lean`). Sets are `Finset α` for an arbitrary type `α` with decidable equality, families are `Finset (Finset α)`, `patterns X Y` is $P(X, Y)$, and `Solvable c X Y` is the inductive predicate of Section 2 (a leaf rule for at most one possible answer and two rules in which Alice or Bob covers his family by two families). `Protocol α` is the type of protocol trees, with `eval` and `depth`. In the few-subsets part, `NA`, `NB`, `silentA`, `silentB` and `next` are $NA_Z$, $NB_Z$, $sil_A$, $sil_B$ and $Z |-> Z'$, with $P$ and $d$ passed as parameters, and `V P j S` is $V_j (S)$. All listed theorems use only `propext`, `Classical.choice` and `Quot.sound` (the file `Axioms.lean` prints them); there is no `sorry`, no added axiom and no `native_decide`.
 
