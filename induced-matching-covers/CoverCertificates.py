@@ -28,7 +28,10 @@ edges of these two graphs, computes all fractional covers of total weight 8 in e
 covers by 8l induced matchings for l = 1, 2, 3 (not part of a proof).
 For Theorem 35.19 (degree six) it repeats the small tables and the arithmetic of Lemmas 35.22, 35.23, 35.26 and 35.27,
 which are also proved in the text, and tests Lemmas 35.21, 35.22(a), 35.24 and 35.25(a), (c) and inequality (16.22) on examples (not part of a proof). Lemma 35.25(b)
-depends on the table W through Lemmas 23 and 29.3.
+depends on the table W through Lemmas 23 and 29.3. For the orders 58, 59 and 60 it checks the finite steps of
+Lemmas 35.28 to 35.33: all systems of blank neighbours and the deletions from the 5-cube in Lemma 35.28, the numbers of
+Lemma 35.30(a), all types of pairs of matchings with 15 edges, the deficits and the final sums. They are also proved in the
+text, except the value W(6, 7) = 22, which comes from the table. It tests Lemma 35.30 on Q_6 (not part of a proof).
 
 Conventions for Sections 9 to 12.1. H has a rows and b columns, together at most 51 vertices. For one
 coordinate, x rows and y columns are covered, m edges of H lie in the matching and h edges of H have
@@ -1404,8 +1407,178 @@ def degree_six():
     return q
 
 
+def opposite_bound(a, b):
+    """Largest e allowed by the convexity count in Lemma 35.30(a), for a and b private edges."""
+    best = 0
+    for e in range(1, min(a * b, 5 * a, 5 * b) + 1):
+        if pairs(a, e) <= b * (b - 1) and pairs(b, e) <= a * (a - 1):
+            best = e
+    return best
+
+
+def opposite_exact(a, b):
+    """Largest number of edges of a bipartite graph with shores of a and b vertices, all degrees at most 5, in
+    which two vertices of a shore have at most two common neighbours: a search over the lists of a neighbourhoods."""
+    if a == 0 or b == 0:
+        return 0
+    words = sorted((w for w in range(1 << b) if bin(w).count("1") <= 5), key=lambda w: -bin(w).count("1"))
+    weight = [bin(w).count("1") for w in words]
+    couples = [1 << i | 1 << j for i, j in combinations(range(b), 2)]
+    best = 0
+
+    def extend(first, rows, total):
+        nonlocal best
+        if len(rows) == a:
+            best = max(best, total)
+            return
+        for t in range(first, len(words)):
+            if total + weight[t] * (a - len(rows)) <= best:
+                return
+            w = words[t]
+            if any(bin(w & x).count("1") > 2 for x in rows):
+                continue
+            if any(w & c == c and sum(x & c == c for x in rows) > 1 for c in couples):
+                continue
+            if any(w >> i & 1 and sum(x >> i & 1 for x in rows) > 4 for i in range(b)):
+                continue
+            extend(t, rows + [w], total + weight[t])
+
+    extend(0, [], 0)
+    return best
+
+
+def local_distance():
+    """Lemma 35.28. Step 4: every system of blank neighbours and exceptional rows is placed. Step 5: the 5-cube."""
+    systems = 0
+    couples = list(combinations(range(4), 2))
+    for q in (3, 4):
+        for triples in combinations(("134", "234", "013", "023"), q):
+            most = 3 - sum("0" in t for t in triples)
+            assert most <= 5 - q
+            for one in product(range(4), repeat=q):
+                for two in combinations(couples, 9 - q):
+                    rows = [{w} for w in one] + [set(c) for c in two]
+                    degree = [1 + sum(w in near for near in rows) for w in range(4)]
+                    if max(degree) > 5:
+                        continue
+                    assert sorted(degree) in {3: [[4, 5, 5, 5]], 4: [[3, 5, 5, 5], [4, 4, 5, 5]]}[q]
+                    for size in range(most + 1):
+                        for odd in combinations(range(q, 9), size):
+                            systems += 1
+                            placed, blank, j = set(range(9)) - set(odd), set(), False
+                            while True:
+                                full = [w for w in blank if degree[w] == 5
+                                        and sum(w in rows[y] for y in placed) == 4]
+                                more = {w for w in range(4) if sum(w in rows[y] for y in placed) + j >= 3}
+                                rest = {y for y in odd if rows[y] & blank}
+                                if more <= blank and rest <= placed and j >= (len(full) >= 2):
+                                    break
+                                blank |= more
+                                placed |= rest
+                                j = j or len(full) >= 2
+                            assert j and len(blank) == 4 and len(placed) == 9
+    assert systems == 5064
+    parity = [bin(x).count("1") % 2 for x in range(32)]
+    even, odd = ([x for x in range(32) if parity[x] == p] for p in (0, 1))
+    deleted = 0
+    for gone in combinations(even, 3):
+        low = [o for o in odd if sum(bin(o ^ x).count("1") == 1 for x in gone) >= 2]
+        for o in odd:
+            deleted += 1
+            assert set(low) - {o}
+    assert deleted == 16 * 560
+    return systems, deleted
+
+
+def order_sixty(W):
+    """The arithmetic of Lemmas 35.28 to 35.33 (Theorem 35.19 (a), (b), (e))."""
+    systems, deleted = local_distance()
+
+    # Lemma 35.29: at most two triangles in a 3-regular graph on six vertices
+    counts = set()
+    for lines in combinations(list(combinations(range(6), 2)), 9):
+        if all(sum(v in e for e in lines) == 3 for v in range(6)):
+            chosen = set(lines)
+            counts.add(sum(all(e in chosen for e in combinations(t, 2)) for t in combinations(range(6), 3)))
+    assert counts == {0, 2} and 9 > 2 + 2 * 2 + 1 and 3 * 2 < 9 - 2
+    assert 27 + 3 * 2 - 30 == 3 and 174 - 12 * 14 == 6 and 15 // 3 == 5 and 15 * 4 > 13 * 4
+
+    # Lemma 35.30 (a)
+    equal, following = [0, 1, 4, 7, 12, 16], [0, 2, 5, 9, 13, 18, 24, 30]
+    assert [opposite_bound(n, n) for n in range(6)] == equal == [opposite_exact(n, n) for n in range(6)]
+    assert [opposite_bound(n + 1, n) for n in range(8)] == following
+    # the bound 30 for 8 and 7 private edges is not attained by a bipartite graph; the exact maximum is 29
+    assert [opposite_exact(n + 1, n) for n in range(8)] == following[:7] + [29]
+    cells = [(3, 3), (4, 4), (5, 5), (3, 2), (4, 3), (5, 4), (6, 5), (7, 6), (8, 7)]
+    top = [equal[a] if a == b else following[b] for a, b in cells]
+    assert [t + 1 for t in top] == [8, 13, 17, 6, 10, 14, 19, 25, 31]
+    assert [pairs(a, t + 1) for (a, _), t in zip(cells, top)] == [7, 15, 21, 3, 8, 13, 21, 33, 45]
+    assert [b * (b - 1) for _, b in cells] == [6, 12, 20, 2, 6, 12, 20, 30, 42]
+    # (b), (c)
+    assert (12 * 15 - 132) // 8 == 6 < 3 + 3 * 2
+
+    def types(v):
+        """All (a, r, z) for two matchings with 15 edges allowed by Lemma 35.25 and (16.32)."""
+        delta, L = 60 - v, 3 * v - 165
+        for r in range(16):
+            for a in range(16 - r):
+                p = 15 + r - a
+                c = p - delta
+                if c < 0 or p < 2 * r:
+                    continue
+                if p > 0 and not (p == c == 8 and r == 0) and c < (13 if delta > 0 else 12):
+                    continue
+                if r > 0 and 2 * p - r < 27 + 3 * delta:
+                    continue
+                for z in range(L - a + 1):
+                    if 4 * (11 * a - L + z) <= a * (26 + L - 2 * r + a - z):
+                        yield a, r, z
+
+    # Lemma 35.31
+    assert W[6, 7] == 22 < 24 and 11 ** 11 < 2 ** 40
+    assert [(32 + 2 * s - 59, 27 + 3 * (32 + 2 * s - 59) - 2 * s) for s in (15, 16)] == [(3, 6), (5, 10)]
+    assert 16 < 5 * (177 - 14 * 12) and -(-118 // 9) == 14
+    found = set(types(59))
+    assert {t for t in found if t[0] >= 3} == {(3, 6, 0)} and 2 * 16 + 10 == 6 * 7
+    assert all(2 * equal[a] <= 2 * a + r for a, r, _ in found if a <= 2)
+    mixed = set()
+    for r in range(15):
+        for a in range(13):
+            p = 14 + r - a
+            if p >= 2 * r and (2 * p - r >= 24 if r else 6 * p <= p * (p + 1) and p not in (5, 6)):
+                mixed.add(a)
+    assert max(mixed) == 7
+    assert [7 * (2 * following[n] - n - 1) for n in range(8)] == [-7, 14, 49, 98, 147, 210, 287, 364]
+    assert all(7 * (2 * following[n] - n - 1) <= 52 * n for n in range(8))
+    # the sum is increasing in y <= 42
+    sums = Q(825, 2) + Q(17, 7) * 42
+    assert Q(52, 7) - 5 == Q(17, 7) and 135 + Q(135, 2) + 210 == Q(825, 2) and sums == Q(1029, 2) < 9 * 59
+
+    # Lemma 35.32
+    found = {(a, r) for a, r, _ in types(60)}
+    assert {(a, r) for a, r in found if a > 5} == {(7, 0), (15, 0)}
+    found -= {(7, 0), (15, 0)}
+    assert all(21 * equal[a] <= 49 * a + 13 * r for a, r in found)
+    assert Q(49 + 13, 21) * 180 == Q(3720, 7) < 9 * 60
+
+    # Lemma 35.33
+    deficits = (0, 1, 2, 3, 7, 15)
+    assert deficits == tuple(sorted({15 - p for p in range(16) if p in (0, 8) or p >= 12}))
+    assert [(j, k) for j in deficits for k in deficits if j + k == 8] == [(1, 7), (7, 1)]
+    assert [n for n in range(8) if 3 * n + 7 - n == 15] == [4]
+    for d, size in ((4, 16), (3, 4)):
+        reached = {0}
+        for _ in range(d):
+            reached |= {x ^ (1 << d) - 1 ^ 1 << b for x in reached for b in range(d)}
+        assert len(reached) == size
+    assert 28 % 16 and 60 % 8 and all(3 * equal[n] <= 7 * n for n in range(4))
+    assert 2 * 75 + 10 * 35 == 500 < 540 and 300 - 48 // 2 + 8 * (4 * 7 + 3) == 524 < 540 < 548
+    print("Lemma 35.28:", systems, "systems of blank neighbours,", deleted, "deletions from the 5-cube")
+    print("Lemma 35.30(a):", equal, following, "; Lemmas 35.31, 35.32: sums", sums, "< 531,", Q(3720, 7), "< 540")
+
+
 def test_degree_six(q):
-    """Tests of Lemmas 35.21, 35.22(a), 35.24 and 35.25(a), (c) and inequality (16.22) on examples. Not part of a proof."""
+    """Tests of Lemmas 35.21, 35.22(a), 35.24, 35.25(a), (c) and 35.30 and inequality (16.22) on examples. Not part of a proof."""
     rng = Random(11)
 
     def closed(edges, slots, ell):
@@ -1500,6 +1673,44 @@ def test_degree_six(q):
             pairs_seen += 1
             assert 2 * len(P) - r >= 27 + 3 * delta
     print("tests of Lemmas 35.21, 35.22(a), 35.24 and 35.25(a), (c) and inequality (16.22):", hubs, "hubs,", pairs_seen, "pairs of matchings with a common edge")
+
+    # Lemma 35.30 (a) and (16.32) on random induced matchings of Q_6 of equal size; (16.31) and the sum of theta
+    def compare(M, N):
+        VM, VN = ({y for e in S for y in e} for S in (M, N))
+        near = {e: {f for f in N if not set(f) & VM and any(f[i] in nbr[e[0]] and f[1 - i] in nbr[e[1]] for i in (0, 1))}
+                for e in M if not set(e) & VN}
+        return VM, VN, near
+
+    private = 0
+    for turn in range(300):
+        M, N = random_matching(), random_matching()
+        if turn % 2:
+            # N keeps a part of M, so that there are common edges
+            N = set(rng.sample(sorted(M), rng.randint(1, len(M))))
+            for x, y in rng.sample(full, len(full)):
+                if all(z not in nbr[u] and z != u for e in N for u in e for z in (x, y)):
+                    N.add((x, y))
+        s = min(len(M), len(N))
+        M, N = set(rng.sample(sorted(M), s)), set(rng.sample(sorted(N), s))
+        VM, VN, near = compare(M, N)
+        C = set(X) - VM - VN
+        a, r, p, L = len(near), len(M & N), len(VM & VN), 3 * 64 - 11 * s
+        z = sum(y in C for x in C for y in nbr[x]) // 2
+        assert a == s - p + r and p >= 2 * r
+        assert 4 * (11 * a - L + z) <= a * (4 * s - 2 * p - 4 + L - a - z)
+        assert all(len(fs) <= 5 for fs in near.values())
+        assert all(len(near[e] & near[f]) <= 2 for e, f in combinations(near, 2))
+        if a <= 5:
+            assert sum(map(len, near.values())) <= opposite_bound(a, a)
+        private += a
+    classes = [{e for e, c in folded(False).items() if c == {i}} for i in range(12)]
+    total = 0
+    for M in classes:
+        assert sum(len(M & N) for N in classes) == sum(len(compare(M, N)[2]) for N in classes) == 16
+        total += sum(len(fs) for N in classes for fs in compare(M, N)[2].values())
+    assert total == 15 * 64
+    print("tests of Lemma 35.30 and (16.32) on Q_6:", private, "private edges")
+
 
 
 def main():
@@ -1652,8 +1863,10 @@ def main():
     # Theorem 35.14, Lemma 35.17 and Proposition 35.18
     optimal_covers(order_sixteen())
 
-    # Theorem 35.19 and Lemmas 35.22, 35.23, 35.26 and 35.27
-    test_degree_six(degree_six())
+    # Theorem 35.19 and Lemmas 35.22, 35.23 and 35.26 to 35.33
+    tables = degree_six()
+    order_sixty(W)
+    test_degree_six(tables)
 
     # Theorem 34: the first 96 vertices of Q_7 (last two entries not both 1)
     S = [v for v in range(128) if v < 96]
