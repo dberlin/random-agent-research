@@ -2,7 +2,7 @@
 
 Paper: `Paper.typ` / `Paper.pdf`. Lean 4 / Mathlib formalization: the `.lean` files in this
 directory, all in the namespace `InducedMatchingCovers`. Finite checks: `Check.py`. Computations used in
-the proofs of Sections 10 to 12: `CoverCertificates.py`.
+the proofs of Sections 9 to 12: `CoverCertificates.py`.
 
 ## Results
 
@@ -59,6 +59,7 @@ covering every edge exactly `ℓ ≥ 1` times.
 | Inequality (14) | `2 \|F(U)\| ≤ \|U\| log₂ \|U\|`; if every vertex of `U` has at least `d` neighbours in `U`, then `\|U\| ≥ 2^d`. | `subset_bound`, `min_degree_order` | `Regular.lean` |
 | Lemma 22 | No five vertices of one side have each at least three neighbours among the same five vertices of the other side. | `no_five_rows` | `Regular.lean` |
 | Corollary 26, first statement, `2 ≤ k ≤ 4` | `G` has `2^k` or at least `3·2^(k-1)` vertices. | `regular_second_order` | `Regular.lean` |
+| Theorem 34, attainment of `96` for `k = 7` | The `96` vertices of `Q_7` whose coordinates `5` and `6` are not both `1` each have at least `6` of their neighbours `flp x i` among them. | `order96_card`, `order96_degree` | `Order96.lean` |
 
 Both bounds of Theorem 1 are attained: by the hypercube `Q_k` (bipartite, `t = 2k`, `v = 2^k`)
 and, for even `k`, by `Q_k` with two antipodal matchings added (`t = 2k + 2`), for instance `K_4`
@@ -68,7 +69,7 @@ are the only graphs and partitions attaining them.
 
 Every theorem in the tables depends only on `propext`, `Classical.choice` and `Quot.sound`
 (`Headline.lean`, `CoverHeadline.lean`, `Corollary2.lean`, `Lemma15.lean`,
-`FracHeadline.lean`, `SecondFamily.lean` and `Regular.lean` end with `#print axioms` for their main theorems). There is no `sorry`, no
+`FracHeadline.lean`, `SecondFamily.lean`, `Regular.lean` and `Order96.lean` end with `#print axioms` for their main theorems). There is no `sorry`, no
 added axiom and no `native_decide`.
 
 The development also keeps the earlier, weaker theorems `headline` (`t ≤ 2 log₂ v + 84`) and
@@ -111,20 +112,24 @@ independently; none of the following is machine-checked.
   bound); whether the curve is attained for `1 < c < 2` is open.
 - The entropy form of Proposition 11 (the code of a uniformly random vertex has entropy at least
   `t/2` under the hypotheses of Theorem 1(a)), and the corresponding remark after Proposition 12.
-- Theorem 32 for `k = 5` and `k = 6` (**computer-assisted**): a bipartite `k`-regular graph with an
+- Theorem 35 for `k = 5` and `k = 6` (**computer-assisted**): a bipartite `k`-regular graph with an
   `ℓ`-fold cover by `2kℓ` induced matchings has `2^k` or at least `3·2^(k-1)` vertices. (For
   `2 ≤ k ≤ 4` the bound is formalized, see above; that `2^k` occurs only for `Q_k` is
   Theorem 3(b).)
-- Theorem 31 (**computer-assisted**): for `k ≥ 6`, a nonempty subgraph of minimum degree at least
-  `6` of such a graph has exactly `64`, exactly `91` or at least `93` vertices, and with `64` it is
-  a 6-cube. Whether the orders `91`, `93`, `94`, `95` occur is open in the paper.
+- Theorem 34 (**computer-assisted**): for `k ≥ 6`, a nonempty subgraph of minimum degree at least
+  `6` of such a graph has exactly `64`, `93` or `95`, or at least `96` vertices, and with `64` it
+  is a 6-cube; `96` occurs for every `k ≥ 6` (for `k = 6` the example is the graph of `second_family`, for `k = 7` it is formalized in
+  `Order96.lean`, and `k ≥ 8` is not formalized). Whether the orders `93` and `95` occur is open in the paper. The proof uses Lemmas 27 to
+  33: bounds for `7 × 6`, `7 × 8`, `13 × 12` and `14 × 13` (Lemma 28), no `24` rows of degree at
+  least `5` on `23` columns (Lemma 29), and the exclusion of the orders `88`, `90`, `92`, `94`
+  (Lemmas 31, 32) and `91` (Lemma 33).
 - Theorems 24 and 25, Corollary 26 for `k = 5` and for covers with fewer than `10ℓ` bad
-  coordinates, Lemmas 19 to 21, 23 and 27 to 30, and the statements of Lemma 18 about the codes
+  coordinates, Lemmas 19 to 21, 23 and 27 to 33, and the statements of Lemma 18 about the codes
   `Z_y` and the sets `J_e`. Theorem 25(a) for `d = 5`, and therefore Theorem 25(b) for `d ≥ 5` and
   Corollary 26 for `k = 5` and (for every `k ≥ 5`) for covers with fewer than `10ℓ` bad coordinates,
-  are **computer-assisted**; Theorem 25(a) for `d = 5`, Lemma 21 and Lemmas 23 and 27 to 30 use
-  `CoverCertificates.py`.
-- Theorem 33 with Lemmas 34 to 38 (no computation): for `k ≥ 2` and a graph with an `ℓ`-fold cover by
+  are **computer-assisted**; Theorem 25(a) for `d = 5`, Lemma 21 and Lemmas 23 and 27 to 33 use
+  `CoverCertificates.py`, and Theorem 35 for `k = 6` depends on it through Theorem 34.
+- Theorem 36 with Lemmas 37 to 41 (no computation): for `k ≥ 2` and a graph with an `ℓ`-fold cover by
   `2kℓ` induced matchings and `2m ≥ kv > 0`, put `n = v` if it is bipartite and `n = 2v` otherwise;
   then `n = 2^k` or `log₂ n ≥ k + 10^(-15)`. It says more than integrality of `n` only for
   `k ≥ 51`.
@@ -182,6 +187,9 @@ a proof of priority (Section 1 of the paper).
 - Regular covers (`Regular.lean`): `cov M y` is the set of indices whose matching covers `y`,
   `cls M e` the set of indices whose matching contains `e`; the hypotheses are
   `IsInducedCover E ℓ M`, `r = 2 * k * ℓ` and `hdeg E y = k` for every vertex `y`.
+- Order 96 (`Order96.lean`): `InS96 x` says that the coordinates `5` and `6` of `x : Cube 7` are
+  not both `true`; the degree is counted as the number of indices `i : Fin 7` with `InS96 (flp x i)`
+  (that the `flp x i` are the pairwise different neighbours of `x` is not stated in Lean).
 
 Differences between the formal proofs and the text are listed in Section 14 of the paper.
 
@@ -208,9 +216,9 @@ Differences between the formal proofs and the text are listed in Section 14 of t
 | `Lemma15.lean` | Lemma 15 for `Q_k` and `Q_k^+`, `#print axioms`. |
 | `SecondFamily.lean` | The graphs of Proposition 17 and their matchings, for every `k ≥ 2` and `ℓ` (`second_family`), `#print axioms`. |
 | `Regular.lean` | Regular covers: parts of Lemma 18, inequality (14), Lemma 22, the second order for `2 ≤ k ≤ 4` (`regular_second_order`), `#print axioms`. |
-| `CoverCertificates.py` | The table `W` of Lemma 21 and the finite enumerations used in Lemmas 23, 27 to 30 and Theorems 25(a) and 32, in integers and exact fractions, standard library only; every result is compared with the list printed in the paper and an assertion fails if they differ. It is part of the proofs that quote it and is not verified in Lean. It also checks the graphs of Proposition 17 for `2 ≤ k ≤ 7`. Run with `python CoverCertificates.py` (a few seconds, one process). |
+| `Order96.lean` | The example of order `96` in Theorem 34 for `k = 7` (`order96_card`, `order96_degree`), `#print axioms`. |
+| `CoverCertificates.py` | The table `W` of Lemma 21 (for `a + b ≤ 51`) and the finite enumerations used in Lemmas 23, 27 to 33 and Theorem 25(a), in integers and exact fractions, standard library only; every result is compared with the list printed in the paper and an assertion fails if they differ. It is part of the proofs that quote it and is not verified in Lean. It also checks the graphs of Proposition 17 for `2 ≤ k ≤ 7`. Run with `python CoverCertificates.py` (a few seconds, one process). |
 | `Check.py` | Finite checks, standard library only: the hypercube examples for `k ≤ 8`, with and without antipodal matchings (including `K_4` and the Clebsch graph); the construction of Section 6 for `(q, d) = (5,1), (6,1), (7,1), (9,2)`, built from the definitions and checked edge by edge (`v = 660, 3600, 16800, 154560`, `t = 10, 12, 14, 18`, `r = 171, 940, 4380, 39200`); Lemma 6, inequality (12) and the split lemma of the earlier proof on 47 bipartite instances; the induction of the earlier `+ 84` proof run as an algorithm on them; the trade-off on a grid. Exact fractions for weights, floating point for entropy terms; not part of any proof, and it does not test the arguments of Sections 4 and 8 to 13 of the paper. Run with `python Check.py` (under ten seconds). |
-| `work/` | Scratch files; not part of the build. |
 
 ## Build
 

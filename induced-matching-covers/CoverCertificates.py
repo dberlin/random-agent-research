@@ -8,9 +8,11 @@ The script needs only the standard library and takes a few seconds. All tests us
 exact fractions. It computes the table W(a, b) of Lemma 21, runs the finite enumerations quoted in
 the text and compares every result with the list printed there; an assertion fails if they
 differ. Unlike Check.py, this script is part of the proofs that quote it. At the end it checks
-the graphs of Proposition 17 edge by edge for 2 <= k <= 7.
+the graphs of Proposition 17 edge by edge for 2 <= k <= 7 (not part of a proof), and that the
+96 vectors of Q_7 whose last two entries are not both 1 induce a subgraph of minimum degree 6
+(Theorem 34; also proved in the text without the script).
 
-Conventions. H has a rows and b columns, together at most 47 vertices. For one coordinate, x rows
+Conventions. H has a rows and b columns, together at most 51 vertices. For one coordinate, x rows
 and y columns are covered, m edges of H lie in the matching and h edges of H have both ends
 uncovered. The two sides of the coordinate are (x covered rows, b - y uncovered columns) and
 (a - x uncovered rows, y covered columns).
@@ -20,6 +22,7 @@ from fractions import Fraction
 from math import comb
 
 LIMIT = 47
+TABLE = 51
 
 
 def pairs(t, e):
@@ -37,11 +40,11 @@ def splits(a, b):
 
 
 def table():
-    """The table W(a, b), a + b <= LIMIT, of Lemma 21."""
+    """The table W(a, b), a + b <= TABLE, of Lemma 21."""
     W = {}
-    for a in range(LIMIT + 1):
+    for a in range(TABLE + 1):
         W[a, 0] = W[0, a] = 0
-    for n in range(2, LIMIT + 1):
+    for n in range(2, TABLE + 1):
         for b in range(1, n // 2 + 1):
             a = n - b
             rows = []
@@ -118,10 +121,10 @@ def centre_profiles(W, u):
 
 
 def pair_table(W, L):
-    """The two opposite cells of two coordinates in Lemma 30."""
-    A = {22: 1, 24: -1} if L == 46 else {}
+    """The two opposite cells of two coordinates in Lemma 32."""
+    A = {22: 1, 24: -1} if L == 46 else {22: 4, 25: -4} if L == 47 else {}
     ordinary = zero = special = 0
-    best_F = best_S = None
+    best_F = best_S = best_E = None
 
     def bad(r, s):
         cap = W[r, s] if r + s <= LIMIT else r * s
@@ -144,9 +147,34 @@ def pair_table(W, L):
                     ordinary += 1
                     S = 5 * (a + u) + (A.get(X, 0) + A.get(x, 0)) * (c - a)
                     best_F = a + u if best_F is None else min(best_F, a + u)
+                    if a == c:
+                        best_E = a + u if best_E is None else min(best_E, a + u)
                     best_S = S if best_S is None else min(best_S, S)
     B = 5 * (22 ** 2 + (L - 22) ** 2)
-    return ordinary, zero, special, best_F, best_S, L * best_S - B
+    return ordinary, zero, special, best_F, best_E, best_S, L * best_S - B
+
+
+def profiles(W, a, b, e, r, caps=None, crowd=False, cheap=True):
+    """Profiles (x, y, m, h, P, Q) of the varying coordinates of a subgraph with a rows, b columns,
+    e edges and all row degrees at least r: x, y covered rows and columns, P and Q the edges in the
+    side of the covered rows (x rows, b - y columns) and in the other side. With cheap, only h <= m.
+    caps bounds P on given sizes of the side of the covered rows; crowd rejects crowded such sides."""
+    caps = caps or {}
+    out = []
+    for x in range(a + 1):
+        for y in range(b + 1):
+            if not 0 < x + b - y < a + b or (crowd and crowded(x, b - y)):
+                continue
+            p, q = min(W[x, b - y], caps.get((x, b - y), a * b)), W[a - x, y]
+            for P in range(p + 1):
+                for m in range(max(0, r * x - P), min(x, y) + 1):
+                    for h in range((a - x) * (b - y) + 1):
+                        Q = e - P - m - h
+                        if (cheap and h > m) or Q < 0:
+                            break
+                        if Q <= q and Q + h >= r * (a - x):
+                            out.append((x, y, m, h, P, Q))
+    return out
 
 
 HEX = {
@@ -193,13 +221,13 @@ def second_family(k):
 
 def main():
     W = table()
-    top = [max(W[a, s - a] for a in range(s + 1)) for s in range(LIMIT + 1)]
+    top = [max(W[a, s - a] for a in range(s + 1)) for s in range(TABLE + 1)]
     total, ones = [0], 0
-    for i in range(LIMIT):
+    for i in range(TABLE):
         ones += bin(i).count("1")
         total.append(ones)
     assert top == total
-    print("T(0..47) =", top)
+    print("T(0..51) =", top)
     assert W[6, 7] == 22 and [b for b in range(13) if W[24 - b, b] == 52] == [12]
     print("W at 24:", [W[24 - b, b] for b in range(13)])
     print("W at 32:", [W[32 - b, b] for b in range(17)])
@@ -233,7 +261,45 @@ def main():
         assert got == want and W[a, b] == 5 * a
         print("rows of degree 5 on", (a, b), got)
 
-    # Lemma 28: sides of a coordinate with m >= h, m > 0
+    # Lemma 28 (a): seven rows of degree >= 3 on six columns, 22 edges
+    assert profiles(W, 7, 6, 22, 3) == [(3, 3, 3, 3, 7, 9), (4, 3, 3, 3, 9, 7)]
+    # Lemma 28 (b): seven rows and eight columns, 28 edges
+    got = profiles(W, 7, 8, 28, 0)
+    assert got == [(4, 4, 4, 4, 11, 9), (4, 4, 4, 3, 12, 9), (4, 4, 4, 4, 12, 8)]
+    assert all(56 - 8 * x - 7 * y == -4 for x, y, *_ in got)
+    assert max(top[i] + top[7 - i] for i in range(1, 7)) == 7
+    print("7 x 8 with 28 edges:", got)
+    # Lemma 28 (c): thirteen rows of degree >= 4 on twelve columns, 54 edges
+    assert W[13, 12] == 54
+    out = [t[:4] for t in profiles(W, 13, 12, 54, 4) if t[2] > 0]
+    assert out == [(6, 6, 6, 6), (7, 6, 6, 6)]
+    assert max(W[x, y] + W[13 - x, 12 - y] for x in range(14) for y in range(13)
+               if 0 < x + y < 25) == 52
+    print("13 x 12 with 54 edges:", out)
+    # Lemma 28 (d): fourteen rows of degree >= 4 on thirteen columns, 60 edges
+    assert W[14, 13] == 60 and top[26] == 57
+    assert max(top[i] + top[27 - i] for i in range(1, 27)) == 57
+    out = [t for t in profiles(W, 14, 13, 60, 4, {(7, 6): 21}) if t[2] > 0]
+    assert out == [(6, 7, 6, 6, 20, 28), (7, 7, 7, 7, 21, 25), (8, 6, 6, 6, 28, 20)]
+    print("14 x 13 with 60 edges:", out)
+
+    # Lemma 29: 24 rows of degree 5 on 23 columns, all profiles and the score
+    every = profiles(W, 24, 23, 120, 5, {(13, 12): 53, (14, 13): 59}, crowd=True, cheap=False)
+    score = {t: 10 * t[2] - (552 - 23 * t[0] - 24 * t[1]) + 100 * (t[2] - t[3]) for t in every}
+    listed = [(t, score[t]) for t in every if score[t] > 0 or t[3] <= t[2]]
+    assert len(every) == 44926 and max(score[t] for t in every if t[3] > t[2] and
+                                       score[t] <= 0) == -1
+    assert listed == [((8, 15, 8, 5, 32, 75), 372), ((8, 15, 8, 6, 32, 74), 272),
+                      ((8, 15, 8, 7, 32, 73), 172), ((8, 15, 8, 8, 32, 72), 72),
+                      ((16, 8, 8, 8, 72, 32), 88)]
+    print("24 x 23, profiles with positive score or h <= m:", listed)
+    family = [372, 372, 272, 172, 172]
+    assert [p * family[p - 1] for p in range(1, 6)] == [372, 744, 816, 688, 860]
+    cases = [3 * 272 + 372, 5 * 160 + 372, 2 * 372 + 2 * 160, 160 + 160 + 372 + 372, 5 * 160,
+             2 * 372 + 160, 2 * 272 + 2 * 160, 2 * 172 + 3 * 160, 2 * 172 + 4 * 160]
+    assert cases == [1188, 1172, 1064, 1064, 800, 904, 864, 824, 984] and max(cases) < 1200
+
+    # Lemma 30: sides of a coordinate with m >= h, m > 0
     first = [(a, b, max(5 * a, 6 * b - a), W[a, b], max(1, 6 * max(a, b) - W[a, b]))
              for a in range(1, LIMIT) for b in range(1, LIMIT + 1 - a)
              if max(5 * a, 6 * b - a) <= W[a, b]]
@@ -242,43 +308,40 @@ def main():
                      (23, 24, 121, 123, 21), (24, 23, 120, 123, 21)]
     print("sides for minimum degree 6:", first)
 
-    # Lemma 29
-    cut48 = [top[s] + top[48 - s] + s for s in range(1, 25)]
-    assert cut48 == [124, 122, 120, 120, 118, 118, 118, 120, 118, 118, 118, 120,
-                     120, 122, 124, 128, 125, 124, 123, 124, 123, 124, 125, 128]
-    assert [s for s in range(1, 47) if top[s] >= 5 * (s // 2 + 1)] == [45]
+    # Lemma 31
+    large = {L: [z for z in range(L // 2, L + 1) if W[z, L - z] >= 6 * z - 23] for L in (48, 50)}
+    assert large == {48: [24], 50: [25]}
+    print("larger shores of sides of order 48, 50 with 6z - 23 edges:", large)
+    assert [s for s in range(1, 48) if top[s] >= 5 * (s // 2 + 1)] == [45, 47]
     assert [r for r in range(1, 24) if top[2 * r] >= 5 * r] == [16, 20, 21, 22, 23]
-    print("cuts of a side of order 48:", cut48)
+    assert top[30] == 71 and 5 * 15 - 4 == top[30]
+    assert [top[2 * j] for j in (6, 7, 8)] == [20, 25, 32] and W[9, 9] < 36
+    assert [6 * (N - 24) - top[2 * N - 48] for N in (46, 47)] == [20, 19]
 
-    # Lemma 30
-    want = {44: (89, 1, 1, 24, 120, 440), 45: (281, 1, 1, 24, 120, 335),
-            46: (593, 2, 2, 23, 117, 82)}
-    for L in (44, 45, 46):
+    # Lemma 32
+    want = {44: (89, 1, 1, 24, 24, 120, 440), 45: (281, 1, 1, 24, 24, 120, 335),
+            46: (593, 2, 2, 23, 24, 117, 82), 47: (1041, 2, 2, 22, 24, 118, 1)}
+    for L in (44, 45, 46, 47):
         got = pair_table(W, L)
         assert got == want[L], (L, got)
         print("two coordinates, shores of size", L, got)
 
-    # Theorem 32: thirteen rows on twelve columns, 54 edges
-    assert W[13, 12] == 54
-    out = []
-    for x, y, M, L, D in splits(13, 12):
-        for m in range(1, M + 1):
-            for h in range(min(m, L) + 1):
-                P, Q = W[x, 12 - y], W[13 - x, y]
-                if P + m >= 4 * x and Q + h >= 4 * (13 - x) and P + Q + m + h >= 54:
-                    out.append((x, y, m, h))
-    assert out == [(6, 6, 6, 6), (7, 6, 6, 6)]
-    print("13 x 12 with 54 edges:", out)
-    assert max(W[x, y] + W[13 - x, 12 - y] for x in range(14) for y in range(13)
-               if 0 < x + y < 25) == 52
-    tall = [(r, c) for c in range(1, 13) for r in range(c, LIMIT + 1 - c)
-            if W[r, c] >= 4 * r and not crowded(r, c)]
-    assert tall == [(8, 8), (12, 12), (13, 12), (14, 12), (15, 12)]
-    print("r >= c rows of degree >= 4 on c <= 12 columns:", tall)
+    # Lemma 33: odd orders
+    five = [(A, N - A) for N in range(1, LIMIT + 1) for A in range((N + 1) // 2, N + 1)
+            if 5 * A <= top[N]]
+    assert five == [(16, 16), (20, 20), (21, 21), (22, 22), (23, 22), (23, 23), (24, 23)]
+    assert [t for t in range(1, 33) if 5 * (t // 2) <= top[t]] == [1, 31, 32]
+    print("smaller sides with at least as many covered vertices:", five)
 
     for k in range(2, 8):
         second_family(k)
     print("Proposition 17 checked for k = 2, ..., 7")
+
+    # Theorem 34: the first 96 vertices of Q_7 (last two entries not both 1)
+    S = [v for v in range(128) if v < 96]
+    assert all(v >> 5 != 3 for v in S) and len(S) == 96
+    assert min(sum((v ^ (1 << i)) < 96 for i in range(7)) for v in S) == 6
+    print("first 96 vertices of Q_7: minimum degree 6")
 
 
 if __name__ == "__main__":
