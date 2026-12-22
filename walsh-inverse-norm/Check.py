@@ -17,7 +17,17 @@ Checks, on small exhaustive or seeded random instances:
   * The product-weight inequality on small instances (b = 2 and the ball b = 4).
   * The ball building block of Theorem B.
   * The rank inequality A(f g_X) <= sqrt(r) and A(f) <= sqrt(r) A(1/g_X) on random cases.
-None of this is part of a proof.
+  * The improved dual bound: facts about Psi (Psi < phi, monotonicity, Psi(1/6) = 1/4 with the
+    exact polynomial identity, the window estimates, lambda*), every step of the proof on random
+    tables (floors down to 1/10), and the tree configurations.
+  * The lifting lemma (exact, random small instances) and the exact integral formula (exact).
+  * The ratio lemma, the exponents E_q(delta) against lambda*(delta), and the window constants.
+  * The floor one half for all n: the bound of Proposition 10 and the exact values I_n(1/2),
+    n <= 4, over all sets; the Reed-Solomon certificates (exact) and their stack condition.
+  * The rank statements: tight family, Sidon signings, the character statement on three bits.
+The exhaustive computation of I_n(1/2) for n <= 4 is the proof of Proposition 10(b), and the
+exact certificate values are the values stated in Remark 11.5; nothing else here is part of a
+proof.
 """
 
 import itertools
@@ -534,7 +544,7 @@ def check_levels(rng):
                                   for k in range(1, K + 1)]
                     for k in range(1, K + 1):
                         assert U[k] <= cf + rf * (U[k - 1] + bk[k]) + 1e-12
-                    assert sum(bk) <= 3 * 2 ** (w / 2) * uBu + 1e-12
+                    assert sum(bk) <= 2 ** (w / 2) * uBu + 1e-12           # constant one
                     if U[0] == 0:
                         tot = cf * sum(rf ** j for j in range(K)) + \
                             sum(rf ** (K - k + 1) * bk[k] for k in range(1, K + 1))
@@ -677,6 +687,534 @@ def check_above(rng):
     return f"restricted sharpness algebra: {cases} exact cases"
 
 
+# ---------------------------------------------------------------- the improved dual bound
+
+def psi_value(lam):
+    """Psi(lam) = sup_{u >= 0} (cosh((1 - 2 lam) u) - 1) / (cosh u + 1) (floating point: a coarse
+    scan followed by golden-section refinement)."""
+    th = 1 - 2 * lam
+
+    def f(u):
+        return (math.cosh(th * u) - 1) / (math.cosh(u) + 1)
+    u0 = max((k * 0.02 for k in range(3001)), key=f)
+    lo, hi = max(0.0, u0 - 0.02), u0 + 0.02
+    gr = (math.sqrt(5) - 1) / 2
+    for _ in range(100):
+        a, b = hi - gr * (hi - lo), lo + gr * (hi - lo)
+        if f(a) < f(b):
+            lo = a
+        else:
+            hi = b
+    return max(f(lo), f(u0))
+
+
+def lam_star(delta):
+    """The root of (1 - delta) Psi(lam) = delta (bisection; Psi is decreasing)."""
+    lo, hi = 1e-9, 0.5 - 1e-12
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if (1 - delta) * psi_value(mid) > delta:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+def check_psi():
+    """Facts about Psi: the two forms agree, Psi < phi, Psi decreases, Psi <= (1-2l)/(2 l e),
+    Psi(1/6) = 1/4 with the exact polynomial identity, the window estimates near lambda = 0, and
+    the exponents lambda*(delta)."""
+    grid = [0.001, 0.01, 0.05, 0.1, 1 / 6, 0.2, 0.25, 0.3, 0.4, 0.45, 0.49]
+    vals = [psi_value(lam) for lam in grid]
+    for lam, ps in zip(grid, vals):
+        assert ps < phi(lam)
+        assert ps <= (1 - 2 * lam) / (2 * lam * math.e) + 1e-15
+        # the t-form at sample points t >= 1 (17.944 is near the maximizer for lambda = 1/6)
+        # does not exceed the value computed from the cosh-form
+        for t in (1.0, 2.0, 5.0, 17.944, 100.0):
+            assert ((t ** (1 - lam) - t ** lam) / (1 + t)) ** 2 <= ps + 1e-12
+    assert all(x > y for x, y in zip(vals, vals[1:]))
+    # Psi(1/6) = 1/4: u^6 - 2u^5 + 2u + 1 = (u^2 - u - 1)^2 (u^2 + 1), equality at the golden ratio
+    for u in range(-20, 21):
+        u = Q(u, 3)
+        assert u ** 6 - 2 * u ** 5 + 2 * u + 1 == (u * u - u - 1) ** 2 * (u * u + 1)
+    t = 9 + 4 * math.sqrt(5)
+    assert abs(((t ** (5 / 6) - t ** (1 / 6)) / (1 + t)) ** 2 - 0.25) < 1e-12
+    assert abs(((1 + math.sqrt(5)) / 2) ** 6 - t) < 1e-9
+    assert abs(psi_value(1 / 6) - 0.25) < 1e-12
+    # Psi(1/4) = 1/8: (1 + u^4)^2 - 8 (u^3 - u)^2 = (u^4 - 4u^2 + 1)^2, equality at u^2 = 2 + sqrt 3
+    for u in range(-20, 21):
+        u = Q(u, 3)
+        assert (1 + u ** 4) ** 2 - 8 * (u ** 3 - u) ** 2 == (u ** 4 - 4 * u * u + 1) ** 2
+    t = 7 + 4 * math.sqrt(3)
+    assert abs(((t ** 0.75 - t ** 0.25) / (1 + t)) ** 2 - 0.125) < 1e-12
+    assert abs(psi_value(1 / 4) - 0.125) < 1e-12
+    # window: x - x^2/2 <= 1 - phi <= 1 - Psi <= 2 l ln(1/l) + 4 l + l^2, x = 2 l ln(1/(2l))
+    for k in range(2, 9):
+        lam = 10.0 ** (-k / 2)
+        x = 2 * lam * math.log(1 / (2 * lam))
+        assert x - x * x / 2 <= 1 - phi(lam) <= 1 - psi_value(lam) + 1e-15
+        assert 1 - psi_value(lam) <= 2 * lam * math.log(1 / lam) + 4 * lam + lam * lam
+    stars = {d: lam_star(d) for d in (0.4, 0.2, 0.01)}
+    assert abs(stars[0.4] - 0.039783) < 2e-6 and abs(stars[0.2] - 1 / 6) < 1e-7
+    assert abs(stars[0.01] - 0.424591) < 2e-6
+    return "Psi: forms, Psi < phi, monotone, Psi(1/6) = 1/4 and Psi(1/4) = 1/8 (exact identities), " \
+           "window estimates, " \
+           "lambda*(0.4, 0.2, 0.01) = " + ", ".join(f"{stars[d]:.6f}" for d in (0.4, 0.2, 0.01))
+
+
+def check_dual_psi(rng):
+    """Every step of the proof of Theorem 1' on random admissible tables, including floors
+    below 1/3 where Theorem 1 is vacuous."""
+    cases, used = 0, 0
+    lams = (0.05, 0.1, 1 / 6, 0.25, 0.4, 0.45)
+    psis = {lam: psi_value(lam) for lam in lams}
+    for n in (2, 3, 4, 5):
+        N = 2 ** n
+        for _ in range(5 if n < 5 else 2):
+            for delta in (Q(1, 10), Q(1, 5), Q(3, 10), Q(2, 5), Q(1, 2), Q(4, 5)):
+                g = floor_table(n, delta, rng)
+                v = coeffs([1 / x for x in g])
+                h = [(x - delta) / (1 - delta) for x in g]
+                ch = coeffs(h)
+                S = [[ch[i ^ j] for j in range(N)] for i in range(N)]
+                q = float(A(h))
+                s = [1 if x >= 0 else -1 for x in v]
+                T = [[float(s[i] * S[i][j] * s[j]) for j in range(N)] for i in range(N)]
+                vf = [abs(float(x)) for x in v]
+                L = sum(vf)
+                pairs = [(i, j) for i in range(N) for j in range(N)]
+                for lam in lams:
+                    ps = psis[lam]
+                    p = 1 / (1 - lam)
+                    norm_p = sum(x ** p for x in vf) ** (1 / p)
+                    P = [x ** p / norm_p ** p for x in vf]
+                    sq = {(i, j): math.sqrt(P[i] * P[j]) for i, j in pairs}
+                    for i, j in pairs:                                   # pointwise lemma
+                        lhs = P[i] ** lam * P[j] ** (1 - lam) + P[j] ** lam * P[i] ** (1 - lam)
+                        assert lhs >= 2 * sq[i, j] - 1e-15
+                        assert lhs - 2 * sq[i, j] <= ps * (P[i] + P[j] + 2 * sq[i, j]) + 1e-12
+                    full = sum(T[i][j] * P[i] ** lam * P[j] ** (1 - lam) for i, j in pairs)
+                    a = sum(-T[i][j] * P[j] for i, j in pairs if T[i][j] < 0)
+                    b = sum(-T[i][j] * sq[i, j] for i, j in pairs if T[i][j] < 0)
+                    psd = sum(T[i][j] * sq[i, j] for i, j in pairs)
+                    assert psd >= -1e-12 and a + b <= q + 1e-12 <= 1 + 2e-12
+                    assert full >= psd - ps * (a + b) - 1e-12 and full >= -ps - 1e-12
+                    den = float(delta) - (1 - float(delta)) * ps
+                    if den > 0:
+                        assert L <= N ** lam / den + 1e-9
+                        used += 1
+                    cases += 1
+    return f"improved dual bound chain: {cases} (table, floor, lambda) cases on 2..5 bits, " \
+           f"{used} with positive denominator"
+
+
+def check_tree():
+    """The tree configurations: T = D - W on the complete k-ary tree of depth L, edge weight
+    1/(1 + t)^2, t = sqrt(k), u = t^(-level), P = u^2 / sum u^2. Exact level sums give
+    sum T_ij P_i^lam P_j^(1-lam) = -(L/(L+1)) ((t^(1-lam) - t^lam)/(1 + t))^2; checked against
+    explicit node-by-node sums for small trees, with the column sums and T u = 0."""
+    worst = 0.0
+    for k in (1, 4, 9, 322):
+        t = math.sqrt(k)
+        w = 1 / (1 + t) ** 2
+        for lam in (0.1, 1 / 6, 0.25):
+            target = ((t ** (1 - lam) - t ** lam) / (1 + t)) ** 2
+            for L in (1, 2, 3, 5):
+                if k ** L > 20000:
+                    continue
+                parent, level = [-1], [0]
+                for lv in range(1, L + 1):
+                    for pnode in [i for i in range(len(level)) if level[i] == lv - 1]:
+                        for _ in range(k):
+                            parent.append(pnode)
+                            level.append(lv)
+                M = len(level)
+                u = [t ** (-lv) for lv in level]
+                nb = [[] for _ in range(M)]
+                for c in range(1, M):
+                    nb[c].append(parent[c])
+                    nb[parent[c]].append(c)
+                d = [sum(w * u[j] for j in nb[i]) / u[i] for i in range(M)]
+                for i in range(M):
+                    assert d[i] + w * len(nb[i]) <= 1 + 1e-12              # column sums
+                    assert abs(d[i] * u[i] - sum(w * u[j] for j in nb[i])) < 1e-12   # T u = 0
+                Z = sum(x * x for x in u)
+                P = [x * x / Z for x in u]
+                val = sum(d[i] * P[i] for i in range(M)) - sum(
+                    w * (P[parent[c]] ** lam * P[c] ** (1 - lam) + P[c] ** lam * P[parent[c]] ** (1 - lam))
+                    for c in range(1, M))
+                assert abs(val + L / (L + 1) * target) < 1e-12
+                worst = max(worst, abs(val + L / (L + 1) * target))
+    gap = psi_value(1 / 6) - ((322 ** (5 / 12) - 322 ** (1 / 12)) / (1 + math.sqrt(322))) ** 2
+    assert 0 <= gap < 1e-12
+    return f"tree configurations: closed form matches node sums (max error {worst:.1e}); " \
+           f"k = 322 is within {gap:.1e} of Psi(1/6)"
+
+
+# ---------------------------------------------------------------- lifting lemma, exact formula
+
+def flat_g(rows, b, d, a):
+    """g = a + (1 - a) K on G_d, K(z) = m^{-1} sum_i k(A_i z), k(y) = (B[y = 0] - 1)/(B - 1)."""
+    B, m = 2 ** b, len(rows)
+    out = []
+    for z in range(2 ** d):
+        zeros = sum(1 for R in rows if all(par(r & z) == 0 for r in R))
+        K = Q(B * zeros - m, m * (B - 1))
+        out.append(a + (1 - a) * K)
+    return out
+
+
+def check_lift(rng):
+    """Lemma 11.1 (lifting) exactly on random small instances: the identity
+    Lambda(g chi_xi) = sum_j R_j nu_j(xi) at every xi and |Lambda(1)| <= A(1/g) max |Lambda(g chi)|."""
+    cases = 0
+    while cases < 40:
+        d, b, m = rng.randint(2, 5), rng.randint(1, 2), rng.randint(2, 3)
+        B, N = 2 ** b, 2 ** d
+        rows = [[rng.randrange(N) for _ in range(b)] for _ in range(m)]   # A_i x = (r . x)_r
+        a = Q(rng.randint(1, 19), 20) * rng.choice((1, 2))
+        g = flat_g(rows, b, d, a)
+        if any(x == 0 for x in g):
+            continue
+        # A_i^T y for a symbol y: xor of the rows selected by the bits of y
+        At = [[_xor([R[k] for k in range(b) if (y >> k) & 1]) for y in range(B)] for R in rows]
+        nu = [[0] * N for _ in range(m + 1)]
+        for wv in itertools.product(range(B), repeat=m):
+            nu[sum(1 for y in wv if y)][_xor([At[i][y] for i, y in enumerate(wv)])] += 1
+        f = [Q(rng.randint(-5, 5)) for _ in range(m + 1)]
+        F = lambda j: f[j] if 0 <= j <= m else Q(0)
+        R = [a * F(j) + (1 - a) * ((1 - Q(j, m)) * F(j + 1)
+                                   + Q(j, m) * Q(B - 2, B - 1) * F(j)
+                                   + Q(j, m) / (B - 1) * F(j - 1)) for j in range(m + 1)]
+        Phi = [sum(f[j] * nu[j][xi] for j in range(m + 1)) for xi in range(N)]
+        gh = coeffs(g)
+        lam_g = [sum(Phi[eta] * gh[eta ^ xi] for eta in range(N)) for xi in range(N)]
+        for xi in range(N):
+            assert lam_g[xi] == sum(R[j] * nu[j][xi] for j in range(m + 1))
+        assert abs(Phi[0]) <= A([1 / x for x in g]) * max(abs(x) for x in lam_g)
+        cases += 1
+    return f"lifting lemma: identity and inequality exact on {cases} random instances"
+
+
+def check_integral():
+    """Proposition 11: A(1/g) for g = delta + (1 - delta) m^{-1} #{i : z_i = 0} on (F_2^b)^m
+    equals int_0^oo e^{-tau delta} (2(1 - 1/B) - (1 - 2/B) e^{-tau (1-delta)/m})^m dtau, here
+    expanded exactly as sum_k C(m,k) al^(m-k) (-be)^k / (delta + k (1 - delta)/m)."""
+    cases = 0
+    for b, m in ((1, 2), (1, 4), (2, 2), (2, 3), (3, 2), (2, 4), (4, 2)):
+        B = 2 ** b
+        for delta in (Q(1, 10), Q(3, 10), Q(1, 2), Q(7, 10)):
+            g = []
+            for z in range(2 ** (b * m)):
+                zeros = sum(1 for i in range(m) if (z >> (b * i)) & (B - 1) == 0)
+                g.append(delta + (1 - delta) * Q(zeros, m))
+            exact = A([1 / x for x in g])
+            al, be, ga = 2 * (1 - Q(1, B)), 1 - Q(2, B), (1 - delta) / m
+            formula = sum(math.comb(m, k) * al ** (m - k) * (-be) ** k / (delta + k * ga)
+                          for k in range(m + 1))
+            assert exact == formula
+            cases += 1
+    # exponent per bit of the product family: b^-1 log2 max_t (al e^{-delta t} - be e^{-t})
+    rates = []
+    for delta in (0.4, 0.2, 0.01):
+        best = 0.0
+        for b in range(2, 30):
+            B = 2 ** b
+            al, be = 2 * (1 - 1 / B), 1 - 2 / B
+            if delta >= (B - 2) / (2 * (B - 1)):
+                continue
+            t = -math.log(al * delta / be) / (1 - delta)
+            best = max(best, math.log2(al * math.exp(-delta * t) - be * math.exp(-t)) / b)
+        rates.append(best)
+    assert abs(rates[0] - 0.0068) < 1e-4 and abs(rates[1] - 0.070) < 1e-3 and abs(rates[2] - 0.26) < 1e-2
+    return f"exact integral formula: {cases} (b, m, delta) cases, exact equality; product-family " \
+           f"exponents at delta = 0.4, 0.2, 0.01: " + ", ".join(f"{r:.4f}" for r in rates)
+
+
+def rho_plus(c, kap, s):
+    beta = c + (1 - kap) * s
+    return (beta + math.sqrt(beta * beta - 4 * kap * s * (1 - s))) / (2 * (1 - s))
+
+
+def check_ratio():
+    """Lemma 11.2: Q(kappa, s) < 0, rho_+ increasing and < 1 below s_b, and
+    c <= u_{j+1}/u_j <= rho_+(j/m) along the recurrence."""
+    cases = 0
+    for delta in (0.01, 0.1, 0.2, 0.33, 0.45, 0.49):
+        for b in range(2, 14):
+            kap = 1 / (2 ** b - 1)
+            if kap >= 1 - 2 * delta:
+                continue
+            c = (delta + kap) / (1 - delta)
+            sb = (1 - c) / (2 * (1 - kap))
+            m = 4000
+            r_prev, rp_prev = None, 0.0
+            u_prev, u = 0.0, 1.0
+            for j in range(int(0.999 * sb * m)):
+                x = j / m
+                assert (1 - x) * kap ** 2 - (c + (1 - kap) * x) * kap + kap * x < 0
+                rp = rho_plus(c, kap, x)
+                assert rp_prev <= rp < 1
+                u_next = ((c + (1 - kap) * x) * u - kap * x * u_prev) / (1 - x)
+                r = u_next / u
+                assert c - 1e-12 <= r <= rp + 1e-12
+                u_prev, u, rp_prev = u, u_next, rp
+                if u < 1e-250:
+                    u_prev, u = u_prev * 1e250, u * 1e250
+            cases += 1
+    return f"ratio lemma: {cases} (delta, b) recurrences up to s_b"
+
+
+def eq_value(delta, bmax=27, grid=4000):
+    """Floating-point evaluation of E_q(delta): right-endpoint (lower) Riemann sums of
+    int_0^tau log2(1/rho_+) against H(tau) + tau log2(B - 1)."""
+    best = (0.0, None, None)
+    for b in range(2, bmax + 1):
+        kap = 1 / (2 ** b - 1)
+        if kap >= 1 - 2 * delta:
+            continue
+        c = (delta + kap) / (1 - delta)
+        sb = (1 - c) / (2 * (1 - kap))
+        W, prev = 0.0, 0.0
+        for k in range(1, grid + 1):
+            s = sb * k / (grid + 1)
+            W += (s - prev) * -math.log2(rho_plus(c, kap, s))
+            prev = s
+            V = -s * math.log2(s) - (1 - s) * math.log2(1 - s) + s * math.log2(2 ** b - 1)
+            if W / V > best[0]:
+                best = (W / V, b, s)
+    return best
+
+
+def check_exponents():
+    """Theorem 8 against Theorem 1': floating-point E_q(delta) and lambda*(delta)."""
+    rows, ratios = [], []
+    for delta in (0.49, 0.45, 0.4, 1 / 3, 0.25, 0.2, 0.1, 0.05, 0.01):
+        e, b, tau = eq_value(delta)
+        ls = lam_star(delta)
+        assert e < ls
+        ratios.append(e / ls)
+        rows.append(f"{delta:.3f}:{e:.5f}/{ls:.5f}")
+    assert 0.93 < min(ratios) and max(ratios) < 0.98
+    return "exponents E_q/lambda* (floating point): " + " ".join(rows) + \
+        f"; ratio in [{min(ratios):.3f}, {max(ratios):.3f}]"
+
+
+def check_window_constants():
+    """Theorem 9: the explicit lower bound (l ln 2 / eps) W/V >= [(4 - 2/l)/(1 + 2 eps) - 1.5/l] /
+    (2 (1 + (log l + 2)/l)) at b = ceil(log(l/eps)) + 1, tau = eps/l (checked against the integral
+    for moderate eps), and the upper choice lambda = 2(1 + eta) eps / ln(1/eps)."""
+    out = []
+    for k in (2, 3, 4, 6, 9, 12):
+        eps = 10.0 ** (-k)
+        ell = math.log2(1 / eps)
+        b = math.ceil(math.log2(ell / eps)) + 1
+        kap = 1 / (2 ** b - 1)
+        delta = 0.5 - eps
+        c = (delta + kap) / (1 - delta)
+        tau = eps / ell
+        assert kap <= eps / ell and tau < (1 - c) / 2
+        n_int = 2000
+        W = sum(-math.log(rho_plus(c, kap, tau * (i + 1) / n_int)) for i in range(n_int)) * tau / n_int
+        V = (-tau * math.log2(tau) - (1 - tau) * math.log2(1 - tau) + tau * math.log2(2 ** b - 1))
+        lhs = ell * W / (eps * V)                          # W in nats: (l ln2/eps) (W/ln2)/V
+        bound = ((4 - 2 / ell) / (1 + 2 * eps) - 1.5 / ell) / (2 * (1 + (math.log2(ell) + 2) / ell))
+        assert lhs >= bound
+        out.append(f"{bound:.3f}")
+    for eta in (0.5, 0.1):
+        for k in (8, 12, 20, 40):
+            eps = 10.0 ** (-k)
+            lam = 2 * (1 + eta) * eps / math.log(1 / eps)
+            x = 2 * lam * math.log(1 / (2 * lam))
+            assert x - x * x / 2 > 4 * eps
+    return "window constant: explicit lower bounds at eps = 1e-2..1e-12: " + ", ".join(out) + \
+        " (tending to 2 slowly)"
+
+
+# ---------------------------------------------------------------- the floor one half for all n
+
+def check_half_all_n():
+    """Proposition 10: the bound max(2, min (2K + 2^(1 + w/2))/(1 - 2^(n - K w))) evaluated on a
+    grid, and the exact values I_n(1/2) = 1, 7/4, 7/4, 9/4 (n = 1..4) over all sets, and
+    M_1(1/2) = 2."""
+    def bound(n):
+        best = math.inf
+        for i in range(0, 4000):
+            w = 2 + i * 0.01
+            for K in range(int(n / w) + 1, int(n / w) + 8):
+                if K * w > n:
+                    best = min(best, (2 * K + 2 ** (1 + w / 2)) / (1 - 2 ** (n - K * w)))
+        return max(2.0, best)
+    ub = {n: bound(n) for n in (1, 2, 3, 4, 16, 64, 256)}
+    exact = {}
+    for n in (1, 2, 3, 4):
+        N = 2 ** n
+        perms = [[x ^ z for x in range(N)] for z in range(N)]
+        best = Q(0)
+        cache = {}
+        for mask in range(1, 2 ** N, 2):                     # 0 in X (translation invariance)
+            X = [x for x in range(N) if (mask >> x) & 1]
+            if 2 * len(X) <= N:
+                continue
+            cnt = tuple(sum(1 for x in X if (mask >> perms[z][x]) & 1) for z in range(N))
+            if min(2 * c for c in cnt) < len(X):
+                continue
+            key = (cnt, len(X))
+            if key not in cache:
+                cache[key] = A([Q(len(X), c) for c in cnt])
+            best = max(best, cache[key])
+        exact[n] = best
+        assert best <= ub[n]
+    assert [exact[n] for n in (1, 2, 3, 4)] == [Q(1), Q(7, 4), Q(7, 4), Q(9, 4)]
+    g = [Q(1), Q(1, 2)]
+    assert A(g) == 1 and A([1 / x for x in g]) == 2
+    # best-found witnesses for M_n(1/2), n = 2, 3, 4 (lower bounds 5/2, 11/4, 38/13)
+    wit = {}
+    for n in (2, 3):
+        g = [Q(1)] + [Q(1, 2)] * (2 ** n - 1)
+        wit[n] = (g, Q(3) - Q(2, 2 ** n))
+    S4 = {2, 4, 8, 10, 11, 15}
+    wit[4] = ([Q(13, 18) if x in S4 else Q(1, 2) for x in range(16)], Q(38, 13))
+    for n, (g, val) in wit.items():
+        assert min(g) >= Q(1, 2) and A(g) <= 1 and A([1 / x for x in g]) == val
+        assert val <= ub[n]
+    return "floor one half: exact I_n(1/2) = " + ", ".join(str(exact[n]) for n in (1, 2, 3, 4)) + \
+        "; witnesses M_n(1/2) >= 2, 5/2, 11/4, 38/13" + \
+        "; bound of Proposition 10 at n = 1, 2, 3, 4, 16, 64, 256: " + \
+        ", ".join(f"{ub[n]:.1f}" for n in (1, 2, 3, 4, 16, 64, 256))
+
+
+RS_CERTS = {   # (n, kind): (b, h, t, f_1..f_t); f_0 = 1
+    (16, "I"): (2, 4, 1, ["-37/50"]),
+    (16, "M"): (4, 4, 1, ["-273/526"]),
+    (64, "I"): (8, 7, 2, ["-356322/505297", "372337/992288"]),
+    (64, "M"): (6, 10, 4, ["-460068/579683", "233594/387951", "-395796/955535", "38049/174410"]),
+    (256, "I"): (12, 20, 9, ["-305952/335207", "757325/920084", "-520924/712645", "1411/2218",
+                             "-300883/558763", "436252/996587", "-227706/682261", "2631/11627",
+                             "-46723/405887"]),
+    (256, "M"): (9, 28, 13, ["-872091/945772", "505521/596603", "-696449/898466", "137915/195618",
+                             "-79091/124275", "411543/723484", "-263542/525235", "282013/648785",
+                             "-71651/195203", "685/2296", "-184628/809961", "124129/799648",
+                             "-76681/964523"]),
+}
+
+
+def gf_mul(x, y, b):
+    poly = {2: 0b111, 4: 0b10011}[b]
+    r = 0
+    while y:
+        if y & 1:
+            r ^= x
+        y >>= 1
+        x <<= 1
+        if x >> b:
+            x ^= poly
+    return r
+
+
+def check_rs():
+    """The Reed-Solomon certificates: exact values |f_0| / max_{j <= t+1} |R_j| with the
+    embedded rational f; the parameter constraints 2t + 2 <= h <= 2^b and hb (resp. b + hb) <= n;
+    and the stack condition through h for the two smallest codes (all stacks of at most h maps
+    have full row rank over F_2)."""
+    vals = {}
+    for (n, kind), (b, h, t, fs) in RS_CERTS.items():
+        B = 2 ** b
+        assert 2 * t + 2 <= h <= B and (h * b <= n if kind == "M" else b + h * b <= n)
+        a = Q(1, 2) + Q(1, 2 ** (b // 2 + 1)) if kind == "I" else Q(B + 1, 2 * B)
+        floor = a - (1 - a) / (B - 1)
+        assert floor >= Q(1, 2)
+        f = [Q(1)] + [Q(x) for x in fs]
+        F = lambda j: f[j] if 0 <= j <= t else Q(0)
+        R = [a * F(j) + (1 - a) * ((1 - Q(j, B)) * F(j + 1) + Q(j, B) * Q(B - 2, B - 1) * F(j)
+                                   + Q(j, B) / (B - 1) * F(j - 1)) for j in range(t + 2)]
+        vals[n, kind] = 1 / max(abs(x) for x in R)
+    # the printed lower bounds are truncations: certificate >= bound > certificate - 1e-4
+    expect = {(16, "I"): "1.7699", (16, "M"): "3.4726", (64, "I"): "4.9825", (64, "M"): "8.5334",
+              (256, "I"): "17.0705", (256, "M"): "24.4918"}
+    trunc = lambda v: Q(math.floor(v * 10 ** 4), 10 ** 4)
+    for key, v in vals.items():
+        assert Q(expect[key]) <= v < Q(expect[key]) + Q(1, 10 ** 4)
+        assert trunc(v) == Q(expect[key])
+    for b, h in ((2, 4), (4, 4)):
+        q = 2 ** b
+        # map of evaluation point al: x in F_q^h (d = hb bits) -> sum_k al^k x_k; bit rows
+        def row_bits(al):
+            pw = [1]
+            for _ in range(1, h):
+                pw.append(gf_mul(pw[-1], al, b))
+            rows = []
+            for bit in range(b):              # output bit `bit` as a parity of the d input bits
+                vec = 0
+                for k in range(h):
+                    for ib in range(b):       # input x_k = 2^ib contributes pw[k] * 2^ib
+                        if (gf_mul(pw[k], 1 << ib, b) >> bit) & 1:
+                            vec |= 1 << (b * k + ib)
+                rows.append(vec)
+            return rows
+        maps = [row_bits(al) if al else [1 << ib for ib in range(b)] for al in range(q)]
+        for j in range(1, h + 1):
+            for S in itertools.combinations(range(q), j):
+                assert gf2_rank([r for i in S for r in maps[i]]) == j * b
+    return "Reed-Solomon certificates (exact): " + ", ".join(
+        f"n={n} {k}: {float(trunc(v)):.4f}" for (n, k), v in vals.items()) + \
+        "; stack condition verified for (b, h) = (2, 4), (4, 4)"
+
+
+# ---------------------------------------------------------------- rank: chain, family, Sidon
+
+def check_rank_new(rng):
+    """Proposition 12: the trace-norm chain is checked through its two ends (A(f g_X) <= sqrt(r)
+    is in check_rank); the tight family X = G_k x S for the inner product; the Sidon set
+    {0,3,4,6,8,9} in F_2^4; and the character statement on all sets of three bits."""
+    fam = 0
+    for k in (2, 3):
+        N = 4 ** k
+        f = [(-1) ** par((z & (2 ** k - 1)) & (z >> k)) for z in range(N)]
+        assert A(f) == 2 ** k
+        for _ in range(4):
+            S = sorted(rng.sample(range(2 ** k), rng.randint(1, 2 ** k)))
+            X = {w | (s << k) for w in range(2 ** k) for s in S}
+            g = autocorr(X, N)
+            Xs = sorted(X)
+            r = rank([[f[x ^ y] for y in Xs] for x in Xs])
+            assert r == len(S) ** 2
+            assert A([f[z] * g[z] for z in range(N)]) == len(S)
+            assert Q(2 ** k) == Q(len(S)) / Q(len(X), N)          # A(f) = sqrt(r)/alpha
+            fam += 1
+    X = [0, 3, 4, 6, 8, 9]
+    sums = {x ^ y for x, y in itertools.combinations(X, 2)}
+    assert len(sums) == 15 and sums | {0} == set(range(16))
+    g = autocorr(set(X), 16)
+    assert A([1 / x for x in g]) == Q(19, 4) and min(g) == Q(1, 3)
+    chars = {tuple((-1) ** par(a & z) for z in range(16)) for a in range(16)}
+    dist = {}
+    for eps in itertools.product((1, -1), repeat=6):
+        f = [1] * 16
+        for (i, x), (j, y) in itertools.combinations(enumerate(X), 2):
+            f[x ^ y] = eps[i] * eps[j]
+        assert rank([[f[x ^ y] for y in X] for x in X]) == 1
+        val = A(f)
+        assert (val == 1) == (tuple(f) in chars)
+        dist[val] = dist.get(val, 0) + 1
+    assert dist == {Q(1): 32, Q(7, 2): 32}
+    # character statement: g_X > 1/2 and rank one force +-f to be a character (all sets, 3 bits)
+    N, sets = 8, 0
+    chars3 = {tuple((-1) ** par(a & z) for z in range(N)) for a in range(N)}
+    for mask in range(1, 2 ** N):
+        Xs = [x for x in range(N) if (mask >> x) & 1]
+        g = autocorr(set(Xs), N)
+        if min(g) <= Q(1, 2):
+            continue
+        sets += 1
+        for fv in itertools.product((1, -1), repeat=N):
+            if rank([[fv[x ^ y] for y in Xs] for x in Xs]) == 1:
+                assert tuple(fv) in chars3 or tuple(-v for v in fv) in chars3
+    return f"rank: tight family on {fam} sets, Sidon signings A(f) in {{1: 32, 7/2: 32}}, " \
+           f"character statement on all {sets} sets of three bits with g_X > 1/2"
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("run with assertions enabled")
@@ -687,7 +1225,10 @@ if __name__ == "__main__":
                check_dual_arith, lambda: check_levels(rng), check_profile,
                check_profile_lower_shift, check_shell,
                lambda: check_above(rng), lambda: check_subcritical_dual(rng),
-               check_building_block, lambda: check_rank(rng)):
+               check_building_block, lambda: check_rank(rng), check_psi,
+               lambda: check_dual_psi(rng), check_tree, lambda: check_lift(rng), check_integral,
+               check_ratio, check_exponents, check_window_constants, check_half_all_n, check_rs,
+               lambda: check_rank_new(rng)):
         t0 = time.time()
         msg = fn()
         print(f"{msg}  [{time.time() - t0:.1f}s]")
