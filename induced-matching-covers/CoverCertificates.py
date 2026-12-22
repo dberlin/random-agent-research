@@ -28,10 +28,12 @@ edges of these two graphs, computes all fractional covers of total weight 8 in e
 covers by 8l induced matchings for l = 1, 2, 3 (not part of a proof).
 For Theorem 35.19 (degree six) it repeats the small tables and the arithmetic of Lemmas 35.22, 35.23, 35.26 and 35.27,
 which are also proved in the text, and tests Lemmas 35.21, 35.22(a), 35.24 and 35.25(a), (c) and inequality (16.22) on examples (not part of a proof). Lemma 35.25(b)
-depends on the table W through Lemmas 23 and 29.3. For the orders 58, 59 and 60 it checks the finite steps of
-Lemmas 35.28 to 35.33: all systems of blank neighbours and the deletions from the 5-cube in Lemma 35.28, the numbers of
-Lemma 35.30(a), all types of pairs of matchings with 15 edges, the deficits and the final sums. They are also proved in the
-text, except the value W(6, 7) = 22, which comes from the table. It tests Lemma 35.30 on Q_6 (not part of a proof).
+depends on the table W through Lemmas 23 and 29.3. For the orders 58 to 63 it checks the finite steps of
+Lemmas 35.28 to 35.45: all systems of blank neighbours and the deletions from the 5-cube in Lemma 35.28, the numbers of
+Lemma 35.30(a), all types of pairs of matchings with 14 to 17 edges, the deficits, the six edges at a vertex and the final
+sums. They are also proved in the text, except the value W(6, 7) = 22 and the enumeration of profiles in Lemma 35.40, which
+use the table. It tests Lemma 35.30 and the inequalities (16.35) and (16.36) on Q_6, and it checks the four 4-regular graphs
+of Proposition 35.46 (not part of a proof).
 
 Conventions for Sections 9 to 12.1. H has a rows and b columns, together at most 51 vertices. For one
 coordinate, x rows and y columns are covered, m edges of H lie in the matching and h edges of H have
@@ -1491,7 +1493,7 @@ def local_distance():
 
 
 def order_sixty(W):
-    """The arithmetic of Lemmas 35.28 to 35.33 (Theorem 35.19 (a), (b), (e))."""
+    """The arithmetic of Lemmas 35.28 to 35.31 and 35.33 (Theorem 35.19)."""
     systems, deleted = local_distance()
 
     # Lemma 35.29: at most two triangles in a 3-regular graph on six vertices
@@ -1554,13 +1556,6 @@ def order_sixty(W):
     sums = Q(825, 2) + Q(17, 7) * 42
     assert Q(52, 7) - 5 == Q(17, 7) and 135 + Q(135, 2) + 210 == Q(825, 2) and sums == Q(1029, 2) < 9 * 59
 
-    # Lemma 35.32
-    found = {(a, r) for a, r, _ in types(60)}
-    assert {(a, r) for a, r in found if a > 5} == {(7, 0), (15, 0)}
-    found -= {(7, 0), (15, 0)}
-    assert all(21 * equal[a] <= 49 * a + 13 * r for a, r in found)
-    assert Q(49 + 13, 21) * 180 == Q(3720, 7) < 9 * 60
-
     # Lemma 35.33
     deficits = (0, 1, 2, 3, 7, 15)
     assert deficits == tuple(sorted({15 - p for p in range(16) if p in (0, 8) or p >= 12}))
@@ -1574,7 +1569,181 @@ def order_sixty(W):
     assert 28 % 16 and 60 % 8 and all(3 * equal[n] <= 7 * n for n in range(4))
     assert 2 * 75 + 10 * 35 == 500 < 540 and 300 - 48 // 2 + 8 * (4 * 7 + 3) == 524 < 540 < 548
     print("Lemma 35.28:", systems, "systems of blank neighbours,", deleted, "deletions from the 5-cube")
-    print("Lemma 35.30(a):", equal, following, "; Lemmas 35.31, 35.32: sums", sums, "< 531,", Q(3720, 7), "< 540")
+    print("Lemma 35.30(a):", equal, following, "; Lemma 35.31: sum", sums, "< 531")
+
+
+def survivors(v, s, t):
+    """All (a', r) for induced matchings with s and t edges at order v that satisfy (16.30), Lemma 35.25(b), (c),
+    (16.42), (16.35) and (16.36)."""
+    delta, L, found = 2 * s + 2 * t - v, 3 * v - 11 * s, set()
+    for r in range(min(s, t) + 1):
+        for a in range(min(t, L) + 1):
+            p = t + r - a
+            c = p - delta
+            if p < 2 * r or s - p + r < 0 or c < 0:
+                continue
+            if p > 0 and delta >= 0 and not (p == c == 8 and r == 0) and c < (13 if delta > 0 else 12):
+                continue
+            if c == 13 and p >= 16:
+                continue
+            if r > 0 and (2 * p - r < 27 + 3 * delta or 100 * r > c * (4 * r + 6)):
+                continue
+            if 4 * (11 * a - L) <= a * (4 * s - 2 * p + 6 * (s - t) - 4 + L - a):
+                found.add((a, r))
+    return found
+
+
+def least_order(W):
+    """The arithmetic of Lemmas 35.32 to 35.45 except Lemma 35.33 (Theorem 35.19)."""
+    equal, following = [0, 1, 4, 7, 12, 16], [0, 2, 5, 9, 13, 18, 24, 30]
+
+    # Lemma 35.34
+    found = survivors(60, 15, 15)
+    assert {t for t in found if t[0] > 3} == {(7, 0), (15, 0)}
+    assert [(100 * r, (15 + r - a) * (4 * r + 6)) for a, r in ((4, 5), (4, 6), (4, 7), (4, 8), (5, 7))] == [
+        (500, 416), (600, 510), (700, 612), (800, 722), (700, 578)]
+    assert all(3 * equal[a] <= 7 * a for a in range(4))
+
+    # Lemma 35.35, without the use of (16.35) and (16.36)
+    def plain(t):
+        delta = 2 * t - 28
+        for r in range(t + 1):
+            for a in range(5):
+                p = t + r - a
+                if p >= 2 * r and p - delta >= (13 if delta else 12) and (r == 0 or 2 * p - r >= 27 + 3 * delta):
+                    yield a, r
+    assert all(r >= 7 + 2 * a for a, r in plain(16)) and all(r >= 2 * a - 4 for a, r in plain(14))
+    assert {t for t in plain(15) if t[1] < 3 + 2 * t[0]} == {(0, 0)}
+    assert 28 - Q(48, 7) > 0 and (Q(180) + Q(32, 7) - 132) / 8 < 7 and -(-120 // 9) == 14
+    assert 60 - 4 * 13 == 8 and 8 * 5 > 15 * 2
+
+    # Lemma 35.39
+    assert 60 // 7 == 8 and [x for x in range(16) if max(x, 15 - x) <= 8] == [7, 8]
+    assert 2 * 75 + 10 * 35 == 500 < 540 and 8 * 35 + 2 * 8 * (8 + 4) + 60 == 532 < 540
+
+    # Lemma 35.40
+    profile = profiles(W, 16, 13, 64, 4)
+    assert profile == [(7, 7, 7, 7, 21, 29)] and 16 * 13 - 13 * 7 - 16 * 7 == 5
+    assert W[7, 6] == 22 and W[9, 7] == 29
+    print("16 x 13 with rows of degree 4:", profile)
+
+    # Lemma 35.41
+    assert min(r for _, r in survivors(61, 16, 16)) == 9 and 9 * (183 - 180) > 16
+    assert min(r for _, r in survivors(63, 17, 16)) >= 4 and min(r for _, r in survivors(63, 17, 17)) >= 8
+    assert 4 * (189 - 180) > 17 and -(-124 // 9) == 14
+    assert [4 * r * r - 42 * r + 78 for r in (4, 8)] == [-26, -2]
+    assert [4 * r * r - 46 * r + 72 for r in (4, 9)] == [-48, -18]
+    assert max(a for a, _ in survivors(63, 16, 16)) == 2 and max(a for a, _ in survivors(62, 16, 16)) == 1
+    assert {t for t in survivors(62, 16, 15) if t[0] > 3} == {(7, 0)}
+    assert min(a * (23 - a) for a in range(3, 7)) == 60 > 52 and min(a * (26 - a) for a in range(2, 7)) == 48 > 40
+    assert [a * (18 - a) for a in (4, 5)] == [56, 65]
+
+    # Lemma 35.42 (b), (d): all graphs of links on six arms with at most seven pairs that are not linked
+    lines, graphs = list(combinations(range(6), 2)), 0
+    for mask in range(1 << 15):
+        if bin(mask).count("1") < 8:
+            continue
+        graphs += 1
+        near = [set() for _ in range(6)]
+        for i, (x, y) in enumerate(lines):
+            if mask >> i & 1:
+                near[x].add(y)
+                near[y].add(x)
+        distant = [{x, y} for x, y in lines if y not in near[x] and not near[x] & near[y]]
+        low = {x for x in range(6) if len(near[x]) <= 2}
+        assert not distant or set.intersection(*distant)
+        assert len(low) <= 4 and all(len(low - d) <= 1 for d in distant)
+    assert graphs == 2 ** 14
+
+    # Lemmas 35.43 and 35.45: all bounds are linear in w, so constant term and coefficient are compared
+    assert (4 * 63 - 3 * 45, -3 * 5) == (117, -15) and (15 * 3, 35 - 30) == (45, 5)
+    assert (2 * (13 * 9 - 45), 2 * (13 + 30 - 14)) == (144, 58) and 144 > 117
+    assert (4 * (256 * 6 + 225 * 6), 4 * (256 - 450 + 196)) == (11544, 8)
+    assert (62 * 132 + 8 * 930 + 240 - 11544, 40 - 8) == (8 * 540, 8 * 4)
+    assert (25 * 6 + 60 * 6 + 1, 25 + 35 - 120 + 56) == (511, -4) and 511 < 540
+    assert all(following[a] <= 3 * a for a in range(4)) and 10 <= 3 * 7
+    assert 32 * 5 != 30 * 5 and 8 - 2 == 6 and 7 - (8 - 6) == 5
+
+    # the remarks on partitions
+    assert 16 + 15 + 8 * 15 + 2 * 16 == 183 < 186
+    N = {0: 0, 1: 6, 2: 0, 3: 20, 4: 15, 5: 0, 6: 1}
+    assert sum(N.values()) == 42 and comb(12, 6) == 924
+    assert 6 * N[6] == N[1] and 4 * N[4] - 2 * N[2] + 5 * N[5] - N[1] + 6 * N[6] == 3 * N[3]
+    assert 5 * N[1] - N[5] + 6 * N[0] == 2 * N[4]
+    print("Lemma 35.41: at order 62, 16 and 15 edges, (a', r):", sorted(survivors(62, 16, 15)))
+    print("Lemma 35.42:", graphs, "graphs on six arms; Lemmas 35.39, 35.43, 35.45: 532 < 540, 117 < 144, 511 < 540")
+
+
+# Proposition 35.46: words, a cycle of length five, and the eight matchings
+QUARTIC = {
+    20: ("0123 0135 0136 0147 0245 0246 0247 0356 0367 0457 1235 1237 1246 1456 1457 1467 2357 2367 2456 3567", (0, 9, 10, 3, 18),
+         "0-9 1-5 2-6 3-7 4-8",
+         "0-15 1-12 2-14 3-10 11-13",
+         "0-18 4-17 5-11 6-10 12-16",
+         "0-19 1-17 2-16 7-11 8-10",
+         "3-18 4-15 5-14 6-13 9-12",
+         "1-18 4-19 7-14 9-10 13-16",
+         "2-18 5-19 7-15 8-12 13-17",
+         "3-17 6-19 8-14 9-11 15-16"),
+    21: ("0123 0126 0145 0146 0147 0257 0356 0357 0367 0467 1237 1267 1356 1457 1567 2345 2346 2347 2456 2567 3467", (0, 9, 10, 3, 19),
+         "0-9 1-7 2-8 3-5 4-6",
+         "0-14 1-13 2-11 3-10 4-12",
+         "0-19 1-17 5-16 10-18 11-15",
+         "0-20 6-10 7-16 8-15 12-17",
+         "2-20 3-17 4-18 9-15 13-16",
+         "2-19 5-12 6-13 7-18 14-15",
+         "1-20 3-19 6-11 8-18 9-12 14-16",
+         "4-19 5-20 7-11 8-13 9-10 14-17"),
+    22: ("0123 0123 0145 0156 0157 0346 0347 0367 0467 0567 1246 1247 1267 1456 1457 2345 2356 2357 2467 2567 3456 3457", (0, 9, 11, 3, 21),
+         "0-9 1-8 2-7 3-6 4-5",
+         "0-14 1-13 2-12 3-11 4-10",
+         "0-19 1-18 10-17 11-16 12-15",
+         "0-21 1-20 5-17 6-16 7-15",
+         "2-18 5-14 6-13 8-15 10-21 11-20",
+         "2-19 3-21 4-20 9-15 13-17 14-16",
+         "3-18 5-19 7-13 8-16 9-10 12-20",
+         "4-18 6-19 7-14 8-17 9-11 12-21"),
+    23: ("0123 0135 0157 0237 0245 0246 0267 0367 0456 0457 1247 1256 1346 1347 1356 1457 1467 2345 2356 2357 2367 2456 3467", (0, 9, 11, 3, 15),
+         "0-9 1-6 2-5 3-8 4-7",
+         "0-15 1-16 2-12 10-14 11-13",
+         "0-21 3-11 4-20 5-19 6-17 10-18",
+         "0-22 1-20 3-14 7-17 12-19 13-18",
+         "4-22 5-15 8-10 9-12 13-21 16-17",
+         "1-21 2-17 4-14 8-19 9-11 15-18",
+         "5-14 6-12 7-21 8-20 11-22 16-18",
+         "2-22 3-15 6-13 7-10 9-20 16-19"),
+}
+
+
+def quartic_graphs():
+    """Proposition 35.46: 4-regular graphs that are not bipartite, partitioned into eight induced matchings."""
+    sizes = {}
+    for v, (words, cycle, *rows) in QUARTIC.items():
+        X = [set(map(int, w)) for w in words.split()]
+        M = [[tuple(map(int, e.split("-"))) for e in row.split()] for row in rows]
+        near = [set() for _ in range(v)]
+        for matching in M:
+            for x, y in matching:
+                assert x != y and y not in near[x]
+                near[x].add(y)
+                near[y].add(x)
+        assert len(X) == v and len(M) == 8 and all(len(ys) == 4 for ys in near)
+        for c, matching in enumerate(M):
+            covered = [y for e in matching for y in e]
+            assert sorted(covered) == [y for y in range(v) if c in X[y]]
+            assert all(X[x] & X[y] == {c} for x, y in matching)
+            # induced: the only edges between covered vertices are those of the matching
+            assert sum(len(near[y] & set(covered)) for y in covered) == 2 * len(matching)
+        assert len(set(cycle)) == 5 and all(cycle[i - 1] in near[cycle[i]] for i in range(5))
+        reached, stack = {0}, [0]
+        while stack:
+            fresh = near[stack.pop()] - reached
+            reached |= fresh
+            stack += fresh
+        assert len(reached) == v
+        assert not any(near[x] & near[y] for x in range(v) for y in near[x])
+        sizes[v] = [len(matching) for matching in M]
+    print("Proposition 35.46, sizes of the matchings:", sizes)
 
 
 def test_degree_six(q):
@@ -1690,6 +1859,12 @@ def test_degree_six(q):
             for x, y in rng.sample(full, len(full)):
                 if all(z not in nbr[u] and z != u for e in N for u in e for z in (x, y)):
                     N.add((x, y))
+        # (16.35), and (16.36) for the given sizes
+        VM, VN, near = compare(M, N)
+        r, p, h, L = len(M & N), len(VM & VN), len(VM - VN), 3 * 64 - 11 * len(M)
+        a = len(N) - p + r
+        assert 100 * r <= len(set(X) - VM - VN) * (4 * r + 6)
+        assert 4 * (11 * a - L) <= a * (2 * h + 6 * (len(M) - len(N)) - 4 + L - a)
         s = min(len(M), len(N))
         M, N = set(rng.sample(sorted(M), s)), set(rng.sample(sorted(N), s))
         VM, VN, near = compare(M, N)
@@ -1709,7 +1884,7 @@ def test_degree_six(q):
         assert sum(len(M & N) for N in classes) == sum(len(compare(M, N)[2]) for N in classes) == 16
         total += sum(len(fs) for N in classes for fs in compare(M, N)[2].values())
     assert total == 15 * 64
-    print("tests of Lemma 35.30 and (16.32) on Q_6:", private, "private edges")
+    print("tests of Lemma 35.30, (16.32), (16.35) and (16.36) on Q_6:", private, "private edges")
 
 
 
@@ -1863,9 +2038,11 @@ def main():
     # Theorem 35.14, Lemma 35.17 and Proposition 35.18
     optimal_covers(order_sixteen())
 
-    # Theorem 35.19 and Lemmas 35.22, 35.23 and 35.26 to 35.33
+    # Theorem 35.19 and Lemmas 35.22, 35.23 and 35.26 to 35.45
     tables = degree_six()
     order_sixty(W)
+    least_order(W)
+    quartic_graphs()
     test_degree_six(tables)
 
     # Theorem 34: the first 96 vertices of Q_7 (last two entries not both 1)

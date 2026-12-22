@@ -68,9 +68,11 @@ Degrees four and six and triangles (Section 12.6 of the paper), for simple graph
 | Lemma 35.11 (without `χ*`) | No induced matching contains two different edges meeting a triangle `x y z`; there are `d_x + d_y + d_z - 3` such edges; if every edge lies in at least `ℓ` of `r` induced matchings, then `(d_x + d_y + d_z - 3) ℓ ≤ r`, so `(3k - 3) ℓ ≤ r` for a `k`-regular graph; for `k ≥ 4`, `ℓ ≥ 1` and `r = 2kℓ` a `k`-regular graph has no triangle. | `triangle_conflict`, `card_triangleE`, `triangle_cover_bound`, `regular_triangle_bound`, `regular_no_triangle` | `InducedCount.lean` |
 | Inequality (16.14) | An edge `uw` meets `d_u + d_w - 1` edges, itself included; for two edges of an induced matching `M` these sets are disjoint; `(2k - 1) \|M\| ≤ m` in a `k`-regular graph and `7 \|M\| ≤ 2v` in a `4`-regular one. | `card_meetE`, `card_meetE_regular`, `meetE_disjoint`, `regular_matching_bound`, `quartic_matching_bound` | `InducedCount.lean` |
 | Proposition 35.12, order 13 only | A `4`-regular graph with an `ℓ`-fold cover, `ℓ ≥ 1`, by `8ℓ` induced matchings does not have `13` vertices. For the order `11` only the last step: `4 + p(-1 + √3) + q(-1 - √3) ≠ 0` for integers with `p + q = 10`. | `quartic_order_ne_thirteen`, `trace_order_eleven` | `InducedCount.lean` |
-| Degree six: (vi) in Section 12.6, and one step of Lemma 35.27 | `11 \|M\| ≤ 3v` for an induced matching `M` of a `6`-regular graph with `v` vertices, so `v ≥ 55` if `\|M\| ≥ 15`; natural numbers with `a + 5b + 10c = 15` and `7a + 21b + 35c ≤ 58` are `0, 1, 1`. The bounds of Theorem 35.19 are not formalized. | `sextic_matching_bound`, `sextic_order_of_fifteen`, `label_multiplicities` | `InducedCount.lean` |
+| Degree six: (vi) in Section 12.6, and one step of Lemma 35.27 | `11 \|M\| ≤ 3v` for an induced matching `M` of a `6`-regular graph with `v` vertices, so `v ≥ 55` if `\|M\| ≥ 15`; natural numbers with `a + 5b + 10c = 15` and `7a + 21b + 35c ≤ 58` are `0, 1, 1`. Theorem 35.19 (least order `64`) is not formalized. | `sextic_matching_bound`, `sextic_order_of_fifteen`, `label_multiplicities` | `InducedCount.lean` |
 | Lemma 35.30(a) | In a graph with no closed walk of five edges and at most two common neighbours for two vertices: an edge `uw` with `d_u ≤ 6` is opposite (in a four-cycle) to at most five edges of a matching missing its ends; two edges of a matching have at most two common opposite edges in another matching; so two matchings with `n` and `n` edges have at most `0, 1, 4, 7, 12, 16` opposite pairs (`n ≤ 5`), and with `n + 1` and `n` edges at most `0, 2, 5, 9, 13, 18, 24, 30` (`n ≤ 7`). | `opp_degree`, `opp_codegree`, `codegree_count`, `table_equal`, `table_next`, `opp_table_equal`, `opp_table_next` | `DegreeSix.lean` |
-| Single steps of Lemmas 35.28 and 35.31 to 35.33 | Statements on numbers: the consequences of inequality (16.32) for the orders `59` and `60`, the linear bounds derived from the two lists above, the possible deficits, the final inequalities. Counting: if permutations of a finite set `U` add `1 + e_b` to a map `U → (ℤ/2)^4`, then `16` divides `\|U\|`, so `\|U\| ≠ 28`; the same for `(ℤ/2)^3`, `8` and `60` with equally many even and odd values. Three even vertices of the 5-cube always have at least two odd vertices adjacent to two of them. | `private_edges_59`, `private_edges_60`, `private_edges_mixed`, `rate_59`, `rate_mixed`, `rate_60`, `closing_59`, `closing_60`, `closing_one_pair`, `closing_two_pairs`, `deficits_sum_eight`, `residual_threes`, `sixteen_dvd_card`, `card_ne_28`, `eight_dvd_card`, `card_ne_60`, `cube_deletion` | `DegreeSix.lean` |
+| Single steps of Lemmas 35.28, 35.31 and 35.33 | Statements on numbers: the consequences of inequality (16.32) for the order `59`, the linear bounds derived from the two lists above, the possible deficits, the final inequalities. Counting: if permutations of a finite set `U` add `1 + e_b` to a map `U → (ℤ/2)^4`, then `16` divides `\|U\|`, so `\|U\| ≠ 28`; the same for `(ℤ/2)^3`, `8` and `60` with equally many even and odd values (also used in Lemma 35.37). Three even vertices of the 5-cube always have at least two odd vertices adjacent to two of them. | `private_edges_59`, `private_edges_mixed`, `rate_59`, `rate_mixed`, `closing_59`, `closing_one_pair`, `closing_two_pairs`, `deficits_sum_eight`, `residual_threes`, `sixteen_dvd_card`, `card_ne_28`, `eight_dvd_card`, `card_ne_60`, `cube_deletion` | `DegreeSix.lean` |
+| Arithmetic of Lemmas 35.32 to 35.45 (orders `60` to `63`) | Only statements on numbers, whose hypotheses are derived from the graph in the paper: the summations behind (16.35) and (16.36); the bounds for the number of private edges of two matchings with a common edge at the orders `60`, `62`, `63` and for the number of common edges at the order `61`; the contradiction from the only profile for `16` rows and `13` columns (Lemma 35.40, not its enumeration); the final inequalities that exclude the orders `60`, `61`, `62`, `63`; `183 < 186` and the bound `42` in the two remarks on partitions. | `common_edges_cauchy`, `private_edges_sum`, `private_edges_60`, `pair_60`, `common_edges_61`, `common_edges_62_63`, `pair_63`, `pair_62`, `pair_62_mixed`, `profile_16_13`, `weight_beta_pos`, `kappa_le_six`, `columns_degree_five`, `Theta0_rate`, `sigma_le`, `residual_split`, `closing_full_pairs`, `closing_61`, `closing_seventeen`, `low_arms`, `closing_63`, `lambda_lower`, `rate_62`, `closing_62`, `partition_62`, `relaxation_bound` | `DegreeSix.lean` |
+| Proposition 35.46, `ℓ = 1`, without the connectedness | For `v = 20, 21, 22, 23` the printed graph has `2v` edges and all degrees `4`, is not bipartite, and its eight printed matchings are induced and partition the edges. | `quartic20_card_edges`, `quartic20_degree`, `quartic20_not_colorable`, `quartic20_isList`, and the same for `quartic21`, `quartic22`, `quartic23` (from `isInducedList_pairs`) | `Quartic.lean` |
 | The graphs `Y_2` and `Y_4` | `32` edges; `2, 12, 2` and `4, 8, 4` vertices of degrees `3, 4, 5`; a triangle and a `5`-cycle, so not bipartite; the eight printed sets of four edges are induced matchings partitioning the edges. | `Y2_card_edges`, `Y2_degree`, `Y2_degree_counts`, `Y2_triangle`, `Y2_not_colorable`, `Y2_isList`, `Y2_class_card`; `Y4_card_edges`, `Y4_degree`, `Y4_degree_counts`, `Y4_five_cycle`, `Y4_not_colorable`, `Y4_isList`, `Y4_class_card` | `DegreeFour.lean` |
 | Proposition 35.13, `k = 4`, `ℓ = 1` | `Q_4^-` has `32` edges and `4, 8, 4` vertices of degrees `3, 4, 5`, is connected and not bipartite, and is partitioned into the `8` remaining matchings, which are induced and have four edges. The partition into `2k` induced matchings with `2^k/4` edges is proved for every even `k ≥ 2`. | `Q4m_card_edges`, `Q4m_degree_counts`, `Q4m_connected`, `Q4m_five_cycle`, `Q4m_not_colorable`, `Q4m_isList`, `Q4m_index_card`, `Q4m_class_card`; `Qm_isList`, `QmIdx_card`, `Qm_class_card` | `DegreeFour.lean` |
 | Theorem 35.14(c), without the list for `Q_4` | No two of `Q_4`, `Y_2`, `Y_4` are isomorphic; the map printed in the paper is an isomorphism from `Y_4` to `Q_4^-`. | `Y2_not_iso_Y4`, `Q4_not_iso`, `Y4iso`, `Y4iso_apply`, `Y4map_spec` | `DegreeFour.lean` |
@@ -83,7 +85,7 @@ are the only graphs and partitions attaining them.
 
 Every theorem in the tables depends only on `propext`, `Classical.choice` and `Quot.sound`
 (`Headline.lean`, `CoverHeadline.lean`, `Corollary2.lean`, `Lemma15.lean`,
-`FracHeadline.lean`, `SecondFamily.lean`, `Regular.lean`, `Order96.lean`, `InducedCount.lean` and `DegreeFour.lean` end with `#print axioms` for their main theorems). There is no `sorry`, no
+`FracHeadline.lean`, `SecondFamily.lean`, `Regular.lean`, `Order96.lean`, `InducedCount.lean`, `DegreeFour.lean`, `DegreeSix.lean` and `Quartic.lean` end with `#print axioms` for their main theorems). There is no `sorry`, no
 added axiom and no `native_decide`.
 
 The development also keeps the earlier, weaker theorems `headline` (`t ≤ 2 log₂ v + 84`) and
@@ -166,7 +168,7 @@ independently; none of the following is machine-checked, except where an item sa
   average degree `k` (degrees `k - 1`, `k`, `k + 1`) that is not bipartite and whose edges are partitioned into `2k`
   induced matchings with `v/4` edges each: `Q_k^+` without the edges of `M_(1,0)` and `M_(2,0)`. So for `k = 6` the
   least order of a graph that is not bipartite, with average degree at least `k` and an `ℓ`-fold cover by `2kℓ`
-  induced matchings, is at most `64`; it is at least `60` by Theorem 35.19. A
+  induced matchings, is at most `64`; it is exactly `64` by Theorem 35.19. A
   `k`-regular example for every `k ≥ 3` is the Kneser graph of the `(k-1)`-subsets of a `(2k-1)`-set (order `35` for
   `k = 4`), whose fractional strong chromatic index is `2k - 1`. Formalized for `k = 4`, `ℓ = 1`, and the partition
   for every even `k`; the rest of the case `k ≥ 6` and the statements on Kneser graphs are not.
@@ -175,30 +177,33 @@ independently; none of the following is machine-checked, except where an item sa
   vertices it has `32` edges, all matchings have four edges, its fractional strong chromatic index is `8`, and it is
   `Q_4` or one of two explicit graphs `Y_2`, `Y_4` that are neither bipartite nor regular (`Y_4` is the graph of
   Proposition 35.13 for `k = 4`). So the least order of a graph that is not bipartite is also `16`, and a `4`-regular one has
-  at least `17` vertices; we know no `4`-regular one below the order `35`. All this is proved without a computer, except
+  at least `17` vertices; by Proposition 35.46 the orders `20` to `23` occur. All this is proved without a computer, except
   that `Q_4` is the only `4`-regular graph of order `16` (and with it the bound `17`): this is **computer-assisted**,
   through a small enumeration in Lemma 35.17 that the script carries out. An independent exhaustive enumeration
   mentioned in a remark of the paper is not part of the script, and nothing depends on it. Formalized are only the
   properties of `Y_2` and `Y_4`, that they and `Q_4` are pairwise not isomorphic, and the isomorphism of `Y_4` with the
   graph of Proposition 35.13; the lower bound `16` and the classification are not.
-- Theorem 35.19 and Corollary 35.20, with Lemmas 35.21 to 35.33: a graph with average degree at least `6` and an
-  `ℓ`-fold cover by `12ℓ` induced matchings, bipartite or not, regular or not, has at least `60` vertices, and at least
-  `61` if its edges are partitioned into `12` induced matchings (`ℓ = 1`). The bound `60` also holds if the fractional
-  strong chromatic index is at most `12`. If the graph has at most `63` vertices and all degrees are at least `4`, it is
-  `6`-regular; so if an order below `64` occurs, the graphs of least order are `6`-regular. With `60` vertices (then
-  `ℓ ≥ 2`) it is `6`-regular, and the largest matchings of the list have `16` edges, or all have `15` and two of them
-  share no edge and cover exactly `0` or `8` common vertices. The order `64` occurs (`Q_6`, and `Q_6^+` without two
-  matchings); whether an order from `60` to `63` occurs is open (`61` to `63` for partitions). Consequently a graph with
-  `n ≤ 60` vertices that is partitioned into `t` induced matchings with `n/4` edges each has `t ≤ 11`; that `11` is
-  attained is not claimed. The regularity (Lemma 35.23) and the distance lemma for `15` rows and `13` columns
-  (Lemma 35.28) are proved without a computer. The bounds `60` and `61` are **computer-assisted**, only through Lemmas 23
-  and 29.3, which use the table `W` and enter in Lemma 35.25(b) and in the exclusion of the order `58` (Lemma 35.29), and
-  through the table entries `W(9, 9) < 36` and `W(6, 7) = 22` (the latter for the order `59`, Lemma 35.31); the rest of
-  their proof is by hand. Formalized are only the bound `11 |M| ≤ 3v` for an induced matching of a `6`-regular graph,
-  the solution of the last two relations in Lemma 35.27, Lemma 35.30(a), and the single steps of Lemmas 35.28 and 35.31
-  to 35.33 listed in the table above. Not formalized: the bounds `60` and `61`, the exclusion of the orders `58` and
-  `59`, the structure at the order `60`, Lemma 35.28 apart from its last step, Lemma 35.29, inequality (16.32), the
-  count of four-cycles over all pairs of matchings, and the arguments with the 4-cube and with complementary matchings.
+- Theorem 35.19 and Corollary 35.20, with Lemmas 35.21 to 35.45: the least order of a graph with average degree at
+  least `6` and an `ℓ`-fold cover by `12ℓ` induced matchings, bipartite or not, regular or not, is exactly `64`, for
+  every `ℓ ≥ 1`; in particular for graphs whose edges are partitioned into `12` induced matchings. It is also the least
+  order if the fractional strong chromatic index is at most `12`. It is attained by `Q_6` and by `Q_6^-` (the graph of
+  Proposition 35.13); which other graphs of order `64` that are not bipartite attain it is not known (Problem 6).
+  Consequently a graph with `n ≤ 63` vertices and `m > 0` edges that is partitioned into `t` induced matchings with
+  `m ≥ tn/4` has `t ≤ 11`; that `11` is attained is not claimed. The lower bound is **computer-assisted**, only through
+  Lemmas 23 and 29.3, which use the table `W` and enter in Lemma 35.25(b) and in the exclusion of the orders `58` and
+  `60` (Lemmas 35.29, 35.35), through the entries `W(9, 9) < 36` and `W(6, 7) = 22` (the latter for the order `59`,
+  Lemma 35.31), and through one enumeration of profiles with this table (Lemma 35.40); the rest of the proof is by hand.
+  **The theorem itself, that is, the value `64`, is not formalized.** Formalized are only the bound `11 |M| ≤ 3v` for an
+  induced matching of a `6`-regular graph, the solution of the last two relations in Lemma 35.27, Lemma 35.30(a), and
+  the arithmetic and counting steps of Lemmas 35.28 and 35.31 to 35.45 listed in the table above. Not formalized are the
+  exclusion of any single order from `55` to `63`, the reduction to `6`-regular graphs, and all arguments about graphs
+  in these lemmas: the derivation of (16.32), (16.35) and (16.36), the sums over all pairs of matchings, the 4-cube of
+  a pair, the complementary matchings, the six edges at a vertex, and the enumeration in Lemma 35.40.
+- Proposition 35.46: connected `4`-regular graphs with `20`, `21`, `22` and `23` vertices that are not bipartite and
+  whose edges are partitioned into eight induced matchings, printed edge by edge. So the least order of such a graph is
+  one of `17`, `18`, `19`, `20`. The graphs were found by a computer search, but they can be checked by hand; the script
+  checks them, and they are formalized except for the connectedness. Whether the orders `17` to `19` and `24` to `34`
+  occur is not known.
 - Proposition 35.18 (no computation; confirmed by the script): all optimal covers of `Y_2` and `Y_4`. `Y_4` has exactly
   eight induced matchings with four edges, and its only `ℓ`-fold cover by `8ℓ` induced matchings consists of `ℓ` copies of
   each. `Y_2` has exactly sixteen; four of them have weight `0` in every fractional cover of total weight `8`, and these
@@ -291,11 +296,14 @@ a proof of priority (Section 1 of the paper).
   `M : Finset (Sym2 V)` with the hypotheses of `headline_general_exact`.
 - Degree six (`DegreeSix.lean`): `Opp G e f` says that `e = uw` and `f = gh` with `u ~ g` and `w ~ h`; `Theta0`,
   `Theta1` are the two lists of Lemma 35.30(a). A matching is a set of edges in which different elements share no vertex.
+  The other statements are about integers or rational numbers, or sums of them over a finite set.
+- Degree four, orders `20` to `23` (`Quartic.lean`): `quartic20` is the list of the eight printed matchings as lists of
+  pairs of elements of `Fin 20`; `pairsM`, `pairsE`, `pairsG` are the matchings, the edges and the graph of such a list.
 - Degree four (`DegreeFour.lean`): `Y2` and `Y4` are graphs on `Fin 16` given by the edge sets `Y2E`, `Y4E`,
   with vertices named in `Y2V`, `Y4V`; `Y2M`, `Y4M` are the printed matchings. `Qm i j` is `Qp k` without
   `M_(i,0)` and `M_(j,0)`, `QmM i j` the family of the other matchings, `Q4m` the case `k = 4` with the first
   two directions; `Y4map` is the printed map. The finite statements are checked with `decide +kernel`
-  (evaluation in the kernel, no added axiom); so is `cube_deletion` in `DegreeSix.lean`.
+  (evaluation in the kernel, no added axiom); so are `cube_deletion` in `DegreeSix.lean` and those in `Quartic.lean`.
 
 Differences between the formal proofs and the text are listed in Section 14 of the paper.
 
@@ -325,8 +333,9 @@ Differences between the formal proofs and the text are listed in Section 14 of t
 | `Order96.lean` | The example of order `96` in Theorem 34 for `k = 7` (`order96_card`, `order96_degree`), `#print axioms`. |
 | `InducedCount.lean` | Lemma 35.11 for `ℓ`-fold covers, the count behind (16.14), Proposition 35.12 for the order `13`, the size bound for degree six, `#print axioms`. |
 | `DegreeFour.lean` | The graphs `Y_2`, `Y_4` and `Q_4^-` with their partitions, the isomorphism of the last two, `#print axioms`. |
-| `DegreeSix.lean` | Opposite edges of two matchings (Lemma 35.30(a)) and single counting steps of Lemmas 35.28 and 35.31 to 35.33, `#print axioms`. |
-| `CoverCertificates.py` | The table `W` of Lemma 21 (for `a + b ≤ 51`) and the finite enumerations used in Lemmas 23, 27 to 33 (except 29.1) and Theorem 25(a), in integers and exact fractions, standard library only; every result is compared with the list printed in the paper and an assertion fails if they differ. It also repeats the arithmetic of Lemmas 34.2 to 34.4 and checks the certificates for average degree at least `k` (Theorems 35.2 and 35.3, Lemmas 35.4 to 35.6), and carries out the enumeration in Lemma 35.17. For Theorem 35.19 it repeats the tables and the arithmetic of Lemmas 35.22, 35.23, 35.26 and 35.27, which the paper also proves by hand, and tests Lemmas 35.21, 35.22(a), 35.24, 35.25(a), (c) and 35.30 and inequality (16.22) on examples. For the orders `58` to `60` it checks the finite steps of Lemmas 35.28 to 35.33 (`5064` systems of blank neighbours, the deletions from the 5-cube, the two lists of Lemma 35.30(a), all types of pairs of matchings, the deficits and the final sums), which the paper also proves by hand, except the table entry `W(6, 7) = 22`. It is part of the proofs that quote it and is not verified in Lean. It also checks the graphs of Proposition 17 for `2 ≤ k ≤ 7`, the example of order `7` for `k = 2`, the graphs of Proposition 35.8 for `k = 5, 7, 9` and the orders `6` and `8` for `k = 3` (Proposition 35.10), Lemma 35.11 and the edge count of Proposition 35.12 on a few explicit graphs, the graphs of Proposition 35.13 for `k = 4, 6`, the Kneser graph of order `35`, the graphs `Y_2` and `Y_4` of Theorem 35.14 and all their optimal covers (Proposition 35.18, for `ℓ = 1, 2, 3` and for fractional covers), and tests the inequalities of Sections 12.2 to 12.4 on examples; these checks are not part of a proof. Run with `python CoverCertificates.py` (a few seconds, one process). |
+| `DegreeSix.lean` | Opposite edges of two matchings (Lemma 35.30(a)) and arithmetic and counting steps of Lemmas 35.28 and 35.31 to 35.45, `#print axioms`. |
+| `Quartic.lean` | The four graphs of Proposition 35.46 with their partitions, `#print axioms`. It takes one to two minutes to check. |
+| `CoverCertificates.py` | The table `W` of Lemma 21 (for `a + b ≤ 51`) and the finite enumerations used in Lemmas 23, 27 to 33 (except 29.1) and Theorem 25(a), in integers and exact fractions, standard library only; every result is compared with the list printed in the paper and an assertion fails if they differ. It also repeats the arithmetic of Lemmas 34.2 to 34.4 and checks the certificates for average degree at least `k` (Theorems 35.2 and 35.3, Lemmas 35.4 to 35.6), and carries out the enumeration in Lemma 35.17. For Theorem 35.19 it repeats the tables and the arithmetic of Lemmas 35.22, 35.23, 35.26 and 35.27, which the paper also proves by hand, and tests Lemmas 35.21, 35.22(a), 35.24, 35.25(a), (c) and 35.30 and inequality (16.22) on examples. For the orders `58` to `63` it checks the finite steps of Lemmas 35.28 to 35.45 (`5064` systems of blank neighbours, the deletions from the 5-cube, the two lists of Lemma 35.30(a), all types of pairs of matchings, the deficits, the six edges at a vertex and the final sums), which the paper also proves by hand, except the table entry `W(6, 7) = 22` and the enumeration of profiles in Lemma 35.40. It is part of the proofs that quote it and is not verified in Lean. It also checks the graphs of Proposition 17 for `2 ≤ k ≤ 7`, the example of order `7` for `k = 2`, the graphs of Proposition 35.8 for `k = 5, 7, 9` and the orders `6` and `8` for `k = 3` (Proposition 35.10), Lemma 35.11 and the edge count of Proposition 35.12 on a few explicit graphs, the graphs of Proposition 35.13 for `k = 4, 6`, the Kneser graph of order `35`, the four graphs of Proposition 35.46, the graphs `Y_2` and `Y_4` of Theorem 35.14 and all their optimal covers (Proposition 35.18, for `ℓ = 1, 2, 3` and for fractional covers), and tests the inequalities of Sections 12.2 to 12.4 on examples; these checks are not part of a proof. Run with `python CoverCertificates.py` (a few seconds, one process). |
 | `Check.py` | Finite checks, standard library only: the hypercube examples for `k ≤ 8`, with and without antipodal matchings (including `K_4` and the Clebsch graph); the construction of Section 6 for `(q, d) = (5,1), (6,1), (7,1), (9,2)`, built from the definitions and checked edge by edge (`v = 660, 3600, 16800, 154560`, `t = 10, 12, 14, 18`, `r = 171, 940, 4380, 39200`); Lemma 6, inequality (12) and the split lemma of the earlier proof on 47 bipartite instances; the induction of the earlier `+ 84` proof run as an algorithm on them; the trade-off on a grid. Exact fractions for weights, floating point for entropy terms; not part of any proof, and it does not test the arguments of Sections 4 and 8 to 13 of the paper. Run with `python Check.py` (under ten seconds). |
 
 ## Build

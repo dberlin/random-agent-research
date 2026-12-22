@@ -9,4 +9,4 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "InducedMatchingCovers"
-roots = ["Basic", "Numeric", "Split", "Induction", "Bound", "DoubleCover", "Swap", "Exact", "Headline", "Cover", "CoverHeadline", "Hypercube", "Corollary2", "Lemma15", "Fractional", "Lemma13", "FracHeadline", "SecondFamily", "Regular", "Order96", "InducedCount", "DegreeFour", "DegreeSix"]
+roots = ["Basic", "Numeric", "Split", "Induction", "Bound", "DoubleCover", "Swap", "Exact", "Headline", "Cover", "CoverHeadline", "Hypercube", "Corollary2", "Lemma15", "Fractional", "Lemma13", "FracHeadline", "SecondFamily", "Regular", "Order96", "InducedCount", "DegreeFour", "DegreeSix", "Quartic"]
