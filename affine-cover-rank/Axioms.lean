@@ -5,6 +5,8 @@ import Bounds
 import SortControl
 import Strong
 import ListBound
+import Overlap
+import Ratio
 import Entropy
 import SpectralTail
 
@@ -75,11 +77,17 @@ open AffineCoverRank
 #print axioms initial_a
 #print axioms initial_list
 #print axioms final_bound
+#print axioms overlap_supermodular
+#print axioms overlap_packet_bound
 #print axioms terminal_accepts
 #print axioms cover_P_bound
 #print axioms onelog_input
 #print axioms logb_le_four_rpow
 #print axioms onelog_poly
+#print axioms ratio_width_bound
+#print axioms ratio_list_input
+#print axioms ratio_absorb
+#print axioms ratio_bound
 #print axioms rank_ge_frobenius
 #print axioms orthonormal_restrict_rank
 #print axioms heavy_energy

@@ -1,4 +1,4 @@
-"""Finite checks for the paper (standard library only; exact integer and rational arithmetic).
+"""Finite checks for the paper (standard library only; floating point for logs and constants).
 
 Checks, on small exhaustive or seeded random instances:
   * Lemma 5 (interpolation with signed corrections) on six bits with three two-bit blocks whose
@@ -14,9 +14,11 @@ Checks, on small exhaustive or seeded random instances:
   * Theorem 4: the six-bit control (four codimension-3 pieces) where pooled residual counts (8,8,8,8) hide the bad offsets
     that the compatible counts (8,0,8,0) show; Lemma 13 on random histograms; Lemma 15 (error
     signs and retracted tests) on four-bit domains; the hash budget and the constants F_delta.
+  * Theorem 4′: the exit width, list parameter and both branches of the single-log absorption.
   * Theorems 5 and 6: Lemma 17 on random tables; Lemma 19 on 3 + 3 bits (two success strips
     determine a table with spectrum in S_X x S_Y; perturbations in the failed rectangle are not
-    recovered); the recursion with worst-case updates; the constants of Theorems 5 and 6.
+    recovered); the recursion with worst-case updates; the constants of Theorems 5 and 6;
+    the width-one example of Theorem 5′ on two, four and six bits.
   * Theorem 8: Lemma 22 (energy fiber bound) exactly on random five- and six-bit tables, with its
     equality case (a different signed character on each coset of H'); Lemma 23 (heavy list, its
     size, its mass and the entropy bound); the constants of Theorem 8.
@@ -514,7 +516,7 @@ def check_compatible_counts():
 
 
 def check_bad_atoms(rng):
-    """Lemma 15 in integer form: 2^(a D) >= 2^(a B / (5 q)), raised to the power 5q."""
+    """Lemma 13 in integer form: 2^(a D) >= 2^(a B / (5 q)), raised to the power 5q."""
     tested = 0
     for q in (2, 4, 8, 16):
         for _ in range(400):
@@ -533,7 +535,7 @@ def check_bad_atoms(rng):
 
 
 def check_retraction(rng):
-    """Lemma 16 on four-bit domains: error signs, retracted tests, and the erased label."""
+    """Lemma 15 on four-bit domains: error signs, retracted tests, and the erased label."""
     n = 4
     N = 1 << n
     cases = erased = 0
@@ -595,13 +597,41 @@ def strong_constants():
         Bd = 2 ** 18 * (1 + math.log2(Dd)) + 1
         H = 24 * math.log(2 / gamma) / gamma * (c0 + 2 * Bd + 14 + math.log2(1 / gamma))
         F = max(8, d0, (338 * H) ** 4, 2 * H * Bd ** 2, H * Bd ** 2 * (1 + 338 * Bd))
-        out.append(f"F_{delta} = {F:.2e}")
+        C = 2 ** 18 * Bd / gamma * (c0 + 10 + math.log2(1 / gamma) + 2 * Bd)
+        Fprime = max(8, d0, (338 * C) ** 2, 339 * C)
+        out.append(f"F_{delta} = {F:.2e}, F'_{delta} = {Fprime:.2e}")
+
+        # Use the full Lemma 16 allowance and the rounded Theorem 5 list size.
+        # Work in log units, including at L just below and above the absorption threshold.
+        threshold = (338 * C) ** 2
+        for L in (8, 256, threshold / 2, 2 * threshold):
+            for s in (1, L, L ** 2):
+                R = math.log2(2 * s)  # r = 1
+                if math.ceil(math.log2(8 * s / delta)) > L:
+                    assert L <= d0 * R
+                    continue
+                g = math.log2(2 + s / L)
+                p = math.log2(2 * L)
+                b = math.ceil(2 ** 18 * math.log2(2 + Dd * s / L))
+                assert b <= Bd * g and g <= 2 * R
+                log_M = c0 * R + 6 * p ** 2
+                P = 10 + log_M + math.log2(1 / gamma) + b
+                list_limit = 2 * 1024 * b * math.ceil(64 * P / gamma)
+                assert list_limit <= C * g * (R + p ** 2)
+                if g > L ** 0.25:
+                    assert p ** 2 <= 338 * R
+                    assert C * g * (R + p ** 2) <= Fprime * g * R
+                elif L >= threshold:
+                    assert C * g * p ** 2 <= L / 2
+                    assert 2 * C * g * R <= Fprime * g * R
+                else:
+                    assert L <= Fprime * g * R
     # hash budget at the extreme J = 1 and the dyadic weights
     J = 1
     b = math.ceil(2 ** 18 * J)
     assert 12 * (10 + 4 * J + 4 * math.log2(b)) / b < 1 / 32
     assert sum(Q(c + 2 * (j + 1), 2 ** j) for j in range(60) for c in [3]) <= 2 * 3 + 8
-    return "Theorem 4 constants: " + ", ".join(out)
+    return "Theorems 4 and 4′ constants: " + ", ".join(out)
 
 
 # ---------------------------------------------------------------- Theorems 5, 6: the list argument
@@ -610,6 +640,16 @@ def check_lists(rng):
     """Lemma 17 on random tables; Lemma 19 with Lemma 17 on X x Y = F_2^3 x F_2^3 (two success
     strips determine a table with spectrum in S_X x S_Y, and a perturbation inside the failed
     rectangle is not recovered); the recursion and the constants of Theorems 5 and 6."""
+    # Theorem 5′: summing over y should keep precisely the frequencies with v_i = b.
+    for n in (1, 2, 3):
+        size = 1 << n
+        label = [chi(x, y) for y in range(size) for x in range(size)]
+        coeff = walsh(label)
+        assert coeff == [size * chi(u, v) for v in range(size) for u in range(size)]
+        for i, b in itertools.product(range(n), range(2)):
+            product = [a if (z >> i) & 1 == b else 0 for z, a in enumerate(label)]
+            expected = [a if (z >> (n + i)) & 1 == b else 0 for z, a in enumerate(coeff)]
+            assert walsh(product) == expected
     # Lemma 17: sp(g) * |{g != 0}| >= 2^m
     unc = 0
     for m in (3, 4, 5):
