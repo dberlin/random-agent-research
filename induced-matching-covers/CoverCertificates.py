@@ -23,7 +23,9 @@ k = 5, 7, 9 and the orders 6 and 8 of Proposition 35.10, and, on a few explicit 
 edge count (16.14) of Proposition 35.12, the graphs of Proposition 35.13 for k = 4, 6 and the Kneser graph of
 order 35; these checks are not part of a proof. For Theorem 35.14 it checks the two irregular graphs of order 16
 (not part of a proof), and it carries out the finite step in Lemma 35.17, on which the statement on 4-regular
-graphs of order 16 that are not bipartite depends.
+graphs of order 16 that are not bipartite depends. For Proposition 35.18 it lists all induced matchings with four
+edges of these two graphs, computes all fractional covers of total weight 8 in exact fractions, and counts the l-fold
+covers by 8l induced matchings for l = 1, 2, 3 (not part of a proof).
 
 Conventions for Sections 9 to 12.1. H has a rows and b columns, together at most 51 vertices. For one
 coordinate, x rows and y columns are covered, m edges of H lie in the matching and h edges of H have
@@ -679,9 +681,11 @@ def order_sixteen():
         g, k = (q for q in range(4) if q not in (i, j))
         four.append([(u(i, 0), u(j, 1)), (u(i, 1), u(j, 0)), (g, 4 + k), (k, 4 + g)])
 
+    graphs = {}
     for name, classes, count, arms in (("Y_2", diamond, 2, (3, 1)), ("Y_4", four, 4, (2, 0))):
         edges = {tuple(sorted(e)) for cl in classes for e in cl}
         assert len(classes) == 8 and all(len(cl) == 4 for cl in classes) and len(edges) == 32
+        graphs[name] = sorted(edges), {frozenset(tuple(sorted(e)) for e in cl) for cl in classes}
         nbr = [{p + q - v for p, q in edges if v in (p, q)} for v in range(16)]
         for cl in classes:
             cov = {v for e in cl for v in e}
@@ -723,6 +727,148 @@ def order_sixteen():
     assert got == [(512, 176, 4, 680, 30656, 0), (48, 845, 31, 99, 3072, 0),
                    (16, 648, 48, 169, 2384, 0), (16, 176, 16, 71, 928, 0)]
     print("Lemma 35.17, (symmetries, placements, up to symmetry, completions, all completions, good):", got)
+    return graphs
+
+
+def induced_matchings(edges, size):
+    """All induced matchings with the given number of edges."""
+    have = set(edges)
+    free = {(e, f) for e, f in combinations(edges, 2)
+            if not set(e) & set(f) and not any((min(p, q), max(p, q)) in have for p in e for q in f)}
+    found = [(e,) for e in edges]
+    for _ in range(size - 1):
+        found = [c + (e,) for c in found for e in edges if all((f, e) in free for f in c)]
+    return [frozenset(c) for c in found]
+
+
+def solve(rows):
+    """Reduced row echelon form of a list of equations (coefficients, then the right side): {pivot: row}."""
+    rows, done = [[Fraction(q) for q in row] for row in rows], {}
+    for c in range(len(rows[0])):
+        row = next((r for r in rows if r[c]), None)
+        if row is None:
+            continue
+        rows.remove(row)
+        row = [q / row[c] for q in row]
+        rows = [[p - r[c] * q for p, q in zip(r, row)] if r[c] else r for r in rows]
+        done = {d: [p - r[c] * q for p, q in zip(r, row)] if r[c] else r for d, r in done.items()}
+        done[c] = row
+    return done
+
+
+def exact_covers(edges, slots):
+    """The vertices of the polytope of all w >= 0 on the slots with sum 1 at every edge, and the dimension
+    of the solution space of the equations. The polytope is bounded, so it is the convex hull."""
+    n = len(slots)
+    echelon = solve([[int(e in M) for M in slots] + [1] for e in edges])
+    assert n not in echelon
+    free = [c for c in range(n) if c not in echelon]
+    # w_c as an affine function of the free coordinates: coefficients, then the constant
+    forms = [[-echelon[c][f] for f in free] + [echelon[c][n]] if c in echelon
+             else [Fraction(int(f == c)) for f in free] + [Fraction(0)] for c in range(n)]
+    corners = set()
+    for tight in combinations(range(n), len(free)):
+        point = solve([forms[c][:-1] + [-forms[c][-1]] for c in tight]) if free else {}
+        if sorted(point) == list(range(len(free))):
+            at = [point[i][-1] for i in range(len(free))] + [1]
+            w = tuple(sum(p * q for p, q in zip(form, at)) for form in forms)
+            if min(w) >= 0:
+                corners.add(w)
+    return corners, len(free)
+
+
+def exact_lists(edges, slots, ell):
+    """All ways to choose multiplicities of the slots so that every edge is covered exactly ell times."""
+    last = {e: max(i for i, M in enumerate(slots) if e in M) for e in edges}
+    lists = []
+
+    def extend(i, chosen, need):
+        if i == len(slots):
+            lists.append(tuple(chosen))
+            return
+        for q in range(min(need[e] for e in slots[i]) + 1):
+            left = {e: need[e] - q * (e in slots[i]) for e in edges}
+            if not any(left[e] for e in slots[i] if last[e] == i):
+                extend(i + 1, chosen + [q], left)
+
+    extend(0, [], dict.fromkeys(edges, ell))
+    return lists
+
+
+def automorphisms(edges):
+    nbr = [{p + q - v for p, q in edges if v in (p, q)} for v in range(16)]
+    order = [0]
+    while len(order) < 16:
+        order.append(min(v for u in order for v in nbr[u] if v not in order))
+    maps = [{}]
+    for v in order:
+        maps = [{**f, v: w} for f in maps for w in range(16)
+                if w not in f.values() and len(nbr[w]) == len(nbr[v])
+                and all((u in nbr[v]) == (f[u] in nbr[w]) for u in f)]
+    return maps
+
+
+def optimal_covers(graphs):
+    """Proposition 35.18: all fractional covers of Y_2 and Y_4 of total weight 8 and all l-fold covers by 8l
+    induced matchings for l = 1, 2, 3 (not part of a proof)."""
+    report = {}
+    for name, (edges, printed) in graphs.items():
+        assert not induced_matchings(edges, 5)
+        slots = induced_matchings(edges, 4)
+        assert len(slots) == len(set(slots)) == (16 if name == "Y_2" else 8) and printed <= set(slots)
+        corners, dim = exact_covers(edges, slots)
+        index = {M: i for i, M in enumerate(slots)}
+        moves = [[index[frozenset(tuple(sorted((f[p], f[q]))) for p, q in M)] for M in slots]
+                 for f in automorphisms(edges)]
+        if name == "Y_4":
+            assert dim == 0 and corners == {(1,) * 8} and len(moves) == 48
+        else:
+            # T, C_i, H(c, p), H'(c, p) stand for N, C_i, F_(c,p), F'_(c,p) of the proposition; the indices of the vertices as above
+            T = index[frozenset([(2, 3), (4, 8), (5, 9), (6, 7)])]
+            C = [index[frozenset([(0, 4 + i), (1, 7 + i)] + [tuple(sorted((10 + j % 6, 10 + (j + 1) % 6)))
+                                                             for j in (i + 1, i + 4)])] for i in range(3)]
+            H, K = ({(c, p): index[frozenset([(o, 2 + c)] + [(arm + j % 3, 10 + j) for j in range(p, 6, 2)])]
+                     for c in (0, 1) for p in (0, 1)} for o, arm in ((0, 7), (1, 4)))
+            used = [T, *C, *H.values(), *K.values()]
+            assert len(set(used)) == 12
+            zero = {frozenset([(2, 3)] + [(arm + j % 3, 10 + j) for j in range(p, 6, 2)])
+                    for arm in (4, 7) for p in (0, 1)}
+            assert {slots[i] for i in range(16) if i not in used} == zero
+
+            def cover(s, t, ell=1):
+                w = [0] * 16
+                for i in (T, *C):
+                    w[i] = ell
+                for family, r in ((H, s), (K, t)):
+                    for (c, p), i in family.items():
+                        w[i] = r if c == p else ell - r
+                return tuple(w)
+
+            assert dim == 4 and corners == {cover(s, t) for s in (0, 1) for t in (0, 1)}
+            assert cover(1, 1) == tuple(int(M in printed) for M in slots)
+            half = Fraction(1, 2)
+            assert [sum(q > 0 for q in cover(*at)) for at in ((0, 1), (half, 1), (0, half), (half, half))] == [
+                8, 10, 10, 12]
+            assert len(moves) == 24
+        counts = []
+        for ell in (1, 2, 3):
+            lists = exact_lists(edges, slots, ell)
+            sums = {tuple(map(sum, zip(*choice))) for choice in combinations_with_replacement(corners, ell)}
+            assert len(lists) == len(set(lists)) and set(lists) == sums
+            if name == "Y_2":
+                assert sums == {cover(A, B, ell) for A in range(ell + 1) for B in range(ell + 1)}
+                for move in moves:
+                    got = {(A, B): (cover(A, B, ell)[move[H[0, 0]]], cover(A, B, ell)[move[K[0, 0]]])
+                           for A in range(ell + 1) for B in range(ell + 1)}
+                    assert any(all(got[at] == g(*at) for at in got) for g in (
+                        lambda A, B: (A, B), lambda A, B: (B, A), lambda A, B: (ell - A, ell - B),
+                        lambda A, B: (ell - B, ell - A)))
+            orbits = {min(tuple(w[i] for i in move) for move in moves) for w in lists}
+            counts.append((len(lists), len(orbits)))
+            assert counts[-1] == (((ell + 1) ** 2, (ell + 2) ** 2 // 4) if name == "Y_2" else (1, 1))
+        report[name] = len(slots), len(corners), counts
+    assert report == {"Y_2": (16, 4, [(4, 2), (9, 4), (16, 6)]), "Y_4": (8, 1, [(1, 1)] * 3)}
+    print("Proposition 35.18, (induced 4-matchings, vertices, (lists, up to automorphisms) for l = 1, 2, 3):", report)
 
 
 # ---- Section 12.2 to 12.6: graphs of average degree at least k ----
@@ -1288,8 +1434,8 @@ def main():
     assert sizes == {4: (16, 32), 6: (64, 192)}
     print("Proposition 35.13, k: (vertices, edges):", sizes)
 
-    # Theorem 35.14 and Lemma 35.17
-    order_sixteen()
+    # Theorem 35.14, Lemma 35.17 and Proposition 35.18
+    optimal_covers(order_sixteen())
 
     # Theorem 34: the first 96 vertices of Q_7 (last two entries not both 1)
     S = [v for v in range(128) if v < 96]
