@@ -1,6 +1,6 @@
 # The determinant and the Pfaffian in affine orbits of read-once oblivious algebraic branching programs
 
-[PDF](paper.pdf) · [LaTeX](main.tex) · [Lean: elementary bound](Laplace.lean) · [Lean: compression](Compression.lean) · [Lean: band cells](Band.lean) · [Lean: Pfaffian counts](PfaffianCount.lean)
+[PDF](paper.pdf) · [LaTeX](main.tex) · [Lean: elementary bound, end to end](Orbit.lean) · [Lean: row-order upper bound](Upper.lean) · [Lean: Laplace test minor](Laplace.lean) · [Lean: compression](Compression.lean) · [Lean: band cells](Band.lean) · [Lean: Pfaffian counts](PfaffianCount.lean)
 
 ## Abstract
 
@@ -48,10 +48,18 @@ The Lean files prove, with no `sorry`, `axiom` or `native_decide` (each theorem 
 | $\det(S+T)$ needs $\binom{2r}r$ separated products; an ROABP reading $S$ before $T$ has width $\ge\binom{2r}r$ (any field) | `DetOrbit.choose_le_of_sep_det_sumMat`, `DetOrbit.choose_le_width_det_sumMat` | `Laplace.lean` |
 | Simultaneous compression above $(r-1)(2d-r+1)$ (infinite field) | `DetOrbit.exists_compress`, `DetOrbit.exists_compress_one` | `Compression.lean` |
 | Band cells lie in every north-west diagram with $\ge dt$ cells; $2^t\le B_t\le\binom{2t}t$; matchings counted by $B_t$ use band cells only | `DetOrbit.mem_of_band`, `DetOrbit.two_pow_le_B`, `DetOrbit.B_le_choose`, `DetOrbit.bandPair_cells_mem` | `Band.lean` |
+| Substitutions that respect the cut preserve separated decompositions, also into an extension field | `DetOrbit.Sep.aeval` | `Orbit.lean` |
+| Proposition `pr:elementary`: if $\dim U,\dim V>(r-1)(2d-r+1)$, then the cut rank of $\det(Z+A+B)$, tested on families of $r^2$ matrices of $U$ and of $V$, is at least $\binom{2r}r$ (infinite field) | `DetOrbit.choose_le_of_cutRankLE` (with `DetOrbit.CutRankLE`) | `Orbit.lean` |
+| Choice of the cut, and every ROABP in any order computing $\det(Z_0+\sum_s x_sL_s)$ with the $L_s$ spanning $\mathrm{Mat}_d$ has width $\ge\binom{2r}r$ when $(r-1)(2d-r+1)<\lfloor d^2/2\rfloor$ (any field) | `DetOrbit.exists_prefix_finrank`, `DetOrbit.choose_le_width_detAff` | `Orbit.lean` |
+| **Theorem `th:elementary`**: every ROABP over any field, in any order, on $d^2+p$ variables computing $\mathrm{Det}_d(\rho(Ax+b))$ with $A$ invertible has width $\ge\binom{2r}r$, $r=d-\lfloor\sqrt{\lceil d^2/2\rceil}\rfloor$ | `DetOrbit.elementary_bound` | `Orbit.lean` |
+| Programs on a larger state space with small active sets are ROABPs; the recursive row minors are the minors on the first $i$ rows | `DetOrbit.Roabp.exists_of_supported`, `DetOrbit.rowMinor_eq_det`, `DetOrbit.rowMinor_univ` | `Upper.lean` |
+| **Proposition `pr:upper`**: over every field, $\mathrm{Det}_d$ ($d\ge1$) has an ROABP of width $\binom{d+1}{\lfloor(d+1)/2\rfloor}$ in the row order with factor entries of degree $\le1$ | `DetOrbit.exists_roabp_det_rowOrder` | `Upper.lean` |
 | Row-order register count $D_k$ for the Pfaffian, $\binom{n-k}k\le D_k\le2^{n-k}$, the values for $n=10$ by `decide` | `DetOrbit.card_states`, `DetOrbit.choose_le_D`, `DetOrbit.D_le_two_pow`, `DetOrbit.D_ten` | `PfaffianCount.lean` |
 | Disjointness on a deletion-closed family factors through inclusion matrices; shifted graphs and the dense criterion | `DetOrbit.disjoint_eq_sum_downset`, `DetOrbit.single_pair_block`, `DetOrbit.dense_iff` | `PfaffianCount.lean` |
 
-Not formalized: the translated cut, the reduction from singular to invertible changes of variables and hence the assembly of the main theorems, the degeneration, the algebra of the band minor, the counting estimate, the small-case certificate, the border argument, and the Pfaffian itself beyond the combinatorial lemmas above. Section 13 of the paper lists the exact statements.
+Together, `elementary_bound` and `exists_roabp_det_rowOrder` give the main theorem with the lower bound $\binom{2r}r$ in place of $\max\{\binom{2r}r,B_t\}$.
+
+Not formalized: the translated cut as a separate statement for every dimension $m\le\lfloor d^2/2\rfloor$ (only the cut needed for the elementary bound is proved, inside `choose_le_width_detAff`); the lower bound $B_t$, that is, the degeneration, the algebra of the band minor and the counting estimate; the upper end for row spaces (Proposition `pr:rows`); the small-case certificate; the border argument; and the Pfaffian itself beyond the combinatorial lemmas above. The Formalization section of the paper lists the exact statements.
 
 ## References
 

@@ -9,4 +9,4 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "DeterminantOrbitRoabp"
-roots = ["Basic", "Laplace", "Compression", "Band", "PfaffianCount", "Headline"]
+roots = ["Basic", "Laplace", "Compression", "Band", "PfaffianCount", "Orbit", "Upper", "Headline"]
