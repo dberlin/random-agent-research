@@ -237,10 +237,11 @@ def check_encodings(rng):
 # Section 5: coloured patterns under a promise. A list is a tuple of (mask, colour) with distinct
 # masks over the ground set {0, ..., n-1}.
 
-def packing_number(P, cores=None):
+def packing_number(P, cores=None, layer=None):
     """B: the largest b with a core T and b labels of each colour containing T whose petals
     (label minus T) are pairwise disjoint as an indexed family (so the empty petal may repeat).
-    By default the cores are the intersections of nonempty subfamilies (enough, see the text)."""
+    By default the cores are intersections of nonempty subfamilies. If layer=(n,k),
+    impose the additional petal mass budget for private fillers."""
     if cores is None:
         cores = set()
         for m, _ in P:
@@ -249,6 +250,9 @@ def packing_number(P, cores=None):
     best = 0
     for T in cores:
         pet = [(m & ~T, c) for m, c in P if m & T == T and m != T]
+        if layer is not None:
+            n, k = layer
+            budget = min(k - T.bit_count(), n - 2 * k + T.bit_count())
 
         def rec(i, used, k0, k1):
             if i == len(pet):
@@ -257,7 +261,7 @@ def packing_number(P, cores=None):
                 return min(k0, k1)
             p, c = pet[i]
             v = rec(i + 1, used, k0, k1)
-            if p & used == 0:
+            if p & used == 0 and (layer is None or (used | p).bit_count() <= budget):
                 v = max(v, rec(i + 1, used | p, k0 + (c == 0), k1 + (c == 1)))
             return v
 
@@ -661,6 +665,119 @@ def shielded_answers(n, k, labels, x, y):
     return results
 
 
+def signed_choice(choices):
+    """Bisect by the two rounded mean weights, *not* by Hamming distance."""
+    height = max(1, clog(len(choices)))
+    scale = 4 * height
+    mean = Fraction(sum(b.bit_count() - a.bit_count() for a, b in choices), len(choices))
+
+    def estimate(part):
+        return (scale * sum(b.bit_count() for _, b in part) // len(part)
+                - scale * sum(a.bit_count() for a, _ in part) // len(part))
+
+    while len(choices) > 1:
+        mid = len(choices) // 2
+        choices = min(choices[:mid], choices[mid:], key=estimate)
+    a, b = choices[0]
+    assert b.bit_count() - a.bit_count() <= mean + Fraction(1, 2)
+    return a, b
+
+
+def finish_core(n, k, labels, q, core, x, y):
+    """Simulate the public transcript. Neither private scan uses the other input."""
+    g = n - 2 * k
+    pool = {s: c for s, c in labels if sub(core, s)
+            and 2 * q * (s ^ core).bit_count() <= g + core.bit_count()}
+    while len(set(pool.values())) > 1:
+        m = len(pool)
+        a = core
+        for i in range(n):
+            bit = 1 << i
+            if 3 * sum(bool(s & bit) for s in pool) > 2 * m:
+                a |= bit
+                if 3 * sum(sub(a, s) for s in pool) <= 2 * m:
+                    break
+        contains = {s: c for s, c in pool.items() if sub(a, s)}
+        if not (sub(a, x) and sub(a, y)):
+            pool = {s: c for s, c in pool.items() if s not in contains}
+        elif 3 * len(contains) <= 2 * m:
+            pool = contains
+        else:
+            used = 0
+            for j in range(2 * q):
+                colour = 1 - contains[a] if a in contains else j % 2
+                choice = next((s for s, c in contains.items()
+                               if c == colour and sub(s, x) and not s & used), None)
+                if choice is None:
+                    break
+                used |= choice ^ a
+            else:
+                raise AssertionError("packing budget exceeded")
+            meet = next((s & used for s in contains if sub(s, y) and s & used), 0)
+            if not meet:
+                return 1 - colour
+            point = meet & -meet
+            pool = {s: c for s, c in contains.items() if s & point}
+        assert x & y in pool and 3 * len(pool) <= 2 * m
+    return next(iter(pool.values()))
+
+
+def check_signed_layers():
+    # A contained type has (a,b)=(1,0), not a negative 01 probability.
+    labels = ((0, 0), (1, 1), (2, 1))
+    assert packing_number(labels, layer=(2, 1)) == 0
+    assert packing_number(labels, layer=(4, 1)) == 1
+    assert packing_number(labels, layer=(6, 2)) == 2
+    cases = [(2, 1, labels), (6, 2, labels),
+             (7, 3, ((0, 0), (3, 1), (4, 0), (7, 1), (24, 0), (96, 1))),
+             (8, 2, tuple((i, i % 3 == 0) for i in (0, 1, 2, 4, 8, 16, 32, 64))),
+             (9, 3, ((3, 0), (7, 1), (11, 0), (19, 1), (1, 1), (32, 1), (64, 0)))]
+    count = 0
+    for n, k, labels in cases:
+        q = 1 + packing_number(labels, layer=(n, k))
+        groups = {}
+        for i in range(n):
+            key = tuple(s for s, _ in labels if s & (1 << i))
+            if key:
+                groups[key] = groups.get(key, 0) | (1 << i)
+        types = list(groups.values())
+        p = len(types)
+        layer = [x for x in range(1 << n) if x.bit_count() == k]
+        colours = dict(labels)
+        for x, y in product(layer, repeat=2):
+            z = x & y
+            if z not in colours:
+                continue
+            candidates = [0]
+            for block in types:
+                if sub(block, z):
+                    candidates += [a | block for a in candidates]
+                size = block.bit_count()
+                lo = p * (x & block).bit_count() // size
+                hi = p * (block & ~y).bit_count() // size
+                assert max(0, hi - lo) * size <= p * (block & ~(x | y)).bit_count() + size
+
+            def bits(value, j):
+                return sum(1 << i for i, t in enumerate(types)
+                           if p * (t & value).bit_count() >= j * t.bit_count())
+
+            choices = [(bits(x, j), bits(~y, j)) for j in range(1, p + 1)]
+            a, b = signed_choice(choices)
+            recovered = sum(t for i, t in enumerate(types) if a & ~b & (1 << i))
+            assert recovered == z
+            for core in candidates:
+                if 2 * q * (z ^ core).bit_count() <= n - 2 * k + core.bit_count():
+                    assert finish_core(n, k, labels, q, core, x, y) == colours[z]
+                    count += 1
+
+    # Every selected type is positive, yet only a whole contained block can be returned.
+    for x, y in ((3, 5), (5, 3)):
+        a, b = signed_choice([(7, 0)] * 3)
+        assert [s for i, s in enumerate((1, 3, 5))
+                if a & ~b & (1 << i) and sub(s, x) and sub(s, y)] == [1]
+    return f"signed layers: {count} promised core completions, threshold signs and shared types"
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("run with assertions enabled")
@@ -669,7 +786,7 @@ if __name__ == "__main__":
     for fn in (lambda: check_protocol(rng), lambda: check_trivial(rng), check_arithmetic,
                lambda: check_encodings(rng), lambda: check_promise_protocol(rng),
                lambda: check_rectangles(rng), lambda: check_derivative(rng), check_promise_arith,
-               check_layers):
+               check_layers, check_signed_layers):
         t0 = time.time()
         msg = fn()
         print(f"{msg}  [{time.time() - t0:.1f}s]")

@@ -3,6 +3,8 @@ import Phase
 import Main
 import Promise
 import Layer
+import Threshold
+import Schedule
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
@@ -49,3 +51,30 @@ open IntersectionProtocol
 #print axioms Layer.uniform_bound
 #print axioms Layer.light_many
 #print axioms Layer.shield_step
+#print axioms Schedule.sparse_schedule
+#print axioms Schedule.incidence_bound
+#print axioms Schedule.tuple_charge
+#print axioms Schedule.uniform_copies
+#print axioms Schedule.type_average
+#print axioms Schedule.mismatch_schedule
+#print axioms Schedule.fine_schedule
+#print axioms Threshold.message_le
+#print axioms Threshold.bisect_bound
+#print axioms Threshold.distance_eq
+#print axioms Threshold.triangle
+#print axioms Threshold.sparse_count
+#print axioms Threshold.ball_count
+#print axioms Threshold.hamming_code
+#print axioms Threshold.signed_selection
+#print axioms Threshold.report_eq
+#print axioms Threshold.recover
+#print axioms Threshold.alphabet_bits
+#print axioms Threshold.grid_count
+#print axioms Threshold.type_test
+#print axioms Threshold.pure_of_cover
+#print axioms Threshold.grid_bounds
+#print axioms Threshold.tuple_recovery
+#print axioms Threshold.verified_recovery
+#print axioms Threshold.fine_budget
+#print axioms Threshold.disjoint_load
+#print axioms Threshold.incidence_core

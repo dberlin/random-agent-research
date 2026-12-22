@@ -68,6 +68,21 @@ deterministic communication complexity (least depth of a protocol tree). Logarit
     either answer. Each step removes at least a quarter of all labels. The same proof
     allows representative subsets of relative size `ρ` at cost `O((h/ρ)² log²(2d))`
     when `s ≥ g`, counting frequency in the **original** labels on their union.
+- **Theorems 8–10 (deciding a colour at any gap).** Let `q` be one plus the packing
+  number from Theorem 5 with the additional restriction that the total petal size outside
+  a core `A` is at most `min(k−|A|, g+|A|)`. Given a public `T ⊆ Z = x ∩ y` with
+  `2q|Z \ T| ≤ g+|T|`, deciding the colour costs `O(q log²(2d))` bits. Approximate
+  dictionary covers give one way to find such a core. If every point occurs in at most
+  `h` labels larger than `g/(2q)`, the overall colour cost is `O(h² q² log²(2d))`.
+- **Theorem 11 (incidence types).** Group coordinates with identical memberships in all
+  labels. If each label contains at most `w` types, the colour cost is
+  `O((w²+q)b² + wqb)` with `b = log₂(2d)`. On the full layers,
+  `q = O(min{1+R, log²(2+r)})` for public coins or a rank-`r` approximant bounded
+  in `[0,1]` everywhere and accurate to `1/3` on the promise. This includes `n=2k`.
+- **Theorem 12 (fractional covers).** Take `p` nonempty public blocks of frequency at
+  most `h`, with `ℓ = log₂(2p)`. Suppose each label has a fractional cover of weight
+  at most `w` by blocks contained in it. The colour cost is
+  `O(h²w³ℓ³ + hw²qℓ + hw² log(2q)ℓ² + qb²)`. No label frequency bound is needed.
 - **Remarks.** The full product `X × Y` is essential: under the promise `|x ∩ y| ≤ 1` there are
   `n + 1` possible answers but the task contains unique disjointness (`Ω(n)` bits). The argument
   extends to `p` parties on a blackboard with cost `3p(2p+1)b² + 3p` (stated without proof).
@@ -99,6 +114,10 @@ exponent `2`, in the literature.
 | Lemma 13 | Uniqueness for side-information decoding given a proper colouring. | `Layer.decode_unique` | `Layer.lean` |
 | Lemma 14 | Score identity, missing-set size, floor bounds, shortcut, difference budget, list cap and exact test given accurate estimates. | `Layer.score_eq`, `Layer.missing_card`, `Layer.lower_bounds`, `Layer.prefix_test` | `Layer.lean` |
 | Theorem 7 | Load double count, uniform prefix bound, at least three quarters light, truth preservation and progress for either answer. | `Layer.load_sum`, `Layer.uniform_bound`, `Layer.light_many`, `Layer.shield_step` | `Layer.lean` |
+| Lemma 15 | Rounded signed bisection, Hamming decoding, reporting, message alphabet bounds. | `Threshold.bisect_bound`, `Threshold.hamming_code`, `Threshold.signed_selection`, `Threshold.alphabet_bits` | `Threshold.lean` |
+| Theorem 11 | Threshold signs and recovery of a sufficient core from the positive scale bracket. | `Threshold.type_test`, `Threshold.grid_bounds`, `Threshold.incidence_core` | `Threshold.lean` |
+| Theorem 12 | Sparse rounding, support reduction and a uniform list with hit cap `4h` per small block and mean negative count at most `hu/L + 2`, where `u` counts missing points. | `Schedule.sparse_schedule`, `Schedule.tuple_charge`, `Schedule.fine_schedule` | `Schedule.lean` |
+| Theorem 12 | Verification of whole blocks from the tuple purity and count bounds. | `Threshold.verified_recovery` | `Threshold.lean` |
 
 The constant proved in Lean is exactly the paper's: `30 b² + 6` with `b = Nat.clog 2 d`.
 `Axioms.lean` prints the axioms of the main theorems: all use only `propext`, `Classical.choice`
@@ -123,6 +142,14 @@ prefixes, representative variant, protocol trees and asymptotic bit accounting a
 label, a false representative hit, the negative shortcut, positive gaps and a frequency-two
 family with a shielded truth under both possible replies. Its small orthogonal transforms
 and modular messages exercise decoding, not the asymptotic bit bound.
+
+For Sections 8–10 the Lean results are separate reductions. `Schedule.fine_schedule`
+takes the row partitions, incidence and size conditions, frequency bounds and crossing
+inequality as hypotheses. `Threshold.verified_recovery` takes the corresponding
+positive and mean negative bounds. These modules do not construct the complete protocol
+tree or prove the asymptotic communication costs, the core completion and scale searches,
+the bin schedule, or the randomized and rank comparisons. `Check.py` exercises signed
+selection and the core protocol on 2,537 combinations of promised inputs and admissible cores.
 
 ## Building
 
