@@ -1,0 +1,609 @@
+"""Finite checks for the paper (standard library only; exact integer and rational arithmetic).
+
+Checks, on small exhaustive or seeded random instances:
+  * Lemma 5 (interpolation with signed corrections) on six bits with three two-bit blocks whose
+    satisfying sets have sizes 3, 3, 1: the corrected weights sum to one and each is supported on
+    its own violations, while the uncorrected projected terms do not; the frequency counts; and
+    inequality (5.2) for random labels.
+  * Lemma 4 (fiber rank bound) and the character submatrix bound.
+  * Lemmas 8 and 9 (owner gap, local charge) on random affine covers of four and five bits.
+  * Lemma 10 (first hits) over all 4096 affine maps from two to four bits.
+  * Lemma 12 and (E3) (projection charge, clock inequality, tails) on coordinate covers.
+  * The Sort control: sparsity 4 and 64 on 4 and 16 bits, log2 k = 2(2^d - 1).
+  * The numerical constants M_delta of Theorem 1.
+  * Theorem 4: the six-bit control (four codimension-3 pieces) where pooled residual counts (8,8,8,8) hide the bad offsets
+    that the compatible counts (8,0,8,0) show; Lemma 15 on random histograms; Lemma 16 (error
+    signs and retracted tests) on four-bit domains; the hash budget and the constants F_delta.
+None of this is part of a proof.
+"""
+
+import itertools
+import math
+import random
+import time
+from fractions import Fraction as Q
+
+
+# ---------------------------------------------------------------- Walsh primitives
+
+def chi(u, x):
+    return -1 if bin(u & x).count("1") % 2 else 1
+
+
+def walsh(table):
+    """Unnormalized Walsh transform (exact; entries may be int or Fraction)."""
+    a = list(table)
+    n = len(a)
+    h = 1
+    while h < n:
+        for i in range(0, n, 2 * h):
+            for j in range(i, i + h):
+                x, y = a[j], a[j + h]
+                a[j], a[j + h] = x + y, x - y
+        h *= 2
+    return a
+
+
+def sp(table):
+    return sum(1 for c in walsh(table) if c != 0)
+
+
+def rank(rows):
+    """Exact rank over Q of a list of rows."""
+    m = [[Q(v) for v in r] for r in rows]
+    if not m:
+        return 0
+    rk, ncol = 0, len(m[0])
+    for c in range(ncol):
+        piv = next((i for i in range(rk, len(m)) if m[i][c] != 0), None)
+        if piv is None:
+            continue
+        m[rk], m[piv] = m[piv], m[rk]
+        for i in range(len(m)):
+            if i != rk and m[i][c] != 0:
+                f = m[i][c] / m[rk][c]
+                m[i] = [a - f * b for a, b in zip(m[i], m[rk])]
+        rk += 1
+    return rk
+
+
+def solve(a, b):
+    """Solve a square nonsingular system exactly."""
+    n = len(a)
+    m = [[Q(v) for v in row] + [Q(bb)] for row, bb in zip(a, b)]
+    for c in range(n):
+        piv = next(i for i in range(c, n) if m[i][c] != 0)
+        m[c], m[piv] = m[piv], m[c]
+        for i in range(n):
+            if i != c and m[i][c] != 0:
+                f = m[i][c] / m[c][c]
+                m[i] = [x - f * y for x, y in zip(m[i], m[c])]
+    return [m[i][n] / m[i][i] for i in range(n)]
+
+
+# ---------------------------------------------------------------- Lemma 5: interpolation
+
+def check_interpolation(rng):
+    m = 6
+    N = 1 << m
+    blocks = [(0, 1), (2, 3), (4, 5)]          # bit positions of each block
+    sat = [[0, 1, 2], [0, 1, 3], [2]]          # satisfying values E_j (sizes 3, 3, 1)
+
+    def block_val(x, j):
+        b0, b1 = blocks[j]
+        return ((x >> b0) & 1) | (((x >> b1) & 1) << 1)
+
+    def set_block(x, j, v):
+        b0, b1 = blocks[j]
+        x &= ~((1 << b0) | (1 << b1))
+        return x | ((v & 1) << b0) | (((v >> 1) & 1) << b1)
+
+    # basis B_j: greedily choose block characters whose restrictions to E_j are independent,
+    # starting with the constant
+    bases = []
+    for E in sat:
+        chosen = []
+        for u in range(4):
+            cand = chosen + [u]
+            if rank([[chi(v, e) for e in E] for v in cand]) == len(cand):
+                chosen = cand
+            if len(chosen) == len(E):
+                break
+        assert chosen[0] == 0 and len(chosen) == len(E)
+        bases.append(chosen)
+
+    def interp_block(table, j):
+        E, B = sat[j], bases[j]
+        out = [Q(0)] * N
+        for rest in range(N):
+            if block_val(rest, j) != 0:
+                continue
+            vals = [table[set_block(rest, j, e)] for e in E]
+            coef = solve([[chi(u, e) for u in B] for e in E], vals)
+            for v in range(4):
+                out[set_block(rest, j, v)] = sum(c * chi(u, v) for c, u in zip(coef, B))
+        return out
+
+    def P(table):
+        for j in range(3):
+            table = interp_block(table, j)
+        return table
+
+    def mult(table, xi):
+        return [t * chi(xi, x) for x, t in enumerate(table)]
+
+    def block_char(xi, j):
+        # the part of the character xi on block j, as a full-cube frequency
+        b0, b1 = blocks[j]
+        return xi & ((1 << b0) | (1 << b1))
+
+    matched_viol = [[int(block_val(x, j) not in sat[j]) for x in range(N)] for j in range(3)]
+    rho = [Q(sum(v), N) for v in matched_viol]
+    S = sum(rho)
+
+    # a subcover: the matched tests and random width-2 tests until every point is covered
+    def random_test():
+        while True:
+            p1, p2 = rng.randrange(1, N), rng.randrange(1, N)
+            if p1 != p2:
+                break
+        good = rng.sample(range(4), rng.choice([1, 2, 3]))
+        return [int((chi(p1, x) < 0) + 2 * (chi(p2, x) < 0) in good) for x in range(N)]
+
+    trials = []
+    for trial in range(3):
+        cover = [v[:] for v in matched_viol]
+        while not all(any(V[x] for V in cover) for x in range(N)):
+            cover.append(random_test())
+        q = len(cover)
+        seen = [0] * N
+        a = []
+        for V in cover:
+            ai = [int(V[x] and not seen[x]) for x in range(N)]
+            seen = [s or v for s, v in zip(seen, V)]
+            a.append(ai)
+        weights = [[Q(0)] * N for _ in cover]
+        naive = [Q(0)] * N
+        leaks = 0
+        for i, V in enumerate(cover):
+            Pa = P(a[i])
+            assert sp(Pa) <= 3 * 3 * 1
+            leaks += any(Pa[x] != 0 and not V[x] for x in range(N))
+            first = [V[x] * Pa[x] for x in range(N)]
+            naive = [s + f for s, f in zip(naive, first)]
+            weights[i] = [w + f for w, f in zip(weights[i], first)]
+            Vhat = walsh(V)
+            for xi in range(N):
+                if Vhat[xi] == 0:
+                    continue
+                coeff = Q(Vhat[xi], N)
+                # telescoping: Q_k applies M P on blocks <= k and P M on blocks > k
+                total = [Q(0)] * N
+                for k in range(3):
+                    def Qk(table, kk):
+                        for j in range(3):
+                            c = block_char(xi, j)
+                            if j < kk:
+                                table = mult(interp_block(table, j), c)
+                            else:
+                                table = interp_block(mult(table, c), j)
+                        return table
+                    diff = [p - r for p, r in zip(Qk(a[i], k), Qk(a[i], k + 1))]
+                    assert all(diff[x] == 0 or matched_viol[k][x] for x in range(N))
+                    bound = N
+                    for l in range(3):
+                        if l != k:
+                            bound = bound * len(sat[l]) // 4
+                    assert sp(diff) <= bound
+                    weights[k] = [w + coeff * dd for w, dd in zip(weights[k], diff)]
+                    total = [t + dd for t, dd in zip(total, diff)]
+                comm = [p - r for p, r in zip(P(mult(a[i], xi)), mult(P(a[i]), xi))]
+                assert total == comm
+        total = [sum(w[x] for w in weights) for x in range(N)]
+        assert all(t == 1 for t in total)
+        for w, V in zip(weights, cover):
+            assert all(w[x] == 0 or V[x] for x in range(N))
+        mismatches = sum(1 for x in range(N) if naive[x] != 1)
+        assert mismatches > 0 and leaks > 0
+        # inequality (5.2) for random integer labels (R over all tests, t = 3 matched blocks)
+        w_width = 2
+        for _ in range(5):
+            h = [rng.randint(-2, 2) for _ in range(N)]
+            if not any(h):
+                continue
+            R = max(sp([hh * v for hh, v in zip(h, V)]) for V in cover)
+            lhs = sp(h)
+            # (5.2): sp(h) <= R q (1 + 2^(w+1) t) 2^(m - S) with S = 5/4, compared in fourth powers
+            assert Q(lhs) ** 4 <= (R * q * (1 + 2 ** (w_width + 1) * 3) * N) ** 4 / 2 ** 5
+        trials.append((q, mismatches, leaks))
+    assert S == Q(5, 4)
+    return f"interpolation ok: (subcover size, uncorrected mismatches out of 64, leaking terms) {trials}"
+
+
+# ---------------------------------------------------------------- Lemma 4: fiber rank
+
+def check_fiber(rng):
+    count = strict = 0
+    for d in (2, 3, 4):
+        N = 1 << d
+        for _ in range(40):
+            g = [rng.choice([0, 0, 1, -1, 2]) for _ in range(N)]
+            T = [v for v in range(N) if rng.random() < 0.5]
+            if not T:
+                continue
+            r = rank([[g[t ^ v] for v in T] for t in range(N)])
+            assert len(T) * sp(g) <= N * r
+            strict += len(T) * sp(g) < N * r
+            S = [u for u in range(N) if rng.random() < 0.5]
+            if S:
+                rs = rank([[chi(u, v) for v in T] for u in S])
+                assert len(S) * len(T) <= N * rs
+            count += 1
+    return f"fiber rank ok: {count} cases ({strict} strict)"
+
+
+# ---------------------------------------------------------------- Lemmas 8, 9: affine covers
+
+def span(gens):
+    s = {0}
+    for g in gens:
+        s |= {x ^ g for x in s}
+    return s
+
+
+def check_affine(rng):
+    done = 0
+    gaps = []
+    for n in (4, 5):
+        N = 1 << n
+        attempts = 0
+        target = done + 40
+        while attempts < 600 and done < target:
+            attempts += 1
+            s = rng.randint(1, 4)
+            pieces = []
+            for _ in range(s):
+                H = span(rng.sample(range(1, N), rng.randint(1, n - 1)))
+                x0 = rng.randrange(N)
+                pieces.append({x0 ^ h for h in H})
+            X = set().union(*pieces)
+            Y = {y for y in range(N) if rng.random() < 0.7}
+            counts = [sum(1 for x in X if (x ^ z) in Y) for z in range(N)]
+            if min(counts) == 0:
+                continue
+            delta = Q(min(counts), N)
+            # owners
+            seen, own = set(), []
+            for C in pieces:
+                own.append(C - seen)
+                seen |= C
+            a = [Q(len(A), N) for A in own]
+            kept = [i for i in range(s) if a[i] >= delta / (4 * s)]
+            for i in kept:
+                assert Q(len(pieces[i]), N) >= delta / (4 * s)
+            # tests and the gap
+            for z in range(N):
+                passing = [i for i in kept
+                           if Q(sum(1 for c in pieces[i] if (z ^ c) in Y), N) >= delta * a[i] / 4]
+                gsum = sum(a[i] for i in passing)
+                assert gsum >= delta / 2
+            gaps.append(delta)
+            # local charge for a random label
+            f = [rng.choice([1, -1]) for _ in range(N)]
+            Xl, Yl = sorted(X), sorted(Y)
+            r = rank([[f[x ^ y] for y in Yl] for x in Xl])
+            for i in kept:
+                C = pieces[i]
+                Vi = [0] * N
+                for z in range(N):
+                    if Q(sum(1 for c in C if (z ^ c) in Y), N) >= delta * a[i] / 4:
+                        Vi[z] = 1
+                        coset = {z ^ c ^ min(C) for c in C}
+                        tau = delta * a[i] / 4
+                        loc = [f[x] if x in coset else 0 for x in range(N)]
+                        assert sp(loc) * tau <= r
+                local = sp([f[x] * Vi[x] for x in range(N)])
+                assert local * delta * a[i] ** 2 <= 4 * r
+                assert local * delta ** 3 <= 64 * s * s * r
+            done += 1
+    return f"owner gap and local charge ok: {done} affine covers, floors in [{min(gaps)}, {max(gaps)}]"
+
+
+# ---------------------------------------------------------------- Lemma 10: first hits
+
+def check_first_hits():
+    n, l = 4, 2
+    N, M = 1 << n, 1 << l
+    # four ordered hyperplanes (codimension one) and a default
+    pieces = [{x for x in range(N) if chi(u, x) < 0} for u in (3, 5, 9, 1)]
+    seen, owners = set(), []
+    for C in pieces + [set(range(N))]:
+        owners.append(C - seen)
+        seen |= C
+    hits = [0] * len(owners)
+    peak = 0
+    bound = sum(math.comb(l, j) for j in range(1 + 1))  # B(l, c) with c = 1
+    maps = 0
+    for b in range(N):
+        for c1 in range(N):
+            for c2 in range(N):
+                image = [b ^ (c1 if y & 1 else 0) ^ (c2 if y & 2 else 0) for y in range(M)]
+                hit = [i for i, A in enumerate(owners) if any(p in A for p in image)]
+                distinct_pieces = [i for i in hit if i < len(pieces)]
+                assert len(distinct_pieces) <= bound
+                peak = max(peak, len(distinct_pieces))
+                for i in hit:
+                    hits[i] += 1
+                maps += 1
+    for i, A in enumerate(owners):
+        ai = Q(len(A), N)
+        if ai > 0:
+            assert Q(hits[i], maps) >= M * ai / (1 + (M - 1) * ai)
+    return f"first hits ok: {maps} affine maps, at most {peak} distinct hit pieces (bound {bound})"
+
+
+# ---------------------------------------------------------------- Lemma 12, (E3): coordinate cubes
+
+def check_coordinate(rng):
+    done = 0
+    clock_cases = 0
+    for _ in range(300):
+        if done >= 25:
+            break
+        n = 5
+        N = 1 << n
+        s = rng.randint(2, 4)
+        cubes = []
+        for _ in range(s):
+            J = rng.sample(range(n), rng.randint(1, 2))
+            vals = {j: rng.randint(0, 1) for j in J}
+            cubes.append(vals)
+
+        def member(x, vals):
+            return all(((x >> j) & 1) == v for j, v in vals.items())
+
+        X = {x for x in range(N) if any(member(x, c) for c in cubes)}
+        Y = {y for y in range(N) if rng.random() < 0.75}
+        counts = [sum(1 for x in X if (x ^ z) in Y) for z in range(N)]
+        if min(counts) == 0:
+            continue
+        delta = Q(min(counts), N)
+        B = max(sum(member(x, c) for c in cubes) for x in range(N))
+        own, seen = [], set()
+        for c in cubes:
+            A = {x for x in range(N) if member(x, c)} - seen
+            own.append(A)
+            seen |= A
+        a = [Q(len(A), N) for A in own]
+        load = [sum(a[i] for i, c in enumerate(cubes) if j in c) for j in range(n)]
+        f = [rng.choice([1, -1]) for _ in range(N)]
+        Xl, Yl = sorted(X), sorted(Y)
+        r = rank([[f[x ^ y] for y in Yl] for x in Xl])
+        spec = [u for u, c in enumerate(walsh(f)) if c != 0]
+        # projection charge: every I with load at most delta/2
+        for mask in range(N):
+            I = [j for j in range(n) if mask >> j & 1]
+            if sum(load[j] for j in I) > delta / 2:
+                continue
+            proj = {u & mask for u in spec}
+            assert 2 * r >= delta * len(proj)
+        # clock inequality, tails and (E3) with D = 1
+        live = [i for i in range(s) if a[i] > 0]
+        D = 1
+        light = [j for j in range(n) if load[j] * s <= D]
+        mcount = {i: sum(1 for j in cubes[i] if j in light) for i in live}
+        lhs = sum(a[i] ** 2 * 2 ** mcount[i] / (a[i] + Q(mcount[i] * D, s)) for i in live)
+        assert lhs <= B
+        heavy = [j for j in range(n) if j not in light]
+        exact = Q(0)
+        for assign in itertools.product([0, 1], repeat=len(heavy)):
+            hv = dict(zip(heavy, assign))
+            alive = [i for i in live if all(hv.get(j, v) == v for j, v in cubes[i].items())]
+
+            def conflict(i, k):
+                return any(j in cubes[k] and cubes[k][j] != v and j in light
+                           for j, v in cubes[i].items())
+
+            # weighted Caro-Wei sum and the independence number
+            cw = sum(a[i] / (a[i] + sum(a[k] for k in alive if k != i and conflict(i, k)))
+                     for i in alive)
+            alpha = 0
+            for size in range(len(alive), 0, -1):
+                if any(all(not conflict(i, k) for i, k in itertools.combinations(sub, 2))
+                       for sub in itertools.combinations(alive, size)):
+                    alpha = size
+                    break
+            assert cw <= alpha <= B
+            exact += cw / 2 ** len(heavy)
+        assert lhs <= exact <= B
+        clock_cases += 1
+        for t in range(1, n + 1):
+            tail = sum(a[i] for i in live if mcount[i] >= t)
+            assert tail ** 2 * 2 ** t <= B * (1 + t * D)
+        lstar = math.ceil(2 * math.log2(3 * B * D)) + 6
+        assert sum(a[i] * mcount[i] for i in live) <= lstar
+        done += 1
+    return f"coordinate cubes ok: {done} covers, {clock_cases} clock inequalities checked exactly"
+
+
+# ---------------------------------------------------------------- Sort control
+
+def sort_bit(x4):
+    b = [(x4 >> i) & 1 for i in range(4)]
+    return int(b[0] >= b[1] >= b[2] >= b[3] or b[0] <= b[1] <= b[2] <= b[3])
+
+
+def check_sort():
+    base = [(-1) ** sort_bit(x) for x in range(16)]
+    co = walsh(base)
+    supp = {u: co[u] for u in range(16) if co[u]}
+    assert supp == {3: -8, 6: -8, 12: -8, 9: 8}      # {1,2},{2,3},{3,4} -> -1/2; {1,4} -> +1/2
+    # second iterate on 16 bits: Sort applied to four disjoint 4-bit blocks
+    t2 = []
+    for x in range(1 << 16):
+        inner = [sort_bit((x >> (4 * i)) & 15) for i in range(4)]
+        t2.append((-1) ** sort_bit(sum(b << i for i, b in enumerate(inner))))
+    co2 = walsh(t2)
+    nz = [c for c in co2 if c]
+    assert len(nz) == 64 and len({abs(c) for c in nz}) == 1
+    ks = [4, 64]
+    for dd, k in zip((1, 2), ks):
+        assert math.log2(k) == 2 * (2 ** dd - 1)
+    k = 1
+    for dd in range(1, 8):
+        k = 4 * k * k
+        assert k == 4 ** (2 ** dd - 1) and math.log2(k) < 2 * math.sqrt(4 ** dd)
+    return "Sort control ok: sparsity 4 on 4 bits and 64 on 16 bits (equal magnitudes), log2 k = 2(2^d - 1)"
+
+
+# ---------------------------------------------------------------- constants
+
+def constants():
+    out = []
+    for delta in (1.0, 0.5, 0.25, 0.1):
+        d = math.log2(1 / delta)
+        A = (18 + 5 * d) * 24 * math.log(4 / delta) / delta
+        U = A * (3 + d) ** 2
+        Mc = 2 * U * (5 + math.log2(U))
+        assert A >= 1 and U >= 1
+        out.append(f"M_{delta} = {Mc:.3g}")
+    return "constants: " + ", ".join(out)
+
+
+# ---------------------------------------------------------------- Theorem 4: compatible counts
+
+def check_compatible_counts():
+    """Six-bit control: pooled residual counts hide the bad offsets that compatible counts show."""
+    n = 6
+    N = 1 << n
+    # four codimension-3 pieces {x0 = 0, (x2, x3) = c}, normal space K = span(e0, e2, e3)
+    pieces = [{x for x in range(N) if x & 1 == 0 and (x >> 2) & 3 == c} for c in range(4)]
+    assert all(len(P) == N // 8 for P in pieces)
+    rows = sorted(set().union(*pieces))
+    assert rows == [x for x in range(N) if x % 2 == 0]
+    cols = [y for y in range(N) if chi(5, y) == 1]              # bits 0 and 2 have even parity
+    label = [int(z & 18 == 18) for z in range(N)]               # bits 1 and 4 both set
+    r = rank([[label[x ^ y] for y in cols] for x in rows])
+    floor = min(sum(1 for y in cols if (z ^ y) in set(rows)) for z in range(N))
+    assert (sp(label), r, floor) == (4, 4, 16)
+    # W = span(e0, e1), U = K ∩ W = span(e0); residual answers are bits 2, 3 of the column.
+    # For a sum z with z0 = 0 and a piece (x0 = 0), the compatible event is y0 = (z + x)_0 = 0.
+    pooled = [sum(1 for y in cols if (y >> 2) & 3 == a) for a in range(4)]
+    local = [sum(1 for y in cols if (y >> 2) & 3 == a and y % 2 == 0) for a in range(4)]
+    assert pooled == [8, 8, 8, 8] and local == [8, 0, 8, 0]
+
+    def two_pow_kl(counts):          # 2^(a * D(counts/a || uniform)) as an exact fraction
+        a, q = sum(counts), len(counts)
+        num = 1
+        for c in counts:
+            if c:
+                num *= (q * c) ** c
+        return Q(num, a ** a)
+    assert two_pow_kl(pooled) == 1 and two_pow_kl(local) == 2 ** 16
+    return "compatible counts ok: floor 16, rank 4, pooled (8,8,8,8) has divergence 0, compatible (8,0,8,0) has 1 bit per column"
+
+
+def check_bad_atoms(rng):
+    """Lemma 15 in integer form: 2^(a D) >= 2^(a B / (5 q)), raised to the power 5q."""
+    tested = 0
+    for q in (2, 4, 8, 16):
+        for _ in range(400):
+            counts = [rng.choice([0, 0, 1, 2, 3, 5, 8, 13]) for _ in range(q)]
+            a = sum(counts)
+            if a == 0:
+                continue
+            bad = sum(1 for c in counts if 2 * q * c <= a)
+            num, den = 1, a ** a
+            for c in counts:
+                if c:
+                    num *= (q * c) ** c
+            assert num ** (5 * q) >= den ** (5 * q) * 2 ** (a * bad)
+            tested += 1
+    return f"bad-atom divergence bound ok: {tested} histograms"
+
+
+def check_retraction(rng):
+    """Lemma 16 on four-bit domains: error signs, retracted tests, and the erased label."""
+    n = 4
+    N = 1 << n
+    cases = erased = 0
+    for _ in range(300):
+        h = [rng.choice([0, 0, 1, -1, 2]) for _ in range(N)]
+        if not any(h):
+            continue
+        # selected test: zero exactly on an affine system of w equations l_j(x) = d_j
+        w = rng.randint(1, 2)
+        eqs = [(rng.randrange(1, N), rng.randint(0, 1)) for _ in range(w)]
+
+        def sat(x):
+            return all((bin(l & x).count("1") + dd) % 2 == 0 for l, dd in eqs)
+        if not any(sat(x) for x in range(N)):
+            continue
+        T = [0 if sat(x) else 1 for x in range(N)]
+        # another retained test of two parity bits
+        f1, f2 = rng.randrange(1, N), rng.randrange(1, N)
+        good = set(rng.sample(range(4), rng.randint(1, 3)))
+        T2 = [int(((chi(f1, x) < 0) + 2 * (chi(f2, x) < 0)) in good) for x in range(N)]
+        M = max(sp([a * b for a, b in zip(h, T)]), sp([a * b for a, b in zip(h, T2)]), 1)
+        errs = [[(-1) ** ((bin(l & x).count("1") + dd) % 2) for x in range(N)] for l, dd in eqs]
+        for e in errs:                                   # (C5)
+            assert [a * (1 - b) for a, b in zip(h, e)] == [a * t * (1 - b) for a, t, b in zip(h, T, e)]
+            assert sp([a * (1 - b) for a, b in zip(h, e)]) <= 2 * M
+        # independent equations and the retraction Q onto their solution set
+        basis = []
+        for l, dd in eqs:
+            if rank([[(v >> i) & 1 for i in range(n)] for v, _ in basis + [(l, dd)]]) > len(basis):
+                basis.append((l, dd))
+        sols = [x for x in range(N) if sat(x)]
+        # affine coordinates: y_j = l_j(x) + d_j for basis rows, completed by unit vectors
+        lin = [v for v, _ in basis]
+        for i in range(n):
+            if rank([[(v >> b) & 1 for b in range(n)] for v in lin + [1 << i]]) > len(lin):
+                lin.append(1 << i)
+        consts = [dd for _, dd in basis] + [0] * (n - len(basis))
+        coords = {x: tuple((bin(v & x).count("1") + c) % 2 for v, c in zip(lin, consts)) for x in range(N)}
+        inverse = {y: x for x, y in coords.items()}
+        Qmap = [inverse[tuple(0 if j < len(basis) else coords[x][j] for j in range(n))] for x in range(N)]
+        assert all(Qmap[x] in sols for x in range(N))
+        T2Q = [T2[Qmap[x]] for x in range(N)]
+        lhs = sp([a * b for a, b in zip(h, T2Q)])
+        assert lhs <= (1 + 2 ** (2 + 1) * len(basis)) * M         # (C6) with width 2
+        hQ = [h[Qmap[x]] for x in range(N)]
+        erased += sp(hQ) < sp(h)
+        cases += 1
+    return f"retraction ok: {cases} cases; retracting the label instead loses sparsity in {erased} of them"
+
+
+def strong_constants():
+    out = []
+    for delta in (1.0, 0.5, 0.25):
+        ld = math.log2(1 / delta)
+        gamma = delta / 2
+        d0 = 4 + ld
+        c0 = 3 * d0 + 7 + 2 * ld
+        Dd = 10240 * (1 + ld) / delta ** 2
+        Bd = 2 ** 18 * (1 + math.log2(Dd)) + 1
+        H = 24 * math.log(2 / gamma) / gamma * (c0 + 2 * Bd + 14 + math.log2(1 / gamma))
+        F = max(8, d0, (338 * H) ** 4, 2 * H * Bd ** 2, H * Bd ** 2 * (1 + 338 * Bd))
+        out.append(f"F_{delta} = {F:.2e}")
+    # hash budget at the extreme J = 1 and the dyadic weights
+    J = 1
+    b = math.ceil(2 ** 18 * J)
+    assert 12 * (10 + 4 * J + 4 * math.log2(b)) / b < 1 / 32
+    assert sum(Q(c + 2 * (j + 1), 2 ** j) for j in range(60) for c in [3]) <= 2 * 3 + 8
+    return "Theorem 4 constants: " + ", ".join(out)
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("run with assertions enabled")
+    rng = random.Random(20261222)
+    start = time.time()
+    for fn in (lambda: check_interpolation(rng), lambda: check_fiber(rng),
+               lambda: check_affine(rng), check_first_hits, lambda: check_coordinate(rng),
+               check_sort, constants, check_compatible_counts, lambda: check_bad_atoms(rng),
+               lambda: check_retraction(rng), strong_constants):
+        t0 = time.time()
+        msg = fn()
+        print(f"{msg}  [{time.time() - t0:.1f}s]")
+    print(f"all checks passed in {time.time() - start:.1f}s")

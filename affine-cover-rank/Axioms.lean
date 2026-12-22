@@ -1,0 +1,54 @@
+import Walsh
+import Interp
+import Covers
+import Bounds
+import SortControl
+import Strong
+
+/-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
+`Quot.sound`. -/
+
+open AffineCoverRank
+
+#print axioms parseval
+#print axioms char_submatrix_rank
+#print axioms fiber_rank
+#print axioms sp_mul_le
+#print axioms sp_sum_le
+#print axioms telescope
+#print axioms signed_partition
+#print axioms commutator_vanishes
+#print axioms prod_one_sub_le
+#print axioms owner_gap
+#print axioms local_charge
+#print axioms first_hit_independent
+#print axioms first_hit_count
+#print axioms second_moment
+#print axioms hit_lower
+#print axioms small_owner_mass
+#print axioms clock_tail
+#print axioms tail_sum
+#print axioms dyadic_sum
+#print axioms greedy_count
+#print axioms absorb
+#print axioms count_bound
+#print axioms binom_sum_le
+#print axioms codim_choice
+#print axioms codim_arith
+#print axioms coordinate_arith
+#print axioms coordinate_poly
+#print axioms sort_walsh
+#print axioms sort_sp
+#print axioms sortSparsity_eq
+#print axioms sort_log_le
+#print axioms kl_bad_atoms_bits
+#print axioms bad_offset_count
+#print axioms cut_cost
+#print axioms retained_gap
+#print axioms retract_char
+#print axioms inconsistent_bound
+#print axioms retract_test
+#print axioms hash_budget
+#print axioms dyadic_weights
+#print axioms strong_absorb
+#print axioms strong_poly

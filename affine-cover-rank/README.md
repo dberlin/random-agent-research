@@ -1,0 +1,68 @@
+# Fourier support versus rank for XOR tables on unions of affine pieces
+
+Paper: `Paper.typ` / `Paper.pdf`. Lean 4 / Mathlib formalization: the `.lean` files in this
+directory, all in the namespace `AffineCoverRank`. Finite checks: `Check.py` (standard library
+only, about two seconds; not part of any proof).
+
+## Results
+
+Setting: `G = F_2^n`, `N = 2^n`, a nonzero label `f : G → ℝ` with Walsh support of size `k`, row set
+`X = C_1 ∪ … ∪ C_s` a union of `s` affine subspaces (arbitrary directions, overlaps allowed), column
+set `Y ⊆ G` arbitrary, `r` = real rank of `(f(x+y))_{x∈X, y∈Y}`, and a fixed floor
+`|X ∩ (z+Y)| ≥ δN` for every `z`, with `0 < δ ≤ 1`. Logarithms are base two.
+
+- **Theorem 1.** `log k ≤ M_δ log²(2s) log(2sr)` with an explicit `M_δ` (`M_1 ≈ 1.9·10^5`).
+- **Theorem 2.** If every piece has codimension at most `c`:
+  `log k ≤ M_{δ/2} (8+3 log(1/δ))³ (1+c)² (1+c+log r)`, independently of `s`.
+- **Corollary 1.** For sign labels with `log k ≥ αn` and `log(2s) = O(log n)` or `c = O(log n)`,
+  `n = O(log(2+r) (log log(4+r))²)`, so the trivial protocol is that efficient.
+- **Theorem 3.** For coordinate subcubes with overlap at most `B`, with `R = log(2r/δ)`:
+  `log k ≤ 81 δ^{-1} R log(2 + B max(1, s/R))`; polynomial in `r` when `s = O(log k)`.
+- **Theorem 4.** For arbitrary affine pieces, with `L = log(2k)`:
+  `L ≤ F_δ log²(2 + s/L) log(2sr)` with an explicit `F_δ`.
+- **Corollary 2.** If `s ≤ C log(2k)` then `k ≤ (2+r)^{D(C,δ)}`. For sign labels with
+  `log k ≥ αn` and `s ≤ C₁ n`, deterministic communication of the restricted (nonconstant) table is
+  `Θ(log(2+r))`. With full Walsh support and `s = O(n)`, the rank is `2^{Ω(n)}`.
+
+Scope: these are comparisons of sparsity and rank for restricted XOR tables. They are not a
+log-rank bound for general XOR functions or matrices; the communication statements need high
+support (`log k ≥ αn`), which excludes, for example, the iterated Sort functions
+(`log k = 2(2^d − 1)` on `4^d` bits). The floor `δ` must be fixed.
+
+## Lean formalization
+
+| Paper | Statement | Lean theorem | File |
+|---|---|---|---|
+| Lemma 1 | Orthogonality, inversion, Parseval; sparsity of sums and products. | `sum_chi`, `walsh_inversion`, `parseval`, `sp_add_le`, `sp_sum_le`, `sp_mul_le` | `Walsh.lean`, `Interp.lean` |
+| Lemma 2, Lemma 4 | Character submatrices have rank `≥ \|S\|\|T\|/2^d`; the fiber bound `\|T\| sp(g) ≤ 2^d rank`. | `char_submatrix_rank`, `fiber_rank` | `Walsh.lean` |
+| Lemma 5 | Telescoping, the changed block, the signed identity, `∏(1−ρ_j) ≤ 2^{−Σρ_j}`. | `telescope`, `commutator_vanishes`, `signed_partition`, `prod_one_sub_le` | `Interp.lean` |
+| Lemmas 8, 9, 10 | Owner gap; local charge; first-hit count (triangular independence in the degree-`≤ c` space); second moment. | `owner_gap`, `local_charge`, `first_hit_independent`, `finrank_lowDeg_le`, `first_hit_count`, `second_moment`, `hit_lower`, `small_owner_mass` | `Covers.lean` |
+| Lemma 12, Theorem 3 | Tails from the clock inequality; dyadic and greedy counts. | `clock_tail`, `tail_sum`, `dyadic_sum`, `greedy_count` | `Covers.lean` |
+| (3.1), Theorems 1–3 | Absorption and all final arithmetic. | `absorb`, `count_bound`, `binom_sum_le`, `codim_choice`, `codim_arith`, `coordinate_arith`, `coordinate_poly` | `Bounds.lean` |
+| Section 2 | Sort spectrum `(−χ₁₂ − χ₂₃ − χ₃₄ + χ₁₄)/2`, sparsity 4, `k_d = 4^{2^d−1}`. | `sort_walsh`, `sort_sp`, `sortSparsity_eq`, `sort_log_le` | `SortControl.lean` |
+| Lemmas 13–16, Theorem 4, Corollary 2 | Bad-atom divergence bound; cut and gap arithmetic; bad-offset count; retraction bookkeeping; hash budget; final absorptions. | `kl_bad_atoms_bits`, `cut_cost`, `retained_gap`, `bad_offset_count`, `retract_char`, `inconsistent_bound`, `retract_test`, `hash_budget`, `dyadic_weights`, `strong_absorb`, `strong_poly` | `Strong.lean` |
+
+`Axioms.lean` prints the axioms of the main theorems: all use only `propext`, `Classical.choice`
+and `Quot.sound` (two use only `propext` and `Quot.sound`); there is no `sorry`, no added axiom
+and no `native_decide`.
+
+Not formalized: Lemma 1(c) (pullbacks); the pruning step of Theorem 2, the projection
+decomposition and dyadic classification of Theorem 3, the exclusion and disjoint-fiber accounting
+of Lemma 14 and the first claim of Lemma 16 (for these only the arithmetic is formalized);
+`retract_char` and `inconsistent_bound` assume `sp(h(1 − e_j)) ≤ 2M` rather than deriving it;
+the operator construction of Lemma 5 and the frequency counts of its outputs;
+Lemma 6 and the stage argument of Theorem 7; the coset decomposition and the passage from the
+intrinsic fiber bound to cosets of `X`; Lemma 11 and the triangular minor; the probabilistic
+parts of Lemmas 10 and 12; the entropy-deficit facts and the mixture inequality; the procedure of
+Section 7.5 (selection, random compression, hashes, image identity); the step from Theorem 7 to
+the inequality fed into `strong_absorb`; Corollary 1; the communication model; the general Sort
+composition sparsity. These proofs are given in full in the paper.
+
+## Building
+
+```
+lake build
+```
+
+with the Lean toolchain of `lean-toolchain` and the Mathlib revision pinned in `lakefile.toml`.
+The paper compiles with Typst: `typst compile Paper.typ`.
