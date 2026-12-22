@@ -38,6 +38,15 @@ set `Y ⊆ G` arbitrary, `r` = real rank of `(f(x+y))_{x∈X, y∈Y}`, and a fix
   `λ log K ≤ γ/2`, this gives `log K ≤ log M + D + 1 + log(1/γ)`. This sufficient condition
   is not automatic even for width one: for the inner-product sign on `2n` bits and uniform
   tests `1{x_i = b}`, every `D < n` leaves `λ log K ≥ 2`.
+- **Theorem 5″.** For arbitrary real labels and width at most one (including constants),
+  `γ sp(h) ≤ E_i sp(h V_i) ≤ max_{μ_i > 0} sp(h V_i)` without an overlap assumption. Two
+  equally likely complementary tests on one `x` bit in the preceding example attain equality.
+  At width two the packet `(3,−1,−1,−1)` loses its cancellation on replacing coefficients by
+  signs. A separate cover disproves the inequality itself at every width `w ≥ 2`.
+- **Punctured cubes.** For `h = 1{x ≠ 0}` on `w` bits, choose a uniform linear `j`-space
+  (`1 ≤ j < w`) and accept zero and all points outside that space. Then `K = 2^w`, `M = 2^(w−j)` and
+  `γ = (2^w−2^j)/(2^w−1) > 1/2`. At width two `M = 2 < 8/3 = γK`. Hyperplanes give
+  `log K − log M = w−1` even at `M = 2`. This uses a label with a zero.
 - **Theorem 6.** For arbitrary affine pieces, with `w₀ = ⌈log(8s/δ)⌉`:
   `log k ≤ 2^18 (w₀/δ)(8w₀ + log r)`, a single logarithm of `s`. If `s ≤ C L^B` with
   `L = log(2k)`, then `log(2+r) ≥ L / (D log(2L))` with explicit `D = D(B, C, δ)`. This improves
@@ -103,6 +112,8 @@ Proposition 2 this case is as hard as the general one.
 | Lemmas 20, 21 | Erasure, discrepancy and list-size constants; Markov's inequality, union, conditioning and eightfold amplification `2^(16−224a) ≤ 2^(−128a)`. | `intersection_arith`, `markov_finset`, `pair_failure`, `failure_amplify` | `ListBound.lean` |
 | Theorem 5 | Initial miss `(1−γ)^t ≤ 2^(−32a)`; `a = 2P` admissible; `65P ≤ 2^P`; initial list `tM ≤ 2^(2P)`; recursion step (`d' ≤ d/8`, `ℓ' ≥ 1024d'`, `ℓ' > 2a'`); terminal count; final constant `1024·65 < 2^17` (needs `P/γ ≥ 1`). | `initial_miss`, `initial_a`, `sixtyfive_le`, `initial_list`, `list_step`, `list_ratio`, `terminal_accepts`, `final_bound` | `ListBound.lean` |
 | Theorem 5′ | Expected intersection ranks to `E_i F(U_i) ≤ λ F(E)` on a finite lattice with strictly increasing modular rank; `K ≤ 2 B M/γ` with `B = 2^D`. | `overlap_supermodular`, `overlap_packet_bound` | `Overlap.lean` |
+| Theorem 5″ | One-bit predicates, signed spectrum, masked energy, weighted bound, positive-weight witness, two-bit sharpness and failure of flattening at width two. | `affine_bit_mask`, `walsh_parityMask`, `walsh_flatLabel`, `flatLabel_energy`, `flatLabel_mask_energy`, `width_one_mean`, `width_one`, `width_one_sharp`, `width_two_obstruction` | `WidthOne.lean` |
+| Punctured cubes, `j = w−1` | Exact law on nonzero normals, pointwise coverage, full support, product sparsity two and strict violation for every `w ≥ 2`. | `punctured_sp`, `punctured_product`, `punctured_cover` | `WidthOne.lean` |
 | Theorem 6 | `P ≤ 8w₀ + log r` for the affine-piece tests; from `s ≤ C L^B`, `2^18 (w₀/δ)(8w₀ + log r) ≤ Q q(q+y)`; `log₂ x ≤ 4x^(1/4)`; `L/log(2L) ≤ 5700 Q² y`. | `cover_P_bound`, `onelog_input`, `logb_le_four_rpow`, `onelog_poly` | `ListBound.lean` |
 | Lemma 22 | Rank step of the energy bound: `Σ M_ij² ≤ c · rank M` when `xᵀMMᵀx ≤ c xᵀx`; orthonormal rows restricted to columns have rank at least their squared Frobenius norm. | `rank_ge_frobenius`, `orthonormal_restrict_rank` | `Entropy.lean` |
 | Lemma 23 | From the energy bound to `Σ q_h/q ≤ 2r/β'`; Markov `q_h({q < θ}) ≤ θR`; `\|{q ≥ θ}\| ≤ 1/θ`; heavy-list mass; light fraction `≤ 5·KL` (Lemma 13). | `heavy_energy`, `heavy_markov`, `heavy_card`, `heavy_mass`, `light_le_five_kl` | `Entropy.lean` |
@@ -117,7 +128,15 @@ and no `native_decide`.
 
 For Theorem 5′ the Lean proof peels off the last slope first, subtracting that slope times
 the rank. It needs only a maximum at the current endpoint. The packet count, verification
-of the lattice and entropy hypotheses for the quotient, and width-one example are on paper.
+of the lattice and entropy hypotheses for the quotient, and general overlap example are on paper.
+
+For Theorem 5″ the unnormalized transform of `flatLabel h` is `2^d` times the signs of
+`walsh h`. The mean bound allows arbitrary nonnegative weights, the witness a probability law.
+Sharpness is formalized on two bits; the general inner-product calculation is on paper.
+`Check.py` tests all 625 two-bit spectra over `{−2,−1,0,1,2}` against all eight masks,
+a nonuniform cover, the two-bit obstruction, and equality on two, four and six bits.
+For punctured cubes the non-hyperplane dimensions are proved on paper. The script checks
+all intermediate subspace dimensions on two through five bits, including the product supports.
 
 Not formalized: Lemma 1(c) (pullbacks); the pruning step of Theorem 2, the projection
 decomposition and dyadic classification of Theorem 3, the exclusion and disjoint-fiber accounting

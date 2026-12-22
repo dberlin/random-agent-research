@@ -18,7 +18,9 @@ Checks, on small exhaustive or seeded random instances:
   * Theorems 5 and 6: Lemma 17 on random tables; Lemma 19 on 3 + 3 bits (two success strips
     determine a table with spectrum in S_X x S_Y; perturbations in the failed rectangle are not
     recovered); the recursion with worst-case updates; the constants of Theorems 5 and 6;
-    the width-one example of Theorem 5′ on two, four and six bits.
+    the width-one equality example on two, four and six bits; Theorem 5″ for all two-bit
+    spectra in {-2,-1,0,1,2}^4 and all width-one masks; failure of flattening at width two;
+    punctured-cube covers for all intermediate subspace dimensions on two through five bits.
   * Theorem 8: Lemma 22 (energy fiber bound) exactly on random five- and six-bit tables, with its
     equality case (a different signed character on each coset of H'); Lemma 23 (heavy list, its
     size, its mass and the entropy bound); the constants of Theorem 8.
@@ -650,6 +652,7 @@ def check_lists(rng):
             product = [a if (z >> i) & 1 == b else 0 for z, a in enumerate(label)]
             expected = [a if (z >> (n + i)) & 1 == b else 0 for z, a in enumerate(coeff)]
             assert walsh(product) == expected
+            assert 2 * sp(product) == sp(label)
     # Lemma 17: sp(g) * |{g != 0}| >= 2^m
     unc = 0
     for m in (3, 4, 5):
@@ -743,6 +746,66 @@ def check_lists(rng):
         worst = max(worst, P - 8 * w - math.log2(r))
     return (f"list argument ok: Lemma 17 on {unc} tables, completion on {comp} strip pairs, "
             f"{runs} recursion runs, Theorem 6 parameter (max P - 8w - log r = {worst:.2f})")
+
+
+def check_width_one():
+    """Exact normalized spectra, including cancellations, zeros and both constant masks."""
+    points = range(4)
+    masks = [[int(chi(a, x) == sign) for x in points]
+             for a in points for sign in (1, -1)]
+    # Nonuniform law, with a zero-weight test and nonconstant pointwise coverage.
+    weights = [2, 1, 0, 3, 1, 4, 3, 2]
+    floor = min(sum(w * mask[x] for w, mask in zip(weights, masks)) for x in points)
+    assert floor > 0
+    for spectrum in itertools.product(range(-2, 3), repeat=4):
+        label = walsh(spectrum)
+        signs = [(c > 0) - (c < 0) for c in spectrum]
+        flat = walsh(signs)
+        support = sum(c != 0 for c in spectrum)
+        assert sum(x * x for x in flat) == 4 * support
+        total = 0
+        for w, mask in zip(weights, masks):
+            original = walsh([x * v for x, v in zip(label, mask)])
+            shifted = walsh([x * v for x, v in zip(flat, mask)])
+            assert all(abs(b) <= 4 and (a or not b) for a, b in zip(original, shifted))
+            count = sum(c != 0 for c in original)
+            assert sum(x * x * v for x, v in zip(flat, mask)) <= 4 * count
+            total += w * count
+        assert floor * support <= total
+
+    # The two-bit point mask at zero kills the original, not its flattening.
+    label = walsh([3, -1, -1, -1])
+    flat = walsh([1, -1, -1, -1])
+    assert sp([label[0], 0, 0, 0]) == 0 and sp([flat[0], 0, 0, 0]) == 4
+    return "width one ok: 625 spectra × 8 masks, weighted cover and width-two obstruction"
+
+
+def check_punctured_covers():
+    """Enumerate subspaces, not ordered bases, for each law in the punctured-cube family."""
+    cases = 0
+    for w in range(2, 6):
+        n = 1 << w
+        label = [int(x != 0) for x in range(n)]
+        assert walsh(label) == [n - 1] + [-1] * (n - 1)
+        spaces = {frozenset({0})}
+        for j in range(1, w):
+            spaces = {space.union(x ^ y for y in space)
+                      for space in spaces for x in range(1, n) if x not in space}
+            hits = [0] * n
+            for space in spaces:
+                assert len(space) == 1 << j
+                mask = [int(x == 0 or x not in space) for x in range(n)]
+                hits = [k + v for k, v in zip(hits, mask)]
+                spectrum = walsh([v * h for v, h in zip(mask, label)])
+                orthogonal = {a for a in range(n) if all(chi(a, x) == 1 for x in space)}
+                assert {a for a, c in enumerate(spectrum) if c} == orthogonal
+                assert len(orthogonal) == 1 << (w - j)
+            gap = Q(n - (1 << j), n - 1)
+            assert hits[0] == len(spaces)
+            assert all(Q(k, len(spaces)) == gap for k in hits[1:])
+            assert gap > Q(1, 2) and gap * n > (1 << (w - j))
+            cases += 1
+    return f"punctured cubes ok: {cases} uniform subspace laws on two through five bits"
 
 
 # ---------------------------------------------------------------- Theorem 8: energy and heavy lists
@@ -984,8 +1047,8 @@ if __name__ == "__main__":
     for fn in (lambda: check_interpolation(rng), lambda: check_fiber(rng),
                lambda: check_affine(rng), check_first_hits, lambda: check_coordinate(rng),
                check_sort, constants, check_compatible_counts, lambda: check_bad_atoms(rng),
-               lambda: check_retraction(rng), strong_constants, lambda: check_lists(rng),
-               lambda: check_spectral_entropy(rng), lambda: check_tail_entropy(rng)):
+               lambda: check_retraction(rng), strong_constants, lambda: check_lists(rng), check_width_one,
+               check_punctured_covers, lambda: check_spectral_entropy(rng), lambda: check_tail_entropy(rng)):
         t0 = time.time()
         msg = fn()
         print(f"{msg}  [{time.time() - t0:.1f}s]")

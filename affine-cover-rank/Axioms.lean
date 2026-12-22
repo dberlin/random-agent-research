@@ -6,6 +6,7 @@ import SortControl
 import Strong
 import ListBound
 import Overlap
+import WidthOne
 import Ratio
 import Entropy
 import SpectralTail
@@ -79,6 +80,18 @@ open AffineCoverRank
 #print axioms final_bound
 #print axioms overlap_supermodular
 #print axioms overlap_packet_bound
+#print axioms affine_bit_mask
+#print axioms walsh_parityMask
+#print axioms walsh_flatLabel
+#print axioms flatLabel_energy
+#print axioms flatLabel_mask_energy
+#print axioms width_one_mean
+#print axioms width_one
+#print axioms width_one_sharp
+#print axioms width_two_obstruction
+#print axioms punctured_sp
+#print axioms punctured_product
+#print axioms punctured_cover
 #print axioms terminal_accepts
 #print axioms cover_P_bound
 #print axioms onelog_input
