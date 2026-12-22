@@ -22,7 +22,9 @@
 
 A promise on the pair of inputs changes the problem. Suppose the intersection belongs to a public list of $d$ patterns. On the full cubes, deciding a prescribed nonconstant colour costs between $B log(3\/2)$ and $O(B log^2 d)$ bits for a sunflower-type packing number $B$. We show $B = O(R + 1)$ for randomized complexity $R$, and $B = O(log^2 (2 + r))$ for $[0,1]$-valued rank-$r$ approximations with error $1\/3$ on the promise.
 
-On the $k$-layers of $[n]$, with $g = n - 2k >= 0$, we give an _exact recovery_ protocol using $O(h^2 log^2 (2d))$ bits if each coordinate occurs in at most $h >= 1$ patterns and each nonempty pattern has size at least $g$. For _colour_ we allow all sizes and all such gaps. With $q$ one more than the packing number subject to two layer size constraints, $O(h^2 q^2 log^2 (2d))$ bits suffice even if the frequency bound holds only for patterns larger than $g\/(2q)$. Both comparisons with randomization and bounded rank extend to the layer packing number. We obtain $O(q log^2 (2d))$ bits for fractional covers of bounded weight by blocks of bounded coordinate frequency, regardless of the number of blocks. Without a frequency bound, the same cost holds when the positive values of $g+|S|$ for listed patterns $S$ are within a constant factor and $n$ is polynomial in $d$. The full-product theorem and parts of the promise arguments are formalized in Lean 4 with Mathlib (Section 14).#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/intersection-protocol")]
+On the $k$-layers of $[n]$, with $g = n - 2k >= 0$, we give an _exact recovery_ protocol using $O(h^2 log^2 (2d))$ bits if each coordinate occurs in at most $h >= 1$ patterns and each nonempty pattern has size at least $g$. For _colour_ we allow all sizes and all such gaps. With $q$ one more than the packing number subject to two layer size constraints, $O(h^2 q^2 log^2 (2d))$ bits suffice even if the frequency bound holds only for patterns larger than $g\/(2q)$. Fractional covers of bounded weight by blocks of bounded coordinate frequency give $O(q log^2 (2d))$ bits.
+
+Without any frequency bound, put $b_d=log(2d)$ and $e_p=log(2+p)$, where $p$ counts the distinct nonempty sets of patterns containing a point. We obtain $O(rho q b_d^2+e_p)$ bits for colour when the positive values of $g+|S|$ for listed patterns $S$ are within a factor $rho$. For arbitrary sizes we first locate $g+|x inter y|$ within a factor four, distinguishing zero. This gives $O((q+b_d)b_d^2+e_p b_d)$ bits for colour. On the full layers $q=O(min(1+R,log^2(2+r)))$ with the same error and range requirements as on the cubes. The full-product theorem and parts of the promise arguments are formalized in Lean 4 with Mathlib (Section 16).#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/intersection-protocol")]
 
 = Results
 
@@ -39,6 +41,8 @@ Section 7 returns to recovering the intersection itself. If the inputs have equa
 Sections 8–10 ask how much of the intersection the players need to recover to decide its colour on equal layers. Theorem 8 gives a stopping rule: once they know a sufficiently large common subset, they can finish without naming the intersection. Theorems 9 and 10 use approximate covers and bounded frequency, respectively. For patterns made up of at most $w$ incidence types, Theorem 11 gives a bound linear in the layer packing parameter for fixed $w$. Theorem 12 allows overlapping blocks and an exact fractional cover in place of a decomposition into types.
 
 Section 11 improves Theorem 12 by separating the search for a scale from the recovery of blocks. A weighted test locates two adjacent thresholds even though its answers need not be monotone. One final selection then suffices to reach the stopping rule (Theorem 13). Section 12 takes a different route: it suffices to separate pairs of opposite colours whose differences are large relative to their common part and the gap (Theorem 14). When the positive sizes $g+|S|$ lie in a narrow window, the cost depends only logarithmically on the total number of incidence types, with no bound on the number in a single pattern (Theorem 15).
+
+Section 13 replaces separation by a bound on how many disjoint petals can account for the same reported position (Theorem 16). A monotone formula selects a comparison at a cost logarithmic in the number of choices, making the logarithm of the number of types an additive term in the window bound (Theorem 17). Section 14 removes the window hypothesis. One comparison estimates the weight of the intersection at many thresholds simultaneously. Repeating this at decreasing error scales gives a bracket for the augmented size (Theorem 18), after which one window protocol decides the colour (Theorem 19).
 
 _What is new._ A polylogarithmic bound $Dcc(X, Y) = O(log^3 d)$ already follows from known results: Möbius inversion over the poset $P$ shows that every predicate "$x inter y$ lies in an up-set of $P$" has a matrix whose complement has rank at most $d$ and whose ones are covered by at most $d$ rectangles, the rank–cover bound of Lovász and Saks then gives $O(log^2 d)$ bits per predicate, and binary search over a linear extension of $P$ needs $ceil(log d)$ predicates (Proposition 4 in Section 6). The new part of Theorem 1 is the exponent $2$, which is optimal (Proposition 3), and an explicit constant.
 
@@ -532,7 +536,7 @@ In Theorem 12 a decision about the maximum contained size may require a scan of 
   $ O(h^2 w^3 ell^2 + h q w ell + q b_d^2) $
   bits. For bounded $h,w$ this gives $O(q b_d^2)$ independently of the supplied dictionary size.
 
-Here and in Section 12 the full-layer comparisons of Theorem 11 apply to the original $q$. Neither a randomized protocol nor an approximating matrix is needed to run the deterministic protocol.
+Here and in Sections 12–14 the full-layer comparisons of Theorem 11 apply to the original $q$. Neither a randomized protocol nor an approximating matrix is needed to run the deterministic protocol.
 
 == Finding adjacent thresholds
 
@@ -645,17 +649,157 @@ For a far pair let $A=S inter T$ and $D=max(|S without T|,|T without S|)>0$. The
 $ s <= g+|A|+D < (2q+1)D. $
 It is the label, not the possibly unlisted core, that supplies the first inequality. The larger petal is a union of classes strong on that label and zero on the other. Their mass $(2q+1)D\/s$ exceeds one. Theorem 14 with $c=3$ and $J=(2q+1)rho$ gives $O(rho q b_d^2+log(2+p)b_d)$ bits. Apply Theorem 11 to $q$ on the full layers and use $p <= n$ for the last assertion. $square$
 
+= Selecting a comparison and charging disjoint petals
+
+In Section 12 the number of choices enters the cost of selection through a sequence of rounded messages. We first pay only once for the logarithm of this number. We then allow a measure to witness a far pair even when it touches _both_ labels. Such a pair may survive the report, but many disjoint pairs cannot all use the same witness.
+
+== Selection by a monotone threshold
+
+*Lemma 16 (signed selection).* In the setting of Lemma 15 let $m >= 1$ be the length of each string, padding with zero pairs if necessary. Suppose that on every promised input $n_(10) <= P_1$ at each choice and the uniform mean of $n_(01)$ is at most $K_1$, for public $P_1,K_1 >= 0$. For arbitrary $N >= 1$ both players can deterministically learn a choice and all its $10$ positions in
+$ O(log(2N)+(1+P_1+K_1)log(2m)) $
+bits. No bound on the largest $n_(01)$ other than the string length is needed.
+
+_Proof._ Cap both bounds at $m$. Let $a_i,b_i$ be the private Hamming weights at choice $i$, Alice's first, and set $c_0=ceil(K_1)+1$. In block $i$ of width $m+c_0$ Alice writes $a_i+c_0$ initial ones and Bob writes $b_i$ initial ones; both complete the block with zeros. Use the same block order and the same starting position in each block. Since $b_i-a_i=n_(01)(i)-n_(10)(i)$, the concatenation of length $M=N(m+c_0)$ has weight advantage at least $N(c_0-K_1)>0$ for Alice. Bob sends $B_0=sum_i b_i$ in $ceil(log(N m+1))$ bits. The threshold of weight at least $j=B_0+1$ now accepts Alice's word and rejects Bob's.
+
+_Depth of the threshold._ Append $M-j$ ones and $j-1$ zeros, reducing the test to majority on $ell=2M-1$ bits. We give the depth argument using Valiant's random majority construction \[16\]. Independently label the leaves of a complete ternary majority tree by uniform input coordinates, with replacement. For a fixed input the chance that a leaf agrees with the correct answer is at least $1\/2+1\/(2ell)$. The three subtrees use independent draws, so each level maps correctness probability $z$ to $3z^2-2z^3$. The bias $t=z-1\/2$ becomes $(3\/2-2t^2)t$, at least $11t\/8$ up to bias $1\/4$ and never decreasing for $0 <= t <= 1\/2$. After $ceil(ln(ell)\/ln(11\/8))$ levels the error $w$ is therefore at most $1\/4$. Each subsequent level gives $w' <= 3w^2$. After another $h=ceil(log(3ell))$ levels,
+$ 3w_"end" <= (3\/4)^(2^h) <= (27\/64)^ell < 2^(-ell). $
+A union bound over all $2^ell$ inputs fixes a single correct tree. A ternary majority is the OR of three pairwise ANDs, of binary monotone depth at most three. Thus the threshold has a public monotone formula of depth $O(log(2M))$.
+
+_Descent._ Follow the monotone Karchmer–Wigderson protocol \[17\], maintaining a node true for Alice and false for Bob. At an OR Alice sends a bit choosing a true child; both children are false for Bob. At an AND Bob chooses a false child; both are true for Alice. The leaf cannot be common padding. Its coordinate gives both the choice $i$ and an offset strictly above $b_i$ and at most $a_i+c_0$, by alignment of the initial ones. In the _original_ strings the distance is consequently
+$ b_i-a_i+2n_(10)(i) <= ceil(K_1)+2P_1. $
+The extra one in $c_0$ prevents a tie even for integral $K_1$.
+
+As in Lemma 15, take $t=min(m,ceil(ceil(K_1)+2P_1))$. Colour the graph joining distinct words at distance at most $2t$ greedily with at most $(m+1)^(2t)$ colours, by the bound on a closed neighbourhood. Alice sends her colour; Bob decodes uniquely within distance $t$ of his word and sends the sorted $10$ positions and a stop. This costs $O((1+K_1+P_1)log(2m))$ bits, including the case $t=0$. Since $M <= 3N m$, the initial message and descent give the claimed total. $square$
+
+== Measures with local overlap
+
+Keep $1 <= k <= n\/2$ and the definition @far-pair. Fix $c >= 1$ and $0 < delta <= 1$. A probe is a public probability measure $mu_i$ on $[n]$ with mass $lambda_i>0$ and a nonempty family $cal(F)_i subset.eq cal(F)$ of _marked_ labels. Require
+$ mu_i(S inter T) >= delta quad (S,T in cal(F)_i), $
+including $S=T$. A probe _touches_ $S$ when $mu_i(S)>0$. Its flag for an ordered pair $(S,T)$ is set when
+$ S in cal(F)_i quad "and" quad mu_i(S without T) >= delta. $
+It witnesses an unordered pair if either flag is set, counting the probe only once. Here $p$ counts the distinct vectors of touches, marks and all ordered flags among the probes. These are not the three roles of Theorem 14.
+
+*Theorem 16 (local overlap).* Suppose a finite family of such probes has total mass $Lambda <= (2d)^c$ and every far pair has witnessing mass at least one. Let $J >= 1$ satisfy
+$ sum_(i : mu_i(S)>0) lambda_i <= J quad (S in cal(F)), quad sum_i lambda_i mu_i(U) <= J quad "on every legal pair". $
+Both players can learn the colour deterministically in
+$ O_(c,delta)((q+J)b_d^2+log(2+p)) $
+bits. The second load need only hold on the allowed inputs. On full layers $q=O(H)$ for $H=min(1+R,log^2(2+r))$ as in Theorem 15.
+
+_Proof._ If there are no far pairs, the first paragraph of the proof of Theorem 14 suffices, even with no probes. Otherwise $Lambda >= 1$. Merge probes with identical vectors by summing masses and taking the mass-weighted average of the measures. The marks agree; the marked intersection inequalities persist. For each marked first endpoint the difference masses stay on their common side of the cutoff $delta$, while unmarked first endpoints never set a flag. Zero and positive masses on each label remain so. Hence both loads and all witnessing masses are preserved. Use the following function of each _merged_ measure:
+$ f_i(W)=min(1,min_(T in cal(F)_i) mu_i(W inter T)\/delta). $
+It is increasing and $f_i(E)-f_i(D) <= mu_i(E without D)\/delta$, since the inequality holds for each term, including the constant. Take $a=f_i(x)$ and $b=f_i([n] without y)$. If $Z$ is marked then $a=1$ by the overlap condition and $b=0$ by the term $T=Z$. If $Z$ is untouched then $a <= b$ since $x without ([n] without y)=Z$. In all cases $(b-a)_+ <= mu_i(U)\/delta$.
+
+_A list with many witnesses._ Put $L=64 ceil(b_d)$ and $m=ceil(Lambda L) <= 2Lambda L$. Draw $m$ independent probes with probabilities $lambda_i\/Lambda$. The witness count $W$ of any fixed far pair has mean at least $L$. Multiplying the factors $1-Pr["witness"]\/2$ gives $op("E") 2^(-W) <= exp(-op("E") W\/2)$, so
+$ Pr[W<L\/2] <= 2^(L\/2) exp(-L\/2) <= exp(-L\/8). $
+As in Theorem 14, the touch count of each label has mean at most $2J L$ and exceeds $8J L$ with probability at most $2^(-4J L)$. Condition on all witness lower bounds and touch caps holding. The failure probability is at most $d^2(2d)^(-8)+d(2d)^(-256)<1\/2$. For each legal $U$ the expected sum of $mu_i(U)$ over the positions was at most $2J L$, so the conditional mean is at most $4J L$. No test involving a private $U$ enters the conditioning.
+
+Use the short uniform list of Section 10.2 on the _conditional_ count vectors of the $p$ probe names. Affine elimination retains $s <= p+1$ tuples preserving the mean vector. Rounding their weights to multiples of $1\/(m s)$ changes the weights by at most $1\/m$ in total absolute value. Thus the $m s$ copies have mean missing sum at most $4J L+1$ for every legal $U$, since each such sum is linear in the counts and lies in $[0,m]$. We round probabilities of entire tuples, not positions.
+
+Pair every copy with all $m$ common thresholds $j\/m$, $1 <= j <= m$. At each position take the bits $[a >= j\/m]$, $[b >= j\/m]$. The fraction giving $01$ is $(floor(m b)-floor(m a))_+\/m <= (b-a)_++1\/m$. Every mark of $Z$ gives $10$, and every $10$ touches $Z$. Lemma 16 therefore applies with
+$ N=m^2 s, quad P_1=8J L, quad K_1=(4J L+1)\/delta+1. $
+The last unit accounts for the grid, separately from rounding the tuple weights. Since $log(2m)=O_c(b_d)$ the cost is $O_(c,delta)(J b_d^2+log(2+p))$. Discard labels marked at any unreported position or untouched at any reported position. The truth survives.
+
+_Charging a matching._ Consider any surviving collection of equally many labels of each colour containing a core $A$, with pairwise disjoint petals and all labels contained in Alice's $x$. Do not assume the second packing budget. Match the colours bijectively, treating copies separately. Each match has intersection $A$. Every far match has at least $L\/2$ witnessing positions, all reported since a marked endpoint survived. At a fixed position choose one flagged endpoint for each match it witnesses. The differences from their partners are disjoint petals of measure at least $delta$ each. Thus at most $1\/delta$ matches charge the position; a repeated empty petal cannot supply a charge. There are at most
+$ (8J L)\/(delta (L\/2))=16J\/delta $
+far matches. If there were $q$ other matches, their $2q$ petals would each have size at most $(g+|A|)\/(2q)$. The total would also be at most $k-|A|$ by disjointness inside $x without A$, giving a forbidden layer packing of order $q$.
+
+Consequently no such collection of order $Q=q+ceil(16J\/delta)$ exists, even in any later sublist. Run the phases of Theorem 8 from the empty set without its initial filter, as in Theorem 14, using $Q$ for the request bound. Alternating successes through request $2Q$, or $Q$ successes opposite an available $A$ together with $Q$ copies of $A$, would give just such a collection. The failed request, Bob's reply and the frequency reduction are unchanged. This costs $O(Q b_d^2)$ more bits, proving the theorem. $square$
+
+For example, take $n=4$, $k=2$ and opposite labels ${1,2}$ and ${1,3}$. Here $q=1$ and the pair is far. One probe of unit mass uniform on ${1,2,3}$ can mark both at $delta=1\/3$, with $J=1$. Either truth gives $10$ at every position, so both labels survive. The capacity argument bounds a matching, not the number of surviving far pairs.
+
+== An additive cost for the number of types
+
+Return to physical incidence types as in Section 9: $p$ counts the distinct nonempty membership patterns of points across the labels. Write $e_p=log(2+p)$.
+
+*Theorem 17 (window with additive support cost).* Suppose $s>0$, $rho >= 1$ and every positive $g+|S|$ lies in $[s,rho s]$. The colour costs
+$ O(rho q b_d^2+e_p) $
+deterministic bits, hence $O(rho H b_d^2+e_p)$ on full layers. For bounded $rho$ this gives $O(H b_d^2)$ even for $p <= 2^(O(H b_d^2))$.
+
+_Proof._ As in Theorem 15, an empty-only list is trivial and for $rho>d$ use direct containment. Otherwise use the uniform probes on types $C$ with masses $(2q+1)|C|\/s$ from Section 12.2. Mark exactly the labels containing $C$ and take $delta=1$. All marked intersections have measure one. Touches equal marks and a flag means membership in the first label and nonmembership in the second, so the vectors number exactly $p$. The same total mass and load estimates give $c=3$, $J=(2q+1)rho$, including $u=0$. For a far pair with intersection $A$ and larger petal size $D$, the corresponding _label_ gives $s <= g+|A|+D < (2q+1)D$. The classes in this petal thus supply more than unit witnessing mass. Apply Theorem 16 and, only on the full layers, Theorem 11. $square$
+
+= Finding a size window on arbitrary layers
+
+Continue with $1 <= k <= n\/2$, $b_d=log(2d)$ and the physical types and $e_p$ of Section 13.3. No cover or frequency assumption is made. We first ignore the colours.
+
+*Theorem 18 (size bracket).* In $O(b_d^3+e_p b_d)$ deterministic bits both players can identify $u=0$ or learn the same positive $lambda$ with
+$ lambda <= u=g+|Z| <= 4lambda. $
+This holds also on private restrictions. The output need not give the exact size or the intersection.
+
+== A starting threshold with bounded missing weight
+
+_Proof._ Write $M=|Z|$. List in increasing order the distinct positive label sizes at least $g$, including also $g$ itself if positive, without duplicates. There are at most $d+1$ thresholds. An empty list forces $g=M=0$; otherwise the last threshold is at least $M$. At each threshold $L$ put
+$ v_L(i)=max_(S in cal(F) : i in S, med |S| >= L) 1\/|S|, quad v_L(E)=sum_(i in E) v_L(i), $
+$ B_L=v_L(Z), quad N_L=v_L(U), $
+with empty maximum zero. The weights are constant on each type, vanish on points of no label and are nonincreasing in $L$. Bounding the maximum by the sum gives $v_L([n]) <= d$. Each point has weight at most $1\/L$; when $M >= L$ the label $Z$ contributes at least $1\/M$ at each of its points. Hence
+$ B_L <= M\/L, quad N_L <= u\/L, quad M >= L ==> B_L >= 1. $ <bracket-weights>
+
+Use the signed test of Section 11.1 on these weights. Alice sends $ceil(v_L(x)) in {0,dots,d}$. Substituting this for $v_L(x)$ in
+$ N_L-B_L=v_L([n])-v_L(x)-v_L(y) $
+gives Bob a lower estimate short by less than one. He signals a shortcut precisely when the estimate exceeds two. A shortcut implies $M>L$ strictly: otherwise $g <= L$ and $M <= L$ give $N_L <= 2$. Without a shortcut we have $N_L <= B_L+3$.
+
+Start with any nonempty suffix for which all earlier thresholds are strictly below $M$. Place an artificial shortcut immediately before the suffix and a nonshortcut sentinel immediately after it. Bisect, replacing the endpoint with the same answer as the queried middle index, until adjacent. The final upper endpoint $T$ is real, since the last real threshold cannot be a shortcut. All thresholds before $T$ are strictly below $M$, by the starting invariant or the final real lower shortcut. Discard them. We now have $N_T <= B_T+3$. This costs $O(b_d^2)$ bits for at most $ceil(log(d+2))$ tests. The shortcut answers need not be monotone; we require no information about later shortcuts.
+
+== One report for the entire suffix
+
+Suppose $G >= 1$ is public, $B_T <= G$ and $N_T <= G+3$. We show how both players can obtain estimates
+$ |hat(B)_L-B_L| <= G\/8 quad "for every remaining" L >= T $ <suffix-estimate>
+in $O(b_d^2+e_p)$ bits. The key is to use one tuple whose positions have nested sets of active thresholds.
+
+For each type $C$ and each suffix threshold $D$ give the symbol $(C,D)$ mass
+$ |C|(v_D(i)-v_(D^+)(i)), quad i in C, $
+where $D^+$ denotes the successor, with zero weights at the upper sentinel. Omit zero masses. A symbol is active at $L$ if $L <= D$. Telescoping over $D >= L$ gives active mass $|C| v_L(i)$ for the type. The total mass is $W=v_T([n]) <= d$. Put $W_*=max(W,G)$ and add a never-active dummy of mass $W_*-W$ if positive. There are at most $p(d+1)+1$ symbols. Even if $W=0$, the new total is positive.
+
+Put
+$ A_0=1024 ceil(b_d), quad m=ceil(A_0 W_*\/G), quad a_0=m G\/W_*. $
+Then $A_0 <= a_0 <= A_0+1$ and $m <= A_0 d+1$. Sample $m$ independent symbols in proportion to their masses. For each public label $S$ with $v_T(S) <= G$ and each suffix threshold $L$, count the positions active at $L$ whose type is contained in $S$, writing $D_(S,L)$ for this count. Each type lies wholly inside or outside $S$, so the mean is $mu=m v_L(S)\/W_* <= a_0$. Require each such count to differ from its mean by at most $a_0\/8$.
+
+For a sum $D'$ of independent indicators of mean $mu <= a_0$, multiplying moments and using $1+z <= exp(z)$ gives, for $0<t<3$,
+$ op("E") exp(plus.minus t(D'-mu)) <= exp(mu(exp(plus.minus t)-1 minus.plus t)) <= exp((a_0 t^2) / (2(1-t\/3))). $
+The last step bounds absolute values in the series using $j! >= 2 dot 3^(j-2)$ for $j >= 2$. Markov's inequality with $t=3\/25$ gives failure probability at most $2 exp(-3a_0\/400)$ for a single count. Since $3 dot 1024\/400 > 7 ln 2$, the union bound over the tests is at most $2d(d+1)(2d)^(-7)<1\/2$. Condition on their simultaneous success. The truth $Z$ is eligible, and all real positions are active at $T$, so on _every_ retained tuple $D_(Z,T) <= 9a_0\/8$.
+
+For any fixed legal $U$ score each real symbol by $|C inter U|\/|C|$ and the dummy by zero. The unconditioned mean score sum is $m N_T\/W_*$ by telescoping. The conditional mean is at most
+$ 2m N_T\/W_* <= 2a_0(G+3)\/G <= 8a_0. $
+As in Section 13.2, compress the conditional count vectors, this time retaining the threshold as part of each symbol. Rounding gives $m s$ tuple copies with $s <= p(d+1)+2$ and mean score sum at most $8a_0+1$. The same public law works for every such $U$; only the score sum uses a mean, not the simultaneous count guarantees.
+
+Pair the copies with the $m$ common thresholds $j\/m$ of @type-sign, using $00$ on the dummy. At a real position the private quantities are $|C inter x|\/|C|$ and $|C without y|\/|C|$. Exactly the positions with $C subset.eq Z$ give $10$, _before_ any filtering by activity. Indeed they give $(1,0)$, and otherwise the second quantity exceeds the first by $|C inter U|\/|C|$ or equals it. The grid adds at most one to the mean $01$ count. Apply Lemma 16 with
+$ N=m^2 s, quad P_1=9a_0\/8, quad K_1=8a_0+2. $
+Since $a_0=O(b_d)$, $log(2m)=O(b_d)$ and $log(2N)=O(b_d+e_p)$, this costs $O(b_d^2+e_p)$ bits. For each $L$ the players count the reported positions active at $L$, obtaining $D_(Z,L)$. Set $hat(B)_L=(W_*\/m)D_(Z,L)$. The error bound on this tuple gives @suffix-estimate since $(W_*\/m)a_0=G$. Input-dependent choice of the tuple is harmless: all the eligible labels at all the thresholds passed the tests on each tuple.
+
+== Reducing the error scale
+
+Begin with the whole list and $G=2^(ceil(log d))$. Maintain that all skipped thresholds are strictly below $M$ and every remaining $B_L <= G$, initially true by the total weight bound. Use Section 14.1 to obtain a suffix starting at $T$ with $N_T <= G+3$, then Section 14.2 to estimate the whole suffix.
+
++ If $G >= 4$, discard through the last $L$ with $hat(B)_L>3G\/8$, discarding nothing if absent. Such an $L$ has $B_L>G\/4 >= 1$, so $M>L$ by @bracket-weights. This cannot discard the last real threshold. All remaining $B_L$ are at most $3G\/8+G\/8=G\/2$. Halve $G$ and repeat.
++ For $G=1$ or $2$ the errors are at most $1\/4$. Choose the largest remaining $L$ with $hat(B)_L >= 3\/4$, if any. Then $B_L >= 1\/2$, so $M >= L\/2$. If $M >= T$ then $M$ itself is a remaining threshold and $B_M >= 1$, so it qualifies even at equality. Thus $M <= L$, also true if $M<T$. Since $g <= L$ we have $L\/2 <= u <= 2L$. Return $lambda=L\/2$.
++ If no threshold qualifies at this last scale, no positive $M >= g$ is possible: it would be listed and all skipped thresholds are _strictly_ below $M$. If $g>0$ then $g <= u < 2g$; return $lambda=g$. Otherwise $M=0$ and both return zero.
+
+There are at most $1+ceil(log d)$ iterations, each costing $O(b_d^2+e_p)$ bits including the signed tests. This proves Theorem 18. $square$
+
+== Colour at all sizes
+
+*Theorem 19 (all sizes).* For arbitrary assigned colours the deterministic cost is
+$ O((q+b_d)b_d^2+e_p b_d). $
+On the full layers let $R$ be public-coin cost at pointwise error at most $1\/3$ on the promise, and let a real matrix of rank $r$ on the full product take values in $[0,1]$ everywhere and approximate the colour within $1\/3$ on the promise. With $H=min(1+R,log^2(2+r))$ the cost is
+$ O((H+b_d)b_d^2+e_p b_d), $
+in particular $O(H b_d^2)$ when $H >= b_d$ and $e_p=O(H b_d)$.
+
+_Proof._ Run Theorem 18. If $u=0$ then $Z=emptyset$ and its colour is public. Otherwise retain exactly the labels with $lambda <= g+|S| <= 4lambda$. The resulting list contains $Z$. Restricting incidence patterns to the retained labels can merge them or make them empty but cannot increase their number. A layer packing on the sublist is a packing on the original list with the same core and budgets. Thus Theorem 17 _before comparison_, at ratio four, costs at most $O(q b_d^2+e_p)$ additional bits, even on the inputs restricted by the transcript. Add the bracket cost and apply Theorem 11 only to the original full layers. $square$
+
+The conclusion uses a public list of attainable intersections, not just a low-rank approximation to a general communication matrix. Even for polynomially many types the bracket contributes $O(b_d^3)$, which need not be $O(H b_d^2)$ for small $H$.
+
 = Open questions
 
 + The constants. The proof gives $30 b^2 + 6$. On the small random instances tried in `Check.py` (ground sets of at most $10$ elements) the protocol never used more than $4 b^2$ bits; this is a remark about small instances only. Is $b^2 + O(b)$ achievable?
 + Promises. Which restrictions on the product (for instance, unions of few product sets) still allow $"polylog"(d)$ bits? For the decision problem of Section 5 on full cubes the answer is: those with $B = "polylog"(d)$. Can the factor $log^2 d$ in Corollary 6 be lowered?
 + Layers. Can the quadratic dependence on $h$ in Theorem 7 or on $q$ in Theorem 10 be improved? What characterizes lists allowing polylogarithmic recovery beyond the load criterion?
-+ Colour on unrestricted layers. Can one achieve $O(q b_d^2)$ bits for every list, or even a polynomial in $q$ and $b_d$ alone? Theorem 13 needs a suitable dictionary for the first rate. Can one instead eliminate far opposite pairs adaptively, avoiding both the window and the logarithmic support cost of Theorem 15?
++ Colour on unrestricted layers. Can one achieve $O(q b_d^2)$ bits for every list, or even a polynomial in $q$ and $b_d$ alone? Theorem 19 removes the size window, but pays $e_p b_d$ for the number of types and $b_d^3$ for the scale search. Can the dependence on $p$ be removed even in Theorem 17? For polynomially many types, can one avoid the extra logarithm when $q<b_d$?
 + Randomized protocols. Is the randomized complexity $O(b)$, or $O(b log b)$?
 + Many parties. Is the dependence $p^2 b^2$ of the remark in Section 4 necessary, and what happens in the number-on-forehead model?
 + Efficiency. Can the players compute their messages in time polynomial in $b$ and the description of their own input, given suitable access to the families?
 
 = Lean formalization
+
+For Sections 13–14, `AllSizes.lean` proves ordered descent through a supplied monotone formula, the aligned unary advantage and recovery bound, the charging inequality for a disjoint matching, and the physical flag calculation. It proves bisection without monotonicity, halving with a strict cutoff, the inclusive terminal bracket, retention of the truth and the type bound, and the final cost reductions. The shallow formula construction, simultaneous concentration and assembly of the protocols remain on paper.
 
 For Sections 11–12, `Window.lean` proves the residual-cover charges, adjacent bracket and shortcut implications, the restart bound and fine-pass inequality, conditional load, threshold roles, elimination of separated pairs, private packing budgets and the incidence and separation estimates for the window. It takes the numerical accuracy and simultaneous list guarantees as hypotheses. Their construction and the end-to-end bit bounds are proved on paper.
 
@@ -716,4 +860,6 @@ For Sections 8–10 the script also checks the layer packing budget, the core-co
 \[12\] Z. Bar-Yossef, T. S. Jayram, R. Kumar and D. Sivakumar. _An information statistics approach to data stream and communication complexity._ Journal of Computer and System Sciences 68(4):702–732, 2004; conference version in FOCS 2002. \
 \[13\] V. Kaibel and S. Weltge. _A short proof that the extension complexity of the correlation polytope grows exponentially._ Discrete & Computational Geometry 53:397–401, 2015. \
 \[14\] P. Borwein and T. Erdélyi. _Polynomials and Polynomial Inequalities._ Graduate Texts in Mathematics 161, Springer, 1995. \
-\[15\] N. Nisan and M. Szegedy. _On the degree of Boolean functions as real polynomials._ Computational Complexity 4(4):301–313, 1994.
+\[15\] N. Nisan and M. Szegedy. _On the degree of Boolean functions as real polynomials._ Computational Complexity 4(4):301–313, 1994. \
+\[16\] L. G. Valiant. _Short monotone formulae for the majority function._ Journal of Algorithms 5(3):363–366, 1984, doi:10.1016/0196-6774(84)90016-6. \
+\[17\] M. Karchmer and A. Wigderson. _Monotone circuits for connectivity require super-logarithmic depth._ SIAM Journal on Discrete Mathematics 3(2):255–265, 1990, doi:10.1137/0403021.

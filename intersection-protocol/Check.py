@@ -815,6 +815,91 @@ def check_window():
     return f"window: {cases} far-pair separation tests; role grids and missing loads"
 
 
+def check_all_sizes():
+    """Exercise every admissible rounding decision, including both equality cases."""
+    for words in product(range(8), repeat=4):
+        pairs = tuple(zip(words[::2], words[1::2]))
+        positives = max((x & ~y).bit_count() for x, y in pairs)
+        shift = math.ceil(sum((y & ~x).bit_count() for x, y in pairs) / 2) + 1
+        leaves = [(x, y) for x, y in pairs if x.bit_count()+shift > y.bit_count()]
+        assert leaves
+        for x, y in leaves:
+            assert (x ^ y).bit_count() <= 2*positives + shift-1
+
+    # Nonmonotone shortcut: a singleton within truth, four pairs outside it.
+    long = (1 << 8)-1
+    difficult = (long, 1, 3 << 8, 3 << 10, 3 << 12, 3 << 14)
+    cases = [(16, 8, difficult, long, long)]
+    for g in range(5):
+        for labels in ((0,), (0, 1, 3, 7, 15), (1, 2, 4, 8, 16, 32, 63, 127)):
+            for z in labels:
+                m = z.bit_count()
+                x = (1 << 7)-1
+                y = z | (((1 << (7-m))-1) << 7)
+                cases.append((14+g, 7, labels, x, y))
+
+    branches = set()
+    for n, k, labels, x, y in cases:
+        g, z = n-2*k, x & y
+        assert (x | y).bit_length() <= n and x.bit_count() == y.bit_count() == k and z in labels
+        u = g+z.bit_count()
+        limits = sorted({g, *(s.bit_count() for s in labels)} - {0})
+        limits = [a for a in limits if a >= g]
+        values, shortcuts = [], []
+        for limit in limits:
+            weights = [max((Fraction(1, s.bit_count()) for s in labels
+                            if s.bit_count() >= limit and (s >> i) & 1), default=0)
+                       for i in range(n)]
+
+            def mass(word):
+                return sum(w for i, w in enumerate(weights) if (word >> i) & 1)
+
+            value, missing = mass(z), mass(~(x | y))
+            score = sum(weights) - math.ceil(mass(x)) - mass(y)
+            assert score <= missing-value < score+1
+            assert limit < z.bit_count() if score > 2 else missing <= value+3
+            values.append(value)
+            shortcuts.append(score > 2)
+        if labels == difficult:
+            assert shortcuts == [False, True, False]
+        if not limits:
+            assert not u
+            continue
+
+        def bracket(start, cap):
+            lo, hi = start-1, len(limits)
+            while hi-lo > 1:
+                mid = (lo+hi)//2
+                if shortcuts[mid]:
+                    lo = mid
+                else:
+                    hi = mid
+            assert hi < len(limits) and max(values[hi:]) <= cap
+            if hi:
+                assert limits[hi-1] < z.bit_count()
+            # Enumerate every possible last trigger under independent ±cap/8 errors.
+            threshold = Fraction(3*cap, 8) if cap >= 4 else Fraction(3, 4)
+            for last in range(len(limits)-1, hi-2, -1):
+                if last >= hi:
+                    upper = values[last]+Fraction(cap, 8)
+                    if upper < threshold or (cap >= 4 and upper == threshold):
+                        continue
+                if cap >= 4:
+                    bracket(last+1, cap//2)
+                else:
+                    out = Fraction(limits[last], 2) if last >= hi else g
+                    branches.add((last >= hi, bool(out)))
+                    assert out <= u <= 4*out
+                if last >= hi:
+                    lower = values[last]-Fraction(cap, 8)
+                    if lower > threshold or (cap < 4 and lower == threshold):
+                        break
+
+        bracket(0, 1 << (len(labels)-1).bit_length())
+    assert branches == {(True, True), (False, True), (False, False)}
+    return f"all sizes: aligned unary leaves, nonmonotone shortcuts and {len(cases)} brackets"
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("run with assertions enabled")
@@ -823,7 +908,7 @@ if __name__ == "__main__":
     for fn in (lambda: check_protocol(rng), lambda: check_trivial(rng), check_arithmetic,
                lambda: check_encodings(rng), lambda: check_promise_protocol(rng),
                lambda: check_rectangles(rng), lambda: check_derivative(rng), check_promise_arith,
-               check_layers, check_signed_layers, check_window):
+               check_layers, check_signed_layers, check_window, check_all_sizes):
         t0 = time.time()
         msg = fn()
         print(f"{msg}  [{time.time() - t0:.1f}s]")

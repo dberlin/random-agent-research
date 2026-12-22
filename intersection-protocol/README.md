@@ -100,6 +100,14 @@ take time polynomial in `|X|`, `|Y|`, not in `b`. A polylogarithmic bound in `d`
 results (Proposition 4); we are not aware of the bound `O(log² d)` of Theorem 1, with the optimal
 exponent `2`, in the literature.
 
+- **All sizes.** Write `b = log(2d)` and `e = log(2+p)` for `p` nonempty
+  incidence patterns. Aligned unary comparison makes the incidence cost additive
+  on a ratio-`ρ` window: `O(ρ H b² + e)`. Without any size restriction,
+  a protocol distinguishes zero from a common factor-four bracket for
+  `n−2k + |X ∩ Y|` in `O(b³ + eb)` bits. Thus both players learn the colour in
+  `O((H+b)b² + eb)` bits. The comparison defining `H` uses the original full
+  layers, not a privately restricted transcript.
+
 ## Lean formalization
 
 | Paper | Statement | Lean theorem | File |
@@ -127,6 +135,7 @@ exponent `2`, in the literature.
 | Theorem 12 | Verification of whole blocks from the tuple purity and count bounds. | `Threshold.verified_recovery` | `Threshold.lean` |
 | Theorem 13 | Residual cover charge, shortcut bracket, restart bounds, one fine pass and conditional load. | `Window.Cover.verified_step`, `Window.bracket_exit`, `Window.restart_bound`, `Window.Cover.fine_pass`, `Window.conditional_load` | `Window.lean` |
 | Theorems 14–15 | Role tests, simultaneous separation, private packing budgets, physical loads and window separation. The sampling of successful lists and bit costs remain on paper. | `Window.role_test`, `Window.select_separators`, `Window.private_budgets`, `Window.window_loads`, `Window.window_separation` | `Window.lean` |
+| All sizes | Unary descent and recovery, disjoint petal charging, nonmonotone bisection, bracket and type retention, cost reductions. Formula depth and simultaneous sampling remain on paper. | `AllSizes.aligned_report`, `AllSizes.matching_charge`, `AllSizes.restore_suffix`, `AllSizes.halve`, `AllSizes.terminal_bracket`, `AllSizes.types_restrict`, `AllSizes.target_cost` | `AllSizes.lean` |
 
 The constant proved in Lean is exactly the paper's: `30 b² + 6` with `b = Nat.clog 2 d`.
 `Axioms.lean` prints the axioms of the main theorems: all use only `propext`, `Classical.choice`

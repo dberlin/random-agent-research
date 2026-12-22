@@ -6,11 +6,25 @@ import Layer
 import Threshold
 import Schedule
 import Window
+import AllSizes
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
 
 open IntersectionProtocol
+
+#print axioms AllSizes.Formula.ordered
+#print axioms AllSizes.unary_advantage
+#print axioms AllSizes.aligned_report
+#print axioms AllSizes.matching_charge
+#print axioms AllSizes.physical_flag
+#print axioms AllSizes.restore_suffix
+#print axioms AllSizes.halve
+#print axioms AllSizes.terminal_bracket
+#print axioms AllSizes.types_restrict
+#print axioms AllSizes.retain_window
+#print axioms AllSizes.all_size_cost
+#print axioms AllSizes.target_cost
 
 #print axioms solvable_iff_protocol
 #print axioms Solvable.card_le_pow
