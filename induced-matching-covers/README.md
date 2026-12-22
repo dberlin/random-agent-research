@@ -24,13 +24,38 @@ particular if every matching has at least `v/4` edges.
 | Theorem 1(b), proof | The bipartite double cover. | `isInducedPartition_lift`, `card_lift` | `DoubleCover.lean` |
 | Inequality (12) | The counting inequality in the proof of Proposition 5. | `node_ineq` | `Numeric.lean` |
 
-Both bounds are attained: by the hypercube `Q_k` (bipartite, `t = 2k`, `v = 2^k`) and, for even
-`k`, by `Q_k` with two antipodal matchings added (`t = 2k + 2`), for instance `K_4` (`k = 2`) and
-the Clebsch graph (`k = 4`, `v = 16`, `t = 10`). By Theorem 3(b) of the paper (not formalized),
-these are the only graphs and partitions attaining them.
+Multicovers. A list of `r` induced matchings (repetitions and empty entries allowed) is an
+`ℓ`-fold cover if every edge lies in exactly `ℓ ≥ 1` of them; put `T = r/ℓ` and suppose
+`m ≥ v T/4`.
 
-Every theorem in the table depends only on `propext`, `Classical.choice` and `Quot.sound`
-(`Headline.lean` ends with `#print axioms` for the headline theorems). There is no `sorry`, no
+| Paper | Statement | Lean theorem | File |
+|---|---|---|---|
+| Theorem 3(a), integral `T` | `T ≤ 2 log₂ v` for bipartite `G`, `T ≤ 2 log₂ (2v)` in general. | `cover_exact`, `cover_general_exact` (with `r = T ℓ`, `T : ℕ`); `cover_exact'`, `cover_general_exact'` (with `ℓ ∣ r` and `T = r/ℓ` real) | `CoverHeadline.lean` |
+| Theorem 3(a), every `T` | The same bounds for every `T = r/ℓ`. | `frac_exact`, `frac_general_exact` (proved as `bipartite_frac`) | `FracHeadline.lean`, `Lemma13.lean` |
+| Lemmas 6, 7, 10 and Proposition 11 for covers | `ℓ`-fold versions with `x_e = d_u + d_w - T`: `ℓ (2 - x_e)` coordinates split `e`; the modified codes differ in `ℓ (D_e - x_e)` coordinates; the good coordinate; `R(U) ≤ 3 |U| log₂ K(U)` with `s_y = 2 d_y - T`. | `ten_iff_cov`, `nsplit_eq_cov`, `xT_le_one`, `card_W_true_cov`, `card_W_ne_cov`, `exists_good_col_cov`, `RT_le`, `RT_univ_ge`, `bipartite_cover_exact` | `Cover.lean` |
+| Proposition 12 | `Φ(U) ≤ |U| log₂ K(U)` for the potential with charges at receivers; inequalities (6), (7). | `Phi_le` (with `charge_le`, `Phi_decomp`, `exists_good_col_charge`) | `Fractional.lean` |
+| Inequalities (9) | Lower bounds for `f` and `g`. | `gF_ge_four_thirds`, `gF_ge_sub_two`, `fF_ge_half`, `fF_ge_two_thirds` | `Fractional.lean` |
+| Lemma 13 | If `4m ≥ vT`, then `C(V) ≥ λ (ν + k S)`; identity (8). | `lemma13` (with `sum_xR`, `sum_xR_split`, `nPos_eq`, `even_count`, `even_vertex`, `odd_scalar`) | `Lemma13.lean` |
+| Theorem 1(a) and Theorem 3(a), integral `T`, for a `SimpleGraph` with `G.Colorable 2` | As above, stated for a 2-colourable simple graph. | `bipartite_graph_exact`, `bipartite_graph_cover_exact` | `Corollary2.lean` |
+
+Corollary 2 and the examples.
+
+| Paper | Statement | Lean theorem | File |
+|---|---|---|---|
+| Corollary 2, bounds | If every one of `t` induced matchings partitioning `G` has at least `n/4` edges, then `t ≤ 2 log₂ n + 2`, and `t ≤ 2 log₂ n` if `G` is bipartite. | `cor2_general`, `cor2_bipartite` | `Corollary2.lean` |
+| Corollary 2, equality | For `n = 2^k ≥ 4` the largest `t` of a bipartite `(n/4, t)`-RS graph on `n` vertices is `2k`; for `n = 4^j ≥ 4` the largest `t` of an `(n/4, t)`-RS graph on `n` vertices is `2 log₂ n + 2`. | `cor2_bipartite_max`, `cor2_general_max` (as `IsGreatest` on the vertex type `Fin k → Bool`) | `Corollary2.lean` |
+| Section 7 | The `2k` matchings `M_(i,p)` partition `Q_k` into induced matchings of size `2^k/4`; for even `k` the `2k + 2` matchings of `Q_k^+` do the same; `Q_k` is bipartite and `Q_k^+` is not. | `cube_isList`, `cube_card`, `cubePlus_isList`, `cubePlus_card`, `cube_colorable`, `Qp_not_colorable` | `Hypercube.lean`, `Corollary2.lean` |
+| Lemma 15 | For `k ≥ 2` every induced matching of `Q_k` has at most `2^k/4` edges, with equality only for the `M_(i,p)`; for even `k` the same for `Q_k^+` and its `2k + 2` matchings. | `lemma15_cube`, `lemma15_cubePlus` | `Lemma15.lean` |
+
+Both bounds of Theorem 1 are attained: by the hypercube `Q_k` (bipartite, `t = 2k`, `v = 2^k`)
+and, for even `k`, by `Q_k` with two antipodal matchings added (`t = 2k + 2`), for instance `K_4`
+(`k = 2`) and the Clebsch graph (`k = 4`, `v = 16`, `t = 10`); this is formalized
+(`cor2_bipartite_max`, `cor2_general_max`). By Theorem 3(b) of the paper (not formalized), these
+are the only graphs and partitions attaining them.
+
+Every theorem in the tables depends only on `propext`, `Classical.choice` and `Quot.sound`
+(`Headline.lean`, `CoverHeadline.lean`, `Corollary2.lean`, `Lemma15.lean` and
+`FracHeadline.lean` end with `#print axioms` for their main theorems). There is no `sorry`, no
 added axiom and no `native_decide`.
 
 The development also keeps the earlier, weaker theorems `headline` (`t ≤ 2 log₂ v + 84`) and
@@ -42,25 +67,22 @@ with `pot_add`, `sum_pot_le`, in `Induction.lean` and `Numeric.lean`). The exact
 supersede them; the paper no longer describes that proof.
 
 Proved in the paper and not formalized. These proofs have been read independently but are not
-machine-checked; the Lean development covers partitions (`ℓ = 1`) and Theorem 1 only.
+machine-checked.
 
-- Theorem 3(a): for `ℓ`-fold covers by `r` induced matchings, `T = r/ℓ`, `m ≥ v T/4` implies
-  `T ≤ 2 log₂ w` for every value of `T`, where `w = v` for bipartite graphs and `w = 2v`
-  otherwise. For integral `T` this is the proof of Theorem 1 with a factor `ℓ`; for other `T` the
-  paper uses a potential in which the edges with `x_e > 0` are charged at their endpoints by
-  increments that grow with the number of such edges still inside the set (Proposition 12,
-  Lemma 13). The case `ℓ = 1` (integral `T`) is Theorem 1. This replaces the earlier bound
-  `T ≤ 2 log₂ w + 1640` for non-integral `T`.
 - Theorem 3(b), equality cases (also for `ℓ = 1`): for bipartite `G`, `T = 2 log₂ v` if and only
   if `G ≅ Q_k` (`k ≥ 1`) and the list is `ℓ` copies of each of the `2k` matchings `M_(i,p)`
   (edges in direction `i` whose endpoints have parity `p` on the other coordinates); for
   non-bipartite `G`, `T = 2 log₂ (2v)` if and only if `G ≅ Q_k^+` (`Q_k` plus antipodal edges,
-  `k` even `≥ 2`) and the list is `ℓ` copies of each of its `2k + 2` matchings. Lemma 15 proves
-  that the maximum induced matchings of `Q_k` are exactly the `2k` matchings `M_(i,p)`, a fact
-  stated without proof by Kahn and Park (arXiv:1909.04283).
+  `k` even `≥ 2`) and the list is `ℓ` copies of each of its `2k + 2` matchings. Hence also the
+  statement that equality in Corollary 2 holds only for these graphs. Only the examples with
+  `ℓ = 1` are formalized (table above).
+- Lemma 14 (the double cover of `Q_k^+` is `Q_(k+1)`). Lemma 15 is formalized without it (see the
+  paper, Section 9).
 - Corollary 16: if the fractional strong chromatic index `χ*` satisfies `4m ≥ v χ*`, then
   `χ* ≤ 2 log₂ w`, with equality only for `Q_k` (`k ≥ 2`) and `Q_k^+` (`k` even `≥ 2`), where
-  the optimal fractional colouring is unique (weight 1 on each `M_(i,p)`).
+  the optimal fractional colouring is unique (weight 1 on each `M_(i,p)`). The Lean bound
+  `frac_general_exact` applies to every `ℓ`-fold cover, but the reduction from fractional
+  colourings to covers (rationality of an optimal solution) is not formalized.
 - A stability statement for the equality cases is recorded in Section 8 as a remark **without
   proof** (the proof is not included in the paper). It has content only for large `k`: since
   `n` is an integer, every non-equality case already has `Δ ≥ log₂(1 + 2^(-k))`, which exceeds the
@@ -70,14 +92,12 @@ machine-checked; the Lean development covers partitions (`ℓ = 1`) and Theorem 
   `r = v/4 + Θ(v / log v)`. The limit is approached slowly: the instances that can be built
   have `t / log₂ v` between about `0.99` and `1.07`. The copy bijections in the construction are
   arbitrary.
-- Proposition 5: `t (1 + ε)(1 + ε t) ≤ 2 log₂ w + √(8 ln w)` for `m = (1 + ε) t v/4`; in the
-  limit `c + a c² ≤ 2`, so the construction cannot be extended to `c = 2`. The construction
-  lies strictly below this curve (its `a` is at most `0.56` times the bound); whether the curve
-  is attained for `1 < c < 2` is open.
+- Proposition 5 (except inequality (12)): `t (1 + ε)(1 + ε t) ≤ 2 log₂ w + √(8 ln w)` for
+  `m = (1 + ε) t v/4`; in the limit `c + a c² ≤ 2`, so the construction cannot be extended to
+  `c = 2`. The construction lies strictly below this curve (its `a` is at most `0.56` times the
+  bound); whether the curve is attained for `1 < c < 2` is open.
 - The entropy form of Proposition 11 (the code of a uniformly random vertex has entropy at least
-  `t/2` under the hypotheses of Theorem 1(a)).
-- Corollary 2 and the examples of Section 7 (hypercube, hypercube with antipodal matchings),
-  which `Check.py` verifies for small dimensions.
+  `t/2` under the hypotheses of Theorem 1(a)), and the corresponding remark after Proposition 12.
 
 ## Relation to earlier work
 
@@ -95,7 +115,7 @@ a family for every `1 < c < 2` in the limit. We did not find these results, the 
 non-integral `T` or the equality cases in the literature; the search was not exhaustive and is not
 a proof of priority (Section 1 of the paper).
 
-## Definitions (`Basic.lean`, `Split.lean`, `Induction.lean`, `Swap.lean`, `Exact.lean`, `DoubleCover.lean`)
+## Definitions
 
 - A bipartite graph with sides `α`, `β` (finite types) is `E : Finset (α × β)`; its vertices are
   all of `α ⊕ β`, so `v = Fintype.card α + Fintype.card β`.
@@ -114,6 +134,20 @@ a proof of priority (Section 1 of the paper).
 - General graphs: `G : SimpleGraph V`, classes `M : Fin t → Finset (Sym2 V)`; `liftE`, `liftM`
   are the bipartite double cover and the lifted classes.
 
+- Covers (`Cover.lean`): `IsInducedCover E ℓ M` replaces "exactly one" by "exactly `ℓ`"
+  (`(univ.filter (fun c => e ∈ M c)).card = ℓ`). For integral `T`, `xT E T e = d_u + d_w - T`
+  with `d` the degree in `E` (the paper's `x_e`; the code difference `xe M e` equals `ℓ · xT`),
+  `ppT E T y = max(2 d_y - T, 0)` and `RT E T U` the corresponding `R(U)`.
+- Arbitrary `T` (`Fractional.lean`, `Lemma13.lean`): `T` is a real number with `r = T ℓ`;
+  `tfl T = ⌊T⌋`, `alT`, `beT`, `kap`, `laT` are `α`, `β`, `β/(1+α)`, `λ`; `IsPos`, `Recv`,
+  `SymV` are positive edges, receivers and vertices of degree `(t+1)/2`; `xR E T e` is `x_e`;
+  `pc E T U y` is `p_y`; `fF`, `gF` are `f`, `g`; `Cpot` and `Phi` are `C(U)` and `Φ(U)`;
+  `nu`, `nPos`, `Sdev` are `ν`, `P`, `S`.
+- Hypercubes (`Hypercube.lean`): `Cube k = Fin k → Bool`; `Q k` and `Qp k` are `Q_k` and
+  `Q_k^+` as `SimpleGraph`s; `cubeM k i p` and `antiM k p` are `M_(i,p)` and the antipodal
+  matchings; `IsInducedList G N` says that a family of edge sets of `G` consists of induced
+  matchings partitioning the edges.
+
 Differences between the formal proofs and the text are listed in Section 9 of the paper.
 
 ## Files
@@ -129,6 +163,14 @@ Differences between the formal proofs and the text are listed in Section 9 of th
 | `Exact.lean` | Lemma 9(b), Proposition 11, the end of the proof; Theorem 1(a) as `bipartite_exact`. |
 | `DoubleCover.lean` | The bipartite double cover. |
 | `Headline.lean` | Theorem 1(a) and (b) (`headline_exact`, `headline_general_exact`), the earlier `+ 84` statements, `#print axioms`. |
+| `Cover.lean` | Lemmas 6, 7, 10 and Proposition 11 for `ℓ`-fold covers; Theorem 3(a) for bipartite graphs and integral `T` (`bipartite_cover_exact`). |
+| `CoverHeadline.lean` | Theorem 3(a) for integral `T` (`cover_exact`, `cover_general_exact` and primed forms), the lift of covers to the double cover, `#print axioms`. |
+| `Fractional.lean` | The potential `Φ` for arbitrary `T`, inequalities (6), (7), (9), Proposition 12 (`Phi_le`). |
+| `Lemma13.lean` | Identity (8), Lemma 13 (`lemma13`), Theorem 3(a) for bipartite graphs and every `T` (`bipartite_frac`). |
+| `FracHeadline.lean` | Theorem 3(a) for every `T` (`frac_exact`, `frac_general_exact`), `#print axioms`. |
+| `Hypercube.lean` | `Q_k`, `Q_k^+`, the matchings `M_(i,p)` and the antipodal matchings; they partition the edges into induced matchings of size `2^k/4`. |
+| `Corollary2.lean` | Theorem 1(a) and Theorem 3(a) (integral `T`) for 2-colourable simple graphs; Corollary 2 with its equality cases; `Q_k^+` is not bipartite; `#print axioms`. |
+| `Lemma15.lean` | Lemma 15 for `Q_k` and `Q_k^+`, `#print axioms`. |
 | `Check.py` | Finite checks, standard library only: the hypercube examples for `k ≤ 8`, with and without antipodal matchings (including `K_4` and the Clebsch graph); the construction of Section 6 for `(q, d) = (5,1), (6,1), (7,1), (9,2)`, built from the definitions and checked edge by edge (`v = 660, 3600, 16800, 154560`, `t = 10, 12, 14, 18`, `r = 171, 940, 4380, 39200`); Lemma 6, inequality (12) and the split lemma of the earlier proof on 47 bipartite instances; the induction of the earlier `+ 84` proof run as an algorithm on them; the trade-off on a grid. Exact fractions for weights, floating point for entropy terms; not part of any proof, and it does not test the arguments of Sections 4 and 8 of the paper. Run with `python Check.py` (under ten seconds). |
 | `work/` | Scratch files; not part of the build. |
 
