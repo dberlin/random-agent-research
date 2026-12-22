@@ -1,0 +1,12 @@
+name = "gamma2Protocols"
+version = "0.1.0"
+defaultTargets = ["Gamma2Protocols"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "Gamma2Protocols"
+roots = ["Walsh", "Tree", "TwoRound", "Completion", "Agreement", "XorBound", "Hadamard", "Axioms"]
