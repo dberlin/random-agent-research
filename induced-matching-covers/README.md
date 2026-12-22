@@ -1,7 +1,8 @@
 # Graphs whose edges split into induced matchings of average size n/4 have at most 2 log₂ n + 2 matchings
 
 Paper: `Paper.typ` / `Paper.pdf`. Lean 4 / Mathlib formalization: the `.lean` files in this
-directory, all in the namespace `InducedMatchingCovers`. Finite checks: `Check.py`.
+directory, all in the namespace `InducedMatchingCovers`. Finite checks: `Check.py`. Computations used in
+the proofs of Sections 10 to 12: `CoverCertificates.py`.
 
 ## Results
 
@@ -47,6 +48,18 @@ Corollary 2 and the examples.
 | Section 7 | The `2k` matchings `M_(i,p)` partition `Q_k` into induced matchings of size `2^k/4`; for even `k` the `2k + 2` matchings of `Q_k^+` do the same; `Q_k` is bipartite and `Q_k^+` is not. | `cube_isList`, `cube_card`, `cubePlus_isList`, `cubePlus_card`, `cube_colorable`, `Qp_not_colorable` | `Hypercube.lean`, `Corollary2.lean` |
 | Lemma 15 | For `k ≥ 2` every induced matching of `Q_k` has at most `2^k/4` edges, with equality only for the `M_(i,p)`; for even `k` the same for `Q_k^+` and its `2k + 2` matchings. | `lemma15_cube`, `lemma15_cubePlus` | `Lemma15.lean` |
 
+Orders beyond the equality cases, for `T = 2k` with an integer `k ≥ 2` (Sections 9 to 13 of the
+paper). In this table `G` is bipartite and `k`-regular with a list of `2kℓ` induced matchings
+covering every edge exactly `ℓ ≥ 1` times.
+
+| Paper | Statement | Lean theorem | File |
+|---|---|---|---|
+| Proposition 17 | For every `k ≥ 2` and `ℓ` there is such a `G` with `3·2^(k-1)` vertices; for `k ≥ 3` every matching has `n/4` edges. | `second_family` (with `Hx_card`, `Hx_colorable`, `Hx_degree`, `Hx_isList`, `Hx_class_card`, `IsInducedList.repeat_cover`) | `SecondFamily.lean` |
+| Lemma 18, in part | With `X_y` the indices covering `y`: `\|X_y\| = ℓ·deg y`; the two ends of an edge are covered together at exactly the `ℓ` indices of the edge and both missed at exactly `ℓ` indices; edges sharing a vertex have disjoint index sets; two vertices of one side have at most two common neighbours; in a four-cycle the indices of an edge are those missing both ends of the opposite edge. | `card_cov`, `cov_inter_cov`, `card_cls`, `card_missed`, `cls_disjoint`, `codeg_left`, `codeg_right`, `square_cls` | `Regular.lean` |
+| Inequality (14) | `2 \|F(U)\| ≤ \|U\| log₂ \|U\|`; if every vertex of `U` has at least `d` neighbours in `U`, then `\|U\| ≥ 2^d`. | `subset_bound`, `min_degree_order` | `Regular.lean` |
+| Lemma 22 | No five vertices of one side have each at least three neighbours among the same five vertices of the other side. | `no_five_rows` | `Regular.lean` |
+| Corollary 26, first statement, `2 ≤ k ≤ 4` | `G` has `2^k` or at least `3·2^(k-1)` vertices. | `regular_second_order` | `Regular.lean` |
+
 Both bounds of Theorem 1 are attained: by the hypercube `Q_k` (bipartite, `t = 2k`, `v = 2^k`)
 and, for even `k`, by `Q_k` with two antipodal matchings added (`t = 2k + 2`), for instance `K_4`
 (`k = 2`) and the Clebsch graph (`k = 4`, `v = 16`, `t = 10`); this is formalized
@@ -54,8 +67,8 @@ and, for even `k`, by `Q_k` with two antipodal matchings added (`t = 2k + 2`), f
 are the only graphs and partitions attaining them.
 
 Every theorem in the tables depends only on `propext`, `Classical.choice` and `Quot.sound`
-(`Headline.lean`, `CoverHeadline.lean`, `Corollary2.lean`, `Lemma15.lean` and
-`FracHeadline.lean` end with `#print axioms` for their main theorems). There is no `sorry`, no
+(`Headline.lean`, `CoverHeadline.lean`, `Corollary2.lean`, `Lemma15.lean`,
+`FracHeadline.lean`, `SecondFamily.lean` and `Regular.lean` end with `#print axioms` for their main theorems). There is no `sorry`, no
 added axiom and no `native_decide`.
 
 The development also keeps the earlier, weaker theorems `headline` (`t ≤ 2 log₂ v + 84`) and
@@ -66,8 +79,8 @@ argument (bands of codes, Claims A and B: `Bound.lean`, `level0` and `levelB` in
 with `pot_add`, `sum_pot_le`, in `Induction.lean` and `Numeric.lean`). The exact theorems
 supersede them; the paper no longer describes that proof.
 
-Proved in the paper and not formalized. These proofs have been read independently but are not
-machine-checked.
+Proved in the paper and not formalized. The proofs in Sections 1 to 8 have been read
+independently; none of the following is machine-checked.
 
 - Theorem 3(b), equality cases (also for `ℓ = 1`): for bipartite `G`, `T = 2 log₂ v` if and only
   if `G ≅ Q_k` (`k ≥ 1`) and the list is `ℓ` copies of each of the `2k` matchings `M_(i,p)`
@@ -77,7 +90,7 @@ machine-checked.
   statement that equality in Corollary 2 holds only for these graphs. Only the examples with
   `ℓ = 1` are formalized (table above).
 - Lemma 14 (the double cover of `Q_k^+` is `Q_(k+1)`). Lemma 15 is formalized without it (see the
-  paper, Section 9).
+  paper, Section 14).
 - Corollary 16: if the fractional strong chromatic index `χ*` satisfies `4m ≥ v χ*`, then
   `χ* ≤ 2 log₂ w`, with equality only for `Q_k` (`k ≥ 2`) and `Q_k^+` (`k` even `≥ 2`), where
   the optimal fractional colouring is unique (weight 1 on each `M_(i,p)`). The Lean bound
@@ -98,6 +111,23 @@ machine-checked.
   bound); whether the curve is attained for `1 < c < 2` is open.
 - The entropy form of Proposition 11 (the code of a uniformly random vertex has entropy at least
   `t/2` under the hypotheses of Theorem 1(a)), and the corresponding remark after Proposition 12.
+- Theorem 32 for `k = 5` and `k = 6` (**computer-assisted**): a bipartite `k`-regular graph with an
+  `ℓ`-fold cover by `2kℓ` induced matchings has `2^k` or at least `3·2^(k-1)` vertices. (For
+  `2 ≤ k ≤ 4` the bound is formalized, see above; that `2^k` occurs only for `Q_k` is
+  Theorem 3(b).)
+- Theorem 31 (**computer-assisted**): for `k ≥ 6`, a nonempty subgraph of minimum degree at least
+  `6` of such a graph has exactly `64`, exactly `91` or at least `93` vertices, and with `64` it is
+  a 6-cube. Whether the orders `91`, `93`, `94`, `95` occur is open in the paper.
+- Theorems 24 and 25, Corollary 26 for `k = 5` and for covers with fewer than `10ℓ` bad
+  coordinates, Lemmas 19 to 21, 23 and 27 to 30, and the statements of Lemma 18 about the codes
+  `Z_y` and the sets `J_e`. Theorem 25(a) for `d = 5`, and therefore Theorem 25(b) for `d ≥ 5` and
+  Corollary 26 for `k = 5` and (for every `k ≥ 5`) for covers with fewer than `10ℓ` bad coordinates,
+  are **computer-assisted**; Theorem 25(a) for `d = 5`, Lemma 21 and Lemmas 23 and 27 to 30 use
+  `CoverCertificates.py`.
+- Theorem 33 with Lemmas 34 to 38 (no computation): for `k ≥ 2` and a graph with an `ℓ`-fold cover by
+  `2kℓ` induced matchings and `2m ≥ kv > 0`, put `n = v` if it is bipartite and `n = 2v` otherwise;
+  then `n = 2^k` or `log₂ n ≥ k + 10^(-15)`. It says more than integrality of `n` only for
+  `k ≥ 51`.
 
 ## Relation to earlier work
 
@@ -147,8 +177,13 @@ a proof of priority (Section 1 of the paper).
   `Q_k^+` as `SimpleGraph`s; `cubeM k i p` and `antiM k p` are `M_(i,p)` and the antipodal
   matchings; `IsInducedList G N` says that a family of edge sets of `G` consists of induced
   matchings partitioning the edges.
+- Second family (`SecondFamily.lean`): `Hx j` is the graph of Proposition 17 for `k = j + 2`, on
+  `Cube j × Fin 6`; `HxM j` its `2j + 4` matchings (`vM i p` vertical, `hM j a` by label).
+- Regular covers (`Regular.lean`): `cov M y` is the set of indices whose matching covers `y`,
+  `cls M e` the set of indices whose matching contains `e`; the hypotheses are
+  `IsInducedCover E ℓ M`, `r = 2 * k * ℓ` and `hdeg E y = k` for every vertex `y`.
 
-Differences between the formal proofs and the text are listed in Section 9 of the paper.
+Differences between the formal proofs and the text are listed in Section 14 of the paper.
 
 ## Files
 
@@ -171,7 +206,10 @@ Differences between the formal proofs and the text are listed in Section 9 of th
 | `Hypercube.lean` | `Q_k`, `Q_k^+`, the matchings `M_(i,p)` and the antipodal matchings; they partition the edges into induced matchings of size `2^k/4`. |
 | `Corollary2.lean` | Theorem 1(a) and Theorem 3(a) (integral `T`) for 2-colourable simple graphs; Corollary 2 with its equality cases; `Q_k^+` is not bipartite; `#print axioms`. |
 | `Lemma15.lean` | Lemma 15 for `Q_k` and `Q_k^+`, `#print axioms`. |
-| `Check.py` | Finite checks, standard library only: the hypercube examples for `k ≤ 8`, with and without antipodal matchings (including `K_4` and the Clebsch graph); the construction of Section 6 for `(q, d) = (5,1), (6,1), (7,1), (9,2)`, built from the definitions and checked edge by edge (`v = 660, 3600, 16800, 154560`, `t = 10, 12, 14, 18`, `r = 171, 940, 4380, 39200`); Lemma 6, inequality (12) and the split lemma of the earlier proof on 47 bipartite instances; the induction of the earlier `+ 84` proof run as an algorithm on them; the trade-off on a grid. Exact fractions for weights, floating point for entropy terms; not part of any proof, and it does not test the arguments of Sections 4 and 8 of the paper. Run with `python Check.py` (under ten seconds). |
+| `SecondFamily.lean` | The graphs of Proposition 17 and their matchings, for every `k ≥ 2` and `ℓ` (`second_family`), `#print axioms`. |
+| `Regular.lean` | Regular covers: parts of Lemma 18, inequality (14), Lemma 22, the second order for `2 ≤ k ≤ 4` (`regular_second_order`), `#print axioms`. |
+| `CoverCertificates.py` | The table `W` of Lemma 21 and the finite enumerations used in Lemmas 23, 27 to 30 and Theorems 25(a) and 32, in integers and exact fractions, standard library only; every result is compared with the list printed in the paper and an assertion fails if they differ. It is part of the proofs that quote it and is not verified in Lean. It also checks the graphs of Proposition 17 for `2 ≤ k ≤ 7`. Run with `python CoverCertificates.py` (a few seconds, one process). |
+| `Check.py` | Finite checks, standard library only: the hypercube examples for `k ≤ 8`, with and without antipodal matchings (including `K_4` and the Clebsch graph); the construction of Section 6 for `(q, d) = (5,1), (6,1), (7,1), (9,2)`, built from the definitions and checked edge by edge (`v = 660, 3600, 16800, 154560`, `t = 10, 12, 14, 18`, `r = 171, 940, 4380, 39200`); Lemma 6, inequality (12) and the split lemma of the earlier proof on 47 bipartite instances; the induction of the earlier `+ 84` proof run as an algorithm on them; the trade-off on a grid. Exact fractions for weights, floating point for entropy terms; not part of any proof, and it does not test the arguments of Sections 4 and 8 to 13 of the paper. Run with `python Check.py` (under ten seconds). |
 | `work/` | Scratch files; not part of the build. |
 
 ## Build
