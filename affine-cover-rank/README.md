@@ -23,11 +23,27 @@ set `Y ⊆ G` arbitrary, `r` = real rank of `(f(x+y))_{x∈X, y∈Y}`, and a fix
 - **Corollary 2.** If `s ≤ C log(2k)` then `k ≤ (2+r)^{D(C,δ)}`. For sign labels with
   `log k ≥ αn` and `s ≤ C₁ n`, deterministic communication of the restricted (nonconstant) table is
   `Θ(log(2+r))`. With full Walsh support and `s = O(n)`, the rank is `2^{Ω(n)}`.
+- **Theorem 5 (list bound).** For a nonzero `h` on `F_2^m` with sparsity `K` and parity tests of
+  width at most `w ≥ 1` accepting every point with probability at least `γ` under a law `μ`, with
+  `sp(hV) ≤ M` (`M ≥ 1`) for every test in the support and `P = 10 + log(M/γ) + w`:
+  `log K < 1024 w ⌈64P/γ⌉ ≤ 2^17 (w/γ) P` (the `+ w` may be dropped if `h` is nowhere zero).
+  Linear in `w`, no count of tests.
+- **Theorem 6.** For arbitrary affine pieces, with `w₀ = ⌈log(8s/δ)⌉`:
+  `log k ≤ 2^18 (w₀/δ)(8w₀ + log r)`, a single logarithm of `s`. If `s ≤ C L^B` with
+  `L = log(2k)`, then `log(2+r) ≥ L / (D log(2L))` with explicit `D = D(B, C, δ)`. This improves
+  Theorem 1 asymptotically by a factor `log(2s)`, and the squared logarithm of Theorem 4 to a single
+  one for `s ≥ L^B` with `B > 1` (the worst case over polynomially many pieces); for
+  `s ≤ L 2^{O(√log L)}` (e.g. `s = O(L)` or `s = L polylog L`) Theorem 4 remains stronger, and for
+  `s = O(L)` its polynomial bound (Corollary 2) stands.
+- **Corollary 3.** For sign labels with `log k ≥ αn` and `s` polynomial in `n` (or codimension
+  `O(log n)`), deterministic communication is `O(log(2+r) log log(4+r))`; this replaces the
+  `(log log)²` of Corollary 1 by `log log`.
 
 Scope: these are comparisons of sparsity and rank for restricted XOR tables. They are not a
 log-rank bound for general XOR functions or matrices; the communication statements need high
 support (`log k ≥ αn`), which excludes, for example, the iterated Sort functions
-(`log k = 2(2^d − 1)` on `4^d` bits). The floor `δ` must be fixed.
+(`log k = 2(2^d − 1)` on `4^d` bits). The floor `δ` must be fixed. For polynomially many pieces
+the bound is quasi-polynomial (`k ≤ (2+r)^{O(log log(4+r))}`), not a power bound.
 
 ## Lean formalization
 
@@ -40,7 +56,12 @@ support (`log k ≥ αn`), which excludes, for example, the iterated Sort functi
 | Lemma 12, Theorem 3 | Tails from the clock inequality; dyadic and greedy counts. | `clock_tail`, `tail_sum`, `dyadic_sum`, `greedy_count` | `Covers.lean` |
 | (3.1), Theorems 1–3 | Absorption and all final arithmetic. | `absorb`, `count_bound`, `binom_sum_le`, `codim_choice`, `codim_arith`, `coordinate_arith`, `coordinate_poly` | `Bounds.lean` |
 | Section 2 | Sort spectrum `(−χ₁₂ − χ₂₃ − χ₃₄ + χ₁₄)/2`, sparsity 4, `k_d = 4^{2^d−1}`. | `sort_walsh`, `sort_sp`, `sortSparsity_eq`, `sort_log_le` | `SortControl.lean` |
-| Lemmas 13–16, Theorem 4, Corollary 2 | Bad-atom divergence bound; cut and gap arithmetic; bad-offset count; retraction bookkeeping; hash budget; final absorptions. | `kl_bad_atoms_bits`, `cut_cost`, `retained_gap`, `bad_offset_count`, `retract_char`, `inconsistent_bound`, `retract_test`, `hash_budget`, `dyadic_weights`, `strong_absorb`, `strong_poly` | `Strong.lean` |
+| Lemmas 13–16, Theorem 4, Corollary 2 | Bad-atom divergence bound; cut and gap arithmetic; bad-offset count; retraction bookkeeping; hash budget; final absorptions. | `kl_bad_atoms`, `kl_bad_atoms_bits`, `cut_cost`, `retained_gap`, `bad_offset_count`, `retract_char`, `inconsistent_bound`, `retract_test`, `hash_budget`, `dyadic_weights`, `strong_absorb`, `strong_poly` | `Strong.lean` |
+| Lemma 17 | Uncertainty: `2^d ≤ \|{g ≠ 0}\| sp(g)` for `g ≠ 0`; a function vanishing outside `F` with `\|F\| sp(g) < 2^d` is zero. | `uncertainty`, `vanish_of_sparse` | `ListBound.lean` |
+| Lemma 19 | Completion: two success strips with injective restrictions extend to one table with columns in `E` and rows in `F`. | `completion` | `ListBound.lean` |
+| Lemmas 20, 21 | Erasure, discrepancy and list-size constants; Markov's inequality, union, conditioning and eightfold amplification `2^(16−224a) ≤ 2^(−128a)`. | `intersection_arith`, `markov_finset`, `pair_failure`, `failure_amplify` | `ListBound.lean` |
+| Theorem 5 | Initial miss `(1−γ)^t ≤ 2^(−32a)`; `a = 2P` admissible; `65P ≤ 2^P`; initial list `tM ≤ 2^(2P)`; recursion step (`d' ≤ d/8`, `ℓ' ≥ 1024d'`, `ℓ' > 2a'`); terminal count; final constant `1024·65 < 2^17` (needs `P/γ ≥ 1`). | `initial_miss`, `initial_a`, `sixtyfive_le`, `initial_list`, `list_step`, `list_ratio`, `terminal_accepts`, `final_bound` | `ListBound.lean` |
+| Theorem 6 | `P ≤ 8w₀ + log r` for the affine-piece tests; from `s ≤ C L^B`, `2^18 (w₀/δ)(8w₀ + log r) ≤ Q q(q+y)`; `log₂ x ≤ 4x^(1/4)`; `L/log(2L) ≤ 5700 Q² y`. | `cover_P_bound`, `onelog_input`, `logb_le_four_rpow`, `onelog_poly` | `ListBound.lean` |
 
 `Axioms.lean` prints the axioms of the main theorems: all use only `propext`, `Classical.choice`
 and `Quot.sound` (two use only `propext` and `Quot.sound`); there is no `sorry`, no added axiom
@@ -56,7 +77,12 @@ intrinsic fiber bound to cosets of `X`; Lemma 11 and the triangular minor; the p
 parts of Lemmas 10 and 12; the entropy-deficit facts and the mixture inequality; the procedure of
 Section 7.5 (selection, random compression, hashes, image identity); the step from Theorem 7 to
 the inequality fed into `strong_absorb`; Corollary 1; the communication model; the general Sort
-composition sparsity. These proofs are given in full in the paper.
+composition sparsity. For Theorems 5 and 6: the slice and list calculus (Lemma 18), the
+product decomposition of a fiber and the assembly of Lemma 20 from `completion`,
+`vanish_of_sparse` and `intersection_arith`; the probabilistic content of Lemma 21 (slice choice,
+the capture inequality, uniformity of answers, independence, conditioning) beyond its finite
+constants; the iteration and the count `|S + U| ≤ 2^a 2^d` in Theorem 5; the gap and product
+bounds in Theorem 6; Corollary 3 and the closing arithmetic of Corollaries 1 and 3. These proofs are given in full in the paper.
 
 ## Building
 

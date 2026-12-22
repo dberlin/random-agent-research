@@ -4,16 +4,19 @@ Checks, on small exhaustive or seeded random instances:
   * Lemma 5 (interpolation with signed corrections) on six bits with three two-bit blocks whose
     satisfying sets have sizes 3, 3, 1: the corrected weights sum to one and each is supported on
     its own violations, while the uncorrected projected terms do not; the frequency counts; and
-    inequality (5.2) for random labels.
+    inequality (4.1) for random labels.
   * Lemma 4 (fiber rank bound) and the character submatrix bound.
   * Lemmas 8 and 9 (owner gap, local charge) on random affine covers of four and five bits.
   * Lemma 10 (first hits) over all 4096 affine maps from two to four bits.
-  * Lemma 12 and (E3) (projection charge, clock inequality, tails) on coordinate covers.
+  * Lemmas 11 and 12 (projection charge, clock inequality, tails) on coordinate covers.
   * The Sort control: sparsity 4 and 64 on 4 and 16 bits, log2 k = 2(2^d - 1).
   * The numerical constants M_delta of Theorem 1.
   * Theorem 4: the six-bit control (four codimension-3 pieces) where pooled residual counts (8,8,8,8) hide the bad offsets
-    that the compatible counts (8,0,8,0) show; Lemma 15 on random histograms; Lemma 16 (error
+    that the compatible counts (8,0,8,0) show; Lemma 13 on random histograms; Lemma 15 (error
     signs and retracted tests) on four-bit domains; the hash budget and the constants F_delta.
+  * Theorems 5 and 6: Lemma 17 on random tables; Lemma 19 on 3 + 3 bits (two success strips
+    determine a table with spectrum in S_X x S_Y; perturbations in the failed rectangle are not
+    recovered); the recursion with worst-case updates; the constants of Theorems 5 and 6.
 None of this is part of a proof.
 """
 
@@ -594,6 +597,107 @@ def strong_constants():
     return "Theorem 4 constants: " + ", ".join(out)
 
 
+# ---------------------------------------------------------------- Theorems 5, 6: the list argument
+
+def check_lists(rng):
+    """Lemma 17 on random tables; Lemma 19 with Lemma 17 on X x Y = F_2^3 x F_2^3 (two success
+    strips determine a table with spectrum in S_X x S_Y, and a perturbation inside the failed
+    rectangle is not recovered); the recursion and the constants of Theorems 5 and 6."""
+    # Lemma 17: sp(g) * |{g != 0}| >= 2^m
+    unc = 0
+    for m in (3, 4, 5):
+        N = 1 << m
+        for _ in range(150):
+            S = rng.sample(range(N), rng.randint(1, 4))
+            c = [0] * N
+            for u in S:
+                c[u] = rng.choice([1, -1, 2, -3])
+            g = [sum(c[u] * chi(u, x) for u in range(N)) for x in range(N)]
+            if any(g):
+                assert sp(g) * sum(1 for v in g if v != 0) >= N
+                unc += 1
+    # Lemma 19 with Lemma 17: 3 + 3 bits
+    nX = nY = 8
+    comp = 0
+    for _ in range(150):
+        SX = rng.sample(range(nX), rng.randint(1, 3))
+        SY = rng.sample(range(nY), rng.randint(1, 3))
+        # failed sets with |S_X| p_X < 1 and |S_Y| p_Y < 1
+        FX = set(rng.sample(range(nX), rng.randint(0, (nX - 1) // len(SX))))
+        FY = set(rng.sample(range(nY), rng.randint(0, (nY - 1) // len(SY))))
+        GX = [x for x in range(nX) if x not in FX]
+        GY = [y for y in range(nY) if y not in FY]
+        coef = {(a, b): rng.choice([1, -1, 2]) for a in SX for b in SY}
+        g0 = [[sum(v * chi(a, x) * chi(b, y) for (a, b), v in coef.items()) for y in range(nY)]
+              for x in range(nX)]
+        g = [row[:] for row in g0]
+        for x in FX:                      # perturb inside the failed rectangle only
+            for y in FY:
+                g[x][y] += rng.choice([0, 1, -2])
+        # injectivity of the restrictions (Lemma 17)
+        assert rank([[chi(a, x) for a in SX] for x in GX]) == len(SX)
+        assert rank([[chi(b, y) for b in SY] for y in GY]) == len(SY)
+        # the completion map: least squares on G_X (a linear left inverse of the restriction)
+        A = [[chi(a, x) for a in SX] for x in GX]
+        AtA = [[sum(A[i][p] * A[i][q] for i in range(len(GX))) for q in range(len(SX))]
+               for p in range(len(SX))]
+        f0 = [[0] * nY for _ in range(nX)]
+        for y in range(nY):
+            v = [g[x][y] for x in GX]
+            cy = solve(AtA, [sum(A[i][p] * v[i] for i in range(len(GX))) for p in range(len(SX))])
+            for x in range(nX):
+                f0[x][y] = sum(cy[p] * chi(a, x) for p, a in enumerate(SX))
+        assert f0 == [[Q(v) for v in row] for row in g0]          # strips determine the table
+        for x in range(nX):
+            for y in range(nY):
+                if x in GX or y in GY:
+                    assert f0[x][y] == g[x][y]                     # agreement on the strips
+        D = [g[x][y] - g0[x][y] for x in range(nX) for y in range(nY)]
+        if any(D):                                                 # Lemma 17 on the discrepancy
+            assert sp(D) * sum(1 for v in D if v) >= nX * nY
+        # agreement on G_X x G_Y alone determines the table
+        assert rank([[chi(a, x) * chi(b, y) for a in SX for b in SY] for x in GX for y in GY]) \
+            == len(SX) * len(SY)
+        comp += 1
+    # the recursion of Theorem 5 with the worst-case updates l' = 3l/4, d' = 128 d^2 / l
+    runs = 0
+    for ratio_ad in (1.0, 2.0, 32.0, 1e3, 1e6):
+        for slack in (1.0, 1.5, 10.0):
+            a = 20.0
+            d = a * ratio_ad
+            l = 1024 * d * slack
+            if l <= 2 * a:
+                continue
+            steps = 0
+            while d > a:
+                d, l, a = 128 * d * d / l, 3 * l / 4, 4 * a
+                assert l >= 1024 * d * (1 - 1e-12) and l > 2 * a
+                steps += 1
+            assert a + d <= 2 * a < l                                  # the terminal contradiction
+            runs += 1
+    # constants
+    for P10 in range(0, 400):
+        P = 10 + P10 / 4
+        assert 65 * P <= 2 ** P and 65 * P * 2 ** (P - 10) <= 2 ** (2 * P)
+    assert 1024 * 65 == 66560 < 2 ** 17
+    assert all(16 - 224 * a <= -128 * a for a in (1, 2, 5, 10))
+    worst = -math.inf
+    for it in range(2000):
+        s = rng.randint(1, 10 ** 6)
+        delta = rng.choice([1.0, 0.5, 0.1, 0.01]) * rng.random() + 1e-9
+        delta = min(delta, 1.0)
+        r = rng.randint(1, 10 ** 9)
+        if it < 20:                       # the tight corner s = 1, delta = 1: P = 8 w0 + log r
+            s, delta = 1, 1.0
+        w = math.ceil(math.log2(8 * s / delta))
+        M = 2 ** w * r / (delta ** 2 / (128 * s))
+        P = 10 + math.log2(M / (delta / 2)) + w
+        assert P <= 8 * w + math.log2(r) + 1e-9
+        worst = max(worst, P - 8 * w - math.log2(r))
+    return (f"list argument ok: Lemma 17 on {unc} tables, completion on {comp} strip pairs, "
+            f"{runs} recursion runs, Theorem 6 parameter (max P - 8w - log r = {worst:.2f})")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("run with assertions enabled")
@@ -602,7 +706,7 @@ if __name__ == "__main__":
     for fn in (lambda: check_interpolation(rng), lambda: check_fiber(rng),
                lambda: check_affine(rng), check_first_hits, lambda: check_coordinate(rng),
                check_sort, constants, check_compatible_counts, lambda: check_bad_atoms(rng),
-               lambda: check_retraction(rng), strong_constants):
+               lambda: check_retraction(rng), strong_constants, lambda: check_lists(rng)):
         t0 = time.time()
         msg = fn()
         print(f"{msg}  [{time.time() - t0:.1f}s]")

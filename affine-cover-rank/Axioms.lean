@@ -4,16 +4,20 @@ import Covers
 import Bounds
 import SortControl
 import Strong
+import ListBound
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
 
 open AffineCoverRank
 
+#print axioms sum_chi
+#print axioms walsh_inversion
 #print axioms parseval
 #print axioms char_submatrix_rank
 #print axioms fiber_rank
 #print axioms sp_mul_le
+#print axioms sp_add_le
 #print axioms sp_sum_le
 #print axioms telescope
 #print axioms signed_partition
@@ -22,6 +26,8 @@ open AffineCoverRank
 #print axioms owner_gap
 #print axioms local_charge
 #print axioms first_hit_independent
+#print axioms prod_affine_mem_lowDeg
+#print axioms finrank_lowDeg_le
 #print axioms first_hit_count
 #print axioms second_moment
 #print axioms hit_lower
@@ -41,6 +47,7 @@ open AffineCoverRank
 #print axioms sort_sp
 #print axioms sortSparsity_eq
 #print axioms sort_log_le
+#print axioms kl_bad_atoms
 #print axioms kl_bad_atoms_bits
 #print axioms bad_offset_count
 #print axioms cut_cost
@@ -52,3 +59,22 @@ open AffineCoverRank
 #print axioms dyadic_weights
 #print axioms strong_absorb
 #print axioms strong_poly
+#print axioms uncertainty
+#print axioms vanish_of_sparse
+#print axioms completion
+#print axioms intersection_arith
+#print axioms markov_finset
+#print axioms initial_miss
+#print axioms pair_failure
+#print axioms failure_amplify
+#print axioms list_step
+#print axioms list_ratio
+#print axioms sixtyfive_le
+#print axioms initial_a
+#print axioms initial_list
+#print axioms final_bound
+#print axioms terminal_accepts
+#print axioms cover_P_bound
+#print axioms onelog_input
+#print axioms logb_le_four_rpow
+#print axioms onelog_poly
