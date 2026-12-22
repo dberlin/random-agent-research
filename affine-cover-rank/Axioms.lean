@@ -5,6 +5,7 @@ import Bounds
 import SortControl
 import Strong
 import ListBound
+import Entropy
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
@@ -78,3 +79,25 @@ open AffineCoverRank
 #print axioms onelog_input
 #print axioms logb_le_four_rpow
 #print axioms onelog_poly
+#print axioms rank_ge_frobenius
+#print axioms orthonormal_restrict_rank
+#print axioms heavy_energy
+#print axioms heavy_markov
+#print axioms heavy_card
+#print axioms heavy_mass
+#print axioms light_le_five_kl
+#print axioms bad_fiber_mass
+#print axioms bad_sums
+#print axioms slice_arith
+#print axioms entropy_assembly
+#print axioms mul_logb_inv_le
+#print axioms entropy_main_form
+#print axioms entropy_theta_form
+#print axioms entropy_theta_const
+#print axioms entropy_eighth
+#print axioms logb_le_three_quarters
+#print axioms logb_le_lin
+#print axioms entropy_rank_cor
+#print axioms entropy_power
+#print axioms entropy_half
+#print axioms entropy_comm_arith

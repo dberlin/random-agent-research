@@ -2,7 +2,7 @@
 
 Paper: `Paper.typ` / `Paper.pdf`. Lean 4 / Mathlib formalization: the `.lean` files in this
 directory, all in the namespace `AffineCoverRank`. Finite checks: `Check.py` (standard library
-only, about two seconds; not part of any proof).
+only, a few seconds; not part of any proof).
 
 ## Results
 
@@ -38,12 +38,26 @@ set `Y ⊆ G` arbitrary, `r` = real rank of `(f(x+y))_{x∈X, y∈Y}`, and a fix
 - **Corollary 3.** For sign labels with `log k ≥ αn` and `s` polynomial in `n` (or codimension
   `O(log n)`), deterministic communication is `O(log(2+r) log log(4+r))`; this replaces the
   `(log log)²` of Corollary 1 by `log log`.
+- **Theorem 8 (spectral entropy).** For a sign label let `p = f̂²` (a probability distribution by
+  Parseval) and `H(p) ≤ log k` its Shannon entropy in bits. Then, with `w₀ = ⌈log(8s/δ)⌉`,
+  `H(p) ≤ log r + log L + w₀ + log(1/δ) + 6 + 5.76 (w₀ L²/δ)^{1/3}`, and for `θ ∈ (0, 1/2)`,
+  `α = H(p)/L`: `(1−2θ) H(p) ≤ w₀ + log(16rL/δ) + 2 + 7.08 w₀/(δθ²α²)` (at `θ = 1/8`:
+  `(3/4) H(p) ≤ w₀ + log(16rL/δ) + 2 + 453 w₀/(δα²)`). Proof: an energy form of the fiber bound
+  (`rank ≥ Σ_b y_b Σ_c p_b(c)/q(c)`, which adds over fibers), a heavy-list lemma on each piece,
+  and a slice space chosen by maximizing the entropy deficit.
+- **Corollary 4.** If `H(p) ≥ αL` (`0 < α ≤ 1`): `log r ≥ (3/4)αL − log L − 3 − 455 w₀/(δα²)`;
+  if moreover `log(8s/δ) ≤ δα³L/1820`, then `αL/4 ≤ log r + 3 + log(3/α) + 455/(δα²)`, so
+  `k ≤ D (2+r)^{4/α}` for every polynomial number of pieces. For sign tables with `H(p) ≥ αn`
+  and `log(8s/δ) ≤ δα⁴n/14560` (e.g. `log s = o(n)`), deterministic communication is
+  `Θ(log(2+r))`. Theorem 8 bounds `H(p)`, not `log k`, so it does not supersede Theorems 4–6.
 
 Scope: these are comparisons of sparsity and rank for restricted XOR tables. They are not a
 log-rank bound for general XOR functions or matrices; the communication statements need high
-support (`log k ≥ αn`), which excludes, for example, the iterated Sort functions
+support (`log k ≥ αn`) or, in Corollary 4, high spectral entropy (`H(p) ≥ αn`), which excludes, for example, the iterated Sort functions
 (`log k = 2(2^d − 1)` on `4^d` bits). The floor `δ` must be fixed. For polynomially many pieces
-the bound is quasi-polynomial (`k ≤ (2+r)^{O(log log(4+r))}`), not a power bound.
+the bound is quasi-polynomial (`k ≤ (2+r)^{O(log log(4+r))}`), not a power bound, except for
+labels of spectral entropy `H(p) ≥ αL` (Corollary 4). Open: labels of small spectral entropy and
+large support, e.g. `χ_u (1 − 2·1_D)` with `D` of small density and many nonzero coefficients.
 
 ## Lean formalization
 
@@ -62,6 +76,10 @@ the bound is quasi-polynomial (`k ≤ (2+r)^{O(log log(4+r))}`), not a power bou
 | Lemmas 20, 21 | Erasure, discrepancy and list-size constants; Markov's inequality, union, conditioning and eightfold amplification `2^(16−224a) ≤ 2^(−128a)`. | `intersection_arith`, `markov_finset`, `pair_failure`, `failure_amplify` | `ListBound.lean` |
 | Theorem 5 | Initial miss `(1−γ)^t ≤ 2^(−32a)`; `a = 2P` admissible; `65P ≤ 2^P`; initial list `tM ≤ 2^(2P)`; recursion step (`d' ≤ d/8`, `ℓ' ≥ 1024d'`, `ℓ' > 2a'`); terminal count; final constant `1024·65 < 2^17` (needs `P/γ ≥ 1`). | `initial_miss`, `initial_a`, `sixtyfive_le`, `initial_list`, `list_step`, `list_ratio`, `terminal_accepts`, `final_bound` | `ListBound.lean` |
 | Theorem 6 | `P ≤ 8w₀ + log r` for the affine-piece tests; from `s ≤ C L^B`, `2^18 (w₀/δ)(8w₀ + log r) ≤ Q q(q+y)`; `log₂ x ≤ 4x^(1/4)`; `L/log(2L) ≤ 5700 Q² y`. | `cover_P_bound`, `onelog_input`, `logb_le_four_rpow`, `onelog_poly` | `ListBound.lean` |
+| Lemma 22 | Rank step of the energy bound: `Σ M_ij² ≤ c · rank M` when `xᵀMMᵀx ≤ c xᵀx`; orthonormal rows restricted to columns have rank at least their squared Frobenius norm. | `rank_ge_frobenius`, `orthonormal_restrict_rank` | `Entropy.lean` |
+| Lemma 23 | From the energy bound to `Σ q_h/q ≤ 2r/β'`; Markov `q_h({q < θ}) ≤ θR`; `\|{q ≥ θ}\| ≤ 1/θ`; heavy-list mass; light fraction `≤ 5·KL` (Lemma 13). | `heavy_energy`, `heavy_markov`, `heavy_card`, `heavy_mass`, `light_le_five_kl` | `Entropy.lean` |
+| Proposition 1 | Bad-fiber Markov step; owner count (bad sums `≤ 4β/(3Tδ)`); slice bound; assembly of the general form. | `bad_fiber_mass`, `bad_sums`, `slice_arith`, `entropy_assembly` | `Entropy.lean` |
+| Theorem 8, Corollary 4 | `β log₂(1/β) ≤ 0.5308`; main form (constant 5.76) and θ-form (`(40/3)·0.5308 ≤ 7.08`, `453` at `θ = 1/8`) from the general form; corollary arithmetic. | `mul_logb_inv_le`, `entropy_main_form`, `entropy_theta_form`, `entropy_theta_const`, `entropy_eighth`, `logb_le_three_quarters`, `logb_le_lin`, `entropy_rank_cor`, `entropy_power`, `entropy_half`, `entropy_comm_arith` | `Entropy.lean` |
 
 `Axioms.lean` prints the axioms of the main theorems: all use only `propext`, `Classical.choice`
 and `Quot.sound` (two use only `propext` and `Quot.sound`); there is no `sorry`, no added axiom
@@ -82,7 +100,14 @@ product decomposition of a fiber and the assembly of Lemma 20 from `completion`,
 `vanish_of_sparse` and `intersection_arith`; the probabilistic content of Lemma 21 (slice choice,
 the capture inequality, uniformity of answers, independence, conditioning) beyond its finite
 constants; the iteration and the count `|S + U| ≤ 2^a 2^d` in Theorem 5; the gap and product
-bounds in Theorem 6; Corollary 3 and the closing arithmetic of Corollaries 1 and 3. These proofs are given in full in the paper.
+bounds in Theorem 6; Corollary 3 and the closing arithmetic of Corollaries 1 and 3. For Theorem 8:
+the factorization of Lemma 22 through the character matrix of `H'`, the orthogonality and fiber
+constancy of the class components, and its equality case (only the rank step is formalized); the
+entropy grouping in Lemma 23; the slice spectra and `E_e p_e = p mod W`; the chain rule and
+mixture inequality of entropy; the maximization over `W` and the divergence identity; the
+identification of the slice tables and the classification of representations (only the counting
+is formalized); the step from `s ≤ C L^B` to Corollary 4(b) and the communication statement of
+Corollary 4(c). These proofs are given in full in the paper.
 
 ## Building
 

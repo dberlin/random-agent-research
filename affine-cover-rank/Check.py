@@ -17,6 +17,9 @@ Checks, on small exhaustive or seeded random instances:
   * Theorems 5 and 6: Lemma 17 on random tables; Lemma 19 on 3 + 3 bits (two success strips
     determine a table with spectrum in S_X x S_Y; perturbations in the failed rectangle are not
     recovered); the recursion with worst-case updates; the constants of Theorems 5 and 6.
+  * Theorem 8: Lemma 22 (energy fiber bound) exactly on random five- and six-bit tables, with its
+    equality case (a different signed character on each coset of H'); Lemma 23 (heavy list, its
+    size, its mass and the entropy bound); the constants of Theorem 8.
 None of this is part of a proof.
 """
 
@@ -698,6 +701,106 @@ def check_lists(rng):
             f"{runs} recursion runs, Theorem 6 parameter (max P - 8w - log r = {worst:.2f})")
 
 
+# ---------------------------------------------------------------- Theorem 8: energy and heavy lists
+
+def check_spectral_entropy(rng):
+    """Lemma 22 (energy fiber bound, exact) incl. its equality case, Lemma 23 (heavy list), and
+    the constants of Theorem 8."""
+    def par(x):
+        return bin(x).count("1") & 1
+
+    cases = tight = planted = 0
+    min_slack_B = math.inf
+    for trial in range(72):
+        n = 6 if trial % 3 else 5
+        N = 1 << n
+        u = 1 + trial % 3
+        while True:                                   # independent normal space K' of dim u
+            basis = [rng.randrange(1, N) for _ in range(u)]
+            if len(span(basis)) == 1 << u:
+                break
+        K = span(basis)
+        Hp = [h for h in range(N) if all(par(b & h) == 0 for b in basis)]
+        fib = [sum(par(b & y) << j for j, b in enumerate(basis)) for y in range(N)]
+        rep = [min(xi ^ kk for kk in K) for xi in range(N)]
+        reps = sorted(set(rep))
+        x0 = rng.randrange(N)
+        mode = trial % 4
+        if mode == 0:                                 # random sign label
+            f = [rng.choice([-1, 1]) for _ in range(N)]
+        elif mode == 1:                               # equality case: a signed character with a
+            cl = rng.sample(reps, 1 << u)             # distinct class on each coset x0 + F_b
+            sg = [rng.choice([-1, 1]) for _ in range(1 << u)]
+            f = [sg[fib[z ^ x0]] * chi(cl[fib[z ^ x0]], z) for z in range(N)]
+        elif mode == 2:                               # a character with a few flips
+            c0 = rng.randrange(N)
+            f = [chi(c0, z) * (-1 if rng.random() < 0.1 else 1) for z in range(N)]
+        else:                                         # bent-like quadratic sign
+            m = n // 2
+            f = [1 - 2 * par((z & ((1 << m) - 1)) & (z >> m)) for z in range(N)]
+        ymode = trial % 3
+        if mode == 1 or ymode == 1:                   # Y' a union of whole fibers
+            pick = [rng.random() < 0.5 for _ in range(1 << u)]
+            pick[rng.randrange(1 << u)] = True
+            Yp = [y for y in range(N) if pick[fib[y]]]
+        elif ymode == 0:
+            Yp = [y for y in range(N) if rng.random() < rng.choice([0.2, 0.5, 0.8])]
+        else:                                         # slivers plus one whole fiber
+            b0 = rng.randrange(1 << u)
+            Yp = [y for y in range(N) if fib[y] == b0 or rng.random() < 0.05]
+        if not Yp:
+            continue
+        r = rank([[f[x0 ^ h ^ y] for y in Yp] for h in Hp])
+        fh = [Q(c, N) for c in walsh(f)]
+        q = {c: sum(fh[xi] ** 2 for xi in range(N) if rep[xi] == c) for c in reps}
+        members = {c: [xi for xi in range(N) if rep[xi] == c] for c in reps}
+
+        def psi(c, z):
+            return sum(fh[xi] * chi(xi, z) for xi in members[c])
+
+        pb = []
+        for b in range(1 << u):
+            ys = [y for y in range(N) if fib[y] == b]
+            row = {c: psi(c, x0 ^ ys[0]) ** 2 for c in reps}
+            for y in ys[1:3]:                         # constant on the fiber
+                assert all(psi(c, x0 ^ y) ** 2 == row[c] for c in reps)
+            assert sum(row.values()) == 1             # sign label: unit energy per fiber
+            pb.append(row)
+        for c in reps:                                # q is the fiber average of p_b
+            assert q[c] == sum(pb[b][c] for b in range(1 << u)) / (1 << u)
+        yb = [Q(sum(1 for y in Yp if fib[y] == b), N) for b in range(1 << u)]
+        energy = sum(yb[b] * pb[b][c] / q[c] for b in range(1 << u) for c in reps if q[c] > 0)
+        assert energy <= r                            # Lemma 22
+        tight += energy == r
+        if mode == 1:
+            assert energy == r                        # equality case
+            planted += 1
+        # Lemma 23
+        beta = Q(len(Yp), N)
+        light = sum(1 for b in range(1 << u) if yb[b] < beta / (2 << u))
+        eps = Q(light, 1 << u)
+        p = [c * c for c in fh]
+        k = sum(1 for c in p if c != 0)
+        Hp_ = -sum(float(c) * math.log2(float(c)) for c in p if c != 0)
+        for eta in (Q(1, 2), Q(1, 5), Q(1, 20)):
+            th = eta * beta / (2 * r)
+            Lam = [c for c in reps if q[c] >= th]
+            assert len(Lam) <= 1 / th
+            assert sum(q[c] for c in Lam) >= 1 - eps - eta
+            bound = 1 + u + math.log2(2 * r / float(eta * beta)) + float(eps + eta) * math.log2(k)
+            assert Hp_ <= bound + 1e-9
+            min_slack_B = min(min_slack_B, bound - Hp_)
+        cases += 1
+    # constants of Theorem 8
+    xmax = 1 / (math.e * math.log(2))                 # max of beta log2(1/beta)
+    assert xmax <= 0.5308 and all(b * math.log2(1 / b) <= 0.5308 for b in (i / 1000 for i in range(1, 1001)))
+    Kc = 40 / 3 * 0.5308
+    assert Kc <= 7.08 and 64 * Kc <= 453 and 2 * 1.92 + Kc / 1.92 ** 2 <= 5.76
+    assert 3 * Kc ** (1 / 3) <= 5.76 + 1e-12
+    return (f"entropy lemmas ok: Lemma 22 on {cases} tables ({tight} tight, {planted} planted "
+            f"equality cases), Lemma 23 (min entropy slack {min_slack_B:.2f}), Theorem 8 constants")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("run with assertions enabled")
@@ -706,7 +809,8 @@ if __name__ == "__main__":
     for fn in (lambda: check_interpolation(rng), lambda: check_fiber(rng),
                lambda: check_affine(rng), check_first_hits, lambda: check_coordinate(rng),
                check_sort, constants, check_compatible_counts, lambda: check_bad_atoms(rng),
-               lambda: check_retraction(rng), strong_constants, lambda: check_lists(rng)):
+               lambda: check_retraction(rng), strong_constants, lambda: check_lists(rng),
+               lambda: check_spectral_entropy(rng)):
         t0 = time.time()
         msg = fn()
         print(f"{msg}  [{time.time() - t0:.1f}s]")
