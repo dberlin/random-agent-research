@@ -10,7 +10,8 @@ the text and compares every result with the list printed there; an assertion fai
 differ. Unlike Check.py, this script is part of the proofs that quote it. At the end it checks
 the graphs of Proposition 17 edge by edge for 2 <= k <= 7 (not part of a proof), and that the
 96 vectors of Q_7 whose last two entries are not both 1 induce a subgraph of minimum degree 6
-(Theorem 34; also proved in the text without the script).
+(Theorem 34; also proved in the text without the script). It repeats the arithmetic of Lemmas 34.2
+to 34.4 (degree seven), which use the values T(s) and the results above but no further enumeration.
 
 Conventions. H has a rows and b columns, together at most 51 vertices. For one coordinate, x rows
 and y columns are covered, m edges of H lie in the matching and h edges of H have both ends
@@ -304,6 +305,37 @@ def new_bounds(W, top):
     assert 25 * -(-134 // 25) - 134 == 16
 
 
+def degree_seven(top):
+    """The arithmetic of Lemmas 34.2 to 34.4, with T(s) = top[s]."""
+    # Lemma 34.2
+    assert [B for B in range(1, 24) if 5 * (B + 1) <= top[2 * B + 1]] == [22, 23]
+    assert [p for p in range(1, 22) if 5 * p <= top[2 * p]] == [16, 20, 21]
+    assert top[32] == 80 and 5 * 25 + 2 == 127 and 5 * 26 + 4 == 134
+
+    # Lemma 34.3, Step 1: shores of size N, largest matching of size s > N / 2
+    left = [(N, s) for N in range(65, 96) for s in range(N // 2 + 1, N + 1)
+            if s >= 7 * (52 + 3 * s - 2 * N)]
+    assert left == [(95, 48)]
+    # Step 4, for g / ell between 7 and 8 (linear in g), and Step 5
+    assert 49 * Fraction(195, 7) == 1365 < 37 ** 2
+    assert min(27 * g + 22 * (14 - g) - 11 * (g - 7) for g in (7, 8)) == 337 > 48 * 7
+    assert 2 * (48 + 8) - 48 - 47 == 17 and 16 * 7 > 48 + 47
+
+    # Lemma 34.4, Step 2: squares of the d for one row, 21 rows with a common neighbour
+    margin = {s: Fraction(49, 4) + 21 * Fraction(9, 4) + Fraction(35 ** 2, 2 * s - 22)
+              - Fraction(49 * (s - 44), 2) for s in range(33, 48)}
+    assert min(margin.values()) == margin[47] == Fraction(217, 72)
+    # Step 3: p, q equal to 16 or at least 22
+    ok = lambda p: p == 16 or p >= 22
+    third = {(s, drop, min(p, s - drop - p)) for s in range(33, 48) for drop in (8, 16)
+             for p in range(s - drop + 1) if ok(p) and ok(s - drop - p)}
+    assert third == {(40, 8, 16), (46, 8, 16), (47, 8, 16)}
+    # Step 4 and the first case of Step 6
+    assert [p for p in range(41) if ok(p) and ok(40 - p)] == [16, 24] and 6 * 8 > 2 * 8
+    assert 4 * 6 > top[12] == 20 and 4 * 7 > top[14] == 25
+    print("degree seven:", left, "least margin", margin[47], sorted(third))
+
+
 HEX = {
     0: {(0, 1): "a", (1, 2): "b", (2, 3): "c", (3, 4): "a", (4, 5): "b", (0, 5): "d"},
     1: {(0, 3): "b", (2, 5): "a", (0, 1): "c", (4, 5): "c", (1, 2): "d", (3, 4): "d"},
@@ -467,6 +499,9 @@ def main():
     assert [t for t in range(1, 33) if 5 * (t // 2) <= top[t]] == [1, 31, 32]
     assert top[31] == 75 < 14 * 5 + 6
     print("smaller sides with at least as many covered vertices:", five)
+
+    # Lemmas 34.2 to 34.4
+    degree_seven(top)
 
     for k in range(2, 8):
         second_family(k)
