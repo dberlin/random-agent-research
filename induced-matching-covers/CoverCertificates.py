@@ -18,6 +18,8 @@ certificates of Theorem 35.2, the prices of Lemma 35.5, and the numerical inequa
 Theorem 35.3 and Lemma 35.6. These checks do not use the table W. It also tests the inequalities of
 Sections 12.2 to 12.4 on cubes, on the graphs of Proposition 17 and on random irregular
 covers with a fixed seed, and checks the example of order 7 for k = 2; these tests are not part of a proof.
+For graphs that are not bipartite (Section 12.6) it checks the graphs of Proposition 35.8 edge by edge for
+k = 5, 7, 9 and the orders 6 and 8 of Proposition 35.10; these checks are not part of a proof.
 
 Conventions for Sections 9 to 12.1. H has a rows and b columns, together at most 51 vertices. For one
 coordinate, x rows and y columns are covered, m edges of H lie in the matching and h edges of H have
@@ -26,7 +28,7 @@ both ends uncovered. The two sides of the coordinate are (x covered rows, b - y 
 """
 
 from fractions import Fraction
-from itertools import combinations_with_replacement
+from itertools import combinations, combinations_with_replacement
 from math import comb
 from random import Random
 
@@ -384,6 +386,77 @@ def second_family(k):
         assert all(edges[e] == label for e in edges if e <= cov)
         if k >= 3:
             assert 4 * len(cl) == len(vertices)
+
+
+def halves_graph(k):
+    """Check of Proposition 35.8 for one odd k >= 5. A word is a set of slots, stored as a bit mask:
+    slot 2t + c_t for t < d = k - 4, then four slots for P and four for Q."""
+    d = k - 4
+    parts = [((0, 1), (2, 3)), ((0, 2), (1, 3)), ((0, 3), (1, 2))]
+
+    def word(c, A, B):
+        return (sum(1 << (2 * t + (c >> t & 1)) for t in range(d))
+                + sum(1 << (2 * d + x) for x in A) + sum(1 << (2 * d + 4 + x) for x in B))
+
+    words = [word(c, A, B) for c in range(2 ** d) for i in range(3) for A in parts[i]
+             for B in parts[(i + (-1) ** bin(c).count("1")) % 3]]
+    n = len(words)
+    assert n == len(set(words)) == 3 * 2 ** (k - 2)
+    assert all(bin(w).count("1") == k for w in words)
+    nbr = {w: [] for w in words}
+    classes = {}
+    for u, w in combinations(words, 2):
+        s = u & w
+        if s and s & (s - 1) == 0:
+            nbr[u].append(w)
+            nbr[w].append(u)
+            classes.setdefault(s, []).append((u, w))
+    assert all(len(near) == k for near in nbr.values())
+    assert sorted(classes) == [1 << s for s in range(2 * k)]
+    for s, cl in classes.items():
+        cov = {y for e in cl for y in e}
+        assert len(cov) == 2 * len(cl) and 4 * len(cl) == n
+        assert all(u & w == s for u in cov for w in nbr[u] if w in cov)
+    m = sum(map(len, classes.values()))
+    assert 2 * m == k * n
+    side, stack, odd = {words[0]: 0}, [words[0]], False
+    while stack:
+        u = stack.pop()
+        for w in nbr[u]:
+            if w not in side:
+                side[w] = 1 - side[u]
+                stack.append(w)
+            odd = odd or side[w] == side[u]
+    assert len(side) == n and odd
+    if k == 5:
+        cycle = [word(0, (0, 1), (0, 2)), word(0, (2, 3), (1, 3)), word(1, (0, 1), (0, 3)),
+                 word(0, (2, 3), (0, 2)), word(1, (0, 3), (1, 3))]
+        assert len(set(cycle)) == 5 and set(cycle) <= set(words)
+        assert [u & w for u, w in zip(cycle, cycle[1:] + cycle[:1])] == [
+            1 << s for s in (0, 2 + 4 + 3, 2 + 4 + 0, 2 + 3, 2 + 0)]
+    return n, m
+
+
+def degree_three():
+    """Proposition 35.10: the order 6 (all 3-regular graphs on six vertices) and the example of order 8."""
+    def induced(e, f, edges):
+        return not set(e) & set(f) and not any(tuple(sorted((x, y))) in edges for x in e for y in f)
+
+    count = 0
+    for es in combinations(list(combinations(range(6), 2)), 9):
+        if any(sum(y in e for e in es) != 3 for y in range(6)):
+            continue
+        edges = set(es)
+        if any(all((c >> x ^ c >> y) & 1 for x, y in es) for c in range(32)):
+            continue
+        count += 1
+        assert not any(induced(e, f, edges) for e, f in combinations(es, 2))
+    assert count == 60
+    one = list(combinations(range(4), 2))
+    two = [(x + 4, y + 4) for x, y in one]
+    assert all(induced(e, f, set(one + two)) for e, f in zip(one, two))
+    print("k = 3, not bipartite:", count, "labelled 3-regular graphs of order 6, none with an induced",
+          "matching of 2 edges; order 8 occurs")
 
 
 # ---- Section 12.2 to 12.6: graphs of average degree at least k ----
@@ -938,6 +1011,12 @@ def main():
     for k in range(2, 8):
         second_family(k)
     print("Proposition 17 checked for k = 2, ..., 7")
+
+    # Propositions 35.8 and 35.10
+    sizes = {k: halves_graph(k) for k in (5, 7, 9)}
+    assert sizes == {5: (24, 60), 7: (96, 336), 9: (384, 1728)}
+    print("Proposition 35.8, k: (vertices, edges):", sizes)
+    degree_three()
 
     # Theorem 34: the first 96 vertices of Q_7 (last two entries not both 1)
     S = [v for v in range(128) if v < 96]

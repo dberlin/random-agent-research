@@ -123,11 +123,22 @@ independently; none of the following is machine-checked.
   induced matchings. If it is bipartite, it is `Q_k` or has at least `3·2^(k-1)` vertices, and if it has at
   most `6, 13, 26, 51, 100, 192` vertices (`k = 2, …, 7`), it is `k`-regular; for `k = 2` the number `6` is
   best possible. If it is not bipartite, it is `Q_(k-1)^+` (`k` odd) or has at least `3·2^(k-2)` vertices;
-  for `k = 7` this is order `64` or at least `96`. We do not address here whether order `96` is attained.
+  for `k = 7` this is order `64` or at least `96`.
   The same orders hold if the fractional strong chromatic index is at most `2k`. The proofs use an
   inequality at one vertex of large degree (Lemma 35.1, no computation), Lemmas 35.4 and 35.5, and
   explicit numbers that the script checks. No part of this is formalized, for any `k`:
   `regular_second_order` is about `k`-regular graphs only.
+- Proposition 35.8 (no computation): for every odd `k ≥ 5` there is an explicit connected `k`-regular
+  graph with `3·2^(k-2)` vertices that is not bipartite and whose edges are partitioned into `2k` induced
+  matchings with `v/4` edges each. The script checks it edge by edge for `k = 5, 7, 9` (`24`, `96`, `384`
+  vertices); the check is not part of the proof.
+- Corollary 35.9 (bounds **computer-assisted**, through Theorem 35.7): a graph that is not bipartite, with
+  average degree at least `k` and an `ℓ`-fold cover by `2kℓ` induced matchings, has `16` or at least `24`
+  vertices for `k = 5` and `64` or at least `96` for `k = 7`, and all four orders occur.
+- Proposition 35.10 (**computer-assisted** only through Theorem 35.2 for `k = 3`): for `k = 3` such a graph
+  has `4` or at least `8` vertices, and both occur (`K_4`; two disjoint copies of `K_4`, or a connected graph of order `8`); so the bound
+  `3·2^(k-2) = 6` is not attained. For `k = 4` and `k = 6` we do not know whether `3·2^(k-2)` is attained, and
+  for odd `k ≥ 9` whether it is the second order.
 - Lemma 35.6 (**computer-assisted**, through Lemma 34.2): for `k = 7` and a bipartite graph with `192`
   vertices as above every matching of the list has exactly `48` edges.
 - Theorem 34 (**computer-assisted**): for `k ≥ 6`, a nonempty subgraph of minimum degree at least
@@ -235,7 +246,7 @@ Differences between the formal proofs and the text are listed in Section 14 of t
 | `SecondFamily.lean` | The graphs of Proposition 17 and their matchings, for every `k ≥ 2` and `ℓ` (`second_family`), `#print axioms`. |
 | `Regular.lean` | Regular covers: parts of Lemma 18, inequality (14), Lemma 22, the second order for `2 ≤ k ≤ 4` (`regular_second_order`), `#print axioms`. |
 | `Order96.lean` | The example of order `96` in Theorem 34 for `k = 7` (`order96_card`, `order96_degree`), `#print axioms`. |
-| `CoverCertificates.py` | The table `W` of Lemma 21 (for `a + b ≤ 51`) and the finite enumerations used in Lemmas 23, 27 to 33 (except 29.1) and Theorem 25(a), in integers and exact fractions, standard library only; every result is compared with the list printed in the paper and an assertion fails if they differ. It also repeats the arithmetic of Lemmas 34.2 to 34.4 and checks the certificates for average degree at least `k` (Theorems 35.2 and 35.3, Lemmas 35.4 to 35.6). It is part of the proofs that quote it and is not verified in Lean. It also checks the graphs of Proposition 17 for `2 ≤ k ≤ 7` and the example of order `7` for `k = 2`, and tests the inequalities of Sections 12.2 to 12.4 on examples; these checks are not part of a proof. Run with `python CoverCertificates.py` (a few seconds, one process). |
+| `CoverCertificates.py` | The table `W` of Lemma 21 (for `a + b ≤ 51`) and the finite enumerations used in Lemmas 23, 27 to 33 (except 29.1) and Theorem 25(a), in integers and exact fractions, standard library only; every result is compared with the list printed in the paper and an assertion fails if they differ. It also repeats the arithmetic of Lemmas 34.2 to 34.4 and checks the certificates for average degree at least `k` (Theorems 35.2 and 35.3, Lemmas 35.4 to 35.6). It is part of the proofs that quote it and is not verified in Lean. It also checks the graphs of Proposition 17 for `2 ≤ k ≤ 7`, the example of order `7` for `k = 2`, the graphs of Proposition 35.8 for `k = 5, 7, 9` and the orders `6` and `8` for `k = 3` (Proposition 35.10), and tests the inequalities of Sections 12.2 to 12.4 on examples; these checks are not part of a proof. Run with `python CoverCertificates.py` (a few seconds, one process). |
 | `Check.py` | Finite checks, standard library only: the hypercube examples for `k ≤ 8`, with and without antipodal matchings (including `K_4` and the Clebsch graph); the construction of Section 6 for `(q, d) = (5,1), (6,1), (7,1), (9,2)`, built from the definitions and checked edge by edge (`v = 660, 3600, 16800, 154560`, `t = 10, 12, 14, 18`, `r = 171, 940, 4380, 39200`); Lemma 6, inequality (12) and the split lemma of the earlier proof on 47 bipartite instances; the induction of the earlier `+ 84` proof run as an algorithm on them; the trade-off on a grid. Exact fractions for weights, floating point for entropy terms; not part of any proof, and it does not test the arguments of Sections 4 and 8 to 13 of the paper. Run with `python Check.py` (under ten seconds). |
 
 ## Build
