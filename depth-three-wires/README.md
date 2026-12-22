@@ -29,29 +29,40 @@ output gate tests one residue (or its complement). Size is the number of wires.
 | Theorem 13(e) | Extensions and products of finite groups. | `Hard.of_extension`, `Hard.prod` | `Groups.lean` |
 | Corollary 14 | The bound for `Aᵣ` (every nonconstant property) and `Sᵣ` (every property not constant on some coset of `Aᵣ`), `r ≥ 5`. | `headline_alternating`, `headline_perm` | `GroupsPerm.lean` |
 | Theorem 15 | A finite group has the bound if every nonabelian simple quotient of every subnormal subgroup (that is, every nonabelian composition factor) has it; so every finite group has it once every nonabelian finite simple group does. | `Hard.of_compositionFactors`, `hard_of_forall_simple` | `Composition.lean` |
+| Proposition 10 | Three layers of nonzero `MOD₆` gates compute `blockFnN 2 N` with `O(N^{13/4})` wires: for every `N ≥ 2` some `Circuit3 6 (Fin N)` does it with `wires ^ 4 ≤ 41^4·2^24·N^13`. | `three_layer_bound`, `three_layer_exact` | `ThreeLayer.lean` |
+| Proposition 18 | For a prime power `m = p^e` and every `d`, for large `n` no circuit with `d`-local input wires computes a nonconstant function of the product of `n` letters of `A₅`, and for large `N` none computes `blockFnN (d+1) N` (digit degree over `F_p`, Lucas' theorem). | `prime_power_word`, `prime_power_block` | `PrimePower.lean`, `Degree.lean` |
+| Lemma 19 | A family `Λ ⊆ {0,1}^K` shatters at least `|Λ|` sets; if `|Λ| > Σ_{i<s} C(K,i)` it shatters a set of `s` elements. | `card_le_card_shattered`, `exists_shattered` | `Shatter.lean` |
+| Theorem 20 | For fixed `m ≥ 2`, `d ≥ 1` and large `n`, the bound `n²/(2^17·9^{1+γ}·ℓ'(m,d)·(log₂ n)^{1+γ})`, `1 + γ = 1 + log_{1+√2} 2 = 1.7864…`, `ℓ'(m,d) = localConst m d`. | `headline_sharp` (finite core `core_sharp`) | `Sharp.lean`, `SharpLayout.lean`, `EngineGen.lean` |
+| Corollary 3 with Theorem 20 | The same bound for every group receiving a homomorphism from `A₅`. | `headline_sharp_hom` | `Sharp.lean` |
+| Theorems 13(b)–(e), 15 with `1 + γ` | The transfer results for the bound with any exponent `β ≥ 0` (`HardE β m d G`). | `HardE.bound_of_hom`, `HardE.of_normalClosure`, `HardE.of_solvable_kernel`, `HardE.of_extension`, `HardE.prod`, `HardE.of_compositionFactors` | `GroupsSharp.lean` |
+| Corollary 21 | A finite group each of whose nonabelian composition factors contains a copy of `A₅` has the bound with exponent `1 + γ` (also stated for `A₅`, `Aᵣ`, `Sᵣ`, `r ≥ 5`). | `hardE_sharp_of_factors`, `hardE_A5_sharp`, `hardE_alternating_sharp`, `hardE_perm_sharp` | `GroupsSharp.lean` |
 
 `Hard m d G` (`Groups.lean`) says that the wire bound holds for every property of `G` that is not
 constant on some coset of some perfect normal subgroup (`Sees`); solvable groups satisfy it
 vacuously (`hard_of_isSolvable`).
 
 Every theorem in the table depends only on `propext`, `Classical.choice` and `Quot.sound`
-(`Headline.lean`, `Separation.lean`, `Uniform.lean`, `Groups.lean`, `GroupsPerm.lean` and `Composition.lean` end with `#print axioms`). There is no `sorry`, no added axiom and no
+(`Headline.lean`, `Separation.lean`, `Uniform.lean`, `Groups.lean`, `GroupsPerm.lean`, `Composition.lean`,
+`Sharp.lean`, `GroupsSharp.lean`, `ThreeLayer.lean`, `PrimePower.lean` and the other new files end with `#print axioms`). There is no `sorry`, no added axiom and no
 `native_decide`.
 
-Not formalized (proved in the paper only): Proposition 16 (label classes in 26 simple groups by the computation in `groups/`, in
-`PSL(2,q)` for all `q ≥ 4` by an argument with traces, and in all Suzuki groups `Sz(q)`),
-Corollary 17 (every finite group has the bound, for every property not constant on some coset of
-the last term of its derived series; uses Thompson's classification of minimal simple groups;
-the step from the simple groups to all finite groups is the machine-checked `hard_of_forall_simple`),
-Proposition 10 (a depth-three circuit for the block
-function with `O(N^{13/4})` wires), Lemma 11 and Theorem 12 (AND/OR preprocessing of constant
-depth below the modular layers; the proof uses Theorem 2 exactly as stated in
-`headline_local_uniform`), Proposition 18 (prime-power moduli), and the remark on output gates
-whose accepting set is a box or the complement of a box. Also paper-only: Lemma 19, Theorem 20
-and Corollary 21 (Section 8), which lower the exponent of the logarithm from `α = 2.5728…` to
-`1 + log_{1+√2} 2 = 1.7864…` for fixed `d`, for `A₅`, the groups receiving a homomorphism from it,
-and every finite group whose nonabelian composition factors contain `A₅`; the proof gives every
-letter its own buffers and uses a shattered set of cells (Sauer–Shelah–Pajor).
+`HardE β m d G` (`GroupsSharp.lean`) is the same statement with the exponent `β` in place of `α`;
+`Hard m d G` is `HardE alpha m d G` (`hardE_alpha_iff`). Corollary 21 (`hardE_sharp_of_factors`)
+assumes that every nonabelian simple quotient `B ⧸ K` of a subnormal subgroup `B` (these are the
+nonabelian composition factors) receives an injective homomorphism from `A₅`.
+
+Not formalized (proved in the paper only):
+
+- Proposition 16 (label classes in 26 simple groups by the computation in `groups/`, in
+  `PSL(2,q)` for all `q ≥ 4` by an argument with traces, and in all Suzuki groups `Sz(q)`).
+- Corollary 17 (every finite group has the bound). Only the reduction from the nonabelian finite
+  simple groups to all finite groups is machine-checked (`hard_of_forall_simple`, Theorem 15).
+  Thompson's classification of the minimal simple groups, the passage from a simple group to a
+  minimal simple section of a minimal non-solvable subgroup, and Proposition 16 are not; the two
+  transfer steps used in that passage, Theorem 13(c) and (d), are formalized.
+- Lemma 11 and Theorem 12 (AND/OR preprocessing of constant depth below the modular layers; the
+  proof uses Theorem 2 exactly as stated in `headline_local_uniform`).
+- The remark in Section 7 on output gates whose accepting set is a box or the complement of a box.
 
 The bounds are for three modular layers. They do not give the bound for every constant depth
 that would be needed to separate complexity classes.
@@ -76,7 +87,12 @@ Differences between the formal proofs and the text are listed in Section 9 of th
 formal proof of Theorem 1 is a two-party variant with a rectangle in place of a cylinder
 intersection; the formal four-layer circuit has one wireless extra gate per group; thresholds
 `n₀` are not explicit; Theorem 15 is proved by induction over a maximal (not a minimal) normal
-subgroup.
+subgroup. For Theorem 20 the paid positions are runs of `ρ` slots with an
+offset chosen by averaging (instead of cheap positions), the interval `I'` is a copy of `I`
+(`A` is an involution), and the entropy estimate is replaced by an integer tail inequality
+(`tail_product`). The formal Proposition 10 has an extra wireless gate for the empty set; the
+formal Proposition 18 uses the alternating sum over the cube in place of the uniqueness of the
+multilinear representation.
 
 ## Files
 
@@ -92,6 +108,12 @@ subgroup.
 | `Standard.lean`, `Separation.lean` | Three-layer circuits of standard gates; Theorem 4 in one statement; Theorem 1 re-derived from Theorem 2 (`headline_of_local`). |
 | `Groups.lean`, `GroupsPerm.lean` | `Sees`, `Hard`; Theorem 13 and Corollary 14. |
 | `Composition.lean` | Theorem 15. |
+| `EngineGen.lean` | The engine and Lemma 8 for families of words indexed by a payload (used for Theorem 20). |
+| `Shatter.lean` | Lemma 19 and the binomial tail estimates. |
+| `SharpLayout.lean`, `Sharp.lean` | The cells, the switch and the programming; Theorem 20 and Corollary 3 with exponent `1 + γ`. |
+| `GroupsSharp.lean` | `HardE`; Theorems 13(b)–(e) and 15 for every exponent; Corollary 21. |
+| `ThreeLayer.lean` | Proposition 10. |
+| `Degree.lean`, `PrimePower.lean` | Degrees of functions of bits over `F_p`, digit degree through a layer of gates; Proposition 18. |
 | `work/` | Scratch files and the sanity scripts `check_upper.py`, `check_disc.py`, `check_depth3_upper.py`; not part of the build. |
 | `groups/` | `label_class_search.py` with `grplib.py` and `groups_more.py`: the computation for Proposition 16(a); `search_output.txt` is its output. Not part of the build. |
 
@@ -105,4 +127,4 @@ lake --packages=../.lake/v436/local.json build
 
 Elsewhere: `lake exe cache get` then `lake build` (Lean 4.36.0).
 
-The paper is compiled with Typst: `typst compile Paper.typ Paper.pdf`.
+The paper is compiled with Typst: `typst compile Paper.typ Paper.pdf` (or the `typst` Python package).

@@ -9,4 +9,4 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "DepthThreeWires"
-roots = ["Words", "Rectangle", "Model", "Layout", "Core", "Numeric", "Headline", "BlockFn", "Cylinder", "Upper", "Local", "Kinds", "Engine", "Restrict", "WordsLocal", "HeadlineLocal", "BlockLower", "Standard", "Separation", "Uniform", "Groups", "GroupsPerm", "Composition"]
+roots = ["Words", "Rectangle", "Model", "Layout", "Core", "Numeric", "Headline", "BlockFn", "Cylinder", "Upper", "Local", "Kinds", "Engine", "Restrict", "WordsLocal", "HeadlineLocal", "BlockLower", "Standard", "Separation", "Uniform", "Groups", "GroupsPerm", "Composition", "EngineGen", "Shatter", "SharpLayout", "Sharp", "GroupsSharp", "ThreeLayer", "Degree", "PrimePower"]
