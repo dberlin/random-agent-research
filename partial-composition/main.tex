@@ -9,6 +9,8 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
+\theoremstyle{plain}
+\newtheorem*{thmprime}{Theorem 2$'$ (machine-checked explicit variant)}
 \newcommand{\E}{\mathbb E}
 \newcommand{\dom}{\operatorname{dom}}
 \title{Bounded approximate degree composes\\for partial Boolean functions}
@@ -43,7 +45,7 @@ The two bounds face different problems off the promise. In the upper bound a sin
 For every $0<\epsilon<1$ and all sufficiently large $n$ there is a list of $n^{O_\epsilon(1)}$ conjunctions of width $O_\epsilon(1)$ on $n$ bits, each colored $+1$ or $-1$. On the promise that exactly one conjunction is true, returning its color has bounded approximate degree $\Omega_\epsilon(n^{1-\epsilon})$. There is also an explicit version on $n+O_\epsilon(\log n)$ bits with width $O_\epsilon(\log n)$ and the same degree bound.
 \end{theorem}
 
-Here uniqueness is on the promise: the conjunctions may overlap on illegal inputs. Each true conjunction certifies the output among legal inputs. Their signed sum is exact on the promise, but need not be bounded elsewhere. Section~\ref{sec:iso} also gives fixed-depth compositions with the same separation. Section~\ref{sec:global} lifts Theorem~\ref{th:iso} to communication complexity and treats composition without the global bound.
+Here uniqueness is on the promise: the conjunctions may overlap on illegal inputs. Each true conjunction certifies the output among legal inputs. Their signed sum is exact on the promise, but need not be bounded elsewhere. Section~\ref{sec:iso} also gives fixed-depth compositions with the same separation. It also states Theorem~2$'$, an explicit constant-width variant on exactly $N$ bits with a different, self-contained proof; that variant is the form of Theorem~\ref{th:iso} that is machine-checked (Section~\ref{sec:lean}). Section~\ref{sec:global} lifts Theorem~\ref{th:iso} to communication complexity and treats composition without the global bound.
 
 \paragraph{Related work.}
 Sherstov's robustification theorem \cite[Theorem 6.2]{robust} approximates the values at Boolean corners throughout fixed neighborhoods of those corners. It gives the composition upper bound for total functions. Its stated approximation region leaves a gap in each coordinate. Ben-David, Bouland, Garg and Kothari \cite[Theorems 11, 16 and 17]{bbgk} discuss a lower bound of order $b(f)^2b(g)/n$ for partial functions, a Promise-OR lower bound, and robustness obtained from quantum query algorithms. Chakraborty et al.\ \cite[Definition 3.9 and Theorem 2.8]{ck} use the global bound above and prove a lower bound of order $\sqrt n\min_i b(g_i)/\log n$ for Promise-OR composed with partial inner functions. Pednekar and Podder \cite[Theorem 18]{pp} prove the general lower bound for total Boolean functions; their Section 3.2 also treats an inner promise threshold. We use their polynomial filtration, unitary evolution and squarefree extraction. We give the details, including a direct complex-variable estimate for the extraction, to separate the use of global boundedness from the use of the promise. The hardness input for Theorem~\ref{th:iso} is Sherstov's large-error DNF theorem \cite[Theorem 1.2]{dnf}.
@@ -266,6 +268,31 @@ For the explicit version, label the terms by distinct elements $a_j$ of the fiel
 \paragraph{Iteration.}
 For fixed $h$, compose the fixed-list problem with itself in $h$ levels on $N=n^h$ bits. Theorem~\ref{th:main} gives bounded approximate degree $\Omega_{h,\epsilon}(N^{1-\epsilon})$. Substitute a certificate for the required child sign at each literal, first removing repeated literals and contradictory terms. Each legal input has exactly one matching expanded certificate, by induction. The width is at most $w^h$, so the signed sum of expanded certificates still has constant exact degree on the iterated promise. The promise requires legality throughout the tree, including subtrees not visited by a certificate.
 
+\paragraph{An explicit constant-width variant.}
+The Lean formalization (Section~\ref{sec:lean}) proves the following strengthening of Theorem~\ref{th:iso} by a different route, which uses neither Sherstov's DNF theorem nor Proposition~\ref{pr:transfer}. It is stated with the hypotheses and constants of the formal statement. Put $\mathrm{blocks}(h)=h+12$, $\mathrm{shares}(h)=2(h+12)$, $\mathrm{growth}(h)=(h+13)\cdot2(h+12)$, $s_h=576+128\,\mathrm{growth}(h)^{h+1}$ and $N_h=s_h^{\,h+9}$. A conjunction is a list of positive literals $z_i=1$ (indices may repeat); its width is the length of the list.
+
+\begin{thmprime}
+Let $0<\epsilon<1$ and let $h$ be an integer with $h>9/\epsilon$. Put $w=(2(h+12)^2)^h$ and $\alpha=2^{-h}$. There is an integer $c$ depending only on $h$ such that for every $N\ge N_h$ the explicit list produced by the construction below is a list of at most $N^c$ colored conjunctions, each of width exactly $w$, on exactly $N$ bits, with the following properties. Let $F_N$ be the partial function that, on the promise that exactly one listed conjunction is true, returns its color. Then
+\[
+ b(F_N)\ge\alpha N^{1-\epsilon},
+\]
+and the signed sum $\sum_j\sigma_j\prod_{i\in T_j}\frac{1+z_i}2$ of the listed conjunctions has degree at most $w$ and equals $F_N$ on its promise.
+\end{thmprime}
+
+Compared with Theorem~\ref{th:iso}, the list is explicit, lives on exactly $N$ bits rather than $n+O_\epsilon(\log n)$, has width depending only on $\epsilon$ rather than $O_\epsilon(\log n)$, and the constant $\alpha$ is explicit. The last claim is immediate: on the promise exactly one product is one.
+
+\begin{proof}[Proof sketch]
+Let $n$ be the largest integer with $n^{h+9}\le N$, so $n\ge s_h$ and $N<(2n)^{h+9}$. Since $h>9/\epsilon$ gives $h/(h+9)\ge1-\epsilon$, we get $n^h\ge2^{-h}N^{h/(h+9)}\ge\alpha N^{1-\epsilon}$. It therefore suffices to build a list on at most $n^{h+9}$ bits with $b\ge n^h$ and to pad with unused coordinates.
+
+Say a colored list is \emph{$(\theta,d)$-hard} if every polynomial that is bounded by one on inputs with at most $\theta$ ones and has margin $1/3$ on legal inputs with at most $\theta$ ones has degree at least $d$. A polynomial witnessing $b$ satisfies these hypotheses for every $\theta$, so $(\theta,d)$-hardness for any $\theta$ gives $b\ge d$; padding preserves hardness. The seed is the two-bit list $z_1,z_2$ with opposite colors, which is $(\theta,1)$-hard for every $\theta\ge1$.
+
+One amplification step takes a $(\theta_j,n^j)$-hard list with $\theta_j=n^{h+4}\mathrm{growth}(h)^j$ to a $(\theta_{j+1},n^{j+1})$-hard list, multiplying the width by $\mathrm{blocks}(h)\,\mathrm{shares}(h)$. A legal input with at most $\theta_j$ ones is encoded by writing its true variables into $\theta_j$ slots, each slot holding the index of a variable plus one, or zero if empty. Each slot label is written in base $n^4$ with $\mathrm{blocks}(h)$ digits, and each digit is additively shared modulo $n^4$ into $\mathrm{shares}(h)$ one-hot groups of $n^4$ bits. A new conjunction consists of an old conjunction together with, for each of its literals, a slot and a share pattern whose sums are the digits of that literal's label. Uniqueness on the promise is preserved, and the number of bits is $\theta_j\,\mathrm{blocks}(h)\,\mathrm{shares}(h)\,n^4$.
+
+For the degree, suppose a polynomial $P$ of degree $D<n^{j+1}$ is bounded and has margin $1/3$ on the new inputs of weight at most $\theta_{j+1}$. It is averaged over a uniform placement of the true variables into slots and over share distributions $\mu_s$, one for each digit value $s$. Each $\mu_s$ is the uniform sharing of $s$ plus a correction of small $\ell_1$ norm, chosen by a Hahn--Banach argument so that all moments of degree at most $3n$ of a digit's shares are independent of $s$. A monomial then sees a digit only if it has degree at least $3n$ in that digit's shares. After symmetrization the average is a polynomial of degree at most $D/(3n)$ in the old variables. Because $D<n^{j+1}$, every input charged by this averaging has weight at most $\theta_{j+1}$, where $P$ is bounded, and the corrections change the averaged values by at most $1/32$. Dividing by $33/32$ leaves margin $29/99$ with values bounded by one, and applying the odd cubic $(3t-t^3)/2$ restores margin $1/3$ at three times the degree. By hardness of the old list $n^j\le3\cdot D/(3n)=D/n$, contradicting $D<n^{j+1}$.
+
+After $h$ steps the list is $(\theta_h,n^h)$-hard on at most $n^{h+9}$ bits, with width $w$ and size at most $N^c$ for an explicit recursively defined $c=c(h)$. Padding to $N$ bits completes the proof.
+\end{proof}
+
 \section{Communication and the role of the global bound}\label{sec:global}
 This section lifts Theorem~\ref{th:iso} to communication complexity and records what survives of composition when the global bound is dropped.
 
@@ -399,8 +426,25 @@ For total inner $\mathrm{OR}_k$, which is $-1$ only at $|x|=0$, and $k\ge16$, we
 The lower bound would come from the construction in the proof of Proposition~\ref{pr:slice} with nodes $1,\ldots,t+1$ followed by $\lfloor cj^2\rfloor$, where $c=k/d^2$ and $t=\lceil4/c\rceil$. We do not give the details here, and nothing else in the paper depends on this claim.
 \end{remark}
 
-\section{Finite proofs}
-\texttt{PartialComposition.lean} proves the ellipse inequality in Lemma~\ref{le:tube} and the finite sum of shifted coefficient bounds in Lemma~\ref{le:round}. It proves the coupling and length bounds in Lemma~\ref{le:compress} from the signed witness and the spectral form inequalities, and the coordinate recovery identity in Lemma~\ref{le:wave}. For Proposition~\ref{pr:transfer} it proves the masked Bessel bound, the isolated coefficient bound and the factorial-moment estimate. The analytic approximation, duality, spectral construction and degree arguments are given above. Section~\ref{sec:global} is not formalized: none of its statements or proofs is machine-checked.
+\section{Lean formalization}\label{sec:lean}
+\sloppy
+The accompanying Lean~4 project, built on Mathlib, checks the results listed below. Every headline file ends with \texttt{\#print axioms}, which reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; there is no \texttt{sorry} and no added axiom. In the formal setting a point of the cube is a map to \texttt{Bool}, with \texttt{true} read as $+1$. \texttt{Deg x d p} says that $p$ is a polynomial of degree at most $d$ in the coordinate functions \texttt{x}. \texttt{bdeg f} is $b(f)$, defined as the least degree of a polynomial bounded by one on the whole cube with margin $1/3$ on the promise. \texttt{udeg B f $\epsilon$} is $u_\epsilon$, defined as an infimum, so $u_0$ is \texttt{udeg B f 0}. \texttt{sdeg} is $\deg_\pm$. \texttt{composition} and \texttt{wildcard} are the two promises of Theorem~\ref{th:main}, with block coordinates \texttt{blocks J}. \texttt{Nonconstant f} means that both outputs occur on the promise.
+
+\begin{itemize}
+\item \emph{Theorem~\ref{th:main}, both bounds, including wildcards.} \texttt{upper} (\texttt{UpperComposition.lean}) gives one constant $C>0$ with $b(f\circ(g_i))\le C\,b(f)\max_ib(g_i)$ and the same bound for the wildcard promise, for all finite index types. \texttt{lower} (\texttt{LowerComposition.lean}) gives $C>0$ with $b(f)\min_ib(g_i)\le C\,b(f\circ(g_i))$ and the same for the wildcard promise, for a nonempty outer index type. The supporting files cover Lemma~\ref{le:tube} (\texttt{Ellipse.growth}), Lemma~\ref{le:round} (\texttt{Smooth.smooth} and \texttt{Round.sequence}, through a polynomial spline cutoff rather than Chebyshev sums of a smooth $H$), Lemma~\ref{le:dual} (\texttt{Witness.signed}, with threshold $3^{12}d$ in place of $C_{1/8}$), Lemma~\ref{le:compress} (\texttt{Spectral.coupled}, \texttt{Spectral.pair}), Lemma~\ref{le:wave} (\texttt{Evolution.lean}) and Lemma~\ref{le:extract} (\texttt{Spectral.polytorus}, \texttt{annulus\_bound}, \texttt{Spectral.extract}, through an annulus maximum-modulus bound rather than the averaging used above). The margin change uses iterates of the cubic $(3t-t^3)/2$ instead of $M_k$. \texttt{PartialComposition.lean} keeps the finite cores \texttt{ellipse}, \texttt{box\_tail}, \texttt{compression} and \texttt{recover}.
+\item \emph{Theorem~\ref{th:iso}.} It is checked in the stronger form of Theorem~2$'$, as \texttt{Secret.Printed.certificates} (\texttt{Certificates.lean}), with the constants stated there. The list is \texttt{emit h N}, its size bound comes from \texttt{emit\_bounds}, and \texttt{exact\_signed} gives the exact signed sum. The existential and seeded versions of Theorem~\ref{th:iso}, which go through Sherstov's DNF theorem, are not formalized, and neither is the Iteration paragraph.
+\item \emph{Proposition~\ref{pr:transfer}.} Only the three finite inequalities are formalized: the masked Bessel bound \texttt{color\_energy}, the isolated coefficient bound \texttt{isolated\_color} and the factorial-moment estimate \texttt{isolate}. The proposition itself is not.
+\item \emph{Proposition~\ref{pr:exact}.} \texttt{Unbounded.exact\_composition} (\texttt{ExactComposition.lean}) proves $u_0(f\circ g)=u_0(f)\,u_0(g)$ for nonconstant $f,g$, with the same $g$ in every block, as stated. The duality characterization is \texttt{dual\_of\_lt} and \texttt{lt\_of\_dual}, and the product dual is \texttt{product\_orth}.
+\item \emph{Proposition~\ref{pr:unb}(1).} \texttt{Unbounded.unbounded\_upper} (\texttt{UnboundedComposition.lean}) gives one constant $C>0$ with $u(f\circ(g_i))\le C\,b(f)\max_iu(g_i)$, for arbitrary inner functions.
+\item \emph{Proposition~\ref{pr:unb}(2).} \texttt{Unbounded.unbounded\_lower} proves, for nonconstant $f,g$ and every $\epsilon\ge0$, that $u_\epsilon(f)$, $u_{\sqrt\epsilon}(g)$ and $u_\epsilon(f)\deg_\pm(g)$ are each at most $u_\epsilon(f\circ g)$. The three parts are \texttt{outer\_lower}, \texttt{inner\_lower} and \texttt{sign\_lower}. \texttt{Unbounded.inner\_ninth} proves $u(g)\le9\,u(f\circ g)$.
+\item \emph{Proposition~\ref{pr:slice}, values and upper bound.} \texttt{Unbounded.slice\_udeg}, \texttt{gapOr\_udeg} and \texttt{gapOr\_bdeg} (\texttt{SliceGap.lean}) give $u(\mathrm{SLICE}_{2m-1})=1$ for $m\ge1$ and $u(\mathrm{PromiseGapOR}_k)=b(\mathrm{PromiseGapOR}_k)=1$ for $k\ge1$. \texttt{Unbounded.slice\_gap\_upper} gives, for $k\ge16$,
+\[
+ u(\mathrm{SLICE}_{2m-1}\circ\mathrm{PromiseGapOR}_k)\le\min\bigl(k,\lceil\log_{13}(24m)\rceil\bigr),
+\]
+through the Chebyshev construction above.
+\end{itemize}
+
+The following are not formalized: Proposition~\ref{pr:small}; Proposition~\ref{pr:transfer} beyond its three finite inequalities; Propositions~\ref{pr:lift} and~\ref{pr:upcc}, including the values of $M_{11}(1/8)$ and $M_{13}(1/8)$; Proposition~\ref{pr:unb}(3); and the lower bound $\Omega(\min(k,1+\log m))$ of Proposition~\ref{pr:slice} together with its consequence $b(\mathrm{SLICE}_{2m-1})=\Omega(1+\log m)$. Remark~\ref{re:or} has no proof. The proofs of these statements are given only in the text above.
 
 \small
 \begin{thebibliography}{9}

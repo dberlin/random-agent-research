@@ -1,6 +1,6 @@
 # Bounded approximate degree composes for partial Boolean functions
 
-[PDF](paper.pdf) · [LaTeX](main.tex) · [PartialComposition.lean](PartialComposition.lean)
+[PDF](paper.pdf) · [LaTeX](main.tex) · Lean: [UpperComposition.lean](UpperComposition.lean), [LowerComposition.lean](LowerComposition.lean), [Certificates.lean](Certificates.lean), [ExactComposition.lean](ExactComposition.lean), [UnboundedComposition.lean](UnboundedComposition.lean), [SliceGap.lean](SliceGap.lean) (see Section 8)
 
 ## Abstract
 
@@ -34,7 +34,7 @@ The two bounds face different problems off the promise. In the upper bound a sin
 **Theorem 2.**
 For every $0<\epsilon<1$ and all sufficiently large $n$ there is a list of $n^{O_\epsilon(1)}$ conjunctions of width $O_\epsilon(1)$ on $n$ bits, each colored $+1$ or $-1$. On the promise that exactly one conjunction is true, returning its color has bounded approximate degree $\Omega_\epsilon(n^{1-\epsilon})$. There is also an explicit version on $n+O_\epsilon(\log n)$ bits with width $O_\epsilon(\log n)$ and the same degree bound.
 
-Here uniqueness is on the promise: the conjunctions may overlap on illegal inputs. Each true conjunction certifies the output among legal inputs. Their signed sum is exact on the promise, but need not be bounded elsewhere. Section 6 also gives fixed-depth compositions with the same separation. Section 7 lifts Theorem 2 to communication complexity and treats composition without the global bound.
+Here uniqueness is on the promise: the conjunctions may overlap on illegal inputs. Each true conjunction certifies the output among legal inputs. Their signed sum is exact on the promise, but need not be bounded elsewhere. Section 6 also gives fixed-depth compositions with the same separation. It also states Theorem 2′, an explicit constant-width variant on exactly $N$ bits with a different, self-contained proof; that variant is the form of Theorem 2 that is machine-checked (Section 8). Section 7 lifts Theorem 2 to communication complexity and treats composition without the global bound.
 
 **Related work.**
 
@@ -346,13 +346,38 @@ $\square$
 
 For fixed $h$, compose the fixed-list problem with itself in $h$ levels on $N=n^h$ bits. Theorem 1 gives bounded approximate degree $\Omega_{h,\epsilon}(N^{1-\epsilon})$. Substitute a certificate for the required child sign at each literal, first removing repeated literals and contradictory terms. Each legal input has exactly one matching expanded certificate, by induction. The width is at most $w^h$, so the signed sum of expanded certificates still has constant exact degree on the iterated promise. The promise requires legality throughout the tree, including subtrees not visited by a certificate.
 
+**An explicit constant-width variant (Theorem 2′, machine-checked).**
+
+Put $\mathrm{growth}(h)=(h+13)\cdot2(h+12)$, $s_h=576+128\,\mathrm{growth}(h)^{h+1}$ and $N_h=s_h^{h+9}$. Let $0<\epsilon<1$ and let $h$ be an integer with $h>9/\epsilon$; put $w=(2(h+12)^2)^h$ and $\alpha=2^{-h}$. There is $c=c(h)$ such that for every $N\ge N_h$ an explicit list of at most $N^c$ colored conjunctions of exactly $w$ positive literals on exactly $N$ bits has $b(F_N)\ge\alpha N^{1-\epsilon}$, where $F_N$ returns the color of the unique true conjunction. The signed sum of the conjunctions has degree at most $w$ and equals $F_N$ on the promise. The proof does not use Sherstov's DNF theorem or Proposition 10. It starts from a two-bit seed and applies $h$ hardness-amplification steps. Each step writes the true variables of a low-weight legal input into slots, writes each slot label in base $n^4$ with $h+12$ digits, and shares each digit additively into $2(h+12)$ one-hot groups. A moment-matching correction of the share distributions, found by a Hahn–Banach argument, multiplies the degree by $n$ at each step; here $n$ is the largest integer with $n^{h+9}\le N$. The statement and proof sketch are in [main.tex](main.tex), and the Lean statement is `PartialComposition.Secret.Printed.certificates`.
+
 ## 7. Communication and the role of the global bound
 
-Statements and proofs are in [main.tex](main.tex). Proposition 11 lifts bounded approximate degree through Sherstov's pattern matrices [6] for matrices bounded at every entry, the convention of [8, footnote 2], and with [7] Proposition 12 gives, for the functions of Theorem 2, unambiguous nondeterministic communication $O_\epsilon(\log n)$ for both outputs against bounded-error quantum communication $\Omega_\epsilon(n^{1-\epsilon})$. Without the global bound, Propositions 13–15 show that exact degree on the promise composes multiplicatively, that approximate degree $u$ satisfies $u(g)/9\le u(f\circ g)=O(b(f)u(g))$, and that $u(\mathrm{SLICE}_{2m-1}\circ\mathrm{PromiseGapOR}_k)=\Theta(\min(k,1+\log m))$ although both factors have $u=1$; Remark 16 is stated without proof.
+Statements and proofs are in [main.tex](main.tex). Proposition 11 lifts bounded approximate degree through Sherstov's pattern matrices [6] for matrices bounded at every entry, the convention of [8, footnote 2], and with [7] Proposition 12 gives, for the functions of Theorem 2, unambiguous nondeterministic communication $O_\epsilon(\log n)$ for both outputs against bounded-error quantum communication $\Omega_\epsilon(n^{1-\epsilon})$. Without the global bound, Propositions 13–15 show that exact degree on the promise composes multiplicatively, that approximate degree $u$ satisfies $u(g)/9\le u(f\circ g)=O(b(f)u(g))$, and that $u(\mathrm{SLICE}_{2m-1}\circ\mathrm{PromiseGapOR}_k)=\Theta(\min(k,1+\log m))$ although both factors have $u=1$; Remark 16 is stated without proof. Proposition 13, parts (1) and (2) of Proposition 14, and the values and upper bound of Proposition 15 are machine-checked (Section 8). Propositions 11 and 12, Proposition 14(3) and the lower bound of Proposition 15 are not.
 
-## 8. Finite proofs
+## 8. Lean formalization
 
-`PartialComposition.lean` proves the ellipse inequality in Lemma 3 and the finite sum of shifted coefficient bounds in Lemma 4. It proves the coupling and length bounds in Lemma 6 from the signed witness and the spectral form inequalities, and the coordinate recovery identity in Lemma 7. For Proposition 10 it proves the masked Bessel bound, the isolated coefficient bound and the factorial-moment estimate. The analytic approximation, duality, spectral construction and degree arguments are given above. Section 7 is not formalized: none of its statements or proofs is machine-checked.
+The Lean 4 project in this folder, built on Mathlib, checks the results listed below. Each headline file ends with `#print axioms`, which reports only `propext`, `Classical.choice` and `Quot.sound`. There is no `sorry` and no added axiom. Conventions: a cube point is a map to `Bool`, with `true` read as $+1$. `bdeg f` is $b(f)$, the least degree of a polynomial bounded by one on the whole cube with margin $1/3$ on the promise. `udeg B f ε` is $u_\epsilon$, defined as an infimum, so $u_0$ is `udeg B f 0`. `sdeg` is $\deg_\pm$. `composition` and `wildcard` are the promises of Theorem 1, and `Nonconstant f` means that both outputs occur. All names below are in namespace `PartialComposition`.
+
+| Paper | Lean (file) | What is proved |
+|---|---|---|
+| Theorem 1, upper bound | `upper` (UpperComposition.lean) | There is $C>0$ with $b(f\circ(g_i))\le C\,b(f)\max_i b(g_i)$, and the same bound for the wildcard promise. |
+| Theorem 1, lower bound | `lower` (LowerComposition.lean) | There is $C>0$ with $b(f)\min_i b(g_i)\le C\,b(f\circ(g_i))$, and the same for the wildcard promise, for a nonempty outer index set. |
+| Lemmas 3–8 | `Ellipse.growth`, `Smooth.smooth`, `Round.sequence`, `Witness.signed`, `Spectral.coupled`, `Spectral.pair`, Evolution.lean, `Spectral.polytorus`, `Spectral.annulus_bound`, `Spectral.extract` | The ingredients of `upper` and `lower`. Lemma 4 is proved through a polynomial spline cutoff. Lemma 5 uses the threshold $3^{12}d$. Lemma 8 is proved through an annulus maximum-modulus bound. The margin change uses the cubic $(3t-t^3)/2$ instead of $M_k$. |
+| Theorem 2 | `Secret.Printed.certificates` (Certificates.lean), with `emit_bounds` and `exact_signed` | Checked in the stronger form of Theorem 2′ above, with exactly those constants. The existential and seeded versions of Theorem 2, which use Sherstov's DNF theorem, and the Iteration paragraph are not formalized. |
+| Proposition 10 | `color_energy`, `isolated_color`, `isolate` (PartialComposition.lean) | Only the three finite inequalities: the masked Bessel bound, the isolated coefficient bound and the factorial-moment estimate. The proposition itself is not formalized. |
+| Proposition 13 | `Unbounded.exact_composition` (ExactComposition.lean) | $u_0(f\circ g)=u_0(f)\,u_0(g)$ for nonconstant $f,g$. The duality characterization is in `dual_of_lt` and `lt_of_dual`. |
+| Proposition 14(1) | `Unbounded.unbounded_upper` (UnboundedComposition.lean) | There is $C>0$ with $u(f\circ(g_i))\le C\,b(f)\max_i u(g_i)$, for arbitrary inner functions. |
+| Proposition 14(2) | `Unbounded.unbounded_lower`, with `outer_lower`, `inner_lower`, `sign_lower` and `inner_ninth` | For nonconstant $f,g$ and every $\epsilon\ge0$, $\max(u_\epsilon(f),u_{\sqrt\epsilon}(g),u_\epsilon(f)\deg_\pm(g))\le u_\epsilon(f\circ g)$, and $u(g)\le 9\,u(f\circ g)$. |
+| Proposition 15, values and upper bound | `Unbounded.slice_udeg`, `gapOr_udeg`, `gapOr_bdeg`, `slice_gap_upper` (SliceGap.lean) | $u(\mathrm{SLICE}_{2m-1})=1$ for $m\ge1$; $u(\mathrm{PromiseGapOR}_k)=b(\mathrm{PromiseGapOR}_k)=1$ for $k\ge1$; and, for $k\ge16$, $u(\mathrm{SLICE}_{2m-1}\circ\mathrm{PromiseGapOR}_k)\le\min(k,\lceil\log_{13}(24m)\rceil)$. |
+
+The following are not formalized:
+- Proposition 9;
+- Proposition 10, beyond its three finite inequalities;
+- Propositions 11 and 12, including the values $M_{11}(1/8)$ and $M_{13}(1/8)$;
+- Proposition 14(3);
+- the lower bound of Proposition 15 and its consequence $b(\mathrm{SLICE}_{2m-1})=\Omega(1+\log m)$.
+
+Remark 16 has no proof.
 
 ## References
 
@@ -367,4 +392,4 @@ Statements and proofs are in [main.tex](main.tex). Proposition 11 lifts bounded 
 
 ## Reproduction
 
-Run `tectonic main.tex` to produce `main.pdf` (distributed as [paper.pdf](paper.pdf)). Run `lake exe cache get` and `lake build` in this directory for the pinned Lean and Mathlib versions. The results in namespace `PartialComposition` are `ellipse`, `box_tail`, `compression`, `recover`, `color_energy`, `isolated_color` and `isolate`.
+Run `tectonic main.tex` to produce `main.pdf` (distributed as [paper.pdf](paper.pdf)). Run `lake exe cache get` and `lake build` in this directory for the pinned Lean and Mathlib versions. The default target `Proofs` builds every file listed in `lakefile.toml`, with warnings treated as errors. The headline results are listed in Section 8. `PartialComposition.lean` also keeps the finite cores `ellipse`, `box_tail`, `compression`, `recover`, `color_energy`, `isolated_color` and `isolate`.
