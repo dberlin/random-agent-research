@@ -154,18 +154,30 @@ def pair_table(W, L):
     return ordinary, zero, special, best_F, best_E, best_S, L * best_S - B
 
 
-def profiles(W, a, b, e, r, caps=None, crowd=False, cheap=True):
+def narrow(r, s):
+    """r rows of degree >= 3 on s columns excluded by Lemma 22."""
+    return s == 5 and r >= 5
+
+
+def wide(r, s):
+    """r rows of degree >= 4 on s columns excluded by Lemma 23 or by Lemma 29.3(b)."""
+    return crowded(r, s) or (s == 12 and r >= 13)
+
+
+def profiles(W, a, b, e, r, caps=None, reject=None, cheap=True):
     """Profiles (x, y, m, h, P, Q) of the varying coordinates of a subgraph with a rows, b columns,
     e edges and all row degrees at least r: x, y covered rows and columns, P and Q the edges in the
     side of the covered rows (x rows, b - y columns) and in the other side. With cheap, only h <= m.
-    caps bounds P on given sizes of the side of the covered rows; crowd rejects crowded such sides."""
+    caps bounds P on given sizes of the side of the covered rows; reject excludes such sizes."""
     caps = caps or {}
     out = []
     for x in range(a + 1):
         for y in range(b + 1):
-            if not 0 < x + b - y < a + b or (crowd and crowded(x, b - y)):
+            if not 0 < x + b - y < a + b or (reject and reject(x, b - y)):
                 continue
             p, q = min(W[x, b - y], caps.get((x, b - y), a * b)), W[a - x, y]
+            if cheap and p + q + 2 * min(x, y) < e:
+                continue
             for P in range(p + 1):
                 for m in range(max(0, r * x - P), min(x, y) + 1):
                     for h in range((a - x) * (b - y) + 1):
@@ -175,6 +187,121 @@ def profiles(W, a, b, e, r, caps=None, crowd=False, cheap=True):
                         if Q <= q and Q + h >= r * (a - x):
                             out.append((x, y, m, h, P, Q))
     return out
+
+
+def imbalance(a, b, t):
+    """D = ab - bx - ay for a profile t."""
+    return a * b - b * t[0] - a * t[1]
+
+
+def new_bounds(W, top):
+    """Lemmas 29.2 to 29.5."""
+    def ties(got, a, b, e):
+        """Profiles with h = m that can occur with m <= e / (ceil(e/a) + ceil(e/b))."""
+        v = -(-e // a) - (-e // b)
+        return [t for t in got if t[2] == t[3] and t[2] * v <= e]
+
+    def strict(got):
+        return [t for t in got if t[3] < t[2]]
+
+    def run(a, b, e, r, want, caps=None, reject=None):
+        got = profiles(W, a, b, e, r, caps, reject)
+        assert sorted(got) == sorted(want), (a, b, e, r, got)
+        print(f"{a} x {b} with {e} edges, row degrees >= {r}:", got)
+        return got
+
+    def split(n):
+        """Most edges on n vertices in two nonempty parts without edges between them."""
+        return max(top[i] + top[n - i] for i in range(1, n))
+
+    # Lemma 29.2
+    got = run(4, 3, 9, 0, [(2, 2, 2, 1, 2, 4), (2, 2, 2, 2, 1, 4), (2, 2, 2, 2, 2, 3)])
+    assert all(imbalance(4, 3, t) == -2 for t in got)
+    got = run(4, 4, 11, 0, [(2, 2, 2, 1, 4, 4), (2, 2, 2, 2, 3, 4), (2, 2, 2, 2, 4, 3),
+                            (2, 3, 2, 2, 2, 5), (3, 2, 2, 2, 5, 2)])
+    assert ties(got, 4, 4, 11) == []
+    got = run(8, 8, 31, 0, [(4, 4, 4, 3, 12, 12), (4, 4, 4, 4, 11, 12), (4, 4, 4, 4, 12, 11)])
+    assert ties(got, 8, 8, 31) == []
+    got = run(6, 6, 20, 0, [(2, 4, 2, 2, 4, 12), (3, 3, 3, 3, 7, 7), (3, 4, 3, 3, 5, 9),
+                            (4, 2, 2, 2, 12, 4), (4, 3, 3, 3, 9, 5), (4, 4, 4, 4, 6, 6)])
+    assert ties(got, 6, 6, 20) == [(2, 4, 2, 2, 4, 12), (4, 2, 2, 2, 12, 4)]
+    got = run(12, 12, 52, 0, [(4, 8, 4, 4, 12, 32), (6, 6, 6, 6, 20, 20), (7, 7, 7, 7, 19, 19),
+                              (8, 4, 4, 4, 32, 12), (8, 8, 8, 8, 18, 18)])
+    assert ties(got, 12, 12, 52) == [(4, 8, 4, 4, 12, 32), (8, 4, 4, 4, 32, 12)]
+    got = run(7, 7, 25, 0, [(3, 4, 3, 3, 7, 12), (4, 3, 3, 3, 12, 7), (4, 4, 4, 3, 9, 9),
+                            (4, 4, 4, 4, 8, 9), (4, 4, 4, 4, 9, 8)])
+    assert [imbalance(7, 7, t) for t in got] == [0, 0, -7, -7, -7]
+    assert split(6) == 5
+
+    # Lemma 29.3
+    caps3, caps4 = {}, {(7, 6): 21}
+    got = run(5, 4, 13, 2, [(2, 2, 2, 2, 4, 5), (2, 3, 2, 2, 2, 7), (3, 2, 2, 2, 5, 4),
+                            (3, 3, 3, 2, 3, 5)])
+    assert ties(got, 5, 4, 13) == []
+    caps3[5, 4] = 12
+    got = run(9, 7, 29, 3, [(4, 4, 4, 3, 9, 13), (4, 4, 4, 4, 8, 13), (4, 4, 4, 4, 9, 12)], caps3)
+    assert all(imbalance(9, 7, t) == -1 for t in got)
+    caps4[9, 7] = 28
+    run(9, 8, 32, 3, [(4, 4, 4, 3, 12, 13), (4, 4, 4, 4, 11, 13), (4, 4, 4, 4, 12, 12),
+                      (4, 5, 4, 4, 9, 15), (5, 4, 4, 4, 12, 12), (5, 5, 5, 4, 10, 13),
+                      (5, 5, 5, 5, 10, 12)], caps3)
+    assert W[4, 4] == 12
+    caps4[9, 8] = 31
+    run(13, 12, 52, 4, [(4, 8, 4, 3, 12, 33), (4, 8, 4, 4, 12, 32), (6, 6, 6, 6, 18, 22),
+                        (8, 5, 5, 5, 27, 15)], caps4, narrow)
+    got = run(13, 13, 57, 4, [(6, 7, 6, 6, 20, 25), (7, 6, 6, 6, 25, 20), (7, 7, 7, 7, 21, 22),
+                              (8, 5, 5, 5, 32, 15), (8, 6, 6, 6, 28, 17)], caps4, narrow)
+    assert strict(got) == [] and ties(got, 13, 13, 57) == [(8, 5, 5, 5, 32, 15)]
+    got = run(15, 13, 63, 4, [(7, 7, 7, 7, 21, 28)], caps4, narrow)
+    assert imbalance(15, 13, got[0]) == -1
+    got = run(17, 15, 76, 4, [(8, 8, 8, 7, 28, 33), (8, 8, 8, 8, 27, 33), (8, 8, 8, 8, 28, 32),
+                              (9, 8, 8, 8, 28, 32)], caps4, narrow)
+    assert [imbalance(17, 15, t) for t in got] == [-1, -1, -1, -16]
+    got = run(17, 16, 79, 4, [(8, 8, 7, 7, 32, 33), (8, 8, 8, 6, 32, 33), (8, 8, 8, 7, 31, 33),
+                              (8, 8, 8, 7, 32, 32), (8, 8, 8, 8, 30, 33), (8, 8, 8, 8, 31, 32),
+                              (8, 8, 8, 8, 32, 31), (8, 9, 8, 8, 28, 35), (9, 8, 8, 8, 31, 32),
+                              (9, 9, 9, 9, 28, 33)], caps4, narrow)
+    assert ties(got, 17, 16, 79) == [(8, 8, 7, 7, 32, 33)]
+
+    # Lemma 29.4
+    assert W[13, 11] == 50 and split(9) == 12 and top[9] == 13 and split(13) == 20
+    got = run(12, 13, 54, 4, [(6, 6, 6, 6, 22, 20), (6, 7, 6, 6, 20, 22), (7, 6, 6, 6, 25, 17),
+                              (7, 7, 7, 7, 21, 19), (8, 5, 5, 4, 32, 13), (8, 5, 5, 5, 31, 13),
+                              (8, 5, 5, 5, 32, 12), (8, 6, 6, 6, 28, 14)], caps4, narrow)
+    assert strict(got) == [(8, 5, 5, 4, 32, 13)]
+    assert ties(got, 12, 13, 54) == [(8, 5, 5, 5, 31, 13), (8, 5, 5, 5, 32, 12)]
+    got = run(12, 12, 51, 4, [(4, 8, 4, 3, 12, 32), (4, 8, 4, 4, 12, 31), (6, 6, 6, 5, 20, 20),
+                              (6, 6, 6, 6, 19, 20), (6, 6, 6, 6, 20, 19), (8, 4, 4, 4, 31, 12),
+                              (8, 5, 5, 5, 28, 13)], caps4, narrow)
+    assert [imbalance(12, 12, t) for t in got] == [0] * 6 + [-12]
+    assert ties(got, 12, 12, 51) == [(4, 8, 4, 4, 12, 31), (8, 4, 4, 4, 31, 12),
+                                     (8, 5, 5, 5, 28, 13)]
+    got = run(14, 13, 59, 4, [(6, 7, 6, 5, 20, 28), (6, 7, 6, 6, 19, 28), (6, 7, 6, 6, 20, 27),
+                              (7, 6, 6, 6, 25, 22), (7, 7, 7, 6, 21, 25), (7, 7, 7, 7, 21, 24),
+                              (8, 6, 6, 5, 28, 20), (8, 6, 6, 6, 27, 20), (8, 6, 6, 6, 28, 19)],
+              caps4, narrow)
+    assert ties(got, 14, 13, 59) == []
+
+    # Lemma 29.5
+    caps5 = {(13, 13): 56, (14, 13): 59, (15, 13): 62, (17, 15): 75, (17, 16): 78}
+    got = run(25, 24, 127, 5, [(8, 16, 8, 6, 32, 81), (8, 16, 8, 7, 32, 80), (8, 16, 8, 8, 32, 79),
+                               (12, 12, 11, 11, 51, 54), (12, 12, 12, 11, 50, 54),
+                               (12, 12, 12, 12, 49, 54), (12, 12, 12, 12, 50, 53),
+                               (15, 10, 10, 10, 67, 40), (16, 10, 10, 10, 70, 37)], caps5, wide)
+    assert W[12, 9] == 42 < 50 - 3 * 2
+    rest = [t for t in got if t[0] > 8 and t[2] == t[3]]
+    assert min(t[2] for t in rest) == 10 and max(t[1] - t[2] for t in rest) == 1
+    assert 24 * -(-127 // 24) - 127 == 17
+    got = run(26, 25, 134, 5, [(12, 13, 11, 11, 52, 60), (12, 13, 12, 10, 52, 60),
+                               (12, 13, 12, 11, 51, 60), (12, 13, 12, 11, 52, 59),
+                               (12, 13, 12, 12, 50, 60), (12, 13, 12, 12, 51, 59),
+                               (12, 13, 12, 12, 52, 58), (13, 12, 12, 12, 56, 54),
+                               (14, 12, 12, 11, 59, 52), (14, 12, 12, 12, 58, 52),
+                               (14, 12, 12, 12, 59, 51), (15, 11, 11, 11, 67, 45),
+                               (16, 10, 10, 10, 74, 40), (16, 11, 11, 11, 70, 42)], caps5, wide)
+    rest = [t for t in got if t[2] == t[3] and t != (12, 13, 11, 11, 52, 60)]
+    assert min(t[2] for t in rest) == 10 and max(t[1] - t[2] for t in rest) == 1
+    assert 25 * -(-134 // 25) - 134 == 16
 
 
 HEX = {
@@ -284,7 +411,7 @@ def main():
     print("14 x 13 with 60 edges:", out)
 
     # Lemma 29: 24 rows of degree 5 on 23 columns, all profiles and the score
-    every = profiles(W, 24, 23, 120, 5, {(13, 12): 53, (14, 13): 59}, crowd=True, cheap=False)
+    every = profiles(W, 24, 23, 120, 5, {(13, 12): 53, (14, 13): 59}, crowded, cheap=False)
     score = {t: 10 * t[2] - (552 - 23 * t[0] - 24 * t[1]) + 100 * (t[2] - t[3]) for t in every}
     listed = [(t, score[t]) for t in every if score[t] > 0 or t[3] <= t[2]]
     assert len(every) == 44926 and max(score[t] for t in every if t[3] > t[2] and
@@ -298,6 +425,9 @@ def main():
     cases = [3 * 272 + 372, 5 * 160 + 372, 2 * 372 + 2 * 160, 160 + 160 + 372 + 372, 5 * 160,
              2 * 372 + 160, 2 * 272 + 2 * 160, 2 * 172 + 3 * 160, 2 * 172 + 4 * 160]
     assert cases == [1188, 1172, 1064, 1064, 800, 904, 864, 824, 984] and max(cases) < 1200
+
+    # Lemmas 29.2 to 29.5
+    new_bounds(W, top)
 
     # Lemma 30: sides of a coordinate with m >= h, m > 0
     first = [(a, b, max(5 * a, 6 * b - a), W[a, b], max(1, 6 * max(a, b) - W[a, b]))
@@ -327,10 +457,15 @@ def main():
         print("two coordinates, shores of size", L, got)
 
     # Lemma 33: odd orders
+    longer = {(n, m): [z for z in range((n + 1) // 2, n + 1) if W[z, n - z] >= 6 * z - m]
+              for n, m in ((49, 22), (51, 22), (49, 23), (48, 23))}
+    assert longer == {(49, 22): [25], (51, 22): [26], (49, 23): [25], (48, 23): [24]}
+    print("larger shores of the longer sides for the orders 93 and 95:", longer)
     five = [(A, N - A) for N in range(1, LIMIT + 1) for A in range((N + 1) // 2, N + 1)
             if 5 * A <= top[N]]
     assert five == [(16, 16), (20, 20), (21, 21), (22, 22), (23, 22), (23, 23), (24, 23)]
     assert [t for t in range(1, 33) if 5 * (t // 2) <= top[t]] == [1, 31, 32]
+    assert top[31] == 75 < 14 * 5 + 6
     print("smaller sides with at least as many covered vertices:", five)
 
     for k in range(2, 8):
