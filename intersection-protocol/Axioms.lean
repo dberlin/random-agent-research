@@ -1,6 +1,7 @@
 import Basic
 import Phase
 import Main
+import Promise
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
@@ -26,3 +27,15 @@ open IntersectionProtocol
 #print axioms main
 #print axioms main_protocol
 #print axioms lower
+#print axioms loss_mul
+#print axioms frac_loss
+#print axioms potential_step
+#print axioms potential_init
+#print axioms phases_le
+#print axioms phases_le_packing
+#print axioms promise_bits
+#print axioms forbidden_sum
+#print axioms greedy
+#print axioms light_witness
+#print axioms light_loss
+#print axioms rect_disjoint_le

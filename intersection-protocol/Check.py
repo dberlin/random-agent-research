@@ -12,13 +12,22 @@ Checks:
     <= 30 b^2 + 6. The largest number of silent stages and of phases seen are printed.
   * The trivial protocol (2d bits): equal traces on P determine the answer.
   * The arithmetic of Section 4: 7^6 * 2 < 8^6, (3d+1)^2 > 8 (d-1)^2, and the phase budget.
-  * The partition encoding of Section 5 and the promise example (n + 1 answers under the
+  * The partition encoding and the promise example (n + 1 answers under the
     unique-intersection promise).
+  * Section 5 (coloured patterns under a promise): the packing number B by brute force; the
+    protocol of Section 5.1 with exact integer weights, on all coloured lists over a 3-element
+    ground set, on random lists over 4 and 5 elements and on the empty-versus-singletons example
+    (correct output on every promised pair, weight loss >= alpha and potential factor 1 - alpha
+    in every branch of every phase, phases and bits within Theorem 5(a)); Lemma 12 on small
+    rectangles; the density formula and the derivative identity of Section 5.5 on random
+    matrices; the numerical side conditions.
 None of this is part of a proof.
 """
 
+import math
 import random
 import time
+from fractions import Fraction
 from functools import lru_cache
 from itertools import product
 
@@ -222,13 +231,333 @@ def check_encodings(rng):
     return "encodings: partitions give singleton answers (d <= chi); the promise has n + 1 answers"
 
 
+# ---------------------------------------------------------------------------------------------
+# Section 5: coloured patterns under a promise. A list is a tuple of (mask, colour) with distinct
+# masks over the ground set {0, ..., n-1}.
+
+def packing_number(P, cores=None):
+    """B: the largest b with a core T and b labels of each colour containing T whose petals
+    (label minus T) are pairwise disjoint as an indexed family (so the empty petal may repeat).
+    By default the cores are the intersections of nonempty subfamilies (enough, see the text)."""
+    if cores is None:
+        cores = set()
+        for m, _ in P:
+            cores |= {m & t for t in cores} | {m}
+    col = dict(P)
+    best = 0
+    for T in cores:
+        pet = [(m & ~T, c) for m, c in P if m & T == T and m != T]
+
+        def rec(i, used, k0, k1):
+            if i == len(pet):
+                if T in col:  # empty petal of colour col[T] repeats freely
+                    return k1 if col[T] == 0 else k0
+                return min(k0, k1)
+            p, c = pet[i]
+            v = rec(i + 1, used, k0, k1)
+            if p & used == 0:
+                v = max(v, rec(i + 1, used | p, k0 + (c == 0), k1 + (c == 1)))
+            return v
+
+        best = max(best, rec(0, 0, 0, 0))
+    return best
+
+
+def promise_mono(pool):
+    return len({c for _, c in pool}) <= 1
+
+
+@lru_cache(maxsize=None)
+def promise_phase(n, q, pool):
+    """Public data of a phase of the protocol of Section 5.1 (alpha = 1/(4q), q = B + 1) on a
+    pool, a sorted tuple of (mask, colour), with assertions. Exact integer weights: a label of
+    colour c in a pool with a_0, a_1 labels of the two colours has weight a_(1-c), so each
+    colour has weight a_0 a_1 and the total is 2 a_0 a_1."""
+    a = [sum(1 for _, c in pool if c == col) for col in (0, 1)]
+    tot = 2 * a[0] * a[1]
+
+    def W(ids):
+        return sum(a[1 - c] for _, c in ids)
+
+    def big_loss(kept):  # loss >= alpha, i.e. 4q (tot - W(kept)) >= tot
+        return 4 * q * (tot - W(kept)) >= tot
+
+    def potential_drops(kept):
+        b = [sum(1 for _, c in kept if c == col) for col in (0, 1)]
+        return 4 * q * b[0] * b[1] <= (4 * q - 1) * a[0] * a[1]
+
+    T = 0
+    for e in range(n):
+        if 4 * q * W([A for A in pool if A[0] >> e & 1]) > (4 * q - 1) * tot:
+            T |= 1 << e
+    reps = sorted({min(e for e in range(n) if (T & ~m) >> e & 1) for m, _ in pool if m & T != T})
+    assert len(reps) <= len(pool)
+    fail = {}
+    for e in reps:
+        kept = tuple(A for A in pool if not A[0] >> e & 1)
+        assert 4 * q * W(kept) < tot and big_loss(kept) and potential_drops(kept)
+        fail[e] = kept
+    Q1 = tuple(A for A in pool if A[0] & T == T)
+    data = {"reps": reps, "fail": fail, "Q1": Q1}
+    if big_loss(Q1):
+        assert potential_drops(Q1)
+        data["end1"] = True
+        return data
+    data["end1"] = False
+    nb = {S: [A for A in Q1 if S[0] & A[0] & ~T] for S in Q1}
+    heavy = [S for S in Q1 if 4 * q * W(nb[S]) >= tot]
+    traces = {}
+    for S in heavy:
+        tl = sorted({A[0] & S[0] for A in Q1})
+        br = {}
+        for tau in tl:
+            kept = tuple(A for A in Q1 if A[0] & S[0] == tau)
+            assert big_loss(kept) and potential_drops(kept)
+            if tau & ~T == 0:
+                assert not set(kept) & set(nb[S])
+            br[tau] = kept
+        traces[S] = (tl, br)
+    hs = set(heavy)
+    Q2 = tuple(A for A in Q1 if A not in hs)
+    # Lemma 10: if no heavy label is kept, the phase has lost at least alpha in total
+    assert big_loss(Q2) and potential_drops(Q2)
+    data.update(heavy=heavy, traces=traces, Q2=Q2)
+    return data
+
+
+@lru_cache(maxsize=None)
+def promise_worst(n, q, L, pool):
+    """Worst-case numbers of bits and of phases from this pool, over all branches."""
+    if promise_mono(pool):
+        return (0, 0)
+    D = promise_phase(n, q, pool)
+    branches = [(1 + L, k) for k in D["fail"].values()]  # Alice names a missed element
+    branches += [(2 + L, k) for k in D["fail"].values()]  # Bob does
+    if D["end1"]:
+        branches.append((2, D["Q1"]))
+    else:
+        for S in D["heavy"]:
+            branches += [(3 + 2 * L, k) for k in D["traces"][S][1].values()]
+        branches.append((3, D["Q2"]))
+    bits = ph = 0
+    for c, k in branches:
+        b2, p2 = promise_worst(n, q, L, k)
+        bits, ph = max(bits, c + b2), max(ph, 1 + p2)
+    return (bits, ph)
+
+
+def promise_run(n, q, L, pool, X, Y, stats):
+    """Run the protocol on inputs X, Y; returns (output, bits)."""
+    bits = 0
+    while not promise_mono(pool):
+        D = promise_phase(n, q, pool)
+        R = sum(1 << e for e in D["reps"])
+        if X & R != R:
+            e = next(e for e in D["reps"] if not X >> e & 1)
+            bits, pool, key = bits + 1 + L, D["fail"][e], "fail1"
+        elif Y & R != R:
+            e = next(e for e in D["reps"] if not Y >> e & 1)
+            bits, pool, key = bits + 2 + L, D["fail"][e], "fail1"
+        elif D["end1"]:
+            bits, pool, key = bits + 2, D["Q1"], "loss1"
+        else:
+            hs = [S for S in D["heavy"] if S[0] & X == S[0]]
+            if hs:
+                tl, br = D["traces"][hs[0]]
+                tau = Y & hs[0][0]
+                if tau not in br:  # off the promise: Bob sends the first trace of the list
+                    tau = tl[0]
+                bits, pool, key = bits + 3 + 2 * L, br[tau], "heavy"
+            else:
+                bits, pool, key = bits + 3, D["Q2"], "light"
+        stats[key] = stats.get(key, 0) + 1
+    return (pool[0][1] if pool else 0), bits
+
+
+def bounds(d, B):
+    phases = 8 * (B + 1) * math.log(d / 2) + 1
+    return phases, phases * (2 * clog(d) + 3)
+
+
+def check_promise_family(n, P, stats):
+    d, B = len(P), packing_number(P)
+    if promise_mono(P):
+        assert B == 0
+        return B
+    assert B >= 1
+    q, L, pool = B + 1, clog(d), tuple(sorted(P))
+    ph_bound, bit_bound = bounds(d, B)
+    wb, wp = promise_worst(n, q, L, pool)
+    assert wp <= ph_bound + 1e-9 and wb <= bit_bound + 1e-9
+    full = (1 << n) - 1
+    for Z, c in P:  # every promised pair: X = Z + A, Y = Z + C, A and C disjoint outside Z
+        rest = full & ~Z
+        A = rest
+        while True:
+            C = rest & ~A
+            while True:
+                out, bits = promise_run(n, q, L, pool, Z | A, Z | C, stats)
+                assert out == c and bits <= wb
+                if C == 0:
+                    break
+                C = (C - 1) & rest & ~A
+            if A == 0:
+                break
+            A = (A - 1) & rest
+    return B
+
+
+def check_promise_protocol(rng):
+    stats = {}
+    count = 0
+    worstB = 0
+    # exhaustive over all two-coloured families of subsets of a 3-element ground set
+    n = 3
+    for colouring in product((None, 0, 1), repeat=1 << n):
+        P = tuple((m, c) for m, c in enumerate(colouring) if c is not None)
+        if not P:
+            continue
+        B = check_promise_family(n, P, stats)
+        worstB = max(worstB, B)
+        count += 1
+    exhaustive = count
+    # random families on 4 and 5 elements
+    for n, trials in ((4, 150), (5, 40)):
+        for _ in range(trials):
+            d = rng.randint(2, min(12, 1 << n))
+            masks = rng.sample(range(1 << n), d)
+            P = tuple((m, rng.randrange(2)) for m in masks)
+            check_promise_family(n, P, stats)
+            count += 1
+    # empty versus singletons: B = n (B would be 1 if the empty petal could not repeat)
+    for n in (3, 4, 5, 6):
+        P = ((0, 0),) + tuple((1 << i, 1) for i in range(n))
+        assert packing_number(P) == n
+        B = check_promise_family(n, P, stats)
+        count += 1
+        # with the empty petal counted once the packing number would be 1, and for n >= 5 the
+        # phase lemma fails for alpha = 1/8 (no label is heavy and nothing is lost)
+        if n < 5:
+            continue
+        try:
+            promise_phase(n, 2, tuple(sorted(P)))
+            raise RuntimeError("expected the phase lemma to fail with q = 2")
+        except AssertionError:
+            pass
+    # cores: intersections of subfamilies give the same B as all subsets of the ground set
+    for _ in range(60):
+        n = 4
+        masks = rng.sample(range(1 << n), rng.randint(2, 7))
+        P = tuple((m, rng.randrange(2)) for m in masks)
+        assert packing_number(P) == packing_number(P, cores=range(1 << n))
+    return (f"promise protocol: {count} coloured families ({exhaustive} exhaustive on 3 elements), "
+            f"every promised pair answered correctly, loss >= alpha in every branch, "
+            f"phases and bits within the bound of Theorem 5(a); branch counts {stats}")
+
+
+def disjoint_pairs_in_rectangle_ok(q, A, Bs):
+    pairs = [(a, b) for a in A for b in Bs]
+    if any(bin(a & b).count("1") == 1 for a, b in pairs):
+        return True
+    return sum(1 for a, b in pairs if a & b == 0) <= 2 ** q
+
+
+def check_rectangles(rng):
+    # Lemma 12: a rectangle with no singleton intersection holds at most 2^q disjoint pairs
+    cnt = 0
+    for q in (1, 2):
+        N = 1 << q
+        for Am in range(1 << N):
+            A = [a for a in range(N) if Am >> a & 1]
+            for Bm in range(1 << N):
+                Bs = [b for b in range(N) if Bm >> b & 1]
+                assert disjoint_pairs_in_rectangle_ok(q, A, Bs)
+                cnt += 1
+    for q in (3, 4):
+        N = 1 << q
+        for _ in range(3000):
+            A = [a for a in range(N) if rng.random() < 0.4]
+            Bs = [b for b in range(N) if rng.random() < 0.4]
+            # make it singleton-free by greedy deletion from B
+            Bs = [b for b in Bs if all(bin(a & b).count("1") != 1 for a in A)]
+            assert disjoint_pairs_in_rectangle_ok(q, A, Bs)
+            cnt += 1
+    return f"rectangles: {cnt} singleton-free rectangles hold at most 2^q disjoint pairs"
+
+
+def check_derivative(rng):
+    """The density 1 + rho h(a) h(b) and the derivative identity of Section 5.5 on random
+    [0,1] matrices over {0,1}^s (exact arithmetic), and the numerical side conditions."""
+    F = Fraction
+    def mu(z):  # joint law of one index
+        return {(0, 0): (1 + z) / 3, (0, 1): (1 - z) / 3, (1, 0): (1 - z) / 3, (1, 1): z / 3}
+    pi = {0: F(2, 3), 1: F(1, 3)}
+    for z in (F(0), F(1, 5), F(2, 3), F(1)):
+        rho = (3 * z - 1) / 2
+        for (u, v), p in mu(z).items():
+            h = lambda t: 3 * t - 1  # sqrt(2) h, so h(u) h(v) = (3u-1)(3v-1)/2
+            assert p == pi[u] * pi[v] * (1 + rho * h(u) * h(v) / 2)
+    for s in (2, 3, 4):
+        N = 1 << s
+        for _ in range(6):
+            M = [[F(rng.randint(0, 6), 6) for _ in range(N)] for _ in range(N)]
+            cols = [rng.randrange(2) for _ in range(s)]
+            def E(laws):
+                tot = F(0)
+                for a in range(N):
+                    for b in range(N):
+                        p = F(1)
+                        for i in range(s):
+                            p *= laws[i][(a >> i & 1, b >> i & 1)]
+                        tot += p * M[a][b]
+                return tot
+            base = mu(F(0))
+            delta = {k: mu(F(1))[k] - base[k] for k in base}
+            point = lambda k: {kk: F(int(kk == k)) for kk in base}
+            u0 = E([base] * s)
+            for V in ([i for i in range(s) if cols[i] == 1], list(range(s))):
+                # derivative at z = 0 by linearity in each index
+                der = sum(E([delta if j == i else base for j in range(s)]) for i in V)
+                rhs = F(0)
+                for i in V:
+                    ui = E([point((1, 1)) if j == i else base for j in range(s)])
+                    e00 = E([point((0, 0)) if j == i else base for j in range(s)])
+                    rhs += ui / 3 + F(2, 3) * e00 - u0
+                assert der == rhs
+    # the numerical side conditions with m = 2 ceil(log(2 + r)) + 5
+    for r in range(0, 5000):
+        m = 2 * clog(2 + r) + 5
+        assert math.sqrt(r) * 2 ** (-m - 1) <= 1
+        assert 1.5 * math.sqrt(r) * (m + 1) * 2 ** (-m) <= 1
+    for b in range(0, 10000):  # (2/3) sqrt(b) <= b/18 + 2, i.e. (b + 36)^2 >= 144 b
+        assert (b + 36) ** 2 >= 144 * b
+    return ("derivative: density 1 + rho h h, the identity F'(0) = sum u_i/3 + 2 E[M 1_00] - u_0 "
+            "on random matrices, and the tail conditions for m = 2 ceil(log(2+r)) + 5")
+
+
+def check_promise_arith():
+    for x in range(0, 101):
+        for y in range(0, 101):
+            X, Y = Fraction(x, 100), Fraction(y, 100)
+            assert (1 - X) * (1 - Y) <= 1 - (X + Y) / 2
+    for B in range(1, 200):
+        q = B + 1
+        alpha = Fraction(1, 4 * q)
+        assert Fraction(1, 2) - alpha >= (2 * q - 1) * alpha
+        for d in (2, 3, 5, 17, 1000, 10 ** 6):
+            k = math.floor(8 * q * math.log(d / 2)) + 1  # one more than allowed
+            assert (1 - float(alpha)) ** k * d * d / 4 < 1
+    return "arithmetic: (1-x)(1-y) <= 1-(x+y)/2, the greedy margin, the phase count"
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("run with assertions enabled")
     rng = random.Random(20261222)
     start = time.time()
     for fn in (lambda: check_protocol(rng), lambda: check_trivial(rng), check_arithmetic,
-               lambda: check_encodings(rng)):
+               lambda: check_encodings(rng), lambda: check_promise_protocol(rng),
+               lambda: check_rectangles(rng), lambda: check_derivative(rng), check_promise_arith):
         t0 = time.time()
         msg = fn()
         print(f"{msg}  [{time.time() - t0:.1f}s]")

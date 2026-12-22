@@ -2,7 +2,7 @@
 
 Paper: `Paper.typ` / `Paper.pdf`. Lean 4 / Mathlib formalization: the `.lean` files in this
 directory, all in the namespace `IntersectionProtocol`. Finite checks: `Check.py` (standard
-library only, about a second; not part of any proof).
+library only, a few seconds; not part of any proof).
 
 ## Results
 
@@ -30,6 +30,23 @@ deterministic communication complexity (least depth of a protocol tree). Logarit
   `d` rectangles; the rank–cover bound of Lovász and Saks gives `O(log² d)` bits per such
   predicate, and binary search over a linear extension of `P` uses `⌈log d⌉` predicates. The new
   part of Theorem 1 is the optimal exponent `2`, with an explicit constant.
+- **Theorem 5 (a promise version with coloured patterns, Section 5).** Both players may hold any
+  subset of `[n]`; a public list `P` of `d` distinct sets carries colours `c : P → {0, 1}`; it is
+  promised that `x ∩ y ∈ P`, and both must output `c(x ∩ y)`. Let `B` be the packing number: the
+  largest `b` such that for some core `T` there is a sequence of `2b` members of `P` containing
+  `T`, `b` of each colour, whose petals `A \ T` are pairwise disjoint (so `T` itself, if in `P`,
+  may be repeated). For non-constant `c`:
+  (a) `D ≤ (8(B+1) ln(d/2) + 1)(2⌈log d⌉ + 3)`, by phases in which the product of the two colour
+  counts drops by the factor `1 − 1/(4(B+1))`;
+  (b) `D ≥ B log(3/2)`;
+  (c) `B ≤ 450 ln 2 · (R + 1)` for the public-coin randomized complexity `R` (error `1/3`);
+  (d) `B ≤ 216 m² + 72`, `m = 2⌈log(2+r)⌉ + 5`, if a `[0,1]`-valued matrix of rank `r` on all
+  pairs of subsets is within `1/3` of the colour on the promise.
+  Hence `D = O(min{R + 1, log²(2+r)} log² d)` (**Corollary 6**), with no dependence on `n`.
+  For empty versus the `n` singletons, `B = n`; with each pattern used at most once it would be
+  `1`, and the theorem would be false. For total AND-functions (`d = 2ⁿ`) the bound is much
+  weaker than that of Knop, Lovett, McGuire and Yuan; the point is the promise setting. The case
+  of inputs of a fixed size is not treated.
 - **Remarks.** The full product `X × Y` is essential: under the promise `|x ∩ y| ≤ 1` there are
   `n + 1` possible answers but the task contains unique disjointness (`Ω(n)` bits). The argument
   extends to `p` parties on a blackboard with cost `3p(2p+1)b² + 3p` (stated without proof).
@@ -54,6 +71,10 @@ exponent `2`, in the literature.
 | Lemma 7 | The count `(3d+1)^j ≤ 4^j V_j(S)`, `2^j V_j(S) ≤ d(d−1)^j`; the box after `2B` stages is empty. | `V_step`, `V_lower`, `V_upper`, `count_contra`, `iterate_empty` | `Phase.lean` |
 | Lemma 8 | A phase costs at most `5B` bits. | `phase` | `Phase.lean` |
 | Theorem 1 | `Solvable (30 * (Nat.clog 2 d) ^ 2 + 6) X Y`; the tree version; the lower bound. | `phase_count`, `main`, `main_protocol`, `lower` | `Main.lean` |
+| Lemma 9 | `(1−x)(1−y) ≤ 1 − (x+y)/2`; the potential drops by `1 − a` when weight `a` is lost. | `loss_mul`, `frac_loss`, `potential_step` | `Promise.lean` |
+| Lemma 10 | Greedy packing; without a witness of size `B + 1`, discarding heavy labels loses `≥ 1/(4(B+1))`. | `forbidden_sum`, `greedy`, `IsWitness`, `light_witness`, `light_loss` | `Promise.lean` |
+| Theorem 5(a), arithmetic | Initial potential `≤ d²/4`; `k ≤ 8(B+1) ln(d/2)` phases; total bits. | `potential_init`, `phases_le`, `phases_le_packing`, `promise_bits` | `Promise.lean` |
+| Lemma 12 | A rectangle without singleton intersections holds at most `2 ^ G.card` disjoint pairs. | `rect_disjoint_le` | `Promise.lean` |
 
 The constant proved in Lean is exactly the paper's: `30 b² + 6` with `b = Nat.clog 2 d`.
 `Axioms.lean` prints the axioms of the main theorems: all use only `propext`, `Classical.choice`
@@ -61,7 +82,10 @@ and `Quot.sound`; there is no `sorry`, no added axiom and no `native_decide`.
 
 Not formalized: Corollary 2 (the partition encoding), Proposition 3 (it relies on a cited
 separation theorem), Proposition 4 (it relies on the cited rank–cover bound), the promise example and the many-party remark (whose proof is not given in
-the paper). The sharper bound `3d/4` of Lemma 4 for `d ≥ 4` is in the paper but only `7d/8` is
+the paper). From Section 5: the protocol as a protocol tree (its steps, correctness and the
+assembly of its cost), Lemma 11 (the embedding), the step from Lemma 12 to Theorem 5(b),
+Theorem 5(c) (information theory) and Theorem 5(d) (Markov's inequality for polynomials, nuclear
+norm). The sharper bound `3d/4` of Lemma 4 for `d ≥ 4` is in the paper but only `7d/8` is
 stated in Lean (it is all the proof uses).
 
 ## Building
