@@ -79,6 +79,14 @@ Thus a core $H$ of dimension polynomial in $w$ satisfying the overlap condition 
 $ gamma sp(h) <= bb(E)_i sp(h V_i) <= max_(i: mu_i > 0) sp(h V_i). $ <widthone>
 Thus at width one, $K <= M\/gamma$ in Theorem 5, without any overlap condition. Equality can hold even for a sign label and two nonconstant tests.
 
+*Theorem 5‴ (mere coverage).* Suppose affine subspaces of codimension at most $w>=1$ cover the cube and the restriction of a nonzero real label $h$ to each has sparsity at most $M>=1$. Then
+$ log K <= 1+log M + 2 w (24 log(3M)+48w+1). $ <mere-cover>
+In particular this applies to any covering family of width-$w$ parity tests with $sp(h V_i)<=M$: split each test into its accepting answer flats and restrict $h V_i$ to each. No covering probability, bound on the number of tests, or independence of their parity bits is required.
+
+*Corollary (small representation floors).* Under @floor put $w=max(1,floor(log(s\/delta)))$ and $M=s r\/delta$. Then
+$ log k <= 1+log M+2w (24 log(3M)+48 w+1) = O(log(2s\/delta) log(2s r\/delta)). $
+Indeed for each $z$ some piece $C_i=x_i+H_i$ has $|Y inter (z+C_i)| >= delta N\/s$ by summing the representation counts. Hence $codim H_i <= log(s\/delta)$. Lemma 4 with $b=z+x_i$ gives the required bound on the intrinsic sparsity on $z+H_i$, and these flats cover. This gives logarithmic rather than reciprocal dependence on the floor in the factors of the bound. It does not remove the logarithmic factor in the number of pieces.
+
 *Counterexample (punctured cubes).* At every width $w >= 2$, for any $1 <= j < w$, there are tests and a real label with
 $ K = 2^w, quad M = 2^(w-j), quad gamma = (2^w - 2^j) / (2^w - 1) > 1\/2. $
 Thus $M < gamma K$ already at width two. Taking $j = w-1$ keeps $M = 2$, so an additive cost in $log K$ beyond $log M$ must be at least linear in $w$ even for a fixed gap floor of $1\/2$.
@@ -452,6 +460,41 @@ _Proof of the counterexample._ On $bb(F)_2^w$ put $h = 1{x != 0}$, the preceding
 The normalized spectrum of $h$ is $1{s = 0} - 2^(-w)$, everywhere nonzero. But $h V_H = 1 - 1_H$, with spectrum
 $ 1{s = 0} - 2^(j-w) 1{s in H^perp}. $
 Indeed a character sums to zero on $H$ unless trivial there, in which case it sums to $2^j$. Since $j < w$, the zero frequency survives too, giving sparsity exactly $|H^perp| = 2^(w-j) <= K\/2 < gamma K$. For $w = 2$, the three lines give $M = 2 < 8\/3 = gamma K$. For $j = w-1$, $log K - log M = w-1$. The label vanishes at zero, so this construction does not address a restriction to nowhere-zero labels. $square$
+
+== Sparse extensions from a cover without a probability floor
+
+_Proof of Theorem 5‴._ Write $D_i$ for the covering flats and $W_i$ for their normal spaces in the dual. All spaces and families here are finite. Put $R=3M$, $T=24 log R+48w+1$.
+
+*Finding a slice.* On an affine slice $Z$ with normal space $H$, call a flat active if it meets $Z$. Require $sp(h|_Z)>=K 4^(-dim H)$. From any such slice we can pass to one with any prescribed larger normal space while retaining this inequality: one new equation costs a factor at most four by reconstructing the two restrictions with their two-term indicators.
+
+Maximize $q in [0,w]$ over such slices and probability laws on subspaces $L$ containing $H$ such that
+$ bb(E) dim L <= T q, quad bb(E) dim(L inter W_i) >= q quad "for every active" i. $
+The full domain with $L=0$ is feasible at zero. Compactness gives a maximum. For a maximizing slice choose a law maximizing $bb(E) (dim L)^2$. Its support is a chain: move equal positive masses from two incomparable spaces to their meet and join. Mean dimension is unchanged, every intersection constraint weakly improves by supermodularity, and the second moment increases strictly. Pass to a retaining subslice whose normal is the least member of this chain. This can only remove active constraints. Thus the new $H$ has positive mass and $dim H<=T w$. If any active $W_i subset.eq H$, then $Z subset.eq D_i$ and the slice sparsity is at most $M$. This includes $q=w$, since in that case every support member contains each active normal.
+
+Otherwise there is a probability law on active indices with
+$ bb(E)_i dim(U_i inter A) <= dim A \/ T quad "for every subspace" A "of the quotient", $ <spread>
+where $U_i=(W_i+H)\/H$. Indeed, if not, finite minimax applied to $dim(U_i inter A)\/dim A$ for nonzero $A$ gives weights $alpha_A$ summing to one with average strictly greater than $1\/T$ for every $i$. Move mass $epsilon T alpha_A\/dim A$ from $H$ to the preimage of each $A$. For small positive $epsilon$ this is possible; the cost is $epsilon T$ and every active constraint gains more than $epsilon$, contradicting maximality. The quotient is nontrivial here. We use this new law only for interpolation, not for covering.
+
+*Loss under projection.* In the slice, write $E$ for its frequency space. For a random frequency $X$, possibly nonuniform, the proof of Theorem 5′ gives
+$ bb(E)_i H(X mid X "mod" U_i) <= H(X)\/T $
+by @spread: the chain argument uses only supermodularity, not uniformity. For a variable modulo a fixed space $B$, first lift it uniformly within each coset. Its entropy increases by $dim B$. Knowledge of the lifted residue modulo $U_i$ reveals exactly the original residue modulo $B+U_i$ as far as the original variable is concerned: the extra random offset is uniform on the projected copy of $B$. Consequently the expected loss on deleting the image of $U_i$ is at most $(H(X)+dim B)\/T$, where $X$ now denotes the original quotient variable.
+
+*Gluing compatible restrictions.* Work intrinsically on $Z$ and write $f=h|_Z$, $D_i$ now for the nonempty intersections with $Z$. Choose a real function $g$ minimizing
+$ sp(g)\/2+bb(E)_i sp((f-g)|_(D_i)). $
+The objective takes finitely many values. Put $r=f-g$, $m_i=sp(r|_(D_i))$, $m=bb(E) m_i$. Comparison to zero gives $sp(g)<=2M$ and $m_i<=R$ even for active indices outside the law.
+
+Draw $i,j,k$ independently from @spread. For $U_i,U_j$ in direct sum, group the restriction frequencies modulo $U_i+U_j$. In a class with just one frequency from each restriction, the two cosets of $U_i,U_j$ meet in a unique ambient frequency. Lift the two terms to that frequency with the common coefficient forced by agreement on $D_i inter D_j$. Indeed on an affine flat characters in one coset differ only by fixed signs; reading both terms as multiples of the same ambient character accounts for those signs. The intersection is nonempty by directness. Let $P_(i j)$ be the sum of these lifts, or zero if directness fails; $p=sp(P_(i j))<=m_i$.
+
+On a direct triple, call a class modulo $U_i+U_j+U_k$ good if each of the three restrictions contributes exactly one frequency. A singleton on one side forces nonempty contributions on both others by agreement on the triple intersection. In a good class the three frequencies agree after further restriction to each pair intersection, since no other term in that class can interfere. Their three ambient cosets have one common point: the differences between their pairwise intersection points lie in the three direct summands and sum to zero. Hence one lifted term cancels exactly on $D_k$, with no other lift in the class. Write $G$ for the good count, zero on nondirect triples. In all cases
+$ sp((r-P_(i j))|_(D_k)) <= m_k+p-2G. $
+
+Condition on $i$. By @spread the chance of nondirectness is at most $3w\/T$, testing the next space against the preceding sum. For a uniform frequency of the first restriction, successive projections by the next two blocks lose at most $(2 log R+3w)\/T$ bits in expectation by the quotient bound, using $B=U_i$ and then $B=U_i+U_j$. This bounds the nonsingleton fraction in the final projection. Empty restrictions contribute zero. On a direct triple each first-side singleton not good can be charged to a nonsingleton frequency on another side, with different classes charged separately. Averaging, including the first side's own nonsingletons, gives
+$ bb(E) G >= m (1-(6 log R+12w)\/T). $
+For $m>0$ this exceeds $3m\/4$. Replacing $g$ by $g+P_(i j)$ changes the objective by at most $3p\/2-2 bb(E)_k G$; its average would be negative. Thus $m=0$.
+
+For any active flat $D$, the function $r 1_D$ has sparsity at most $2^w R$ by extending its restriction term by term and multiplying by the indicator. It vanishes on every flat in the support of @spread. If nonzero, each occupied frequency must have a partner modulo every such normal, since a singleton survives restriction. Thus a uniform occupied frequency loses at least one bit on every projection. This contradicts $log(2^w R)<T$ by the entropy bound. Coverage gives $r=0$, so $K<=4^(T w) 2M$, as required. $square$
+
+*Direct-block special case.* The Lean proof in `Gluing.lean` gives the following variant of the gluing step. If the cover contains $t>16 log(3M)+w+1$ flats whose normals are independent blocks, then $K<=2M$ already, without taking a slice. Here one can translate all selected flats through zero and use complementary coordinate projections. Instead of adding a whole pair lift, the formal argument finds a single lifted term whose cancellations improve the objective. This is a special case, not a formal proof of the minimax step, the general distributional gluing argument or its rank corollary.
 
 == Proof of Theorem 6 and Corollary 3
 

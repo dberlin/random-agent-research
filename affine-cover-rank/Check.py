@@ -780,6 +780,35 @@ def check_width_one():
     return "width one ok: 625 spectra × 8 masks, weighted cover and width-two obstruction"
 
 
+def check_gluing():
+    """Reconstruct pair lifts from three restrictions at a common translated origin."""
+    seen = set()
+    for spec in itertools.product((-1, 0, 1), repeat=8):
+        def push(a, bit):
+            return {x: a[x] + a[x | bit] for x in range(8)
+                    if not x & bit and a[x] + a[x | bit]}
+
+        first, second, third = (push(spec, b) for b in (1, 2, 4))
+        lift = [0] * 8
+        for coset in (0, 4):
+            left = [x for x in first if x & 4 == coset]
+            right = [x for x in second if x & 4 == coset]
+            if len(left) == len(right) == 1:
+                x, y = left[0], right[0]
+                assert first[x] == second[y]
+                lift[x | y] = first[x]
+        good = int(len(first) == len(second) == len(third) == 1)
+        after = push([a-b for a, b in zip(spec, lift)], 4)
+        assert len(after) <= len(third) + sum(v != 0 for v in lift) - 2*good
+        if good:
+            assert not after
+        if not (first or second or third) and any(spec):
+            assert all(spec)
+        seen.add((good, bool(any(lift))))
+    assert seen == {(0, False), (0, True), (1, True)}
+    return "gluing: all 6561 spectra on three independent blocks, including cancellation"
+
+
 def check_punctured_covers():
     """Enumerate subspaces, not ordered bases, for each law in the punctured-cube family."""
     cases = 0
@@ -1048,7 +1077,8 @@ if __name__ == "__main__":
                lambda: check_affine(rng), check_first_hits, lambda: check_coordinate(rng),
                check_sort, constants, check_compatible_counts, lambda: check_bad_atoms(rng),
                lambda: check_retraction(rng), strong_constants, lambda: check_lists(rng), check_width_one,
-               check_punctured_covers, lambda: check_spectral_entropy(rng), lambda: check_tail_entropy(rng)):
+               check_punctured_covers, check_gluing, lambda: check_spectral_entropy(rng),
+               lambda: check_tail_entropy(rng)):
         t0 = time.time()
         msg = fn()
         print(f"{msg}  [{time.time() - t0:.1f}s]")

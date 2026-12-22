@@ -7,6 +7,7 @@ import Strong
 import ListBound
 import Overlap
 import WidthOne
+import Gluing
 import Ratio
 import Entropy
 import SpectralTail
@@ -15,6 +16,17 @@ import SpectralTail
 `Quot.sound`. -/
 
 open AffineCoverRank
+
+#print axioms Gluing.sum_loss
+#print axioms Gluing.sum_double_loss
+#print axioms Gluing.triple_cancel
+#print axioms Gluing.frequent_term
+#print axioms Gluing.minimizer_glues
+#print axioms Gluing.sparse_gluing
+#print axioms Gluing.vanishing_lower
+#print axioms Gluing.push_walsh_zero
+#print axioms Gluing.direct_sum_cover
+#print axioms Gluing.affine_gluing
 
 #print axioms sum_chi
 #print axioms walsh_inversion
