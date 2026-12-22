@@ -1,4 +1,4 @@
-"""Integer certificates for Sections 9 to 12 of the paper.
+"""Exact certificates for Sections 9 to 12 of the paper.
 
 Run with
 
@@ -13,14 +13,22 @@ the graphs of Proposition 17 edge by edge for 2 <= k <= 7 (not part of a proof),
 (Theorem 34; also proved in the text without the script). It repeats the arithmetic of Lemmas 34.2
 to 34.4 (degree seven), which use the values T(s) and the results above but no further enumeration.
 
-Conventions. H has a rows and b columns, together at most 51 vertices. For one coordinate, x rows
-and y columns are covered, m edges of H lie in the matching and h edges of H have both ends
-uncovered. The two sides of the coordinate are (x covered rows, b - y uncovered columns) and
+For graphs of average degree at least k (Sections 12.3 to 12.5) it checks the seven integer
+certificates of Theorem 35.2, the prices of Lemma 35.5, and the numerical inequalities of Lemma 35.4,
+Theorem 35.3 and Lemma 35.6. These checks do not use the table W. It also tests the inequalities of
+Sections 12.2 to 12.4 on cubes, on the graphs of Proposition 17 and on random irregular
+covers with a fixed seed, and checks the example of order 7 for k = 2; these tests are not part of a proof.
+
+Conventions for Sections 9 to 12.1. H has a rows and b columns, together at most 51 vertices. For one
+coordinate, x rows and y columns are covered, m edges of H lie in the matching and h edges of H have
+both ends uncovered. The two sides of the coordinate are (x covered rows, b - y uncovered columns) and
 (a - x uncovered rows, y covered columns).
 """
 
 from fractions import Fraction
+from itertools import combinations_with_replacement
 from math import comb
+from random import Random
 
 LIMIT = 47
 TABLE = 51
@@ -378,6 +386,422 @@ def second_family(k):
             assert 4 * len(cl) == len(vertices)
 
 
+# ---- Section 12.2 to 12.6: graphs of average degree at least k ----
+
+def with_ends(arr):
+    """Prices F(1), ..., F(h) as a list with F(0) := 0 (never used with a nonzero factor), F(h+1) = 0."""
+    return [0, *arr, 0]
+
+
+def corner(h, z, F, G, a, b):
+    """The left and the right cost of Lemma 35.1(b) at integers a, b (F, G from with_ends)."""
+    return b * G[b] - a * F[h + 1 - a], a * F[a] - b * G[z + 1 - b]
+
+
+# Theorem 35.2. One entry (k, N, lo, hi, M, E, p, hubs), used for lo <= total deficit <= hi. The list p
+# gives p(i, j) for 1 <= i <= k, i < j <= 2k + 1 - i in lexicographic order; hubs[h] is
+# (c0, c1, c2, F(1..h), G(1..2k-h)).
+SMALL = [
+    (2, 6, 0, 12, 80, 0, [-70, -30, -42, -30],
+     {3: (60, 0, 0, [20, 20, 20], [0])}),
+    (3, 13, 0, 39, 590, 0, [-1170, -1170, -930, -1170, -297, -80, -150, -238, -150],
+     {4: (120, 0, 0, [40, 40, 40, 0], [0, 0])}),
+    (4, 26, 0, 104, 550, 0,
+     [-1640, -1640, -1640, -1522, -1636, -1640, -276, 170, -32, -112, -542, -237, -32, -112, -185,
+      -112],
+     {5: (40, 15, 0, [18, 18, 18, 10, 5], [15, 15, 15]),
+      6: (2, 0, 0, [1, 1, 0, 0, 0, 0], [0, 0])}),
+    (5, 51, 0, 255, 16614, 0,
+     [-66357, -66357, -66357, -66357, -63849, -65694, -61878, -49571, -8317, -24871, 3156, -843,
+      -2786, -4761, -6243, -7395, -11043, -1529, -2786, -4761, -6243, -1529, -2786, -4761, -2786],
+     {6: (494, 286, 0, [286, 286, 286, 133, 57, 0], [234, 217, 183, 80]),
+      7: (108, 0, 0, [54, 54, 0, 0, 0, 0, 0], [0, 0, 0]),
+      8: (0, 0, 161, [0] * 8, [0, 0]),
+      9: (0, 0, 690, [0] * 9, [0])}),
+    (6, 100, 0, 29, 158600, 0,
+     [-792900, 158567, 79275, 31700, -100, -772671, -792003, -52878, -63450, -72100, -79308,
+      158567, 79275, 30783, -350, -22671, -39663, -52878, -63450, -72100, 79275, 28339, -4233,
+      -22671, -39663, -52878, -63450, 25300, -7833, -22671, -39663, -52878, -12350, -22671, -39663,
+      -22671],
+     {7: (1950, 900, 1200, [1750, 1750, 1750, 563, 450, 225, 0], [1100, 1100, 1100, 600, 300]),
+      8: (153, 0, 611, [382, 382, 0, 0, 0, 0, 0, 0], [153, 0, 0, 0])}),
+    (6, 100, 30, 30, 9545, 2634,
+     [-35219, 7132, -35219, 1515, -35219, -34673, -2303, -34706, -3752, -4278, -4717, 7132, 3622,
+      1423, -19, -1269, -2303, -3108, -3752, -4278, -7132, 1179, -443, -1269, -2303, -3108, -3752,
+      935, -443, -1269, -2303, -3108, -236, -1269, -2303, -1269],
+     {7: (54, 24, 32, [98, 98, 47, 15, 12, 6, 0], [36, 36, 29, 16, 8]),
+      8: (16, 0, 61, [38, 38, 0, 0, 0, 0, 0, 0], [15, 0, 0, 0])}),
+    (6, 100, 31, 600, 665000, 130000,
+     [1090000, -2715000, 277500, -2715000, -2715000, -2655952, -2675112, -217222, -2428667,
+      -2715000, -329167, 150000, 277500, 56270, -17500, -1029286, -161250, -217222, -262000,
+      -298636, -548333, 52354, -548333, -89286, -161250, -217222, -262000, -277500, -20000, -89286,
+      -161250, -217222, -26667, -89286, -161250, -89286],
+     {7: (5420, 2500, 0, [6875, 6875, 3750, 1562, 1250, 625, 0], [2167, 2083, 1944, 1667, 833]),
+      8: (3918, 979, 0, [2937, 2937, 0, 0, 0, 0, 0, 0], [489, 326, 0, 0])}),
+]
+
+
+def path_prices(k, hubs):
+    """Check of (i) for one entry of SMALL, and the numbers q(h, j, d) of (16.5)."""
+    q = {}
+    for h, (c0, c1, c2, F, G) in hubs.items():
+        z = 2 * k - h
+        assert k < h <= 2 * k and len(F) == h and len(G) == z and min(c0, c1, c2) >= 0
+        for arr in (F, G):
+            assert all(u >= v for u, v in zip(arr, arr[1:])) and min(arr, default=0) >= 0
+        F, G = with_ends(F), with_ends(G)
+        for a in range(h + 1):
+            for b in range(z + 1):
+                d = a + b
+                cap = c0 + c1 * (k - d) + c2 * max(0, k - d)
+                left, right = corner(h, z, F, G, a, b)
+                assert max(left, right) <= cap
+                if a < h and b >= 1:
+                    for j in range(2, z + 3 - b):
+                        price = G[b] + (cap - left) // min(b, h - a)
+                        q[h, j, d] = min(price, q.get((h, j, d), price))
+        assert all((h, j, d) in q for j in range(2, z + 2) for d in range(1, 2 * k + 2 - j))
+    return q
+
+
+def small_degrees():
+    """Theorem 35.2: the inequalities (i) and (ii) for every entry of SMALL."""
+    reach = {}
+    result = []
+    for k, N, lo, hi, M, E, plist, hubs in SMALL:
+        assert min(M, E) >= 0 and lo == reach.get(k, -1) + 1 and lo <= hi
+        reach[k] = hi
+        q = path_prices(k, hubs)
+        p = {(i, i): 0 for i in range(1, k + 1)}
+        keys = [(i, j) for i in range(1, k + 1) for j in range(i + 1, 2 * k + 2 - i)]
+        assert len(keys) == len(plist) == k * k
+        for (i, j), value in zip(keys, plist):
+            p[i, j], p[j, i] = value, -value
+        fee = {}
+        for h, (c0, c1, c2, _, _) in hubs.items():
+            fee[h] = -(-(c0 * (N - h - 1) + c1 * (h - k) + c2 * hi) // h)
+        least = None
+        stars = 0
+        for j in range(2 * k + 1):
+            deficit = max(0, k - j)
+            for star in combinations_with_replacement(range(1, 2 * k + 2 - j), j):
+                score = sum(p[j, d] for d in star)
+                for h in set(star) & set(hubs):
+                    paths = sum(q[h, j, d] for d in star) - q[h, j, h] if j > 1 else 0
+                    _, c1, c2, _, _ = hubs[h]
+                    score += star.count(h) * (c1 * (k - j) + c2 * deficit - fee[h] + paths)
+                rest = N * (score - M * (j - k) - E * deficit) + E * lo
+                stars += 1
+                if star == (k,) * k:
+                    assert rest >= 0
+                else:
+                    least = rest if least is None else min(least, rest)
+        assert stars == 4 ** k and least > 0
+        result.append((k, N, lo, hi, least))
+    assert all(reach[k] == k * N for k, N, *_ in SMALL)
+    assert [t[-1] for t in result] == [48, 130, 104, 2142, 9600, 2120, 11000]
+    print("Theorem 35.2, (k, N, deficits, least value in (ii)):", result)
+
+
+Q = Fraction
+# Section 12.4: prices for a vertex of degree h = 8, 9 and the budget rate per unit of deficit
+SEVEN = {
+    8: ([Q(261, 100), Q(261, 100), Q(691, 525), Q(35, 64), Q(53, 175), Q(7, 36), Q(1, 7), Q(0)],
+        [Q(239, 128), Q(239, 128), Q(129, 175), Q(19, 48), Q(9, 35), Q(1, 6)], Q(13, 10)),
+    9: ([Q(32, 25), Q(32, 25), Q(32, 25), Q(7, 10), Q(12, 35), Q(1, 5), Q(1, 7), Q(0), Q(0)],
+        [Q(19, 14), Q(19, 14), Q(3, 5), Q(5, 14), Q(1, 5)], Q(109, 100)),
+}
+
+
+def save_eight(t, i, j):
+    """The number X_y of Section 12.4 for a vertex of deficit t >= 1 with i neighbours of degree 8 and
+    j of degree 9."""
+    return Q(4275, 100) - Q(258, 100) * (i - 1) - Q(77, 10) * j if t == 1 \
+        else Q(5338, 100) - Q(13, 10) * t
+
+
+def save_nine(t, i, j, f):
+    """The number Y_y of Section 12.4; f is the number of neighbours of degree at most 7."""
+    return Q(3, 2) * f - Q(476, 100) * i - Q(604, 100) * (j - 1) if t == 1 \
+        else Q(2709, 100) - Q(109, 100) * t
+
+
+def seven_local():
+    """Lemma 35.5: the costs at the integer points and the prices at saturated neighbours."""
+    for h, (F, G, rate) in SEVEN.items():
+        z = 14 - h
+        assert len(F) == h and len(G) == z
+        assert all(u >= v >= 0 for arr in (F, G) for u, v in zip(arr, arr[1:]))
+        F, G = with_ends(F), with_ends(G)
+        for a in range(h + 1):
+            for b in range(z + 1):
+                d = a + b
+                left, right = corner(h, z, F, G, a, b)
+                gain_left = gain_right = Q(0)
+                if h == 8 and d < 7:
+                    gain_left = -Q(6, 100) * a if a >= 4 else 0
+                    gain_right = -Q(155, 1000) * b if b >= 3 else 0
+                if h == 8 and d > 7:
+                    gain_right = Q(6, 100) * a if a <= 5 else 0
+                    gain_left = (0 if b > 4 else Q(155, 1000) * b if b > 2 else
+                                 Q(258, 100) * b if d == 8 else Q(77, 10) * b)
+                budget = 1 + rate * max(0, 7 - d)
+                assert left + gain_left <= budget and right + gain_right <= budget
+        price = {d: 1 + rate * max(0, 7 - d) + (d - 1) * F[h + 2 - d] for d in range(1, h + 1)}
+        low = min(price[d] - price[7] for d in range(1, 7))
+        if h == 8:
+            assert price[7] == Q(1557, 175) and 6 * price[7] >= Q(5338, 100)
+            assert low == Q(-143, 35) >= -Q(410, 100)
+            assert price[8] - price[7] == Q(7261, 700) >= Q(1036, 100)
+            assert 5 * G[2] >= Q(933, 100) and G[1] == G[2]
+            assert Q(5338, 100) - Q(13, 10) - Q(933, 100) == Q(4275, 100)
+        else:
+            assert price[7] == Q(52, 10) and 5 * price[7] + rate == Q(2709, 100)
+            assert low == Q(-977, 700) >= -Q(150, 100)
+            assert price[8] - price[7] == Q(476, 100) and price[9] - price[7] == Q(604, 100)
+
+
+def seven_global():
+    """Lemma 35.4 and Theorem 35.3: the three cases of the table and inequalities (16.11) and (16.13),
+    for every total deficit."""
+    assert 3 ** 192 < 2 ** 305                       # 192 log2(192/128) < 113
+    assert Q(2 * 192) + Q(3 * 113, 2) < 5 * 111      # so the total deficit is at most 110
+    assert Q(7 * 192 + 1, 16) < 85                   # at most 84 vertices of degree 8
+    N = 192
+    a8, a9 = 9 + 8 * Q(5338, 100) - N, 10 + 9 * Q(2709, 100) - N
+    assert (a8, a9) == (Q(24404, 100), Q(6181, 100))
+    rows = [(1, 47, 0, 0, Q(410, 100), Q(1), 48), (48, 63, 18, 18, Q(7656, 1000), Q(1), 84),
+            (64, 110, 36, 53, Q(1051, 100), Q(3, 2), 84)]
+    report = []
+    for lo, hi, A, D, C, c, H in rows:
+        assert H >= min(84, hi + 1)
+        for i in range(8):
+            for l in range(8 - i):
+                assert Q(410, 100) * i * l - Q(1036, 100) * i * (i - 1) <= -A * i + D + C * l
+        W = C + Q(155, 1000) * H
+        R = 6 * (Q(4275, 100) + A - 5 * Q(258, 100)) - D
+        gaps, tight, least = [], set(), None
+        for total in range(lo, hi + 1):
+            p = R + Q(N * D, total) + Q(1, 10)
+            B8 = a8 - Q(13, 10) * total + 8 * A + D
+            B9 = c * (a9 - Q(109, 100) * total) + D
+            gaps.append(B8 - p)
+            nine = (2 * p - B9) / 9
+            for t in range(1, 8):
+                Z = max([W] + [((u - 7) * p - D) / u for u in range(10, min(14, 8 + t) + 1)])
+                for i in range(8 - t):
+                    for j in range(8 - t - i):
+                        f = 7 - t - i - j
+                        slack = t * R + D - i * (save_eight(t, i, j) + A) \
+                            - j * (c * save_nine(t, i, j, f) + nine) - f * Z
+                        assert slack >= 0, (total, t, i, j)
+                        if slack == 0:
+                            tight.add((t, i, j))
+                        else:
+                            least = slack if least is None else min(slack, least)
+        assert min(gaps) > 0 and tight == {(1, 6, 0)}
+        report.append((lo, hi, str(min(gaps)), str(least)))
+    assert report == [(1, 47, "187/50", "541/100"), (48, 63, "29/350", "7137/500"),
+                      (64, 110, "16/25", "13411/1800")]
+    print("average degree seven, (deficits, least B8 - p, least other slack):", report)
+
+
+def order_192():
+    """Lemma 35.6 (all matchings have 48 edges at order 192)."""
+    left = [s for s in range(49, 97) if s >= 7 * (3 * s - 140)]
+    assert left == [49] and 7 * (3 * 49 - 140) == 49
+    assert 2 * 24 - 46 == 2 and 2 * 25 - 46 == 4
+    print("order 192: only the size", left, "needs the pair of a matching with itself")
+
+
+# ---- examples and tests, not part of a proof ----
+
+def cover_ok(k, ell, edges):
+    """edges: (left, right) -> set of coordinates below 2 k ell. True if this is an ell-fold cover by
+    induced matchings: the sets at a vertex are disjoint and X_u meets X_w exactly in the set of u w."""
+    X, deg = {}, {}
+    for (u, w), A in edges.items():
+        assert len(A) == ell and all(0 <= c < 2 * k * ell for c in A)
+        for y in (("L", u), ("R", w)):
+            if X.setdefault(y, set()) & A:
+                return False
+            X[y] |= A
+            deg[y] = deg.get(y, 0) + 1
+    if any(X["L", u] & X["R", w] != A for (u, w), A in edges.items()):
+        return False
+    return X, deg
+
+
+def seven_vertices():
+    """The example of order 7 for k = 2 after Theorem 35.2."""
+    edges = {(0, 1), (0, 2), (0, 3), (1, 0), (1, 3), (2, 0), (2, 2)}
+    parts = [{(0, 1)}, {(0, 2), (1, 0)}, {(0, 3), (2, 0)}, {(1, 3), (2, 2)}]
+    colour = {e: {c} for c, M in enumerate(parts) for e in M}
+    assert set(colour) == edges and cover_ok(2, 1, colour) and 2 * len(edges) == 2 * 7
+    clash = lambda e, f: e[0] == f[0] or e[1] == f[1] or (e[0], f[1]) in edges or (f[0], e[1]) in edges
+    dual = [(0, 1), (0, 2), (0, 3), (1, 3)]
+    assert all(clash(e, f) for e in dual for f in dual if e != f)
+    print("order 7 for k = 2: 7 edges, 4 induced matchings, 4 pairwise conflicting edges")
+
+
+def random_cover(rng, k, ell, h, left, right, tries):
+    """An irregular bipartite graph with an ell-fold cover by 2 k ell induced matchings in which the left
+    vertex 0 has the neighbours 0, ..., h - 1. The left vertex 1 is joined to 0 and 1, if possible, and
+    to further vertices; then edges at 0 and 1 and random edges are added as long as this is possible."""
+    edges, XL, XR, NL, NR = {}, {}, {}, {}, {}
+
+    def attach(u, w, pick):
+        if (u, w) in edges or XL.get(u, set()) & XR.get(w, set()):
+            return
+        used = XL.get(u, set()) | XR.get(w, set())
+        for v in NL.get(u, ()):
+            used = used | XR[v]
+        for v in NR.get(w, ()):
+            used = used | XL[v]
+        free = sorted(set(range(2 * k * ell)) - used)
+        if len(free) >= ell:
+            A = set(pick(free))
+            edges[u, w] = A
+            XL.setdefault(u, set()).update(A)
+            XR.setdefault(w, set()).update(A)
+            NL.setdefault(u, set()).add(w)
+            NR.setdefault(w, set()).add(u)
+
+    first = lambda free: free[:ell]
+    for y in range(h):
+        attach(0, y, first)
+    for y in (0, 1, *range(h, min(right, 2 * h - 2))):
+        attach(1, y, first)
+    for u in range(2, 2 * k):
+        attach(u, u % 2, first)
+    for _ in range(tries):
+        w = rng.randrange(h) if rng.random() < 0.6 else rng.randrange(right)
+        attach(rng.randrange(1, left), w, lambda free: rng.sample(free, ell))
+    return edges
+
+
+def family_cover(k, cube):
+    """Q_k or the graph of Proposition 17 as a cover with ell = 1 (vertices are renamed)."""
+    edges = {}
+    if cube:
+        for x in range(2 ** k):
+            if bin(x).count("1") % 2 == 0:
+                for i in range(k):
+                    edges[x, x ^ (1 << i)] = {2 * i + (x >> i & 1)}
+        return edges
+    j = k - 2
+    par = lambda q: bin(q).count("1") % 2
+    def put(v, w, c):
+        if (par(v[0]) + v[1]) % 2:
+            v, w = w, v
+        edges[v, w] = {c}
+    for q in range(2 ** j):
+        for (s, t), label in HEX[par(q)].items():
+            put((q, s), (q, t), 2 * j + "abcd".index(label))
+        for r in range(6):
+            if (par(q) + r) % 2 == 0:
+                for i in range(j):
+                    put((q, r), (q ^ (1 << i), r), 2 * i + (q >> i & 1))
+    return edges
+
+
+def test_cover(k, ell, edges, order, hubs, prices):
+    """Tests of Lemma 35.1(a), (b), of (16.6) and, for k = 7, of (16.7) and Lemma 35.5 for one cover and
+    the left vertices in hubs; order counts isolated vertices as well. prices gives the arrays F, G to
+    use for (h, z)."""
+    X, deg = cover_ok(k, ell, edges)
+    n, m = order, len(edges)
+    nbr = {}
+    for u, w in edges:
+        nbr.setdefault(("L", u), set()).add(("R", w))
+        nbr.setdefault(("R", w), set()).add(("L", u))
+    count = [0, 0, 0]
+    if k == 7:
+        high = sum(d > 7 for d in deg.values())
+        squares = sum(d * (d - 7) for d in deg.values())
+        assert 2 ** max(0, 42 * m + 18 * squares - 22 * high) <= n ** (21 * n)
+    deficit = sum(max(0, k - d) for d in deg.values()) + k * (n - len(deg))
+    M = sum(deg[u] <= k for w in deg if deg[w] < k for u in nbr[w])
+    for u in hubs:
+        o = ("L", u)
+        h, z = deg[o], 2 * k - deg[o]
+        a = {v: Q(len(X[v] & X[o]), ell) for v in X}
+        b = {v: deg[v] - a[v] for v in X}
+        bulk = [v for v in X if v != o and v not in nbr[o]]
+        paths = [(y, w) for y in nbr[o] for w in nbr[y] if w != o]
+        for y in nbr[o]:
+            assert a[y] == 1
+        for y, w in paths:
+            r = len(nbr[w] & nbr[o])
+            assert b[w] <= z + 2 - deg[y] and r <= b[w] and r <= h - a[w]
+        up, down = lambda x: -(-x // 1), lambda x: x // 1
+
+        def cost(v, F, G):
+            if v[0] == "L":
+                return b[v] * G[up(b[v])] - a[v] * F[h + 1 - down(a[v])]
+            return a[v] * F[up(a[v])] - b[v] * G[z + 1 - down(b[v])]
+
+        for F, G in prices(h, z):
+            F, G = with_ends(F), with_ends(G)
+            assert sum(cost(v, F, G) for v in bulk) >= sum(G[up(b[w])] for _, w in paths)
+            count[0] += 1
+        for K, *_, listed in SMALL:
+            if K == k and h in listed:
+                q = path_prices(k, listed)
+                c0, c1, c2, _, _ = listed[h]
+                caps = sum(c0 + c1 * (k - deg[v]) + c2 * max(0, k - deg[v]) for v in bulk)
+                caps += (n - len(X)) * (c0 + (c1 + c2) * k)
+                assert sum(q[h, deg[y], deg[w]] for y, w in paths) <= caps
+                count[1] += 1
+        if k == 7 and h in (8, 9):
+            total = Q(0)
+            for y in nbr[o]:
+                t = 7 - deg[y]
+                i, j = (sum(deg[w] == e for w in nbr[y]) for e in (8, 9))
+                f = sum(deg[w] <= 7 for w in nbr[y])
+                if h == 8 and t == 0:
+                    low = sum(deg[w] < 7 for w in nbr[y])
+                    total += Q(5338, 100) + Q(1036, 100) * (i - 1) - Q(410, 100) * low
+                elif h == 8:
+                    total += Q(5338, 100) - save_eight(t, i, j)
+                else:
+                    total += Q(2709, 100) - save_nine(t, i, j, f)
+            extra = Q(13, 10) * deficit + Q(155, 1000) * M if h == 8 else Q(109, 100) * deficit
+            assert total <= n - 1 - h + extra
+            count[2] += 1
+    return count
+
+
+def test_palettes():
+    """Tests of the inequalities of Sections 12.2 to 12.4 on cubes, on the graphs of Proposition 17
+    and on random irregular covers. Not part of a proof."""
+    rng = Random(7)
+
+    def prices(h, z):
+        if (h, z) in ((8, 6), (9, 5)):
+            yield SEVEN[h][:2]
+        for _ in range(2):
+            yield tuple(sorted((rng.randrange(20) for _ in range(s)), reverse=True) for s in (h, z))
+
+    done = [0, 0, 0]
+    seen = set()
+    for k in range(2, 8):
+        for cube in (True, False):
+            edges = family_cover(k, cube)
+            order = 2 ** k if cube else 3 * 2 ** (k - 1)
+            some = rng.sample(sorted({u for u, _ in edges}), 2)
+            done = [x + y for x, y in zip(done, test_cover(k, 1, edges, order, some, prices))]
+        for h in range(k + 1, 2 * k):
+            for ell in (1, 2, 3):
+                left, right = 3 * k, h + k + 2
+                edges = random_cover(rng, k, ell, h, left, right, 150 * k)
+                got = test_cover(k, ell, edges, left + right, [0], prices)
+                done = [x + y for x, y in zip(done, got)]
+                seen |= {(k, h)}
+    print("tests of Sections 12.2 to 12.4: palette inequality", done[0], "times, path prices", done[1],
+          "times, sums at a vertex of degree 8 or 9", done[2], "times")
+
+
 def main():
     W = table()
     top = [max(W[a, s - a] for a in range(s + 1)) for s in range(TABLE + 1)]
@@ -502,6 +926,14 @@ def main():
 
     # Lemmas 34.2 to 34.4
     degree_seven(top)
+
+    # Theorem 35.2, Lemma 35.5, Lemma 35.4 with Theorem 35.3, and Lemma 35.6
+    small_degrees()
+    seven_local()
+    seven_global()
+    order_192()
+    seven_vertices()
+    test_palettes()
 
     for k in range(2, 8):
         second_family(k)

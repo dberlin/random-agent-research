@@ -9,7 +9,7 @@
 
 22 December 2026]
 
-*Abstract.* Let the edges of a graph with $n$ vertices and $m > 0$ edges be partitioned into $t$ induced matchings, and suppose $m >= t n \/ 4$, which holds in particular if every matching has at least $n\/4$ edges. We prove $t <= 2 log_2 n$ if the graph is bipartite and $t <= 2 log_2 n + 2$ in general. Both bounds are attained: the first by the hypercube, the second by the hypercube of even dimension with two matchings of antipodal pairs added (for instance the Clebsch graph, with $n = 16$ and $t = 10$) and by $K_4$. Fox, Huang and Sudakov \[1\] proved $t <= (6 + o(1)) log_2 n$ for matchings of size exactly $n\/4$ and wrote in their concluding remarks that $t <= 2 log_2 n + 2$ seems plausible; Theorem 1 proves this bound. The proof codes every vertex by the matchings that cover it, complemented on one side, and shows by induction on vertex sets $U$ that the number $K$ of distinct codes in $U$ satisfies $3 abs(U) log_2 K >= sum_e (6 + 2 x_e) - sum_y (2 d_y - t)^+$, where $e$ runs over the edges inside $U$, $y$ over $U$, $d$ is the degree and $x_e$ is the degree sum of $e$ minus $t$. The induction splits $U$ by one coordinate of the codes. The coordinate is found by flipping, in every coordinate, the bits at the endpoints of the edges of the corresponding matching inside $U$, which preserves the coordinate counts and makes the code distance across each edge a function of local degrees, and by a weighted Cauchy–Schwarz inequality. Both bounds of Theorem 1 have been formalized in Lean 4 with Mathlib.#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/induced-matching-covers")] For $ell$-fold covers by $r$ induced matchings we prove the same bounds for $T = r\/ell$ in place of $t$, for every value of $T$ and not only for integers; for non-integral $T$ the fixed charge $6 + 2 x_e$ is replaced by charges at the endpoints of the edges with $x_e > 0$ that grow with the number of such edges still inside $U$. We also determine the equality cases: the bipartite bound is attained only by the hypercube $Q_k$ with its $2k$ standard matchings, and the general bound only by $Q_k$, $k$ even, with the two antipodal matchings added, in both cases with every matching repeated $ell$ times. Consequently, if the fractional strong chromatic index $chi$ of a graph satisfies $4 m >= v chi$, then $chi <= 2 log_2 v$ for bipartite graphs and $chi <= 2 log_2 (2v)$ in general, with equality only for these graphs, and the optimal fractional colouring is then unique. The bounds for $ell$-fold covers, for every $T$, are also formalized, as are Corollary 2 with its examples and the maximum induced matchings of the hypercube (Lemma 15); the equality cases of Theorem 3 (also for $ell = 1$) are proved on paper and have been read independently, but they are not formalized. For the second question of \[1\], a family that bridges the Kneser graph and the hypercube, we give for every $1 < c < 2$ graphs whose edges are partitioned into $(c + o(1)) log_2 n$ induced matchings all of the same size $n\/4 + Theta(n \/ log n)$, and we show that such families satisfy $c + a c^2 <= 2$, where $a$ is the coefficient of the surplus. Finally we ask which orders follow after $2^k$ for covers with $T = 2k$ and $m >= v T\/4$. For every $k >= 2$ there is a second bipartite $k$-regular example, with $3 dot 2^(k-1)$ vertices; for $2 <= k <= 7$ every bipartite $k$-regular example other than $Q_k$ has at least that many; for $k >= 6$ a nonempty subgraph of minimum degree at least $6$ of a bipartite $k$-regular example has $64$ or at least $96$ vertices, and $96$ occurs; and for every $k >= 2$, without regularity, $log_2 w$ is $k$ or at least $k + 10^(-15)$, where $w = v$ for bipartite graphs and $w = 2 v$ otherwise. The lower bounds for $k = 5, 6, 7$ and for minimum degree $6$ are computer-assisted, by a short script that is included, and they are not formalized. Of these results the second example, the case $2 <= k <= 4$ and the example of order $96$ for $k = 7$ are formalized.
+*Abstract.* Let the edges of a graph with $n$ vertices and $m > 0$ edges be partitioned into $t$ induced matchings, and suppose $m >= t n \/ 4$, which holds in particular if every matching has at least $n\/4$ edges. We prove $t <= 2 log_2 n$ if the graph is bipartite and $t <= 2 log_2 n + 2$ in general. Both bounds are attained: the first by the hypercube, the second by the hypercube of even dimension with two matchings of antipodal pairs added (for instance the Clebsch graph, with $n = 16$ and $t = 10$) and by $K_4$. Fox, Huang and Sudakov \[1\] proved $t <= (6 + o(1)) log_2 n$ for matchings of size exactly $n\/4$ and wrote in their concluding remarks that $t <= 2 log_2 n + 2$ seems plausible; Theorem 1 proves this bound. The proof codes every vertex by the matchings that cover it, complemented on one side, and shows by induction on vertex sets $U$ that the number $K$ of distinct codes in $U$ satisfies $3 abs(U) log_2 K >= sum_e (6 + 2 x_e) - sum_y (2 d_y - t)^+$, where $e$ runs over the edges inside $U$, $y$ over $U$, $d$ is the degree and $x_e$ is the degree sum of $e$ minus $t$. The induction splits $U$ by one coordinate of the codes. The coordinate is found by flipping, in every coordinate, the bits at the endpoints of the edges of the corresponding matching inside $U$, which preserves the coordinate counts and makes the code distance across each edge a function of local degrees, and by a weighted Cauchy–Schwarz inequality. Both bounds of Theorem 1 have been formalized in Lean 4 with Mathlib.#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/induced-matching-covers")] For $ell$-fold covers by $r$ induced matchings we prove the same bounds for $T = r\/ell$ in place of $t$, for every value of $T$ and not only for integers; for non-integral $T$ the fixed charge $6 + 2 x_e$ is replaced by charges at the endpoints of the edges with $x_e > 0$ that grow with the number of such edges still inside $U$. We also determine the equality cases: the bipartite bound is attained only by the hypercube $Q_k$ with its $2k$ standard matchings, and the general bound only by $Q_k$, $k$ even, with the two antipodal matchings added, in both cases with every matching repeated $ell$ times. Consequently, if the fractional strong chromatic index $chi$ of a graph satisfies $4 m >= v chi$, then $chi <= 2 log_2 v$ for bipartite graphs and $chi <= 2 log_2 (2v)$ in general, with equality only for these graphs, and the optimal fractional colouring is then unique. The bounds for $ell$-fold covers, for every $T$, are also formalized, as are Corollary 2 with its examples and the maximum induced matchings of the hypercube (Lemma 15); the equality cases of Theorem 3 (also for $ell = 1$) are proved on paper and have been read independently, but they are not formalized. For the second question of \[1\], a family that bridges the Kneser graph and the hypercube, we give for every $1 < c < 2$ graphs whose edges are partitioned into $(c + o(1)) log_2 n$ induced matchings all of the same size $n\/4 + Theta(n \/ log n)$, and we show that such families satisfy $c + a c^2 <= 2$, where $a$ is the coefficient of the surplus. Finally we ask which orders follow after $2^k$ for covers with $T = 2k$ and $m >= v T\/4$. For every $k >= 2$ there is a second bipartite $k$-regular example, with $3 dot 2^(k-1)$ vertices; for $2 <= k <= 7$ every bipartite example other than $Q_k$, regular or not, has at least that many, and for $k = 7$ every bipartite example with at most $192$ vertices is $7$-regular; for $k >= 6$ a nonempty subgraph of minimum degree at least $6$ of a bipartite $k$-regular example has $64$ or at least $96$ vertices, and $96$ occurs; and for every $k >= 2$, without regularity, $log_2 w$ is $k$ or at least $k + 10^(-15)$, where $w = v$ for bipartite graphs and $w = 2 v$ otherwise. The lower bounds for $2 <= k <= 7$ for graphs that need not be regular, for regular graphs with $k = 5, 6, 7$ and for minimum degree $6$ are computer-assisted, by a short script that is included, and they are not formalized. Of these results the second example, the lower bound for $k$-regular graphs with $2 <= k <= 4$ and the example of order $96$ for minimum degree $6$ in $Q_7$ are formalized.
 
 = Results
 
@@ -53,10 +53,11 @@ In particular no family has $c = 2$ and a surplus $r - v\/4 >= delta v \/ log v$
 
 - For every $k >= 2$ and $ell >= 1$ there is a bipartite $k$-regular graph with $3 dot 2^(k-1)$ vertices and such a cover; for $k >= 3$ all its matchings have $v\/4$ edges (Proposition 17).
 - For $2 <= k <= 7$, a bipartite $k$-regular graph with such a cover has $2^k$ or at least $3 dot 2^(k-1)$ vertices (Theorem 35). So the two smallest orders are $2^k$ and $3 dot 2^(k-1)$, for every $ell$.
+- For $2 <= k <= 7$ the same holds without regularity: a bipartite graph with $m >= v T\/4$, that is, with average degree at least $k$, and with such a cover has $2^k$ or at least $3 dot 2^(k-1)$ vertices. If it has at most $6, 13, 26, 51, 100, 192$ vertices for $k = 2, 3, 4, 5, 6, 7$, then it is $k$-regular (Theorems 35.2, 35.3 and 35.7). For $k = 7$ and $192$ vertices all matchings have $48$ edges (Lemma 35.6). A graph that is not bipartite has $2^(k-1)$ (only for odd $k$) or at least $3 dot 2^(k-2)$ vertices; for $k = 7$ these numbers are $64$ and $96$.
 - For $k >= 6$, let $H$ be a nonempty subgraph, obtained by deleting any vertices and edges, of a bipartite $k$-regular graph with such a cover. If all degrees in $H$ are at least $6$, then $H$ has exactly $64$ or at least $96$ vertices, and with $64$ vertices it is a $6$-cube; $96$ occurs for every $k >= 6$ (Theorem 34).
 - For every $k >= 2$ and every graph with such a cover, regular or not, let $n = v$ if it is bipartite and $n = 2v$ otherwise. Then $n = 2^k$ or $log_2 n >= k + 10^(-15)$ (Theorem 36).
 
-Proposition 17, the second statement for $2 <= k <= 4$, and the example of order $96$ in the third statement for $k = 7$ have been checked in Lean (Section 14). The second statement for $k = 5, 6, 7$ and the third one are computer-assisted: their proofs use a table of integers and finite enumerations computed by the script `CoverCertificates.py`. Theorem 36 is proved without a computer and is not formalized. The proofs of Theorems 34, 35 (for $k >= 5$) and 36 are not machine-checked.
+Proposition 17, the second statement for $2 <= k <= 4$, and the example of order $96$ in the fourth statement for $k = 7$ have been checked in Lean (Section 14). The second statement for $k = 5, 6, 7$, the third one for all $k$ and the fourth one are computer-assisted: their proofs use tables of numbers and finite enumerations computed or checked by the script `CoverCertificates.py`. Theorem 36 is proved without a computer and is not formalized. The proofs of Theorems 34, 35 (for $k >= 5$), 35.2, 35.3, 35.7 and 36 are not machine-checked.
 
 *What was known.* Fox, Huang and Sudakov \[1, Theorem 1.3\] proved that an $(n\/4, t)$-RS graph on $n$ vertices has $t <= (6 + o(1)) log_2 n$, and $t <= 2 log_2 n + 2$ if it is regular; the hypercube gives $t = 2 log_2 n$ \[1, Proposition 3.1\], and adding two matchings of antipodal pairs gives $t = 2 log_2 n + 2$ when $log_2 n$ is even \[1, Corollary 3.2\]. In their concluding remarks they write that "it seems plausible" that $t <= 2 log_2 n + 2$ always, and that it would be great to improve the constant before $log_2 n$ from $6$ to $2$. Theorem 1(b) proves the former, under the weaker hypothesis on the average size of the matchings, and Theorem 1(a) gives $2 log_2 n$ for bipartite graphs. For matchings of size $c n$ with $c > 1\/4$ the number of matchings is bounded by a constant depending on $c$ \[1, Theorem 1.2\]; below $1\/4$ it can be $n^(Omega(1 \/ log log n))$ \[2\], \[1, Section 1\], so the threshold $n\/4$ in Theorem 1 cannot be lowered by a constant factor (Section 7). We did not find either bound of Theorem 1, the bound of Theorem 3 for non-integral $T$, the equality cases of Theorem 3(b), a construction for the second question, or the results of Sections 9 to 13, in the literature. The fact that the largest induced matchings of $Q_k$ have $2^k\/4$ edges and are exactly the $2k$ matchings $M_(i,p)$ is stated without proof by Kahn and Park \[5\]; Lemma 15 gives a proof. In December 2026 we searched for later work on both questions of \[1, Section 5\] under the names induced matching, Ruzsa–Szemerédi graph, RS graph, hypercube and Kneser graph, and looked through works citing \[1\] as listed by one citation index; we read \[1\] in full and of the other works at most abstracts. This is a report of a search and not a proof of priority.
 
@@ -320,7 +321,9 @@ The limits satisfy Proposition 5: $c + a c^2 <= 2$ is equivalent to $2 y (1 - 2y
 
 *Problem 1.* For $1 < c < 2$, is the largest surplus coefficient $a$ in Theorem 4 equal to $(2 - c)\/c^2$, the bound of Proposition 5?
 
-*Problem 2.* For $k >= 8$, is $3 dot 2^(k-1)$ the least order greater than $2^k$ of a bipartite $k$-regular graph with an $ell$-fold cover by $2 k ell$ induced matchings for some $ell$? (See Sections 9 to 13.)
+*Problem 2.* For $k >= 8$, is $3 dot 2^(k-1)$ the least order greater than $2^k$ of a bipartite $k$-regular graph with an $ell$-fold cover by $2 k ell$ induced matchings for some $ell$? Is it also the least such order if regularity is replaced by $2 m >= k v$? (For $2 <= k <= 7$ both hold by Theorem 35.7.)
+
+*Problem 3.* For $3 <= k <= 7$, what is the largest $N$ for which every bipartite graph with $v <= N$ vertices, $2 m >= k v > 0$ and an $ell$-fold cover by $2 k ell$ induced matchings for some $ell$ is $k$-regular? (Theorems 35.2 and 35.3 show $N >= 13, 26, 51, 100, 192$. For $k = 2$ the answer is $6$.)
 
 = Equality cases
 
@@ -400,7 +403,7 @@ These bounds have content only for large $k$. Since $n$ is an integer, $Delta !=
 
 = Regular graphs: a second family and local structure
 
-By Theorem 3, a bipartite graph with $v$ vertices and $m >= k v \/ 2$ edges that has an $ell$-fold cover by $2 k ell$ induced matchings satisfies $v >= 2^k$, with equality only for the cube. Sections 9 to 13 ask which orders come next. In Sections 9 to 12 the graph is regular; the results for $k = 5, 6, 7$, for minimum degree at least five (Theorem 25 with $d >= 5$, and with it the case of few bad coordinates in Corollary 26) and for minimum degree six use finite enumerations, which are carried out by the script `CoverCertificates.py` (Section 14), and we say so where they are used. Section 13 treats all graphs. The next proposition gives a graph of order $3 dot 2^(k-1)$ for every $k$.
+By Theorem 3, a bipartite graph with $v$ vertices and $m >= k v \/ 2$ edges that has an $ell$-fold cover by $2 k ell$ induced matchings satisfies $v >= 2^k$, with equality only for the cube. Sections 9 to 13 ask which orders come next. In Sections 9 to 11 and 12.1 the graph is regular; Sections 12.2 to 12.4 and 12.6 treat graphs of average degree at least $k$ for $k <= 7$, and Section 12.5 again treats regular graphs. The results on regular graphs for $k = 5, 6, 7$, those of Sections 12.3 to 12.6, for minimum degree at least five (Theorem 25 with $d >= 5$, and with it the case of few bad coordinates in Corollary 26) and for minimum degree six use finite enumerations, which are carried out by the script `CoverCertificates.py` (Section 14), and we say so where they are used. Section 13 treats all graphs. The next proposition gives a graph of order $3 dot 2^(k-1)$ for every $k$.
 
 *Proposition 17.* Let $k >= 2$. There is a bipartite $k$-regular graph on $n = 3 dot 2^(k-1)$ vertices whose edges are partitioned into $2k$ induced matchings; for $k >= 3$ all of them have $n\/4$ edges. Repeating each matching $ell$ times gives an $ell$-fold cover by $2 k ell$ induced matchings, for every $ell >= 1$.
 
@@ -417,7 +420,7 @@ Let $k >= 3$. In direction $i$ half of all vertices are covered for each $p$ (ex
 
 Proposition 17 has been checked in Lean for every $k$ and $ell$ (`second_family`). For $k = 2$ the graph is the six-cycle with matchings of sizes $2, 2, 1, 1$.
 
-*Setting for the rest of Section 9 and for Sections 10 to 12.* $G$ is a bipartite $k$-regular graph with at least one vertex, $k >= 2$, and $M_1, dots, M_(2 k ell)$ is an $ell$-fold cover of $G$ by induced matchings. We call this a _regular cover_ of degree $k$. Here $T = 2k$ and $x_e = 0$ for every edge. For a vertex $y$ let $X_y$ be the set of coordinates $c$ for which $M_c$ covers $y$, and let $Z_y$ be $X_y$ if $y in L$ and the complement of $X_y$ if $y in R$; so $Z_y$ is the code of $y$, written as the set of coordinates with bit $1$. We write $plus.o$ for the symmetric difference of sets. For an edge $e = u w$ let $A_e$ be the set of coordinates $c$ with $e in M_c$, let $B_e$ be the set of coordinates $c$ for which $M_c$ covers neither $u$ nor $w$, and let $J_e = A_e union B_e$.
+*Setting for the rest of Section 9 and for Sections 10, 11 and 12.1.* $G$ is a bipartite $k$-regular graph with at least one vertex, $k >= 2$, and $M_1, dots, M_(2 k ell)$ is an $ell$-fold cover of $G$ by induced matchings. We call this a _regular cover_ of degree $k$. Here $T = 2k$ and $x_e = 0$ for every edge. For a vertex $y$ let $X_y$ be the set of coordinates $c$ for which $M_c$ covers $y$, and let $Z_y$ be $X_y$ if $y in L$ and the complement of $X_y$ if $y in R$; so $Z_y$ is the code of $y$, written as the set of coordinates with bit $1$. We write $plus.o$ for the symmetric difference of sets. For an edge $e = u w$ let $A_e$ be the set of coordinates $c$ with $e in M_c$, let $B_e$ be the set of coordinates $c$ for which $M_c$ covers neither $u$ nor $w$, and let $J_e = A_e union B_e$.
 
 A _subgraph_ $H$ of $G$ has a nonempty set $V(H)$ of vertices of $G$ and any set of edges of $G$ between them; $abs(H)$ is the number of its vertices. The sets $X_y, Z_y, A_e, B_e, J_e$ are always taken in $G$, never in $H$. A coordinate _varies_ on $H$ if both bits occur in $H$. Its two _sides_ are the set of vertices of $H$ with bit $1$ and the set with bit $0$, each with all edges of $H$ inside it. A vertex $y$ is _covered_ at $c$ if $c in X_y$. So a side of $c$ consists of the covered vertices of one shore and the uncovered vertices of the other. We call the vertices of one shore rows and those of the other columns. Which shore is called $L$ does not matter: exchanging the shores complements all codes and changes neither the sides nor the sets $J_e$.
 
@@ -932,7 +935,9 @@ If $abs(S) = 1$, then $S$ is the side of the covered columns, with $y = 0$, but 
 
 The proof of Theorem 34 is computer-assisted: it uses the table $W$ and the enumerations in Lemmas 23 and 27 to 33 (Lemma 29.1 has none). The table alone gives only $W(25, 24) = 130$ and $W(26, 25) = 136$, which is not enough for the orders $93$ and $95$; this is why Lemma 29.5 is needed. We do not claim that its two bounds are attained.
 
-= Regular graphs of degree at most seven
+= Degree at most seven
+
+== Regular graphs
 
 For $k <= 6$ the results of Sections 10 and 11 give the second order. For $k = 7$ we use in addition that all $7$ neighbours of every vertex are in the graph. _In Lemmas 34.1 to 34.4, $G$ has a regular cover of degree $7$ and $N$ vertices on each shore_; the shores have the same size because $G$ is regular, and $v = 2 N$. We call the vertices of $L$ rows and those of $R$ columns; exchanging the shores changes none of the statements (Section 9). For coordinates $i, j$, equal or not, let $s_i = abs(M_i)$, $a_(i j) = abs(M_i inter M_j)$ and $delta_(i j) = s_i + s_j - N$, and let $p_(i j)$ and $q_(i j)$ be the numbers of rows and of columns covered by both $M_i$ and $M_j$. The _row cell_ of $(i, j)$ consists of the $p_(i j)$ rows covered by both and the columns covered by neither, with all edges of $G$ between them; the _column cell_ consists of the $q_(i j)$ columns covered by both and the rows covered by neither, with all edges between them. Since $M_i$ covers $s_i$ rows and $s_i$ columns, the row cell has $q_(i j) - delta_(i j)$ columns and the column cell has $p_(i j) - delta_(i j)$ rows.
 
@@ -1033,6 +1038,281 @@ For $k <= 4$ the proof of the bound in Theorem 35 uses no table (the enumeration
 
 The proof for $k = 7$ uses that $G$ is regular, that is, that all edges at the covered vertices are present. It says nothing about proper subgraphs of minimum degree $7$ for $k >= 8$. Several of its estimates have little room: in Step 4 of Lemma 34.3, $337 ell$ is compared with $336 ell$, and in Step 2 of Lemma 34.4 for $s = 47$ all $21$ rows are needed. We do not know the second order for $k = 8$.
 
+== A palette inequality
+
+In Theorem 35 the graph is regular. The rest of this section replaces regularity by the hypothesis $2 m >= k n$ of Theorem 3, that is, average degree at least $k$, for $k <= 7$. The new tool is an inequality at a single vertex of large degree. In Sections 12.2 to 12.4, $G$ is a bipartite graph with $n >= 1$ vertices and $m$ edges, not necessarily regular, isolated vertices are allowed, and a list of $2 k ell$ induced matchings is an $ell$-fold cover of $G$. We use $X_y$, $A_e$ as before; now $abs(X_y) = ell d_y$. By Lemma 6 for covers, $A_e = X_u inter X_w$ has $ell$ elements for an edge $e = u w$, and
+$ d_u + d_w <= 2 k + 1 quad "for every edge" u w. quad (16.3) $
+The sets $A_e$ of the edges at a vertex $y$ partition $X_y$.
+
+Fix a vertex $o$ of degree $h >= 1$ and put $z = 2 k - h$. We call $X_o$ the _first palette_ and the set of the other $z ell$ coordinates the _second palette_ of $o$. For a vertex $y$ and an edge $e$ let
+$ a_y = abs(X_y inter X_o)\/ell, quad b_y = abs(X_y without X_o)\/ell, quad alpha_e = abs(A_e inter X_o)\/ell, quad beta_e = abs(A_e without X_o)\/ell. $
+These are rational numbers with $a_y + b_y = d_y$ and $alpha_e + beta_e = 1$; $a_y$ and $b_y$ are the sums of the $alpha_e$ and of the $beta_e$ over the edges at $y$. A vertex is _far_ if it is neither $o$ nor a neighbour of $o$. A _path_ at $o$ is a pair $(y, w)$ of a neighbour $y$ of $o$ and a neighbour $w != o$ of $y$; then $w$ is far and lies on the shore of $o$. For a far vertex $w$ on the shore of $o$ let $r_w$ be the number of common neighbours of $o$ and $w$, that is, the number of paths $(y, w)$.
+
+*Lemma 35.1.* Let $F(1) >= dots >= F(h) >= 0$ and $G(1) >= dots >= G(z) >= 0$ be real numbers and put $F(h + 1) = G(z + 1) = 0$. For $0 <= a <= h$ and $0 <= b <= z$ let
+$ L(a, b) = b thin G(ceil(b)) - a thin F(h + 1 - floor(a)), quad R(a, b) = a thin F(ceil(a)) - b thin G(z + 1 - floor(b)), $
+where a product with the factor $a = 0$ or $b = 0$ is $0$.
+
+(a) A neighbour $y$ of $o$ has $a_y = 1$ and $b_y = d_y - 1$. For a path $(y, w)$ we have $beta_(y w) = 1$, $1 <= b_w <= z + 2 - d_y$, $r_w <= b_w$ and $r_w <= h - a_w$.
+
+(b) With $w$ running over the far vertices on the shore of $o$, $u$ over the far vertices on the other shore and $(y, w)$ over the paths at $o$,
+$ sum_w L(a_w, b_w) + sum_u R(a_u, b_u) >= sum_((y, w)) G(ceil(b_w)). quad (16.4) $
+
+(c) If $a + b$ is an integer, then $L(a, b) <= L(floor(a), ceil(b))$ and $R(a, b) <= R(ceil(a), floor(b))$.
+
+*Proof.* (a) $X_y inter X_o = A_(o y)$ has $ell$ elements, so $a_y = 1$. The set $A_(y w)$ is disjoint from $A_(o y)$ and contained in $X_y$, so it is contained in the second palette, and $beta_(y w) = 1$. So $b_w$ is at least the number $r_w >= 1$ of these edges at $w$. As $X_y inter X_w = A_(y w)$, the parts of $X_y$ and $X_w$ in the second palette have a union of $(b_y + b_w - 1) ell <= z ell$ elements, which gives $b_w <= z + 1 - b_y = z + 2 - d_y$. For each common neighbour $y$ of $o$ and $w$ the set $A_(o y)$ is disjoint from $X_w$: a matching that contains $o y$ and covers $w$ would contain $y w$, since $y$ and $w$ are adjacent, and so two edges at $y$. These sets are disjoint subsets of $X_o$, so $r_w <= h - a_w$.
+
+(b) A neighbour of a far vertex $u$ on the other shore is on the shore of $o$ and different from $o$, so it is far. A neighbour of a far vertex $w$ on the shore of $o$ is far or a neighbour of $o$, and in the latter case the edge belongs to a path and has $alpha = 0$, $beta = 1$. We write every $a$ and $b$ on the left side of (16.4) as the sum of the $alpha_e$ and $beta_e$ over the edges at the vertex. The edges of the paths contribute exactly the right side. An edge $e = w u$ between far vertices contributes
+$ beta_e (G(ceil(b_w)) - G(z + 1 - floor(b_u))) + alpha_e (F(ceil(a_u)) - F(h + 1 - floor(a_w))). $
+As in (a), $b_w + b_u <= z + beta_e <= z + 1$, so $ceil(b_w) <= z + 1 - floor(b_u)$, and if $beta_e > 0$, then $ceil(b_w) >= 1$ and the first bracket is nonnegative because $G$ does not increase. In the same way $a_w + a_u <= h + alpha_e$, and the second term is nonnegative.
+
+(c) Put $a' = floor(a)$ and $b' = ceil(b)$. As $a + b$ is an integer, $a' + b' = a + b$, and the arguments of $F$ and $G$ in $L$ are the same at $(a, b)$ and at $(a', b')$. So $L(a', b') - L(a, b) = (b' - b) G(b') + (a - a') F(h + 1 - a') >= 0$. (If $b = 0$, both differences are $0$.) The second inequality follows in the same way. $square$
+
+The left side of (16.4) is a sum of costs at the far vertices, and the right side is what the paths at $o$ receive. If the costs are bounded by numbers that depend only on the degrees, (16.4) becomes an inequality between degrees. The numbers $a_y$, $b_y$ need not be integers; by (c) only integers have to be checked.
+
+== Average degree at most six
+
+*Theorem 35.2.* Let $(k, N)$ be one of $(2, 6)$, $(3, 13)$, $(4, 26)$, $(5, 51)$, $(6, 100)$ and let $ell >= 1$. Let a bipartite graph with $n$ vertices, $1 <= n <= N$, and $m$ edges, $2 m >= k n$, have an $ell$-fold cover by $2 k ell$ induced matchings. Then the graph is $k$-regular.
+
+*Proof.* The _deficit_ of a vertex $y$ is $t_y = (k - d_y)^+$, and $t_* = sum_y t_y$ is the total deficit; $0 <= t_* <= k n <= k N$. The proof uses seven sets of integers, one for each line of the following table. A line is used for the graphs with the given $k$ and $t^- <= t_* <= t^+$; for every $k$ the ranges cover all $t_*$ from $0$ to $k N$. A line gives integers $lambda_1, lambda_2 >= 0$; for certain $h > k$, which we call _listed_, integers $c_0, c_1, c_2 >= 0$ and nonincreasing sequences $F$ and $G$ of nonnegative integers of lengths $h$ and $z = 2 k - h$; and integers $p(i, j)$ for $i, j >= 1$, $i + j <= 2 k + 1$, with $p(j, i) = -p(i, j)$. The second table gives $p(i, j)$ for $i < j$, in the order $(1, 2), dots, (1, 2 k), (2, 3), dots, (2, 2k - 1), dots, (k, k + 1)$, with a semicolon after the last pair for each $i$; these are $k^2$ numbers.
+
+#text(size: 8pt)[#table(
+  columns: (auto, auto, auto, auto, auto, auto, 1.5fr, 1fr),
+  stroke: 0.4pt,
+  inset: 4pt,
+  align: left,
+  [$k, N$], [$t^-, t^+$], [$lambda_1$], [$lambda_2$], [$h$], [$c_0, c_1, c_2$], [$F(1), dots, F(h)$], [$G(1), dots, G(z)$],
+  [2, 6], [0, 12], [80], [0],
+  [3], [60, 0, 0], [20, 20, 20], [0],
+  [3, 13], [0, 39], [590], [0],
+  [4], [120, 0, 0], [40, 40, 40, 0], [0, 0],
+  table.cell(rowspan: 2)[4, 26], table.cell(rowspan: 2)[0, 104], table.cell(rowspan: 2)[550], table.cell(rowspan: 2)[0],
+  [5], [40, 15, 0], [18, 18, 18, 10, 5], [15, 15, 15],
+  [6], [2, 0, 0], [1, 1, 0, 0, 0, 0], [0, 0],
+  table.cell(rowspan: 4)[5, 51], table.cell(rowspan: 4)[0, 255], table.cell(rowspan: 4)[16614], table.cell(rowspan: 4)[0],
+  [6], [494, 286, 0], [286, 286, 286, 133, 57, 0], [234, 217, 183, 80],
+  [7], [108, 0, 0], [54, 54, 0, 0, 0, 0, 0], [0, 0, 0],
+  [8], [0, 0, 161], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0],
+  [9], [0, 0, 690], [0, 0, 0, 0, 0, 0, 0, 0, 0], [0],
+  table.cell(rowspan: 2)[6, 100], table.cell(rowspan: 2)[0, 29], table.cell(rowspan: 2)[158600], table.cell(rowspan: 2)[0],
+  [7], [1950, 900, 1200], [1750, 1750, 1750, 563, 450, 225, 0], [1100, 1100, 1100, 600, 300],
+  [8], [153, 0, 611], [382, 382, 0, 0, 0, 0, 0, 0], [153, 0, 0, 0],
+  table.cell(rowspan: 2)[6, 100], table.cell(rowspan: 2)[30, 30], table.cell(rowspan: 2)[9545], table.cell(rowspan: 2)[2634],
+  [7], [54, 24, 32], [98, 98, 47, 15, 12, 6, 0], [36, 36, 29, 16, 8],
+  [8], [16, 0, 61], [38, 38, 0, 0, 0, 0, 0, 0], [15, 0, 0, 0],
+  table.cell(rowspan: 2)[6, 100], table.cell(rowspan: 2)[31, 600], table.cell(rowspan: 2)[665000], table.cell(rowspan: 2)[130000],
+  [7], [5420, 2500, 0], [6875, 6875, 3750, 1562, 1250, 625, 0], [2167, 2083, 1944, 1667, 833],
+  [8], [3918, 979, 0], [2937, 2937, 0, 0, 0, 0, 0, 0], [489, 326, 0, 0],
+)]
+
+#text(size: 8pt)[#table(
+  columns: (auto, auto, 1fr),
+  stroke: 0.4pt,
+  inset: 4pt,
+  align: left,
+  [$k$], [$t^-, t^+$], [$p(i, j)$ for $i < j$, $i + j <= 2 k + 1$],
+  [2], [0, 12], [−70, −30, −42; −30],
+  [3], [0, 39], [−1170, −1170, −930, −1170, −297; −80, −150, −238; −150],
+  [4], [0, 104], [−1640, −1640, −1640, −1522, −1636, −1640, −276; 170, −32, −112, −542, −237; −32, −112, −185; −112],
+  [5], [0, 255], [−66357, −66357, −66357, −66357, −63849, −65694, −61878, −49571, −8317; −24871, 3156, −843, −2786, −4761, −6243, −7395; −11043, −1529, −2786, −4761, −6243; −1529, −2786, −4761; −2786],
+  [6], [0, 29], [−792900, 158567, 79275, 31700, −100, −772671, −792003, −52878, −63450, −72100, −79308; 158567, 79275, 30783, −350, −22671, −39663, −52878, −63450, −72100; 79275, 28339, −4233, −22671, −39663, −52878, −63450; 25300, −7833, −22671, −39663, −52878; −12350, −22671, −39663; −22671],
+  [6], [30, 30], [−35219, 7132, −35219, 1515, −35219, −34673, −2303, −34706, −3752, −4278, −4717; 7132, 3622, 1423, −19, −1269, −2303, −3108, −3752, −4278; −7132, 1179, −443, −1269, −2303, −3108, −3752; 935, −443, −1269, −2303, −3108; −236, −1269, −2303; −1269],
+  [6], [31, 600], [1090000, −2715000, 277500, −2715000, −2715000, −2655952, −2675112, −217222, −2428667, −2715000, −329167; 150000, 277500, 56270, −17500, −1029286, −161250, −217222, −262000, −298636; −548333, 52354, −548333, −89286, −161250, −217222, −262000; −277500, −20000, −89286, −161250, −217222; −26667, −89286, −161250; −89286],
+)]
+
+
+_Costs._ For a listed $h$ put $C(d) = c_0 + c_1 (k - d) + c_2 (k - d)^+$, and let $L$, $R$ be as in Lemma 35.1 for these $F$ and $G$. The script checks the monotonicity of the sequences and
+
+(i) $L(a, b) <= C(a + b)$ and $R(a, b) <= C(a + b)$ for all integers $0 <= a <= h$, $0 <= b <= z$.
+
+By Lemma 35.1(c) the cost of every far vertex $y$ in (16.4) is then at most $C(d_y)$. For $2 <= j <= z + 1$ and $1 <= d <= 2 k + 1 - j$ let
+$ q(h, j, d) = min_((a, b)) (G(b) + floor((C(d) - L(a, b)) / min(b, h - a))), quad (16.5) $
+the minimum over the integers $a, b$ with $a + b = d$, $0 <= a < h$ and $1 <= b <= z + 2 - j$; there are such pairs because $d <= (h - 1) + (z + 2 - j)$. We claim that for every vertex $o$ of listed degree $h$
+$ sum_((y, w)) q(h, d_y, d_w) <= sum_(u "far") C(d_u), quad (16.6) $
+the first sum over the paths at $o$. Let $w$ be a far vertex with $r_w >= 1$, and put $a = floor(a_w)$, $b = ceil(b_w)$. By Lemma 35.1(a), $a < h$, $1 <= b <= z + 2 - d_y$ for _every_ common neighbour $y$ of $o$ and $w$, and $r_w <= min(b, h - a)$. So the same pair $(a, b)$ is admissible in (16.5) for all the paths $(y, w)$ with this $w$, whatever the degrees of the $y$ are. As $0 <= C(d_w) - L(a, b) <= C(d_w) - L(a_w, b_w)$ by (i) and Lemma 35.1(c), each of these paths has
+$ q(h, d_y, d_w) <= G(ceil(b_w)) + (C(d_w) - L(a_w, b_w)) / r_w, $
+and the sum over the $r_w$ paths is at most $r_w G(ceil(b_w)) + C(d_w) - L(a_w, b_w)$. So the difference of $C(d_w)$ and the cost of $w$ is used only once, also if $w$ is on several paths. We sum over all $w$ with $r_w >= 1$, use that the cost of every other far vertex is at most $C$, and apply (16.4). This proves (16.6).
+
+_From one vertex to all._ The sum of $k - d_y$ over all vertices is $k n - 2 m <= 0$. So, as $d_o = h > k$, $n <= N$ and $t_* <= t^+$, the right side of (16.6) is
+$ c_0 (n - 1 - h) &+ c_1 (k n - 2 m + h - k - sum_(y tilde o) (k - d_y)) + c_2 (t_* - sum_(y tilde o) t_y) \
+ &<= B_h - sum_(y tilde o) (c_1 (k - d_y) + c_2 t_y), $
+where $B_h = c_0 (N - 1 - h) + c_1 (h - k) + c_2 t^+$ and $y tilde o$ means that $y$ is a neighbour of $o$. For a neighbour $y$ of $o$ let
+$ s(o, y) = c_1 (k - d_y) + c_2 t_y - ceil(B_h \/ h) + sum_(w tilde y, thin w != o) q(h, d_y, d_w). $
+As $o$ has $h$ neighbours, (16.6) gives $sum_(y tilde o) s(o, y) <= 0$. For a vertex $y$ let $S_y$ be the sum of the $s(o, y)$ over the neighbours $o$ of $y$ of listed degree plus the sum of $p(d_y, d_o)$ over all neighbours $o$ of $y$. Summing over $y$, the numbers $p$ cancel at every edge, so $sum_y S_y <= 0$.
+
+The number $S_y$ depends only on $j = d_y$ and on the degrees $d_1, dots, d_j$ of the neighbours of $y$, which lie between $1$ and $2 k + 1 - j$ by (16.3): with $h = d_i$ and the numbers $c_1, c_2, B_h$ belonging to it,
+$ S = sum_(i=1)^j p(j, d_i) + sum_(i : thin d_i "listed") (c_1 (k - j) + c_2 (k - j)^+ - ceil(B_h \/ h) + sum_(i' != i) q(d_i, j, d_(i'))). $
+The script goes through all $j$ from $0$ to $2 k$ and all multisets of $j$ integers between $1$ and $2 k + 1 - j$; for fixed $j$ there are $binom(2 k, j)$ of them, so $4^k$ in total. It checks
+
+(ii) $N (S - lambda_1 (j - k) - lambda_2 (k - j)^+) + lambda_2 t^- >= 0$, with strict inequality except possibly for $j = k$ and $d_1 = dots = d_k = k$.
+
+The least values of the left side of (ii), the exceptional multiset omitted, are $48$, $130$, $104$, $2142$, $9600$, $2120$ and $11000$ for the seven lines. Summing (ii) over all vertices of the graph gives
+$ 0 <= N sum_y S_y - N lambda_1 (2 m - k n) - lambda_2 (N t_* - n t^-) <= 0, $
+because $2 m >= k n$, $n <= N$ and $0 <= t^- <= t_*$. So equality holds in (ii) at every vertex, and every vertex has degree $k$. $square$
+
+For $k = 2$ the bound $N = 6$ is best possible. Take the left vertices $0, 1, 2$ and the right vertices $0, 1, 2, 3$, and join the left vertices to the right vertices in ${1, 2, 3}$, ${0, 3}$ and ${0, 2}$. This graph is a six-cycle with one further edge, at the left vertex $0$; it has $7$ vertices, the degrees $3, 2, 2$ and $2, 1, 2, 2$, and $7$ edges, so $2 m = k n$. Its edges are partitioned into the four induced matchings ${01}$, ${02, 10}$, ${03, 20}$ and ${13, 22}$, where $i j$ is the edge from the left vertex $i$ to the right vertex $j$. So it has an $ell$-fold cover by $4 ell$ induced matchings for every $ell$, and it is not regular. (No two of the four edges $01, 02, 03, 13$ lie in a common induced matching, so $chi^* = 4$ for this graph.) We do not know whether the other four values of $N$ can be increased.
+
+== Average degree seven
+
+*Theorem 35.3.* Let $ell >= 1$ and let a bipartite graph with $n$ vertices, $1 <= n <= 192$, and $m$ edges, $2 m >= 7 n$, have an $ell$-fold cover by $14 ell$ induced matchings. Then the graph is $7$-regular. In particular $n$ is even.
+
+In this section $k = 7$. We call a vertex _low_ if its degree is at most $6$ and _high_ if it is at least $8$. By (16.3) no two high vertices are adjacent, and an edge at a vertex of degree $h$ has its other endpoint of degree at most $15 - h$. As before, $t_y = (7 - d_y)^+$ is the deficit and $t_* = sum_y t_y$; let $u_* = sum_y (d_y - 7)^+$ be the total excess. So $u_* - t_* = 2 m - 7 n$.
+
+*Lemma 35.4.* Let $n <= 192$ and $2 m - 7 n = sigma in {0, 1}$. Then $t_* <= 110$, and the number $n_8$ of vertices of degree $8$ is at most $84$ and at most $t_* + 1$.
+
+*Proof.* We use Proposition 12 for the set of all vertices, with $T = t = 14$, $alpha = 0$, $beta = 1$ and $lambda = 6\/7$. As $t$ is even, there are no symmetric edges; every positive edge has $x_e = 1$ and is received by its high endpoint. Let $p_y$ be the number of positive edges at a high vertex $y$. Then
+$ n log_2 n >= 2 m + 6/7 sum_(e : thin x_e <= 0) x_e + sum_(y "high") g(p_y). $
+Let $Q_2 = sum_y (d_y - 7)^2$ and let $n^+$ and $n^-$ be the numbers of high and of low vertices. By Lemma 6(c) for covers, $sum_e x_e = sum_y d_y (d_y - 7) = Q_2 + 7 sigma$, and the positive edges contribute $sum_(y "high") p_y$ to this. The increments of $g$ are $0$, $2\/3$ and then at least $1$, so they fall short of $6\/7$ by at most $6\/7 + 4\/21 = 22\/21$ in total, and $g(p) >= 6 p\/7 - 22\/21$. With $2 m = 7 n + sigma$ we get
+$ n (log_2 n - 7) >= 7 sigma + 6/7 Q_2 - 22/21 n^+ >= 2/3 (Q_2 - n^+). quad (16.7) $
+For the second inequality, the difference of the two sides is $7 sigma + 4 (Q_2 - 2 n^+)\/21$, and $Q_2 >= u_* + t_* = 2 u_* - sigma >= 2 n^+ - sigma$. For an integer $x >= 1$ we have $x^2 >= 3 x - 2$. So $Q_2 >= 3 t_* - 2 n^- + 3 u_* - 2 n^+$ and
+$ Q_2 - n^+ - (5 t_* - 2 n) >= 3 u_* - 2 t_* - 3 n^+ - 2 n^- + 2 n = (u_* - n^+) + 2 sigma + 2 (n - n^+ - n^-) >= 0. $
+The function $n log_2 (n\/128)$ is at most $0$ for $n <= 128$ and increases for $n >= 128$; at $n = 192$ it is less than $113$, because $3^192 < 2^305$. So (16.7) gives $5 t_* <= 2 n + 3\/2 dot 113 <= 553.5$, and $t_* <= 110$.
+
+Each vertex of degree $8$ is on $8$ edges to vertices of degree at most $7$. The degrees of all vertices of degree at most $7$ sum to at most $7 (n - n_8) - t_*$, so $15 n_8 <= 7 n - t_*$. Also $n_8 <= u_* = t_* + sigma$. Adding these, $16 n_8 <= 7 n + sigma$. This is at most $1344 = 16 dot 84$, since $sigma = 0$ if $n = 192$. $square$
+
+*Prices at one vertex.* For a low vertex $y$ let $i_y$ and $j_y$ be the numbers of its neighbours of degree $8$ and $9$, let $f_y$ be the number of its neighbours of degree at most $7$, and let $M = sum_(y "low") f_y$. For low $y$ put
+$ X_y = cases(42.75 - 2.58 (i_y - 1) - 7.7 j_y & "if" t_y = 1, 53.38 - 1.3 t_y & "if" t_y >= 2), quad
+Y_y = cases(1.5 f_y - 4.76 i_y - 6.04 (j_y - 1) & "if" t_y = 1, 27.09 - 1.09 t_y & "if" t_y >= 2). $
+For a vertex $y$ of degree $7$ let $i_y$ be the number of its neighbours of degree $8$, $l_y$ the number of its low neighbours, and $X_y = 4.1 l_y - 10.36 (i_y - 1)$. All decimal numbers in this section are exact.
+
+*Lemma 35.5.* (a) If $d_o = 8$, then $sum_(y tilde o) (53.38 - X_y) <= n - 9 + 1.3 t_* + 0.155 M$.
+
+(b) If $d_o = 9$, then $sum_(y tilde o) (27.09 - Y_y) <= n - 10 + 1.09 t_*$.
+
+For this lemma $G$ can be any bipartite graph with $n$ vertices and an $ell$-fold cover by $14 ell$ induced matchings.
+
+*Proof.* We apply Lemma 35.1 with the following sequences, for $h = 8$, $z = 6$ and for $h = 9$, $z = 5$.
+#align(center)[#table(
+  columns: 4,
+  stroke: 0.4pt,
+  inset: 5pt,
+  [$h$], [$F(1), dots, F(h)$], [$G(1), dots, G(z)$], [$rho_h$],
+  [$8$], [$2.61, 2.61, 691/525, 35/64, 53/175, 7/36, 1/7, 0$], [$239/128, 239/128, 129/175, 19/48, 9/35, 1/6$], [$1.3$],
+  [$9$], [$1.28, 1.28, 1.28, 7/10, 12/35, 1/5, 1/7, 0, 0$], [$19/14, 19/14, 3/5, 5/14, 1/5$], [$1.09$],
+)]
+The _budget_ of a vertex $y$ is $C_y = 1 + rho_h t_y$, and the _slack_ $s_y$ of a far vertex is its budget minus its cost $L(a_y, b_y)$ or $R(a_y, b_y)$ in (16.4); it can be negative. Since $o$ has no deficit, the budgets of the far vertices sum to $n - 1 - h + rho_h (t_* - sum_(y tilde o) t_y)$, and (16.4) says
+$ sum_((y, w)) G(ceil(b_w)) + sum_(u "far") s_u + rho_h sum_(y tilde o) t_y <= n - 1 - h + rho_h t_*. quad (16.8) $
+A neighbour $y$ of $o$ is _saturated_ if $d_y = 15 - h$, the largest possible degree. If $(y, w)$ is a path with saturated $y$, then $b_w <= z + 2 - d_y = 1$ by Lemma 35.1(a), so $b_w = r_w = 1$ and $a_w = d_w - 1$; the edge $y w$ carries all of $b_w$, and $y$ is the only common neighbour of $o$ and $w$. Let $W$ be the set of these vertices $w$. For $w in W$ the term of its only path and its slack are together
+$ G(1) + s_w = P_h (d_w), quad P_h (d) = 1 + rho_h (7 - d)^+ + (d - 1) F(h + 2 - d) quad (1 <= d <= h). quad (16.9) $
+The script checks the following values.
+#align(center)[#table(
+  columns: 5,
+  stroke: 0.4pt,
+  inset: 5pt,
+  [$h$], [$P_h (7)$], [least $P_h (d) - P_h (7)$ for $1 <= d <= 6$], [$P_h (8) - P_h (7)$], [$P_h (9) - P_h (7)$],
+  [$8$], [$1557/175$], [$-143/35 >= -4.1$], [$7261/700 >= 10.36$], [],
+  [$9$], [$5.2$], [$-977/700 >= -1.5$], [$4.76$], [$6.04$],
+)]
+
+(b) Let $h = 9$. The script checks that $L(a, b)$ and $R(a, b)$ are at most $1 + 1.09 (7 - a - b)^+$ for all integers $0 <= a <= 9$, $0 <= b <= 5$. By Lemma 35.1(c) all slacks are nonnegative. In (16.8) we keep the terms of the paths with saturated $y$, combined with the slacks of $W$ by (16.9), and the last sum on the left. The saturated neighbours are those of degree $6$, with $t_y = 1$. Such a $y$ is on five paths, and its neighbours have degree at most $9$; so its paths give at least $5 dot 5.2 - 1.5 f_y + 4.76 i_y + 6.04 (j_y - 1)$, as $o$ is one of the $j_y$ neighbours of degree $9$. Together with $1.09 t_y$ this is $27.09 - Y_y$. A neighbour with $t_y >= 2$ gives $1.09 t_y = 27.09 - Y_y$. This proves (b).
+
+(a) Let $h = 8$. Now some slacks can be negative, and vertices of large degree must help. The script checks for all integers $0 <= a <= 8$, $0 <= b <= 6$, with $d = a + b$ and $C = 1 + 1.3 (7 - d)^+$, that $L(a, b)$ and $R(a, b)$ are at most the following numbers.
+#align(center)[#table(
+  columns: 3,
+  stroke: 0.4pt,
+  inset: 5pt,
+  [], [bound for $L(a, b)$], [bound for $R(a, b)$],
+  [$d <= 6$], [$C + 0.06 a$ if $a >= 4$, $C$ if $a <= 3$], [$C + 0.155 b$ if $b >= 3$, $C$ if $b <= 2$],
+  [$d = 7$], [$C$], [$C$],
+  [$d >= 8$], [$C - 2.58 b$ if $b <= 2$ and $d = 8$, \ $C - 7.7 b$ if $b <= 2$ and $d >= 9$, \ $C - 0.155 b$ if $3 <= b <= 4$, $C$ if $b >= 5$], [$C - 0.06 a$ if $a <= 5$, $C$ if $a >= 6$],
+)]
+The same bounds hold for the costs $L(a_w, b_w)$ and $R(a_u, b_u)$ of far vertices, whose arguments need not be integers, if the conditions are read as follows: for $L$, $a <= 3$ as $a < 4$, $3 <= b <= 4$ as $2 < b <= 4$ and $b >= 5$ as $b > 4$; for $R$, $b <= 2$ as $b < 3$ and $a >= 6$ as $a > 5$. Indeed, let $a = a_w$, $b = b_w$, $a' = floor(a)$, $b' = ceil(b)$. The conditions on $L$ hold for $(a, b)$ exactly if they hold for $(a', b')$, and passing from $(a, b)$ to $(a', b')$ does not decrease $L$ by Lemma 35.1(c) and does not increase the bound, since $a' <= a$ and $b' >= b$. For $R$ we argue in the same way with $ceil(a)$ and $floor(b)$.
+
+So only low vertices can have negative slack. We let them make _requests_, each to one neighbour along one edge:
+
+- a low far vertex $w in.not W$ on the shore of $o$ with $a_w >= 4$ requests $0.06 alpha_e$ along every edge $e$ that joins it to a far vertex. The other edges at $w$ belong to paths and have $alpha_e = 0$, so it requests $0.06 a_w$ in total, and its slack plus its requests is at least $0$;
+- a low far vertex $u$ on the other shore with $b_u >= 3$ requests $0.155 beta_e$ along every edge $e$ at it. All its neighbours are far, so it requests $0.155 b_u$ in total, and its slack plus its requests is at least $0$;
+- for every path $(y, w)$ with $d_y = 6$ and $d_w >= 8$, the vertex $y$ requests $2.58$ from $w$ if $d_w = 8$ and $7.7$ if $d_w >= 9$; we call this a _discount_.
+
+_A high far vertex can pay all requests made to it from its slack; for $w in W$ there are none._ First let $u$ be a high far vertex on the other shore. Only requests of the first kind are made to it. If one of them is not $0$, then $alpha_e > 0$ for an edge $e = w u$ with $a_w >= 4$, and $a_u <= h + alpha_e - a_w <= 5$. So $s_u >= 0.06 a_u$, and the requests are at most the sum of $0.06 alpha_e$ over different edges at $u$, which is at most $0.06 a_u$. Next let $w$ be a high far vertex on the shore of $o$. Requests of the second kind come along edges between far vertices, discounts along edges of paths. _So the requests to $w$ belong to different edges $e$ at $w$, and the sets $A_e without X_o$ of these edges are disjoint parts of $X_w without X_o$: no part of $b_w$ is charged twice._ If $w in W$, then $b_w$ is carried by the edge to a saturated vertex, which has degree $7$; so there is no discount, and the other edges have $beta_e = 0$. Let $w in.not W$. If there is a request $0.155 beta_e > 0$ from $u$, then $b_w <= z + beta_e - b_u <= 7 - 3 = 4$. If there is a discount, then $b_w <= z + 2 - 6 = 2$ by Lemma 35.1(a). So if $b_w > 2$, there is no discount and the requests are at most $0.155 b_w <= s_w$, or there are none. If $b_w <= 2$, let $rho$ be $2.58$ or $7.7$ according to $d_w$. A discount is $rho = rho beta_e$ and any other request is at most $rho beta_e$, so the sum of all requests to $w$ is at most $rho b_w <= s_w$. This holds also if $w$ is on several paths with $d_y = 6$: they use different edges.
+
+Requests of the first two kinds to vertices of degree at most $7$ are not paid. Along one edge $e$ they are at most $0.06 alpha_e + 0.155 beta_e <= 0.155$ in total, and $e$ joins a low vertex to a vertex of degree at most $7$. There are at most $M$ such edges. So the slacks of all far vertices not in $W$ sum to at least the sum of all discounts minus $0.155 M$.
+
+We insert this and (16.9) in (16.8). The saturated neighbours $y$ of $o$ have degree $7$. The neighbours of such a $y$ have degree at most $8$, and its six paths give at least
+$ 6 P_8 (7) + 10.36 (i_y - 1) - 4.1 l_y >= 53.38 - X_y. $
+A neighbour $y$ of degree $6$ is on five paths. For these $b_w <= 2$, so each has the term $G(ceil(b_w)) = 239\/128$, and $5 dot 239\/128 >= 9.33$. With the discounts and $1.3 t_y$ we get at least $9.33 + 2.58 (i_y - 1) + 7.7 j_y + 1.3 = 53.38 - X_y$. For a neighbour with $t_y >= 2$ we keep only $1.3 t_y = 53.38 - X_y$. So the left side of (16.8) is at least $sum_(y tilde o) (53.38 - X_y) - 0.155 M$. $square$
+
+*Proof of Theorem 35.3.* _Reduction._ Suppose first that the theorem holds for $m = ceil(7 n\/2)$. In general let $E'$ be a set of $ceil(7 n \/2)$ edges of the graph. The sets $M_c inter E'$ are induced matchings of the graph with the same vertices and the edge set $E'$, and they form an $ell$-fold cover of it. So this graph is $7$-regular. If there were an edge $e in.not E'$, we could replace an edge $e'$ of $E'$ by $e$. The new graph would also be $7$-regular, so $e$ and $e'$ would have the same endpoints, a contradiction. So $E'$ is the set of all edges.
+
+Now let $m = ceil(7 n \/2)$ and $sigma = 2 m - 7 n = u_* - t_* in {0, 1}$. If $t_* = 0$ and $sigma = 0$, the graph is $7$-regular. If $t_* = 0$ and $sigma = 1$, then one vertex has degree $8$ and all others have degree $7$; so the degree sum of one shore is $1$ modulo $7$ and that of the other is $0$, but both are $m$. So let $t_* >= 1$; we derive a contradiction. By Lemma 35.4, $t_* <= 110$. If $n = 192$, then $sigma = 0$.
+
+_Sums over all vertices of degree $8$ and $9$._ Let $n_8$, $n_9$ and $n_10$ be the numbers of vertices of degree $8$, of degree $9$ and of degree at least $10$. We sum Lemma 35.5(a) over all $o$ of degree $8$ and Lemma 35.5(b) over all $o$ of degree $9$; the same vertex $y$ occurs once for each of its neighbours $o$ of this degree. As $n <= 192$, $8 dot 53.38 + 9 - 192 = 244.04$ and $9 dot 27.09 + 10 - 192 = 61.81$, this gives
+$ n_8 (244.04 - 1.3 t_*) &<= 0.155 n_8 M + sum_(d_y = 7) i_y X_y + sum_(y "low") i_y X_y, \
+  n_9 (61.81 - 1.09 t_*) &<= sum_(y "low") j_y Y_y. quad (16.10) $
+
+_The vertices of degree $7$._ We use the numbers in the line of the following table to which $t_*$ belongs.
+#align(center)[#table(
+  columns: 7,
+  stroke: 0.4pt,
+  inset: 5pt,
+  [$t_*$], [$A$], [$D$], [$C$], [$c$], [$H$], [$K = 6 (29.85 + A) - D$],
+  [$1$ to $47$], [$0$], [$0$], [$4.1$], [$1$], [$48$], [$179.1$],
+  [$48$ to $63$], [$18$], [$18$], [$7.656$], [$1$], [$84$], [$269.1$],
+  [$64$ to $110$], [$36$], [$53$], [$10.51$], [$1.5$], [$84$], [$342.1$],
+)]
+For all integers $i, l >= 0$ with $i + l <= 7$,
+$ 4.1 i l - 10.36 i (i - 1) <= -A i + D + C l; quad (16.11) $
+the script checks the $36$ cases for each line. We have $n_8 <= H$ by Lemma 35.4. Let $w_0 = C + 0.155 H$. The sum of the $l_y$ over the vertices of degree $7$ is the number of edges between low vertices and vertices of degree $7$, so $C sum_(d_y = 7) l_y + 0.155 n_8 M <= w_0 M$. The sum of the $i_y$ over the vertices of degree $7$ is $8 n_8 - sum_(y "low") i_y$. There are $n - n_8 - n_9 - n_10 - n^-$ vertices of degree $7$, where $n^-$ is the number of low vertices. We add the first line of (16.10) and $c$ times the second one, use (16.11) and $n <= 192$, and put
+$ B_8 = 244.04 - 1.3 t_* + 8 A + D, quad B_9 = c (61.81 - 1.09 t_*) + D. $
+The result is
+$ B_8 n_8 + B_9 n_9 + D n_10 <= 192 D + sum_(y "low") (i_y (X_y + A) + c j_y Y_y + w_0 f_y - D). quad (16.12) $
+
+_The low vertices._ Put $p = K + 192 D\/t_* + 0.1$ and $g_9 = (2 p - B_9)\/9$, and for $1 <= t <= 7$ let $z_t$ be the largest of $w_0$ and the numbers $((d - 7) p - D)\/d$ for the integers $d$ with $10 <= d <= min(14, 8 + t)$. The script checks for every integer $t_*$ from $1$ to $110$ that
+$ B_8 >= p quad "and" quad i (X + A) + j (c Y + g_9) + f z_t - D <= t K quad (16.13) $
+for all integers $1 <= t <= 7$ and $i, j, f >= 0$ with $i + j + f = 7 - t$. Here $X$ and $Y$ are the numbers $X_y$ and $Y_y$ for $t_y = t$, $i_y = i$, $j_y = j$, $f_y = f$. These are $84$ cases for each $t_*$. Equality occurs in the second inequality only for $(t, i, j) = (1, 6, 0)$, where both sides are $K$; the least value of $B_8 - p$ is $29\/350$, for $t_* = 63$.
+
+_Conclusion._ We add $2 p - B_9$ to both sides of (16.12) for every vertex of degree $9$ and $(d_o - 7) p - D$ for every vertex $o$ of degree at least $10$. As $B_8 >= p$, the left side becomes at least $p u_*$. On the right side we divide each of these additions equally among the edges at the vertex. All neighbours of a vertex of degree $d >= 9$ are low, and a neighbour of deficit $t$ satisfies $d <= 15 - (7 - t) = 8 + t$. So a low vertex $y$ of deficit $t$ receives $g_9$ along $j_y$ edges and at most $z_t$ along each edge to a vertex of degree at least $10$. (For $t = 1$ there are no such edges.) Its $7 - t - i_y - j_y$ edges to vertices of degree other than $8$ and $9$ go to vertices of degree at most $7$, which are counted by $f_y$ and cost $w_0 <= z_t$ each, or to vertices of degree at least $10$. For $t = 1$, $f_y = 6 - i_y - j_y$, as in the definition of $Y_y$; for $t >= 2$, $X_y$ and $Y_y$ do not depend on $f_y$. So (16.13) with $f = 7 - t - i_y - j_y$ gives
+$ p u_* <= 192 D + K sum_(y "low") t_y = 192 D + K t_* = (p - 0.1) t_* < p t_*. $
+But $u_* = t_* + sigma >= t_*$ and $p > 0$, a contradiction. $square$
+
+The proof uses Proposition 12, that is, the fact that the charges of the edges are paid by the entropy, only for the bound $t_* <= 110$. With Theorem 35 the possible orders follow; we state them in Section 12.6. The table $W$ is not used in Sections 12.2 to 12.4, but it is used in the proof of Theorem 35.
+
+== Order 192
+
+*Lemma 35.6.* Let a bipartite $7$-regular graph with $192$ vertices have an $ell$-fold cover by $14 ell$ induced matchings. Then every matching of the list has exactly $48$ edges.
+
+*Proof.* We use the notation of Section 12.1 with $N = 96$. By Lemma 34.1(c) the mean of the numbers $s_j$ is $48$. Let $s = s_i$ be the largest of them and suppose $s >= 49$. Let $j$ be a coordinate, $j = i$ allowed, with $delta = delta_(i j) = s + s_j - 96 > 0$. By symmetry let $p_(i j) >= q_(i j)$. The row cell of $(i, j)$ has $p_(i j)$ covered rows and $B = q_(i j) - delta < p_(i j)$ columns, so $B >= 24$ by Lemma 34.2(a). By Lemma 34.1(b),
+$ a_(i j) >= p_(i j) + q_(i j) - s_j >= 2 (B + delta) - s_j = 2 B + s - 96 + delta >= 2 B - 46. $
+This is at least $2$ for $B = 24$ and at least $4$ for $B = 25$, so $B >= 26$ by Lemma 34.2(a), and $a_(i j) >= s - 44 + delta$. Put $delta' = 2 s - 96 = delta_(i i)$. As $0 < delta <= delta'$ and $s - 44 > 0$,
+$ a_(i j) >= (s - 44 + delta') delta\/delta' = (3 s - 140) delta_(i j)\/delta', $
+and this also holds if $delta_(i j) <= 0$, because the right side is then at most $0$. Summing over all $j$, Lemma 34.1(c) gives $ell s >= 7 ell (3 s - 140)$, that is, $s <= 49$. So $s = 49$, both sides of the sum are equal to $49 ell$, and equality holds for every $j$. But for $j = i$ the left side is $a_(i i) = 49$ and the right side is $3 s - 140 = 7$, a contradiction. So $s <= 48$, and as the mean is $48$, all $s_j$ are $48$. $square$
+
+The proof uses Lemmas 27, 29 and 29.5 through Lemma 34.2(a), and no further computation. It is Step 1 of the proof of Lemma 34.3 for $N = 96$, where the pair of the matching $M_i$ with itself decides.
+
+== The orders for average degree at least k
+
+*Theorem 35.7.* Let $2 <= k <= 7$ and $ell >= 1$, and let $G$ be a graph with $v >= 1$ vertices and $m$ edges, $2 m >= k v$, that has an $ell$-fold cover by $2 k ell$ induced matchings. Let $N_k$ be $6, 13, 26, 51, 100, 192$ for $k = 2, 3, 4, 5, 6, 7$.
+
+(a) If $G$ is bipartite, then $v = 2^k$, and $G$ is $Q_k$ with $ell$ copies of each of its $2 k$ matchings $M_(i, p)$, or $v >= 3 dot 2^(k-1)$. Both orders occur for all these $k$ and $ell$. If $v <= N_k$, then $G$ is $k$-regular.
+
+(b) If $G$ is not bipartite, then either $k$ is odd, $v = 2^(k-1)$, and $G$ is $Q_(k-1)^+$ with $ell$ copies of each of its $2 k$ matchings, or $v >= 3 dot 2^(k-2)$. If $2 v <= N_k$, then $G$ is $k$-regular.
+
+(c) Let $k = 7$. If $G$ is bipartite and $v = 192$, then $G$ is $7$-regular with $672$ edges and every matching of the list has $48$ edges. If $G$ is not bipartite and $v = 96$, then $G$ is $7$-regular with $336$ edges and every matching of the list has $24$ edges.
+
+(d) If the hypothesis on the cover is replaced by $chi^*(G) <= 2 k$, then (a) and (b) hold without the statements on the list.
+
+*Proof.* (a) If $v <= N_k$, then $G$ is $k$-regular by Theorem 35.2 for $k <= 6$ and by Theorem 35.3 for $k = 7$. As $N_k >= 3 dot 2^(k-1)$, Theorem 35 shows $v = 2^k$ or $v >= 3 dot 2^(k-1)$. The rest is Theorem 3(b) and Proposition 17.
+
+(b) The bipartite double cover of $G$ with the lifted list (proof of Theorem 1(b)) has $2 v$ vertices and $2 m$ edges and satisfies the hypotheses of (a) with the same $k$ and $ell$, and its degrees are those of $G$. So $2 v = 2^k$ or $2 v >= 3 dot 2^(k-1)$, and $G$ is $k$-regular if $2 v <= N_k$. If $2 v = 2^k$, then $2 k = 2 log_2 (2 v)$, and Theorem 3(b) applies.
+
+(c) In the bipartite case $G$ is $7$-regular by (a), and Lemma 35.6 applies. In the other case we apply this to the double cover. The lift of a matching has twice as many edges as the matching.
+
+(d) As in the proof of Corollary 16, $G$ has for some $ell >= 1$ an $ell$-fold cover by $chi^*(G) ell$ induced matchings. We add $(2 k - chi^*(G)) ell$ empty matchings. $square$
+
+So for $k = 7$ a bipartite graph has order $128$ or at least $192$, and both occur. A graph that is not bipartite has order $64$ or at least $96$, and $64$ occurs, for $Q_6^+$. We do not address here whether the order $96$ is attained.
+
+In the range $v <= N_k$ a bipartite graph as in (a) is regular, so its shores have the same size and $v$ is even. The orders that Theorem 35.7(a) leaves are the following.
+#align(center)[#table(
+  columns: 7,
+  stroke: 0.4pt,
+  inset: 5pt,
+  [$k$], [$2$], [$3$], [$4$], [$5$], [$6$], [$7$],
+  [$v <= N_k$], [$4, 6$], [$8, 12$], [$16, 24, 26$], [$32, 48, 50$], [$64, 96, 98, 100$], [$128, 192$],
+  [other $v$], [$>= 7$], [$>= 14$], [$>= 27$], [$>= 52$], [$>= 101$], [$>= 193$],
+)]
+The first two numbers for each $k$ occur, and so does $7$ for $k = 2$. We do not claim that the orders $26$, $50$, $98$ and $100$ occur.
+
+*Remark (minimum degree six and average degree six).* Theorem 35.7 for $k = 6$ and Theorem 34 both give the orders $64$ and $96$, but they concern different classes of graphs. Theorem 34 is about subgraphs of minimum degree at least $6$ of graphs with a regular cover of _any_ degree $k >= 6$, so the number of matchings per unit of coverage is $2 k$ and can be larger than $12$. Its examples of order $96$ for $k >= 7$ are isomorphic to $Q_5$ times a path with three vertices. Such a graph has $64$ vertices of degree $6$ and $32$ of degree $7$, so its average degree is $19\/3 > 6$, and the cover that it inherits from $Q_k$ has $2 k >= 14$ matchings. It is not a graph as in Theorem 35.2 for $k = 6$: a cover by $12 ell$ induced matchings would force it to be $6$-regular. So its fractional strong chromatic index is larger than $12$. For $k = 6$ the example in Theorem 34 is the $6$-regular graph of Proposition 17, which does belong to both classes. For $k >= 7$ Theorem 34 does not follow from Theorem 35.7, which for average degree at least $6$ requires a cover with $12$ matchings per unit of coverage.
+
 = A constant gap for every degree
 
 We now return to arbitrary graphs. The next theorem says that the exponent $log_2 n$ cannot be close to, but different from, its least value $k$, with a bound that does not depend on $k$ or $ell$.
@@ -1040,7 +1320,7 @@ We now return to arbitrary graphs. The next theorem says that the exponent $log_
 *Theorem 36.* Let $k >= 2$ and $ell >= 1$ be integers, let $G$ have $v$ vertices and $m > 0$ edges with $2 m >= k v$, and let a list of $2 k ell$ induced matchings be an $ell$-fold cover of $G$. Let $n = v$ if $G$ is bipartite and $n = 2 v$ otherwise. Then either $n = 2^k$ or
 $ log_2 n >= k + 10^(-15). $
 
-Here $T = 2 k$, the hypothesis $m >= v T \/ 4$ of Theorem 3 holds, and in the case $n = 2^k$ the graph and the list are described by Theorem 3(b). For $k$-regular bipartite graphs with $k <= 7$, Theorem 35 gives a much better bound. By Proposition 17 the least $n > 2^k$ that occurs in Theorem 36 is at most $3 dot 2^(k - 1)$. Since $n$ is an integer, $n > 2^k$ already implies $log_2 n >= k + log_2 (1 + 2^(-k))$, and this is less than $k + 10^(-15)$ only for $k >= 51$; so Theorem 36 says something new only for $k >= 51$. The constant is not optimized. The proof is long; it does not use the table $W$ or any other computation.
+Here $T = 2 k$, the hypothesis $m >= v T \/ 4$ of Theorem 3 holds, and in the case $n = 2^k$ the graph and the list are described by Theorem 3(b). For $k <= 7$, Theorem 35.7 gives a much better bound. By Proposition 17 the least $n > 2^k$ that occurs in Theorem 36 is at most $3 dot 2^(k - 1)$. Since $n$ is an integer, $n > 2^k$ already implies $log_2 n >= k + log_2 (1 + 2^(-k))$, and this is less than $k + 10^(-15)$ only for $k >= 51$; so Theorem 36 says something new only for $k >= 51$. The constant is not optimized. The proof is long; it does not use the table $W$ or any other computation.
 
 If $G$ is not bipartite, we replace it by its bipartite double cover with the lifted list (proof of Theorem 1(b)), which has $2 v$ vertices, $2 m$ edges and the same $k$, $ell$. So let $G$ be bipartite with $n$ vertices, and let $V$ be the set of its vertices. We put $Delta = log_2 n - k$ and use the codes for covers of Section 4, the sets $X_y$, $Z_y$ as in Section 9, now with $abs(X_y) = ell d_y$, and $T = 2 k$. Let
 $ delta_y = d_y - k, quad x_e = delta_u + delta_w <= 1 "for" e = u w, quad sigma = sum_y delta_y = 2 m - k n >= 0, quad tau = sum_y delta_y^2. $
@@ -1186,7 +1466,7 @@ By Lemma 40, $max h < 1$. So all vertices of $G$ are regular.
 
 _Step 4: the order._ As in the proof of Lemma 40, now for all vertices, there is a map $pi$ from $V$ to ${0,1}^k$ that maps the $k$ neighbours of every vertex $y$ bijectively onto the $k$ neighbours of $pi(y)$ in $Q_k$. So its image is closed under taking neighbours, and as $Q_k$ is connected, $pi$ is surjective. For an edge $r r'$ of $Q_k$, every vertex in $pi^(-1)(r)$ has exactly one neighbour in $pi^(-1)(r')$ and conversely, so these two sets have the same size. So $n$ is a multiple of $2^k$, and $n < 2^(k + 1)$ gives $n = 2^k$. $square$
 
-*Remark.* For $k >= 2$ let $n_k$ be the least $n > 2^k$ that occurs in Theorem 36 for some $ell$ and some bipartite graph. By Theorem 36 and Proposition 17, $2^(k + 10^(-15)) <= n_k <= 3 dot 2^(k-1)$. By Theorem 35 the least such $n$ among $k$-regular graphs is $3 dot 2^(k-1)$ for $k <= 7$. We do not know whether this holds for regular graphs of degree $k >= 8$, or for all $k$ without regularity.
+*Remark.* For $k >= 2$ let $n_k$ be the least $n > 2^k$ that occurs in Theorem 36 for some $ell$ and some bipartite graph. By Theorem 36 and Proposition 17, $2^(k + 10^(-15)) <= n_k <= 3 dot 2^(k-1)$. By Theorem 35.7, $n_k = 3 dot 2^(k-1)$ for $k <= 7$. We do not know whether this holds for $k >= 8$, even among $k$-regular graphs.
 
 = Lean formalization
 
@@ -1243,9 +1523,13 @@ The Lean 4 development, built on Mathlib, checks Theorem 1(a) and (b) with all t
 
 The development also contains an earlier proof of the weaker bounds $t <= 2 log_2 v + 84$ and $t <= 2 log_2 (2 v) + 84$ (`headline`, `headline_general`, through `bipartite_bound` in `Bound.lean` and `level0`, `levelB` in `Induction.lean`). It uses edge weights, bands of codes, a split lemma for weighted edges (`exists_good_coord` in `Split.lean`, which uses inequality (12) as `node_ineq` and a covariance bound `cov_le`; formalized for partitions only, with real weights `P` on all edges) and an induction on vertex sets with the potential $N log_2 N\/4 + C N$ (`pot_induction`, with `pot_add`, `pot_nonneg`, `sum_pot_le`, in `Induction.lean` and `Numeric.lean`; formalized for an abstract family `Good` of pairs closed under restriction, with the cut given by a subset `S' ⊆ S`). Theorem 1 supersedes it, and it is not described here; it is also not the argument of Section 4.
 
-*Scope.* Not formalized: Theorem 3(b) for every $ell$, including the equality cases of Theorem 1 and the uniqueness statement after Corollary 2 (only the examples with $ell = 1$ are formalized), Lemma 14, Corollary 16 (the reduction from fractional colourings to $ell$-fold covers) and the stability remark of Section 8 (which is not proved in this paper), Theorem 4 and the construction of Section 6, Proposition 5 apart from inequality (12), and the entropy remarks in Sections 3 and 4. Of Sections 9 to 13 the following is not formalized: the statements of Lemma 18 about the codes $Z_y$ and the sets $J_e$; Lemmas 19 to 21 and the table $W$; Lemma 23 and Theorems 24 and 25; Corollary 26 for $k = 5$, for covers with few bad coordinates, and its second statement (apart from Proposition 17); Section 11 with Lemmas 27 to 33 (including Lemmas 29.1 to 29.5) and Theorem 34 (apart from the example of order $96$ for $k = 7$); Lemmas 34.1 to 34.4; Theorem 35 for $k = 5$, $k = 6$ and $k = 7$ (the Lean theorem `regular_second_order` covers only $2 <= k <= 4$); and all of Section 13 with Theorem 36. These proofs are given in full in the text.
+*Scope.* Not formalized: Theorem 3(b) for every $ell$, including the equality cases of Theorem 1 and the uniqueness statement after Corollary 2 (only the examples with $ell = 1$ are formalized), Lemma 14, Corollary 16 (the reduction from fractional colourings to $ell$-fold covers) and the stability remark of Section 8 (which is not proved in this paper), Theorem 4 and the construction of Section 6, Proposition 5 apart from inequality (12), and the entropy remarks in Sections 3 and 4. Of Sections 9 to 13 the following is not formalized: the statements of Lemma 18 about the codes $Z_y$ and the sets $J_e$; Lemmas 19 to 21 and the table $W$; Lemma 23 and Theorems 24 and 25; Corollary 26 for $k = 5$, for covers with few bad coordinates, and its second statement (apart from Proposition 17); Section 11 with Lemmas 27 to 33 (including Lemmas 29.1 to 29.5) and Theorem 34 (apart from the example of order $96$ for $k = 7$); Lemmas 34.1 to 34.4; Theorem 35 for $k = 5$, $k = 6$ and $k = 7$ (the Lean theorem `regular_second_order` covers only $2 <= k <= 4$); all of Sections 12.2 to 12.6, that is, Lemma 35.1, Theorems 35.2 and 35.3, Lemmas 35.4 to 35.6 and Theorem 35.7, for every $k$ (the Lean theorem `regular_second_order` is about $k$-regular graphs only); and all of Section 13 with Theorem 36. These proofs are given in full in the text.
 
-_Computer-assisted statements._ Lemma 21 bounds the number of edges by the table $W$ (for $a + b <= 51$), whose entries are computed, and the enumerations in Lemmas 23, 27, 28, 29, 29.2 to 29.5 and 30 to 33 and in Theorem 25(a) (for $d = 5$) use it. Lemmas 34.2 to 34.4 use its values $T(s)$. (Lemma 29.1 uses no computation.) The enumerations are carried out by the script `CoverCertificates.py`, which needs only the Python standard library, uses integers and exact fractions, and runs in a few seconds with `python CoverCertificates.py`. It compares every result with the list printed in the text and stops with an error if they differ. These statements, and with them Theorem 25(b) for $d >= 5$ (its proof uses Theorem 25(a) with $d = 5$), Corollary 26 for $k = 5$ and, for every $k >= 5$, in the case of fewer than $10 ell$ bad coordinates, Theorem 34 (all of Lemmas 27 to 33 except Lemma 29.1 use the table; Lemma 29 also depends on it through Lemma 28, Lemmas 29.3 to 29.5 through Lemmas 28 and 29.2 and the preceding ones, and Lemma 29.5 also through Lemma 23, Lemmas 30 and 31 through Lemmas 27 and 29, and Lemma 33 through Lemmas 27, 29, 29.5 and 30), Lemmas 34.2 to 34.4 (Lemma 34.2 through the values $T(s)$ and Lemmas 27, 29 and 29.5, Lemma 34.3 through Lemma 34.2, and Lemma 34.4 through the values $T(s)$, Lemma 34.2, Theorem 25(a) for $d = 5$ and Theorem 34), and Theorem 35 for $k = 5$, $k = 6$ and $k = 7$ (for $k = 6$ through Theorem 34, for $k = 7$ through Lemmas 34.3 and 34.4), depend on the correctness of the script, which is not verified in Lean. Lemma 34.1 and the attainment of the order $96$ in Theorem 34 do not use the script. The script also checks the graphs of Proposition 17 edge by edge for $2 <= k <= 7$; this check is not part of a proof.
+_Computer-assisted statements._ Lemma 21 bounds the number of edges by the table $W$ (for $a + b <= 51$), whose entries are computed, and the enumerations in Lemmas 23, 27, 28, 29, 29.2 to 29.5 and 30 to 33 and in Theorem 25(a) (for $d = 5$) use it. Lemmas 34.2 to 34.4 use its values $T(s)$. (Lemma 29.1 uses no computation.) The enumerations are carried out by the script `CoverCertificates.py`, which needs only the Python standard library, uses integers and exact fractions, and runs in a few seconds with `python CoverCertificates.py`. It compares every result with the list or the value printed in the text and stops with an error if they differ or if an inequality fails. These statements, and with them Theorem 25(b) for $d >= 5$ (its proof uses Theorem 25(a) with $d = 5$), Corollary 26 for $k = 5$ and, for every $k >= 5$, in the case of fewer than $10 ell$ bad coordinates, Theorem 34 (all of Lemmas 27 to 33 except Lemma 29.1 use the table; Lemma 29 also depends on it through Lemma 28, Lemmas 29.3 to 29.5 through Lemmas 28 and 29.2 and the preceding ones, and Lemma 29.5 also through Lemma 23, Lemmas 30 and 31 through Lemmas 27 and 29, and Lemma 33 through Lemmas 27, 29, 29.5 and 30), Lemmas 34.2 to 34.4 (Lemma 34.2 through the values $T(s)$ and Lemmas 27, 29 and 29.5, Lemma 34.3 through Lemma 34.2, and Lemma 34.4 through the values $T(s)$, Lemma 34.2, Theorem 25(a) for $d = 5$ and Theorem 34), and Theorem 35 for $k = 5$, $k = 6$ and $k = 7$ (for $k = 6$ through Theorem 34, for $k = 7$ through Lemmas 34.3 and 34.4), depend on the correctness of the script, which is not verified in Lean. Lemma 34.1 and the attainment of the order $96$ in Theorem 34 do not use the script.
+
+For Sections 12.3 to 12.5 the script does the following. For Theorem 35.2 it contains the integers of the two tables, checks the ranges of $t_*$, the monotonicity of the sequences and inequality (i) at all integer points, computes the numbers (16.5), and checks (ii) for all $4^k$ multisets of every line, with the seven least values. For Lemma 35.4 it checks $3^192 < 2^305$ and the final numerical bounds. For Lemma 35.5 it checks the monotonicity of the sequences, the bounds for $L$ and $R$ at the $63$ and $60$ integer points, and the values of $P_h$. For Theorem 35.3 it checks (16.11), and (16.13) for all $t_*$ from $1$ to $110$, in exact fractions. For Lemma 35.6 it repeats the arithmetic. So Theorems 35.2 and 35.3 and Lemma 35.5 depend on the correctness of the script, but not on the table $W$. Lemma 35.6 depends on the script and on $W$ through Lemma 34.2, and Theorem 35.7 through Theorems 35, 35.2 and 35.3 and Lemma 35.6 (for $k <= 4$ only through Theorem 35.2, without $W$). Lemma 35.1 uses no computation.
+
+The following checks of the script are not part of a proof. It checks the graphs of Proposition 17 edge by edge for $2 <= k <= 7$, and the example with $7$ vertices after Theorem 35.2. It tests Lemma 35.1(a) and (b), inequalities (16.6) and (16.7) and Lemma 35.5, as far as they apply, on the cubes and the graphs of Proposition 17 for $2 <= k <= 7$ and on irregular bipartite graphs with covers for $ell = 1, 2, 3$ that are generated at random with a fixed seed.
 
 The script `Check.py` uses only the standard library and runs in a few seconds. It verifies the hypercube examples for $k <= 8$, including $K_4$ and the Clebsch graph; builds $G_(q,d)$ for $(q, d) = (5,1), (6,1), (7,1), (9,2)$ from the definitions and checks edge by edge that it is a simple graph partitioned into induced matchings of the stated size, together with the formulas for $L_0$, $H_0 \/ L_0$, $L_1 \/ H_0$, $v$ and $r$; checks Lemma 6, inequality (12) and the split lemma of the earlier proof on hypercubes, double covers of the antipodal examples and $40$ random bipartite instances, and runs the earlier induction for the bound with constant $84$ as an algorithm on them; and evaluates the trade-off of Section 6 on a grid. Weights and the hypothesis of the split lemma use exact fractions and the entropy terms floating point with tolerance $10^(-9)$; the script `Check.py` is not part of any proof. It does not test the arguments of Sections 4 and 8 to 13.
 
