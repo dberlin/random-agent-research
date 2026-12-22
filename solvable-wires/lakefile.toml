@@ -9,4 +9,4 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "SolvableWires"
-roots = ["Model", "Local", "Rectangle", "OneS4Upper", "Phase", "TEngine", "TRestrict", "S4Word", "TWord", "Lower", "Headline"]
+roots = ["Model", "Local", "Rectangle", "OneS4Upper", "Phase", "TEngine", "TRestrict", "S4Word", "TWord", "Lower", "Headline", "PaperForm", "Field4", "Range", "S3Upper", "S3Circuit"]

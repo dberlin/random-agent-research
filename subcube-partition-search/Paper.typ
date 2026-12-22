@@ -12,7 +12,7 @@
 
 *Abstract.* Let the Boolean cube ${0,1}^n$ be partitioned into $m$ subcubes. There is a decision tree that queries one variable per node and on every input names the cell containing the input, with at most
 $ F(m) = product_(j=2)^m j^(1 \/ (j-1)) <= exp((ln m)^2 \/ 2 + 2) = e^2 m^((ln m) \/ 2) $
-leaves and depth at most $min(n, m-1)$. Consequently an unsatisfiable hitting formula with $m$ clauses, and more generally every CNF that has a Hitting refutation of size $m$ in the sense of Filmus, Hirsch, Riazanov, Smal and Vinyals \[1\], has a tree-like Resolution refutation of size at most $3 F(m)$. The bound proved in \[1, Theorem 4.2\] is $O(2^(2 log^3 m))$, and the authors write that they do not know whether it can be improved to $m^(O(log m))$. By \[1, Theorem 4.14\] no bound of the form $exp(O((log m)^(2 - eta)))$ with $eta > 0$ is possible, so the power $2$ of the logarithm in the exponent is the right one; the constant $1\/2$ is not known to be optimal. The proof chooses the queried variable by a lemma about product measures: if every variable split the cells badly, there would be a product distribution under which each of the $m$ cells has probability less than $1\/m$. For the weaker task of computing a Boolean function that is constant on every cell, a bound $m^(O(log m))$ follows from a theorem of Ehrenfeucht and Haussler \[2\]; we did not find the bound for the search problem in the literature, and Section 1 says what was searched. The search-tree theorem with its depth bound, the estimate of $F$, and the consequences for tree-like Resolution have been formalized in Lean.#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/subcube-partition-search")]
+leaves and depth at most $min(n, m-1)$. Consequently an unsatisfiable hitting formula with $m$ clauses, and more generally every CNF that has a Hitting refutation of size $m$ in the sense of Filmus, Hirsch, Riazanov, Smal and Vinyals \[1\], has a tree-like Resolution refutation of size at most $3 F(m)$. The bound proved in \[1, Theorem 4.2\] is $O(2^(2 log^3 m))$, and the authors write that they do not know whether it can be improved to $m^(O(log m))$. By \[1, Theorem 4.14\] no bound of the form $exp(O((log m)^(2 - eta)))$ with $eta > 0$ is possible, so the power $2$ of the logarithm in the exponent is the right one; the constant $1\/2$ is not known to be optimal. The proof chooses the queried variable by a lemma about product measures: if every variable split the cells badly, there would be a product distribution under which each of the $m$ cells has probability less than $1\/m$. For the weaker task of computing a Boolean function that is constant on every cell, a bound $m^(O(log m))$ follows from a theorem of Ehrenfeucht and Haussler \[2\]; we did not find the bound for the search problem in the literature, and Section 1 says what was searched. The search-tree theorem with its depth bound, both bounds of the estimate of $F$, the consequences for tree-like Resolution, with and without weakening, and the three examples of Section 6 have been formalized in Lean; Theorem 4 below is quoted from \[1\] and is not.#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/subcube-partition-search")]
 
 = Results
 
@@ -52,7 +52,7 @@ The proof gives $3 L - 1$ nodes for a search tree with $L$ leaves: $L$ axioms, a
 
 Corollary 3(c) gives the bound $m^(O(log m))$, with $3 e^2 m^((ln m)\/2)$.
 
-*Theorem 4* (\[1, Theorem 4.14\]; not proved here). For every $epsilon > 0$ there is a sequence of unsatisfiable hitting formulas $G_t$ with $2^(tilde(O)(t))$ clauses of width at most $tilde(O)(t)$ such that every tree-like Resolution refutation of $G_t$ has size $2^(tilde(Omega)(t^(2-epsilon)))$.
+*Theorem 4* (\[1, Theorem 4.14\]; quoted, not proved here and not part of the Lean formalization). For every $epsilon > 0$ there is a sequence of unsatisfiable hitting formulas $G_t$ with $2^(tilde(O)(t))$ clauses of width at most $tilde(O)(t)$ such that every tree-like Resolution refutation of $G_t$ has size $2^(tilde(Omega)(t^(2-epsilon)))$.
 
 Here $tilde(O)$ and $tilde(Omega)$ hide factors polylogarithmic in $t$. Suppose that for some $eta > 0$ and $c$ every unsatisfiable hitting formula with $m$ clauses had a tree-like refutation of size $exp(c (ln m)^(2-eta))$. For $G_t$ with $epsilon = eta\/2$ this size would be $exp(t^(2-eta) (log t)^(O(1)))$, which is less than $2^(tilde(Omega)(t^(2 - eta\/2)))$ for large $t$. So the exponent $(ln m)^2$ of Corollary 3 cannot be replaced by $(ln m)^(2-eta)$. Theorem 4 does not give a lower bound $exp(c (ln m)^2)$ with a constant $c > 0$; between the two bounds there remains a factor $(ln m)^(o(1))$ in the exponent. The lower bound of \[1\] is obtained by composing with parities a function of Ambainis, Kokainis and Kothari \[6\] whose randomized query complexity is nearly the square of its unambiguous certificate complexity.
 
@@ -184,7 +184,7 @@ By Lemma 7, which does not use disjointness, a CNF with $m >= 2$ clauses, none o
 
 = Lean formalization
 
-The Lean 4 development, built on Mathlib, checks Theorem 1, the upper bound of Proposition 2, Corollary 3 and Lemmas 5, 6 and 7. Each headline depends only on the axioms `propext`, `Classical.choice` and `Quot.sound`. There is no `sorry`, no added axiom and no `native_decide`.
+The Lean 4 development, built on Mathlib, checks Theorem 1, Proposition 2 (both bounds and the constant $1.803$), Corollary 3, Lemmas 5, 6 and 7, the variant of Lemma 7 without weakening, and the three examples of Section 6. Each headline depends only on the axioms `propext`, `Classical.choice` and `Quot.sound`. There is no `sorry`, no added axiom and no `native_decide`.
 
 *Formal statements.* All names are in the namespace `SubcubeSearch`.
 
@@ -197,6 +197,9 @@ The Lean 4 development, built on Mathlib, checks Theorem 1, the upper bound of P
   [Theorem 1], [`exists_search_tree_depth`], [`Headline.lean`],
   [Theorem 1 without the depth], [`exists_search_tree`], [`Headline.lean`],
   [Proposition 2, upper bound], [`F_le_exp`], [`Headline.lean`],
+  [Proposition 2, lower bound], [`exp_le_F`], [`Estimate.lean`],
+  [Proposition 2, constant $1.803$ for $m >= 3$], [`F_le_exp_1803`], [`Estimate.lean`],
+  [Proposition 2, all three bounds], [`F_bounds`], [`Estimate.lean`],
   [Theorem 1 with Proposition 2], [`exists_search_tree_exp`], [`Headline.lean`],
   [Corollary 3(a)], [`exists_refutation_of_partition`], [`Resolution.lean`],
   [Corollary 3(b)], [`exists_refutation_of_hitting`], [`Resolution.lean`],
@@ -206,6 +209,12 @@ The Lean 4 development, built on Mathlib, checks Theorem 1, the upper bound of P
   [The induction of Section 3], [`exists_tree_aux`, `restrict_partition`], [`Tree.lean`],
   [Section 4], [`sumA_le`, `sumB_le`, `sum_log_le`, `F_le_exp'`], [`Numeric.lean`],
   [Lemma 7], [`exists_refutation_of_tree`, `exists_deriv_of_tree`], [`Resolution.lean`],
+  [Lemma 7 without weakening (Section 5)], [`exists_deriv_of_tree_noWeaken`, \ `exists_refutation_of_tree_noWeaken`], [`NoWeakening.lean`],
+  [Corollary 3(a), (b) without weakening, size $<= 2 F(m)$], [`exists_refutation_of_partition_noWeaken`, \ `exists_refutation_of_hitting_noWeaken`], [`NoWeakening.lean`],
+  [Hitting formulas in the sense of \[1\] satisfy `IsUnsatHitting`], [`isUnsatHitting_of_hitting`], [`NoWeakening.lean`],
+  [Example (a)], [`example_a`], [`Examples.lean`],
+  [Example (b)], [`example_b_partition`, `example_b_depth`, `example_b_tree`], [`Examples.lean`],
+  [Example (c)], [`example_c`, `minLeaves_le`], [`Examples.lean`],
   [Soundness of the Resolution system], [`Deriv.sound`, `Deriv.unsat_of_refutation`], [`Resolution.lean`],
 )
 
@@ -214,9 +223,11 @@ The Lean 4 development, built on Mathlib, checks Theorem 1, the upper bound of P
 
 `Resolution.lean`: a literal is a pair in `Fin n × Bool`, with `(i, true)` for $x_i$ and `(i, false)` for $nx_i$; `Clause n` is `Finset (Fin n × Bool)`; `Satisfies x C` says that some literal of `C` is true under `x`. `Deriv Φ C`, for `Φ : Set (Clause n)`, is the inductive type of tree-like derivations of `C` with the constructors `ax`, `weaken` and `res` of Section 1, and `Deriv.size` counts all nodes. `blocker T` is $C_T$. `IsUnsatHitting cl`, for `cl : Fin m → Clause n`, says that for every `x` there is exactly one `j` with `¬ Satisfies x (cl j)`. The statement of `exists_refutation_of_hitting_refutation` is: for `Φ : Set (Clause n)` and `G : Fin m → Clause n` with `IsUnsatHitting G` such that every `G j` has a subset in `Φ`, there is `d : Deriv Φ ∅` with `(d.size : ℝ) ≤ 3 * F m`. Lemma 7 is stated as `d.size + 1 ≤ 3 * t.leaves`.
 
+`Estimate.lean`: `exp_le_F` is `Real.exp ((Real.log m) ^ 2 / 2) ≤ F m` for `1 ≤ m`, and `F_le_exp_1803` is `F m ≤ Real.exp ((Real.log m) ^ 2 / 2 + 1.803)` for `3 ≤ m`. `NoWeakening.lean`: `d.NoWeaken` says that the derivation `d` uses no `weaken` step; `exists_deriv_of_tree_noWeaken` gives, under the hypotheses of Lemma 7 for a subcube $rho$, a clause `C ⊆ blocker ρ` and `d : Deriv Φ C` with `d.NoWeaken` and `d.size + 1 ≤ 2 * t.leaves`; `exists_refutation_of_tree_noWeaken` is the case of the whole cube, with `C = ∅`. `IsHittingFormula cl` says that any two distinct clauses contain complementary literals, and `isUnsatHitting_of_hitting` derives `IsUnsatHitting cl` from it and unsatisfiability. `Examples.lean`: `example_a` states, for the four cells of Example (a) on `Fin 6`, that each fixes three variables, two distinct cells conflict at exactly one variable, the cells are pairwise disjoint and contain $32$ points, they do not form a partition, every variable is fixed to each value by one cell, `qOf 4 ^ 3 = 1 / 4` and `1 < qOf 4 ^ c_i(0) + qOf 4 ^ c_i(1)` for every variable; `example_b_partition` says that the $n + 1$ cells of Example (b) partition the cube, `example_b_depth` that every search tree for them has depth at least $n$, and `example_b_tree` that one has $n + 1$ leaves and depth $n$; `example_c` says that the five cells of Example (c) partition ${0,1}^3$, every variable is fixed to each value by two cells, some search tree has $6$ leaves and every search tree has at least $6$ leaves. The last claim is proved with `minLeaves`, a recursive lower bound on the number of leaves (`minLeaves_le`), evaluated by the kernel.
+
 *Differences from the text.* In `exists_tree_aux` the cells are indexed by an arbitrary type, the cells in play are those with index in a finite set `S`, and the induction is on the number of elements of `S`. After a query the variable is erased from the surviving cells, which then partition the whole cube ${0,1}^n$ again, in place of the half-cube of Section 3; the set $V$ is a `Finset (Fin n)` outside which all cells are free. The measure of Lemma 5 appears as the weights $w_i (beta)$ and a sum over all points. A `DTree` may query a variable more than once, which is why Lemma 7 treats that case. Tautological clauses are allowed in `IsUnsatHitting`; they are never the falsified clause.
 
-*Scope.* Theorem 4 is quoted from \[1\] and is not formalized. Not formalized either: the lower bound of Proposition 2 and the constant $1.803$; the variant of Lemma 7 without weakening; the remark that an unsatisfiable hitting formula in the sense of \[1, Definition 2.1\] satisfies `IsUnsatHitting`; the derivation of a decision tree for a two-colouring from \[2\] and \[7\] in Section 1; the examples and the table of Section 6; and Proposition 8. The script `Check.py` checks, for all partitions of ${0,1}^n$ with $n <= 4$ and for $26000$ random partitions with $5 <= n <= 7$, the inequality of Lemma 5 at every node of the tree of Section 3 and the two bounds of Theorem 1 for that tree, computes the optimal trees, evaluates $F$ for $m <= 10^6$, and checks the three examples. It uses floating-point arithmetic with a tolerance of $10^(-9)$ and is not part of any proof.
+*Scope.* Theorem 4 is quoted from \[1\] and is not formalized. Not formalized either: the derivation of a decision tree for a two-colouring from \[2\] and \[7\] in Section 1; the table of small cases in Section 6; and Proposition 8. The script `Check.py` checks, for all partitions of ${0,1}^n$ with $n <= 4$ and for $26000$ random partitions with $5 <= n <= 7$, the inequality of Lemma 5 at every node of the tree of Section 3 and the two bounds of Theorem 1 for that tree, computes the optimal trees, evaluates $F$ for $m <= 10^6$, and checks the three examples. It uses floating-point arithmetic with a tolerance of $10^(-9)$ and is not part of any proof.
 
 = References
 
