@@ -20,6 +20,10 @@ Checks, on small exhaustive or seeded random instances:
   * Theorem 8: Lemma 22 (energy fiber bound) exactly on random five- and six-bit tables, with its
     equality case (a different signed character on each coset of H'); Lemma 23 (heavy list, its
     size, its mass and the entropy bound); the constants of Theorem 8.
+  * Theorem 9: Lemma 24 exactly (top-t and random frequency sets, with the rank of the table of
+    f minus its T-part), the tail decay and the entropy bound (floating point, margin 1e-9) on
+    random tables with arbitrary X, Y; the constants of Theorem 9; Proposition 2 (padding:
+    floor, rank, sparsity, density, entropy) exactly on three and four bits.
 None of this is part of a proof.
 """
 
@@ -801,6 +805,137 @@ def check_spectral_entropy(rng):
             f"equality cases), Lemma 23 (min entropy slack {min_slack_B:.2f}), Theorem 8 constants")
 
 
+# ---------------------------------------------------------------- Theorem 9, Proposition 2
+
+def check_tail_entropy(rng):
+    """Lemma 24 (exact), the tail decay and Theorem 9 on random restricted tables with arbitrary
+    X, Y; Proposition 2 (padding) exactly on three and four bits; the constants of Theorem 9."""
+    def table_rank(g, X, Y):
+        return rank([[g[x ^ y] for y in Y] for x in X])
+
+    def rand_rows(n):
+        N = 1 << n
+        if rng.random() < 0.5:                       # a union of random affine pieces
+            X = set()
+            for _ in range(rng.randint(1, 3)):
+                H = span([rng.randrange(N) for _ in range(n - rng.randint(0, 2))])
+                x0 = rng.randrange(N)
+                X |= {x0 ^ h for h in H}
+            return sorted(X)
+        return [x for x in range(N) if rng.random() < 0.6]   # an arbitrary set
+
+    def rand_label(n):
+        N = 1 << n
+        kind = rng.randrange(4)
+        if kind == 0:                                # real
+            return [rng.randint(-3, 3) for _ in range(N)]
+        if kind == 1:                                # sign
+            return [rng.choice((-1, 1)) for _ in range(N)]
+        if kind == 2:                                # low entropy: chi_u (1 - 2 1_D)
+            u, D = rng.randrange(N), {rng.randrange(N) for _ in range(rng.randint(1, 3))}
+            return [chi(u, z) * (-1 if z in D else 1) for z in range(N)]
+        f = [0] * N                                  # sparse real
+        for _ in range(rng.randint(1, 4)):
+            u, c = rng.randrange(N), rng.randint(1, 3)
+            for z in range(N):
+                f[z] += c * chi(u, z)
+        return f
+
+    cases = tails = tight = 0
+    min_slack = float("inf")
+    while cases < 60:
+        n = rng.choice((4, 5))
+        N = 1 << n
+        X = rand_rows(n)
+        Y = [y for y in range(N) if rng.random() < rng.choice((0.5, 0.8, 1.0))]
+        Ys = set(Y)
+        rep = [sum(1 for x in X if x ^ z in Ys) for z in range(N)]
+        if not X or min(rep) == 0:
+            continue
+        f = rand_label(n)
+        if not any(f):
+            continue
+        rmin, r = min(rep), table_rank(f, X, Y)      # delta = rmin / N
+        W = walsh(f)                                 # W = N f^
+        order = sorted(range(N), key=lambda u: -W[u] * W[u])
+        sq = [W[u] * W[u] for u in order]
+        tot = sum(sq)
+        # Lemma 24 for the top-t sets (exact): (r + t) N max >= rmin * tail
+        for t in range(N):
+            tail = sum(sq[t:])
+            if tail == 0:
+                break
+            assert (r + t) * N * sq[t] >= rmin * tail
+            tight += (r + t) * N * sq[t] == rmin * tail
+            tails += 1
+        # and for random sets T, with the rank of g = f - (T-part) checked directly
+        for _ in range(2):
+            T = set(rng.sample(range(N), rng.randint(1, N // 2)))
+            rest = [W[u] * W[u] for u in range(N) if u not in T]
+            if sum(rest) == 0:
+                continue
+            assert (r + len(T)) * N * max(rest) >= rmin * sum(rest)
+            g = [sum(Q(W[u], N) * chi(u, z) for u in range(N) if u not in T) for z in range(N)]
+            assert table_rank(g, X, Y) <= r + len(T)
+            tails += 1
+        # tail decay and Theorem 9 (floating point, margin 1e-9)
+        delta = rmin / N
+        for t in range(N):
+            assert sum(sq[t:]) / tot <= (r / (r + t)) ** delta + 1e-12
+        p = [v / tot for v in sq if v]
+        H = -sum(x * math.log2(x) for x in p)
+        mu = 1 / (1 - 2 ** (-delta))
+        bound = math.log2(r) + mu - 1 + math.log2(math.e * (mu + 1))
+        assert H <= bound + 1e-9 and bound <= math.log2(r) + 3 / delta + 2
+        min_slack = min(min_slack, bound - H)
+        cases += 1
+    # constants: mu - 1 + log2(e(mu+1)) <= 3/delta + 2 on a grid, and the value at delta = 1
+    for i in range(1, 1001):
+        dl = i / 1000
+        mu = 1 / (1 - 2 ** (-dl))
+        assert mu - 1 <= 1 / (dl * math.log(2)) + 1e-12
+        assert mu - 1 + math.log2(math.e * (mu + 1)) <= 3 / dl + 2
+    assert 1 + math.log2(3 * math.e) < 4.03
+    # Proposition 2 (padding), exact
+    pads = 0
+    while pads < 12:
+        n, b = rng.choice((3, 4)), rng.choice((1, 2, 3))
+        N, B = 1 << n, 1 << b
+        X = rand_rows(n)
+        Y = [y for y in range(N) if rng.random() < 0.8]
+        Ys = set(Y)
+        rep = [sum(1 for x in X if x ^ z in Ys) for z in range(N)]
+        if not X or min(rep) == 0:
+            continue
+        f = [rng.choice((-1, 1)) for _ in range(N)] if rng.random() < 0.5 else rand_label(n)
+        if any(v not in (-1, 1) for v in f):
+            continue
+        r, k = table_rank(f, X, Y), sp(f)
+        D = {z * B for z in range(N) if f[z] == -1}           # (z, w) encoded as z * 2^b + w
+        fp = [-1 if zz in D else 1 for zz in range(N * B)]
+        Xp = [x * B + a for x in X for a in range(B)]
+        Yp = [y * B + c for y in Y for c in range(B)]
+        Yps = set(Yp)
+        assert min(sum(1 for x in Xp if x ^ z in Yps) for z in range(N * B)) == min(rep) * B
+        assert table_rank(fp, Xp, Yp) <= (r + 1) * B
+        ind = [1 if zz in D else 0 for zz in range(N * B)]
+        assert sp(ind) == sp([(1 - v) // 2 for v in f]) * B
+        kp = sp(fp)
+        assert (k - 1) * B - 1 <= kp <= (k + 1) * B + 1
+        mu = Q(len(D), N * B)
+        assert mu <= Q(1, B)
+        if b == 3 and kp > 1:
+            Wp = walsh(fp)
+            totp = sum(c * c for c in Wp)
+            Hp = -sum((c * c / totp) * math.log2(c * c / totp) for c in Wp if c)
+            m4 = 4 * float(mu)
+            h4 = -m4 * math.log2(m4) - (1 - m4) * math.log2(1 - m4) if m4 > 0 else 0.0
+            assert Hp <= h4 + m4 * math.log2(kp) + 1e-9
+        pads += 1
+    return (f"tail and entropy ok: Lemma 24 on {tails} sets ({tight} tight) in {cases} tables, "
+            f"Theorem 9 (min slack {min_slack:.2f}), constants, Proposition 2 on {pads} paddings")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("run with assertions enabled")
@@ -810,7 +945,7 @@ if __name__ == "__main__":
                lambda: check_affine(rng), check_first_hits, lambda: check_coordinate(rng),
                check_sort, constants, check_compatible_counts, lambda: check_bad_atoms(rng),
                lambda: check_retraction(rng), strong_constants, lambda: check_lists(rng),
-               lambda: check_spectral_entropy(rng)):
+               lambda: check_spectral_entropy(rng), lambda: check_tail_entropy(rng)):
         t0 = time.time()
         msg = fn()
         print(f"{msg}  [{time.time() - t0:.1f}s]")

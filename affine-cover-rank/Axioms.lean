@@ -6,6 +6,7 @@ import SortControl
 import Strong
 import ListBound
 import Entropy
+import SpectralTail
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
@@ -101,3 +102,17 @@ open AffineCoverRank
 #print axioms entropy_power
 #print axioms entropy_half
 #print axioms entropy_comm_arith
+#print axioms walsh_conv
+#print axioms conv_energy_le
+#print axioms sum_table_eq
+#print axioms rank_add_le'
+#print axioms tail_rank
+#print axioms tail_decay
+#print axioms gibbs
+#print axioms shell_count
+#print axioms shell_fiber_card
+#print axioms entropy_of_tails
+#print axioms ent_const
+#print axioms entropy_of_tail_ineq
+#print axioms ent_power
+#print axioms ent_comm

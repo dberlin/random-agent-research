@@ -50,14 +50,31 @@ set `Y ⊆ G` arbitrary, `r` = real rank of `(f(x+y))_{x∈X, y∈Y}`, and a fix
   `k ≤ D (2+r)^{4/α}` for every polynomial number of pieces. For sign tables with `H(p) ≥ αn`
   and `log(8s/δ) ≤ δα⁴n/14560` (e.g. `log s = o(n)`), deterministic communication is
   `Θ(log(2+r))`. Theorem 8 bounds `H(p)`, not `log k`, so it does not supersede Theorems 4–6.
+- **Theorem 9 (spectral entropy without pieces).** For any nonzero real label, with
+  `p = f̂²/Σf̂²` (the usual Fourier entropy) and arbitrary `X, Y` with the floor:
+  `H(p) ≤ log r + μ_δ − 1 + log(e(μ_δ+1)) ≤ log r + 3/δ + 2`, `μ_δ = 1/(1 − 2^{−δ})`
+  (`< log r + 4.03` at `δ = 1`). Proof: a tail inequality (Lemma 24),
+  `r + |T| ≥ δ Σ_{u∉T} f̂(u)² / max_{u∉T} f̂(u)²` for every frequency set `T`, from the Frobenius and
+  operator norms of the table of `f` minus its `T`-part; it gives tails `≤ (r/(r+t))^δ`, and a shell
+  count bounds the entropy. It needs no affine pieces and no `w₀`, `L` terms, and it implies
+  Theorem 8 (whose bound is vacuous when `δ < 1/(4L)`); Theorem 8 is kept for its lemmas.
+- **Corollary 5.** If `H(p) ≥ α log(2k)`, then `k ≤ 2^{(3/δ+2)/α} r^{1/α}` for arbitrary `X, Y` with
+  the floor (no condition on `s`). For sign tables with `H(p) ≥ αn`, deterministic communication is
+  `Θ(log(2+r))`. This improves Corollary 4.
+- **Proposition 2 (padding).** Padding `G` by `b` bits (`D = {(z,0): f(z) = −1}`,
+  `X' = X × F_2^b`, `Y' = Y × F_2^b`) keeps the pieces and the floor, gives `r' ≤ (r+1)2^b`,
+  `sp(1_D) = 2^b sp(1_{f=−1})`, density `≤ 2^{−b}` and `H(p') ≤ h(4μ) + 4μ log k'`. So a power bound
+  for labels with few `−1` values and bounded spectral entropy would give one (with doubled exponent)
+  for all labels.
 
 Scope: these are comparisons of sparsity and rank for restricted XOR tables. They are not a
 log-rank bound for general XOR functions or matrices; the communication statements need high
-support (`log k ≥ αn`) or, in Corollary 4, high spectral entropy (`H(p) ≥ αn`), which excludes, for example, the iterated Sort functions
+support (`log k ≥ αn`) or, in Corollaries 4 and 5, high spectral entropy (`H(p) ≥ αn`), which excludes, for example, the iterated Sort functions
 (`log k = 2(2^d − 1)` on `4^d` bits). The floor `δ` must be fixed. For polynomially many pieces
 the bound is quasi-polynomial (`k ≤ (2+r)^{O(log log(4+r))}`), not a power bound, except for
-labels of spectral entropy `H(p) ≥ αL` (Corollary 4). Open: labels of small spectral entropy and
-large support, e.g. `χ_u (1 − 2·1_D)` with `D` of small density and many nonzero coefficients.
+labels of spectral entropy `H(p) ≥ αL` (Corollary 5). Open: labels of small spectral entropy and
+large support, e.g. `χ_u (1 − 2·1_D)` with `D` of small density and many nonzero coefficients; by
+Proposition 2 this case is as hard as the general one.
 
 ## Lean formalization
 
@@ -80,6 +97,8 @@ large support, e.g. `χ_u (1 − 2·1_D)` with `D` of small density and many non
 | Lemma 23 | From the energy bound to `Σ q_h/q ≤ 2r/β'`; Markov `q_h({q < θ}) ≤ θR`; `\|{q ≥ θ}\| ≤ 1/θ`; heavy-list mass; light fraction `≤ 5·KL` (Lemma 13). | `heavy_energy`, `heavy_markov`, `heavy_card`, `heavy_mass`, `light_le_five_kl` | `Entropy.lean` |
 | Proposition 1 | Bad-fiber Markov step; owner count (bad sums `≤ 4β/(3Tδ)`); slice bound; assembly of the general form. | `bad_fiber_mass`, `bad_sums`, `slice_arith`, `entropy_assembly` | `Entropy.lean` |
 | Theorem 8, Corollary 4 | `β log₂(1/β) ≤ 0.5308`; main form (constant 5.76) and θ-form (`(40/3)·0.5308 ≤ 7.08`, `453` at `θ = 1/8`) from the general form; corollary arithmetic. | `mul_logb_inv_le`, `entropy_main_form`, `entropy_theta_form`, `entropy_theta_const`, `entropy_eighth`, `logb_le_three_quarters`, `logb_le_lin`, `entropy_rank_cor`, `entropy_power`, `entropy_half`, `entropy_comm_arith` | `Entropy.lean` |
+| Lemma 24 | Tail inequality in full: Walsh transform of a correlation, operator norm of the XOR matrix, Frobenius count, rank subadditivity, `δ Σ_{u∉T} f̂² ≤ m (rank + \|T\|)`. | `walsh_conv`, `conv_energy_le`, `sum_table_eq`, `rank_add_le'`, `tail_rank` | `SpectralTail.lean` |
+| Theorem 9, Corollary 5 | Tail decay `T(t) ≤ (r/(r+t))^δ` from `δT(t) ≤ (r+t)p_t`; Gibbs; shells; entropy from tails; `μ_δ − 1 + log(e(μ_δ+1)) ≤ 3/δ + 2`; corollary arithmetic. | `tail_decay`, `gibbs`, `shell_count`, `shell_fiber_card`, `entropy_of_tails`, `ent_const`, `entropy_of_tail_ineq`, `ent_power`, `ent_comm` | `SpectralTail.lean` |
 
 `Axioms.lean` prints the axioms of the main theorems: all use only `propext`, `Classical.choice`
 and `Quot.sound` (two use only `propext` and `Quot.sound`); there is no `sorry`, no added axiom
@@ -107,7 +126,10 @@ entropy grouping in Lemma 23; the slice spectra and `E_e p_e = p mod W`; the cha
 mixture inequality of entropy; the maximization over `W` and the divergence identity; the
 identification of the slice tables and the classification of representations (only the counting
 is formalized); the step from `s ≤ C L^B` to Corollary 4(b) and the communication statement of
-Corollary 4(c). These proofs are given in full in the paper.
+Corollary 4(c). For Theorem 9: sorting the Walsh coefficients and instantiating `tail_rank` with the
+top `t` frequencies (`tail_decay` takes `δT(t) ≤ (r+t)p_t` for an abstract sequence), the
+identification of the abstract probability vector with `f̂²/Σf̂²`, and the communication statement of
+Corollary 5(b); all of Proposition 2. These proofs are given in full in the paper.
 
 ## Building
 
