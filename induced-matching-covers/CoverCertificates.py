@@ -26,6 +26,9 @@ order 35; these checks are not part of a proof. For Theorem 35.14 it checks the 
 graphs of order 16 that are not bipartite depends. For Proposition 35.18 it lists all induced matchings with four
 edges of these two graphs, computes all fractional covers of total weight 8 in exact fractions, and counts the l-fold
 covers by 8l induced matchings for l = 1, 2, 3 (not part of a proof).
+For Theorem 35.19 (degree six) it repeats the small tables and the arithmetic of Lemmas 35.22, 35.23, 35.26 and 35.27,
+which are also proved in the text, and tests Lemmas 35.21, 35.22(a), 35.24 and 35.25(a), (c) and inequality (16.22) on examples (not part of a proof). Lemma 35.25(b)
+depends on the table W through Lemmas 23 and 29.3.
 
 Conventions for Sections 9 to 12.1. H has a rows and b columns, together at most 51 vertices. For one
 coordinate, x rows and y columns are covered, m edges of H lie in the matching and h edges of H have
@@ -1287,6 +1290,218 @@ def test_palettes():
           "times, sums at a vertex of degree 8 or 9", done[2], "times")
 
 
+def degree_six():
+    """Theorem 35.19: the integers printed in the proofs of Lemmas 35.22, 35.23, 35.26 and 35.27 and of
+    Theorem 35.19. The bounds of Lemmas 23 and 29.3 used in Lemma 35.25 are checked elsewhere."""
+    # Lemma 35.22 (a)
+    F, U = with_ends([3, 3, 2, 0, 0, 0, 0]), [6, 6, 6, 6, 0, -10, -18, -21]
+    for i in range(8):
+        # a = i, and any a with i < a < i + 1, where the sum is a times a constant
+        assert i * (F[i] - F[8 - i]) <= U[i]
+        if i < 7:
+            slope = F[i + 1] - F[8 - i]
+            assert max(i * slope, (i + 1) * slope) <= U[i]
+    seven = {(b, d): (6 - U[d - b]) // min(b, 7 - d + b) for b in (1, 2, 3) for d in range(4, 7 + b)}
+    assert [[seven[b, d] for d in range(4, 7 + b)] for b in (1, 2, 3)] == [
+        [0, 6, 16, 24], [0, 0, 3, 8, 24], [0, 0, 0, 2, 8, 24]]
+    q = {(7, j, d): min(seven[b, d] for b in range(1, 8 - j) if (b, d) in seven)
+         for j in (4, 5, 6) for d in range(4, 14 - j)}
+    assert [[q[7, j, d] for d in range(4, 14 - j)] for j in (4, 5, 6)] == [
+        [0, 0, 0, 2, 8, 24], [0, 0, 3, 8, 24], [0, 6, 16, 24]]
+
+    # Lemma 35.22 (b)
+    F, G = with_ends([26, 26, 24, 8, 2, 0, 0, 0]), with_ends([18, 10, 4, 0])
+    left = {4: [-8, 18, 20, 12, 0], 5: [-40, 10, 20, 12, 0], 6: [-144, -22, 12, 12, 0],
+            7: [-182, -126, -20, 4, 0], 8: [-208, -164, -124, -28, -8], 9: [-190, -162, -132, -40]}
+    right = {4: [32, 72, 44, -4, -72], 5: [10, 32, 64, 22, -46], 6: [0, 10, 24, 42, -20],
+             7: [0, 0, 2, 2, 0], 8: [0, 0, -8, -20, -40], 9: [0, -8, -30, -62]}
+    eight = {}
+    for d in range(4, 10):
+        bs = range(max(0, d - 8), 5)
+        assert [corner(8, 4, F, G, d - b, b) for b in bs] == list(zip(left[d], right[d]))
+        cap, top = 56 + 28 * (6 - d), max(right[d])
+        assert (cap, top) == {4: (112, 72), 5: (84, 64), 6: (56, 42), 7: (28, 2), 8: (0, 0), 9: (-28, 0)}[d]
+        assert max(left[d]) <= cap - top
+        for b in (1, 2):
+            if d - b < 8:
+                slack = cap - top - corner(8, 4, F, G, d - b, b)[0]
+                eight[b, d] = G[b] - G[5 - b] + slack // min(b, 8 - d + b)
+    assert [eight[1, d] for d in range(4, 9)] == [40, 28, 54, 170, 182]
+    assert [eight[2, d] for d in range(4, 10)] == [16, 6, 7, 29, 68, 140]
+    q |= {(8, j, d): min(eight[b, d] for b in range(1, 7 - j) if (b, d) in eight)
+          for j in (4, 5) for d in range(4, 14 - j)}
+    assert [q[8, 4, d] for d in range(4, 10)] == [16, 6, 7, 29, 68, 140]
+    assert [q[8, 5, d] for d in range(4, 9)] == [40, 28, 54, 170, 182]
+
+    # Lemma 35.23, Step 1: the sums at a hub; Step 2: S_y for all multisets of neighbour degrees
+    assert all(30 * (max(0, 48 * i - 106) + 38 * (7 - i)) >= 5700 for i in range(8))
+    assert 56 * 54 + 56 - 8 * 1810 == -11400 and 9 * 1900 == 3 * 5700
+    zero, least, count = [], {}, 0
+    for j in (4, 5, 6):
+        for star in combinations_with_replacement(range(4, 14 - j), j):
+            S = 5700 * (6 - j)
+            S += 495 * sum(6 - d for d in star if d < 6) if j == 6 else -495 * (6 - j) * star.count(6)
+            for h in star:
+                paths = sum(q[h, j, d] for d in star) - q[h, j, h] if h in (7, 8) else 0
+                if h == 7:
+                    S -= 30 * (max(0, 80 - paths) if j == 6 else max(0, 32 - paths) + 38)
+                elif h == 8:
+                    S += paths + 28 * (6 - j) - 1810
+                elif h == 9:
+                    S -= 1900
+            count += 1
+            if S == 0:
+                zero.append(star)
+            else:
+                least[j] = min(S, least.get(j, S))
+    assert set(zero) == {(7,) * 5} | {(6,) * (6 - g) + (7,) * g for g in range(7)} and len(zero) == 8
+    assert min(least.values()) > 0
+
+    # Lemma 35.23, Step 4: normal arms, hubs adjacent to normal arms, hubs adjacent to low arms
+    fits = [(i, extra, N) for i in range(8) for extra in range(5 * i + 1) for N in range(2 * (7 - i), 29)
+            if 80 * i + 8 * extra + 16 * N <= 330]
+    assert max(i for i, _, _ in fits) == 2
+    assert [t for t in fits if t[0] == 2] == [(2, 0, 10), (2, 1, 10)]
+
+    # Lemma 35.25 (b), Lemma 35.26 and the orders 55 to 58
+    assert all((2 * c) ** (2 * c) < 2 ** (8 * c) for c in range(1, 8)) and 17 ** 17 < 2 ** 72
+    assert (12 * 14 - 132) // 8 == 4
+    cells = [(n, p, r, r + n - p) for n in range(12, 15) for p in range(12, n + 1)
+             for r in range(p) if (r == 0 or r <= 2 * p - 27) and r + n - p >= 0]
+    assert cells == [(12, 12, 0, 0), (13, 12, 0, 1), (13, 13, 0, 0), (14, 12, 0, 2), (14, 13, 0, 1),
+                     (14, 14, 0, 0), (14, 14, 1, 1)]
+    words = {0}
+    for i in range(6):
+        words |= {w ^ 63 ^ 1 << i for w in words}
+    assert len(words) == 64
+    common = {}
+    for v in (55, 56, 57):
+        assert 3 * v // 11 == 15
+        for s in range(16):
+            delta = 30 + 2 * s - v
+            if delta > 0 and 13 + delta > s:
+                common[v, s] = (delta, 27 + 3 * delta - 2 * s)
+    assert common == {(55, 13): (1, 4), (55, 14): (3, 8), (55, 15): (5, 12), (56, 14): (2, 5),
+                      (56, 15): (4, 9), (57, 15): (3, 6)}
+    assert 3 * 54 // 11 == 14 and 3 * 58 // 11 == 15 and 3 * 58 - 12 * 14 == 6
+
+    # Lemma 35.27: the classes of the labels and the two equations
+    part = {}
+    for S in range(1, 64):
+        orbit = {S}
+        while True:
+            more = orbit | {63 ^ T | 1 << i for T in orbit for i in range(6) if T >> i & 1}
+            if more == orbit:
+                break
+            orbit = more
+        sizes = sorted({bin(T).count("1") for T in orbit})
+        part[tuple(sizes)] = (len(orbit), sum(bin(T).count("1") for T in orbit))
+    assert part == {(1, 6): (7, 12), (2, 5): (21, 60), (3, 4): (35, 120)}
+    assert [(a, b, c) for a in range(16) for b in range(4) for c in range(2)
+            if a + 5 * b + 10 * c == 15 and 7 * a + 21 * b + 35 * c <= 58] == [(0, 1, 1)]
+    print("Theorem 35.19:", count, "neighbourhoods in Lemma 35.23, least positive values", least,
+          "; (v/4, p, r, r'):", cells)
+    return q
+
+
+def test_degree_six(q):
+    """Tests of Lemmas 35.21, 35.22(a), 35.24 and 35.25(a), (c) and inequality (16.22) on examples. Not part of a proof."""
+    rng = Random(11)
+
+    def closed(edges, slots, ell):
+        X, nbr = {}, {}
+        for (u, w), A in edges.items():
+            for y, z in ((u, w), (w, u)):
+                assert not X.setdefault(y, set()) & A
+                X[y] |= A
+                nbr.setdefault(y, {})[z] = A
+        assert all(X[u] & X[w] == A and len(A) == ell for (u, w), A in edges.items())
+        return X, nbr
+
+    def budget(X, nbr, o, ell, slots, table):
+        h = len(nbr[o])
+        z = slots - h
+        a = {y: Q(len(X[y] & X[o]), ell) for y in X}
+        b = {y: len(nbr[y]) - a[y] for y in X}
+        far = [w for w in X if w != o and w not in nbr[o]]
+        up, down = lambda x: -(-x // 1), lambda x: x // 1
+        for _ in range(3):
+            F, G = (with_ends(sorted((rng.randrange(20) for _ in range(s)), reverse=True)) for s in (h, z))
+            cost = sum(a[w] * (F[up(a[w])] - F[h + 1 - down(a[w])]) + b[w] * (G[up(b[w])] - G[z + 1 - down(b[w])])
+                       for w in far)
+            assert cost >= sum(G[up(b[w])] - G[z + 1 - down(b[w])] for y in nbr[o] for w in nbr[y]
+                               if w != o and w not in nbr[o])
+        for w in far:
+            r = sum(y in nbr[w] for y in nbr[o])
+            assert r <= h - a[w]
+            assert all(r <= b[w] <= z + 2 - len(nbr[y]) for y in nbr[o] if y in nbr[w])
+        if table:
+            assert sum(q[h, len(nbr[y]), len(nbr[w])] for y in nbr[o] for w in nbr[y] if w != o) <= 6 * (len(X) - 8)
+
+    # Q_6 (cut = False) and Q_6^- (cut = True), as covers with l = 1
+    def folded(cut):
+        edges = {}
+        for x in range(64):
+            for i in range(6):
+                y, p = x ^ 1 << i, bin(x & ~(1 << i)).count("1") % 2
+                if x < y and not (cut and i < 2 and p == 0):
+                    edges[x, y] = {2 * i + p}
+            if cut and x < 63 - x:
+                edges[x, 63 - x] = {2 * (bin(x).count("1") % 2)}
+        return edges
+
+    hubs = 0
+    X, nbr = closed(folded(True), 12, 1)
+    assert sorted({len(near) for near in nbr.values()}) == [5, 6, 7]
+    for o in X:
+        if len(nbr[o]) == 7:
+            budget(X, nbr, o, 1, 12, True)
+            hubs += 1
+    for h in (7, 8):
+        for ell in (1, 2, 3):
+            edges = random_cover(rng, 6, ell, h, 18, h + 8, 900)
+            X, nbr = closed({(("L", u), ("R", w)): A for (u, w), A in edges.items()}, 12, ell)
+            budget(X, nbr, ("L", 0), ell, 12, False)
+            hubs += 1
+
+    # Lemma 35.24 on Q_6 and on the Kneser graph of order 462, with one empty matching
+    X, nbr = closed(folded(False), 12, 1)
+    sets = [sum(1 << i for i in c) for c in combinations(range(11), 5)]
+    lines = {(x, y): {0} for x in sets[:1] for y in sets if not x & y}
+    lines |= {(x, y): {0} for y in {t for _, t in lines} for x in sets if not x & y}
+    near = {}
+    for x, y in lines:
+        near.setdefault(x, set()).add(y)
+        near.setdefault(y, set()).add(x)
+    for adj, o, s in ((nbr, 0, 16), (near, sets[0], 462 * 3 // 11)):
+        assert len(adj[o]) == 6
+        kappa = sum(len(set(adj[y]) & set(adj[z])) < 2 for y, z in combinations(adj[o], 2))
+        assert 12 * s >= 132 + 8 * kappa
+
+    # Lemma 35.25 (a), (c) on random maximal induced matchings of Q_6
+    pairs_seen = 0
+    full = list(folded(False))
+    def random_matching():
+        rng.shuffle(full)
+        M, blocked = [], set()
+        for x, y in full:
+            if x not in blocked and y not in blocked:
+                M.append((x, y))
+                blocked |= {x, y, *nbr[x], *nbr[y]}
+        return set(M)
+    for _ in range(300):
+        M, N = random_matching(), random_matching()
+        VM, VN = ({y for e in S for y in e} for S in (M, N))
+        P, r, delta = VM & VN, len(M & N), 2 * len(M) + 2 * len(N) - 64
+        C = set(X) - VM - VN
+        assert len(C) == len(P) - delta and len(P) <= len(N) + r
+        assert sum(y in C for x in P for y in nbr[x]) == 4 * len(P) + 2 * r
+        if r:
+            pairs_seen += 1
+            assert 2 * len(P) - r >= 27 + 3 * delta
+    print("tests of Lemmas 35.21, 35.22(a), 35.24 and 35.25(a), (c) and inequality (16.22):", hubs, "hubs,", pairs_seen, "pairs of matchings with a common edge")
+
+
 def main():
     W = table()
     top = [max(W[a, s - a] for a in range(s + 1)) for s in range(TABLE + 1)]
@@ -1436,6 +1651,9 @@ def main():
 
     # Theorem 35.14, Lemma 35.17 and Proposition 35.18
     optimal_covers(order_sixteen())
+
+    # Theorem 35.19 and Lemmas 35.22, 35.23, 35.26 and 35.27
+    test_degree_six(degree_six())
 
     # Theorem 34: the first 96 vertices of Q_7 (last two entries not both 1)
     S = [v for v in range(128) if v < 96]

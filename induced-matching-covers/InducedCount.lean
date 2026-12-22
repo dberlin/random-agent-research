@@ -17,6 +17,9 @@ of `M` sharing a vertex are equal; an edge of `G` between two vertices covered b
   `regular_matching_bound`: `(2 k - 1) |M| ≤ m` in a `k`-regular graph; `quartic_matching_bound`:
   `7 |M| ≤ 2 v` in a `4`-regular graph.
 * `quartic_order_ne_thirteen`: the case `v = 13` of Proposition 35.12.
+* Degree six. `sextic_matching_bound`: `11 |M| ≤ 3 v` in a `6`-regular graph;
+  `sextic_order_of_fifteen`: so `v ≥ 55` if `|M| ≥ 15`. `label_multiplicities`: the solution of the
+  two relations in the proof of Lemma 35.27.
 -/
 
 namespace InducedMatchingCovers
@@ -269,6 +272,35 @@ theorem quartic_order_ne_thirteen (hreg : G.IsRegularOfDegree 4) {ℓ : ℕ} (h�
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul] at h2
   omega
 
+/-- An induced matching of a `6`-regular graph with `v` vertices has at most `3 v / 11` edges. -/
+theorem sextic_matching_bound (hreg : G.IsRegularOfDegree 6) {M : Finset (Sym2 V)}
+    (hsub : M ⊆ G.edgeFinset)
+    (hmatch : ∀ e ∈ M, ∀ f ∈ M, ∀ x, x ∈ e → x ∈ f → e = f)
+    (hind : ∀ u w, G.Adj u w → (∃ e ∈ M, u ∈ e) → (∃ f ∈ M, w ∈ f) → s(u, w) ∈ M) :
+    11 * M.card ≤ 3 * Fintype.card V := by
+  have hE : G.edgeFinset.card = 3 * Fintype.card V := by
+    have h := G.sum_degrees_eq_twice_card_edges
+    rw [Finset.sum_congr rfl (fun x _ => hreg x), Finset.sum_const, Finset.card_univ,
+      smul_eq_mul] at h
+    omega
+  rw [← hE]
+  exact regular_matching_bound hreg hsub hmatch hind
+
+/-- A `6`-regular graph with an induced matching of at least `15` edges has at least `55`
+vertices. -/
+theorem sextic_order_of_fifteen (hreg : G.IsRegularOfDegree 6) {M : Finset (Sym2 V)}
+    (hsub : M ⊆ G.edgeFinset)
+    (hmatch : ∀ e ∈ M, ∀ f ∈ M, ∀ x, x ∈ e → x ∈ f → e = f)
+    (hind : ∀ u w, G.Adj u w → (∃ e ∈ M, u ∈ e) → (∃ f ∈ M, w ∈ f) → s(u, w) ∈ M)
+    (hM : 15 ≤ M.card) : 55 ≤ Fintype.card V := by
+  have := sextic_matching_bound hreg hsub hmatch hind
+  omega
+
+/-- The two relations between the multiplicities of the labels in the proof of Lemma 35.27. -/
+theorem label_multiplicities {a b c : ℕ} (h1 : a + 5 * b + 10 * c = 15)
+    (h2 : 7 * a + 21 * b + 35 * c ≤ 58) : a = 0 ∧ b = 1 ∧ c = 1 := by
+  omega
+
 /-- The trace equation in the proof of Proposition 35.12 for order `11` has no solution in
 integers. -/
 theorem trace_order_eleven (p q : ℤ) (hpq : p + q = 10) :
@@ -293,3 +325,6 @@ end InducedMatchingCovers
 #print axioms InducedMatchingCovers.quartic_matching_bound
 #print axioms InducedMatchingCovers.quartic_order_ne_thirteen
 #print axioms InducedMatchingCovers.trace_order_eleven
+#print axioms InducedMatchingCovers.sextic_matching_bound
+#print axioms InducedMatchingCovers.sextic_order_of_fifteen
+#print axioms InducedMatchingCovers.label_multiplicities
