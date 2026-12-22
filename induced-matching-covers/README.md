@@ -143,18 +143,24 @@ independently; none of the following is machine-checked.
   `a + b + c - 3` edges meeting it lie in different induced matchings, so an `ℓ`-fold cover has at least
   `(a + b + c - 3)ℓ` members; a `k`-regular graph with a triangle has fractional strong chromatic index at
   least `3k - 3`, which is larger than `2k` for `k ≥ 4`.
-- Proposition 35.12: no `4`-regular graph with `12`, `13` or `14` vertices, bipartite or not, has an `ℓ`-fold
-  cover by `8ℓ` induced matchings (no computation). Hence a graph that is not bipartite, with average degree at
-  least `4` and such a cover, has at least `14` vertices (**computer-assisted**, through Theorem 35.2 for `k = 4`), and
-  at least `15` if it is `4`-regular (no computation). So the bound `3·2^(k-2) = 12` is not attained for `k = 4`. An
-  exhaustive enumeration mentioned in a remark of the paper is not part of the script, and nothing depends on it.
+- Proposition 35.12 (no computation): no `4`-regular graph with at most `15` vertices, bipartite or not, has an
+  `ℓ`-fold cover by `8ℓ` induced matchings.
 - Proposition 35.13 (no computation): for every even `k ≥ 4` there is a connected graph with `2^k` vertices and
   average degree `k` (degrees `k - 1`, `k`, `k + 1`) that is not bipartite and whose edges are partitioned into `2k`
-  induced matchings with `v/4` edges each: `Q_k^+` without the edges of `M_(1,0)` and `M_(2,0)`. So the least order of
-  a graph that is not bipartite, with average degree at least `k` and an `ℓ`-fold cover by `2kℓ` induced matchings, is
-  `14`, `15` or `16` for `k = 4` and between `48` and `64` for `k = 6` (lower bounds **computer-assisted**, through
-  Theorem 35.7). A `k`-regular example for every `k ≥ 3` is the Kneser graph of the `(k-1)`-subsets of a
-  `(2k-1)`-set (order `35` for `k = 4`), whose fractional strong chromatic index is `2k - 1`.
+  induced matchings with `v/4` edges each: `Q_k^+` without the edges of `M_(1,0)` and `M_(2,0)`. So for `k = 6` the
+  least order of a graph that is not bipartite, with average degree at least `k` and an `ℓ`-fold cover by `2kℓ`
+  induced matchings, is between `48` and `64` (lower bound **computer-assisted**, through Theorem 35.7). A
+  `k`-regular example for every `k ≥ 3` is the Kneser graph of the `(k-1)`-subsets of a `(2k-1)`-set (order `35` for
+  `k = 4`), whose fractional strong chromatic index is `2k - 1`.
+- Theorem 35.14 and Corollary 35.15, with Lemmas 35.16 and 35.17: a graph with average degree at least `4` and an
+  `ℓ`-fold cover by `8ℓ` induced matchings, bipartite or not, regular or not, has at least `16` vertices. With `16`
+  vertices it has `32` edges, all matchings have four edges, its fractional strong chromatic index is `8`, and it is
+  `Q_4` or one of two explicit graphs `Y_2`, `Y_4` that are neither bipartite nor regular (`Y_4` is the graph of
+  Proposition 35.13 for `k = 4`). So the least order of a graph that is not bipartite is also `16`, and a `4`-regular one has
+  at least `17` vertices; we know no `4`-regular one below the order `35`. All this is proved without a computer, except
+  that `Q_4` is the only `4`-regular graph of order `16` (and with it the bound `17`): this is **computer-assisted**,
+  through a small enumeration in Lemma 35.17 that the script carries out. An independent exhaustive enumeration
+  mentioned in a remark of the paper is not part of the script, and nothing depends on it.
 - Lemma 35.6 (**computer-assisted**, through Lemma 34.2): for `k = 7` and a bipartite graph with `192`
   vertices as above every matching of the list has exactly `48` edges.
 - Theorem 34 (**computer-assisted**): for `k ≥ 6`, a nonempty subgraph of minimum degree at least
@@ -262,7 +268,7 @@ Differences between the formal proofs and the text are listed in Section 14 of t
 | `SecondFamily.lean` | The graphs of Proposition 17 and their matchings, for every `k ≥ 2` and `ℓ` (`second_family`), `#print axioms`. |
 | `Regular.lean` | Regular covers: parts of Lemma 18, inequality (14), Lemma 22, the second order for `2 ≤ k ≤ 4` (`regular_second_order`), `#print axioms`. |
 | `Order96.lean` | The example of order `96` in Theorem 34 for `k = 7` (`order96_card`, `order96_degree`), `#print axioms`. |
-| `CoverCertificates.py` | The table `W` of Lemma 21 (for `a + b ≤ 51`) and the finite enumerations used in Lemmas 23, 27 to 33 (except 29.1) and Theorem 25(a), in integers and exact fractions, standard library only; every result is compared with the list printed in the paper and an assertion fails if they differ. It also repeats the arithmetic of Lemmas 34.2 to 34.4 and checks the certificates for average degree at least `k` (Theorems 35.2 and 35.3, Lemmas 35.4 to 35.6). It is part of the proofs that quote it and is not verified in Lean. It also checks the graphs of Proposition 17 for `2 ≤ k ≤ 7`, the example of order `7` for `k = 2`, the graphs of Proposition 35.8 for `k = 5, 7, 9` and the orders `6` and `8` for `k = 3` (Proposition 35.10), Lemma 35.11 and the edge count of Proposition 35.12 on a few explicit graphs, the graphs of Proposition 35.13 for `k = 4, 6`, the Kneser graph of order `35`, and tests the inequalities of Sections 12.2 to 12.4 on examples; these checks are not part of a proof. Run with `python CoverCertificates.py` (a few seconds, one process). |
+| `CoverCertificates.py` | The table `W` of Lemma 21 (for `a + b ≤ 51`) and the finite enumerations used in Lemmas 23, 27 to 33 (except 29.1) and Theorem 25(a), in integers and exact fractions, standard library only; every result is compared with the list printed in the paper and an assertion fails if they differ. It also repeats the arithmetic of Lemmas 34.2 to 34.4 and checks the certificates for average degree at least `k` (Theorems 35.2 and 35.3, Lemmas 35.4 to 35.6), and carries out the enumeration in Lemma 35.17. It is part of the proofs that quote it and is not verified in Lean. It also checks the graphs of Proposition 17 for `2 ≤ k ≤ 7`, the example of order `7` for `k = 2`, the graphs of Proposition 35.8 for `k = 5, 7, 9` and the orders `6` and `8` for `k = 3` (Proposition 35.10), Lemma 35.11 and the edge count of Proposition 35.12 on a few explicit graphs, the graphs of Proposition 35.13 for `k = 4, 6`, the Kneser graph of order `35`, the graphs `Y_2` and `Y_4` of Theorem 35.14, and tests the inequalities of Sections 12.2 to 12.4 on examples; these checks are not part of a proof. Run with `python CoverCertificates.py` (a few seconds, one process). |
 | `Check.py` | Finite checks, standard library only: the hypercube examples for `k ≤ 8`, with and without antipodal matchings (including `K_4` and the Clebsch graph); the construction of Section 6 for `(q, d) = (5,1), (6,1), (7,1), (9,2)`, built from the definitions and checked edge by edge (`v = 660, 3600, 16800, 154560`, `t = 10, 12, 14, 18`, `r = 171, 940, 4380, 39200`); Lemma 6, inequality (12) and the split lemma of the earlier proof on 47 bipartite instances; the induction of the earlier `+ 84` proof run as an algorithm on them; the trade-off on a grid. Exact fractions for weights, floating point for entropy terms; not part of any proof, and it does not test the arguments of Sections 4 and 8 to 13 of the paper. Run with `python Check.py` (under ten seconds). |
 
 ## Build

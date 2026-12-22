@@ -21,7 +21,9 @@ covers with a fixed seed, and checks the example of order 7 for k = 2; these tes
 For graphs that are not bipartite (Section 12.6) it checks the graphs of Proposition 35.8 edge by edge for
 k = 5, 7, 9 and the orders 6 and 8 of Proposition 35.10, and, on a few explicit graphs, Lemma 35.11 and the
 edge count (16.14) of Proposition 35.12, the graphs of Proposition 35.13 for k = 4, 6 and the Kneser graph of
-order 35; these checks are not part of a proof.
+order 35; these checks are not part of a proof. For Theorem 35.14 it checks the two irregular graphs of order 16
+(not part of a proof), and it carries out the finite step in Lemma 35.17, on which the statement on 4-regular
+graphs of order 16 that are not bipartite depends.
 
 Conventions for Sections 9 to 12.1. H has a rows and b columns, together at most 51 vertices. For one
 coordinate, x rows and y columns are covered, m edges of H lie in the matching and h edges of H have
@@ -30,7 +32,7 @@ both ends uncovered. The two sides of the coordinate are (x covered rows, b - y 
 """
 
 from fractions import Fraction
-from itertools import combinations, combinations_with_replacement
+from itertools import combinations, combinations_with_replacement, permutations, product
 from math import comb
 from random import Random
 
@@ -553,6 +555,174 @@ def even_degree(k):
                 stack.append(y)
     assert len(seen) == n
     return n, len(edges)
+
+
+def overlap_template(p, omitted, inner):
+    """The graph of Lemma 35.17 before the edges between U and A + B and between A and B are chosen.
+    Vertices: c_i = i, u_j = p + j, then the 8 - p vertices of A and the 8 - p vertices of B, on both sides
+    first the partners of c_0, ..., c_(p-1) and then the pairs of the other matched edges. Returns the edges
+    and the symmetries: permutations that preserve the edges, the sets C, U and {A, B} and the partners."""
+    U, A, B = range(p, 2 * p), range(2 * p, 8 + p), range(8 + p, 16)
+    edges = {(i, p + j) for i in range(p) for j in range(p) if j != omitted[i]}
+    edges |= {(i, side[i]) for i in range(p) for side in (A, B)}
+    edges |= {(side[i], side[i + 1]) for side in (A, B) for i in range(p, 8 - p, 2)}
+    if inner:
+        edges.add((U[1], U[2]))
+
+    def moves(side):
+        """The images of the pairs of a side: permute the pairs and exchange the ends of any of them."""
+        two = [(side[i], side[i + 1]) for i in range(p, 8 - p, 2)]
+        for order in permutations(two):
+            for flip in product((0, 1), repeat=len(two)):
+                yield [e[f ^ j] for e, f in zip(order, flip) for j in (0, 1)]
+
+    group = []
+    for r in permutations(range(p)):
+        for s in permutations(U):
+            for X, Y in ((A, B), (B, A)):
+                for g, h in product(moves(X), moves(Y)):
+                    group.append([*r, *s, *(X[i] for i in r), *g, *(Y[i] for i in r), *h])
+    return edges, [g for g in group if {tuple(sorted((g[x], g[y]))) for x, y in edges} == edges]
+
+
+def sparse(nbr, near):
+    """No triangle with a vertex of near, and no vertex of near has three common neighbours with another
+    vertex; nbr holds the neighbourhoods as bit masks."""
+    for x in near:
+        for y in range(len(nbr)):
+            if y != x and (nbr[x] & nbr[y]).bit_count() > (0 if nbr[x] >> y & 1 else 2):
+                return False
+    return True
+
+
+def in_four(nbr, x, y):
+    """Whether the edge xy of a triangle-free 4-regular graph on 16 vertices is in an induced matching with
+    four edges: two of the eight vertices far from it can be deleted so that three disjoint edges remain."""
+    far = [z for z in range(16) if not (nbr[x] | nbr[y]) >> z & 1]
+    assert len(far) == 8
+    whole = sum(1 << z for z in far)
+    return any(all((nbr[z] & whole & ~(1 << s | 1 << t)).bit_count() == 1 for z in far if z not in (s, t))
+               for s, t in combinations(far, 2))
+
+
+def short_overlaps(p, omitted, inner):
+    """Lemma 35.17 for one configuration. Returns the number of symmetries, of placements of the edges between
+    U and A + B, of these placements up to symmetry, of their completions, of all completions (with the
+    placements counted without symmetry), and of the completions in which every edge is in an induced
+    matching with four edges."""
+    fixed, group = overlap_template(p, omitted, inner)
+    U, A, B = range(p, 2 * p), range(2 * p, 8 + p), range(8 + p, 16)
+
+    def graph(edges):
+        nbr = [0] * 16
+        for x, y in edges:
+            nbr[x] |= 1 << y
+            nbr[y] |= 1 << x
+        return nbr
+
+    parts = [[s for s in combinations([(u, x) for u in U for x in side], p - inner)
+              if sparse(graph(fixed | set(s)), U)] for side in (A, B)]
+    starts = set()
+    for s, t in product(*parts):
+        nbr = graph(fixed | set(s) | set(t))
+        if all(nbr[u].bit_count() == 4 for u in U) and sparse(nbr, range(16)):
+            starts.add(frozenset(s + t))
+    found = [0, 0]
+
+    def complete(nbr, left):
+        if not left:
+            assert all(near.bit_count() == 4 for near in nbr) and sparse(nbr, range(16))
+            found[0] += 1
+            found[1] += all(in_four(nbr, x, y) for x in range(16) for y in range(x) if nbr[x] >> y & 1)
+            return
+        x = left[0]
+        free = [y for y in B if nbr[y].bit_count() < 4 and not nbr[y] & nbr[x]]
+        for row in combinations(free, 4 - nbr[x].bit_count()):
+            new = nbr[:]
+            for y in row:
+                new[x] |= 1 << y
+                new[y] |= 1 << x
+            if sparse(new, (x, *row)):
+                complete(new, left[1:])
+
+    placements, classes, completions, everything, good = len(starts), 0, 0, 0, 0
+    while starts:
+        s = next(iter(starts))
+        orbit = {frozenset(tuple(sorted((g[x], g[y]))) for x, y in s) for g in group}
+        assert orbit <= starts
+        starts -= orbit
+        found[:] = 0, 0
+        complete(graph(fixed | s), list(A))
+        classes += 1
+        completions += found[0]
+        everything += found[0] * len(orbit)
+        good += found[1]
+    return len(group), placements, classes, completions, everything, good
+
+
+def order_sixteen():
+    """Theorem 35.14: the two irregular graphs Y_2 and Y_4 on 16 vertices, and the finite step in Lemma 35.17
+    (only the latter is part of a proof)."""
+    # Y_2: h, h', a, b = 0, 1, 2, 3; x_i = 4 + i; y_i = 7 + i; z_j = 10 + j
+    x, y, z = [4, 5, 6], [7, 8, 9], list(range(10, 16))
+    diamond = [[(2, 3)] + [(x[i], y[(i + 1) % 3]) for i in range(3)]]
+    for q, (r, s) in enumerate(((0, 2), (0, 3), (1, 2), (1, 3))):
+        side = y if r == 0 else x
+        diamond.append([(r, s)] + [(side[j % 3], z[j]) for j in range(q % 2, 6, 2)])
+    diamond += [[(0, x[i]), (1, y[i]), (z[i + 1], z[i + 2]), (z[(i + 4) % 6], z[(i + 5) % 6])]
+                for i in range(3)]
+    # Y_4: h_i = i, l_i = 4 + i, u_(i, s) = 8 + 2i + s
+    def u(i, s):
+        return 8 + 2 * i + s
+    four = [[(i, u(i, s)) for i in range(4)] for s in (0, 1)]
+    for i, j in combinations(range(4), 2):
+        g, k = (q for q in range(4) if q not in (i, j))
+        four.append([(u(i, 0), u(j, 1)), (u(i, 1), u(j, 0)), (g, 4 + k), (k, 4 + g)])
+
+    for name, classes, count, arms in (("Y_2", diamond, 2, (3, 1)), ("Y_4", four, 4, (2, 0))):
+        edges = {tuple(sorted(e)) for cl in classes for e in cl}
+        assert len(classes) == 8 and all(len(cl) == 4 for cl in classes) and len(edges) == 32
+        nbr = [{p + q - v for p, q in edges if v in (p, q)} for v in range(16)]
+        for cl in classes:
+            cov = {v for e in cl for v in e}
+            assert len(cov) == 8 and sum(cov.issuperset(e) for e in edges) == 4
+        deg = [len(near) for near in nbr]
+        assert [deg.count(d) for d in (3, 4, 5)] == [count, 16 - 2 * count, count]
+        assert any(all(q in nbr[p] for p, q in zip(c, c[1:] + c[:1]))
+                   for c in ([0, 2, 3], [0, u(0, 0), u(1, 1), u(2, 0), u(0, 1)]))
+        lows = [v for v in range(16) if deg[v] == 3]
+        e33 = sum(deg[p] == deg[q] == 3 for p, q in edges)
+        e34 = sum(sorted((deg[p], deg[q])) == [3, 4] for p, q in edges)
+        spent = 0
+        for o in (v for v in range(16) if deg[v] == 5):
+            i = sum(deg[v] == 4 for v in nbr[o])
+            t = sum(q in nbr[p] for p, q in combinations(nbr[o], 2))
+            assert (i, t) == arms and 16 - 6 >= 5 + 2 * i - t
+            spent += 5 - i
+        assert 3 * len(lows) == 2 * e33 + e34 + spent and e34 == 0
+        if name == "Y_4":
+            # the isomorphism with Q_4^-; coordinate i of a vertex of Q_4 is bit 4 - i
+            hubs = [0b0001, 0b0010, 0b1100, 0b1111]
+            image = hubs + [v ^ 0b1100 for v in hubs] + [0] * 8
+            for i, v in enumerate(hubs):
+                for w in (v ^ 0b1000, v ^ 0b0100):
+                    image[u(i, (w >> 3 ^ w >> 1 ^ w) & 1)] = w
+            assert sorted(image) == list(range(16))
+            target = {tuple(sorted((v, v ^ 15))) for v in range(16)}
+            for i in range(1, 5):
+                bit = 1 << (4 - i)
+                target |= {(v, v | bit) for v in range(16) if not v & bit
+                           and not (i <= 2 and v.bit_count() % 2 == 0)}
+            assert {tuple(sorted((image[p], image[q]))) for p, q in edges} == target
+    print("two irregular graphs of order 16: 32 edges, 8 induced matchings of 4 edges; Y_4 is Q_4^-")
+
+    cube = [sum(1 << (v ^ 1 << i) for i in range(4)) for v in range(16)]
+    assert sparse(cube, range(16)) and all(in_four(cube, v, v ^ 1 << i) for v in range(16) for i in range(4))
+    got = [short_overlaps(*c) for c in ((2, (None, None), 0), (3, (0, 1, 2), 0), (3, (2, 2, 1), 0),
+                                        (3, (2, 2, 1), 1))]
+    assert got == [(512, 176, 4, 680, 30656, 0), (48, 845, 31, 99, 3072, 0),
+                   (16, 648, 48, 169, 2384, 0), (16, 176, 16, 71, 928, 0)]
+    print("Lemma 35.17, (symmetries, placements, up to symmetry, completions, all completions, good):", got)
 
 
 # ---- Section 12.2 to 12.6: graphs of average degree at least k ----
@@ -1117,6 +1287,9 @@ def main():
     sizes = {k: even_degree(k) for k in (4, 6)}
     assert sizes == {4: (16, 32), 6: (64, 192)}
     print("Proposition 35.13, k: (vertices, edges):", sizes)
+
+    # Theorem 35.14 and Lemma 35.17
+    order_sixteen()
 
     # Theorem 34: the first 96 vertices of Q_7 (last two entries not both 1)
     S = [v for v in range(128) if v < 96]
