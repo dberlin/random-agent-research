@@ -19,7 +19,9 @@ Theorem 35.3 and Lemma 35.6. These checks do not use the table W. It also tests 
 Sections 12.2 to 12.4 on cubes, on the graphs of Proposition 17 and on random irregular
 covers with a fixed seed, and checks the example of order 7 for k = 2; these tests are not part of a proof.
 For graphs that are not bipartite (Section 12.6) it checks the graphs of Proposition 35.8 edge by edge for
-k = 5, 7, 9 and the orders 6 and 8 of Proposition 35.10; these checks are not part of a proof.
+k = 5, 7, 9 and the orders 6 and 8 of Proposition 35.10, and, on a few explicit graphs, Lemma 35.11 and the
+edge count (16.14) of Proposition 35.12, the graphs of Proposition 35.13 for k = 4, 6 and the Kneser graph of
+order 35; these checks are not part of a proof.
 
 Conventions for Sections 9 to 12.1. H has a rows and b columns, together at most 51 vertices. For one
 coordinate, x rows and y columns are covered, m edges of H lie in the matching and h edges of H have
@@ -457,6 +459,100 @@ def degree_three():
     assert all(induced(e, f, set(one + two)) for e, f in zip(one, two))
     print("k = 3, not bipartite:", count, "labelled 3-regular graphs of order 6, none with an induced",
           "matching of 2 edges; order 8 occurs")
+
+
+def degree_four():
+    """Lemma 35.11 and the count (16.14) on explicit graphs, and the Kneser graph of order 35."""
+    def circulant(n, steps):
+        return n, {tuple(sorted((x, (x + s) % n))) for x in range(n) for s in steps}
+
+    sets = [sum(1 << i for i in c) for c in combinations(range(7), 3)]
+    edges = [(x, y) for x, y in combinations(range(35), 2) if not sets[x] & sets[y]]
+    graphs = {
+        "K_4": (4, set(combinations(range(4), 2))),
+        "prism": (6, {(0, 1), (0, 2), (1, 2), (3, 4), (3, 5), (4, 5), (0, 3), (1, 4), (2, 5)}),
+        "wheel": (6, {(0, i) for i in range(1, 6)} | {(1, 2), (2, 3), (3, 4), (4, 5), (1, 5)}),
+        "K_5": circulant(5, (1, 2)), "octahedron": circulant(6, (1, 2)),
+        "C_12(1, 2)": circulant(12, (1, 2)), "C_12(3, 4)": circulant(12, (3, 4)),
+        "C_12(1, 5)": circulant(12, (1, 5)), "C_13(1, 5)": circulant(13, (1, 5)),
+        "C_14(1, 4)": circulant(14, (1, 4)),
+        "Q_4": (16, {(x, x | 1 << i) for x in range(16) for i in range(4) if not x >> i & 1}),
+        "Kneser": (35, set(edges)),
+    }
+    triangles, regular = {}, 0
+    for name, (n, es) in graphs.items():
+        nbr = [{x + y - z for x, y in es if z in (x, y)} for z in range(n)]
+
+        def together(e, f):
+            """Two different edges that some induced matching contains."""
+            return not set(e) & set(f) and not any(y in nbr[x] for x in e for y in f)
+
+        found = [t for t in combinations(range(n), 3) if all(y in nbr[x] for x, y in combinations(t, 2))]
+        for t in found:
+            star = [e for e in es if set(e) & set(t)]
+            assert len(star) == sum(len(nbr[x]) for x in t) - 3
+            assert not any(together(e, f) for e, f in combinations(star, 2))
+        triangles[name] = len(found)
+        if all(len(near) == 4 for near in nbr):
+            regular += 1
+            meets = {e: {f for f in es if set(e) & set(f)} for e in es}
+            assert all(len(near) == 7 for near in meets.values())
+            assert all(meets[e].isdisjoint(meets[f]) for e, f in combinations(es, 2) if together(e, f))
+    assert triangles["K_4"] == 4 and triangles["K_5"] == 10 and triangles["Q_4"] == triangles["Kneser"] == 0
+    assert regular == 9
+    print("Lemma 35.11, number of triangles checked:", triangles, "; seven edges at an edge:", regular, "graphs")
+
+    classes = {}
+    for x, y in edges:
+        classes.setdefault(127 - (sets[x] | sets[y]), []).append((x, y))
+    assert sorted(classes) == [1 << i for i in range(7)] and len(edges) == 70
+    assert all(sum(z in e for e in edges) == 4 for z in range(35))
+    for cl in classes.values():
+        cov = {z for e in cl for z in e}
+        assert len(cl) == 10 and len(cov) == 20 and sum(cov.issuperset(e) for e in edges) == 10
+    arcs = [sum(1 << (3 * j + i) % 7 for i in range(3)) for j in range(7)]
+    assert len(set(arcs)) == 7 and all(not arcs[j] & arcs[j - 1] for j in range(7))
+    print("Kneser graph of order 35: 4-regular, 7 induced matchings of 10 edges, a cycle of length 7")
+
+
+def even_degree(k):
+    """Check of Proposition 35.13 for one even k >= 4: Q_k^+ without M_(1,0) and M_(2,0). Coordinate i of
+    a vertex is bit i - 1."""
+    n, full = 2 ** k, 2 ** k - 1
+    classes = {}
+    for x in range(n):
+        for i in range(1, k + 1):
+            if not x >> (i - 1) & 1:
+                classes.setdefault((i, bin(x).count("1") % 2), []).append((x, x | 1 << (i - 1)))
+        if x < full - x:
+            classes.setdefault((k + 1, bin(x).count("1") % 2), []).append((x, full - x))
+    assert len(classes) == 2 * k + 2
+    del classes[1, 0], classes[2, 0]
+    edges = [e for cl in classes.values() for e in cl]
+    assert len(classes) == 2 * k and len(edges) == len(set(edges)) == k * n // 2
+    for cl in classes.values():
+        cov = {z for e in cl for z in e}
+        assert 4 * len(cl) == n and len(cov) == 2 * len(cl)
+        assert sum(x in cov and y in cov for x, y in edges) == len(cl)
+    nbr = [[] for _ in range(n)]
+    for x, y in edges:
+        nbr[x].append(y)
+        nbr[y].append(x)
+    degrees = [len(near) for near in nbr]
+    assert [degrees.count(d) for d in (k - 1, k, k + 1)] == [n // 4, n // 2, n // 4]
+    cycle = [4, 5, 1, 3]
+    for i in range(4, k + 1):
+        cycle.append(cycle[-1] | 1 << (i - 1))
+    assert len(set(cycle)) == k + 1 and k % 2 == 0
+    assert all(cycle[j] in nbr[cycle[j - 1]] for j in range(k + 1))
+    seen, stack = {0}, [0]
+    while stack:
+        for y in nbr[stack.pop()]:
+            if y not in seen:
+                seen.add(y)
+                stack.append(y)
+    assert len(seen) == n
+    return n, len(edges)
 
 
 # ---- Section 12.2 to 12.6: graphs of average degree at least k ----
@@ -1012,11 +1108,15 @@ def main():
         second_family(k)
     print("Proposition 17 checked for k = 2, ..., 7")
 
-    # Propositions 35.8 and 35.10
+    # Propositions 35.8, 35.10, 35.12 and 35.13, Lemma 35.11
     sizes = {k: halves_graph(k) for k in (5, 7, 9)}
     assert sizes == {5: (24, 60), 7: (96, 336), 9: (384, 1728)}
     print("Proposition 35.8, k: (vertices, edges):", sizes)
     degree_three()
+    degree_four()
+    sizes = {k: even_degree(k) for k in (4, 6)}
+    assert sizes == {4: (16, 32), 6: (64, 192)}
+    print("Proposition 35.13, k: (vertices, edges):", sizes)
 
     # Theorem 34: the first 96 vertices of Q_7 (last two entries not both 1)
     S = [v for v in range(128) if v < 96]
