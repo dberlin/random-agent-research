@@ -1,0 +1,74 @@
+# Learning an intersection with O(log² d) bits, where d is the number of possible answers
+
+Paper: `Paper.typ` / `Paper.pdf`. Lean 4 / Mathlib formalization: the `.lean` files in this
+directory, all in the namespace `IntersectionProtocol`. Finite checks: `Check.py` (standard
+library only, about a second; not part of any proof).
+
+## Results
+
+Setting: Alice holds `x ∈ X`, Bob holds `y ∈ Y`, where `X, Y` are finite families of finite
+subsets of a ground set of any size; every pair of `X × Y` is a possible input, and both players
+must learn `x ∩ y`. `P = {x ∩ y : x ∈ X, y ∈ Y}`, `d = |P|`, `b = ⌈log₂ d⌉`, and `D(X, Y)` is the
+deterministic communication complexity (least depth of a protocol tree). Logarithms are base two.
+
+- **Theorem 1.** `b ≤ D(X, Y) ≤ 30 b² + 6`. The protocol runs in phases of at most `5b` bits, each
+  multiplying the number of possible answers by at most `7/8`: if some possible answer `U` contains
+  at least half of the possible answers, both players announce their traces on `U`; otherwise
+  silent stages, in which a player speaks as soon as his input contains a possible answer `S`
+  that limits the answer to at most `7d/8` possibilities, must end within `2b` stages by a
+  counting argument on chains of possible answers (crossed witnesses).
+- **Corollary 2.** A function whose matrix is partitioned into `χ` monochromatic rectangles has
+  `D ≤ 30 ⌈log χ⌉² + 6`. This recovers, with a worse constant, the classical bound
+  `D(F) = O(log² χ(F))` of Aho, Ullman and Yannakakis (whose bound is already explicit:
+  `(⌈log χ⌉ + 1)²` for Boolean `F`).
+- **Proposition 3.** The exponent `2` cannot be lowered: by the separation of Ambainis, Kokainis
+  and Kothari (CCC 2016), there are families with arbitrarily large `d` and
+  `D ≥ (log d)^(2 − ε)`.
+- **Proposition 4 (known results).** A polylogarithmic bound `D(X, Y) = O(log³ d)` already
+  follows from known results: by Möbius inversion over the poset `P`, for every up-set `Q` of `P`
+  the matrix `[x ∩ y ∈ Q]` and its complement have rank at most `d`, and its ones are covered by
+  `d` rectangles; the rank–cover bound of Lovász and Saks gives `O(log² d)` bits per such
+  predicate, and binary search over a linear extension of `P` uses `⌈log d⌉` predicates. The new
+  part of Theorem 1 is the optimal exponent `2`, with an explicit constant.
+- **Remarks.** The full product `X × Y` is essential: under the promise `|x ∩ y| ≤ 1` there are
+  `n + 1` possible answers but the task contains unique disjointness (`Ω(n)` bits). The argument
+  extends to `p` parties on a blackboard with cost `3p(2p+1)b² + 3p` (stated without proof).
+
+Scope: the bound is for the class of all families; for particular classes (for instance sets of
+size at most `k` in `[n]`) it can be much worse than direct protocols. The players' computations
+take time polynomial in `|X|`, `|Y|`, not in `b`. A polylogarithmic bound in `d` follows from known
+results (Proposition 4); we are not aware of the bound `O(log² d)` of Theorem 1, with the optimal
+exponent `2`, in the literature.
+
+## Lean formalization
+
+| Paper | Statement | Lean theorem | File |
+|---|---|---|---|
+| Lemma 1(a) | `Solvable c X Y` iff some protocol tree of depth `≤ c` outputs `x ∩ y` on `X × Y`. | `solvable_iff_protocol` | `Basic.lean` |
+| Lemma 1(b), (c) | Monotonicity, symmetry; `d ≤ 2^c`. | `Solvable.mono`, `Solvable.mono_cost`, `Solvable.swap`, `Solvable.card_le_pow` | `Basic.lean` |
+| Lemma 2 | Multi-way messages: `2^t` messages cost `t` bits. | `Solvable.multiway`, `Solvable.multiway_bob` | `Basic.lean` |
+| Lemma 3(b) | The trivial protocol with `2d` bits. | `solvable_two_mul` | `Basic.lean` |
+| Lemma 4 | Many subsets: traces on `U`, at most `7d/8` answers remain (`d ≥ 3`). | `many_subsets` | `Phase.lean` |
+| Lemma 5 | Silent stages: `m` stages emptying the box cost `c + B + 2m`. | `stages` | `Phase.lean` |
+| Lemma 6 | Crossed witnesses: `4|I| ≥ 3d + 1`, and `S ∪ T` lies below an answer. | `inter_large`, `crossed` | `Phase.lean` |
+| Lemma 7 | The count `(3d+1)^j ≤ 4^j V_j(S)`, `2^j V_j(S) ≤ d(d−1)^j`; the box after `2B` stages is empty. | `V_step`, `V_lower`, `V_upper`, `count_contra`, `iterate_empty` | `Phase.lean` |
+| Lemma 8 | A phase costs at most `5B` bits. | `phase` | `Phase.lean` |
+| Theorem 1 | `Solvable (30 * (Nat.clog 2 d) ^ 2 + 6) X Y`; the tree version; the lower bound. | `phase_count`, `main`, `main_protocol`, `lower` | `Main.lean` |
+
+The constant proved in Lean is exactly the paper's: `30 b² + 6` with `b = Nat.clog 2 d`.
+`Axioms.lean` prints the axioms of the main theorems: all use only `propext`, `Classical.choice`
+and `Quot.sound`; there is no `sorry`, no added axiom and no `native_decide`.
+
+Not formalized: Corollary 2 (the partition encoding), Proposition 3 (it relies on a cited
+separation theorem), Proposition 4 (it relies on the cited rank–cover bound), the promise example and the many-party remark (whose proof is not given in
+the paper). The sharper bound `3d/4` of Lemma 4 for `d ≥ 4` is in the paper but only `7d/8` is
+stated in Lean (it is all the proof uses).
+
+## Building
+
+```
+lake build
+```
+
+with the Lean toolchain of `lean-toolchain` and the Mathlib revision pinned in `lakefile.toml`.
+The paper compiles with Typst: `typst compile Paper.typ`.
