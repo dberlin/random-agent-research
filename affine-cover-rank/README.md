@@ -205,7 +205,7 @@ incidence identity and equality case without a width or independence hypothesis.
 | Lemma 22 | Rank step of the energy bound: `Σ M_ij² ≤ c · rank M` when `xᵀMMᵀx ≤ c xᵀx`; orthonormal rows restricted to columns have rank at least their squared Frobenius norm. | `rank_ge_frobenius`, `orthonormal_restrict_rank` | `Entropy.lean` |
 | Lemma 23 | From the energy bound to `Σ q_h/q ≤ 2r/β'`; Markov `q_h({q < θ}) ≤ θR`; `\|{q ≥ θ}\| ≤ 1/θ`; heavy-list mass; light fraction `≤ 5·KL` (Lemma 13). | `heavy_energy`, `heavy_markov`, `heavy_card`, `heavy_mass`, `light_le_five_kl` | `Entropy.lean` |
 | Proposition 1 | Bad-fiber Markov step; owner count (bad sums `≤ 4β/(3Tδ)`); slice bound; assembly of the general form. | `bad_fiber_mass`, `bad_sums`, `slice_arith`, `entropy_assembly` | `Entropy.lean` |
-| Theorem 8, Corollary 4 | `β log₂(1/β) ≤ 0.5308`; main form (constant 5.76) and θ-form (`(40/3)·0.5308 ≤ 7.08`, `453` at `θ = 1/8`) from the general form; corollary arithmetic. | `mul_logb_inv_le`, `entropy_main_form`, `entropy_theta_form`, `entropy_theta_const`, `entropy_eighth`, `logb_le_three_quarters`, `logb_le_lin`, `entropy_rank_cor`, `entropy_power`, `entropy_half`, `entropy_comm_arith` | `Entropy.lean` |
+| Theorem 8 and Corollaries 4–5 | Both entropy forms, support powers, dimension and communication for the actual table. Uses the piece-free bound of Theorem 9 instead of the separate slice argument. | `spectral_cap`, `spectral_piece_bounds`, `spectral_rank_powers`, `spectral_communication` | `SpectralCap.lean`, `EntropyCompare.lean`, `EntropyHeadlines.lean` |
 | Lemma 24 | Tail inequality in full: Walsh transform of a correlation, operator norm of the XOR matrix, Frobenius count, rank subadditivity, `δ Σ_{u∉T} f̂² ≤ m (rank + \|T\|)`. | `walsh_conv`, `conv_energy_le`, `sum_table_eq`, `rank_add_le'`, `tail_rank` | `SpectralTail.lean` |
 | Theorem 9, Corollary 5 | Tail decay `T(t) ≤ (r/(r+t))^δ` from `δT(t) ≤ (r+t)p_t`; Gibbs; shells; entropy from tails; `μ_δ − 1 + log(e(μ_δ+1)) ≤ 3/δ + 2`; corollary arithmetic. | `tail_decay`, `gibbs`, `shell_count`, `shell_fiber_card`, `entropy_of_tails`, `ent_const`, `entropy_of_tail_ineq`, `ent_power`, `ent_comm` | `SpectralTail.lean` |
 | Theorem 9, Corollary 5(a) | Both entropy bounds and the support power bound for the normalized Walsh law of the original nonzero label, with the actual table rank and floor. | `spectral_entropy_rank`, `spectral_support_power` | `Spectrum.lean` |
@@ -253,8 +253,8 @@ constancy of the class components, and its equality case (only the rank step is 
 entropy grouping in Lemma 23; the slice spectra and `E_e p_e = p mod W`; the chain rule and
 mixture inequality of entropy; the maximization over `W` and the divergence identity; the
 identification of the slice tables and the classification of representations (only the counting
-is formalized); the step from `s ≤ C L^B` to Corollary 4(b) and the communication statement of
-Corollary 4(c); the communication statement of Corollary 5(b); all of Proposition 2.
+is formalized); the alternative piece-count argument for Corollary 4(b);
+all of Proposition 2.
 These proofs are given in full in the paper.
 
 ## Building
