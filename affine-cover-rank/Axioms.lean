@@ -26,6 +26,7 @@ import Halve
 import BadAnswers
 import CutGap
 import RatioEnds
+import BitLedger
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
@@ -263,3 +264,10 @@ open AffineCoverRank
 #print axioms Flats.ColumnData.start
 #print axioms Flats.ColumnData.step
 #print axioms Flats.ColumnData.finish
+#print axioms Flats.bit_choice
+#print axioms Flats.count_choice
+#print axioms Flats.rank_choice
+#print axioms Flats.mask_budget
+#print axioms Flats.credit_pos
+#print axioms Flats.credit_step
+#print axioms Flats.credit_cap
