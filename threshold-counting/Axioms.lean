@@ -1,4 +1,4 @@
-import Basic
+import Counting
 
 #print axioms ThresholdCounting.score_error
 #print axioms ThresholdCounting.greedy_exists
@@ -17,3 +17,16 @@ import Basic
 #print axioms ThresholdCounting.threshold_transfer
 #print axioms ThresholdCounting.boundary_control
 #print axioms ThresholdCounting.polynomial_boundary
+#print axioms ThresholdCounting.Factors.split
+#print axioms ThresholdCounting.refresh
+#print axioms ThresholdCounting.realize_counts
+#print axioms ThresholdCounting.entry_error
+#print axioms ThresholdCounting.prefix_compress
+#print axioms ThresholdCounting.recursive_compression
+#print axioms ThresholdCounting.joint_counting
+#print axioms ThresholdCounting.calls_bound
+#print axioms ThresholdCounting.carry_turn
+#print axioms ThresholdCounting.packed_expansion
+#print axioms ThresholdCounting.packed_sampling
+#print axioms ThresholdCounting.box_error
+#print axioms ThresholdCounting.packed_counting

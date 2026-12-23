@@ -8,7 +8,11 @@ Theorem 3 compresses local products by comparing continuations of smaller scope.
 
 ## Formal scope
 
-`Basic.lean` proves the finite simultaneous compression step from entrywise Gram error, including the greedy score and energy estimates and restoration of a common suffix contraction. It also proves the precision and depth inequalities, product and hybrid estimates, the half-period test, transfer under uniform approximation and the two-jump bound for polynomial comparisons on one coordinate. The recursive algorithm, mixed-radix Fourier panel, Gaussian grid construction and complete bit-cost proof are on paper.
+**Partial.** `Recursive.lean` proves the accuracy and list length of Theorem 3 (`recursive_compression`) for finite product laws on supported alphabets. It splits local products, recursively estimates the Gram entries at smaller scope, realizes greedy counts as a list and proves the prefix hybrid identity. This is an existence proof using classical choices, not an executable tie-broken rational algorithm. `calls_bound` bounds the full-matrix invocation recurrence, not the bit cost of an implementation.
+
+`Packing.lean` proves mixed-radix expansion from twisted single-digit expansions and the single accuracy charge for a cyclic sampler. `Counting.lean` (`packed_counting`) combines these with per-factor rounding, compression and evaluation of the original answers. It gives one list with error at most `3ε/4` for every event and a bound on the invocation recurrence in terms of the sampled support size.
+
+Still needed for Theorem 1: construct the threshold blocks and prove their identities, coefficient and twisted bounds; construct the short rational sampler and bound its support; implement phase rounding, selection and exact rational arithmetic with bit costs. For Theorem 2, `Basic.lean` proves the one-coordinate polynomial boundary estimate, not the Gaussian grid algorithm or its full analysis.
 
 ## Checks
 
