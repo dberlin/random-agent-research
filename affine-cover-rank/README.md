@@ -61,6 +61,10 @@ set `Y ⊆ G` arbitrary, `r` = real rank of `(f(x+y))_{x∈X, y∈Y}`, and a fix
 - **Corollary 3.** For sign labels with `log k ≥ αn` and `s` polynomial in `n` (or codimension
   `O(log n)`), deterministic communication is `O(log(2+r) log log(4+r))`; this replaces the
   `(log log)²` of Corollary 1 by `log log`.
+- **Spectral incidence.** Let `pᵤ` be the probability that frequency `u` survives in the
+  masked spectrum. If `pᵤ ≤ γ` on the original support and the masks cover every point
+  with probability at least `γ`, every positive-weight mask simply retains a subset of
+  the original coefficients unchanged. Then `E sp(hV) = γ sp(h)`. The cap is extra.
 - **Greedy peeling.** With pointwise coverage `γ`, masks on `w` arbitrary parity bits
   and masked sparsity at most `M`, the normalized squared Walsh spectrum has
   `H ≤ log M + (h₂(γ) + (1−γ)w)/γ`. Keeping `M Σ_{j<t} 2^{wj}` frequencies
@@ -106,7 +110,11 @@ Proposition 2 this case is as hard as the general one.
 ## Lean formalization
 
 `Peeling.greedy_peeling` in `Peeling.lean` gives the residual squared energy and
-removed sparsity bounds at every step. The majorization and entropy step is on paper.
+removed sparsity bounds at every step. `Peeling.mask_entropy` and `Peeling.width_entropy`
+in `MaskEntropy.lean` prove the Shannon bounds by first appearance and Gibbs' inequality,
+including `γ = 1`. The rearrangement and Rényi comparison remain on paper.
+`Incidence.identity` and `Incidence.rigidity` in `Incidence.lean` prove the spectral
+incidence identity and equality case without a width or independence hypothesis.
 
 | Paper | Statement | Lean theorem | File |
 |---|---|---|---|
@@ -134,6 +142,7 @@ removed sparsity bounds at every step. The majorization and entropy step is on p
 | Theorem 8, Corollary 4 | `β log₂(1/β) ≤ 0.5308`; main form (constant 5.76) and θ-form (`(40/3)·0.5308 ≤ 7.08`, `453` at `θ = 1/8`) from the general form; corollary arithmetic. | `mul_logb_inv_le`, `entropy_main_form`, `entropy_theta_form`, `entropy_theta_const`, `entropy_eighth`, `logb_le_three_quarters`, `logb_le_lin`, `entropy_rank_cor`, `entropy_power`, `entropy_half`, `entropy_comm_arith` | `Entropy.lean` |
 | Lemma 24 | Tail inequality in full: Walsh transform of a correlation, operator norm of the XOR matrix, Frobenius count, rank subadditivity, `δ Σ_{u∉T} f̂² ≤ m (rank + \|T\|)`. | `walsh_conv`, `conv_energy_le`, `sum_table_eq`, `rank_add_le'`, `tail_rank` | `SpectralTail.lean` |
 | Theorem 9, Corollary 5 | Tail decay `T(t) ≤ (r/(r+t))^δ` from `δT(t) ≤ (r+t)p_t`; Gibbs; shells; entropy from tails; `μ_δ − 1 + log(e(μ_δ+1)) ≤ 3/δ + 2`; corollary arithmetic. | `tail_decay`, `gibbs`, `shell_count`, `shell_fiber_card`, `entropy_of_tails`, `ent_const`, `entropy_of_tail_ineq`, `ent_power`, `ent_comm` | `SpectralTail.lean` |
+| Theorem 9, Corollary 5(a) | Both entropy bounds and the support power bound for the normalized Walsh law of the original nonzero label, with the actual table rank and floor. | `spectral_entropy_rank`, `spectral_support_power` | `Spectrum.lean` |
 
 `Axioms.lean` prints the axioms of the main theorems: all use only `propext`, `Classical.choice`
 and `Quot.sound` (two use only `propext` and `Quot.sound`); there is no `sorry`, no added axiom
@@ -176,10 +185,8 @@ entropy grouping in Lemma 23; the slice spectra and `E_e p_e = p mod W`; the cha
 mixture inequality of entropy; the maximization over `W` and the divergence identity; the
 identification of the slice tables and the classification of representations (only the counting
 is formalized); the step from `s ≤ C L^B` to Corollary 4(b) and the communication statement of
-Corollary 4(c). For Theorem 9: sorting the Walsh coefficients and instantiating `tail_rank` with the
-top `t` frequencies (`tail_decay` takes `δT(t) ≤ (r+t)p_t` for an abstract sequence), the
-identification of the abstract probability vector with `f̂²/Σf̂²`, and the communication statement of
-Corollary 5(b); all of Proposition 2. These proofs are given in full in the paper.
+Corollary 4(c); the communication statement of Corollary 5(b); all of Proposition 2.
+These proofs are given in full in the paper.
 
 ## Building
 

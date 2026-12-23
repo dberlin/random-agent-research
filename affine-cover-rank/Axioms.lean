@@ -12,6 +12,9 @@ import Peeling
 import Ratio
 import Entropy
 import SpectralTail
+import Spectrum
+import MaskEntropy
+import Incidence
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
@@ -158,3 +161,9 @@ open AffineCoverRank
 #print axioms Peeling.removed_sum
 #print axioms Peeling.removed_sp
 #print axioms Peeling.greedy_peeling
+#print axioms spectral_entropy_rank
+#print axioms spectral_support_power
+#print axioms Peeling.mask_entropy
+#print axioms Peeling.width_entropy
+#print axioms Incidence.identity
+#print axioms Incidence.rigidity
