@@ -22,6 +22,8 @@ import MaskVariance
 import Gain
 import Choice
 import Service
+import Slice
+import Stretch
 
 open GeodesicConsensus
 
@@ -107,3 +109,14 @@ open GeodesicConsensus
 #print axioms Chart.service
 #print axioms Service.retire
 #print axioms Service.advance
+#print axioms Slice.service
+#print axioms Slice.Extends.project
+#check Slice.Extends.promote
+#print axioms Slice.Extends.promote
+#print axioms Slice.put_sign
+#print axioms Slice.Pays.put
+#print axioms Slice.Pays.prescribe
+#print axioms Source.refresh
+#print axioms Source.stretch
+#check Source.finish
+#print axioms Source.finish
