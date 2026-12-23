@@ -137,6 +137,11 @@ and the stronger direct bound (`Flats.codimension_direct`). `AffineSampler.lean`
 representations with a pairwise independent affine map. `AffinePrivate.lean` bounds
 the number of isolated sample points by the dimension of the binary degree space.
 
+`Flats.batch` in `Batch.lean` proves the price of a full batch of affine equations from the
+actual test values. It constructs a retraction fixing the solutions or bounds the support
+directly, including the large-span and inconsistent cases. The procedure generating these
+equations for the ratio theorems is not yet formalized.
+
 `Headlines.lean` proves Theorems 1 and 6 with the stated constants and the
 polynomial-piece consequence (`Flats.count_rank`, `Flats.single_log`,
 `Flats.polynomial_pieces`). They start from the restricted table and use the
@@ -213,13 +218,12 @@ in the cover theorem or its XOR application.
 Not formalized: the alternative owner-pruning proof of Theorem 2, the projection
 decomposition and dyadic classification of Theorem 3, the exclusion and disjoint-fiber accounting
 of Lemma 14 and the first claim of Lemma 16 (for these only the arithmetic is formalized);
-`retract_char` and `inconsistent_bound` assume `sp(h(1 − e_j)) ≤ 2M` rather than deriving it;
 the operator construction of Lemma 5 and the frequency counts of its outputs;
 Lemma 6 and the stage argument of Theorem 7; the coset decomposition and the full masked
 local charge for Theorems 1–2 (the intrinsic charge on the selected coset is proved for
 the small-floor bound); Lemma 11 and the triangular minor; the probabilistic
 parts of Lemmas 10 and 12; the entropy-deficit facts and the mixture inequality; the procedure of
-Section 7.5 (selection, random compression, hashes, image identity); the step from Theorem 7 to
+Section 7.5 (selection, hashes, image identity); the step from Theorem 7 to
 the inequality fed into `strong_absorb`; the construction of the exit data for Theorem 4′ (`ratio_bound`
 requires, only for `L ≥ 8` and `w₀ ≤ L`, `1 ≤ D₀ ≤ D_δ`, `M ≥ 1`, the two Lemma 16 bounds and the
 strict inequality of Theorem 5 at the same `K,M`, `b = ⌈2^18 J⌉`, `γ = δ/2`; it proves the ceiling
