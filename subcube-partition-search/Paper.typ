@@ -66,6 +66,8 @@ _Depth and width._ The results on partition numbers and unambiguous certificates
 
 *How the proof works.* A query to $x_i$ at a node with $M$ cells leaves $M - b$ cells if the answer is $0$ and $M - a$ cells if it is $1$, where $a$ and $b$ are the numbers of cells that fix $x_i$ to $0$ and to $1$. With $q = M^(-1\/(M-1))$ the function $F$ satisfies $F(M - a) <= q^a F(M)$, so it suffices to find a variable with $q^a + q^b <= 1$. Suppose there is none. Then for every variable one can choose a probability for $x_i = 0$ that is less than $q^b$ while the probability of $x_i = 1$ is less than $q^a$. Under the product of these distributions a cell has probability less than $q$ to the number of pairs of a variable it fixes and another cell that fixes it the other way. Every other cell conflicts with it somewhere, so this number is at least $M - 1$ and the probability is less than $q^(M-1) = 1\/M$. The $M$ cells cannot then have total probability $1$. The measure is used only to prove that a good variable exists; the tree is deterministic.
 
+_Affine partitions._ Braulov, Filmus and Smal \[15, Theorem 9.1\] prove that a partition into $m$ nonempty affine subspaces admits a parity decision tree with $2^(O(log^3 m))$ leaves. Their Corollary 9.4 gives a simulation of affine Hitting by tree-like Resolution with parity queries. Theorem 1 here uses only coordinate queries and gives a smaller exponent, but requires subcubes. In particular, the product measure in Lemma 5 does not allow arbitrary biases on dependent linear forms.
+
 = The split lemma
 
 Let $T_1, dots, T_M$ be a partition of ${0,1}^n$ into subcubes. For a variable $x_i$ and $beta in {0,1}$ let $c_i (beta)$ be the number of cells that fix $x_i$ to $beta$. Two cells _conflict_ at $x_i$ if they fix it to different values.
@@ -244,4 +246,5 @@ The Lean 4 development, built on Mathlib, checks Theorem 1, Proposition 2 (both 
 \[11\] M. Göös, T. Pitassi and T. Watson. _Deterministic communication vs. partition number._ FOCS 2015; SIAM Journal on Computing 47(6), 2018. \
 \[12\] K. Balodis, S. Ben-David, M. Göös, S. Jain and R. Kothari. #link("https://arxiv.org/abs/2102.08348")[_Unambiguous DNFs and Alon–Saks–Seymour._] FOCS 2021; arXiv:2102.08348. \
 \[13\] A. V. Aho, J. D. Ullman and M. Yannakakis. _On notions of information transfer in VLSI circuits._ STOC 1983, pp. 133–139. \
-\[14\] E. Ben-Sasson, R. Impagliazzo and A. Wigderson. #link("https://doi.org/10.1007/s00493-004-0036-5")[_Near optimal separation of tree-like and general resolution._] Combinatorica 24(4), 2004, pp. 585–603.
+\[14\] E. Ben-Sasson, R. Impagliazzo and A. Wigderson. #link("https://doi.org/10.1007/s00493-004-0036-5")[_Near optimal separation of tree-like and general resolution._] Combinatorica 24(4), 2004, pp. 585–603. \
+\[15\] G. Braulov, Y. Filmus and A. V. Smal. #link("https://arxiv.org/abs/2612.37676v1")[_Hitting is Nullstellensatz in disguise._] arXiv:2612.37676v1, 2026.
