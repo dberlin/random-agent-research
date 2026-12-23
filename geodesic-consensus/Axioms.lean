@@ -13,6 +13,8 @@ import Noise
 import Frozen
 import Signatures
 import Return
+import Refresh
+import Degree
 
 open GeodesicConsensus
 
@@ -63,3 +65,9 @@ open GeodesicConsensus
 #print axioms signature_lower
 #check dense_restriction
 #print axioms dense_restriction
+#print axioms Chart.refresh
+#print axioms Refresh.stationary
+#print axioms Refresh.packing
+#print axioms reciprocal_moment
+#check Refresh.high_degree
+#print axioms Refresh.high_degree

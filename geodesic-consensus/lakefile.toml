@@ -12,5 +12,5 @@ name = "GeodesicConsensus"
 roots = [
   "Geodesic", "Masks", "Projection", "Segments", "Movement", "Physical",
   "IntervalHull", "Matching", "Boxes", "Alignment",
-  "TwoPoint", "Noise", "Frozen", "Signatures", "Return", "Axioms"
+  "TwoPoint", "Noise", "Frozen", "Signatures", "Return", "Refresh", "Degree", "Axioms"
 ]
