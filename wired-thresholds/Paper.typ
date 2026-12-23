@@ -233,7 +233,13 @@ Double transpositions generate $A_5$. A three-cycle is a product of two transpos
 
 = Lean formalization
 
-`Basic.lean` proves the coset energy identity, weighted differencing and change of section, the balanced row-law and alternating-score steps, the residue inversion and decoder count, and the arithmetic through the two floors in the four-thirds estimate. The last deduction takes the representation charges, law and phase hypotheses and scale inequalities as inputs. It also proves averaging over finite-group product fibers. Tuple-layout existence, the analytic decay estimates and construction of the group projections are on paper.
+`mod5_lower_bound` in `Representation.lean` and `permutation_lower_bound` in `Permutation.lean` prove both conclusions of Theorem 1. They start from the integer tables, affine ports, incidences, residue sets and a strict or weak real threshold. The permutation conclusion requires correctness only on encoded words. Neither theorem assumes a layout, a phase estimate or an asymptotic scale condition.
+
+The machine proof uses a variant of the argument above. Group twelve row positions into four triples and choose one pair from each triple. For any binary character at least one of the $3^4$ choices agrees on all four pairs. `RowLaw.lean` counts layouts and obtains a common one for the light tests. `Wiring.lean` and `Modes.lean` derive the collision obstruction and combine the heavy incidences before charging the ports.
+
+For the joint characters needed here, add every port of each long table to the sketch and choose a large set of free coordinates on which each remaining table depends on at most $r$ bits. After one kernel difference, `sixth_power_decay` in `Power.lean` takes six copies of the mean. Retain positions on which all six shifts vanish. Each sixth-root factor either cancels or loses an active position; each fifth-root slope on the retained positions survives unchanged. The fraction $1/64$ retained in expectation and the sixth root cost a factor $384$ per step in the decay rate. `wired_fifth` and `wired_four_thirds` in `Headline.lean` complete the estimate and the comparison of scales.
+
+The more general mixed-field estimates, the independent five-fourths argument and the quantitative $A_5$ product-fiber result remain proofs on paper. `Basic.lean` proves the finite-group junction average and a reduction for the fiber gap.
 
 = References
 

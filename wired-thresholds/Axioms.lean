@@ -1,4 +1,4 @@
-import Basic
+import Permutation
 
 #print axioms WiredThresholds.coset_energy
 #print axioms WiredThresholds.sketch_square
@@ -22,3 +22,33 @@ import Basic
 #print axioms WiredThresholds.junctionEquiv
 #print axioms WiredThresholds.junction_average
 #print axioms WiredThresholds.product_fiber_gap
+#print axioms WiredThresholds.tuple_layout
+#print axioms WiredThresholds.balanced_characters
+#print axioms WiredThresholds.balanced_light
+#print axioms WiredThresholds.Wiring.charged_cut
+#print axioms WiredThresholds.Wiring.heavy_charge
+#print axioms WiredThresholds.Wiring.determines
+#print axioms WiredThresholds.Wiring.joint_mode
+#print axioms WiredThresholds.Wiring.count
+#print axioms WiredThresholds.eventually_gain
+#print axioms WiredThresholds.layout_budget
+#print axioms WiredThresholds.eventually_cut
+#print axioms WiredThresholds.eventually_survive
+#print axioms WiredThresholds.eventually_scale
+#print axioms WiredThresholds.Wiring.quartic_of_fifth
+#print axioms WiredThresholds.wired_four_thirds_of_fifth
+#print axioms WiredThresholds.sixth_power_decay
+#print axioms WiredThresholds.information_set
+#print axioms WiredThresholds.fifthGap_pos
+#print axioms WiredThresholds.kernel_decay
+#print axioms WiredThresholds.thin_color
+#print axioms WiredThresholds.supports_charged
+#print axioms WiredThresholds.table_decay
+#print axioms WiredThresholds.wired_fifth
+#print axioms WiredThresholds.wired_four_thirds
+#print axioms WiredThresholds.Representation.normalize
+#print axioms WiredThresholds.mod5_lower_bound
+#print axioms WiredThresholds.cycle_identity
+#print axioms WiredThresholds.Wiring.onLetters_cost
+#print axioms WiredThresholds.Wiring.onLetters_score
+#print axioms WiredThresholds.permutation_lower_bound
