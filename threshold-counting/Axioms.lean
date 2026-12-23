@@ -16,6 +16,18 @@ import GaussianWeights
 import GaussianCells
 import GaussianMass
 import GaussianExecute
+import RationalWidth
+import GaussianWidth
+
+#print axioms ThresholdCounting.Fits.bits
+#print axioms ThresholdCounting.Normal.partial_weight_bits
+#print axioms ThresholdCounting.Normal.grid_bits
+#print axioms ThresholdCounting.Normal.radius_bound
+
+#print axioms ThresholdCounting.ProductPanel.Descends.width
+#print axioms ThresholdCounting.ProductPanel.eval_bits
+#print axioms ThresholdCounting.ProductPanel.mean_bits
+#print axioms ThresholdCounting.ProductPanel.Descends.mean_payload
 
 #print axioms ThresholdCounting.Normal.approx_error
 #print axioms ThresholdCounting.Normal.rawWeight_error

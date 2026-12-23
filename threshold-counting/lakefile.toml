@@ -16,5 +16,6 @@ roots = [
   "RationalPanel", "RationalInput", "Monomials", "RationalProduct", "RationalStep",
   "RationalLoop", "RationalSupport", "RationalRoster", "RationalExecute", "RationalQueries",
   "GaussianHybrid", "GaussianPolynomial", "GaussianAtomic", "GaussianGrid", "GaussianWeights",
-  "GaussianCells", "GaussianMass", "GaussianExecute", "Axioms",
+  "GaussianCells", "GaussianMass", "GaussianExecute", "RationalWidth", "BinarySize",
+  "GaussianWidth", "Axioms",
 ]

@@ -28,7 +28,9 @@ Theorem 3 compresses local products by comparing continuations of smaller scope.
 
 `GaussianWeights.lean` computes the positive rational inverse-power weights. `GaussianCells.lean` and `GaussianMass.lean` prove the standard-normal quadrature, truncation and normalization estimates. `GaussianExecute.lean` bounds both ray errors, including a cut at a midpoint atom. `Normal.estimate_spec` proves the `13ε/32` guarantee against the actual independent standard Gaussian integral, with no grid or approximation hypotheses.
 
-Still needed for both full running-time theorems: end-to-end bit-operation bounds, including arithmetic and sampler construction.
+`RationalWidth.lean` bounds both parts of each product after restriction and conjugation. `Descends.mean_payload` bounds any depth-`j` fresh real average by `2(2^j R + floor(log₂ m) + 2)` bits, where `R` is the root table payload and `m` the list length. `BinarySize.lean` and `GaussianWidth.lean` give explicit numerator and denominator budgets for the rational mesh, raw weights, every partial normalizer and the normalized grid.
+
+Still needed for both full running-time theorems: end-to-end bit-operation bounds, including sampler construction, phase generation, selection arithmetic and the work per recursive call.
 
 ## Checks
 
