@@ -18,7 +18,9 @@ Theorem 3 compresses local products by comparing continuations of smaller scope.
 
 `RationalInput.lean` and `Monomials.lean` prove `rational_counting` and `monomial_counting` on the original comparisons. They clear positive denominators, handle repeated powers on both cubes, bound widths by input bits and prove the same supported-list guarantee with rational estimates in `[0,1]`. These results use the concrete phase evaluator, not the exact-real rounding argument above. `Machin.lean`, `Taylor.lean` and `RationalTurn.lean` give a rational contraction within `2^(-p)` for every rational turn. `RationalLocal.lean` and `RationalPanel.lean` propagate the error for any fixed ordering of the packed digits.
 
-Still needed for Theorem 1: executable rational compression and the end-to-end bit-operation bound, including arithmetic and sampler costs. For Theorem 2, `Basic.lean` proves the one-coordinate polynomial boundary estimate, not the Gaussian grid algorithm or its full analysis.
+`RationalGreedy.lean` implements the list-order minimum and exact rational scoring with replacement. `rational_selection` bounds the error of the actual returned occurrences, including ties. `RationalProduct.lean` constructs each child without joining scopes: it drops unread factors, restricts touched ones, conjugates the row and computes the real part of the empirical mean. `ProductPanel.child_valid`, `child_value` and `child_length` check the scope decrease, value and factor-count bound.
+
+Still needed for Theorem 1: the executable recursive prefix loop and its connection to the counting panel, and the end-to-end bit-operation bound including arithmetic and sampler costs. For Theorem 2, `Basic.lean` proves the one-coordinate polynomial boundary estimate, not the Gaussian grid algorithm or its full analysis.
 
 ## Checks
 

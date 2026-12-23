@@ -151,4 +151,6 @@ For sums of local integer tables, `integer_counting` in `FiniteCounting.lean` pr
 
 `rational_counting` and `monomial_counting` give the supported list and rational estimates for the original comparisons. Lean checks denominator clearing and the reduced supports on both cubes. The proof uses `rational_panel`, with an explicit order for the mixed-radix digits. Its local evaluator reduces a rational turn modulo one and uses the Machin and Taylor sums above. It needs no exact real phase oracle.
 
-These results do not yet prove the bit cost in Theorem 1. The formal compression proof uses classical choices. Executable selection and the full running-time analysis, including arithmetic costs, remain on paper. For Theorem 2, Lean checks the one-coordinate polynomial boundary estimate, not the Gaussian grid algorithm.
+`rational_selection` proves the error bound for the occurrences returned by the rational minimization rule, with list order breaking ties. `ProductPanel.child_valid` and `ProductPanel.child_value` check the executable restriction and conjugation of local factors. `ProductPanel.child_length` bounds the number of factors in one child by twice the parent count. `ProductPanel.realMean_cast` identifies its rational empirical real part.
+
+The formal proof of recursive compression still uses classical choices. Connecting the executable steps to the complete recursion and proving the bit cost of Theorem 1 remain separate obligations. For Theorem 2, Lean checks the one-coordinate polynomial boundary estimate, not the Gaussian grid algorithm.

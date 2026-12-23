@@ -1,8 +1,23 @@
 import Monomials
 import SamplingList
+import RationalGreedy
+import RationalProduct
+
+#print axioms ThresholdCounting.ProductPanel.active_valid
+#print axioms ThresholdCounting.ProductPanel.split
+#print axioms ThresholdCounting.ProductPanel.child_valid
+#print axioms ThresholdCounting.ProductPanel.child_value
+#print axioms ThresholdCounting.ProductPanel.child_length
+#print axioms ThresholdCounting.ProductPanel.realMean_cast
 
 #print axioms ThresholdCounting.score_error
 #print axioms ThresholdCounting.greedy_exists
+#print axioms ThresholdCounting.Greedy.compress
+#print axioms ThresholdCounting.firstMinimum_le
+#print axioms ThresholdCounting.rationalDraws_spec
+#print axioms ThresholdCounting.rationalDraws_mix
+#check ThresholdCounting.rational_selection
+#print axioms ThresholdCounting.rational_selection
 #print axioms ThresholdCounting.greedy_energy
 #print axioms ThresholdCounting.gram_energy
 #print axioms ThresholdCounting.gram_accuracy

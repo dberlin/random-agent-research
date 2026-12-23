@@ -269,19 +269,18 @@ private lemma centered_mean (μ : Y → ℝ) (w : P → ℝ) (c : P → ℕ) {m 
   rw [sum_comm]
   exact sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => by rw [smul_comm (residual _ _ _ _) (μ _)]
 
-/-- One greedy panel controls *every* test and even every common suffix
-contraction. Both means use the original suffix law. -/
-theorem simultaneous_compression [DecidableEq P] [Nonempty P] [Nonempty U]
+/-- Every sequence of minimizing draws controls every test and every common
+suffix contraction, including for a nonsymmetric approximate kernel. -/
+theorem Greedy.compress [DecidableEq P] [Nonempty U]
     {w : P → ℝ} {μ : Y → ℝ} {f : P → U → Y → ℂ} {K' : P → P → ℝ}
     {m : ℕ} {γ δ : ℝ} (hw : ∀ p, 0 ≤ w p) (hw1 : ∑ p, w p = 1)
     (hμ : ∀ y, 0 ≤ μ y) (hμ1 : ∑ y, μ y = 1) (hf : ∀ p u y, ‖f p u y‖ ≤ 1)
     (hγ : 0 ≤ γ) (he : ∀ p q, |K' p q - gram μ f p q| ≤ γ)
     (hm : 0 < m) (hδ : 0 ≤ δ) (hsize : 4 * (Fintype.card U : ℝ) ≤ m * δ ^ 2)
-    (hprec : 16 * (Fintype.card U : ℝ) * γ ≤ δ ^ 2) :
-    ∃ c, Greedy K' w m c ∧ (∑ p, c p) = m ∧ ∀ u : U, ∀ g : Y → ℂ, (∀ y, ‖g y‖ ≤ 1) →
+    (hprec : 16 * (Fintype.card U : ℝ) * γ ≤ δ ^ 2) {c : P → ℕ} (run : Greedy K' w m c) :
+    (∑ p, c p) = m ∧ ∀ u : U, ∀ g : Y → ℂ, (∀ y, ‖g y‖ ≤ 1) →
       ‖mix (empirical c m) (fun p => mix μ (fun y => f p u y * g y)) -
         mix w (fun p => mix μ (fun y => f p u y * g y))‖ ≤ δ := by
-  obtain ⟨c, run⟩ := greedy_exists K' w m
   have hs (p q : P) : gram μ f p q = gram μ f q p := by
     refine sum_congr rfl fun u _ => sum_congr rfl fun y _ => ?_
     rw [real_inner_comm]
@@ -290,7 +289,7 @@ theorem simultaneous_compression [DecidableEq P] [Nonempty P] [Nonempty U]
     exact sum_nonneg fun _ _ => sum_nonneg fun y _ =>
       mul_nonneg (div_nonneg (hμ y) (Nat.cast_nonneg _)) (sq_nonneg _)
   obtain ⟨hc, energy⟩ := greedy_energy hw hw1 hs (gram_diagonal hμ hμ1 hf) hp hγ he run
-  refine ⟨c, run, hc, fun u g hg => ?_⟩
+  refine ⟨hc, fun u g hg => ?_⟩
   have hU : 0 < (Fintype.card U : ℝ) := by exact_mod_cast Fintype.card_pos
   have hm' : 0 < (m : ℝ) := by exact_mod_cast hm
   let z := fun y => mix (residual w c m) (fun p => f p u y)
@@ -306,6 +305,21 @@ theorem simultaneous_compression [DecidableEq P] [Nonempty P] [Nonempty U]
   have hfin := hsq.trans (compression_budget hm' hsize hprec)
   rw [centered_mean μ w c hm (fun p => f p u) g]
   exact (div_le_iff₀ hm').mpr (le_of_sq_le_sq hfin (mul_nonneg hδ hm'.le))
+
+/-- One greedy panel controls *every* test and even every common suffix
+contraction. Both means use the original suffix law. -/
+theorem simultaneous_compression [DecidableEq P] [Nonempty P] [Nonempty U]
+    {w : P → ℝ} {μ : Y → ℝ} {f : P → U → Y → ℂ} {K' : P → P → ℝ}
+    {m : ℕ} {γ δ : ℝ} (hw : ∀ p, 0 ≤ w p) (hw1 : ∑ p, w p = 1)
+    (hμ : ∀ y, 0 ≤ μ y) (hμ1 : ∑ y, μ y = 1) (hf : ∀ p u y, ‖f p u y‖ ≤ 1)
+    (hγ : 0 ≤ γ) (he : ∀ p q, |K' p q - gram μ f p q| ≤ γ)
+    (hm : 0 < m) (hδ : 0 ≤ δ) (hsize : 4 * (Fintype.card U : ℝ) ≤ m * δ ^ 2)
+    (hprec : 16 * (Fintype.card U : ℝ) * γ ≤ δ ^ 2) :
+    ∃ c, Greedy K' w m c ∧ (∑ p, c p) = m ∧ ∀ u : U, ∀ g : Y → ℂ, (∀ y, ‖g y‖ ≤ 1) →
+      ‖mix (empirical c m) (fun p => mix μ (fun y => f p u y * g y)) -
+        mix w (fun p => mix μ (fun y => f p u y * g y))‖ ≤ δ := by
+  obtain ⟨c, run⟩ := greedy_exists K' w m
+  exact ⟨c, run, run.compress hw hw1 hμ hμ1 hf hγ he hm hδ hsize hprec⟩
 
 /-- Multiplying depth-dependent costs sums the doubling exponents. -/
 theorem depth_cost (B C d : ℕ) (hB : 1 ≤ B) :
