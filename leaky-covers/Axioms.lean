@@ -1,4 +1,4 @@
-import Assembly
+import Simulation
 
 #print axioms LeakyCovers.cheapAnchor
 #print axioms LeakyCovers.nearestCompatibility
@@ -32,3 +32,12 @@ import Assembly
 #print axioms LeakyCovers.expectedTree
 #print axioms LeakyCovers.expectedSearch
 #print axioms LeakyCovers.expectedSearchWithFailures
+#print axioms LeakyCovers.Locate.catalog
+#print axioms LeakyCovers.Locate.separate
+#print axioms LeakyCovers.Locate.false_pass
+#print axioms LeakyCovers.Locate.Search.public_run
+#print axioms LeakyCovers.Locate.contract
+#print axioms LeakyCovers.Locate.adaptive
+#print axioms LeakyCovers.Locate.rounds
+#print axioms LeakyCovers.Locate.simulate
+#print axioms LeakyCovers.Locate.cover_simulation

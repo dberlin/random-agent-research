@@ -13,7 +13,8 @@ The proof charges the cost of conflicting with a certificate rather than its len
 - `expectedTree` composes `Basic.lean`'s `expectedCover` with the exact construction and `Rates.lean`'s estimates. For a summable law of finite trees with finite expected whole-tree size at most `s` and success at least `2/3` on a fixed selector, it gives both cubic bounds of Theorem 3, with constants `4655` and `37240`. `expectedSearch` states the result for a relation and proves the full chain of inequalities.
 - `expectedSearchWithFailures` allows the sampled trees to use an arbitrary larger output type. Relabelling leaves preserves size and cannot decrease the probability of the designated answer.
 
-The randomized parity-query and public-coin XOR simulations of Theorem 4 are not formalized here.
+- `Locate.simulate` and `Locate.cover_simulation` in `Simulation.lean` prove Theorem 4 for an arbitrary bit tree and then for the tree obtained from the cover. Each round of `Search` asks five parities. Each round of `Exchange` sends one five-bit vector from each party and leaves the answer public. One uniform finite tape law gives error at most `1/6` on each input, with at most `140 log₂ M` queries and `280 log₂ M` bits. The one-leaf case uses no rounds.
+- `Subtree.lean` names leaves separately even when they share an output. `Parity.lean` indexes coefficients by literals, so repeated or contradictory tests need no pruning. `Contraction.lean` charges the opposite side of the chosen test and proves the conditional factor `163/192`.
 
 ## Checks
 
