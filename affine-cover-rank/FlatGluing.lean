@@ -69,8 +69,8 @@ private lemma gain {r : Cube n → ℝ} {A : Space n} {d : Cube n} (a : Rep r A 
     rw [mul_zero,add_zero]
     exact_mod_cast he.trans ((sp_sub _ _).trans (Nat.add_le_add_left (atom_le u c) _))
 
-private def obj (U : I → Space n) (b : I → Cube n) (p : I → ℝ) (f g : Cube n → ℝ) :=
-  (sp g : ℝ) + 2 * avg p (fun i => (localSp (f-g) (U i) (b i) : ℝ))
+private def obj (z : ℝ) (U : I → Space n) (b : I → Cube n) (p : I → ℝ) (f g : Cube n → ℝ) :=
+  (sp g : ℝ) + z * avg p (fun i => (localSp (f-g) (U i) (b i) : ℝ))
 
 private lemma minimize_finite {α β : Type*} [Nonempty α] [Finite β] (counts : α → β) (F : β → ℝ) :
     ∃ g, ∀ q, F (counts g) ≤ F (counts q) := by
@@ -82,14 +82,14 @@ private lemma minimize_finite {α β : Type*} [Nonempty α] [Finite β] (counts 
   obtain ⟨a,rfl⟩ := (mem_filter.mp hx).2
   exact ⟨a,fun q => he _ (mem_filter.mpr ⟨mem_univ _,q,rfl⟩)⟩
 
-private lemma minimize (U : I → Space n) (b : I → Cube n) (p : I → ℝ) (f : Cube n → ℝ) :
-    ∃ g, ∀ q, obj U b p f g ≤ obj U b p f q := by
+private lemma minimize (z : ℝ) (U : I → Space n) (b : I → Cube n) (p : I → ℝ) (f : Cube n → ℝ) :
+    ∃ g, ∀ q, obj z U b p f g ≤ obj z U b p f q := by
   classical
   let N := Fintype.card (Cube n)
   let counts (g : Cube n → ℝ) : Fin (N+1) × (I → Fin (N+1)) :=
     (⟨sp g,Nat.lt_succ_of_le (card_le_univ _)⟩,fun i =>
       ⟨localSp (f-g) (U i) (b i),Nat.lt_succ_of_le ((local_self _ _ _).trans (card_le_univ _))⟩)
-  let F (z : Fin (N+1) × (I → Fin (N+1))) := (z.1.val : ℝ) + 2 * avg p (fun i => ((z.2 i).val : ℝ))
+  let F (v : Fin (N+1) × (I → Fin (N+1))) := (v.1.val : ℝ) + z * avg p (fun i => ((v.2 i).val : ℝ))
   exact minimize_finite counts F
 
 lemma local_sub (f g : Cube n → ℝ) (A : Space n) (d : Cube n) :
@@ -129,31 +129,33 @@ private lemma vanish (h : Spread U T p) (b : I → Cube n) (f : Cube n → ℝ)
 theorem spread_gluing (h : Spread U T p) (hw : ∀ i, dim (U i) ≤ w)
     (f : Cube n → ℝ) (hs : ∀ i, (localSp f (U i) (b i) : ℝ) ≤ M)
     (cover : ∀ x, ∃ A : Space n, dim A ≤ w ∧ (localSp f A x : ℝ) ≤ M)
-    (hm : 1 ≤ M) (ht : 24 * logb 2 (3*M) + 48*w < T) : (sp f : ℝ) ≤ 2*M := by
+    {z : ℝ} (hz : 1 < z) (hm : 1 ≤ M)
+    (ht : 12*z*logb 2 ((z+1)*M) + 24*z*w < (z-1)*T) : (sp f : ℝ) ≤ z*M := by
   classical
-  obtain ⟨g,hg⟩ := minimize U b p f
+  have hz' : 0 < z := by linarith
+  obtain ⟨g,hg⟩ := minimize z U b p f
   let r := f-g
   let a (i : I) := (hasRep r (U i) (b i)).some
   let m (i : I) := (sp (a i).g : ℝ)
   have em (i : I) : m i = localSp (f-g) (U i) (b i) := by unfold m; rw [(a i).count]
-  have eobj : obj U b p f g = (sp g : ℝ) + 2 * avg p m := by
+  have eobj : obj z U b p f g = (sp g : ℝ) + z * avg p m := by
     rw [show m = fun i => (localSp (f-g) (U i) (b i) : ℝ) from funext em]; rfl
-  have upper : (sp g : ℝ) ≤ 2*M := by
+  have upper : (sp g : ℝ) ≤ z*M := by
     have e := hg 0
     rw [eobj,obj,sub_zero,show sp (0 : Cube n → ℝ) = 0 by simp [sp,wsupp,walsh],Nat.cast_zero] at e
     have e' := h.mono hs
     rw [h.const] at e'
     have en : 0 ≤ avg p m := sum_nonneg fun i _ => mul_nonneg (h.nn i) (Nat.cast_nonneg _)
-    linarith only [e,e',en]
+    linarith only [e,mul_le_mul_of_nonneg_left e' hz'.le,mul_nonneg hz'.le en]
   have bound (A : Space n) (d : Cube n) (he : (localSp f A d : ℝ) ≤ M) :
-      (localSp r A d : ℝ) ≤ 3*M := by
+      (localSp r A d : ℝ) ≤ (z+1)*M := by
     have aux : (localSp r A d : ℝ) ≤ localSp f A d + (sp g : ℝ) := by
       exact_mod_cast local_sub f g A d
     linarith only [aux,upper,he]
   have zero : avg p m ≤ 0 := by
     by_contra! hn
-    have hr (i : I) : (sp (a i).g : ℝ) ≤ 3*M := by rw [(a i).count]; exact bound _ _ (hs i)
-    obtain ⟨u,c,_,hf⟩ := frequent a h hw hr ht hn
+    have hr (i : I) : (sp (a i).g : ℝ) ≤ (z+1)*M := by rw [(a i).count]; exact bound _ _ (hs i)
+    obtain ⟨u,c,_,hf⟩ := frequent a h hw hr hz' ht hn
     have eg := h.mono fun i => gain (a i) u c
     rw [avg_add,avg_mul,avg_add,h.const] at eg
     have e := hg (g+atom u c)
@@ -161,8 +163,8 @@ theorem spread_gluing (h : Spread U T p) (hw : ∀ i, dim (U i) ≤ w)
     have eq : (sp (g+atom u c) : ℝ) ≤ (sp g : ℝ) + 1 := by
       exact_mod_cast (sp_add_le _ _).trans (Nat.add_le_add_left (atom_le u c) _)
     unfold m r at *
-    linarith only [e,eg,hf,eq]
-  have hz (i : I) (hi : 0 < p i) : localSp r (U i) (b i) = 0 := by
+    linarith only [e,mul_le_mul_of_nonneg_left eg hz'.le,hf,eq]
+  have localZero (i : I) (hi : 0 < p i) : localSp r (U i) (b i) = 0 := by
     by_contra hn
     have hi' : 0 < m i := by
       unfold m; rw [(a i).count]; exact Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
@@ -172,7 +174,7 @@ theorem spread_gluing (h : Spread U T p) (hw : ∀ i, dim (U i) ≤ w)
   funext x
   obtain ⟨A,ha,he⟩ := cover x
   let V := mask A x
-  have hs' : (sp (r*V) : ℝ) ≤ 3*M * 2^w := by
+  have hs' : (sp (r*V) : ℝ) ≤ (z+1)*M * 2^w := by
     let q := (hasRep r A x).some
     have eq : r*V = q.g*V := by
       funext y; simp only [Pi.mul_apply,V,mask]
@@ -180,17 +182,19 @@ theorem spread_gluing (h : Spread U T p) (hw : ∀ i, dim (U i) ≤ w)
       · next h' => rw [q.agree y h']
       · simp
     rw [eq]
-    have hq : (sp q.g : ℝ) ≤ 3*M := by rw [q.count]; exact bound _ _ he
+    have hq : (sp q.g : ℝ) ≤ (z+1)*M := by rw [q.count]; exact bound _ _ he
     have hv : (sp V : ℝ) ≤ 2^w := by
       exact_mod_cast (mask_sp A x).trans (Nat.pow_le_pow_right (by norm_num) ha)
     exact (Nat.cast_le.mpr (sp_mul_le _ _)).trans (by rw [Nat.cast_mul]; gcongr)
-  have ht' : logb 2 (3*M * 2^w) < T := by
+  have ht' : logb 2 ((z+1)*M * 2^w) < T := by
     have hp : 0 < M := by linarith
     rw [logb_mul (by positivity) (by positivity),logb_pow,logb_self_eq_one (by norm_num)]
-    linarith [logb_nonneg (by norm_num : (1:ℝ)<2) (show 1 ≤ 3*M by linarith),
-      Nat.cast_nonneg (α := ℝ) w]
+    have hd := logb_nonneg (by norm_num : (1:ℝ)<2) (show 1 ≤ (z+1)*M by nlinarith)
+    apply lt_of_mul_lt_mul_left _ (sub_nonneg.mpr hz.le)
+    nlinarith only [ht,hd,Nat.cast_nonneg (α := ℝ) w,mul_nonneg hz'.le hd,
+      mul_nonneg hz'.le (Nat.cast_nonneg (α := ℝ) w)]
   have e := vanish h b (r*V) (fun i hi y hy => by
-    rw [Pi.mul_apply, zero_flat (hz i hi) y hy,zero_mul]) hs' ht'
+    rw [Pi.mul_apply, zero_flat (localZero i hi) y hy,zero_mul]) hs' ht'
   exact sub_eq_zero.mp (by simpa [V,mask_at,r] using congrFun e x)
 
 end

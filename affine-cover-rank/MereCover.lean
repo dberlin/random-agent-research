@@ -10,12 +10,14 @@ variable {n w : ℕ} {M : ℝ}
 
 private lemma retained_bound (f : Cube n → ℝ) (W : Cube n → Space n)
     (width : ∀ i, dim (W i) ≤ w) (sparse : ∀ i, (localSp f (W i) i : ℝ) ≤ M)
-    (hm : 1 ≤ M) {T : ℝ} (ht : 24*logb 2 (3*M) + 48*w < T) :
-    ∃ c : ℕ, (c : ℝ) ≤ T*w+1/2 ∧ (sp f : ℝ) ≤ 4^c * (2*M) := by
+    (hm : 1 ≤ M) {T z : ℝ} (hz : 1 < z)
+    (ht : 12*z*logb 2 ((z+1)*M) + 24*z*w < (z-1)*T) :
+    ∃ c : ℕ, (c : ℝ) ≤ T*w+1/2 ∧ (sp f : ℝ) ≤ 4^c * (z*M) := by
   classical
   have hp : 0 < T := by
-    linarith [logb_nonneg (by norm_num : (1:ℝ)<2) (show 1 ≤ 3*M by linarith),
-      Nat.cast_nonneg (α := ℝ) w]
+    have hz' : 0 < z := by linarith
+    have hd := logb_nonneg (by norm_num : (1:ℝ)<2) (show 1 ≤ (z+1)*M by nlinarith)
+    exact pos_of_mul_pos_right (lt_of_le_of_lt (by positivity) ht) (sub_nonneg.mpr hz.le)
   let ok (H : Space n) (s : Finset (Cube n)) := ∃ b, (∀ x, x ∈ s ↔ x+b ∈ perp H) ∧
     sp f ≤ 4^dim H * localSp f H b
   have init : ok ⊥ univ := by
@@ -39,7 +41,7 @@ private lemma retained_bound (f : Cube n → ℝ) (W : Cube n → Space n)
   · have e : localSp f H b ≤ localSp f (W b) b := by
       let a := (hasRep f (W b) b).some
       exact (local_le (fun x hx => (a.agree _ (perp_anti (show W b ≤ H by rw [h];exact le_top) hx)).symm)).trans a.count.le
-    exact (Nat.cast_le.mpr e).trans ((sparse b).trans (by linarith))
+    exact (Nat.cast_le.mpr e).trans ((sparse b).trans (le_mul_of_one_le_left (by linarith) hz.le))
   let U (i : s) := (W i).map (tr A)
   have hsp : Spread U T p := spread_transfer (fun i : s => W i) H (tr A)
     (tr_surj _ (inc_inj _)) (perp_perp H) T hp p hn hmass cap
@@ -51,7 +53,7 @@ private lemma retained_bound (f : Cube n → ℝ) (W : Cube n → Space n)
   choose t ht' using ex
   have wd (x : Cube n) : dim ((W x).map (tr A)) ≤ w :=
     (Submodule.finrank_map_le _ _).trans (width x)
-  apply spread_gluing hsp (fun i => wd i) (fun x => f (A x + b)) (b := t) _ _ hm ht
+  apply spread_gluing hsp (fun i => wd i) (fun x => f (A x + b)) (b := t) _ _ hz hm ht
   · intro i
     have e := single (t i)
     rw [ht' i] at e
@@ -66,7 +68,8 @@ theorem mere_cover (f : Cube n → ℝ) (hf : f ≠ 0) (hw : 1 ≤ w) (hm : 1 �
     logb 2 (sp f) ≤ 1 + logb 2 M + 2*w*(24*logb 2 (3*M) + 48*w + 1) := by
   choose W width sparse using cover
   let T := 24*logb 2 (3*M) + 48*w + 1/2
-  obtain ⟨c,hc,e⟩ := retained_bound f W width sparse hm (T := T) (by unfold T; linarith)
+  obtain ⟨c,hc,e⟩ := retained_bound f W width sparse hm (T := T) (z := 2)
+    (by norm_num) (by unfold T; norm_num)
   have hs : 0 < (sp f : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero fun he => hf (zero_of_sp he))
   have hp : 0 < M := by linarith
   refine (logb_le_logb_of_le (by norm_num) hs e).trans ?_
@@ -76,6 +79,32 @@ theorem mere_cover (f : Cube n → ℝ) (hf : f ≠ 0) (hw : 1 ≤ w) (hm : 1 �
   have hw' : 1 ≤ (w:ℝ) := by exact_mod_cast hw
   unfold T at hc
   linarith only [hw',hc]
+
+/-- At price eight, retaining only `9/16` agreement improves the coefficient
+of the logarithmic term. This will suffice even for the small-width power bound. -/
+theorem priced_cover (f : Cube n → ℝ) (hf : f ≠ 0) (hm : 1 ≤ M)
+    (cover : ∀ x, ∃ W : Space n, dim W ≤ w ∧ (localSp f W x : ℝ) ≤ M) :
+    logb 2 (sp f) ≤ (28*w+1) * logb 2 M + 56*(w:ℝ)^2 + 113*w + 4 := by
+  choose W width sparse using cover
+  let T := 14 * logb 2 (9*M) + 28*w + 1/2
+  have h9 := logb_nonneg (by norm_num : (1:ℝ)<2) (show 1 ≤ 9*M by linarith)
+  obtain ⟨c,hc,e⟩ := retained_bound f W width sparse hm (T := T) (z := 8)
+    (by norm_num) (by unfold T; norm_num; linarith [Nat.cast_nonneg (α := ℝ) w])
+  have hs : 0 < (sp f : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero fun h => hf (zero_of_sp h))
+  have hp : 0 < M := by linarith
+  have hn : logb 2 (9*M) ≤ 4 + logb 2 M := by
+    rw [logb_mul (by norm_num) hp.ne']
+    have a := logb_le_logb_of_le (by norm_num : (1:ℝ)<2) (by norm_num : (0:ℝ)<9)
+      (show (9:ℝ) ≤ 2^4 by norm_num)
+    rw [logb_pow,logb_self_eq_one (by norm_num)] at a
+    norm_num at a; linarith
+  refine (logb_le_logb_of_le (by norm_num) hs e).trans ?_
+  rw [logb_mul (by positivity) (by positivity),logb_pow,logb_mul (by norm_num) hp.ne',
+    show (4:ℝ) = 2^2 by norm_num,show (8:ℝ) = 2^3 by norm_num,
+    logb_pow,logb_pow,logb_self_eq_one (by norm_num)]
+  push_cast
+  unfold T at hc
+  linarith only [hc,mul_le_mul_of_nonneg_right hn (Nat.cast_nonneg (α := ℝ) w)]
 
 /-- **Theorem 5‴** in primal coordinates. The pieces can overlap, repeat, and
 have unrelated directions. The Walsh counts are those on the pieces themselves. -/
@@ -95,13 +124,12 @@ theorem affine_cover {ι : Type*} (f : Cube n → ℝ) (hf : f ≠ 0)
   rw [perp_perp] at hy
   exact (he _ (plus_mem hy hi)).symm
 
-/-- Arbitrary accepting answer sets, allowing dependent or constant parity bits. -/
-theorem parity_cover {ι : Type*} (f : Cube n → ℝ) (hf : f ≠ 0)
-    (V : ι → Cube n → ℝ) (hw : 1 ≤ w) (hm : 1 ≤ M)
+/-- The answer fiber of a firing parity test is a flat with the required
+intrinsic sparsity, even with dependent or constant bits. -/
+lemma parity_fibers {ι : Type*} (f : Cube n → ℝ) (V : ι → Cube n → ℝ)
     (width : ∀ i, Peeling.HasWidth w (V i)) (cover : ∀ x, ∃ i, V i x = 1)
     (sparse : ∀ i, (sp (f * V i) : ℝ) ≤ M) :
-    logb 2 (sp f) ≤ 1 + logb 2 M + 2*w*(24*logb 2 (3*M) + 48*w + 1) := by
-  apply mere_cover f hf hw hm
+    ∀ x, ∃ W : Space n, dim W ≤ w ∧ (localSp f W x : ℝ) ≤ M := by
   intro x
   obtain ⟨i,hi⟩ := cover x
   obtain ⟨a,b,φ,hφ⟩ := width i
@@ -117,6 +145,14 @@ theorem parity_cover {ι : Type*} (f : Cube n → ℝ) (hf : f ≠ 0)
     have eq : ∀ r s : ZMod 2, r+s = 0 → r = s := by decide
     rw [eq _ _ h]
   rw [Pi.mul_apply,hφ,e,← hφ,hi,mul_one]
+
+/-- Arbitrary accepting answer sets, allowing dependent or constant parity bits. -/
+theorem parity_cover {ι : Type*} (f : Cube n → ℝ) (hf : f ≠ 0)
+    (V : ι → Cube n → ℝ) (hw : 1 ≤ w) (hm : 1 ≤ M)
+    (width : ∀ i, Peeling.HasWidth w (V i)) (cover : ∀ x, ∃ i, V i x = 1)
+    (sparse : ∀ i, (sp (f * V i) : ℝ) ≤ M) :
+    logb 2 (sp f) ≤ 1 + logb 2 M + 2*w*(24*logb 2 (3*M) + 48*w + 1) :=
+  mere_cover f hf hw hm (parity_fibers f V width cover sparse)
 
 end
 end AffineCoverRank.Flats

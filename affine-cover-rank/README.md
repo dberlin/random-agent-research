@@ -204,6 +204,7 @@ incidence identity and equality case without a width or independence hypothesis.
 | Theorem 5‴ | Full log bound for arbitrary affine flats with intrinsic restriction sparsities, and for arbitrary covering parity tests. | `Flats.mere_cover`, `Flats.affine_cover`, `Flats.parity_cover` | `MereCover.lean` |
 | Small representation floors | Paper bound with `w = max(1, ⌊log(s/δ)⌋)`, `M = sr/δ` and the actual restricted table rank; product bound with absolute constant 195. | `Flats.small_floor`, `Flats.small_floor_product` | `SmallFloor.lean` |
 | Theorem 6 | `P ≤ 8w₀ + log r` for the affine-piece tests; from `s ≤ C L^B`, `2^18 (w₀/δ)(8w₀ + log r) ≤ Q q(q+y)`; `log₂ x ≤ 4x^(1/4)`; `L/log(2L) ≤ 5700 Q² y`. | `cover_P_bound`, `onelog_input`, `logb_le_four_rpow`, `onelog_poly` | `ListBound.lean` |
+| Theorem 7 | Weighted power bound for actual tests of arbitrary width, strengthened to omit the multiplier `q`. Price eight in the gluing objective requires only `9/16` agreement. | `Flats.priced_cover`, `Flats.power_price`, `Flats.weighted_power` | `MereCover.lean`, `PowerPrice.lean`, `WeightedPower.lean` |
 | Lemma 22 | Rank step of the energy bound: `Σ M_ij² ≤ c · rank M` when `xᵀMMᵀx ≤ c xᵀx`; orthonormal rows restricted to columns have rank at least their squared Frobenius norm. | `rank_ge_frobenius`, `orthonormal_restrict_rank` | `Entropy.lean` |
 | Lemma 23 | From the energy bound to `Σ q_h/q ≤ 2r/β'`; Markov `q_h({q < θ}) ≤ θR`; `\|{q ≥ θ}\| ≤ 1/θ`; heavy-list mass; light fraction `≤ 5·KL` (Lemma 13). | `heavy_energy`, `heavy_markov`, `heavy_card`, `heavy_mass`, `light_le_five_kl` | `Entropy.lean` |
 | Proposition 1 | Bad-fiber Markov step; owner count (bad sums `≤ 4β/(3Tδ)`); slice bound; assembly of the general form. | `bad_fiber_mass`, `bad_sums`, `slice_arith`, `entropy_assembly` | `Entropy.lean` |
@@ -241,7 +242,7 @@ in the cover theorem or its XOR application.
 Not formalized: the alternative owner-pruning proof of Theorem 2;
 the triangular-minor proof of Lemma 11 (the energy argument is proved instead);
 the operator construction of Lemma 5 and the frequency counts of its outputs;
-Lemma 6 and the stage argument of Theorem 7; the alternative owner-based derivation of
+Lemma 6 and the alternative stage proof of Theorem 7; the alternative owner-based derivation of
 Theorems 1–2; the probabilistic part of Lemma 10;
 the general entropy identities and mixture inequality (the gain used here is proved directly);
 the alternative weighted-power argument leading to `strong_absorb`;

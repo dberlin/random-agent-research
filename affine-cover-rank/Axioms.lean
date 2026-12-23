@@ -44,6 +44,7 @@ import PacketTransversal
 import QuotientBits
 import PacketGap
 import ResidualOverlap
+import WeightedPower
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
@@ -358,3 +359,8 @@ open AffineCoverRank
 #print axioms Flats.residual_maximum
 #print axioms Flats.overlap_exit
 #print axioms Flats.residual_overlap
+#check Flats.weighted_power
+#print axioms Flats.priced_cover
+#print axioms Flats.parity_fibers
+#print axioms Flats.power_price
+#print axioms Flats.weighted_power

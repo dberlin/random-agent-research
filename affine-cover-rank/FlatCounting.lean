@@ -1,7 +1,7 @@
 import FlatMatching
 
-/-! Weighted interpolation: the mean number of simultaneous singleton cells on
-ordered triples beats three quarters of the mean local sparsity. -/
+/-! Weighted interpolation on ordered triples. The residual price `z`
+determines the agreement threshold needed for a profitable correction. -/
 namespace AffineCoverRank.Flats
 open Finset Real
 noncomputable section
@@ -137,16 +137,17 @@ private lemma amount (h : Spread U T p) (hw : ∀ i, dim (U i) ≤ w)
     change T * avg p (fun j => (dim (U j ⊓ U i) : ℝ)) ≤ _ at e''
     linarith only [e',mul_le_mul_of_nonneg_left e'' (Nat.cast_nonneg (α := ℝ) (sp (a i).g))]
 
-/-- A single lifted term cancels with probability greater than `3/4`, unless all
-positive-weight residual restrictions vanish. -/
+/-- The cancellation probability exceeds `(z+1)/(2z)`, in particular
+`3/4` at price two and `9/16` at price eight. -/
 theorem frequent (h : Spread U T p) (hw : ∀ i, dim (U i) ≤ w)
-    (hr : ∀ i, (sp (a i).g : ℝ) ≤ R) (ht : 24*logb 2 R + 48*w < T)
+    (hr : ∀ i, (sp (a i).g : ℝ) ≤ R) {z : ℝ} (hz : 0 < z)
+    (ht : 12*z*logb 2 R + 24*z*w < (z-1)*T)
     (hn : 0 < avg p (fun i => (sp (a i).g : ℝ))) :
-    ∃ u c, c ≠ 0 ∧ 3 < 4 * avg p (fun k => @ite ℝ (Hit (a k) u c) (Classical.propDecidable _) 1 0) := by
+    ∃ u c, c ≠ 0 ∧ z+1 < 2*z * avg p (fun k => @ite ℝ (Hit (a k) u c) (Classical.propDecidable _) 1 0) := by
   classical
   by_contra! hno
   let m (i : I) := (sp (a i).g : ℝ)
-  have hh (i j : I) : 4 * avg p (fun k => ((hits a i j k).card : ℝ)) ≤ 3 * m i := by
+  have hh (i j : I) : 2*z * avg p (fun k => ((hits a i j k).card : ℝ)) ≤ (z+1) * m i := by
     let u := lift (a j) (U i)
     let c := fun x => coeff (a i) x (u x)
     have e (x) (hx : x ∈ wsupp (a i).g) := hno (u x) (c x)
@@ -155,7 +156,7 @@ theorem frequent (h : Spread U T p) (hw : ∀ i, dim (U i) ≤ w)
     simp_rw [← sum_boole,mul_sum]
     rw [sum_comm]
     have h' := sum_le_sum (s := wsupp (a i).g) e
-    rw [sum_const,nsmul_eq_mul,mul_comm _ (3:ℝ)] at h'
+    rw [sum_const,nsmul_eq_mul,mul_comm _ (z+1)] at h'
     simp only [avg,mul_sum] at h'
     exact h'
   have upper := h.mono fun i => h.mono fun j => hh i j
@@ -178,7 +179,9 @@ theorem frequent (h : Spread U T p) (hw : ∀ i, dim (U i) ≤ w)
   have cy := congrArg (fun x => T*x) cycle
   have lt := mul_lt_mul_of_pos_right ht hn
   unfold m at up
-  linarith only [lo,up,sw,cy,ge,pe,lt]
+  linarith only [mul_le_mul_of_nonneg_left lo hz.le,up,lt,
+    congrArg (z * ·) sw,congrArg (z * ·) cy,
+    mul_le_mul_of_nonneg_left ge hz.le,mul_le_mul_of_nonneg_left pe hz.le]
 
 end
 end AffineCoverRank.Flats
