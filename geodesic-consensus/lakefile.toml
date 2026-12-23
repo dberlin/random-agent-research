@@ -9,4 +9,4 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "GeodesicConsensus"
-roots = ["Geodesic", "Masks", "Projection", "Segments", "Movement", "Physical", "Axioms"]
+roots = ["Geodesic", "Masks", "Projection", "Segments", "Movement", "Physical", "IntervalHull", "Axioms"]

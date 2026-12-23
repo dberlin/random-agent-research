@@ -4,6 +4,7 @@ import Projection
 import Segments
 import Movement
 import Physical
+import IntervalHull
 
 open GeodesicConsensus
 
@@ -31,3 +32,5 @@ open GeodesicConsensus
 #print axioms Swaps.budget
 #check Swaps.movement_le
 #print axioms Swaps.movement_le
+#check opposite
+#print axioms opposite

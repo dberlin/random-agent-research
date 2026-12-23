@@ -14,6 +14,8 @@ See [Fernandes and Stein, Problem 1.1 and Conjecture 1.2](https://arxiv.org/abs/
 
 `Masks.lean` and `Projection.lean` prove the labelled-mask laws and the low-start projection estimate from the fair sign law. `Segments.lean` bounds moves up to the first failed projection and prices each restart. `Movement.lean` sums the conditional costs using stationarity for each fixed chunk. `Physical.lean` derives `Swaps.movement_le` for permutations with physical interval witnesses, without assuming a move budget.
 
+`IntervalHull.lean` proves `opposite`: if all pair intervals of a family lie in a set strictly smaller than four thirds of the family, two members span its entire coordinate hull.
+
 The remaining proof must construct the matchings and live boxes, prove the noise and reset estimates, pay for the rank stages, and derive both probability laws and their quantitative bounds. The headline theorems are not yet fully machine checked.
 
 Build with `lake build`. `Axioms.lean` prints the dependencies and the two prefix extension statements.
