@@ -145,7 +145,9 @@ and shows that the image is the entire joint fiber. `Flats.halve` selects the te
 the current family and gives either a direct bound or a new family with at most half
 the previous width. `Flats.bad_answers` constructs the lists from actual column counts
 after `Flats.stabilize_budget`; `Flats.dimension_budget` controls the total paid rank.
-The cut algorithm and iteration for the ratio theorems remain open in Lean.
+`Flats.CutState.cut` charges columns at their first sparse fiber. `Flats.CutState.gap_floor`
+proves the representation gap of Lemma 14 on every subsequent subslice. The iteration
+connecting these results to the ratio theorems remains open in Lean.
 
 `Headlines.lean` proves Theorems 1 and 6 with the stated constants and the
 polynomial-piece consequence (`Flats.count_rank`, `Flats.single_log`,
@@ -228,7 +230,7 @@ Lemma 6 and the stage argument of Theorem 7; the coset decomposition and the ful
 local charge for Theorems 1–2 (the intrinsic charge on the selected coset is proved for
 the small-floor bound); Lemma 11 and the triangular minor; the probabilistic
 parts of Lemmas 10 and 12; the entropy-deficit facts and the mixture inequality; the procedure of
-Section 7.5 (cut algorithm and iteration); the step from Theorem 7 to
+Section 7.5 (iteration); the step from Theorem 7 to
 the inequality fed into `strong_absorb`; the construction of the exit data for Theorem 4′ (`ratio_bound`
 requires, only for `L ≥ 8` and `w₀ ≤ L`, `1 ≤ D₀ ≤ D_δ`, `M ≥ 1`, the two Lemma 16 bounds and the
 strict inequality of Theorem 5 at the same `K,M`, `b = ⌈2^18 J⌉`, `γ = δ/2`; it proves the ceiling
