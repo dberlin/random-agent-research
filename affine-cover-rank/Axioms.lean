@@ -40,6 +40,10 @@ import ProjectionCharge
 import LiteralCharge
 import ProjectionPacking
 import CoordinateRank
+import PacketTransversal
+import QuotientBits
+import PacketGap
+import ResidualOverlap
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
@@ -343,3 +347,14 @@ open AffineCoverRank
 #print axioms Flats.light_load
 #print axioms Flats.heavy_count
 #print axioms Flats.coordinate_rank
+#print axioms Flats.walsh_shiftFilter
+#print axioms Flats.packet_transversal
+#print axioms Flats.quotient_bits
+#print axioms Flats.walsh_packet
+#print axioms Flats.packet_point
+#print axioms Flats.packet_survival
+#print axioms Flats.packet_gap
+#check Flats.residual_overlap
+#print axioms Flats.residual_maximum
+#print axioms Flats.overlap_exit
+#print axioms Flats.residual_overlap

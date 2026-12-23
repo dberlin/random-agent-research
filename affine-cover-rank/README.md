@@ -191,7 +191,7 @@ incidence identity and equality case without a width or independence hypothesis.
 | Lemma 19 | Completion: two success strips with injective restrictions extend to one table with columns in `E` and rows in `F`. | `completion` | `ListBound.lean` |
 | Lemmas 20, 21 | Erasure, discrepancy and list-size constants; Markov's inequality, union, conditioning and eightfold amplification `2^(16−224a) ≤ 2^(−128a)`. | `intersection_arith`, `markov_finset`, `pair_failure`, `failure_amplify` | `ListBound.lean` |
 | Theorem 5 | Initial miss `(1−γ)^t ≤ 2^(−32a)`; `a = 2P` admissible; `65P ≤ 2^P`; initial list `tM ≤ 2^(2P)`; recursion step (`d' ≤ d/8`, `ℓ' ≥ 1024d'`, `ℓ' > 2a'`); terminal count; final constant `1024·65 < 2^17` (needs `P/γ ≥ 1`). | `initial_miss`, `initial_a`, `sixtyfive_le`, `initial_list`, `list_step`, `list_ratio`, `terminal_accepts`, `final_bound` | `ListBound.lean` |
-| Theorem 5′ | Expected intersection ranks to `E_i F(U_i) ≤ λ F(E)` on a finite lattice with strictly increasing modular rank; `K ≤ 2 B M/γ` with `B = 2^D`. | `overlap_supermodular`, `overlap_packet_bound` | `Overlap.lean` |
+| Theorem 5′ | Occupied cosets of the actual core, survival at a firing point, the quotient entropy cap, exact overlap maximum, packet bound, additive cost and converse. | `packet_transversal`, `packet_survival`, `packet_gap`, `quotient_bits`, `residual_maximum`, `residual_overlap` | `PacketTransversal.lean`, `PacketSurvival.lean`, `PacketGap.lean`, `QuotientBits.lean`, `ResidualMaximum.lean`, `OverlapExit.lean`, `ResidualOverlap.lean` |
 | Theorem 5″ | One-bit predicates, signed spectrum, masked energy, weighted bound, positive-weight witness, two-bit sharpness and failure of flattening at width two. | `affine_bit_mask`, `walsh_parityMask`, `walsh_flatLabel`, `flatLabel_energy`, `flatLabel_mask_energy`, `width_one_mean`, `width_one`, `width_one_sharp`, `width_two_obstruction` | `WidthOne.lean` |
 | Shared auxiliary input | Primary block count and full product Walsh support bound. | `BlockParity.primary`, `BlockParity.gluing` | `BlockParity.lean` |
 | Common allowed spectrum | Local complementary masks, full compatible line in Walsh coordinates, support, size, extremal entries and energy. | `CommonMask.balanced`, `CommonMask.rigidity`, `CommonMask.support`, `CommonMask.size`, `CommonMask.range_energy` | `CommonMask.lean` |
@@ -217,8 +217,10 @@ and `Quot.sound` (two use only `propext` and `Quot.sound`); there is no `sorry`,
 and no `native_decide`.
 
 For Theorem 5′ the Lean proof peels off the last slope first, subtracting that slope times
-the rank. It needs only a maximum at the current endpoint. The packet count, verification
-of the lattice and entropy hypotheses for the quotient, and general overlap example are on paper.
+the rank. It needs only a maximum at the current endpoint. `Flats.residual_overlap`
+uses the interval of subspaces above the core, with quotient dimension given by the
+difference in dimensions. It includes zero-dimensional quotients and tests of zero mass.
+The general example showing why the overlap condition is not automatic remains on paper.
 
 For Theorem 5″ the unnormalized transform of `flatLabel h` is `2^d` times the signs of
 `walsh h`. The mean bound allows arbitrary nonnegative weights, the witness a probability law.
