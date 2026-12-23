@@ -1,0 +1,150 @@
+#set document(title: "Deterministic additive counting for polynomial thresholds")
+#set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
+#set text(size: 11pt, font: "Libertinus Serif")
+#set par(justify: true, leading: 0.54em)
+#set heading(numbering: "1.")
+#show heading.where(level: 1): set text(size: 14pt)
+#show heading.where(level: 1): it => { counter(math.equation).update(0); it }
+#set math.equation(supplement: none)
+#set math.equation(numbering: n => { let h = counter(heading).get().first(); "(" + str(h) + "." + str(n) + ")" })
+#let avg = $bb(E)$
+#let prob = math.op("Pr")
+#let real = math.op("Re")
+
+#align(center)[#text(size: 19pt, weight: "bold", hyphenate: false)[Deterministic additive counting for polynomial thresholds]
+
+22 December 2026]
+
+*Abstract.* For an explicit list of polynomial thresholds on a product space we construct a uniform empirical list approximating the joint law of all answers in total variation. For fixed degree, time is polynomial in the input size, reciprocal error and product of the bit widths of the integer scores. Thus even a growing number of comparisons is possible at small magnitudes. We first compress products of local contractions by comparing prefixes under a common independent continuation. We then pack several Fourier progressions into the digits of one integer, paying only once for the desired precision. The argument treats ties exactly and extends to independent standard Gaussians by controlling both conventions for cumulative probabilities.
+
+= The counting problem
+
+A polynomial can vanish on almost all of the cube. Even a single monomial in bits can do so, and a small perturbation of its constant term can change the answer there. Rather than approximate the distribution of the polynomial by a smooth law, we keep the exact lattice of possible values. Its period in our construction can be exponential in the input length; only logarithmically many frequency scales will be needed.
+
+*Theorem 1 (finite counting).* Let $X$ consist of $v$ independent uniform signs, or independent uniform bits. Given an explicit monomial list for $P$ of degree at most $d$, a threshold $a$ and $0<epsilon<=1$, one can deterministically estimate
+$ prob[P(X)>=a] quad "to additive error" quad epsilon quad "in" quad (L+1\/epsilon)^(O(2^d)) quad "bit operations". $
+All coefficients, thresholds and tolerances are rationals given by binary integers with positive denominators. Here $L$ is the full encoding length plus $v+2$, including the tolerance. The answer is a rational in $[0,1]$. The degree parameter can be the maximum support size after reducing exponents by parity for signs or positive exponents to one for bits.
+
+More generally, allow sums of explicit rational tables of scope at most $d$ under any product of finite rational laws, charging the tables and laws to $L$. For $k>=1$ comparisons in either model, subtract each threshold and clear denominators within that score. Let $U_i$ bound the absolute value of integer score $S_i$, for example the sum of the maximum absolute values of its local summands. Put $b_i=min {b in bb(N):b>=2, 2^b>2U_i}$ and $B=product_i b_i$. The algorithm constructs one uniform list of supported words such that the empirical law of the $k$ answers is within $epsilon$ in total variation of their true law. Its bit cost is
+$ (L+1\/epsilon+B)^(O(2^d)). $
+Thus every Boolean combination may be evaluated afterwards to additive error $epsilon$ on the same list. The bound excludes the cost of reading that subsequent query. Constants in the exponent are absolute. There is no relative-error guarantee and no common list for a different family of polynomials. For polynomially bounded integer scores and fixed degree this is polynomial in $L+1\/epsilon$ even for $k=O(log L\/log log L)$; for bounded integer scores one can take $k=O(log L)$.
+
+*Theorem 2 (Gaussian counting).* For $v$ independent standard Gaussian coordinates, $k$ explicit polynomial comparisons of total real degree at most $d$ and a Boolean table as above, deterministic additive estimation takes bit time polynomial in $L$ and $1\/epsilon$ for each fixed $k,d$.
+
+*Context.* #link("https://www.pure.ed.ac.uk/ws/portalfiles/portal/19352407/De_Diakonikolas_ET_AL_2014_Deterministic_Approximate_Counting_for_Juntas_of_Degree_2_Polynomial_Threshold_Functions.pdf#page=3")[De, Diakonikolas and Servedio] formulate the polynomial dependence on dimension and inverse error for constant degree on the sign cube. Theorem 1 gives this dependence for explicitly encoded rational inputs, charging their actual bit lengths. Compare the separate dependence on degree and error in #link("https://arxiv.org/abs/1311.7178")[De and Servedio] and the error-dependent exponent of dimension in #link("https://doi.org/10.4230/LIPIcs.APPROX/RANDOM.2021.37")[Servedio and Tan, Theorem 2]. For a single Gaussian quadratic, polynomial dependence was already obtained by #link("https://arxiv.org/abs/1311.7105")[De, Diakonikolas and Servedio]. The Gaussian generator of #link("https://arxiv.org/abs/2504.10904")[Yao and Zhao] addresses the different requirement of fooling combinations without seeing the polynomials. Some growing families are also covered in earlier work, including #link("https://arxiv.org/pdf/1311.7115#page=2")[De, Diakonikolas and Servedio] for quadratic thresholds and #link("https://www1.cs.columbia.edu/~rocco/papers/ccc19.html")[Chattopadhyay, De and Servedio] for halfspaces. The distinction here is the joint dependence on score widths and reciprocal accuracy for arbitrary fixed degree. These comparisons are not a claim of priority.
+
+= One list for many local products
+
+Call the set of coordinates read by a factor its _scope_. A contraction is a complex number of modulus at most one. A complex rational has rational real and imaginary parts.
+
+*Theorem 3 (simultaneous empirical compression).* On an explicit product of $v$ finite rational laws let $F^1,dots,F^H$, $H>=1$, each be a product of tables of complex rational contractions of scope size at most $d$. For rational $0<rho<=1$ one can find a nonempty list $D$ of supported words, allowing repetitions, with
+$ |D|<=ceil((4H max(1,v)^2)/rho^2), quad abs(1/|D| sum_(x in D) F^u(x)-avg F^u(X))<=rho quad (1<=u<=H). $
+With $N>=2$ charging the full input including $v$ and precision, the deterministic bit cost is $(N+1\/rho)^(O(2^d))$. Empty products are one; constants, repeated factors and zeros are allowed.
+
+*Selection rule.* We first give the numerical step. For exact inner products this is the positive-weight case of #link("https://arxiv.org/abs/2611.41741")[Yin and Zhang, Section 2.2, Algorithm 1 and Proposition 4]. Suppose vectors $V_p$ in a real Hilbert space have norm at most one, weights $w_p$ form a finite probability vector, and $U=sum_p w_p V_p$. We know a table $tilde(K)$ within $gamma$ entrywise of $K_(p q)=⟨V_p,V_q⟩$. Before choice $j$ of $m$ let $c_p$ count previous selections and set $R_(j-1)=sum_p c_p V_p-(j-1)U$. Choose $q$ minimizing
+$ 2 sum_p (c_p-j w_p) tilde(K)_(p q)+tilde(K)_(q q), $ <score>
+using list order to break ties and permitting reuse. With the true table this is the increase in squared residual norm on adding $V_q-U$, up to a term independent of $q$: expand $norm(R_(j-1)+V_q-U)^2-norm(R_(j-1))^2$. The weighted average increase is $sum_q w_q norm(V_q)^2-norm(U)^2<=1$. Since $sum_p abs(c_p-j w_p)<=2j-1$, each score changes by at most $(4j-1)gamma$. Comparing the selected score to the weighted average costs at most twice this. Summing the resulting increases from $R_0=0$ gives
+$ norm(R_m/m)^2 <= 1/m + 4(1+1/m)gamma <= 1/m + 8 gamma. $ <selection>
+No positivity property of the approximate matrix is needed.
+
+*Proof of Theorem 3.* Delete zero-mass symbols. For $v=0$ use the empty word; for $d=0$ any supported word suffices. Otherwise put
+$ m=ceil((4H v^2)/rho^2), quad gamma=rho^2/(16H v^2). $
+Start with $m$ copies of the empty prefix. At coordinate $i$, extend every retained occurrence by each supported symbol. A candidate occurrence $p$ has weight $w_p=prob[X_i=p_i]\/m$. These weights sum to one.
+
+Write $y$ for the unread coordinates with their original independent law. Factor each test as
+$ F^u(p,y)=f_p^u(y) g^u(y), $
+putting all factors wholly on unread coordinates, including constants, in $g^u$. Every other factor has lost at least one coordinate upon restriction to $p$. Use $V_p=(f_p^u)_u$ with the real inner product
+$ K_(p q)=1/H sum_(u=1)^H real avg_y [f_p^u(y) overline(f_q^u(y))]. $
+This is the real inner product on the direct sum of complex $L^2$ spaces with uniform component weights. The vectors have norm at most one. For each pair and component, concatenate the restricted factors for $p$ and the conjugated restricted factors for $q$. Do not form a table on their union. The resulting single test has arity at most $d-1$. Recursively construct a list at tolerance $gamma$ for that test and compute its exact empirical mean. Averaging real parts gives entrywise error at most $gamma$; reflect one triangle to obtain the other.
+
+Retain the $m$ prefixes selected by @score, not the recursive suffix lists. By @selection the squared norm of the change in mean vector is at most $rho^2\/(H v^2)$. Each component therefore changes by at most $rho\/v$ in complex $L^2$. Multiplying the change by the omitted $g^u$ and taking expectation costs at most $rho\/v$ in modulus by Cauchy–Schwarz. Omitting this common function before computing the inner products is what made the recursive decrease possible.
+
+The weighted candidates followed by an independent suffix have exactly the previous uniform prefix list's law with an independent continuation. Thus each selection changes every full test expectation by at most $rho\/v$. Telescoping from the empty prefix to length $v$ proves the assertion, with support preserved at every extension.
+
+*Bit cost.* Put $B=N+1\/rho$ and use binary logarithms. At depth $j$ let $rho_j$ be the current tolerance and $s_j=log(1\/rho_j)$. Each nonterminal call has at most $v$ coordinates and $H$ tests (only one below the root). Hence
+$ s_(j+1)<=2s_j+log(16H v^2), quad s_j=O(2^j log B). $
+Squaring numerator and denominator and multiplying the latter by the local integer factor uses $O(2^j(N+log(2H v)))$ bits for the tolerance. At most $2^j$ restricted or conjugated copies of each original factor occur. List length $m_j$ is $B^(O(2^j))$; there are at most $N m_j$ candidates per step and at most $v H(N m_j)^2$ child calls per node, counting fresh calls even for repeated data.
+
+For each factor occurrence take the product of all entry denominators for both parts as common denominator. Multiplying these over occurrences gives one denominator for all word evaluations, of bit length polynomial in $2^j N$. Intermediate products are contractions, and summing over the list and dividing by its length adds only $O(1+log m_j)$ bits. Crucially a child returns a fresh empirical mean of its own test, not an expression involving its children's scores. Form each matrix entry and score from its operands using products of denominators, recomputing from integer multiplicities rather than past score fractions. Exact comparisons by cross multiplication and all nonrecursive work then cost at most $B^(C 2^j)$ per node for an absolute $C$, increasing it to cover branching as well. Multiplying these bounds along levels and summing over depths gives the stated cost since $sum_(j=0)^d 2^j<2^(d+1)$. $square$
+
+= Short averages on integer progressions
+
+Write $e(t)=exp(2 pi upright(i) t)$, where $upright(i)^2=-1$. We need to replace a long average of phases by a short one without knowing which score will occur. The following weighted version is related to #link("https://www.learningtheory.org/colt2010/papers/005akavia.pdf#page=3")[Akavia, Theorem 2(2)]. We give the construction to specify its uniformity and cost.
+
+*Lemma 4.* Given integer $M>=1$ and rational $0<eta<1$, one can construct a rational probability list on $0,dots,M-1$ such that for every real $theta$ its average of $e(theta x)$ differs from the uniform average by at most $eta$ in modulus. Size and bit cost are polynomial in the input bit lengths and $1\/eta$.
+
+*Proof.* Use the singleton for $M=1$. Otherwise put
+$ xi=eta/(16(1+ceil(log M))), quad K=ceil((4 ceil(log(M+1)))/xi), quad Q=ceil(32/xi^2). $
+For each of the first $K$ primes $p$, each $0<=j<p$ and each $0<=a<Q$, give weight $1\/(K p Q)$ to
+$ (floor(M j/p)+a) mod M. $
+The primes can be found by trial division up to $2u$ for $u=16(K+1)^2$. Indeed the largest binomial coefficient in row $2u$ is at least $4^u\/(2u+1)$. In the central coefficient the exponent of $p$ is the sum over $t>=1$ of $floor(2u\/p^t)-2 floor(u\/p^t)$ by counting multiples in factorials. Each summand is zero or one, so each prime contributes a power at most $2u$. Thus at least $(2u-log(2u+1))\/log(2u)>=K$ primes occur, using $log(2u+1)<=u$ and $log(2u)<=5+2K$. Enumeration and reduction therefore have the asserted cost even for large binary $M$.
+
+First consider the characters $e(r x\/M)$ for nonzero centered residues $|r|<=M\/2$. Reduction modulo $M$ does not affect them. When $|r|\/M>=xi\/32$, the independent uniform shift $a$ contributes a factor of modulus at most $1\/(2Q |r|\/M)<=xi\/2$, by geometric summation and $abs(sin(pi t))>=2|t|$ for $|t|<=1\/2$ by concavity on the positive half. Otherwise rounding $M j\/p$ down changes the phase by at most $2 pi xi\/32$. Before rounding, the average over $j$ vanishes unless $p$ divides $r$. At most $log M$ distinct primes divide $r$ since their product divides $|r|$. The resulting modulus is at most $xi\/4+2 pi xi\/32<xi$; the independent shift cannot increase it.
+
+For general $theta$ expand $e(theta x)$ on the canonical representatives in these cyclic characters, including the constant. The coefficient at $r$ is $M^(-1) sum_(x=0)^(M-1) e((theta-r\/M)x)$; inversion follows since summing $e(r(x-y)\/M)$ over $r$ gives $M$ for equal residues and zero otherwise. With $D$ the distance of $theta-r\/M$ to the nearest integer, the coefficient has modulus at most $min(1,1\/(2M D))$, interpreted as one at zero. In each shell $ell<=M D<ell+1$ there are at most four grid points, from two arcs of one grid spacing. The sum of moduli is at most
+$ 4+2 sum_(ell=1)^M 1/ell <= 16(1+ceil(log M)) $
+by grouping dyadically. Only the nonconstant terms incur error, at most $xi$ each before weighting. This proves the lemma. A shift and dilation of the progression merely multiply the phase by a constant contraction of modulus one and change $theta$. $square$
+
+= Packing the frequency scales of several thresholds
+
+Subtract each threshold and clear denominators using a common positive multiple separately for each score. The product of the displayed denominators suffices. Each resulting local integer has $O(L)$ bits with this choice. A smaller common denominator can be advantageous, especially on a uniform grid. Use the local absolute sums for $U_i$ unless a sharper bound is supplied. The corresponding $b_i$ are $O(L)$. We use normalized transforms on cyclic groups.
+
+*Lemma 5 (one joint panel).* Let $P=product_i (2b_i-1)$ and $Q=product_i (16 b_i)$. In time polynomial in $L+B+1\/epsilon$, construct a list of products of local phases independent of the requested set of output patterns. For every such set the indicator of membership has, on every input, an approximation by a complex linear combination of these products with uniform error at most $epsilon\/8$ and sum of coefficient moduli at most $P$. The coefficients need not be computed.
+
+*Proof.* For one score, write $M=2^b$ for its period. Since $abs(S)<M\/2$, testing $S>=0$ is exactly membership of $S mod M$ in the first half of the period, including zero. By the geometric sum, the constant coefficient is $1\/2$, nonzero even frequencies vanish, and the odd coefficients are
+$ c(r)=2/(M(1-e(-r\/M))). $
+For the complementary answer keep the constant and negate every other coefficient. For $1<=z<=M\/2$ the same formula extended to real $z$ gives
+$ abs(c(z))<=1/(2z), quad abs(c'(z))=pi/(M^2 sin^2(pi z\/M))<=1/z^2. $
+
+*One digit.* Use one singleton block for zero. Group positive odd $r<M\/2$ by $R<=r<2R$ for $R=1,2,4,dots,2^(b-2)$, and use conjugate blocks for negative frequencies. A positive block has $m$ frequencies $r_j=r_0+2j$, $0<=j<m$. Its contribution is the uniform average of
+$ g(j)=a_j e(r_j S\/M), quad a_j=m c(r_j). $
+The coefficients satisfy $max_j abs(a_j)<=m\/(2R)<=1\/2$ and
+$ abs(a_(m-1))+sum_(j=0)^(m-2) abs(a_(j+1)-a_j)<=1/2+m integral_R^(2R) z^(-2) dif z<=1. $
+For every real twist $theta$, the normalized Fourier transform of $g(j)e(theta j)$ on $bb(Z)_m$ has sum of moduli at most $16 b$. Indeed write the sequence $a$ as a sum of prefix indicators with coefficients given by successive differences and the terminal value. Each modulated prefix of length $h$ has coefficient at frequency $u$ bounded by $min(h\/m,1\/(2m D_u))$, where $D_u$ is the distance of $theta+2S\/M-u\/m$ to the nearest integer, using the first bound at zero. The shell sum in Lemma 4 gives at most $16(1+ceil(log m))<=16b$. This also works for conjugates and the singleton constant block.
+
+*Mixed radix.* Choose one block per score, giving one of $P$ boxes. Pack the digits into the integer $t=j_1+m_1 j_2+m_1 m_2 j_3+dots$ in $[0,D)$, $D=product_i m_i$. The product of digit functions has Fourier norm at most $Q$ on the single cyclic group $bb(Z)_D$. Indeed write $D=m D'$, $t=j+m t'$ with first digit length $m$, and frequency $u=v+D' a$ for $0<=v<D'$ and $0<=a<m$. If $G(t)=g(j)G'(t')$, then
+$ hat(G)(u)=hat(G')(v) dot 1/m sum_(j=0)^(m-1) g(j) e((-v\/D-a\/m)j). $
+Summing absolute values first over $a$ uses exactly the twisted bound; induction gives the product estimate. No coprimality is needed, and a digit of length one causes no loss.
+
+*One accuracy charge.* Apply Lemma 4 on this packed interval at $eta=epsilon\/(8 dot 2^k P Q)$. Each nonconstant Fourier character changes mean by at most $eta$, hence the box average changes by at most $eta Q$. This holds for the product associated to any one pattern, since only signs of coefficients change. Sum over at most $2^k$ accepted patterns and $P$ boxes to incur at most $epsilon\/8$ total error. Each sampled digit tuple supplies one product of phases $product_i e(r_i S_i\/M_i)$ independent of the pattern. Its scalar multiplier before list weighting has modulus at most $2^(-k)$ for each pattern, so the absolute sum after combining patterns and weighting the list is at most one per box. This proves the bound $P$.
+
+Every phase factors over the original local summands. Compute the digits by division and reduce all phase numerators modulo their periods. The packed modulus has at most $1+sum_i b_i$ bits. Since $2^k<=B$, $P<=B^2$ and $Q<=B^5$, all loops, coefficient-independent lists and inverse tolerances have the claimed cost. $square$
+
+= From the panel to a distribution
+
+*Proof of Theorem 1.* Write $s$ for the total number of summands across scores. Replace the individual phase factors by rational contractions within $nu=epsilon\/(8P(s+1))$: approximate within $nu\/4$ and divide by $1+nu\/4$. Telescoping products adds at most $P s nu<=epsilon\/8$ to the uniform error for each event. A monomial needs just its support and two possible product values. Restriction records a fixed sign or zero and removes pinned coordinates; conjugation preserves this form. Thus Theorem 3 applies without expanding each monomial to $2^d$ entries.
+
+Apply Theorem 3 once to all resulting products at $rho=epsilon\/(4P)$. For any subset of the answer patterns, the two replacements of its indicator by the same expansion, under the true and empirical laws, cost at most $2 dot epsilon\/4$. Comparing the expansion costs at most $P rho$. Hence the difference is at most $3epsilon\/4$ for every subset simultaneously, which proves the total variation bound. Evaluate the original comparisons exactly on the list; no complex coefficients appear in the output. For a single comparison $B=O(L)$.
+
+*Computing a phase.* For completeness, to reach modulus error $2^(-p)$ for a rational turn in $[0,1)$, compute $pi$ within $2^(-p-5)$ from
+$ pi=16 arctan(1\/5)-4 arctan(1\/239). $
+Twice applying the tangent doubling formula gives $tan(4 arctan(1\/5))=120\/119$; subtraction of $arctan(1\/239)$ gives tangent one in the first quadrant. Integrating the geometric expansion of $1\/(1+x^2)$ gives the alternating arctangent series, with error bounded by the first omitted term; $p+16$ terms each suffice. The angle changes by at most $2^(-p-4)$ and the phase by no more. For the approximate imaginary argument of modulus at most seven, use the exponential series through order $r-1$, $r=p+64$. Successive absolute tail terms have ratio at most one half, giving error at most
+$ 2 dot 7^r\/r! <= 2(7 exp(1)\/r)^r <= 2^(1-r), $
+where $r!>=(r\/exp(1))^r$ follows by integrating $ln x$. Powers, factorials and even products of all term denominators have polynomial bit length in $p$ and the input lengths. Choose $p$ by comparison of dyadic errors to the rational targets. Thus all steps, including table construction or two-value lookups, have the claimed bit cost. $square$
+
+
+= Independent Gaussian coordinates
+
+*Proof of Theorem 2.* When $v k d=0$ the answer is constant. Otherwise put
+$ eta=epsilon/(64v k d), quad A=ceil(4/eta), quad m=ceil((64 A^2)/eta), quad Delta=(2A)/m<=eta/(32 A). $
+Divide $[-A,A]$ into $m$ cells of length $Delta$ with rational midpoints $x_j$. Approximate $g(x_j)=exp(-x_j^2\/2)$ by rationals $a_j in [0,1]$ within $eta\/(32A)$. For $s=x_j^2\/2$ use the Taylor polynomial for $exp(-s)$ through order $r-1$, taking the least integer $r>=6s+1$ with $r>=log(32A\/eta)$. Derivatives have modulus at most one along the nonnegative segment, so the remainder is bounded by $s^r\/r!<=(exp(1)s\/r)^r<=2^(-r)$. Clip to $[0,1]$. For $s=P\/Q$ a common denominator $Q^r r!$ suffices. The midpoints have $O(log(A m+2))$ bits and the order is $O(A^2+log(A\/eta)+1)$. Exact summation and normalization of the weights therefore take polynomial bit time in the input lengths and $1\/eta$.
+
+*Two cumulative bounds.* First use the step function $g_0$ equal to $a_j$ throughout each cell and zero outside. Since $abs(g'(x))=|x| exp(-x^2\/2)<=1$, the integrated absolute error inside is at most $2A(Delta+eta\/(32A))<=eta\/8$. With $Z=integral g=sqrt(2 pi)>1$, the omitted tail divided by $Z$ is at most $1\/A^2$ by the Gaussian second moment. Thus
+$ D_0=1/Z integral abs(g_0-g)<=eta/8+1/A^2<1. $
+In particular $Z_0=integral g_0>0$. Renormalizing $g_0\/Z$ costs $abs(1-Z_0\/Z)<=D_0$ in $L^1$, so the normalized densities have total variation distance at most $D_0$.
+
+Move each cell's mass to its midpoint, giving probabilities $a_j\/sum_i a_i$. At any cut within a cell, both the strict and weak cumulative probabilities of this grid lie between the continuous step law's cumulative probabilities at the endpoints. Outside the interval the step and grid cumulatives agree. The true Gaussian density is at most one. Hence both cumulative errors are at most $D_0+Delta<eta$, even at midpoint atoms. The discrete and Gaussian laws themselves have total variation distance one.
+
+*Replacing coordinates.* Fix all but one coordinate arbitrarily, allowing earlier replacements to have placed atoms. Each polynomial minus its threshold becomes a univariate polynomial of degree at most $d$. An identically zero slice gives a constant true comparison; other constant slices also have fixed answers. The remaining polynomials have at most $k d$ distinct real roots in union. The Boolean answer $h$ is constant between roots. Starting from its leftmost value, add at each root $r$ the two terms
+$ (h_0-h_-)1_{x>=r}+(h_+-h_0)1_{x>r}, $
+where $h_-,h_0,h_+$ are the left, point and right values. This represents $h$ exactly. For example, $-(x-r)^2>=0$ needs both terms, since a grid atom at $r$ can satisfy this test alone. Each coefficient has modulus at most one, and the two tail errors are at most $eta$ by the two cumulative bounds. Conditional error is at most $2k d eta$. Independence allows averaging over the unchanged coordinates; telescoping all replacements costs at most $2v k d eta=epsilon\/32$. No roots need to be computed.
+
+Finally tabulate each monomial on its at most $d$ distinct grid coordinates using the original real-domain powers, without Boolean reductions. Each table has at most $m^d$ entries of bit length polynomial in the coefficient lengths and $d log(A m+2)$. Since $m=O(eta^(-3))$, preparation is polynomial for fixed $k,d$. Apply Theorem 1 to these tables at accuracy $epsilon\/2$. The total error is at most $epsilon\/32+epsilon\/2<epsilon$, with the claimed bit cost. $square$
+
+*Growing Gaussian combinations.* Suppose the sum of the absolute integer coefficients of each score after clearing, including the constant, is polynomial in $L$. The same empirical construction works for $k=O(log L\/log log L)$ and fixed $d$ in polynomial time in $L+1\/epsilon$. Indeed every midpoint is $(2j+1-m)A\/m$ with zero-based $j$. Clear each grid score by $m^d$, not by the product of denominators of its entries. Its magnitude is at most $(A m)^d$ times the original absolute coefficient sum. Hence $b_i=O_d(log L+log(1\/epsilon))$ with the growth constants fixed. For $a=log L$ and $x=ln(1\/epsilon)$, use
+$ (a+x)^k<=2^k(a^k+(k\/exp(1))^k exp(x)), $
+since $x^k exp(-x)$ is maximized at $k$. Thus $B$ is polynomial in $L+1\/epsilon$. The denominators of the grid probabilities are not score denominators. The replacement proof holds for every output event on the same grid, so one list again approximates the joint law in total variation.
+
+= Lean formalization
+
+`Basic.lean` proves the finite simultaneous compression step from entrywise Gram error, including the greedy score and energy estimates and restoration of a common suffix contraction. It also proves the precision and depth inequalities, product and hybrid estimates, the half-period test, transfer under uniform approximation and the two-jump bound for polynomial comparisons on one coordinate. The recursive algorithm, mixed-radix Fourier panel, Gaussian grid construction and complete bit-cost proof are on paper.
