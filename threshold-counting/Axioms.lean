@@ -8,6 +8,29 @@ import RationalSupport
 import RationalRoster
 import RationalExecute
 import RationalQueries
+import GaussianHybrid
+import GaussianPolynomial
+import GaussianAtomic
+import GaussianGrid
+
+#print axioms ThresholdCounting.Independent.replace_preserving
+#print axioms ThresholdCounting.Independent.replace_integral
+#print axioms ThresholdCounting.Independent.switch
+#print axioms ThresholdCounting.Independent.telescope
+#print axioms ThresholdCounting.Independent.slice_degree
+#print axioms ThresholdCounting.Independent.query_slice
+#print axioms ThresholdCounting.Independent.query_measurable
+#check ThresholdCounting.Independent.polynomial_product
+#print axioms ThresholdCounting.Independent.polynomial_product
+#print axioms ThresholdCounting.Grid.law_pi
+#print axioms ThresholdCounting.Grid.expectation_event
+#print axioms ThresholdCounting.Grid.used_le
+#print axioms ThresholdCounting.Grid.monomial_value
+#print axioms ThresholdCounting.Grid.query_value
+#check ThresholdCounting.Grid.estimate_error
+#print axioms ThresholdCounting.Grid.estimate_error
+#check ThresholdCounting.Grid.estimate_spec
+#print axioms ThresholdCounting.Grid.estimate_spec
 
 #print axioms ThresholdCounting.ProductPanel.active_valid
 #print axioms ThresholdCounting.ProductPanel.split

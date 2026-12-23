@@ -157,4 +157,6 @@ For rational inputs, `ProductPanel.supported_compression` checks the output of t
 
 `ProductPanel.support_iff` identifies the exact nonzero support of the rational sampling list, including repeated indices. `ProductPanel.execute_spec` applies the event expansion to the returned list. `ProductPanel.tables_spec` checks the original rational comparisons, including equality, with no supplied bounds on the cleared scores. The same run gives a supported list, the stated length and recursion bound, and error at most $3 epsilon / 4$ simultaneously for every event.
 
-The remaining step for Theorem 1 is to prove the full bit cost, including arithmetic and sampler construction. For Theorem 2, Lean checks the one-coordinate polynomial boundary estimate, not the Gaussian grid algorithm.
+For Theorem 2, `Independent.polynomial_product` proves the multivariate replacement estimate with arbitrary earlier coordinates already replaced. `Grid.expectation_event` identifies the atomic product integral with the finite event probability. `Grid.estimate_spec` applies the executable finite solver at accuracy $epsilon/2$ to an input grid satisfying the two tail bounds above. Using its proved error $3 epsilon/8$ gives total error at most $13 epsilon/32$. These proofs include constant slices, repeated variables and ties.
+
+The remaining obligations are the construction and two tail bounds of the Gaussian grid and the full bit cost of both algorithms, including arithmetic and sampler construction.

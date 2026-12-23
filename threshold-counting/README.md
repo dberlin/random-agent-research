@@ -24,7 +24,9 @@ Theorem 3 compresses local products by comparing continuations of smaller scope.
 
 `RationalRoster.lean` builds the sampled tests from the ordered comparisons, merging repeated indices and skipping zero weights; `support_iff` and `panelRoster_size` check the support and its size. `RationalExecute.lean` compiles the rational phase tables and uses the particular list's test accuracy for all events (`execute_spec`). `ProductPanel.tables_spec` in `RationalQueries.lean` certifies the output of `ProductPanel.tables` on the original rational tables. For every event the returned frequency lies in `[0,1]` and differs from its exact probability by at most `3ε/4`. The same run supplies positive support, the exact list length and the invocation bound. `solve_spec` treats summands with an explicit denominator and cap.
 
-Still needed for Theorem 1: the end-to-end bit-operation bound, including arithmetic and sampler costs. For Theorem 2, `Basic.lean` proves the one-coordinate polynomial boundary estimate, not the Gaussian grid algorithm or its full analysis.
+`GaussianHybrid.lean` and `GaussianPolynomial.lean` prove independent coordinate replacement for real polynomial comparisons, including constant slices and ties. `GaussianAtomic.lean` identifies the product of atomic laws with the finite rational event mass. `Grid.estimate_spec` in `GaussianGrid.lean` proves error at most `13ε/32` for the actual estimator on any supplied rational grid satisfying both one-dimensional tail bounds. Real powers are retained, even with repeated variables; zero exponents do not consume coordinates.
+
+Still needed for Theorem 1: the end-to-end bit-operation bound, including arithmetic and sampler costs. For Theorem 2: construct the Gaussian grid, prove its two tail bounds and account for its bit cost.
 
 ## Checks
 

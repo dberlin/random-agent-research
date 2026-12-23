@@ -14,5 +14,6 @@ roots = [
   "Panel", "Rounding", "IntegerCounting", "PrimeGrid", "Sampler", "Progressions",
   "SamplingList", "FiniteCounting", "Machin", "Taylor", "RationalTurn", "RationalLocal",
   "RationalPanel", "RationalInput", "Monomials", "RationalProduct", "RationalStep",
-  "RationalLoop", "RationalSupport", "RationalRoster", "RationalExecute", "RationalQueries", "Axioms",
+  "RationalLoop", "RationalSupport", "RationalRoster", "RationalExecute", "RationalQueries",
+  "GaussianHybrid", "GaussianPolynomial", "GaussianAtomic", "GaussianGrid", "Axioms",
 ]
