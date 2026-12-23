@@ -143,8 +143,9 @@ directly, including the large-span and inconsistent cases. `Flats.hashed_batch` 
 the simultaneous restrictions from the bad lists, proves the rank and sparsity bounds,
 and shows that the image is the entire joint fiber. `Flats.halve` selects the tests from
 the current family and gives either a direct bound or a new family with at most half
-the previous width. Establishing
-the list sizes and iterating the procedure for the ratio theorems remain open in Lean.
+the previous width. `Flats.bad_answers` constructs the lists from actual column counts
+after `Flats.stabilize_budget`; `Flats.dimension_budget` controls the total paid rank.
+The cut algorithm and iteration for the ratio theorems remain open in Lean.
 
 `Headlines.lean` proves Theorems 1 and 6 with the stated constants and the
 polynomial-piece consequence (`Flats.count_rank`, `Flats.single_log`,

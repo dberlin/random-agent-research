@@ -23,6 +23,7 @@ import SmallFloor
 import Headlines
 import Codimension
 import Halve
+import BadAnswers
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
@@ -235,3 +236,14 @@ open AffineCoverRank
 #print axioms Flats.list_bound
 #print axioms Flats.single_log
 #print axioms Flats.polynomial_pieces
+#print axioms Flats.potential_start
+#print axioms Flats.potential_mono
+#print axioms Flats.potential_super
+#print axioms Flats.stabilize
+#print axioms Flats.compatible_gain
+#print axioms Flats.cell_gain
+#print axioms Flats.residual_partition
+#print axioms Flats.residual_dim
+#print axioms Flats.bad_answers
+#print axioms Flats.stabilize_budget
+#print axioms Flats.dimension_budget
