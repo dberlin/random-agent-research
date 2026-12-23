@@ -15,6 +15,9 @@ import Signatures
 import Return
 import Refresh
 import Degree
+import Probe
+import Reset
+import ResetCost
 
 open GeodesicConsensus
 
@@ -71,3 +74,16 @@ open GeodesicConsensus
 #print axioms reciprocal_moment
 #check Refresh.high_degree
 #print axioms Refresh.high_degree
+#print axioms frozen_fair
+#print axioms probe_miss
+#check Refresh.drift_bound
+#print axioms Refresh.drift_bound
+#print axioms Refresh.return_total
+#check Refresh.reset
+#print axioms Refresh.reset
+#print axioms allowance_small
+#print axioms signature_gap
+#check Refresh.restore
+#print axioms Refresh.restore
+#check Refresh.dyadic
+#print axioms Refresh.dyadic

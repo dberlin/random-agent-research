@@ -24,6 +24,8 @@ See [Fernandes and Stein, Problem 1.1 and Conjecture 1.2](https://arxiv.org/abs/
 
 `Refresh.lean` derives a stationary proposal for every fixed chunk from the common boxes. `Degree.lean` bounds the mass of live inputs with many nonfree sites by counting disjoint changes to frozen signs and averaging their reciprocal weight over the Bernoulli masks.
 
-Still open: derive the return probability by coupling the proposal to a second probe, finish the quantitative reset, pay for the rank stages and derive both probability laws. The headline theorems are not yet fully machine checked.
+`Probe.lean`, `Reset.lean` and `ResetCost.lean` prove the independent-probe drift bound and density reset. For a dyadic inverse rate `M = 2^u ≥ 2` at least 64 times the alignment price, `Refresh.dyadic` uses `h = 1024 M² (u+1)`. From live mass at least `2^(-4h)` it fixes at most `32 (h+1) M` signs to reach density above `2^(-h)`. The constants use a dyadic choice instead of the paper’s real-valued rate.
+
+Still open: projection gain and rank stages, the total sign budget, and the two headline probability laws. The headline theorems are not yet fully machine checked.
 
 Build with `lake build`. `Axioms.lean` prints the dependencies and the two prefix extension statements.
