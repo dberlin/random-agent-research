@@ -51,7 +51,7 @@ set `Y ⊆ G` arbitrary, `r` = real rank of `(f(x+y))_{x∈X, y∈Y}`, and a fix
   codimension at most `w ≥ 1`, if each intrinsic restriction has sparsity at most `M`,
   `log K ≤ 1 + log M + 2w(24 log(3M) + 48w + 1)`. In particular a probability
   floor on the tests is unnecessary. The representation floor on the XOR table
-  yields `log k = O(log(2s/δ) log(2sr/δ))` with an absolute constant.
+  yields `log k ≤ 195 log(2s/δ) log(2sr/δ)`.
 - **Theorem 6.** For arbitrary affine pieces, with `w₀ = ⌈log(8s/δ)⌉`:
   `log k ≤ 2^18 (w₀/δ)(8w₀ + log r)`, a single logarithm of `s`. If `s ≤ C L^B` with
   `L = log(2k)`, then `log(2+r) ≥ L / (D log(2L))` with explicit `D = D(B, C, δ)`. This improves
@@ -109,6 +109,13 @@ Proposition 2 this case is as hard as the general one.
 
 ## Lean formalization
 
+`Headlines.lean` proves Theorems 1 and 6 with the stated constants and the
+polynomial-piece consequence (`Flats.count_rank`, `Flats.single_log`,
+`Flats.polynomial_pieces`). They start from the restricted table and use the
+small-floor bound rather than the earlier operator argument. `Flats.list_bound`
+proves both inequalities of Theorem 5 with `P = 10 + log(M/γ) + w`. The
+nowhere-zero improvement omitting `w` from `P` remains on paper.
+
 `Peeling.greedy_peeling` in `Peeling.lean` gives the residual squared energy and
 removed sparsity bounds at every step. `Peeling.mask_entropy` and `Peeling.width_entropy`
 in `MaskEntropy.lean` prove the Shannon bounds by first appearance and Gibbs' inequality,
@@ -134,7 +141,11 @@ incidence identity and equality case without a width or independence hypothesis.
 | Theorem 5′ | Expected intersection ranks to `E_i F(U_i) ≤ λ F(E)` on a finite lattice with strictly increasing modular rank; `K ≤ 2 B M/γ` with `B = 2^D`. | `overlap_supermodular`, `overlap_packet_bound` | `Overlap.lean` |
 | Theorem 5″ | One-bit predicates, signed spectrum, masked energy, weighted bound, positive-weight witness, two-bit sharpness and failure of flattening at width two. | `affine_bit_mask`, `walsh_parityMask`, `walsh_flatLabel`, `flatLabel_energy`, `flatLabel_mask_energy`, `width_one_mean`, `width_one`, `width_one_sharp`, `width_two_obstruction` | `WidthOne.lean` |
 | Punctured cubes, `j = w−1` | Exact law on nonzero normals, pointwise coverage, full support, product sparsity two and strict violation for every `w ≥ 2`. | `punctured_sp`, `punctured_product`, `punctured_cover` | `WidthOne.lean` |
-| Theorem 5‴, direct blocks | For `t > 16 log(3M) + w + 1` selected independent blocks, `K ≤ 2M`. The projection model is supplied; the general slicing and weighted interpolation are on paper. | `Gluing.triple_cancel`, `Gluing.minimizer_glues`, `Gluing.vanishing_lower`, `Gluing.affine_gluing` | `Gluing.lean` |
+| Theorem 5‴, direct blocks | For `t > 16 log(3M) + w + 1` selected independent blocks in the projection model, `K ≤ 2M`. | `Gluing.triple_cancel`, `Gluing.minimizer_glues`, `Gluing.vanishing_lower`, `Gluing.affine_gluing` | `Gluing.lean` |
+| Theorem 5‴, slice selection | Affine pullbacks, sparse extensions, retaining subslices, a spread law and its transfer to intrinsic coordinates. | `Flats.sp_affine`, `Flats.extend`, `Flats.subslice`, `Flats.select`, `Flats.spread_transfer` | `FlatGeometry.lean`, `FlatSelection.lean`, `FlatSlicing.lean` |
+| Theorem 5‴, weighted interpolation | Projection entropy, singleton matches on affine triples, weighted counting, interpolation and vanishing from coverage. | `Flats.bits_super`, `Flats.bits_rank`, `Flats.Spread.increment`, `Flats.triple_match`, `Flats.frequent`, `Flats.spread_gluing` | `FlatLoss.lean`, `FlatMatching.lean`, `FlatCounting.lean`, `FlatGluing.lean` |
+| Theorem 5‴ | Full log bound for arbitrary affine flats with intrinsic restriction sparsities, and for arbitrary covering parity tests. | `Flats.mere_cover`, `Flats.affine_cover`, `Flats.parity_cover` | `MereCover.lean` |
+| Small representation floors | Paper bound with `w = max(1, ⌊log(s/δ)⌋)`, `M = sr/δ` and the actual restricted table rank; product bound with absolute constant 195. | `Flats.small_floor`, `Flats.small_floor_product` | `SmallFloor.lean` |
 | Theorem 6 | `P ≤ 8w₀ + log r` for the affine-piece tests; from `s ≤ C L^B`, `2^18 (w₀/δ)(8w₀ + log r) ≤ Q q(q+y)`; `log₂ x ≤ 4x^(1/4)`; `L/log(2L) ≤ 5700 Q² y`. | `cover_P_bound`, `onelog_input`, `logb_le_four_rpow`, `onelog_poly` | `ListBound.lean` |
 | Lemma 22 | Rank step of the energy bound: `Σ M_ij² ≤ c · rank M` when `xᵀMMᵀx ≤ c xᵀx`; orthonormal rows restricted to columns have rank at least their squared Frobenius norm. | `rank_ge_frobenius`, `orthonormal_restrict_rank` | `Entropy.lean` |
 | Lemma 23 | From the energy bound to `Σ q_h/q ≤ 2r/β'`; Markov `q_h({q < θ}) ≤ θR`; `\|{q ≥ θ}\| ≤ 1/θ`; heavy-list mass; light fraction `≤ 5·KL` (Lemma 13). | `heavy_energy`, `heavy_markov`, `heavy_card`, `heavy_mass`, `light_le_five_kl` | `Entropy.lean` |
@@ -160,13 +171,22 @@ a nonuniform cover, the two-bit obstruction, and equality on two, four and six b
 For punctured cubes the non-hyperplane dimensions are proved on paper. The script checks
 all intermediate subspace dimensions on two through five bits, including the product supports.
 
-Not formalized: Lemma 1(c) (pullbacks); the pruning step of Theorem 2, the projection
+For Theorem 5‴ the Lean proof indexes one covering flat through each point. It selects
+a retaining slice by minimizing a squared penalty on the dimension constraints, with
+ties broken by codimension. A first variation yields a submodular function whose
+minimizers are closed under intersection, giving the spread law on the slice. The
+weighted interpolation argument lifts one term at a time, accounting for the signs
+of the affine restrictions. No independent-block or probability hypothesis is used
+in the cover theorem or its XOR application.
+
+Not formalized: the pruning step of Theorem 2, the projection
 decomposition and dyadic classification of Theorem 3, the exclusion and disjoint-fiber accounting
 of Lemma 14 and the first claim of Lemma 16 (for these only the arithmetic is formalized);
 `retract_char` and `inconsistent_bound` assume `sp(h(1 − e_j)) ≤ 2M` rather than deriving it;
 the operator construction of Lemma 5 and the frequency counts of its outputs;
-Lemma 6 and the stage argument of Theorem 7; the coset decomposition and the passage from the
-intrinsic fiber bound to cosets of `X`; Lemma 11 and the triangular minor; the probabilistic
+Lemma 6 and the stage argument of Theorem 7; the coset decomposition and the full masked
+local charge for Theorems 1–2 (the intrinsic charge on the selected coset is proved for
+the small-floor bound); Lemma 11 and the triangular minor; the probabilistic
 parts of Lemmas 10 and 12; the entropy-deficit facts and the mixture inequality; the procedure of
 Section 7.5 (selection, random compression, hashes, image identity); the step from Theorem 7 to
 the inequality fed into `strong_absorb`; the construction of the exit data for Theorem 4′ (`ratio_bound`

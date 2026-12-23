@@ -15,6 +15,8 @@ import SpectralTail
 import Spectrum
 import MaskEntropy
 import Incidence
+import SmallFloor
+import Headlines
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
@@ -31,6 +33,21 @@ open AffineCoverRank
 #print axioms Gluing.push_walsh_zero
 #print axioms Gluing.direct_sum_cover
 #print axioms Gluing.affine_gluing
+#print axioms Flats.sp_affine
+#print axioms Flats.subslice
+#print axioms Flats.select
+#print axioms Flats.spread_transfer
+#print axioms Flats.bits_super
+#print axioms Flats.bits_rank
+#print axioms Flats.Spread.increment
+#print axioms Flats.triple_match
+#print axioms Flats.frequent
+#print axioms Flats.spread_gluing
+#print axioms Flats.mere_cover
+#print axioms Flats.affine_cover
+#print axioms Flats.parity_cover
+#print axioms Flats.small_floor
+#print axioms Flats.small_floor_product
 
 #print axioms sum_chi
 #print axioms walsh_inversion
@@ -167,3 +184,7 @@ open AffineCoverRank
 #print axioms Peeling.width_entropy
 #print axioms Incidence.identity
 #print axioms Incidence.rigidity
+#print axioms Flats.count_rank
+#print axioms Flats.list_bound
+#print axioms Flats.single_log
+#print axioms Flats.polynomial_pieces
