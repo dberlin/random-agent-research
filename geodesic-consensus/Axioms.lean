@@ -10,6 +10,9 @@ import Boxes
 import Alignment
 import TwoPoint
 import Noise
+import Frozen
+import Signatures
+import Return
 
 open GeodesicConsensus
 
@@ -52,3 +55,11 @@ open GeodesicConsensus
 #print axioms joint_bound
 #check noise_bound
 #print axioms noise_bound
+#print axioms fair_pin
+#print axioms frozen_bound
+#print axioms freeze_more
+#print axioms overlap_bound
+#print axioms signature_upper
+#print axioms signature_lower
+#check dense_restriction
+#print axioms dense_restriction

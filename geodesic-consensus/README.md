@@ -20,6 +20,8 @@ See [Fernandes and Stein, Problem 1.1 and Conjecture 1.2](https://arxiv.org/abs/
 
 `TwoPoint.lean` proves the scalar two-point power inequality and its bilinear form. `Noise.lean` tensorizes the latter for pairs of events, then proves `noise_bound`: the probability of simultaneous membership in a fixed event of mass M before and after rate-t resampling is at most `M^(2/(2-t))`.
 
-The remaining proof must control the frozen signatures, reset the live density, pay for the rank stages, and derive both probability laws and their quantitative bounds. The headline theorems are not yet fully machine checked.
+`Frozen.lean`, `Signatures.lean` and `Return.lean` compare fixed-subcube noise to the draw freezing all source flags. `dense_restriction` extracts a high-density pinning from a lower bound on the probability that both ends retain enough common flags. The upper and lower signature sums use the same unconditioned law.
+
+Still open: derive that return probability from live-box refresh and degree control, finish the quantitative reset, pay for the rank stages and derive both probability laws. The headline theorems are not yet fully machine checked.
 
 Build with `lake build`. `Axioms.lean` prints the dependencies and the two prefix extension statements.
