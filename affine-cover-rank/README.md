@@ -61,6 +61,10 @@ set `Y ⊆ G` arbitrary, `r` = real rank of `(f(x+y))_{x∈X, y∈Y}`, and a fix
 - **Corollary 3.** For sign labels with `log k ≥ αn` and `s` polynomial in `n` (or codimension
   `O(log n)`), deterministic communication is `O(log(2+r) log log(4+r))`; this replaces the
   `(log log)²` of Corollary 1 by `log log`.
+- **Greedy peeling.** With pointwise coverage `γ`, masks on `w` arbitrary parity bits
+  and masked sparsity at most `M`, the normalized squared Walsh spectrum has
+  `H ≤ log M + (h₂(γ) + (1−γ)w)/γ`. Keeping `M Σ_{j<t} 2^{wj}` frequencies
+  leaves at most `(1−γ)^t` relative squared error. This is not an exact support bound.
 - **Theorem 8 (spectral entropy).** For a sign label let `p = f̂²` (a probability distribution by
   Parseval) and `H(p) ≤ log k` its Shannon entropy in bits. Then, with `w₀ = ⌈log(8s/δ)⌉`,
   `H(p) ≤ log r + log L + w₀ + log(1/δ) + 6 + 5.76 (w₀ L²/δ)^{1/3}`, and for `θ ∈ (0, 1/2)`,
@@ -100,6 +104,9 @@ large support, e.g. `χ_u (1 − 2·1_D)` with `D` of small density and many non
 Proposition 2 this case is as hard as the general one.
 
 ## Lean formalization
+
+`Peeling.greedy_peeling` in `Peeling.lean` gives the residual squared energy and
+removed sparsity bounds at every step. The majorization and entropy step is on paper.
 
 | Paper | Statement | Lean theorem | File |
 |---|---|---|---|

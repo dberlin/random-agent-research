@@ -8,6 +8,7 @@ import ListBound
 import Overlap
 import WidthOne
 import Gluing
+import Peeling
 import Ratio
 import Entropy
 import SpectralTail
@@ -149,3 +150,11 @@ open AffineCoverRank
 #print axioms entropy_of_tail_ineq
 #print axioms ent_power
 #print axioms ent_comm
+#print axioms Peeling.sp_pullback
+#print axioms Peeling.HasWidth.sp_compl
+#print axioms Peeling.weighted_choice
+#print axioms Peeling.residual_energy
+#print axioms Peeling.residual_sp
+#print axioms Peeling.removed_sum
+#print axioms Peeling.removed_sp
+#print axioms Peeling.greedy_peeling

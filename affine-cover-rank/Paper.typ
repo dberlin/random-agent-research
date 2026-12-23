@@ -510,6 +510,24 @@ The trivial protocol uses $n + 1$ bits, and the lower bound $max(1, log r)$ is t
 
 = Spectral entropy: Theorems 8 and 9
 
+*An additive width bound for masks.* In the setting of Theorem 5 let $p$ be the squared Walsh coefficients of $h$ divided by $norm(h)_2^2$. Unlike the representation-floor theorems below, the following estimate has no row or column sets. It treats arbitrary dependencies among the parities of different tests.
+
+*Proposition (greedy peeling).* Put $q=1-gamma$ and let $b>=1$ bound the sparsities of all complementary masks of positive weight; $b=2^w$ suffices. For the decreasing rearrangement $p^*$, padded with zeros, put $L_t=M sum_(j=0)^(t-1)b^j$ with $M,b$ positive integers. Then for all integers $t>=0$,
+$ sum_(i>L_t) p_i^* <= q^t, quad H(p) <= log M + (h_2(gamma)+q log b)/gamma, $
+where $h_2$ is binary entropy. In particular the width costs at most $w(1-gamma)\/gamma$ bits beyond the terms independent of $w$. At $gamma=1$ a positive-weight mask is identically one, so $K<=M$. The same conclusion holds at width zero.
+
+_Proof._ Assume $0<gamma<1$. Start at $r_0=h$. At step $j$ choose a positive-weight mask $V$ removing at least a $gamma$ fraction of the current squared norm. This is possible because averaging $norm(r_j V)_2^2$ over the masks gives at least $gamma norm(r_j)_2^2$. Call this mask $V_(j+1)$ and put $r_(j+1)=r_j(1-V_(j+1))$. Disjointness in the physical domain gives $norm(r_t)_2^2<=q^t norm(h)_2^2$. Moreover
+$ r_j-r_(j+1)=(h V_(j+1)) product_(l=1)^j(1-V_l) $
+has sparsity at most $M b^j$ by convolution. Thus $h-r_t$ is an $L_t$-term approximant. Parseval and optimality of retaining the largest coefficients give the tail estimate. In particular this is a squared-error guarantee; one cannot infer that all other coefficients vanish.
+
+Compare with the decreasing law $z$ consisting of blocks $j>=0$ of length $M b^j$ and mass $gamma q^j$, spread uniformly within each block. At every block endpoint the prefix mass of $p^*$ dominates that of $z$. Between endpoints, the interpolated prefix mass for $p^*$ is concave and that for $z$ is linear, so the domination holds everywhere. Thus for each $u>0$,
+$ sum_i max(p_i-u,0)>=sum_i max(z_i-u,0), $
+by maximizing prefix mass minus prefix length times $u$. Subtracting from one gives the reverse inequality for the sums of $min(p_i,u)$. For $alpha>1$ integrate the first inequality against $alpha(alpha-1)u^(alpha-2) dif u$ on the positive half-line; for $0<alpha<1$ integrate the second against $alpha(1-alpha)u^(alpha-2) dif u$. Each atom contributes its $alpha$th power. Summing the geometric series therefore gives
+$ H_alpha(p)<=log M + 1/(1-alpha) log (gamma^alpha/(1-b^(1-alpha)q^alpha)) $
+whenever $alpha>log b\/(log b-log q)$ and $alpha!=1$, where $H_alpha(p)=log(sum_i p_i^alpha)\/(1-alpha)$. The limit at one gives the claimed Shannon bound. $square$
+
+*Exact support versus energy.* For $b>1$, truncate $z$ after $N$ blocks and renormalize. All prefix masses can only increase, but support grows to $L_N$ and the power sum diverges with $N$ at every positive order at or below the displayed threshold. Each finite profile is realizable by padding to a power of two and taking the inverse Walsh transform of the square roots. This is a limitation of the tail estimate alone: no masks are claimed for those profiles. Theorem 5‴ supplies an exact bound, but not an additive width cost for $log K$.
+
 In this section $f$ is a sign label, so $sum_xi hat(f)(xi)^2 = bb(E) f^2 = 1$ and $p = hat(f)^2$ is a probability distribution; entropies are Shannon entropies in bits. We use two standard facts. If frequencies are grouped into classes of at most $2^e$ elements and $p'$ is the induced distribution on classes, then $H(p) <= H(p') + e$ (chain rule). The entropy of the uniform mixture of $m$ distributions is at most $log m$ plus the average of their entropies (for a uniform index $e$ and an outcome $gamma$, $H(gamma) <= H(e, gamma) = H(e) + H(gamma | e)$).
 
 == Energy and heavy lists on one piece
@@ -609,6 +627,8 @@ In the padded instance Theorems 8 and 9 give nothing, since $H(p') < 4$ while $L
 For full XOR functions the rank of the communication matrix equals the Fourier sparsity, and the log-rank conjecture of Lovász and Saks \[6\] specializes to the question whether deterministic communication is polylogarithmic in sparsity; see Tsang, Wong, Xie and Zhang \[2\], Montanaro and Osborne \[3\], Zhang and Shi \[4\], Hatami, Hosseini and Lovett \[8\] and Sanyal \[13\] for structural results relating sparsity, parity decision trees and protocols. Hatami, Hosseini, Lovett and Ostuni \[14\] construct Boolean functions refuting two conjectures (of Montanaro and Osborne, and of Mande and Sanyal) asserting strong additive structure of the Fourier support, which had been proposed as routes to improve Lovett's bound for XOR functions. Lovett \[7\] proved $D = O(sqrt(r) log r)$ for all Boolean matrices, building on Nisan and Wigderson \[5\]. For the iterated Sort functions \[1, 12\] parity decision tree depth is superlinear in log sparsity, and Göös, Pitassi and Watson \[9\] gave the first superlinear separation between communication and log-rank for general matrices. Our setting is different: the table is a submatrix of an XOR matrix cut out by a union of affine row pieces and an arbitrary column set with a representation floor, and the question is how much of the sparsity survives as rank. We are not aware of earlier bounds of the form of Theorems 1 to 6 and 8 for such restricted tables. Lemma 24 is an instance of the standard bound of rank by the ratio of the squared Frobenius and operator norms, and Theorem 9 is a direct consequence of it for the Fourier entropy; we have not seen it stated for restricted XOR tables, but we make no claim that the argument is new.
 
 = Lean formalization
+
+`Peeling.lean` proves the weighted choice and the two simultaneous bounds for the greedy approximants with $b=2^w$. The decreasing rearrangement, entropy comparison and Rényi conclusions are on paper.
 
 The Lean 4 / Mathlib files (namespace `AffineCoverRank`) formalize the finite and algebraic core. $bb(F)_2^d$ is `Cube d := Fin d → ZMod 2`, characters are `chi u x`, the unnormalized Walsh transform is `walsh g u = ∑ x, g x * chi u x`, and `sp g` is the cardinality of its support `wsupp g`. All listed theorems use only `propext`, `Classical.choice` and `Quot.sound` (the file `Axioms.lean` prints them); there is no `sorry`, no added axiom and no `native_decide`.
 

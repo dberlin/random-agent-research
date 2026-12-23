@@ -780,6 +780,35 @@ def check_width_one():
     return "width one ok: 625 spectra × 8 masks, weighted cover and width-two obstruction"
 
 
+def check_peeling():
+    """Cover by dependent parities, including uneven and complete coverage."""
+    points = range(32)
+    masks = [[int(chi(u, x) == a or chi(v, x) == b) for x in points]
+             for u, v, a, b in [(1, 2, 1, -1), (3, 1, 1, 1), (2, 3, -1, -1)]]
+    masks.append([int(chi(1, x) == -1) for x in points])
+    for family in (masks, [[1]*32], masks+[[1]*32]):
+        gamma = min(Q(sum(col), len(family)) for col in zip(*family))
+        assert gamma > 0
+        for h in ([1+x % 7 for x in points], [int(x > 0) for x in points],
+                  [chi(7, x) + chi(13, x) for x in points]):
+            energy = lambda f: sum(y*y for y in f)
+            terms = max(sp([a*b for a, b in zip(h, mask)]) for mask in family)
+            squares = sorted((y*y for y in walsh(h)), reverse=True)
+            total = sum(squares)
+            residual = list(h)
+            for t in range(5):
+                budget = terms*(4**t-1)//3
+                assert energy(residual) <= (1-gamma)**t * energy(h)
+                assert sp([x-y for x, y in zip(h, residual)]) <= budget
+                assert sum(squares[budget:]) <= (1-gamma)**t * total
+                selected = max(family, key=lambda m: sum(b*a*a for b, a in zip(m, residual)))
+                residual = [a*(1-b) for a, b in zip(residual, selected)]
+            q = 1-gamma
+            ent = lambda ps: -sum(p*math.log2(p) for p in ps if p)
+            assert ent([Q(s, total) for s in squares]) <= math.log2(terms)+(ent([q, gamma])+2*q)/gamma + 1e-10
+    return "peeling: dependent masks, exact tails and complete coverage"
+
+
 def check_gluing():
     """Reconstruct pair lifts from three restrictions at a common translated origin."""
     seen = set()
@@ -1077,7 +1106,7 @@ if __name__ == "__main__":
                lambda: check_affine(rng), check_first_hits, lambda: check_coordinate(rng),
                check_sort, constants, check_compatible_counts, lambda: check_bad_atoms(rng),
                lambda: check_retraction(rng), strong_constants, lambda: check_lists(rng), check_width_one,
-               check_punctured_covers, check_gluing, lambda: check_spectral_entropy(rng),
+               check_punctured_covers, check_gluing, check_peeling, lambda: check_spectral_entropy(rng),
                lambda: check_tail_entropy(rng)):
         t0 = time.time()
         msg = fn()
