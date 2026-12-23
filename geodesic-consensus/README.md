@@ -1,0 +1,17 @@
+# Geodesic instability of binary consensus
+
+[Paper](Paper.pdf) · [Typst source](Paper.typ)
+
+A Boolean rule must take opposite values on the radius-`T` balls around the two constant words. From each start, maximize the number of colour changes over orders that flip each bit once. For every `1 ≤ T < N/2`, the expected maximum is `Ω(T^(1/5) / log₂(2T)^(2/5))` on the uniform cube and on every uniform layer `|N−2w| ≤ T/2`. Theorem 1 also gives a strict lower-tail estimate. It does not assert the conjectured `2T+1` worst-case value or a bound at every start.
+
+The block theorem gives two distinct deductions. Complementary pairs keep a prescribed layer fixed. The whole-cube bound follows directly by taking singleton blocks, allowing a mark to equal a sign; it needs no concentration loss outside the central layers.
+
+See [Fernandes and Stein, Problem 1.1 and Conjecture 1.2](https://arxiv.org/abs/1102.4100) for the model and conjecture.
+
+## Lean scope: partial
+
+`Geodesic.lean` defines actual physical bit flips, counts consecutive changes and maximizes over full permutations. `prefix_le` completes any nonrepeating prefix. `Reached` records the existence of a single origin and a prefix confined to retired bits. `Reached.bound` caps its rank by the original low-start bound. `Reached.extend` proves the endpoint-discrepancy rule for fresh bits, including zero flips; `Reached.via` earns two changes through a physical interval witness.
+
+The remaining proof must bound movement from low-start projection, obtain simultaneous live boxes, prove the noise and reset estimates, pay for the rank stages, and derive both probability laws and their quantitative bounds. The headline theorems are not yet fully machine checked.
+
+Build with `lake build`. `Axioms.lean` prints the dependencies and the two prefix extension statements.
