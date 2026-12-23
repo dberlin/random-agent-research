@@ -26,7 +26,9 @@ Theorem 3 compresses local products by comparing continuations of smaller scope.
 
 `GaussianHybrid.lean` and `GaussianPolynomial.lean` prove independent coordinate replacement for real polynomial comparisons, including constant slices and ties. `GaussianAtomic.lean` identifies the product of atomic laws with the finite rational event mass. `Grid.estimate_spec` in `GaussianGrid.lean` proves error at most `13ε/32` for the actual estimator on any supplied rational grid satisfying both one-dimensional tail bounds. Real powers are retained, even with repeated variables; zero exponents do not consume coordinates.
 
-Still needed for Theorem 1: the end-to-end bit-operation bound, including arithmetic and sampler costs. For Theorem 2: construct the Gaussian grid, prove its two tail bounds and account for its bit cost.
+`GaussianWeights.lean` computes the positive rational inverse-power weights. `GaussianCells.lean` and `GaussianMass.lean` prove the standard-normal quadrature, truncation and normalization estimates. `GaussianExecute.lean` bounds both ray errors, including a cut at a midpoint atom. `Normal.estimate_spec` proves the `13ε/32` guarantee against the actual independent standard Gaussian integral, with no grid or approximation hypotheses.
+
+Still needed for both full running-time theorems: end-to-end bit-operation bounds, including arithmetic and sampler construction.
 
 ## Checks
 

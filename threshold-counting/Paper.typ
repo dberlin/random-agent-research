@@ -125,19 +125,23 @@ where $r!>=(r\/exp(1))^r$ follows by integrating $ln x$. Powers, factorials and 
 
 = Independent Gaussian coordinates
 
-*Proof of Theorem 2.* When $v k d=0$ the answer is constant. Otherwise put
-$ eta=epsilon/(64v k d), quad A=ceil(4/eta), quad m=ceil((64 A^2)/eta), quad Delta=(2A)/m<=eta/(32 A). $
-Divide $[-A,A]$ into $m$ cells of length $Delta$ with rational midpoints $x_j$. Approximate $g(x_j)=exp(-x_j^2\/2)$ by rationals $a_j in [0,1]$ within $eta\/(32A)$. For $s=x_j^2\/2$ use the Taylor polynomial for $exp(-s)$ through order $r-1$, taking the least integer $r>=6s+1$ with $r>=log(32A\/eta)$. Derivatives have modulus at most one along the nonnegative segment, so the remainder is bounded by $s^r\/r!<=(exp(1)s\/r)^r<=2^(-r)$. Clip to $[0,1]$. For $s=P\/Q$ a common denominator $Q^r r!$ suffices. The midpoints have $O(log(A m+2))$ bits and the order is $O(A^2+log(A\/eta)+1)$. Exact summation and normalization of the weights therefore take polynomial bit time in the input lengths and $1\/eta$.
+*Proof of Theorem 2.* Put
+$ eta=epsilon/(64 max(1,v k d)), quad A=ceil(4/eta), quad m=16 A^3, quad Delta=(2A)/m=1/(8 A^2). $
+Divide $[-A,A)$ into $m$ half-open cells with midpoints $x_j=(2j+1-m)A\/m$, starting at $j=0$. Put $g(x)=exp(-x^2\/2)$ and $p=16 A^2$. At a midpoint $x$ take the positive rational weight
+$ a(x)=(1+u)^(-2p), quad u=x^2/(4p). $
+Writing $b=1\/(1+u)$ and $c=exp(-u)$ gives $0<c<=b$ and $b-c<=b u^2$, by $exp(t)>=1+t$ at $t=u,-u$. Telescoping powers and using $(1+u)^p>=p u$ gives
+$ 0<=a(x)-g(x)<=2p b^(2p) u^2<=2\/p=Delta. $
+The zero case is exact. With $x=P\/m$ the weight is $(4p m^2\/(4p m^2+P^2))^(2p)$; numerator and denominator have $O(p log(A m+2))$ bits. Even using the product of all denominators, computing and normalizing the weights takes polynomial bit time in $1\/eta$ and the input lengths.
 
-*Two cumulative bounds.* First use the step function $g_0$ equal to $a_j$ throughout each cell and zero outside. Since $abs(g'(x))=|x| exp(-x^2\/2)<=1$, the integrated absolute error inside is at most $2A(Delta+eta\/(32A))<=eta\/8$. With $Z=integral g=sqrt(2 pi)>1$, the omitted tail divided by $Z$ is at most $1\/A^2$ by the Gaussian second moment. Thus
-$ D_0=1/Z integral abs(g_0-g)<=eta/8+1/A^2<1. $
-In particular $Z_0=integral g_0>0$. Renormalizing $g_0\/Z$ costs $abs(1-Z_0\/Z)<=D_0$ in $L^1$, so the normalized densities have total variation distance at most $D_0$.
+*Two cumulative bounds.* Let $Z=sqrt(2 pi)>1$. The Gaussian density is bounded by one, and $abs(g'(x))=|x| exp(-x^2\/2)<=1$. Thus on any union of cells the difference between Gaussian mass and the sum of the proxies $Delta a(x_j)\/Z$ is at most $m dot 2 Delta^2=1\/(2A)$. By the Gaussian second moment the omitted tails cost at most $1\/A^2$. In particular the sum of all proxies differs from one by at most $1\/(2A)+1\/A^2$. Dividing by that sum changes the mass of any subcollection by at most the same amount, since its normalized mass is at most one.
 
-Move each cell's mass to its midpoint, giving probabilities $a_j\/sum_i a_i$. At any cut within a cell, both the strict and weak cumulative probabilities of this grid lie between the continuous step law's cumulative probabilities at the endpoints. Outside the interval the step and grid cumulatives agree. The true Gaussian density is at most one. Hence both cumulative errors are at most $D_0+Delta<eta$, even at midpoint atoms. The discrete and Gaussian laws themselves have total variation distance one.
+For either ray $[r,infinity)$ or $(r,infinity)$, take the cells whose midpoints lie in the ray. Within the mesh, disagreement with this union is confined to $[r-Delta,r+Delta]$. Adding the omitted tails and both preceding errors gives
+$ 2 Delta+1\/A+2\/A^2<=4\/A<=eta. $
+This includes a cut at an atom. The discrete and Gaussian laws themselves have total variation distance one.
 
 *Replacing coordinates.* Fix all but one coordinate arbitrarily, allowing earlier replacements to have placed atoms. Each polynomial minus its threshold becomes a univariate polynomial of degree at most $d$. An identically zero slice gives a constant true comparison; other constant slices also have fixed answers. The remaining polynomials have at most $k d$ distinct real roots in union. The Boolean answer $h$ is constant between roots. Starting from its leftmost value, add at each root $r$ the two terms
 $ (h_0-h_-)1_{x>=r}+(h_+-h_0)1_{x>r}, $
-where $h_-,h_0,h_+$ are the left, point and right values. This represents $h$ exactly. For example, $-(x-r)^2>=0$ needs both terms, since a grid atom at $r$ can satisfy this test alone. Each coefficient has modulus at most one, and the two tail errors are at most $eta$ by the two cumulative bounds. Conditional error is at most $2k d eta$. Independence allows averaging over the unchanged coordinates; telescoping all replacements costs at most $2v k d eta=epsilon\/32$. No roots need to be computed.
+where $h_-,h_0,h_+$ are the left, point and right values. This represents $h$ exactly. For example, $-(x-r)^2>=0$ needs both terms, since a grid atom at $r$ can satisfy this test alone. Each coefficient has modulus at most one, and the two tail errors are at most $eta$ by the two cumulative bounds. Conditional error is at most $2k d eta$. Independence allows averaging over the unchanged coordinates; telescoping all replacements costs at most $2v k d eta<=epsilon\/32$. No roots need to be computed.
 
 Finally tabulate each monomial on its at most $d$ distinct grid coordinates using the original real-domain powers, without Boolean reductions. Each table has at most $m^d$ entries of bit length polynomial in the coefficient lengths and $d log(A m+2)$. Since $m=O(eta^(-3))$, preparation is polynomial for fixed $k,d$. Apply Theorem 1 to these tables at accuracy $epsilon\/2$. The total error is at most $epsilon\/32+epsilon\/2<epsilon$, with the claimed bit cost. $square$
 
@@ -159,4 +163,4 @@ For rational inputs, `ProductPanel.supported_compression` checks the output of t
 
 For Theorem 2, `Independent.polynomial_product` proves the multivariate replacement estimate with arbitrary earlier coordinates already replaced. `Grid.expectation_event` identifies the atomic product integral with the finite event probability. `Grid.estimate_spec` applies the executable finite solver at accuracy $epsilon/2$ to an input grid satisfying the two tail bounds above. Using its proved error $3 epsilon/8$ gives total error at most $13 epsilon/32$. These proofs include constant slices, repeated variables and ties.
 
-The remaining obligations are the construction and two tail bounds of the Gaussian grid and the full bit cost of both algorithms, including arithmetic and sampler construction.
+`Normal.estimate_spec` constructs the rational weights, proves the two cumulative bounds (including atoms), and obtains the same guarantee against the product of standard Gaussian laws without assuming a grid. What remains for both running-time theorems is the full bit cost, including arithmetic and sampler construction.

@@ -12,6 +12,20 @@ import GaussianHybrid
 import GaussianPolynomial
 import GaussianAtomic
 import GaussianGrid
+import GaussianWeights
+import GaussianCells
+import GaussianMass
+import GaussianExecute
+
+#print axioms ThresholdCounting.Normal.approx_error
+#print axioms ThresholdCounting.Normal.rawWeight_error
+#print axioms ThresholdCounting.Normal.shape_lipschitz
+#print axioms ThresholdCounting.Normal.outside
+#print axioms ThresholdCounting.Normal.quadrature
+#print axioms ThresholdCounting.Normal.normalized_error
+#print axioms ThresholdCounting.Normal.ray
+#check ThresholdCounting.Normal.estimate_spec
+#print axioms ThresholdCounting.Normal.estimate_spec
 
 #print axioms ThresholdCounting.Independent.replace_preserving
 #print axioms ThresholdCounting.Independent.replace_integral

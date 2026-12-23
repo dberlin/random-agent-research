@@ -15,5 +15,6 @@ roots = [
   "SamplingList", "FiniteCounting", "Machin", "Taylor", "RationalTurn", "RationalLocal",
   "RationalPanel", "RationalInput", "Monomials", "RationalProduct", "RationalStep",
   "RationalLoop", "RationalSupport", "RationalRoster", "RationalExecute", "RationalQueries",
-  "GaussianHybrid", "GaussianPolynomial", "GaussianAtomic", "GaussianGrid", "Axioms",
+  "GaussianHybrid", "GaussianPolynomial", "GaussianAtomic", "GaussianGrid", "GaussianWeights",
+  "GaussianCells", "GaussianMass", "GaussianExecute", "Axioms",
 ]
