@@ -2,6 +2,9 @@ import Monomials
 import SamplingList
 import RationalGreedy
 import RationalProduct
+import RationalStep
+import RationalLoop
+import RationalSupport
 
 #print axioms ThresholdCounting.ProductPanel.active_valid
 #print axioms ThresholdCounting.ProductPanel.split
@@ -9,6 +12,23 @@ import RationalProduct
 #print axioms ThresholdCounting.ProductPanel.child_value
 #print axioms ThresholdCounting.ProductPanel.child_length
 #print axioms ThresholdCounting.ProductPanel.realMean_cast
+#print axioms ThresholdCounting.Roster.cache_eq
+#print axioms ThresholdCounting.ProductPanel.kernel_error
+#print axioms ThresholdCounting.ProductPanel.step_error
+#print axioms ThresholdCounting.ProductPanel.count_eq
+#print axioms ThresholdCounting.ProductPanel.loop_error
+#print axioms ThresholdCounting.Roster.cache_cost
+#print axioms ThresholdCounting.ProductPanel.step_cost
+#print axioms ThresholdCounting.ProductPanel.loop_cost
+#print axioms ThresholdCounting.ProductPanel.compress_cost
+#check ThresholdCounting.ProductPanel.compress_cost_bound
+#print axioms ThresholdCounting.ProductPanel.compress_cost_bound
+#check ThresholdCounting.ProductPanel.compress_error
+#print axioms ThresholdCounting.ProductPanel.compress_error
+#print axioms ThresholdCounting.ProductPanel.repair_pos
+#print axioms ThresholdCounting.ProductPanel.repair_law
+#check ThresholdCounting.ProductPanel.supported_compression
+#print axioms ThresholdCounting.ProductPanel.supported_compression
 
 #print axioms ThresholdCounting.score_error
 #print axioms ThresholdCounting.greedy_exists

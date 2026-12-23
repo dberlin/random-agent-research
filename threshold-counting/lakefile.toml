@@ -13,5 +13,6 @@ roots = [
   "Basic", "Recursive", "RationalGreedy", "Packing", "Counting", "Fourier", "Digits", "Blocks",
   "Panel", "Rounding", "IntegerCounting", "PrimeGrid", "Sampler", "Progressions",
   "SamplingList", "FiniteCounting", "Machin", "Taylor", "RationalTurn", "RationalLocal",
-  "RationalPanel", "RationalInput", "Monomials", "RationalProduct", "Axioms",
+  "RationalPanel", "RationalInput", "Monomials", "RationalProduct", "RationalStep",
+  "RationalLoop", "RationalSupport", "Axioms",
 ]

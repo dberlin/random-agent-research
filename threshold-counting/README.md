@@ -8,7 +8,7 @@ Theorem 3 compresses local products by comparing continuations of smaller scope.
 
 ## Formal scope
 
-**Partial.** `Recursive.lean` proves the accuracy and list length of Theorem 3 (`recursive_compression`) for finite product laws on supported alphabets. It splits local products, recursively estimates the Gram entries at smaller scope, realizes greedy counts as a list and proves the prefix hybrid identity. This is an existence proof using classical choices, not an executable tie-broken rational algorithm. `calls_bound` bounds the full-matrix invocation recurrence, not the bit cost of an implementation.
+**Partial.** Theorem 3 now has an executable rational compressor. `ProductPanel.supported_compression` in `RationalSupport.lean` proves positive support and simultaneous error at most `ρ` on the returned occurrences for every ordered finite panel of valid products. `RationalLoop.lean` proves the exact list length (`count_eq`), prefix and full error (`loop_error`, `compress_error`) and the counted program's invocation recurrence (`compress_cost`) and bound (`compress_cost_bound`). `Recursive.lean` supplies the real-law existence theorem and the numerical bound on that recurrence. Invocation counts are not bit costs.
 
 `FiniteCounting.lean` (`integer_counting`) proves the supported-list conclusion for arbitrary sums of local **integer** tables under finite product laws, including zero-mass symbols. The input scores already include subtraction of the thresholds. A Lean width parameter `b i` represents paper width `b i + 2`; the range condition is `|Sᵢ| < 2^(b i + 1)`. Equality at zero is accepted. One nonempty list works for every Boolean event with error at most `3ε/4`. The theorem bounds the sampled panel size and the invocation recurrence; it assumes no Fourier, sampling or phase-approximation data.
 
@@ -20,7 +20,9 @@ Theorem 3 compresses local products by comparing continuations of smaller scope.
 
 `RationalGreedy.lean` implements the list-order minimum and exact rational scoring with replacement. `rational_selection` bounds the error of the actual returned occurrences, including ties. `RationalProduct.lean` constructs each child without joining scopes: it drops unread factors, restricts touched ones, conjugates the row and computes the real part of the empirical mean. `ProductPanel.child_valid`, `child_value` and `child_length` check the scope decrease, value and factor-count bound.
 
-Still needed for Theorem 1: the executable recursive prefix loop and its connection to the counting panel, and the end-to-end bit-operation bound including arithmetic and sampler costs. For Theorem 2, `Basic.lean` proves the one-coordinate polynomial boundary estimate, not the Gaussian grid algorithm or its full analysis.
+`RationalStep.lean` computes and caches the whole matrix for each coordinate; `step_error` uses the smaller-scope estimates and `step_cost` counts the children. The input supplies coordinate, alphabet and test orders. The empty coordinate list and scope zero both require only the root invocation.
+
+Still needed for Theorem 1: connect this program to the rational threshold panel and prove the end-to-end bit-operation bound, including arithmetic and sampler costs. For Theorem 2, `Basic.lean` proves the one-coordinate polynomial boundary estimate, not the Gaussian grid algorithm or its full analysis.
 
 ## Checks
 
