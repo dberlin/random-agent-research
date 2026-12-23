@@ -1,4 +1,5 @@
-import Counting
+import FiniteCounting
+import SamplingList
 
 #print axioms ThresholdCounting.score_error
 #print axioms ThresholdCounting.greedy_exists
@@ -30,3 +31,38 @@ import Counting
 #print axioms ThresholdCounting.packed_sampling
 #print axioms ThresholdCounting.box_error
 #print axioms ThresholdCounting.packed_counting
+#print axioms ThresholdCounting.invert
+#print axioms ThresholdCounting.harmonic_dyadic
+#print axioms ThresholdCounting.variation
+#print axioms ThresholdCounting.twisted_expansion
+#print axioms ThresholdCounting.odd_signed
+#print axioms ThresholdCounting.dyadic_sum
+#print axioms ThresholdCounting.scalar_bound
+#print axioms ThresholdCounting.scalar_jump
+#print axioms ThresholdCounting.thresholdDigit
+#print axioms ThresholdCounting.threshold_identity
+#print axioms ThresholdCounting.packed_mean
+#print axioms ThresholdCounting.volume_bound
+#print axioms ThresholdCounting.box_card
+#print axioms ThresholdCounting.panel_parameters
+#print axioms ThresholdCounting.joint_identity
+#print axioms ThresholdCounting.weight_bound
+#print axioms ThresholdCounting.packed_phases
+#print axioms ThresholdCounting.rounding_precision
+#print axioms ThresholdCounting.local_factorization
+#print axioms ThresholdCounting.integer_counting_of_bias
+#print axioms ThresholdCounting.prime_bound
+#print axioms ThresholdCounting.few_divisors
+#print axioms ThresholdCounting.shift_bound
+#print axioms ThresholdCounting.floor_error
+#print axioms ThresholdCounting.sampler_mass
+#print axioms ThresholdCounting.sampler_support
+#print axioms ThresholdCounting.sampler_bias
+#print axioms ThresholdCounting.cyclic_valid
+#print axioms ThresholdCounting.progression_sampler
+#print axioms ThresholdCounting.samplingList_length
+#print axioms ThresholdCounting.samplingList_weight
+#print axioms ThresholdCounting.cyclicList_weight
+#print axioms ThresholdCounting.progressionList_valid
+#print axioms ThresholdCounting.panel_size
+#print axioms ThresholdCounting.integer_counting

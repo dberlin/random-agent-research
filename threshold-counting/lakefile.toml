@@ -9,4 +9,8 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "ThresholdCounting"
-roots = ["Basic", "Recursive", "Packing", "Counting", "Axioms"]
+roots = [
+  "Basic", "Recursive", "Packing", "Counting", "Fourier", "Digits", "Blocks",
+  "Panel", "Rounding", "IntegerCounting", "PrimeGrid", "Sampler", "Progressions",
+  "SamplingList", "FiniteCounting", "Axioms",
+]
