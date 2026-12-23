@@ -17,7 +17,7 @@ private def points : Fin 6 → List Digit :=
 def mask (r : Fin 6) (b : Bool) (t : Digit) : ℤ :=
   if decide (t ∈ points r) = b then 1 else 0
 
-private def character (a t : Digit) : ℤ :=
+def character (a t : Digit) : ℤ :=
   if (a.val &&& t.val) ∈ [1, 2, 4, 7] then -1 else 1
 
 private def entry (r : Fin 6) (b : Bool) (s a : Digit) : ℤ :=
@@ -77,9 +77,8 @@ def masked (f : Word k → ℝ) (i : Fin k) (r : Fin 6) (b : Bool) (x : Word k) 
 def Compatible (f : Word k → ℝ) : Prop :=
   ∀ i r b x, ¬allowed x → masked f i r b x = 0
 
-private lemma tensor_update (x : Word k) (i : Fin k) (a : Digit) :
-    tensor (update x i a) = weight a * ∏ j ∈ univ.erase i, weight (x j) := by
-  unfold tensor
+lemma product_update (weight : Digit → ℝ) (x : Word k) (i : Fin k) (a : Digit) :
+    (∏ j, weight (update x i a j)) = weight a * ∏ j ∈ univ.erase i, weight (x j) := by
   rw [← mul_prod_erase _ _ (mem_univ i), update_self]
   congr 1
   exact prod_congr rfl fun j hj => by rw [update_of_ne (mem_erase.mp hj).1]
@@ -92,7 +91,8 @@ private lemma factor (f : Word k → ℝ) (h : Compatible f) (x : Word k) (i : F
     simpa only [masked, update_self, update_idem] using h i r b (update x i 0) hz
   simpa using local_line _ e (x i)
 
-private lemma expand (f : Word k → ℝ) (h : Compatible f) (x : Word k) (s : Finset (Fin k))
+lemma expand (weight : Digit → ℝ) (f : Word k → ℝ)
+    (h : ∀ x i, f x = weight (x i) * f (update x i 1)) (x : Word k) (s : Finset (Fin k))
     (hx : ∀ i, i ∉ s → x i = 1) : f x = (∏ i ∈ s, weight (x i)) * f (fun _ => 1) := by
   induction s using Finset.induction_on generalizing x with
   | empty =>
@@ -106,16 +106,16 @@ private lemma expand (f : Word k → ℝ) (h : Compatible f) (x : Word k) (s : F
       · rw [update_of_ne hji, hx j (by simp [hji,hj])]
     have eq : ∏ j ∈ s, weight (update x i 1 j) = ∏ j ∈ s, weight (x j) := by
       exact prod_congr rfl fun j hj => by rw [update_of_ne (show j ≠ i from fun e => hi (e ▸ hj))]
-    rw [factor f h x i, ih _ rest, eq, prod_insert hi, mul_assoc]
+    rw [h x i, ih _ rest, eq, prod_insert hi, mul_assoc]
 
 /-- The same allowed spectrum for all 12k masks forces exactly one line. -/
 theorem rigidity (f : Word k → ℝ) : Compatible f ↔ ∃ c : ℝ, ∀ x, f x = tensor x * c := by
   constructor
   · intro h
-    exact ⟨f (fun _ => 1), fun x => expand f h x univ (by simp)⟩
+    exact ⟨f (fun _ => 1), fun x => expand weight f (factor f h) x univ (by simp)⟩
   · rintro ⟨c, hc⟩ i r b x hx
     unfold masked
-    simp_rw [hc, tensor_update, ← mul_assoc]
+    simp_rw [hc, tensor, product_update, ← mul_assoc]
     rw [← sum_mul, ← sum_mul]
     by_cases hi : x i = 0
     · rw [hi, weight_kills r b, zero_mul, zero_mul]

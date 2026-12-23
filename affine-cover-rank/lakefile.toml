@@ -9,4 +9,4 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "AffineCoverRank"
-roots = ["Walsh", "Interp", "Covers", "Bounds", "SortControl", "Strong", "ListBound", "Overlap", "WidthOne", "BlockParity", "CommonMask", "Gluing", "Peeling", "Ratio", "Entropy", "SpectralTail", "Spectrum", "MaskEntropy", "Incidence", "FlatGeometry", "FlatSelection", "FlatLoss", "FlatMatching", "FlatCounting", "FlatGluing", "FlatSlicing", "MereCover", "SmallFloor", "Headlines", "Axioms"]
+roots = ["Walsh", "Interp", "Covers", "Bounds", "SortControl", "Strong", "ListBound", "Overlap", "WidthOne", "BlockParity", "CommonMask", "SharpMask", "Gluing", "Peeling", "Ratio", "Entropy", "SpectralTail", "Spectrum", "MaskEntropy", "Incidence", "FlatGeometry", "FlatSelection", "FlatLoss", "FlatMatching", "FlatCounting", "FlatGluing", "FlatSlicing", "MereCover", "SmallFloor", "Headlines", "Axioms"]

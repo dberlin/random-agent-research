@@ -9,6 +9,7 @@ import Overlap
 import WidthOne
 import BlockParity
 import CommonMask
+import SharpMask
 import Gluing
 import Peeling
 import Ratio
@@ -130,6 +131,12 @@ open AffineCoverRank
 #print axioms CommonMask.support
 #print axioms CommonMask.size
 #print axioms CommonMask.range_energy
+#print axioms SharpMask.coverage
+#print axioms SharpMask.matrix_entry
+#print axioms SharpMask.rigidity
+#print axioms SharpMask.support
+#print axioms SharpMask.size
+#print axioms SharpMask.outside
 #print axioms width_two_obstruction
 #print axioms punctured_sp
 #print axioms punctured_product

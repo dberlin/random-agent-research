@@ -485,6 +485,12 @@ Fix a tested block. Vanishing of the masked coefficient at zero in that block fo
 $ v=(-2,-1,-1,1,0,1,2,0). $
 Factoring one block at a time gives precisely the multiples of $product_(j=1)^k v(x_j)$: conversely, both $v$ and each of its masked versions have zero sum. The unnormalized Walsh transform of $v$ is $(0,-2,-4,-2,-6,-4,-2,4)$. It has seven nonzero entries, squared mass 96 and squared peak 36. Taking products proves the claims. $square$
 
+*Proposition (outside the allowed set).* Exponential variation can occur even among the coefficients _outside_ the common allowed set. On $k>=1$ triples $x_j$ add two bits $y$. Put $A={0,1,2,4}$, $R={0,1,2,4,7}$ and $S=R^k times (bb(F)_2^2 without {0})$. Choose a block, two of its three bits, a nonzero parity of $y$, and a bit $b$, all independently and uniformly. Accept if the parity equals $b$ times the product of the chosen bits. These $18k$ balanced width-three tests have minimum coverage $gamma=1\/3$. Indeed the zero parity outcome occurs surely at $y=0$ and with probability $1\/3$ elsewhere, and the fair bit can only mix these probabilities with $1\/2$.
+
+The compatible labels form the line spanned by $1_(A^k)(x) u(y)$ where $u=(-1,1,1,1)$. For every nonzero member the outside frequencies carry exactly $1\/4=((1-gamma)\/(1+gamma))^2$ of the squared mass. Their count is $5^k$, their magnitude ratio is $2^k$, and their squared mass is $2^k$ times their squared peak.
+
+_Proof._ The forbidden zero frequency in $y$ gives zero sums for each fixed $x$. The unflipped tests require the sum over every pair consisting of zero and one other point to vanish. This forces the form $a(x)u(y)$. If some triple contains two ones, a flipped test additionally requires a sum over two nonzero points to vanish, so $a(x)=0$. On $A^k$ every test is unflipped. The masked selector has zero mean and is not zero, so the remaining condition is exactly that the spectrum of $a$ lies in $R^k$. In each physical section the characters indexed by $3,5,6$ on $A$ are mutually orthogonal and orthogonal to constants. The section must be constant on $A$. Conversely the claimed label satisfies all constraints. The unnormalized transform of $1_A$ is $(4,2,2,0,2,0,0,-2)$ and all four selector magnitudes are two. Thus one of four equal-energy slices lies outside $S$. Multiplication over the triples gives the stated counts and magnitudes. $square$
+
 == Sparse extensions from a cover without a probability floor
 
 _Proof of Theorem 5‴._ Write $D_i$ for the covering flats and $W_i$ for their normal spaces in the dual. All spaces and families here are finite. Put $R=3M$, $T=24 log R+48w+1$.
@@ -695,6 +701,7 @@ The Lean 4 / Mathlib files (namespace `AffineCoverRank`) formalize the finite an
   [Theorem 5″: width-one bound, two-bit sharpness and obstruction], [`affine_bit_mask`, `walsh_parityMask`, `walsh_flatLabel`, `flatLabel_energy`, `flatLabel_mask_energy`, `width_one_mean`, `width_one`, `width_one_sharp`, `width_two_obstruction`], [`WidthOne.lean`],
   [Shared auxiliary input: primary and full support], [`BlockParity.primary`, `BlockParity.gluing`], [`BlockParity.lean`],
   [Common allowed spectrum: rigidity, support and dynamic range], [`CommonMask.balanced`, `CommonMask.rigidity`, `CommonMask.support`, `CommonMask.size`, `CommonMask.range_energy`], [`CommonMask.lean`],
+  [Outside the allowed set: coverage, compatible line and exact energy], [`SharpMask.coverage`, `SharpMask.matrix_entry`, `SharpMask.rigidity`, `SharpMask.support`, `SharpMask.size`, `SharpMask.outside`], [`SharpMask.lean`],
   [Punctured cubes, $j = w-1$], [`punctured_sp`, `punctured_product`, `punctured_cover`], [`WidthOne.lean`],
   [Theorem 6 (arithmetic)], [`cover_P_bound`, `onelog_input`, `logb_le_four_rpow`, `onelog_poly`], [`ListBound.lean`],
   [Lemma 22: the rank step (rank at least the squared Frobenius norm; orthonormal rows restricted to columns)], [`rank_ge_frobenius`, `orthonormal_restrict_rank`], [`Entropy.lean`],
