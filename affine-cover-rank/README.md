@@ -14,6 +14,9 @@ set `Y ⊆ G` arbitrary, `r` = real rank of `(f(x+y))_{x∈X, y∈Y}`, and a fix
 - **Theorem 1.** `log k ≤ M_δ log²(2s) log(2sr)` with an explicit `M_δ` (`M_1 ≈ 1.9·10^5`).
 - **Theorem 2.** If every piece has codimension at most `c`:
   `log k ≤ M_{δ/2} (8+3 log(1/δ))³ (1+c)² (1+c+log r)`, independently of `s`.
+  Direct isolation gives the sharper `log k ≤ 1 + log M + 2w(24 log(3M) + 48w + 1)`
+  with `w = c+1`, `l = ⌈3(c+2+log(1/δ))⌉`, `M = 2^(l+1) r`. In particular the
+  representation floor contributes only a logarithm, even when the number of pieces is unrestricted.
 - **Corollary 1.** For sign labels with `log k ≥ αn` and `log(2s) = O(log n)` or `c = O(log n)`,
   `n = O(log(2+r) (log log(4+r))²)`, so the trivial protocol is that efficient.
 - **Theorem 3.** For coordinate subcubes with overlap at most `B`, with `R = log(2r/δ)`:
@@ -129,6 +132,11 @@ Proposition 2 this case is as hard as the general one.
 
 ## Lean formalization
 
+`Codimension.lean` proves Theorem 2 from the original matrix (`Flats.codimension_rank`)
+and the stronger direct bound (`Flats.codimension_direct`). `AffineSampler.lean` isolates
+representations with a pairwise independent affine map. `AffinePrivate.lean` bounds
+the number of isolated sample points by the dimension of the binary degree space.
+
 `Headlines.lean` proves Theorems 1 and 6 with the stated constants and the
 polynomial-piece consequence (`Flats.count_rank`, `Flats.single_log`,
 `Flats.polynomial_pieces`). They start from the restricted table and use the
@@ -202,7 +210,7 @@ weighted interpolation argument lifts one term at a time, accounting for the sig
 of the affine restrictions. No independent-block or probability hypothesis is used
 in the cover theorem or its XOR application.
 
-Not formalized: the pruning step of Theorem 2, the projection
+Not formalized: the alternative owner-pruning proof of Theorem 2, the projection
 decomposition and dyadic classification of Theorem 3, the exclusion and disjoint-fiber accounting
 of Lemma 14 and the first claim of Lemma 16 (for these only the arithmetic is formalized);
 `retract_char` and `inconsistent_bound` assume `sp(h(1 − e_j)) ≤ 2M` rather than deriving it;

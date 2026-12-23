@@ -30,6 +30,25 @@ private lemma fiber_piece (f : Cube n → ℝ) (X Y : Finset (Cube n))
   exact h.trans (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (Matrix.rank_submatrix_le _ _ _))
     (by positivity))
 
+/-- Price a flat using any collection of representations on that piece.
+The column map need not account for the other pieces of the cover. -/
+theorem piece_charge (f : Cube n → ℝ) (X Y S : Finset (Cube n))
+    (D : Space n) (a z : Cube n) (hx : ∀ x, x+a ∈ D → x ∈ X)
+    (hs : ∀ x ∈ S, x+a ∈ D ∧ x+z ∈ Y) :
+    (S.card : ℝ) * localSp f (perp D) z ≤ 2 ^ dim D * (tbl f X Y).rank := by
+  have sub : S ⊆ (fiber D a z Y).image (fun t => inc D t + a) := by
+    intro x h
+    obtain ⟨hm, hy⟩ := hs x h
+    rw [← inc_range D] at hm
+    obtain ⟨t,ht⟩ := hm
+    have e : inc D t + a = x := by rw [ht,add_assoc,add_self_cube,add_zero]
+    exact mem_image.mpr ⟨t, mem_filter.mpr ⟨mem_univ _, by rw [e]; exact hy⟩, e⟩
+  have hc := (card_le_card sub).trans card_image_le
+  unfold localSp
+  rw [perp_perp]
+  exact (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hc) (by positivity)).trans
+    (fiber_piece f X Y D a z hx)
+
 private lemma some_fiber (X Y : Finset (Cube n)) (D : Fin s → Space n) (a : Fin s → Cube n)
     (hx : ∀ x ∈ X, ∃ i, x+a i ∈ D i) (hs : 1 ≤ s) (z : Cube n) :
     ∃ i, ((X.filter fun x => x+z ∈ Y).card : ℝ) ≤ (s:ℝ) * (fiber (D i) (a i) z Y).card := by

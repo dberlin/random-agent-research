@@ -21,6 +21,7 @@ import MaskEntropy
 import Incidence
 import SmallFloor
 import Headlines
+import Codimension
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
@@ -58,6 +59,12 @@ open AffineCoverRank
 #print axioms Flats.parity_cover
 #print axioms Flats.small_floor
 #print axioms Flats.small_floor_product
+#print axioms Flats.piece_charge
+#print axioms Flats.isolate_sample
+#print axioms Flats.private_flats
+#print axioms Flats.dense_piece
+#print axioms Flats.codimension_direct
+#print axioms Flats.codimension_rank
 
 #print axioms sum_chi
 #print axioms walsh_inversion

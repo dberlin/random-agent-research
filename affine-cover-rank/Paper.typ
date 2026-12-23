@@ -32,6 +32,10 @@ $ A_delta = (18 + 5 d) dot 24 ln(4\/delta) \/ delta, quad U_delta = A_delta (3 +
 *Theorem 2.* If moreover every piece has codimension at most $c$, then, independently of $s$,
 $ log k <= M_(delta\/2) (8 + 3 d)^3 (1 + c)^2 (1 + c + log r). $
 
+*Direct bound under the same hypotheses.* Put $l=ceil(3(c+2+d))$, $w=c+1$ and $M=2^(l+1)r$. Then
+$ log k <= 1 + log M + 2 w (24 log(3M) + 48w + 1). $ <direct-codimension>
+In particular the bound is $O((1+c)(1+c+log(1\/delta)+log r))$ without a count of pieces.
+
 *Corollary 1.* Let $alpha > 0$, $H >= 1$, and consider sign labels $f : G -> {-1, 1}$ satisfying @floor with $log k >= alpha n$ and either $log(2 s) <= H log(2 + n)$ or $1 + c <= H log(2 + n)$. Then $n <= C u^2 (u + v)$ with $u = log(2 + n)$, $v = log(2 + r)$ and $C$ depending only on $alpha, H, delta$; hence $n = O(log(2 + r) (log log(4 + r))^2)$, and the deterministic communication complexity of $(x, y) |-> f(x + y)$ on $X times Y$ is $O(log(2+r) (log log(4 + r))^2)$.
 
 *Theorem 3.* Suppose all pieces are coordinate subcubes in one common basis of $G$ (each fixes a set of coordinates), every point of $G$ lies in at most $B$ pieces, and @floor holds. With $R = log(2 r\/delta)$,
@@ -254,6 +258,14 @@ _Proof._ (a) Pick one image witness per hit owner and order witnesses and pieces
 _Proof of Theorem 2._ Put $l = ceil(3(c + 2 + d))$. As $binom(l, j) <= 2^(c - j) binom(l, j)$ for $j <= c$, $cal(B)(l,c) <= 2^c (3\/2)^l$, and $(3\/4)^3 <= 1\/2$ gives $2 cal(B)(l, c)\/M <= 2^(1 + c - l\/3) <= delta\/2$. Keep only the pieces whose owners have mass at least $1\/M$; there are at most $M$ of them, the rows lost are owned by discarded owners of total mass at most $delta\/2$, so the floor $delta\/2$ holds, the restricted rank is at most $r$ and $k$ is unchanged. Theorem 1 with $s' <= 2^l$ gives $log k <= M_(delta\/2) (1 + l)^2 (1 + l + log r)$, and $1 + l <= (8 + 3d)(1 + c)$. $square$
 
 _Proof of Corollary 1._ Both theorems give $alpha n <= log k <= C_0 u^2 (u + v)$ with $C_0$ the displayed prefactor times $H^3$. For large $n$, $C_0 u^3 <= alpha n\/2$ and $u^2 <= sqrt(n)$, so $n <= (2 C_0\/alpha) sqrt(n) v$, i.e. $n <= (2C_0\/alpha)^2 v^2$, whence $u = O(log v)$ and $n = O(v log^2 v)$. The protocol in which the row player sends $x$ and the other returns the answer costs $n + 1$. $square$
+
+== Isolating representations instead of pruning
+
+_Proof of @direct-codimension and an alternative proof of Theorem 2._ Fix a sum $z$ and put $S={x in X:x+z in Y}$. For each $x in S$ choose a piece $C(x)$ containing $x$. Suppose every piece meets $S$ in at most $N\/(2 dot 2^l)$ points. For the random affine map $T$ of Lemma 10, keep an address $y$ if $T(y) in S$ and no other address maps into $S inter C(T(y))$. Given $T(y)=x in S$, pairwise independence and the union bound put the probability of discarding it below $1\/2$. Thus the expected number kept is at least $2^l delta\/2$.
+
+On the kept addresses, the pulled-back indicators of the chosen pieces form the identity matrix, so there are at most $cal(B)(l,c) <= 2^l delta\/4$ by the degree argument of Lemma 10. This is a contradiction. Some piece $a+H$ therefore contributes more than $N\/(2 dot 2^l)$ representations of $z$. The submatrix on its rows and the corresponding columns gives intrinsic sparsity at most $|H|r/(N\/(2 dot 2^l)) <= M$ on $z+H$ by Lemma 4. These flats cover the cube as $z$ varies. Apply Theorem 5‴, with no need to preserve a single pruned cover for all sums.
+
+For the original constant, write $A=1+l$, $B=A+log r=log M$. Since $w<=A<=B$ and $log(3M)<=2B+1$, the direct bound is at most $244 A B <= M_(delta\/2) A^2 B$. Now $A<=(8+3d)(1+c)$ as before. This proves Theorem 2 with the stated coefficient. The Lean proofs are `Flats.codimension_direct` and `Flats.codimension_rank`; they bypass the owner-pruning step. $square$
 
 = Coordinate subcubes of bounded overlap: Theorem 3
 
