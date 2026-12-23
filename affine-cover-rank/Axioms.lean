@@ -7,6 +7,7 @@ import Strong
 import ListBound
 import Overlap
 import WidthOne
+import BlockParity
 import Gluing
 import Peeling
 import Ratio
@@ -121,6 +122,8 @@ open AffineCoverRank
 #print axioms width_one_mean
 #print axioms width_one
 #print axioms width_one_sharp
+#print axioms BlockParity.primary
+#print axioms BlockParity.gluing
 #print axioms width_two_obstruction
 #print axioms punctured_sp
 #print axioms punctured_product

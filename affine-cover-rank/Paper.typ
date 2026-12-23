@@ -79,6 +79,10 @@ Thus a core $H$ of dimension polynomial in $w$ satisfying the overlap condition 
 $ gamma sp(h) <= bb(E)_i sp(h V_i) <= max_(i: mu_i > 0) sp(h V_i). $ <widthone>
 Thus at width one, $K <= M\/gamma$ in Theorem 5, without any overlap condition. Equality can hold even for a sign label and two nonconstant tests.
 
+*Corollary (a shared auxiliary input).* Write the input as $(x,y)$ with $h$ auxiliary bits $y$. Let $V_i(x,y)=1{a_i dot x = b_i(y)}$ have pointwise coverage at least $gamma>0$. The functions $b_i$ are arbitrary; the primary parity $a_i$ is fixed for each test. Write $q(f)$ for the number of distinct primary frequencies in the Walsh support of $f$. Then
+$ gamma q(f) <= bb(E)_i q(f V_i). $ <block-parity>
+In particular, if $sp(f V_i)<=M$ on the support of the test law, then $gamma sp(f)<=2^h M$. No balance or common allowed spectrum is required.
+
 *Theorem 5‴ (mere coverage).* Suppose affine subspaces of codimension at most $w>=1$ cover the cube and the restriction of a nonzero real label $h$ to each has sparsity at most $M>=1$. Then
 $ log K <= 1+log M + 2 w (24 log(3M)+48w+1). $ <mere-cover>
 In particular this applies to any covering family of width-$w$ parity tests with $sp(h V_i)<=M$: split each test into its accepting answer flats and restrict $h V_i$ to each. No covering probability, bound on the number of tests, or independence of their parity bits is required.
@@ -453,6 +457,12 @@ If this vanishes for $g = h$, then the two coefficients are equal up to the pres
 $ bb(E)_x u(x)^2 V(x) = sum_s hat(u V)(s)^2 <= sp(h V). $
 Averaging over the tests, the left side is at least $gamma bb(E)_x u(x)^2$ by pointwise coverage. This proves @widthone. For equality, fix just one coordinate $i$ in the preceding inner-product example and take its two complementary tests with equal probabilities. Then $gamma = 1\/2$ and each product has sparsity $K\/2$. $square$
 
+_Proof of the shared auxiliary input bound._ Transform $f$ in $x$ only. Each primary frequency $s$ gives a vector $U_s$ of values indexed by $y$, with the counting norm. Invertibility of the auxiliary transform shows that precisely $q(f)$ vectors are nonzero. Divide each nonzero vector by its norm, keeping zeros zero, and invert in $x$ to get $g$. Then $sum_y bb(E)_x g(x,y)^2 = q(f)$ by Parseval.
+
+For mask $i$, the original masked vector at $s$ is
+$ (U_s + D_i U_(s+a_i))/2, quad (D_i v)(y)=(-1)^(b_i(y)) v(y). $
+If it vanishes, the two norms agree since $D_i$ is an isometry. The cancellation therefore persists after normalization, including when $a_i=0$. Every new masked vector has norm at most one. This preserves zero _blocks_, not necessarily individual zeros after transforming in $y$. Parseval gives $sum_y bb(E)_x V_i(x,y)g(x,y)^2 <= q(f V_i)$. Average and use coverage. The final assertion follows from $q(f)<=sp(f)<=2^h q(f)$. $square$
+
 _Why the proof stops at pairs._ On two bits take normalized Walsh coefficients $(3,-1,-1,-1)$ with $3$ at frequency zero. For the width-two point test $V = 1{x = 0}$, we have $h(0) = 0$ but $u(0) = -2$. Thus $h V = 0$ while $u V$ has all four coefficients nonzero. This failure of cancellation alone says nothing about a cover.
 
 _Proof of the counterexample._ On $bb(F)_2^w$ put $h = 1{x != 0}$, the preceding label divided by four when $w = 2$. Choose $H$ uniformly from the $j$-dimensional linear subspaces, and let $V_H$ accept zero and every point outside $H$. These are tests on the $w$ coordinate bits. Zero is covered surely. By symmetry under invertible linear maps, every nonzero point has the same chance of lying in $H$; counting its $2^j - 1$ nonzero points gives that chance as $(2^j - 1)\/(2^w - 1)$. This gives the stated gap.
@@ -669,6 +679,7 @@ The Lean 4 / Mathlib files (namespace `AffineCoverRank`) formalize the finite an
   [Theorem 5: initial miss and list bound, recursion, terminal count, final constant], [`initial_miss`, `initial_a`, `sixtyfive_le`, `initial_list`, `list_step`, `list_ratio`, `terminal_accepts`, `final_bound`], [`ListBound.lean`],
   [Theorem 5′: supermodular estimate and closing arithmetic], [`overlap_supermodular`, `overlap_packet_bound`], [`Overlap.lean`],
   [Theorem 5″: width-one bound, two-bit sharpness and obstruction], [`affine_bit_mask`, `walsh_parityMask`, `walsh_flatLabel`, `flatLabel_energy`, `flatLabel_mask_energy`, `width_one_mean`, `width_one`, `width_one_sharp`, `width_two_obstruction`], [`WidthOne.lean`],
+  [Shared auxiliary input: primary and full support], [`BlockParity.primary`, `BlockParity.gluing`], [`BlockParity.lean`],
   [Punctured cubes, $j = w-1$], [`punctured_sp`, `punctured_product`, `punctured_cover`], [`WidthOne.lean`],
   [Theorem 6 (arithmetic)], [`cover_P_bound`, `onelog_input`, `logb_le_four_rpow`, `onelog_poly`], [`ListBound.lean`],
   [Lemma 22: the rank step (rank at least the squared Frobenius norm; orthonormal rows restricted to columns)], [`rank_ge_frobenius`, `orthonormal_restrict_rank`], [`Entropy.lean`],
