@@ -10,6 +10,7 @@ import WidthOne
 import BlockParity
 import CommonMask
 import SharpMask
+import Quarter
 import Gluing
 import Peeling
 import Ratio
@@ -25,6 +26,12 @@ import Headlines
 `Quot.sound`. -/
 
 open AffineCoverRank
+
+#print axioms Octet.charge
+#print axioms Quarter.single
+#print axioms Quarter.mean
+#print axioms Quarter.normal
+#print axioms Quarter.even_three
 
 #print axioms Gluing.sum_loss
 #print axioms Gluing.sum_double_loss

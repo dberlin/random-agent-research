@@ -83,6 +83,10 @@ Thus at width one, $K <= M\/gamma$ in Theorem 5, without any overlap condition. 
 $ gamma q(f) <= bb(E)_i q(f V_i). $ <block-parity>
 In particular, if $sp(f V_i)<=M$ on the support of the test law, then $gamma sp(f)<=2^h M$. No balance or common allowed spectrum is required.
 
+*Theorem (quarter bound).* Let each test be a Boolean function of three parity readings, accepting an even number of the eight answers. Count answers before pulling back; the readings need not be independent and may vary between tests. For every real label and pointwise coverage at least $gamma$,
+$ (gamma - 1\/4) sp(h) <= bb(E)_i sp(h V_i). $ <quarter>
+This includes all tests of width at most two (ignore a reading) and all balanced three-bit predicates. At coverage $1\/2$ the support is at most four times the mean masked support. In contrast to @block-parity there are no shared directions. The bound gives no positive estimate at $gamma <= 1\/4$.
+
 *Theorem 5‴ (mere coverage).* Suppose affine subspaces of codimension at most $w>=1$ cover the cube and the restriction of a nonzero real label $h$ to each has sparsity at most $M>=1$. Then
 $ log K <= 1+log M + 2 w (24 log(3M)+48w+1). $ <mere-cover>
 In particular this applies to any covering family of width-$w$ parity tests with $sp(h V_i)<=M$: split each test into its accepting answer flats and restrict $h V_i$ to each. No covering probability, bound on the number of tests, or independence of their parity bits is required.
@@ -470,6 +474,26 @@ _Proof of the counterexample._ On $bb(F)_2^w$ put $h = 1{x != 0}$, the preceding
 The normalized spectrum of $h$ is $1{s = 0} - 2^(-w)$, everywhere nonzero. But $h V_H = 1 - 1_H$, with spectrum
 $ 1{s = 0} - 2^(j-w) 1{s in H^perp}. $
 Indeed a character sums to zero on $H$ unless trivial there, in which case it sums to $2^j$. Since $j < w$, the zero frequency survives too, giving sparsity exactly $|H^perp| = 2^(w-j) <= K\/2 < gamma K$. For $w = 2$, the three lines give $M = 2 < 8\/3 = gamma K$. For $j = w-1$, $log K - log M = w-1$. The label vanishes at zero, so this construction does not address a restriction to nowhere-zero labels. $square$
+
+=== Allowing leakage on eight frequencies
+
+_Proof of the quarter bound._ Keep the sign normalization $u$ of @widthone. We prove for each test
+$ bb(E)_x V(x) u(x)^2 <= sp(h)\/4 + sp(h V). $
+The cubic coefficient of the truth table over $bb(F)_2$ is its parity, hence zero. A quadratic in three bits is a linear form plus a constant plus one product of linear forms: if the quadratic part is $x y + q x z + r y z$, use $(x+r z)(y+q z)+r q z$; without $x y$ use $(q x + r y)z$. Absorb the linear and constant terms so that acceptance is $t dot x + b = (1+p dot x)(1+q dot x)$ for frequencies $t,p,q$ and a bit $b$.
+
+At every base frequency $s$ take the four coefficients of $h$ at $s + (0,p,q,p+q)$ as a vector $a$. Take the same list at $s+t$, multiplied by $(-1)^b$, as $c$. Use the reflection $R z = (sum_j z_j) bold(1)\/2 - z$. The corresponding lists for $h V$ are
+$ P(a,c) = (a-R c, c-R a)\/2. $
+Indeed the multiplier for $R$ is $(1+chi_p)(1+chi_q)\/2 - 1$, which equals one when both readings vanish and minus one otherwise. This identity uses lists with multiplicity, not eight distinct addresses. The reflection is symmetric and orthogonal, so $P$ is an orthogonal projection.
+
+Write $A,C$ for the componentwise signs of $a,c$, with zeros unchanged. Write $k$ for the number of nonzero entries in $(a,c)$ and $m$ for that in $P(a,c)$. The required local inequality is
+$ norm(P(A,C))^2 - k\/4 = k\/4 - ⟨C,R A⟩ <= m. $
+Here and below norms are Euclidean. The key observation for $a != 0$ is
+$ ⟨op("sign")(R a),R A⟩ >= 2. $
+Complete zero signs of $R a$ by arbitrary signs to obtain $B$. Then $R B$ has integer entries and squared norm four, so has either one entry of magnitude two or four of magnitude one. Moreover $⟨R B,a⟩ = norm(R a)_1 >= 2 norm(a)_infinity$ by inversion. In the first case the nonzero entry agrees in sign with its partner. In the second at least two entries agree with nonzero partners, and at least three if any nonzero partner disagrees. Thus $⟨R B,A⟩ >= 2$ in either case. Average over the completions.
+
+If $m=0$ then $c=R a$, and the observation suffices since $k<=8$; the zero input is immediate. Otherwise $m>=4$: the two output halves are related by $-R$, and a nonzero vector and its image have support sizes with product at least four, by applying $norm(R z)_infinity <= norm(z)_1\/2$ in both directions. If $m>=6$ use contraction, giving excess at most $3k\/4<=6$. For $m=4,5$ interchange halves if necessary so that $c-R a$ has at most two nonzero entries. Any two coordinates of $R A$ have absolute values summing to at most two: the sum or difference of distinct rows of $R$ has absolute sum two. Changing up to two signs therefore decreases the pairing by at most four. We obtain $⟨C,R A⟩ >= -2$, also true when $a=0$, giving excess at most four.
+
+Sum over $s$ and divide by eight: every frequency occurs eight times even for dependent readings. Parseval gives the single-test inequality, and averaging with pointwise coverage proves @quarter. The leakage fraction cannot be reduced in this rounding argument: $a=(3,-1,-1,-1)$ and $c=R a$ give $m=0$, $k=8$ and rounded energy two. This is local sharpness, not a lower bound for a covering family. $square$
 
 === A common allowed spectrum need not admit flattening
 

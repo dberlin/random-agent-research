@@ -57,6 +57,12 @@ set `Y ⊆ G` arbitrary, `r` = real rank of `(f(x+y))_{x∈X, y∈Y}`, and a fix
   At coverage `1/3`, a second width-three example has a quarter of its energy
   outside the allowed set. Even those `5^k` outside coefficients have a forced
   magnitude ratio `2^k`.
+- **Quarter bound.** For any real label and tests on three parity readings accepting an even
+  number of the eight answers, `(γ − 1/4) sp(h) ≤ E sp(hV)`. This includes all width-two
+  tests and balanced three-bit tests. Directions can differ across tests. The proof allows
+  leakage on completely cancelled packets instead of requiring exact preservation of zeros.
+  [Octet.lean](Octet.lean) proves the local inequality; [Quarter.lean](Quarter.lean)
+  proves the physical mask identity, normal form and weighted conclusion (`Quarter.even_three`).
 - **Punctured cubes.** For `h = 1{x ≠ 0}` on `w` bits, choose a uniform linear `j`-space
   (`1 ≤ j < w`) and accept zero and all points outside that space. Then `K = 2^w`, `M = 2^(w−j)` and
   `γ = (2^w−2^j)/(2^w−1) > 1/2`. At width two `M = 2 < 8/3 = γK`. Hyperplanes give
