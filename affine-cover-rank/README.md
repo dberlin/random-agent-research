@@ -180,7 +180,8 @@ incidence identity and equality case without a width or independence hypothesis.
 | Lemma 2, Lemma 4 | Character submatrices have rank `≥ \|S\|\|T\|/2^d`; the fiber bound `\|T\| sp(g) ≤ 2^d rank`. | `char_submatrix_rank`, `fiber_rank` | `Walsh.lean` |
 | Lemma 5 | Telescoping, the changed block, the signed identity, `∏(1−ρ_j) ≤ 2^{−Σρ_j}`. | `telescope`, `commutator_vanishes`, `signed_partition`, `prod_one_sub_le` | `Interp.lean` |
 | Lemmas 8, 9, 10 | Owner gap; local charge; first-hit count (triangular independence in the degree-`≤ c` space); second moment. | `owner_gap`, `local_charge`, `first_hit_independent`, `finrank_lowDeg_le`, `first_hit_count`, `second_moment`, `hit_lower`, `small_owner_mass` | `Covers.lean` |
-| Lemma 12, Theorem 3 | Tails from the clock inequality; dyadic and greedy counts. | `clock_tail`, `tail_sum`, `dyadic_sum`, `greedy_count` | `Covers.lean` |
+| Lemma 11 and strengthening | Normalize each projected frequency separately and bound their combined energy by rank; remove owners hitting the selected coordinates. | `shift_multiplier`, `fiber_energy`, `projection_charge`, `literal_charge` | `ShiftMultiplier.lean`, `ProjectionCharge.lean`, `LiteralCharge.lean` |
+| Lemma 12, Theorem 3 | Deterministic compatible selection, light-load and heavy-coordinate bounds, packing and both conclusions for the original table in any common basis. | `light_load`, `heavy_count`, `projection_packing`, `transport_basis`, `coordinate_rank` | `LightLoad.lean`, `HeavyCount.lean`, `ProjectionPacking.lean`, `BasisTransport.lean`, `CoordinateRank.lean` |
 | (3.1), Theorems 1–3 | Absorption and all final arithmetic. | `absorb`, `count_bound`, `binom_sum_le`, `codim_choice`, `codim_arith`, `coordinate_arith`, `coordinate_poly` | `Bounds.lean` |
 | Section 2 | Sort spectrum `(−χ₁₂ − χ₂₃ − χ₃₄ + χ₁₄)/2`, sparsity 4, `k_d = 4^{2^d−1}`. | `sort_walsh`, `sort_sp`, `sortSparsity_eq`, `sort_log_le` | `SortControl.lean` |
 | Lemmas 13–16 | Cut and gap arithmetic, bad offsets, rank and hash budgets. | `kl_bad_atoms`, `hash_budget`, `dyadic_weights`, `strong_absorb`, `strong_poly` | `Strong.lean` |
@@ -235,11 +236,11 @@ weighted interpolation argument lifts one term at a time, accounting for the sig
 of the affine restrictions. No independent-block or probability hypothesis is used
 in the cover theorem or its XOR application.
 
-Not formalized: the alternative owner-pruning proof of Theorem 2, the projection
-decomposition and dyadic classification of Theorem 3;
+Not formalized: the alternative owner-pruning proof of Theorem 2;
+the triangular-minor proof of Lemma 11 (the energy argument is proved instead);
 the operator construction of Lemma 5 and the frequency counts of its outputs;
 Lemma 6 and the stage argument of Theorem 7; the alternative owner-based derivation of
-Theorems 1–2; Lemma 11 and the triangular minor; the probabilistic parts of Lemmas 10 and 12;
+Theorems 1–2; the probabilistic part of Lemma 10;
 the general entropy identities and mixture inequality (the gain used here is proved directly);
 the alternative weighted-power argument leading to `strong_absorb`;
 the general Sort

@@ -36,6 +36,10 @@ import LogCommunication
 import EntropyHeadlines
 import Punctured
 import FirstCommunication
+import ProjectionCharge
+import LiteralCharge
+import ProjectionPacking
+import CoordinateRank
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
@@ -326,3 +330,16 @@ open AffineCoverRank
 #print axioms Flats.puncture_all
 #print axioms Flats.first_price
 #print axioms Flats.first_communication
+#check Flats.fiber_energy
+#check Flats.projection_charge
+#print axioms Flats.shift_multiplier
+#print axioms Flats.fiber_energy
+#print axioms Flats.projection_charge
+#print axioms Flats.literal_charge
+#print axioms Flats.projection_packing
+#check Flats.coordinate_rank
+#print axioms Flats.transport_basis
+#print axioms Flats.literal_count
+#print axioms Flats.light_load
+#print axioms Flats.heavy_count
+#print axioms Flats.coordinate_rank
