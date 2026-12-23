@@ -1,0 +1,12 @@
+name = "certificateFloors"
+version = "0.1.0"
+defaultTargets = ["CertificateFloors"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "CertificateFloors"
+roots = ["GateProduct", "FloorsExample", "FloorsExampleCoefficient", "FloorsExampleDegree", "FloorsExampleFractional", "FloorsExampleSensitivity", "FloorsExamplePacking", "FloorsExampleResult", "FloorsVolume", "FloorsGreedy", "FloorsUnconditional", "Axioms"]
