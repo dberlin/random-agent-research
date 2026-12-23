@@ -34,6 +34,8 @@ import ProtocolRank
 import LinearCommunication
 import LogCommunication
 import EntropyHeadlines
+import Punctured
+import FirstCommunication
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
@@ -314,3 +316,13 @@ open AffineCoverRank
 #print axioms Flats.spectral_piece_bounds
 #print axioms Flats.spectral_rank_powers
 #print axioms Flats.spectral_communication
+#check Flats.puncture_all
+#check Flats.first_communication
+#print axioms Flats.grass_nonempty
+#print axioms Flats.uniform_outside
+#print axioms Flats.puncture_width
+#print axioms Flats.puncture_support
+#print axioms Flats.puncture_product
+#print axioms Flats.puncture_all
+#print axioms Flats.first_price
+#print axioms Flats.first_communication

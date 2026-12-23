@@ -195,7 +195,8 @@ incidence identity and equality case without a width or independence hypothesis.
 | Shared auxiliary input | Primary block count and full product Walsh support bound. | `BlockParity.primary`, `BlockParity.gluing` | `BlockParity.lean` |
 | Common allowed spectrum | Local complementary masks, full compatible line in Walsh coordinates, support, size, extremal entries and energy. | `CommonMask.balanced`, `CommonMask.rigidity`, `CommonMask.support`, `CommonMask.size`, `CommonMask.range_energy` | `CommonMask.lean` |
 | Outside the allowed set | Balanced parity tests with a two-bit flip, Walsh matrix, coverage, compatible line, support, outside magnitude ratio and squared mass. | `SharpMask.coverage`, `SharpMask.matrix_entry`, `SharpMask.rigidity`, `SharpMask.support`, `SharpMask.size`, `SharpMask.outside` | `SharpMask.lean` |
-| Punctured cubes, `j = w−1` | Exact law on nonzero normals, pointwise coverage, full support, product sparsity two and strict violation for every `w ≥ 2`. | `punctured_sp`, `punctured_product`, `punctured_cover` | `WidthOne.lean` |
+| Punctured cubes, `1 ≤ j < w` | Uniform law on all linear `j`-spaces; exact coverage, product support, width and strict violation. | `uniform_outside`, `puncture_support`, `puncture_all` | `UniformIncidence.lean`, `Punctured.lean` |
+| Corollary 1 | Both the preliminary bound and the stronger one-log-log communication estimate under either hypothesis. | `first_price`, `first_communication` | `FirstPrice.lean`, `FirstCommunication.lean` |
 | Theorem 5‴, direct blocks | For `t > 16 log(3M) + w + 1` selected independent blocks in the projection model, `K ≤ 2M`. | `Gluing.triple_cancel`, `Gluing.minimizer_glues`, `Gluing.vanishing_lower`, `Gluing.affine_gluing` | `Gluing.lean` |
 | Theorem 5‴, slice selection | Affine pullbacks, sparse extensions, retaining subslices, a spread law and its transfer to intrinsic coordinates. | `Flats.sp_affine`, `Flats.extend`, `Flats.subslice`, `Flats.select`, `Flats.spread_transfer` | `FlatGeometry.lean`, `FlatSelection.lean`, `FlatSlicing.lean` |
 | Theorem 5‴, weighted interpolation | Projection entropy, singleton matches on affine triples, weighted counting, interpolation and vanishing from coverage. | `Flats.bits_super`, `Flats.bits_rank`, `Flats.Spread.increment`, `Flats.triple_match`, `Flats.frequent`, `Flats.spread_gluing` | `FlatLoss.lean`, `FlatMatching.lean`, `FlatCounting.lean`, `FlatGluing.lean` |
@@ -223,7 +224,7 @@ For Theorem 5″ the unnormalized transform of `flatLabel h` is `2^d` times the 
 Sharpness is formalized on two bits; the general inner-product calculation is on paper.
 `Check.py` tests all 625 two-bit spectra over `{−2,−1,0,1,2}` against all eight masks,
 a nonuniform cover, the two-bit obstruction, and equality on two, four and six bits.
-For punctured cubes the non-hyperplane dimensions are proved on paper. The script checks
+For punctured cubes the proof handles all subspace dimensions. The script also checks
 all intermediate subspace dimensions on two through five bits, including the product supports.
 
 For Theorem 5‴ the Lean proof indexes one covering flat through each point. It selects
@@ -240,7 +241,7 @@ the operator construction of Lemma 5 and the frequency counts of its outputs;
 Lemma 6 and the stage argument of Theorem 7; the alternative owner-based derivation of
 Theorems 1–2; Lemma 11 and the triangular minor; the probabilistic parts of Lemmas 10 and 12;
 the general entropy identities and mixture inequality (the gain used here is proved directly);
-the alternative weighted-power argument leading to `strong_absorb`; Corollary 1;
+the alternative weighted-power argument leading to `strong_absorb`;
 the general Sort
 composition sparsity. For Theorems 5 and 6: the slice and list calculus (Lemma 18), the
 product decomposition of a fiber and the assembly of Lemma 20 from `completion`,
