@@ -42,8 +42,8 @@ theorem Chart.refresh (h : Chart owner univ current)
     {L : Finset (Word I)} (live : ∀ x, x ∈ L ↔ f (current x) = d)
     {C : Set (Word I)} {K : ℕ} (low : ∀ z ∈ C, W f (orig z) ≤ K)
     {c : ℝ} (hc : c ∈ Set.Ioc (0:ℝ) 1) (hC : c ≤ density C) :
-    Nonempty (Refresh (L : Set (Word I)) (fun x => (Free f d owner current x)ᶜ)
-      (256*((K/2:ℕ)+1:ℝ)*price c)) := by
+    ∃ plan : Refresh (L : Set (Word I)) (fun x => (Free f d owner current x)ᶜ)
+      (256*((K/2:ℕ)+1:ℝ)*price c), ∀ R x, plan.good R x → CanFill f d owner current x (plan.move R x) := by
   obtain ⟨B,V,boxes,avg⟩ := h.alignment keep live low hc hC
   let m := fun R x => if x ∈ B R (GeodesicConsensus.exterior R x) then V R (GeodesicConsensus.exterior R x) else ∅
   let g := fun R x => x ∈ B R (GeodesicConsensus.exterior R x) ∧ V R (GeodesicConsensus.exterior R x) = R ∩ Free f d owner current x
@@ -51,7 +51,7 @@ theorem Chart.refresh (h : Chart owner univ current)
     unfold m; split
     · exact (boxes R (subset_univ _) _).sites
     · exact empty_subset _
-  refine ⟨m,g,sub,?_,?_,?_,?_⟩
+  refine ⟨⟨m,g,sub,?_,?_,?_,?_⟩,?_⟩
   · intro R x y e
     have same := exterior_eq.mpr (show SameOff R y x from fun i hi => e i (fun b => hi (sub R x b)))
     by_cases hx : x ∈ B R (GeodesicConsensus.exterior R x)
@@ -76,6 +76,10 @@ theorem Chart.refresh (h : Chart owner univ current)
     apply toss_congr
     intro R _
     exact fair_count L (fun x => ¬g R x)
+  · intro R x hx
+    change CanFill f d owner current x (m R x)
+    unfold m; rw [ite_eq_left hx.1]
+    exact (boxes R (subset_univ _) _).safe _ hx.1
 
 variable {L : Set (Word I)} {D : Word I → Finset I} {A : ℝ}
 

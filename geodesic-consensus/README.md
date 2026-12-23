@@ -26,6 +26,8 @@ See [Fernandes and Stein, Problem 1.1 and Conjecture 1.2](https://arxiv.org/abs/
 
 `Probe.lean`, `Reset.lean` and `ResetCost.lean` prove the independent-probe drift bound and density reset. For a dyadic inverse rate `M = 2^u ≥ 2` at least 64 times the alignment price, `Refresh.dyadic` uses `h = 1024 M² (u+1)`. From live mass at least `2^(-4h)` it fixes at most `32 (h+1) M` signs to reach density above `2^(-h)`. The constants use a dyadic choice instead of the paper’s real-valued rate.
 
-Still open: projection gain and rank stages, the total sign budget, and the two headline probability laws. The headline theorems are not yet fully machine checked.
+`MaskVariance.lean` and `Gain.lean` derive the variance bound and diminishing projection gains directly by conditioning on a mask bit and composing coordinate averages. `Choice.lean` proves the logarithmic projection gain on a successful mask or a single site, and obtains a nonempty all-mark step above the dimensional cutoff.
+
+Still open: the rank stages, the total sign budget, and the two headline probability laws. The headline theorems are not yet fully machine checked.
 
 Build with `lake build`. `Axioms.lean` prints the dependencies and the two prefix extension statements.

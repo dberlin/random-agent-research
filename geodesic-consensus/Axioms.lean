@@ -18,6 +18,10 @@ import Degree
 import Probe
 import Reset
 import ResetCost
+import MaskVariance
+import Gain
+import Choice
+import Service
 
 open GeodesicConsensus
 
@@ -87,3 +91,19 @@ open GeodesicConsensus
 #print axioms Refresh.restore
 #check Refresh.dyadic
 #print axioms Refresh.dyadic
+#print axioms mask_variance
+#print axioms mask_choice
+#print axioms gain_diminishing
+#print axioms gain_spread
+#print axioms mean_gain
+#print axioms log_gain
+#print axioms projection_choice
+#print axioms Refresh.survival
+#print axioms Refresh.failure
+#print axioms nonempty_retirement
+#check Refresh.sparse
+#print axioms Refresh.sparse
+#check Chart.service
+#print axioms Chart.service
+#print axioms Service.retire
+#print axioms Service.advance
