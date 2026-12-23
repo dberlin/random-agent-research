@@ -18,6 +18,8 @@ See [Fernandes and Stein, Problem 1.1 and Conjecture 1.2](https://arxiv.org/abs/
 
 `Matching.lean` constructs maximal swaps. `Boxes.lean` obtains one live box for a whole exterior fiber, including all physical fillings of its variable sites. `Alignment.lean` proves `Chart.alignment`: the same boxes for all positive mask rates, with mean failure count at most `256 (⌊K/2⌋+1) (1+ln(1/c)) p |L|`. It requires no matching or box hypothesis.
 
-The remaining proof must prove the noise and reset estimates, pay for the rank stages, and derive both probability laws and their quantitative bounds. The headline theorems are not yet fully machine checked.
+`TwoPoint.lean` proves the scalar two-point power inequality and its bilinear form. `Noise.lean` tensorizes the latter for pairs of events, then proves `noise_bound`: the probability of simultaneous membership in a fixed event of mass M before and after rate-t resampling is at most `M^(2/(2-t))`.
+
+The remaining proof must control the frozen signatures, reset the live density, pay for the rank stages, and derive both probability laws and their quantitative bounds. The headline theorems are not yet fully machine checked.
 
 Build with `lake build`. `Axioms.lean` prints the dependencies and the two prefix extension statements.

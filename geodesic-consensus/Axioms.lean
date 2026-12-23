@@ -8,6 +8,8 @@ import IntervalHull
 import Matching
 import Boxes
 import Alignment
+import TwoPoint
+import Noise
 
 open GeodesicConsensus
 
@@ -44,3 +46,9 @@ open GeodesicConsensus
 #print axioms Chart.box
 #check Chart.alignment
 #print axioms Chart.alignment
+#check two_point
+#print axioms two_point
+#print axioms two_point_cross
+#print axioms joint_bound
+#check noise_bound
+#print axioms noise_bound
