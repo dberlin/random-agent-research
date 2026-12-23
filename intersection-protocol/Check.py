@@ -900,6 +900,41 @@ def check_all_sizes():
     return f"all sizes: aligned unary leaves, nonmonotone shortcuts and {len(cases)} brackets"
 
 
+def check_joint_row():
+    """Shared rows survive adaptive state choice; scaled differences cross zero."""
+    # Each complete table is exceptional in just one row, not one row per state.
+    rows = range(7)
+    tables = [[[(r == bad) * (j+1) for j in range(3)] for r in rows] for bad in rows]
+    for a, b in product(tables, repeat=2):
+        def good(table, r):
+            return all(abs(table[r][j] - Fraction(j+1, len(rows))) <= 1 for j in range(3))
+
+        common = [r for r in rows if good(a, r) and good(b, r)]
+        assert len(common) == (6 if a == b else 5)
+        for r in common:
+            assert all(a[r][state] == b[r][state] == 0 for state in range(3))
+
+    resets = 0
+    for x, y, diff in product((Fraction(i, 4) for i in range(140)), (3, 31), range(-4, 33)):
+        total = x+y+Fraction(diff, 4)
+        # Bob knows total and y; Alice transmits ceil(x) modulo 16.
+        residue = math.ceil(x) % 16
+        decoded = total-y-residue
+        decoded -= 16*math.floor((decoded+2)/16)
+        assert decoded == total-y-math.ceil(x)
+        assert decoded <= Fraction(diff, 4) < decoded+1
+        resets += 1
+
+    for length in range(1, 9):
+        for word in product((0, 1), repeat=length):
+            counts = [sum(word[:j]) for j in range(length+1)]
+            for a in (8, 16, 17):
+                j = max(i for i, c in enumerate(counts) if 16*c <= 6*a)
+                assert 16*counts[j] < 7*a
+                assert j == length or 16*counts[j+1] > 5*a
+    return f"joint row: 49 whole-table pairs, {resets} signed resets and strict endpoints"
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("run with assertions enabled")
@@ -908,7 +943,7 @@ if __name__ == "__main__":
     for fn in (lambda: check_protocol(rng), lambda: check_trivial(rng), check_arithmetic,
                lambda: check_encodings(rng), lambda: check_promise_protocol(rng),
                lambda: check_rectangles(rng), lambda: check_derivative(rng), check_promise_arith,
-               check_layers, check_signed_layers, check_window, check_all_sizes):
+               check_layers, check_signed_layers, check_window, check_all_sizes, check_joint_row):
         t0 = time.time()
         msg = fn()
         print(f"{msg}  [{time.time() - t0:.1f}s]")

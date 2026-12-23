@@ -7,11 +7,25 @@ import Threshold
 import Schedule
 import Window
 import AllSizes
+import JointRow
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
 
 open IntersectionProtocol
+
+#print axioms JointRow.row_failure
+#print axioms JointRow.public_array
+#print axioms JointRow.common_row
+#print axioms JointRow.signed_cap
+#print axioms JointRow.mask_column
+#print axioms JointRow.reset_residue
+#print axioms JointRow.reset_bit
+#print axioms JointRow.reset_suffix
+#print axioms JointRow.strict_cut
+#print axioms JointRow.cut_halve
+#print axioms JointRow.cut_terminal
+#print axioms JointRow.shared_cost
 
 #print axioms AllSizes.Formula.ordered
 #print axioms AllSizes.unary_advantage

@@ -104,9 +104,10 @@ exponent `2`, in the literature.
   incidence patterns. Aligned unary comparison makes the incidence cost additive
   on a ratio-`ρ` window: `O(ρ H b² + e)`. Without any size restriction,
   a protocol distinguishes zero from a common factor-four bracket for
-  `n−2k + |X ∩ Y|` in `O(b³ + eb)` bits. Thus both players learn the colour in
-  `O((H+b)b² + eb)` bits. The comparison defining `H` uses the original full
-  layers, not a privately restricted transcript.
+  `n−2k + |X ∩ Y|` in `O(b³ + e)` bits. Thus both players learn the colour in
+  `O((H+b)b² + e)` bits. One shared row controls every state for the fixed
+  private tables. The comparison defining `H` uses the original full layers.
+  A strict prefix cut costing `F(d)` would give `O(H b² + e + b F(d))` bits.
 
 ## Lean formalization
 
@@ -136,6 +137,10 @@ exponent `2`, in the literature.
 | Theorem 13 | Residual cover charge, shortcut bracket, restart bounds, one fine pass and conditional load. | `Window.Cover.verified_step`, `Window.bracket_exit`, `Window.restart_bound`, `Window.Cover.fine_pass`, `Window.conditional_load` | `Window.lean` |
 | Theorems 14–15 | Role tests, simultaneous separation, private packing budgets, physical loads and window separation. The sampling of successful lists and bit costs remain on paper. | `Window.role_test`, `Window.select_separators`, `Window.private_budgets`, `Window.window_loads`, `Window.window_separation` | `Window.lean` |
 | All sizes | Unary descent and recovery, disjoint petal charging, nonmonotone bisection, bracket and type retention, cost reductions. Formula depth and simultaneous sampling remain on paper. | `AllSizes.aligned_report`, `AllSizes.matching_charge`, `AllSizes.restore_suffix`, `AllSizes.halve`, `AllSizes.terminal_bracket`, `AllSizes.types_restrict`, `AllSizes.target_cost` | `AllSizes.lean` |
+
+`JointRow.lean` checks the fixed-table choice, signed cap, reset, strict-cut
+implications and combined cost. It takes the sampling estimates and the
+availability of a strict-cut protocol as hypotheses.
 
 The constant proved in Lean is exactly the paper's: `30 b² + 6` with `b = Nat.clog 2 d`.
 `Axioms.lean` prints the axioms of the main theorems: all use only `propext`, `Classical.choice`
