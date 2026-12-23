@@ -5,6 +5,9 @@ import Segments
 import Movement
 import Physical
 import IntervalHull
+import Matching
+import Boxes
+import Alignment
 
 open GeodesicConsensus
 
@@ -34,3 +37,10 @@ open GeodesicConsensus
 #print axioms Swaps.movement_le
 #check opposite
 #print axioms opposite
+#print axioms matching_exists
+#print axioms Chart.swaps
+#print axioms LiveBox.price
+#check Chart.box
+#print axioms Chart.box
+#check Chart.alignment
+#print axioms Chart.alignment

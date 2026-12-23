@@ -16,6 +16,8 @@ See [Fernandes and Stein, Problem 1.1 and Conjecture 1.2](https://arxiv.org/abs/
 
 `IntervalHull.lean` proves `opposite`: if all pair intervals of a family lie in a set strictly smaller than four thirds of the family, two members span its entire coordinate hull.
 
-The remaining proof must construct the matchings and live boxes, prove the noise and reset estimates, pay for the rank stages, and derive both probability laws and their quantitative bounds. The headline theorems are not yet fully machine checked.
+`Matching.lean` constructs maximal swaps. `Boxes.lean` obtains one live box for a whole exterior fiber, including all physical fillings of its variable sites. `Alignment.lean` proves `Chart.alignment`: the same boxes for all positive mask rates, with mean failure count at most `256 (⌊K/2⌋+1) (1+ln(1/c)) p |L|`. It requires no matching or box hypothesis.
+
+The remaining proof must prove the noise and reset estimates, pay for the rank stages, and derive both probability laws and their quantitative bounds. The headline theorems are not yet fully machine checked.
 
 Build with `lake build`. `Axioms.lean` prints the dependencies and the two prefix extension statements.
