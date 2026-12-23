@@ -155,4 +155,6 @@ For sums of local integer tables, `integer_counting` in `FiniteCounting.lean` pr
 
 For rational inputs, `ProductPanel.supported_compression` checks the output of the recursive algorithm itself. The input specifies coordinate, alphabet and test orders. The program caches the matrix, repairs letters of zero probability and uses a singleton panel at each recursive call. `ProductPanel.count_eq` gives the stated list length. `ProductPanel.compress_cost` proves that the invocation counter satisfies the full-matrix recurrence; `ProductPanel.compress_cost_bound` bounds this counter.
 
-The remaining steps for Theorem 1 are to connect this program to the rational threshold panel and to prove the bit cost, including arithmetic and sampler construction. For Theorem 2, Lean checks the one-coordinate polynomial boundary estimate, not the Gaussian grid algorithm.
+`ProductPanel.support_iff` identifies the exact nonzero support of the rational sampling list, including repeated indices. `ProductPanel.execute_spec` applies the event expansion to the returned list. `ProductPanel.tables_spec` checks the original rational comparisons, including equality, with no supplied bounds on the cleared scores. The same run gives a supported list, the stated length and recursion bound, and error at most $3 epsilon / 4$ simultaneously for every event.
+
+The remaining step for Theorem 1 is to prove the full bit cost, including arithmetic and sampler construction. For Theorem 2, Lean checks the one-coordinate polynomial boundary estimate, not the Gaussian grid algorithm.

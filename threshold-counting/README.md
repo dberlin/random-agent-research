@@ -22,7 +22,9 @@ Theorem 3 compresses local products by comparing continuations of smaller scope.
 
 `RationalStep.lean` computes and caches the whole matrix for each coordinate; `step_error` uses the smaller-scope estimates and `step_cost` counts the children. The input supplies coordinate, alphabet and test orders. The empty coordinate list and scope zero both require only the root invocation.
 
-Still needed for Theorem 1: connect this program to the rational threshold panel and prove the end-to-end bit-operation bound, including arithmetic and sampler costs. For Theorem 2, `Basic.lean` proves the one-coordinate polynomial boundary estimate, not the Gaussian grid algorithm or its full analysis.
+`RationalRoster.lean` builds the sampled tests from the ordered comparisons, merging repeated indices and skipping zero weights; `support_iff` and `panelRoster_size` check the support and its size. `RationalExecute.lean` compiles the rational phase tables and uses the particular list's test accuracy for all events (`execute_spec`). `ProductPanel.tables_spec` in `RationalQueries.lean` certifies the output of `ProductPanel.tables` on the original rational tables. For every event the returned frequency lies in `[0,1]` and differs from its exact probability by at most `3ε/4`. The same run supplies positive support, the exact list length and the invocation bound. `solve_spec` treats summands with an explicit denominator and cap.
+
+Still needed for Theorem 1: the end-to-end bit-operation bound, including arithmetic and sampler costs. For Theorem 2, `Basic.lean` proves the one-coordinate polynomial boundary estimate, not the Gaussian grid algorithm or its full analysis.
 
 ## Checks
 

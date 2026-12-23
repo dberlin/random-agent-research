@@ -5,6 +5,9 @@ import RationalProduct
 import RationalStep
 import RationalLoop
 import RationalSupport
+import RationalRoster
+import RationalExecute
+import RationalQueries
 
 #print axioms ThresholdCounting.ProductPanel.active_valid
 #print axioms ThresholdCounting.ProductPanel.split
@@ -29,6 +32,19 @@ import RationalSupport
 #print axioms ThresholdCounting.ProductPanel.repair_law
 #check ThresholdCounting.ProductPanel.supported_compression
 #print axioms ThresholdCounting.ProductPanel.supported_compression
+#print axioms ThresholdCounting.ProductPanel.box_mem
+#print axioms ThresholdCounting.ProductPanel.raw_weight
+#print axioms ThresholdCounting.ProductPanel.support_iff
+#print axioms ThresholdCounting.ProductPanel.panelRoster_size
+#print axioms ThresholdCounting.joint_for_list
+#print axioms ThresholdCounting.ProductPanel.compile_valid
+#print axioms ThresholdCounting.ProductPanel.compile_value
+#check ThresholdCounting.ProductPanel.execute_spec
+#print axioms ThresholdCounting.ProductPanel.execute_spec
+#print axioms ThresholdCounting.ProductPanel.execute_cost
+#print axioms ThresholdCounting.ProductPanel.solve_spec
+#check ThresholdCounting.ProductPanel.tables_spec
+#print axioms ThresholdCounting.ProductPanel.tables_spec
 
 #print axioms ThresholdCounting.score_error
 #print axioms ThresholdCounting.greedy_exists

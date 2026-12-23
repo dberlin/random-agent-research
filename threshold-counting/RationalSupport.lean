@@ -35,9 +35,9 @@ variable [DecidableEq I] [∀ i, DecidableEq (A i)]
 
 def supported (w : ∀ i, A i → ℚ) (letters : ∀ i, Roster (A i)) (order : Order I)
     (d : ℕ) (ρ : ℚ) (hp : 0 < ρ) (us : Roster U) (tests : U → Test A) :
-    Fin (count order.items.length us.items.length ρ) → Word A :=
+    (Fin (count order.items.length us.items.length ρ) → Word A) × ℕ :=
   let D := compress w letters order d ρ hp us (fun u => prepared w letters (tests u))
-  fun j => repair w letters (D.1 j)
+  (fun j => repair w letters (D.1 j), D.2)
 
 variable [Fintype I] [∀ i, Fintype (A i)]
 
@@ -76,7 +76,7 @@ theorem supported_compression [Fintype U] [Nonempty U] (w : ∀ i, A i → ℚ)
     (hw : ∀ i a, 0 ≤ (w i a : ℝ)) (total : ∀ i, ∑ a, (w i a : ℝ) = 1)
     (d : ℕ) (ρ : ℚ) (hp : 0 < ρ) (us : Roster U) (tests : U → Test A)
     (ht : ∀ u, Valid (tests u) d) :
-    let D := supported w letters order d ρ hp us tests
+    let D := (supported w letters order d ρ hp us tests).1
     let μ := law (fun i a => (w i a : ℝ))
     (∀ j, 0 < μ (D j)) ∧ ∀ u, ‖mix (uniform _) (fun j => value (tests u) (D j)) -
       mix μ (value (tests u))‖ ≤ (ρ : ℝ) := by

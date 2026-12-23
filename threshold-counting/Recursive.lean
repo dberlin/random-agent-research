@@ -272,6 +272,28 @@ lemma outputLaw_mass {m : ℕ} (D : Fin m → Word A) (hm : 0 < m) :
   unfold outputLaw
   rw [sum_comm]; simpa using uniform_mass hm
 
+/-- The panel estimate holds for any supplied list with the required test accuracy. -/
+theorem joint_for_list {w : ∀ i, A i → ℝ} (hw : ∀ i a, 0 ≤ w i a)
+    (h : ∀ i, ∑ a, w i a = 1) {ε B : ℝ} (hε : 0 < ε) (hB : 0 < B)
+    (tests : U → Word A → ℂ) {m : ℕ} (hm : 0 < m) (D : Fin m → Word A)
+    (good : ∀ u, ‖mix (uniform m) (fun j => tests u (D j)) - mix (law w) (tests u)‖ ≤ ε / (4 * B))
+    {Ω : Type} (answers : Word A → Ω)
+    (panel : ∀ event : Ω → Bool, ∃ a : U → ℂ, (∑ u, ‖a u‖) ≤ B ∧
+      ∀ x, ‖(if event (answers x) then (1 : ℂ) else 0) - ∑ u, a u * tests u x‖ ≤ ε / 4)
+    (event : Ω → Bool) :
+    ‖mix (uniform _) (fun j => if event (answers (D j)) then 1 else 0) -
+      mix (law w) (fun x => if event (answers x) then 1 else 0)‖ ≤ 3 * ε / 4 := by
+  have hp : 0 < ε / (4 * B) := by positivity
+  obtain ⟨a, ha, he⟩ := panel event
+  have hn (x : Word A) : 0 ≤ outputLaw D x := by
+    refine sum_nonneg fun j _ => ?_
+    split <;> simp [uniform]
+  have err := expansion_transfer (w := law w) (w' := outputLaw D) (F := tests)
+    (fun x => prod_nonneg fun i _ => hw i _) (law_mass h) hn
+    (outputLaw_mass D hm) hp.le ha he (fun u => by rw [outputLaw_mix]; exact good u)
+  rw [outputLaw_mix, show B * (ε / (4 * B)) = ε / 4 by field_simp] at err
+  exact err.trans (by linarith)
+
 /-- One list for the entire class of events. `panel` is the pointwise panel
 specification; there is no assumption on empirical means or Gram errors. -/
 theorem joint_counting {w : ∀ i, A i → ℝ} (hw : ∀ i a, 0 ≤ w i a)
@@ -285,16 +307,7 @@ theorem joint_counting {w : ∀ i, A i → ℝ} (hw : ∀ i a, 0 ≤ w i a)
         mix (law w) (fun x => if event (answers x) then 1 else 0)‖ ≤ 3 * ε / 4 := by
   have hp : 0 < ε / (4 * B) := by positivity
   obtain ⟨D, good⟩ := recursive_compression hw h _ hp tests ht
-  refine ⟨D, fun event => ?_⟩
-  obtain ⟨a, ha, he⟩ := panel event
-  have hn (x : Word A) : 0 ≤ outputLaw D x := by
-    refine sum_nonneg fun j _ => ?_
-    split <;> simp [uniform]
-  have err := expansion_transfer (w := law w) (w' := outputLaw D) (F := tests)
-    (fun x => prod_nonneg fun i _ => hw i _) (law_mass h) hn
-    (outputLaw_mass D (trials_pos hp)) hp.le ha he (fun u => by rw [outputLaw_mix]; exact good u)
-  rw [outputLaw_mix, show B * (ε / (4 * B)) = ε / 4 by field_simp] at err
-  exact err.trans (by linarith)
+  exact ⟨D, joint_for_list hw h hε hB tests (trials_pos hp) D good answers panel⟩
 
 /-- Number of invocations including the root, forming the entire matrix rather
 than one triangle. The child uses one component and the original product law. -/
