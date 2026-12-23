@@ -139,8 +139,10 @@ the number of isolated sample points by the dimension of the binary degree space
 
 `Flats.batch` in `Batch.lean` proves the price of a full batch of affine equations from the
 actual test values. It constructs a retraction fixing the solutions or bounds the support
-directly, including the large-span and inconsistent cases. The procedure generating these
-equations for the ratio theorems is not yet formalized.
+directly, including the large-span and inconsistent cases. `Flats.hashed_batch` constructs
+the simultaneous restrictions from the bad lists, proves the rank and sparsity bounds,
+and shows that the image is the entire joint fiber. Selecting the tests, establishing
+the list sizes and iterating the procedure for the ratio theorems remain open in Lean.
 
 `Headlines.lean` proves Theorems 1 and 6 with the stated constants and the
 polynomial-piece consequence (`Flats.count_rank`, `Flats.single_log`,
@@ -223,7 +225,7 @@ Lemma 6 and the stage argument of Theorem 7; the coset decomposition and the ful
 local charge for Theorems 1–2 (the intrinsic charge on the selected coset is proved for
 the small-floor bound); Lemma 11 and the triangular minor; the probabilistic
 parts of Lemmas 10 and 12; the entropy-deficit facts and the mixture inequality; the procedure of
-Section 7.5 (selection, hashes, image identity); the step from Theorem 7 to
+Section 7.5 (selection and iteration); the step from Theorem 7 to
 the inequality fed into `strong_absorb`; the construction of the exit data for Theorem 4′ (`ratio_bound`
 requires, only for `L ≥ 8` and `w₀ ≤ L`, `1 ≤ D₀ ≤ D_δ`, `M ≥ 1`, the two Lemma 16 bounds and the
 strict inequality of Theorem 5 at the same `K,M`, `b = ⌈2^18 J⌉`, `γ = δ/2`; it proves the ceiling

@@ -22,7 +22,7 @@ import Incidence
 import SmallFloor
 import Headlines
 import Codimension
-import Batch
+import HashedBatch
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
@@ -72,6 +72,11 @@ open AffineCoverRank
 #print axioms Flats.long_stop
 #print axioms Flats.projected_tests
 #print axioms Flats.batch
+#print axioms Flats.separate_answers
+#print axioms Flats.joint_hash
+#print axioms Flats.restrict_flat
+#print axioms Flats.restricted_rank
+#print axioms Flats.hashed_batch
 
 #print axioms sum_chi
 #print axioms walsh_inversion

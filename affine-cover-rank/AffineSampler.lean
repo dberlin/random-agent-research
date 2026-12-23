@@ -118,4 +118,49 @@ theorem isolate_sample (S : Finset (Cube n)) (B : Cube n → Finset (Cube n))
   have h := (mem_filter.mp (mem_filter.mp hy).2).2 (y' - y) (sub_ne_zero.mpr hne.symm)
   rwa [map_sub, ← add_assoc, sub_add_cancel] at h
 
+/-- Distinct bad answers can be separated with twice their logarithmic
+cardinality in linear bits. Counting only off-diagonal pairs makes the
+non-strict bound on the size of the target sufficient. -/
+theorem separate_answers (B : Finset (Cube l)) (bound : B.card ^ 2 ≤ 2 ^ n) :
+    ∃ A : Cube l →ₗ[ZMod 2] Cube n, Set.InjOn A (B : Set (Cube l)) := by
+  classical
+  by_cases hB : B = ∅
+  · exact ⟨0,by simp [hB]⟩
+  let D := B.offDiag
+  have small : (D.card : ℝ) < 2 ^ n := by
+    have h : D.card < 2 ^ n := by
+      rw [show D.card = _ from B.offDiag_card]
+      rw [pow_two] at bound
+      have := card_pos.mpr (nonempty_iff_ne_empty.mpr hB)
+      have : 0 < (2:ℕ)^n := by positivity
+      omega
+    exact_mod_cast h
+  let N : ℝ := Fintype.card (Cube l →ₗ[ZMod 2] Cube n)
+  let bad (p : Cube l × Cube l) (A : Cube l →ₗ[ZMod 2] Cube n) : ℝ :=
+    if A (p.1 - p.2) = 0 then 1 else 0
+  have total : (2:ℝ)^n * (∑ A, ∑ p ∈ D, bad p A) = D.card * N := by
+    rw [sum_comm,mul_sum]
+    have each (p) (hp : p ∈ D) : (2:ℝ)^n * ∑ A, bad p A = N := by
+      have ne := (mem_offDiag.mp hp).2.2
+      simpa [N,bad] using uniform_hits (p.1 - p.2) (sub_ne_zero.mpr ne)
+        (0 : Cube n) {0}
+    rw [sum_congr rfl each,sum_const,nsmul_eq_mul]
+  by_contra! fail
+  have lower : N ≤ ∑ A, ∑ p ∈ D, bad p A := by
+    calc
+      N = ∑ _ : Cube l →ₗ[ZMod 2] Cube n, (1:ℝ) := by simp [N]
+      _ ≤ _ := by
+        apply sum_le_sum
+        intro A _
+        have f := fail A
+        unfold Set.InjOn at f
+        push Not at f
+        obtain ⟨x,hx,y,hy,eq,ne⟩ := f
+        have hxy : (x,y) ∈ D := mem_offDiag.mpr ⟨hx,hy,ne⟩
+        simpa [bad,map_sub,eq] using
+          (single_le_sum (f := fun p => bad p A) (fun p _ => by unfold bad; split <;> norm_num) hxy)
+  have pos : 0 < N := by unfold N; exact_mod_cast Fintype.card_pos
+  exact (not_lt_of_ge ((mul_le_mul_of_nonneg_left lower (by positivity : (0:ℝ) ≤ 2^n)).trans_eq
+    total)) (mul_lt_mul_of_pos_right small pos)
+
 end AffineCoverRank.Flats
