@@ -471,6 +471,20 @@ The normalized spectrum of $h$ is $1{s = 0} - 2^(-w)$, everywhere nonzero. But $
 $ 1{s = 0} - 2^(j-w) 1{s in H^perp}. $
 Indeed a character sums to zero on $H$ unless trivial there, in which case it sums to $2^j$. Since $j < w$, the zero frequency survives too, giving sparsity exactly $|H^perp| = 2^(w-j) <= K\/2 < gamma K$. For $w = 2$, the three lines give $M = 2 < 8\/3 = gamma K$. For $j = w-1$, $log K - log M = w-1$. The label vanishes at zero, so this construction does not address a restriction to nowhere-zero labels. $square$
 
+=== A common allowed spectrum need not admit flattening
+
+*Proposition.* For every $k>=1$ there are $12k$ balanced tests of width at most three and a single set $S$ of $7^k$ frequencies with the following properties. The uniform test law covers every point with probability $1\/2$. The real labels $g$ for which every $g V_i$ has Walsh support contained in $S$ form a line. Every nonzero member has Walsh support exactly $S$, largest to smallest nonzero magnitude ratio $3^k$, and
+$ sum_s |hat(g)(s)|^2 = (8\/3)^k max_s |hat(g)(s)|^2. $
+Thus even a random compatible label whose expected squared peak is at most one has mean expected squared coefficient on $S$ at most $(8\/21)^k$. No linearity or pointwise rule for choosing a replacement is imposed. The obstruction concerns flattening, not support size.
+
+_Proof._ Identify a triple of bits with its binary index from 0 to 7. Use the six sets
+$ {0,1,3,6}, quad {0,1,5,6}, quad {0,2,3,6}, quad {0,4,6,7}, quad {0,3,4,5}, quad {0,3,5,7} $
+and their complements. Pick one of the $k$ triples and one of these twelve tests uniformly. Take $S$ to consist of the frequency words with no zero triple. Each complementary pair covers every point exactly once.
+
+Fix a tested block. Vanishing of the masked coefficient at zero in that block for every frequency on the other blocks means, by inversion there, that every physical section sums to zero on each of the twelve sets. The all-ones row followed by the first six incidence rows has determinant 8 after deleting column zero. Their kernel is therefore spanned by
+$ v=(-2,-1,-1,1,0,1,2,0). $
+Factoring one block at a time gives precisely the multiples of $product_(j=1)^k v(x_j)$: conversely, both $v$ and each of its masked versions have zero sum. The unnormalized Walsh transform of $v$ is $(0,-2,-4,-2,-6,-4,-2,4)$. It has seven nonzero entries, squared mass 96 and squared peak 36. Taking products proves the claims. $square$
+
 == Sparse extensions from a cover without a probability floor
 
 _Proof of Theorem 5‴._ Write $D_i$ for the covering flats and $W_i$ for their normal spaces in the dual. All spaces and families here are finite. Put $R=3M$, $T=24 log R+48w+1$.
@@ -680,6 +694,7 @@ The Lean 4 / Mathlib files (namespace `AffineCoverRank`) formalize the finite an
   [Theorem 5′: supermodular estimate and closing arithmetic], [`overlap_supermodular`, `overlap_packet_bound`], [`Overlap.lean`],
   [Theorem 5″: width-one bound, two-bit sharpness and obstruction], [`affine_bit_mask`, `walsh_parityMask`, `walsh_flatLabel`, `flatLabel_energy`, `flatLabel_mask_energy`, `width_one_mean`, `width_one`, `width_one_sharp`, `width_two_obstruction`], [`WidthOne.lean`],
   [Shared auxiliary input: primary and full support], [`BlockParity.primary`, `BlockParity.gluing`], [`BlockParity.lean`],
+  [Common allowed spectrum: rigidity, support and dynamic range], [`CommonMask.balanced`, `CommonMask.rigidity`, `CommonMask.support`, `CommonMask.size`, `CommonMask.range_energy`], [`CommonMask.lean`],
   [Punctured cubes, $j = w-1$], [`punctured_sp`, `punctured_product`, `punctured_cover`], [`WidthOne.lean`],
   [Theorem 6 (arithmetic)], [`cover_P_bound`, `onelog_input`, `logb_le_four_rpow`, `onelog_poly`], [`ListBound.lean`],
   [Lemma 22: the rank step (rank at least the squared Frobenius norm; orthonormal rows restricted to columns)], [`rank_ge_frobenius`, `orthonormal_restrict_rank`], [`Entropy.lean`],

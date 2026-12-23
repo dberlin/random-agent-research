@@ -49,6 +49,11 @@ set `Y ⊆ G` arbitrary, `r` = real rank of `(f(x+y))_{x∈X, y∈Y}`, and a fix
   is at least `γ` times the original number. If every masked sparsity is at most
   `M`, full sparsity is at most `2^h M/γ`. The parity direction may vary between
   masks but not with the auxiliary bits.
+- **Common allowed spectrum.** Even with exact half coverage and one allowed
+  set of `7^k` frequencies, balanced width-three tests can force the compatible
+  spectra onto one line. Every nonzero member has magnitude ratio `3^k` and
+  squared mass `(8/3)^k` times its squared peak. This rules out uniform
+  flattening, not a bound on support size.
 - **Punctured cubes.** For `h = 1{x ≠ 0}` on `w` bits, choose a uniform linear `j`-space
   (`1 ≤ j < w`) and accept zero and all points outside that space. Then `K = 2^w`, `M = 2^(w−j)` and
   `γ = (2^w−2^j)/(2^w−1) > 1/2`. At width two `M = 2 < 8/3 = γK`. Hyperplanes give
@@ -147,6 +152,7 @@ incidence identity and equality case without a width or independence hypothesis.
 | Theorem 5′ | Expected intersection ranks to `E_i F(U_i) ≤ λ F(E)` on a finite lattice with strictly increasing modular rank; `K ≤ 2 B M/γ` with `B = 2^D`. | `overlap_supermodular`, `overlap_packet_bound` | `Overlap.lean` |
 | Theorem 5″ | One-bit predicates, signed spectrum, masked energy, weighted bound, positive-weight witness, two-bit sharpness and failure of flattening at width two. | `affine_bit_mask`, `walsh_parityMask`, `walsh_flatLabel`, `flatLabel_energy`, `flatLabel_mask_energy`, `width_one_mean`, `width_one`, `width_one_sharp`, `width_two_obstruction` | `WidthOne.lean` |
 | Shared auxiliary input | Primary block count and full product Walsh support bound. | `BlockParity.primary`, `BlockParity.gluing` | `BlockParity.lean` |
+| Common allowed spectrum | Local complementary masks, full compatible line in Walsh coordinates, support, size, extremal entries and energy. | `CommonMask.balanced`, `CommonMask.rigidity`, `CommonMask.support`, `CommonMask.size`, `CommonMask.range_energy` | `CommonMask.lean` |
 | Punctured cubes, `j = w−1` | Exact law on nonzero normals, pointwise coverage, full support, product sparsity two and strict violation for every `w ≥ 2`. | `punctured_sp`, `punctured_product`, `punctured_cover` | `WidthOne.lean` |
 | Theorem 5‴, direct blocks | For `t > 16 log(3M) + w + 1` selected independent blocks in the projection model, `K ≤ 2M`. | `Gluing.triple_cancel`, `Gluing.minimizer_glues`, `Gluing.vanishing_lower`, `Gluing.affine_gluing` | `Gluing.lean` |
 | Theorem 5‴, slice selection | Affine pullbacks, sparse extensions, retaining subslices, a spread law and its transfer to intrinsic coordinates. | `Flats.sp_affine`, `Flats.extend`, `Flats.subslice`, `Flats.select`, `Flats.spread_transfer` | `FlatGeometry.lean`, `FlatSelection.lean`, `FlatSlicing.lean` |
