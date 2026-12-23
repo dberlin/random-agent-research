@@ -25,6 +25,7 @@ import Codimension
 import Halve
 import BadAnswers
 import CutGap
+import RatioEnds
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
@@ -255,3 +256,10 @@ open AffineCoverRank
 #print axioms Flats.CutState.cut
 #print axioms Flats.CutState.gap
 #print axioms Flats.CutState.gap_floor
+#print axioms Flats.initial_mask
+#print axioms Flats.stabilize_slice
+#print axioms Flats.scope_comp
+#print axioms Flats.shrink_width
+#print axioms Flats.ColumnData.start
+#print axioms Flats.ColumnData.step
+#print axioms Flats.ColumnData.finish
