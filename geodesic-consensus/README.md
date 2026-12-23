@@ -12,6 +12,8 @@ See [Fernandes and Stein, Problem 1.1 and Conjecture 1.2](https://arxiv.org/abs/
 
 `Geodesic.lean` defines actual physical bit flips, counts consecutive changes and maximizes over full permutations. `prefix_le` completes any nonrepeating prefix. `Reached` records the existence of a single origin and a prefix confined to retired bits. `Reached.bound` caps its rank by the original low-start bound. `Reached.extend` proves the endpoint-discrepancy rule for fresh bits, including zero flips; `Reached.via` earns two changes through a physical interval witness.
 
-The remaining proof must bound movement from low-start projection, obtain simultaneous live boxes, prove the noise and reset estimates, pay for the rank stages, and derive both probability laws and their quantitative bounds. The headline theorems are not yet fully machine checked.
+`Masks.lean` and `Projection.lean` prove the labelled-mask laws and the low-start projection estimate from the fair sign law. `Segments.lean` bounds moves up to the first failed projection and prices each restart. `Movement.lean` sums the conditional costs using stationarity for each fixed chunk. `Physical.lean` derives `Swaps.movement_le` for permutations with physical interval witnesses, without assuming a move budget.
+
+The remaining proof must construct the matchings and live boxes, prove the noise and reset estimates, pay for the rank stages, and derive both probability laws and their quantitative bounds. The headline theorems are not yet fully machine checked.
 
 Build with `lake build`. `Axioms.lean` prints the dependencies and the two prefix extension statements.

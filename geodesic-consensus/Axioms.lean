@@ -1,4 +1,9 @@
 import Geodesic
+import Masks
+import Projection
+import Segments
+import Movement
+import Physical
 
 open GeodesicConsensus
 
@@ -11,3 +16,18 @@ open GeodesicConsensus
 #print axioms Reached.extend
 #check Reached.via
 #print axioms Reached.via
+#print axioms toss_restrict
+#print axioms toss_union
+#print axioms toss_fresh
+#print axioms toss_later
+#check projection_half
+#print axioms projection_half
+#print axioms Budget.segment
+#print axioms Budget.future_le
+#print axioms stationary
+#check movement
+#print axioms movement
+#print axioms Swaps.trace
+#print axioms Swaps.budget
+#check Swaps.movement_le
+#print axioms Swaps.movement_le
