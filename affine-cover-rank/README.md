@@ -153,7 +153,12 @@ nonzero real label, the affine union of rows, the column set and the per-sum rep
 floor, with `s ≥ 1` and `0 < δ ≤ 1`. It proves the stated bound with `F′_δ`. `ColumnData.start`
 prices the actual masks by the table rank. `ColumnData.step` and `ColumnData.run` carry all
 restrictions and costs through the iteration. `ColumnData.finish` uses the resulting cover.
-The communication consequences are separate statements.
+`Flats.strong_rank` derives Theorem 4 with its original constant by comparison.
+`Flats.linear_pieces` gives Corollary 2(a), including the polynomial bound. `ProtocolRank.lean`
+defines the least binary protocol cost, constructs the row protocol and proves the rank bound.
+`Flats.linear_communication` and `Flats.full_support_rank` prove Corollary 2(b,c).
+`Flats.polynomial_communication` and `Flats.codimension_communication` prove the two cases of
+Corollary 3, including the dimension bound and both communication inequalities.
 
 `Headlines.lean` proves Theorems 1 and 6 with the stated constants and the
 polynomial-piece consequence (`Flats.count_rank`, `Flats.single_log`,
@@ -178,7 +183,8 @@ incidence identity and equality case without a width or independence hypothesis.
 | Lemma 12, Theorem 3 | Tails from the clock inequality; dyadic and greedy counts. | `clock_tail`, `tail_sum`, `dyadic_sum`, `greedy_count` | `Covers.lean` |
 | (3.1), Theorems 1–3 | Absorption and all final arithmetic. | `absorb`, `count_bound`, `binom_sum_le`, `codim_choice`, `codim_arith`, `coordinate_arith`, `coordinate_poly` | `Bounds.lean` |
 | Section 2 | Sort spectrum `(−χ₁₂ − χ₂₃ − χ₃₄ + χ₁₄)/2`, sparsity 4, `k_d = 4^{2^d−1}`. | `sort_walsh`, `sort_sp`, `sortSparsity_eq`, `sort_log_le` | `SortControl.lean` |
-| Lemmas 13–16, Theorem 4, Corollary 2 | Bad-atom divergence bound; cut and gap arithmetic; bad-offset count; retraction bookkeeping; hash budget; final absorptions. | `kl_bad_atoms`, `kl_bad_atoms_bits`, `cut_cost`, `retained_gap`, `bad_offset_count`, `retract_char`, `inconsistent_bound`, `retract_test`, `hash_budget`, `dyadic_weights`, `strong_absorb`, `strong_poly` | `Strong.lean` |
+| Lemmas 13–16 | Cut and gap arithmetic, bad offsets, rank and hash budgets. | `kl_bad_atoms`, `hash_budget`, `dyadic_weights`, `strong_absorb`, `strong_poly` | `Strong.lean` |
+| Theorem 4, Corollaries 2–3 | Original-table statements and communication consequences. | `strong_rank`, `linear_pieces`, `linear_communication`, `full_support_rank`, `polynomial_communication`, `codimension_communication` | `LinearPieces.lean`, `LinearCommunication.lean`, `LogCommunication.lean` |
 | Theorem 4′ | From the actual restricted XOR table, including all cuts, width reduction, iteration and the two exceptional ranges. | `ColumnData.run`, `Flats.ratio_rank` | `RatioRun.lean`, `RatioHeadline.lean` |
 | Lemma 17 | Uncertainty: `2^d ≤ \|{g ≠ 0}\| sp(g)` for `g ≠ 0`; a function vanishing outside `F` with `\|F\| sp(g) < 2^d` is zero. | `uncertainty`, `vanish_of_sparse` | `ListBound.lean` |
 | Lemma 19 | Completion: two success strips with injective restrictions extend to one table with columns in `E` and rows in `F`. | `completion` | `ListBound.lean` |
@@ -234,14 +240,14 @@ the operator construction of Lemma 5 and the frequency counts of its outputs;
 Lemma 6 and the stage argument of Theorem 7; the alternative owner-based derivation of
 Theorems 1–2; Lemma 11 and the triangular minor; the probabilistic parts of Lemmas 10 and 12;
 the general entropy identities and mixture inequality (the gain used here is proved directly);
-the step from Theorem 7 to the inequality fed into `strong_absorb`; Corollary 1; the
-communication model; the general Sort
+the alternative weighted-power argument leading to `strong_absorb`; Corollary 1;
+the general Sort
 composition sparsity. For Theorems 5 and 6: the slice and list calculus (Lemma 18), the
 product decomposition of a fiber and the assembly of Lemma 20 from `completion`,
 `vanish_of_sparse` and `intersection_arith`; the probabilistic content of Lemma 21 (slice choice,
 the capture inequality, uniformity of answers, independence, conditioning) beyond its finite
 constants; the iteration and the count `|S + U| ≤ 2^a 2^d` in Theorem 5; the gap and product
-bounds in Theorem 6; Corollary 3 and the closing arithmetic of Corollaries 1 and 3. For Theorem 8:
+bounds in Theorem 6. For Theorem 8:
 the factorization of Lemma 22 through the character matrix of `H'`, the orthogonality and fiber
 constancy of the class components, and its equality case (only the rank step is formalized); the
 entropy grouping in Lemma 23; the slice spectra and `E_e p_e = p mod W`; the chain rule and

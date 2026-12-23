@@ -32,6 +32,7 @@ import RatioHeadline
 import LinearPieces
 import ProtocolRank
 import LinearCommunication
+import LogCommunication
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
@@ -293,3 +294,14 @@ open AffineCoverRank
 #print axioms Flats.sign_protocol
 #print axioms Flats.linear_communication
 #print axioms Flats.full_support_rank
+#check Flats.strong_rank
+#check Flats.linear_pieces
+#check Flats.linear_communication
+#check Flats.full_support_rank
+#check Flats.polynomial_communication
+#check Flats.codimension_communication
+#print axioms Flats.codim_price
+#print axioms Flats.loglog_one
+#print axioms Flats.invert_log_price
+#print axioms Flats.polynomial_communication
+#print axioms Flats.codimension_communication
