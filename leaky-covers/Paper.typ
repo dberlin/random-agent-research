@@ -140,7 +140,9 @@ The simulation uses the literal paths, not a rank bound. It gives neither a dete
 
 = Lean formalization
 
-`Basic.lean` proves biased purification, the split and first-mismatch charge estimates, the witness budget and the leaf bound given a tree of operations with the required invariants. It converts a summable distribution of finite trees to a weighted cover. The assembly of the operation tree, count of relevant bits, asymptotic simplification and randomized simulation are on paper.
+`Assembly.lean` proves Theorems 1 and 3 from the cover and the distribution, respectively. The formal construction uses a shorter certificate operation: charge conflicts with the entire certificate, then query just one of its free literals and recurse on either answer. At a nonconstant node the certificate is nonempty. The two exits each satisfy the same score bound. The overwrite argument uses only the pins before the charge, so it still counts conflicts with unqueried literals. This proves the first bound of @size even with $r+1$ replaced by two for nonconstant functions.
+
+`exactTree` gives both bounds of @size, `exactTreeRates` and `pureTree` give the leakage and pure estimates, and `expectedSearchWithFailures` preserves the designated selector with the two explicit constants. It relabels any invalid outputs before forming the cover; this preserves the leaf count and every correct run. The randomized parity and public-coin simulations of Theorem 4 remain proofs on paper.
 = The pure limit and comparisons
 
 For $rho=0$ each positive-weight term is monochromatic. In particular, a two-sided monochromatic cover by $N$ terms with unit weights gives $log M<=95 log^2(2+N)$, without requiring a partition. For Boolean $f$ the minimum such $N$ is $dnf(f)+dnf(not f)$, where $dnf$ counts terms in a smallest DNF: each color class of the cover represents precisely its corresponding indicator, and conversely the two DNFs give a cover.

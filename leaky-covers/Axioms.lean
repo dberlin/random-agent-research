@@ -1,4 +1,4 @@
-import Basic
+import Assembly
 
 #print axioms LeakyCovers.cheapAnchor
 #print axioms LeakyCovers.nearestCompatibility
@@ -16,3 +16,19 @@ import Basic
 #print axioms LeakyCovers.Tree.totalTally
 #print axioms LeakyCovers.Tree.tallyHit
 #print axioms LeakyCovers.expectedCover
+#print axioms LeakyCovers.drawRates
+#print axioms LeakyCovers.logLeafBound
+#print axioms LeakyCovers.expectedRate
+#print axioms LeakyCovers.relevant_weight
+#print axioms LeakyCovers.relevantBound
+#print axioms LeakyCovers.restrictedTest
+#print axioms LeakyCovers.History.budget
+#print axioms LeakyCovers.History.test
+#print axioms LeakyCovers.History.pin
+#print axioms LeakyCovers.exactTreeBound
+#print axioms LeakyCovers.exactTree
+#print axioms LeakyCovers.exactTreeRates
+#print axioms LeakyCovers.pureTree
+#print axioms LeakyCovers.expectedTree
+#print axioms LeakyCovers.expectedSearch
+#print axioms LeakyCovers.expectedSearchWithFailures
