@@ -123,15 +123,29 @@ exponent `2`, in the literature.
 | Lemma 7 | The count `(3d+1)^j ≤ 4^j V_j(S)`, `2^j V_j(S) ≤ d(d−1)^j`; the box after `2B` stages is empty. | `V_step`, `V_lower`, `V_upper`, `count_contra`, `iterate_empty` | `Phase.lean` |
 | Lemma 8 | A phase costs at most `5B` bits. | `phase` | `Phase.lean` |
 | Theorem 1 | `Solvable (30 * (Nat.clog 2 d) ^ 2 + 6) X Y`; the tree version; the lower bound. | `phase_count`, `main`, `main_protocol`, `lower` | `Main.lean` |
+| Theorem 1 | Both inequalities for one minimum-depth tree. | `main_complexity` | `Complexity.lean` |
+| Corollary 2 | Encode any monochromatic rectangle partition locally, run the intersection tree, and relabel its leaves. | `partition_protocol` | `Tree.lean` |
+| Promise trees | Total binary trees with arbitrary leaf labels, local tests, bounded messages, continuation and list composition. | `Tree`, `Can.ask`, `Can.send`, `Can.follow`, `Can.report` | `Tree.lean`, `Compose.lean` |
 | Lemma 9 | `(1−x)(1−y) ≤ 1 − (x+y)/2`; the potential drops by `1 − a` when weight `a` is lost. | `loss_mul`, `frac_loss`, `potential_step` | `Promise.lean` |
 | Lemma 10 | Greedy packing; without a witness of size `B + 1`, discarding heavy labels loses `≥ 1/(4(B+1))`. | `forbidden_sum`, `greedy`, `IsWitness`, `light_witness`, `light_loss` | `Promise.lean` |
 | Theorem 5(a), arithmetic | Initial potential `≤ d²/4`; `k ≤ 8(B+1) ln(d/2)` phases; total bits. | `potential_init`, `phases_le`, `phases_le_packing`, `promise_bits` | `Promise.lean` |
+| Theorem 5(a) | All phase branches, actual maximum packing, stopping and exact real depth bound on every list of size at least two. | `Pool.phase_tree`, `promise_protocol` | `PromiseTree.lean`, `Deterministic.lean` |
+| Lemma 11 | Balanced indexing, attained packing number and embedding (including empty petals). | `IsWitness.array`, `packing_attained`, `packing_no`, `IsWitness.embed` | `Packing.lean` |
 | Lemma 12 | A rectangle without singleton intersections holds at most `2 ^ G.card` disjoint pairs. | `rect_disjoint_le` | `Promise.lean` |
+| Theorem 5(b) | Count all disjoint pairs, bound each leaf by slicing on the matching colour, sum through the tree, and take logarithms. | `Rectangle.pairs_card`, `Rectangle.leaf`, `Rectangle.tree_bound`, `Rectangle.shared_index`, `promise_lower` | `Rectangle.lean`, `Deterministic.lean` |
+| Corollary 6, deterministic | Both bounds for an optimal tree, including `D ≤ 85 B ⌈log d⌉²` when both colours occur. | `packing_pos`, `packing_bits`, `promise_complexity` | `Complexity.lean` |
+| Lemma 13 | One-way sketch and decoder with strict error below `1/8`; low-overlap buckets instead of sign matrices. | `Buckets.code`, `Buckets.alphabet`, `Buckets.sketch` | `Buckets.lean`, `Sketch.lean` |
 | Lemma 13 | Uniqueness for side-information decoding given a proper colouring. | `Layer.decode_unique` | `Layer.lean` |
 | Lemma 14 | Score identity, missing-set size, floor bounds, shortcut, difference budget, list cap and exact test given accurate estimates. | `Layer.score_eq`, `Layer.missing_card`, `Layer.lower_bounds`, `Layer.prefix_test` | `Layer.lean` |
 | Theorem 7 | Load double count, uniform prefix bound, at least three quarters light, truth preservation and progress for either answer. | `Layer.load_sum`, `Layer.uniform_bound`, `Layer.light_many`, `Layer.shield_step` | `Layer.lean` |
+| Theorem 7 | Exact tree from the layer and frequency assumptions, including the general gap and representative bounds. | `Layer.cut`, `Layer.prefix_tree`, `Layer.Loads.recover`, `Layer.recovery_protocol`, `Layer.recovery_gap`, `Layer.recoveryBits_le` | `Light.lean`, `PrefixTree.lean`, `Recovery.lean`, `Large.lean` |
+| Theorem 8 | Layer packing with both size constraints; two flags, greedy requests, and repeated shrinking from a public core. | `Core.order`, `Core.no_full`, `Core.requests`, `Core.protocol` | `Core.lean`, `CoreTree.lean` |
+| Theorem 9 | Indexed approximate covers, scale search and final verified union as a public-core tree, followed by a colour tree. | `Blocks.test`, `Blocks.search`, `Blocks.Approximate.core`, `Blocks.indexed_protocol` | `Blocks.lean`, `Scale.lean`, `Bracket.lean`, `Dictionary.lean`, `Indexed.lean` |
+| Theorem 10 | Run the capped recovery tree on large labels, verify the returned name, and fall back to the empty core. | `Layer.large_protocol` | `Large.lean` |
 | Lemma 15 | Rounded signed bisection, Hamming decoding, reporting, message alphabet bounds. | `Threshold.bisect_bound`, `Threshold.hamming_code`, `Threshold.signed_selection`, `Threshold.alphabet_bits` | `Threshold.lean` |
 | Theorem 11 | Threshold signs and recovery of a sufficient core from the positive scale bracket. | `Threshold.type_test`, `Threshold.grid_bounds`, `Threshold.incidence_core` | `Threshold.lean` |
+| Theorem 11, deterministic | Binary signed selection and decoding, canonical incidence dictionary, coarse search, fine selection and core completion. | `Threshold.selected_tree`, `Types.dictionary`, `Types.protocol` | `SelectionTree.lean`, `Types.lean`, `Incidence.lean` |
+| Full-layer embedding | The maximum layer packing gives two private maps into the full layers with prescribed singleton intersections, and `3^B ≤ 2^D 2^B`. | `Core.attained`, `Core.embedding`, `Core.layer_lower` | `LayerPacking.lean` |
 | Theorem 12 | Sparse rounding, support reduction and a uniform list with hit cap `4h` per small block and mean negative count at most `hu/L + 2`, where `u` counts missing points. | `Schedule.sparse_schedule`, `Schedule.tuple_charge`, `Schedule.fine_schedule` | `Schedule.lean` |
 | Theorem 12 | Verification of whole blocks from the tuple purity and count bounds. | `Threshold.verified_recovery` | `Threshold.lean` |
 | Theorem 13 | Residual cover charge, shortcut bracket, restart bounds, one fine pass and conditional load. | `Window.Cover.verified_step`, `Window.bracket_exit`, `Window.restart_bound`, `Window.Cover.fine_pass`, `Window.conditional_load` | `Window.lean` |
@@ -146,31 +160,60 @@ The constant proved in Lean is exactly the paper's: `30 b² + 6` with `b = Nat.c
 `Axioms.lean` prints the axioms of the main theorems: all use only `propext`, `Classical.choice`
 and `Quot.sound`; there is no `sorry`, no added axiom and no `native_decide`.
 
-Not formalized: Corollary 2 (the partition encoding), Proposition 3 (it relies on a cited
-separation theorem), Proposition 4 (it relies on the cited rank–cover bound), the promise example and the many-party remark (whose proof is not given in
-the paper). From Section 5: the protocol as a protocol tree (its steps, correctness and the
-assembly of its cost), Lemma 11 (the embedding), the step from Lemma 12 to Theorem 5(b),
-Theorem 5(c) (information theory) and Theorem 5(d) (Markov's inequality for polynomials, nuclear
-norm). The sharper bound `3d/4` of Lemma 4 for `d ≥ 4` is in the paper but only `7d/8` is
-stated in Lean (it is all the proof uses).
+The deterministic promise bounds use `packing P col`, the maximum over the list
+witnesses of Section 5, not a supplied packing estimate. `promise_protocol` works on
+all finite input sets with the promised intersection; `promise_lower` uses the full
+cube (take the ground type `Fin n`). Both concern the depth of actual trees, including
+the depth on unpromised pairs.
 
-For Section 7, Lean assumes the size implications of sorting, the load bounds and (on
-continuation) the estimate accuracy in `Layer.prefix_test`. `Layer.light_many` takes a
-nonnegative aggregate measure of total mass at most the pool size and frequency bounded
-on its support. `Layer.shield_step` requires a correct answer only for a light truth.
-The sign-matrix construction, covering count and error analysis, choice of measures and
-prefixes, representative variant, protocol trees and asymptotic bit accounting are on paper.
+For Lemma 13 the Lean proof uses a different finite sketch. For integer `K ≥ 1`,
+`p ≤ 2^L`, let `w = 512K`, `m = w(L+1)`. A greedy choice of words over `w` symbols
+gives each coordinate one bucket per row, with at most `4(L+1)` agreements per pair:
+the sum of `2^(agreements)` over all words against one fixed word is `(w+1)^m`.
+Alice sends `floor(16 · bucket sum) mod 64` for each bucket in each row, in `6wm`
+bits. Bob selects any compatible vector. Its difference from Alice's has absolute
+sum at most `2K`, so for each coordinate some row has interference at most `1/32`.
+In that row equality of residues forces equality of the two floors (the coordinate
+difference is at most one). The decoding error is below `1/8`. No random choices are
+needed during communication.
+
+For Theorem 7, `Layer.Loads.recover` permits representatives `r(S) ⊆ S` with
+`h(g+|S|) ≤ 2H|r(S)|` on nonempty labels, `H ≥ h ≥ 1`, and original-label frequency
+at most `h` on their union. Its depth is at most `600000000 H² (1+⌈log d⌉)²`.
+For whole labels the two specializations use `H=h` when `g` is at most each
+nonempty size, or `H=h(1+⌊g/s⌋)` for minimum size `s`. The trees require no lower
+bound on the number of attainable labels. For Theorem 8 the bound is
+`2(L+1)((2q+1)(L+1)+2)` bits with `L=⌈log d⌉`. Theorem 10 adds two verification
+bits and the recovery bound at `H=h(q+1)`, using `q` of the original list.
+
+For Theorem 9, `Blocks.Approximate` allows coincident indexed blocks.
+`Blocks.Approximate.deduplicate` proves that removing duplicates preserves the
+cover and does not increase frequency or positive load. `Blocks.cost p n L`
+is the explicit bit cost of one cutoff with `p=Blocks.maxLoad` (the ceiling of
+the maximum original load), negative budget `n`, and `L=⌈log(number of distinct
+blocks)⌉`. The protocol uses `1+⌈log d⌉`
+coarse tests with budget `4wh` and one fine test with budget `16qwh`. For Theorem
+11, `Types.parts` computes the incidence classes in a label directly from the list.
+`Types.typeCost` uses only `w`, `q`, and `⌈log d⌉`: the signed fine selection costs
+`O(log²(2d) + wq log(2d))`. Neither the scale nor any private measurement is assumed.
+
+Still partial overall. Not formalized: Proposition 3 (the cited separation),
+Proposition 4 (the cited rank–cover result), the promise example, the many-party
+remark, Theorem 5(c) (information theory), Theorem 5(d) (bounded-rank approximation)
+and the resulting randomized and rank comparisons of Corollary 6. The sharper `3d/4`
+in Lemma 4 is not needed by the checked `7d/8` proof. The particular sign-matrix
+construction of Lemma 13 is not used.
 
 `Check.py` tests layer prefixes and recovery with exact fractions, including ties, the empty
 label, a false representative hit, the negative shortcut, positive gaps and a frequency-two
 family with a shielded truth under both possible replies. Its small orthogonal transforms
 and modular messages exercise decoding, not the asymptotic bit bound.
 
-For Sections 8–10 the Lean results are separate reductions. `Schedule.fine_schedule`
+After the deterministic part of Theorem 11 the results are separate reductions. `Schedule.fine_schedule`
 takes the row partitions, incidence and size conditions, frequency bounds and crossing
 inequality as hypotheses. `Threshold.verified_recovery` takes the corresponding
 positive and mean negative bounds. These modules do not construct the complete protocol
-tree or prove the asymptotic communication costs, the core completion and scale searches,
+trees or prove the asymptotic communication costs of Theorems 12–20, their scale searches,
 the bin schedule, or the randomized and rank comparisons. `Check.py` exercises signed
 selection and the core protocol on 2,537 combinations of promised inputs and admissible cores.
 

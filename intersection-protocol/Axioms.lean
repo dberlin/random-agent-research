@@ -8,6 +8,12 @@ import Schedule
 import Window
 import AllSizes
 import JointRow
+import Deterministic
+import Large
+import Incidence
+import Complexity
+import LayerPacking
+import Indexed
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
@@ -59,6 +65,59 @@ open IntersectionProtocol
 #print axioms main
 #print axioms main_protocol
 #print axioms lower
+#print axioms partition_protocol
+#print axioms Can.send
+#print axioms Can.follow
+#print axioms Can.report
+#print axioms packing_attained
+#print axioms packing_no
+#print axioms IsWitness.embed
+#print axioms Pool.phase_tree
+#print axioms promise_protocol
+#print axioms Rectangle.pairs_card
+#print axioms Rectangle.leaf
+#print axioms Rectangle.tree_bound
+#print axioms Rectangle.shared_index
+#print axioms promise_lower
+#print axioms Buckets.code
+#print axioms Buckets.alphabet
+#print axioms Buckets.sketch
+#print axioms Layer.cut
+#print axioms Layer.Loads.choose
+#print axioms Layer.Loads.negative
+#print axioms Layer.prefix_tree
+#print axioms Layer.Loads.phase
+#print axioms Layer.Loads.recover
+#print axioms Layer.recovery_protocol
+#print axioms Layer.recovery_gap
+#print axioms Layer.recoveryBits_le
+#print axioms Core.select
+#print axioms Core.no_full
+#print axioms Core.requests
+#print axioms Core.protocol
+#print axioms Layer.large_protocol
+#print axioms Blocks.test
+#print axioms Blocks.coarse
+#print axioms Blocks.fine
+#print axioms Blocks.search
+#print axioms Blocks.Dictionary.locate
+#print axioms Blocks.Dictionary.core
+#print axioms Blocks.dictionary_protocol
+#print axioms Blocks.Approximate.deduplicate
+#print axioms Blocks.Approximate.core
+#print axioms Blocks.indexed_protocol
+#print axioms Threshold.bisect_tree
+#print axioms Threshold.selected_tree
+#print axioms Types.dictionary
+#print axioms Types.selection_le
+#print axioms Types.protocol
+#print axioms main_complexity
+#print axioms packing_pos
+#print axioms packing_bits
+#print axioms promise_complexity
+#print axioms Core.attained
+#print axioms Core.embedding
+#print axioms Core.layer_lower
 #print axioms loss_mul
 #print axioms frac_loss
 #print axioms potential_step

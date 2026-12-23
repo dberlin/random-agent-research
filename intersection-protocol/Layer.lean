@@ -4,9 +4,8 @@ import Mathlib
 # Promised intersection recovery on layers (Section 7)
 
 We prove the side-information decoding criterion, the prefix dichotomy (including the cost
-cap on the list of names), and progress of the light-label step. The estimate in the second
-branch is supplied by the bounded-difference lemma in the paper; its construction and the
-communication tree are not formalized here.
+cap on the list of names), and progress of the light-label step. `Sketch` supplies the
+bounded-difference estimates; `Light`, `PrefixTree` and `Recovery` compose the protocol.
 -/
 
 namespace IntersectionProtocol.Layer

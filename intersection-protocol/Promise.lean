@@ -25,9 +25,8 @@ two colours.
   one element contains at most `2 ^ |G|` disjoint pairs (the counting lemma behind the lower
   bound `D ≥ B log₂ (3/2)`).
 
-Not formalized here: the protocol itself as a protocol tree (its correctness on promised inputs
-and its cost), the step from `rect_disjoint_le` to the lower bound for protocols, and the
-randomized and rank bounds of Section 5.
+`PromiseTree`, `Packing`, `Rectangle` and `Deterministic` supply the protocol and the
+deterministic lower bound. The randomized and rank bounds are separate.
 -/
 
 namespace IntersectionProtocol
