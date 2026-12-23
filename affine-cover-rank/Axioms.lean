@@ -29,6 +29,8 @@ import RatioEnds
 import BitLedger
 import RatioRun
 import RatioHeadline
+import LinearPieces
+import ProtocolRank
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
@@ -279,3 +281,11 @@ open AffineCoverRank
 #print axioms Flats.ratio_parameters
 #check Flats.ratio_rank
 #print axioms Flats.ratio_rank
+#print axioms Flats.compare_ratio
+#print axioms Flats.piece_price
+#print axioms Flats.strong_rank
+#print axioms Flats.linear_pieces
+#print axioms Flats.optimal_protocol
+#print axioms Flats.rank_comm
+#print axioms Flats.positive_comm
+#print axioms Flats.send_row
