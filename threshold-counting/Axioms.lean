@@ -1,4 +1,4 @@
-import FiniteCounting
+import Monomials
 import SamplingList
 
 #print axioms ThresholdCounting.score_error
@@ -66,3 +66,19 @@ import SamplingList
 #print axioms ThresholdCounting.progressionList_valid
 #print axioms ThresholdCounting.panel_size
 #print axioms ThresholdCounting.integer_counting
+#print axioms ThresholdCounting.supported_list
+#print axioms ThresholdCounting.panel_calls
+#print axioms ThresholdCounting.rationalTurn_spec
+#print axioms ThresholdCounting.rationalTurn_precision
+#print axioms ThresholdCounting.rationalLocalPhase_spec
+#print axioms ThresholdCounting.rationalLocalPhase_counting
+#print axioms ThresholdCounting.rational_panel
+#print axioms ThresholdCounting.threshold_score
+#print axioms ThresholdCounting.threshold_answers
+#print axioms ThresholdCounting.extraBits_minimal
+#print axioms ThresholdCounting.table_width_le
+#print axioms ThresholdCounting.Monomial.value_eq
+#print axioms ThresholdCounting.monomial_width_le
+#print axioms ThresholdCounting.fraction_counting_of_bound
+#print axioms ThresholdCounting.rational_counting
+#print axioms ThresholdCounting.monomial_counting

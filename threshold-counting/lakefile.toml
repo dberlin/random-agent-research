@@ -12,5 +12,6 @@ name = "ThresholdCounting"
 roots = [
   "Basic", "Recursive", "Packing", "Counting", "Fourier", "Digits", "Blocks",
   "Panel", "Rounding", "IntegerCounting", "PrimeGrid", "Sampler", "Progressions",
-  "SamplingList", "FiniteCounting", "Axioms",
+  "SamplingList", "FiniteCounting", "Machin", "Taylor", "RationalTurn", "RationalLocal",
+  "RationalPanel", "RationalInput", "Monomials", "Axioms",
 ]

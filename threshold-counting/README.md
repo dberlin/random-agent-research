@@ -16,7 +16,9 @@ Theorem 3 compresses local products by comparing continuations of smaller scope.
 - `Panel.lean` combines the blocks with `Packing.lean` and proves the joint identity, factorization, and the `B`, `B²`, `B⁵` bounds on pattern count, box count and Fourier budget. `Rounding.lean` rounds both coordinates toward zero on a rational grid. `IntegerCounting.lean` applies `packed_counting` to these local factors.
 - `PrimeGrid.lean`, `Sampler.lean` and `Progressions.lean` prove the prime-grid sampler, including cyclic bias, support and the arbitrary-real-frequency conclusion of Lemma 4. `SamplingList.lean` gives sparse rational occurrence lists (`cyclicList`, `progressionList`), with proofs of their weights and length. For binary width bound `b` and cyclic tolerance `η`, the per-box bound is `K · 32(K+1)² · Q`, where `K = ⌈4(b+1)/η⌉` and `Q = ⌈32/η²⌉`.
 
-Still needed for Theorem 1: the rational input and monomial encoding reductions, a computable phase approximation (the grid proof uses exact real phases), deterministic rational compression and the end-to-end bit-operation bound. For Theorem 2, `Basic.lean` proves the one-coordinate polynomial boundary estimate, not the Gaussian grid algorithm or its full analysis.
+`RationalInput.lean` and `Monomials.lean` prove `rational_counting` and `monomial_counting` on the original comparisons. They clear positive denominators, handle repeated powers on both cubes, bound widths by input bits and prove the same supported-list guarantee with rational estimates in `[0,1]`. These results use the concrete phase evaluator, not the exact-real rounding argument above. `Machin.lean`, `Taylor.lean` and `RationalTurn.lean` give a rational contraction within `2^(-p)` for every rational turn. `RationalLocal.lean` and `RationalPanel.lean` propagate the error for any fixed ordering of the packed digits.
+
+Still needed for Theorem 1: executable rational compression and the end-to-end bit-operation bound, including arithmetic and sampler costs. For Theorem 2, `Basic.lean` proves the one-coordinate polynomial boundary estimate, not the Gaussian grid algorithm or its full analysis.
 
 ## Checks
 
