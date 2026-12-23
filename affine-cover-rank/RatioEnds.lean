@@ -10,7 +10,7 @@ variable {n s w M k e : ℕ} (D : ColumnData n s)
 theorem start (f : Cube n → ℝ) (X : Finset (Cube n))
     (pieces : ∀ x, x ∈ X ↔ ∃ i, x+D.a i ∈ perp (D.K i))
     (size : (2:ℝ)^n ≤ 2^w * D.budget)
-    (cap : 2^w * (2^n * (tbl f X D.Y).rank / D.τ : ℝ) ≤ M) :
+    (cap : ⌊2^w * (2^n * (tbl f X D.Y).rank / D.τ : ℝ)⌋₊ ≤ M) :
     D.Live (sp f) w M 0 := by
   classical
   let I := univ.filter fun i => dim (D.K i) ≤ w
@@ -28,11 +28,11 @@ theorem start (f : Cube n → ℝ) (X : Finset (Cube n))
   · have hiw : dim (D.K i) ≤ w := (mem_filter.mp hi).2
     have hx (x) (hh : x+D.a i ∈ perp (D.K i)) := (pieces x).mpr ⟨i,hh⟩
     have bound := initial_mask f X D.Y (D.K i) (D.a i) hx D.threshold
-    have price := (bound.trans (mul_le_mul_of_nonneg_right
+    have price := bound.trans (mul_le_mul_of_nonneg_right
       (pow_le_pow_right₀ (by norm_num : (1:ℝ) ≤ 2) hiw)
-      (div_nonneg (by positivity) D.threshold.le))).trans cap
+      (div_nonneg (by positivity) D.threshold.le))
     simp only [LinearMap.id_apply,add_zero,test]
-    exact Nat.cast_le.mp price
+    exact (Nat.le_floor price).trans cap
 
 /-- An accepting mask exists on every sum of the current slice. No
 normalization or count of retained pieces is needed for the final cover. -/
