@@ -47,6 +47,7 @@ public import ReferencePrice
 public import MarkedSites
 public import BinaryMatching
 public import ReferenceFlow
+public import ZigTransfer
 
 @[expose] public section
 
@@ -362,3 +363,7 @@ open GeodesicConsensus
 #print axioms Reference.Switch.bill
 #check Reference.Switch.moment
 #print axioms Reference.Switch.moment
+#check Reference.replay
+#print axioms Reference.replay
+#check Reference.two_template
+#print axioms Reference.two_template
