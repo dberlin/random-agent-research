@@ -3,8 +3,7 @@ module
 public import Width
 public import Separators
 public import Spans
-public import Lists
-public import PrimeTest
+public import GroupCube
 public import GrowthCost
 
 open MonoidRestrictions
@@ -89,3 +88,5 @@ open MonoidRestrictions
 #print axioms primeTestA5
 #check growth_cost
 #print axioms growth_cost
+#check Physical.product_bound
+#print axioms Physical.product_bound
