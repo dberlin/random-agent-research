@@ -69,6 +69,7 @@ public import PacketSchedule
 public import ActiveOrder
 public import ActivePacket
 public import PacketCuts
+public import PacketBank
 
 @[expose] public section
 
@@ -502,3 +503,9 @@ open GeodesicConsensus
 #print axioms Reference.Cuts.length
 #check Reference.Cuts.price
 #print axioms Reference.Cuts.price
+#check Reference.Bank.schedule
+#print axioms Reference.Bank.schedule
+#check Reference.Bank.bill
+#print axioms Reference.Bank.bill
+#check Reference.Bank.moment
+#print axioms Reference.Bank.moment
