@@ -30,7 +30,9 @@ Theorem 3 compresses local products by comparing continuations of smaller scope.
 
 `RationalWidth.lean` bounds both parts of each product after restriction and conjugation. `Descends.mean_payload` bounds any depth-`j` fresh real average by `2(2^j R + floor(log₂ m) + 2)` bits, where `R` is the root table payload and `m` the list length. `BinarySize.lean` and `GaussianWidth.lean` give explicit numerator and denominator budgets for the rational mesh, raw weights, every partial normalizer and the normalized grid.
 
-Still needed for both full running-time theorems: end-to-end bit-operation bounds, including sampler construction, phase generation, selection arithmetic and the work per recursive call.
+`SelectionWidth.lean` bounds partial sums, scores and both integer cross-products used to compare candidates at every draw. `ProductPanel.recursive_comparison` applies this to the actual nested caches and the recursively computed empirical means. The width depends on the original table payload, descent depth, panel and alphabet sizes, weight width and list lengths; deeper score widths do not accumulate.
+
+Still needed for both full running-time theorems: end-to-end bit-operation bounds, including sampler construction, phase generation, operation counts and bit costs per recursive call.
 
 ## Checks
 

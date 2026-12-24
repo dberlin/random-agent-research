@@ -18,6 +18,16 @@ import GaussianMass
 import GaussianExecute
 import RationalWidth
 import GaussianWidth
+import SelectionWidth
+
+#print axioms ThresholdCounting.Fits.list_total
+#print axioms ThresholdCounting.Selection.count_le
+#print axioms ThresholdCounting.Selection.term
+#print axioms ThresholdCounting.Selection.score
+#print axioms ThresholdCounting.Selection.comparison
+#print axioms ThresholdCounting.ProductPanel.measure_fits
+#check ThresholdCounting.ProductPanel.recursive_comparison
+#print axioms ThresholdCounting.ProductPanel.recursive_comparison
 
 #print axioms ThresholdCounting.Fits.bits
 #print axioms ThresholdCounting.Normal.partial_weight_bits
