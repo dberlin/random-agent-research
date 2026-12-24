@@ -17,7 +17,7 @@ and common factor spaces for slice rank]
 
 *Abstract.* For $s$ tensors of fixed order, one box of original coordinates preserves every rank defined by a family of partitions, truncated at $q$, for all linear combinations over all field extensions. Its sides are linear in $s$ and polynomial in $q$. Every decomposition on the box with fewer than $q$ terms extends to the original tensor without changing any observed factor value. Fixed linear maps extend all singleton factors. A single ground-field space on each axis captures the essential singleton factors over all extensions. The proof separates tensors from sums of subspaces generated on overlapping sets of axes. It gives the exact restriction bounds asked for in Karam's Conjectures 11.2, 11.4 and 11.5.
 
-For order four the worst side length for preserving all prescribed partition lists is $Theta(s q^(7/2))$ over every field. This is strictly larger than the cubic order for slice rank. The lower bound concerns the lists themselves, not just the least length for one family.
+In order four the worst side length for preserving all prescribed partition lists is $Theta(s q^(7/2))$ over every field. For extending every given decomposition the sharp orders in orders five and six are $Theta(s q^(11/2))$ and $Theta(s q^(17/2))$. Merely preserving the lists requires $Omega(s q^5)$ and $Omega(s q^8)$ respectively. In general the necessary exponent for lists grows exponentially in the order, whereas for slice rank it grows linearly. These lower bounds do not concern minimum partition rank alone.
 
 For slice rank we obtain the sharp order. Write $r=d-1$ for order $d>=3$. The one-variable factors in all minimum decompositions of a tensor of slice rank $k$ span at most $binom(k+r-1,r)$ dimensions per axis. For simultaneous restriction the side bound is $s binom(q+r-1,r)$. Fixed linear maps decode the box to tables admitting exactly the original lists of prescribed one-variable factors of length below $q$. Examples from minimum covers of antichains show that the exponents and the linear dependence on $s$ are necessary over every field.
 
@@ -151,7 +151,7 @@ $ e_0=0, quad e_(n+1)=1+floor(n/2)e_n, quad C_r(q)=q^(r e_r). $
 *Theorem 7.* For $s$ tensors of order $d>=2$, put $r=d-1$. At every threshold $q>=1$ there is a box $S$ with sides at most $s C_r(q)$ such that, for every extension $E slash F$ and every $a in E^s$, the table $U=sum_j a_j T_j$ and its restriction have exactly the same feasible lists of length less than $q$. Thus, simultaneously for every nonempty family $R$,
 $ min(q,rho_R(U|_S))=min(q,rho_R(U)). $
 
-For example, the recurrence gives $s q^6$ and $s q^12$ in orders four and five. The order-four assertion covers the two crossing cuts $12|34$ and $13|24$ together. No grouping of variables is required. Theorem 12 extends the very factors given on the box. Theorem 13 improves the order-four bound to the sharp power for list preservation.
+For example, this first recurrence gives $s q^6$ and $s q^12$ in orders four and five. The order-four assertion covers the two crossing cuts $12|34$ and $13|24$ together. No grouping of variables is required. Theorem 12 extends the very factors given on the box. Theorems 13 and 14 improve the bounds in these two orders to the sharp powers for extension.
 
 Moreover the boxes can be chosen nested in $q$. Start with the entire domain for all sufficiently large thresholds. Descending from $q+1$ to $q$, apply Theorem 7 to the tensors already restricted to the current box. Feasibility for lists shorter than $q$ is preserved at both stages. The new box lies inside the previous one and satisfies the original bound at $q$, with no loss for nesting.
 
@@ -282,6 +282,153 @@ Rank-$k$ matrices span the dual matrix space over every field. Each matrix unit 
 
 Each coordinate indicator on that axis is also a factor as in Theorem 10: realize the other rows with zero at the omitted row and add it back as one term. For $s$ tensors place disjoint copies on the output axis, zero elsewhere. Taking $k=floor(sqrt(q/4))$ proves both lower bounds. This example does not exclude shorter decompositions with a different list. #h(1fr) $square$
 
+= Extending the factors in order five
+
+*Theorem 14.* In order five one may replace $C_4(q)$ in Theorems 7 and 10–12 by $O(q^(11/2))$. Over every field the smallest worst-case side bound for Theorems 11 and 12 is $Theta(s q^(11/2))$. The lower bound holds even if the extension need not use prescribed linear sections for singletons.
+
+The distinction between a list and a decomposition matters here. An omitted row can have a different obstructing system from every other omitted row. We force the factors specifying that system to remain visible.
+
+== Pivot coordinates
+
+Work over an infinite field and use independent generic bases on the input axes. Concretely, first use matrices of independent indeterminates, and work over their rational function field. Order the tuples of positive coordinate indices by increasing product, breaking ties lexicographically in a fixed axis order. Comparisons within a fibre agree with the induced order on the varying axes.
+
+For a subspace $M$ call an index a pivot if its evaluation on $M$ is independent of all earlier evaluations. Write $I(M)$ for the pivot set. At a nonpivot $z$ subtract from evaluation at $z$ its unique expression on $M$ in earlier pivot evaluations. The resulting functional $lambda_(M,z)$ annihilates $M$.
+
+The pivots form a downset for coordinatewise comparison. Otherwise lower a pivot index on one axis to get a nonpivot. Exchange the two basis rows on that axis in its dependence equation, using the corresponding automorphism of the rational function field. Each earlier index stays earlier than the original pivot: if it used the lower row, cancel the common index in the comparison, and otherwise it stays unchanged or decreases. This contradicts independence.
+
+As in Theorem 13 quotient out singleton generators first. Use at most $q$ generators counting the target as one full generator. Every surviving fixed support has at least two axes. For a pivot $x$ the whole initial rectangle ending at $x$ consists of pivots. Its volume is therefore at most the sum, over generators, of the products of its free side lengths. Writing $x_(1) <= ⋯ <= x_(n)$ for the sorted indices on $n$ axes gives
+$ x_(1) x_(2) <= q. $
+
+For a proper subset $S$ of the axes let $M_S$ be generated on $S$ by the generators of $M$ fixed entirely within $S$. Then $I(M_S)$ times the whole complementary grid consists of pivots of $M$: restrict a proposed dependence to the local system times arbitrary complementary tables and isolate the complementary coordinate. In particular the unique new pivot of $M+F T$ for $T in.not M$ projects to a nonpivot of every such $M_S$. There is exactly one new pivot because independence persists on enlarging a space and the dimensions differ by one.
+
+== A bound on the next index
+
+Set $B_2=q$. Call a tuple admissible if its two smallest indices have product at most $q$ and $x_(j)<=B_j$ for $j>=3$. Let $R_k$ bound the matrix ranks, across every cut, of the functionals $lambda_(M,z)$ on $k$ axes for admissible nonpivots $z$ of systems with fewer than $q$ generators. Use nondecreasing widths with $B_(k+1)>=q R_k$.
+
+We claim that the new pivot is admissible and that a functional at any admissible nonpivot is supported on admissible indices. Here and below the target, when included, is counted separately from the fewer than $q$ generators of $M$.
+
+Suppose a pivot of the system under consideration has its $k$ smallest indices on $S$, with admissible tuple $z$ there, and all other indices larger than $B_(k+1)$. If $z$ is not a local pivot, apply
+$ lambda_(M_S,z) ⊗ e_y^* $
+for every complementary index $y$ in the initial complementary rectangle. These tests are independent on the system: each leading coordinate is a distinct pivot by the downset property, and the corrections use earlier coordinates. Local generators contribute zero. Each other generator has a fixed axis outside $S$. Expand the functional across the cut between its fixed and free axes inside $S$. Each of the at most $R_k$ products leaves just one fixed tensor times arbitrary free coefficients outside $S$. Thus, if the complementary rectangle has volume $V$ and smallest side $b$, each generator contributes rank at most $R_k V/b$. Even $q$ generators give less than $V$, a contradiction.
+
+This proves the claim for the new pivot by taking the first violated width. For the support claim, argue successively through the widths. The pair condition already holds on every pivot and on the designated nonpivot. If a support entry violates the next width, fix its complementary indices as above. The resulting nonzero fibre annihilates $M_S$, so it contains a nonpivot of $M_S$ with nonzero coefficient. The designated nonpivot cannot occur in this fibre: too many indices are large. Thus the entry is an ambient pivot. The preceding widths already hold throughout the support, so its $S$ indices are admissible and are its $k$ smallest. This is exactly the contradiction just proved. The induction uses only ranks on strictly smaller sets of axes.
+
+On two axes every supported entry is in the first $floor(sqrt(q))$ rows or columns, giving $R_2=2 floor(sqrt(q))$. On three axes consider the flattening with rows indexed by the last axis. The first $q$ rows cost at most $q$ in rank. In later rows all pivot pairs on the other axes are inside the low square. Each such pair occurs at all first $q$ row indices by downward closure. The low cube sees at most $(q-1)q$ dimensions from the generators, so at most $q-1$ distinct pairs occur there from the later rows. The designated nonpivot adds at most one. If a side is short, truncate the cube; if the row axis is short there are no later rows. Thus $R_3=2q$ works simultaneously across the three cuts.
+
+Take $B_3=2q floor(sqrt(q))$ and $B_4=2q^2$. The new pivot's functional separates the target from the system on the admissible entries. Undo the singleton quotients using the low pivots of Theorem 13. This increases each index bound by at most $q$ and only uses earlier indices for corrections. A common region is the union over axis permutations of boxes with sides
+$ 2q, quad 2q, quad B_3+q, quad B_4+q. $
+It has $O(q^(11/2))$ entries. The generic quotient coordinates are justified as in Theorem 13. For each failure keep a nonzero maximal minor of the augmented evaluation matrix on the common region; the rank without the target cannot increase on specialization. Together with the basis determinants these finitely many conditions can be met over the specified infinite subfield. Thus the same probes work simultaneously and the proofs of Lemma 9 and Theorems 10–12 apply.
+
+== A pencil with a large matrix rank
+
+Let $A,B,C$ have dimensions $2,t,t+1$. Use $t-1$ generators on $A B$ and $t+2$ on $A C$. Their cylinders have total dimension at most
+$ (t-1)(t+1)+(t+2)t=2t(t+1)-1. $
+One choice generates exactly the kernel of the functional $L$ with two matrix slices $[I_t space 0]$ and $[0 space I_t]$. Indeed, take bases of the kernels of contraction into $C^*$ and $B^*$, respectively. The displayed matrices have no common right kernel and the first has full row rank, so these are the stated numbers of generators.
+
+Any other functional annihilating the cylinders has slices $L_i H=G L_i$ for common matrices $H,G$: each contraction factors through the corresponding surjective contraction of $L$. Thus the first $t$ rows of $H$ are $[G space 0]$ and the last $t$ are $[0 space G]$. The overlap makes each diagonal of $G$ constant, with zeros below the first entry of its first column and above the last entry of its last column. Hence both matrices are scalar and the annihilator is a line. In particular the rank across $B | A C$ is $t$. No restriction on characteristic is used.
+
+== Linking two sectors
+
+Put $t=k^2$, $k>=2$. Use input axes $X,Y,C,D$ with
+$ X=X_0 ⊕ X_1 ⊕ X_(star), quad Y=Y_0 ⊕ Y_1 ⊕ Y_(star), quad C=C_0 ⊕ C_1, quad dim D=t^2+1, $
+where the sums are direct. The dimensions on the two sectors $(X_i,Y_i,C_i)$ are respectively
+$ (t+k,t+k,t k+1), quad (2,t+1,t), $
+and $dim X_(star)=dim Y_(star)=t+1$. On the first sector use any of the basis functionals $L_0$ from Theorem 13, and on the second use the pencil $L_1$ just constructed, with its rank-$t$ axis on $C_1$. Extend both by zero. Extend their kernel generators by zero on the fixed blocks, leaving the multipliers arbitrary. Each embedded kernel is in the generated space by using sector-supported multipliers. The sum $L_0+L_1$ annihilates the whole space because each fixed block is nonempty and confined to its sector.
+
+Choose $v_i$ in sector $i$ with $L_i(v_i)=1$. Add the generator $v_0-v_1$ on $X Y C$. On the direct sum of the two pure sectors this generates, together with the previous terms, the kernel of $L_0+L_1$. We make no assertion that it generates every mixed-sector entry.
+
+For a coordinate functional $delta$ on $D$, add $t$ generators on $C_1 D$ (extended to $C D$). Group a basis of $ker delta$ into $t$ batches of $t$ vectors. As in Theorem 13, the rank-$t$ pairing of $C_1$ with $X_1 Y_1$ realizes each batch under contraction with $L_1$. Every generator is now annihilated with all its multipliers by $(L_0+L_1) ⊗ delta$. On the first sector times $D$ they generate exactly $ker(L_0 ⊗ delta)$: transfer the residual $v_0$ coefficient to $v_1$ by the link, generate its $D$ vector in the second sector, and subtract the kernel residual there.
+
+Use the dual basis to the $L_0 ⊗ delta$ on the first sector times $D$ as the primary output rows. There are
+$ (t+k)^2(t k+1)(t^2+1) $
+such rows. For any one of them the corresponding system contains every other primary row but not that row.
+
+== Making every input coordinate visible
+
+For each coordinate pair $(i,j)$ of $X,Y$ outside $X_0 times Y_0$ add one fresh output row, a point mass at $(i,j,c,d)$. On $X_(star) times Y_(star)$ choose the labels $c,d$ to cover all coordinates of $C,D$ respectively; $(t+1)^2$ pairs suffice. Elsewhere use a fixed $c_0$ in $C_0$ and any fixed $d_0$.
+
+Write $x=dim X$, $y=dim Y$. The list of $x-1$ singleton slices on $X$ and $y-1$ on $Y$ is infeasible. Otherwise nonzero forms on $X,Y$ killing their respective singleton spans would have product annihilating every row. The primary rows span the first sector times $D$, and the added rows test every remaining pair, so this product would be zero. Deleting any coordinate of $X$ or $Y$ makes the list feasible. Deleting any coordinate of $C$ or $D$ empties some marked pair; cover every other pair by the coordinate slices avoiding that pair. Thus even preserving this one list forces all input coordinates to remain.
+
+The witness system for any primary row can include all marker rows. Add singleton generators for $X_(star),Y_(star)$, and coordinate pair generators on $X_1$ with $c_0$ and on $Y_1$ with $c_0$. All are annihilated by the same separating functional. The total length is
+$ (4t-1)+(2t+1)+1+t+2(t+1)+2+(t+1)=10t+6. $
+Both lists have length below $12t+8$. If a primary row is omitted, realize the remaining rows with its system. All fixed blocks lie on the fully retained input axes. Extending this decomposition would have to keep those generators unchanged, which the omitted row forbids. Disjoint output copies give the factor $s$; choose $k=floor(sqrt((q-8)/12))$ for large $q$. This also forces the bound for Theorem 11: apply the sections to the factors of the restricted decomposition to obtain a decomposition of the decoded tensor, then prescribe those traces on the original tensor. This proves Theorem 14. The argument does not rule out a different realization of the same list. #h(1fr) $square$
+
+In fact this particular linked list works on the full tensor if the factors may be reselected: replace the link by $v_0$. The entire first sector is then generated. Thus the obstruction to extending given factors is not by itself an obstruction to realizing their list.
+
+= How the exponent grows with the order
+
+*Theorem 15.* Write $n=d-1>=2$. In Theorems 7 and 10–12 one can take a side bound $O_n(s q^(c_n))$ with $c_n=O((3/2)^n)$. For every field, preserving prescribed lists alone requires $Omega_n(s q^(l_n))$ in the worst case, where
+$ l_(2m+2)=3 dot 2^m-1, quad l_(2m+3)=9/2 dot 2^m-1 quad (m>=0). $
+The lower bound also holds for Theorem 10. In particular no polynomial in the order can bound the necessary exponent.
+
+*Upper bound.* Continue the pivot construction. For $n$ axes, all admissible entries lie in the union of the $n!$ permuted boxes of widths $q,q,B_3,...,B_n$. Write $V_n$ for the volume of one such box. Assign overlaps to just one box. Each part of a normal relation has rank at most $sqrt(V_n)$ across every cut, by taking the smaller matrix dimension. Thus we may take
+$ B_(n+1)=max(B_n,ceil(q n! sqrt(V_n))). $
+The probe count after restoring the singleton pivots is $O_n(V_n)$ since all widths are at least $q$. For instance, starting at $c_4=11/2$, one may take $c_(n+1)=1+3c_n/2$: the exponent of $B_4$ is at most $1+c_4/2$ and this inequality persists. This gives the claimed growth rate.
+
+== Packing equations on new axes
+
+For the lower bound we construct, on the $n$ inputs, a list of fixed supports for which no system spans the whole product but one system generates a hyperplane. Put $t=k^2$, with $k>=2$. Costs below are $O_n(t)$. The annihilator of a generated space is described by equations: fixing a generator imposes one scalar equation for each coordinate of its free multiplier.
+
+Start with axes $X,Y$ of dimensions $t+h k,t+k$, where $h=2^m$. Use $t$ singleton generators on each, and $h k^2-h$ pair generators. For _any_ choice quotient the axes to dimensions $h k,k$ killing the singletons. It suffices to find a nonzero annihilator on this quotient, as its pullback kills the original system. We do all subsequent dimension counts on the quotient, including the count of free $Y$ coordinates. The annihilator has dimension at least $h$. In a chosen realization take the singleton spans to be the full quotient kernels. Choose the pair generators to leave precisely $h$ forms, each the identity pairing of $Y$ with its own block of $k$ coordinates in $X$. Contracting these forms by the $k$ coordinate vectors on $Y$ gives $h k$ independent forms on $X$.
+
+Maintain a set $J$ of free axes with product dimension $r$, initially $Y$ with $r=k$. If the distinguished residual forms are $L_1,...,L_b$, all $b r$ contractions by coordinate vectors on $J$ are independent on the other axes. The same holds with any subset of $J$: fix the omitted coordinates in a proposed dependence. Consequently one new generator free on that subset, fixed on the remaining old axes and on a new axis, can impose _arbitrary_ equations on the $b$ residual coefficients along the new axis, as many as the subset product. Indeed the independent forms give a surjection onto the desired scalar values, separately at each new coordinate. On any other new axis the multiplier remains free, so the same equations act separately at each of its coordinates.
+
+When $b=2L$, append axes of sizes $a=t r$ and $a+1$. For each pair of residual forms impose the pencil equations above: $a-1$ on the first new axis and $a+2$ on the second. In an arbitrary realization the old annihilator had dimension at least $2L$. Whatever the new generators, the remaining dimension is at least
+$ L(2a(a+1)-(a-1)(a+1)-(a+2)a)=L. $
+In the distinguished realization there is one surviving form per pair, with the two old coefficients given by $[I_a space 0]$ and $[0 space I_a]$. Include the first new axis in $J$. The contractions are again independent: in a relation, take the coefficient of each contraction of the first old form of each pair. The first matrix then gives all the coefficients separately. The new product dimension is $r a=t r^2$.
+
+The equation counts can be met exactly. The available free axes have sizes that are powers of $t$ with exponents $1/2,3/2,3,6,12,...$. Consecutive subset sums differ by at most one: each new exponent exceeds the sum of all preceding exponents by one. Thus consecutive available batch sizes have ratio at most $t$, from one up to $r$. Taking batches greedily in decreasing size uses $O_n(t)$ generators for any count of order $t r$, with no padding. This exact count is needed for the dimension lower bound in arbitrary realizations.
+
+After $m$ steps one form remains in the distinguished realization. For odd $n$ append one more axis of size $t r+1$. Use $t$ generators with free axes $J$ to impose $t r$ equations leaving one coordinate. Every realization still has a nonzero annihilator. Lifting the distinguished generators through the initial quotients gives the entire hyperplane because the singleton cylinders supply their kernel.
+
+== Turning a hyperplane into required rows
+
+The orbit of a nonzero form under independent invertible maps on the axes spans the whole dual, even over the two-element field. Indeed the span of invertible matrices contains each off-diagonal matrix unit by subtracting the identity from a transvection. It is closed under multiplication, so contains the diagonal units too; dimension one is immediate. Acting with matrix units on a nonzero coefficient gives every coordinate form.
+
+Select a basis from this orbit and take its dual as the output rows. The whole basis cannot lie in a system of the prescribed type. Omitting one row leaves the others in a realizable hyperplane. As in Theorem 13, this gives both the list obstruction and the coordinate indicators in Theorem 10. Disjoint output copies multiply both bounds by $s$.
+
+Initially the volume has exponent two in $t$. At step $j$, starting with $j=0$, the two new axes each have exponent $(3/2)2^j$ since $r$ changes to $t r^2$. The optional final axis has exponent $(3/2)2^m$. Summation gives the displayed $l_n$. With $K_n t$ an upper bound for the list length take $k=floor(sqrt((q-1)/K_n))$ for all sufficiently large $q$. #h(1fr) $square$
+
+= The sharp extension bound in order six
+
+*Theorem 16.* In order six the worst-case side length for Theorems 11 and 12 is $Theta(s q^(17/2))$ over every field. The upper bound also applies to Theorems 7 and 10. For lists alone Theorem 15 gives a lower bound of order $s q^8$.
+
+== Summing the ranks of the two large indices
+
+It suffices for the upper bound to take $R_4=O(q^2)$ in the pivot argument. Consider a normal relation on four axes at an admissible nonpivot. Singleton cuts already have rank at most $B_4=2q^2$ by the support assertion. For a cut into two pairs the entries with an entire side low (indices at most $q$) have rank at most $2q^2$, by assigning the overlap to one side. Every remaining entry has exactly two high indices, one on each side. It suffices to treat the cut $A D | B C$ and the region $q<c<=d$, with $c,d$ on $C,D$ respectively. There are only constantly many choices of axes and orderings.
+
+Write $I=I(M)$ and let $J$ be the projection to $A B$ of pivots with both $C,D$ indices high. Assume these high indices exist on both axes. The downset $J$ is contained in the low square. Moreover $abs(J)<=q-1$: the product of $J$ with the low $C D$ square consists of pivots, and the low four-dimensional box sees at most $(q-1)q^2$ dimensions. All local pivots of $M_(A B)$ are in $J$ by the local product property.
+
+For $c>q$ let $Z_c$ consist of local nonpivots $z$ with $(z,c,c) in I$. Let $W_c$ be the span of their local normal relations, regarded as matrices on $A B$. Put $w_c=dim W_c=abs(Z_c)$ and let $r_c$ be the larger of the dimensions of the joint row span and joint column span of these matrices. Their common support is contained in $J$.
+
+We claim $c w_c<=q r_c$. Assume $w_c>0$. All $w_c c^2$ tests
+$ lambda_(M_(A B),z) ⊗ e_i^* ⊗ e_j^*, quad z in Z_c, quad 1<=i,j<=c, $
+are independent on $M$: they have distinct leading pivots by downward closure. Each generator contributes at most $c r_c$ dimensions. A generator on $A B$ contributes zero. One fixing one low and one high axis uses at most $r_c$ directions on its free low axis for each free high index. Fixing both low axes and one high axis costs at most $c$; fixing one low and both high axes costs at most $r_c$. A generator on $C D$ alone contributes at most $w_c<c$ since its high matrix is fixed. A full generator costs one. These cases prove the claim.
+
+Let $u(j)$ and $v(j)$ be the sizes of row and column $j+1$ of $J$, zero beyond the grid. For every $j>=0$,
+$ r_c <= j w_c + u(j)+v(j). $
+Indeed the first $j$ rows of each basis matrix cost at most $j w_c$ dimensions altogether, and all later rows are supported on the first $u(j)$ columns. Apply the same argument to columns. Taking $j=floor(c/(2q))$ absorbs the first term into $r_c/2$. Each $j$ occurs at most $2q$ times and each sequence sums to $abs(J)$. Hence
+$ sum_(c>q) r_c <= 8q abs(J) <= 8q^2. $
+
+Set aside the $C D$ fibre containing the designated nonpivot, if present; it costs at most $q$ in rank here. Each remaining $A B$ matrix at $(c,d)$ annihilates the local system, since its multipliers can be isolated at that pair. Its local nonpivot coordinates lie in $Z_c$ by downward closure from $d$ to $c$. Thus it belongs to $W_c$: subtract the indicated normal relations and an annihilator supported only on local pivots must vanish. At fixed $c$ the $B$ directions therefore have joint dimension at most $r_c$, bounding the rank across $A D | B C$. Summation proves the required rank bound on the same relation for every cut. Consequently $B_5=O(q^3)$ and the common probe count is $O(q^2 B_3 B_4 B_5)=O(q^(17/2))$.
+
+== Linking a second time
+
+Use the four-axis construction in Theorem 14 before adding any markers or starred summands. It costs $(4t-1)+(2t+1)+1+t=7t+1$ generators. Write $P=X_0 ⊗ Y_0 ⊗ C_0 ⊗ D$ for its primary subspace. For each member of a basis of $P^*$ we have a form on the whole product killing the system, whose kernel on $P$ is generated there. This is all the first sector of a link needs.
+
+Adjoin a separate sector, by direct sums on the four axes, of respective dimensions $2k,k,t k,t k+1$. Use the distinguished construction of Theorem 15 with $h=2$ directly on the initial quotients. It gives a hyperplane whose defining form has rank $k dot t k=t^2$ across $Y C | X D$. It costs $2t-2$ pair generators and at most $t$ and $t+1$ batches for the two pencil axes. Here the last batches may use zero equations to fill unused slots: only this chosen hyperplane, not a statement for arbitrary generators, is needed.
+
+Link the two systems by one generator on all four axes, as before. Append an axis $E$ of dimension $t^3+1$. To generate the kernel of a coordinate functional on $E$ after contraction, use $t$ generators on $Y C E$ in the new sector, with $t^2$ vectors per batch. The argument with $v_0-v_1$ shows that the resulting system contains all but one of the dual basis rows on $P ⊗ E$ and excludes the remaining one. Its length is at most
+$ (7t+1)+(4t-1)+1+t=12t+1. $
+
+Adjoin $2t$ fresh coordinates to each of $X,Y$ and $t$ to $C$. For each $X Y$ pair outside $X_0 times Y_0$ add $t$ point masses on separate new output rows, with distinct $C$ labels at that pair. For pairs with both coordinates fresh choose the labels to cover every coordinate of $C,D,E$ separately. There are $4t^3$ slots; the three axis lengths are $2t k+2t+1,t^2+t k+2,t^3+1$, respectively. Cycling through each alphabet independently suffices. At all other marked pairs use the fresh $C$ labels. The $5t$ fresh singleton generators cover these markers and are killed by the extended forms.
+
+With $x=dim X,y=dim Y$, consider the list with $x-1,y-1,t-1$ singleton slices on $X,Y,C$. If feasible, contracting by nonzero forms killing the $X,Y$ singleton spans leaves at most $t-1$ directions on $C$. Choose an $X Y$ pair where the product of these forms is nonzero. On a primary pair the span of the primary rows gives every direction on $C_0$ after contraction and evaluation on $D,E$. On any other pair its separate marker rows give $t$ independent directions. Both are impossible. Deleting a coordinate on $C,D$ or $E$ removes a marker from some doubly fresh pair. Avoid this pair with the $X,Y$ slices and cover its remaining markers with at most $t-1$ slices on $C$. Deletion on $X$ or $Y$ is immediate.
+
+Thus all inputs must remain, again pinning every fixed generator. Both lists have length less than $18t$ for $k>=2$. The number of compulsory output rows per copy is
+$ (t+k)^2(t k+1)(t^2+1)(t^3+1). $
+Taking $k=floor(sqrt(q/18))$ and disjoint copies proves the lower bound. #h(1fr) $square$
+
 = Formal statements
 
 The accompanying Lean files use coefficient tables, lists of labelled slices and zero extension of restrictions. `SliceCore.common_spaces` proves Theorem 1. In `SliceCore.Rect`, `family` proves Theorem 2, `exact_extensions` gives the single-tensor exact rank over every extension, and `high_family` gives the nonzero-combination corollary. The common alphabet used internally is removed by pulling back to the product alphabet and projecting selected letters to their original coordinates. The formal proof of Lemma 4's needed implication (`SliceCore.relation`) works over a polynomial ring: it clears the kernel equations by elimination and cancels a determinant specializing to one. It never assumes that the ground field has enough points for polynomial interpolation.
@@ -296,7 +443,7 @@ In `SliceCore.Block`, `simultaneous_over` proves the subfield version of Lemma 8
 
 `SliceCore.Block.Rectangular.trace_lift` proves Theorem 12. A factor in `LocalFactors` is written on the ambient product and may use only its named coordinates. The hypothesis tests the sum only on the retained box. A factor given just on its own subbox can be represented by setting it to zero elsewhere. The conclusion fixes its values whenever its own coordinates are retained.
 
-For Theorem 13, `SliceCore.Block.sqrt_test` proves the low-rank functional representation on a matrix space over an infinite field. `FullPair.isolated_rows` constructs a basis of output rows with the indicated separating probes over every field. The simultaneous three-axis probe and the two list realizability arguments are paper proofs. The machine-checked general bound in order four is $s q^6$.
+For Theorem 13, `SliceCore.Block.sqrt_test` proves the low-rank functional representation on a matrix space over an infinite field. `FullPair.isolated_rows` constructs a basis of output rows with separating probes over every field. `FullPair.pair_kernel` supplies a nonzero test killing the prescribed singleton and pair generators, and `unpack` and `Frame.pack` prove the two batching identities. The complete bounds of Theorems 13–16 are paper proofs. Lean proves the general bounds of Theorems 7 and 10–12 with the original recurrence, not the improved exponents.
 
 #heading(numbering: none)[References]
 
