@@ -1,5 +1,9 @@
-import Junctions
-import Repairs
+module
+
+public import Junctions
+public import Repairs
+
+@[expose] public section
 
 namespace GeodesicConsensus.Origins
 open Finset

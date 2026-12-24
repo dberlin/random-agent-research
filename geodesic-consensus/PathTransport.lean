@@ -1,4 +1,8 @@
-import TagTransport
+module
+
+public import TagTransport
+
+@[expose] public section
 
 namespace GeodesicConsensus.Transport
 open Finset

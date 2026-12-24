@@ -1,4 +1,8 @@
-import Return
+module
+
+public import Return
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

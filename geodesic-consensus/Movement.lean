@@ -1,4 +1,8 @@
-import Segments
+module
+
+public import Segments
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

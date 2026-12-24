@@ -1,42 +1,46 @@
-import Geodesic
-import Masks
-import Projection
-import Segments
-import Movement
-import Physical
-import IntervalHull
-import Matching
-import Boxes
-import Alignment
-import TwoPoint
-import Noise
-import Frozen
-import Signatures
-import Return
-import Refresh
-import Degree
-import Probe
-import Reset
-import ResetCost
-import MaskVariance
-import Gain
-import Choice
-import Service
-import Slice
-import Stretch
-import Potential
-import Batch
-import Stages
-import Parameters
-import Warm
-import Fair
-import Orbit
-import Layer
-import Expectation
-import Repairs
-import PathTransport
-import Settings
-import OriginExact
+module
+
+public import Geodesic
+public import Masks
+public import Projection
+public import Segments
+public import Movement
+public import Physical
+public import IntervalHull
+public import Matching
+public import Boxes
+public import Alignment
+public import TwoPoint
+public import Noise
+public import Frozen
+public import Signatures
+public import Return
+public import Refresh
+public import Degree
+public import Probe
+public import Reset
+public import ResetCost
+public import MaskVariance
+public import Gain
+public import Choice
+public import Service
+public import Slice
+public import Stretch
+public import Potential
+public import Batch
+public import Stages
+public import Parameters
+public import Warm
+public import Fair
+public import Orbit
+public import Layer
+public import Expectation
+public import Repairs
+public import PathTransport
+public import Settings
+public import OriginExact
+
+@[expose] public section
 
 open GeodesicConsensus
 

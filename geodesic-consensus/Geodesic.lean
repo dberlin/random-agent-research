@@ -1,6 +1,10 @@
-import Mathlib.Data.List.Permutation
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Data.Fintype.Basic
+module
+
+public import Mathlib.Data.List.Permutation
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.Fintype.Basic
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

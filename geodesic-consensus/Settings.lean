@@ -1,5 +1,9 @@
-import Split
-import TagTransport
+module
+
+public import Split
+public import TagTransport
+
+@[expose] public section
 
 namespace GeodesicConsensus.Settings
 open Finset

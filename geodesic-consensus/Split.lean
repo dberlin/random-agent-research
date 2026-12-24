@@ -1,4 +1,8 @@
-import Orbit
+module
+
+public import Orbit
+
+@[expose] public section
 
 namespace GeodesicConsensus.Split
 open Finset
@@ -7,7 +11,7 @@ noncomputable section
 
 variable {I : Type} [Fintype I]
 
-private def bit (x : Word I) (i : I) : ℝ := (x i).toNat
+def bit (x : Word I) (i : I) : ℝ := (x i).toNat
 
 private lemma population {x : Word I} {k : ℕ} (hx : x ∈ layer I k) :
     ∑ i, bit x i = (k : ℝ) := by

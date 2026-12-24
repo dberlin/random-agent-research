@@ -1,4 +1,8 @@
-import Parameters
+module
+
+public import Parameters
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

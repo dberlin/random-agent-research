@@ -1,7 +1,11 @@
-import Fair
-import Mathlib.Data.Fintype.Perm
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Logic.Equiv.Sum
+module
+
+public import Fair
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Logic.Equiv.Sum
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

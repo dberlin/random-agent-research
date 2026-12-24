@@ -1,4 +1,8 @@
-import Band
+module
+
+public import Band
+
+@[expose] public section
 
 namespace GeodesicConsensus
 noncomputable section

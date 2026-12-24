@@ -1,4 +1,8 @@
-import Signatures
+module
+
+public import Signatures
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

@@ -1,5 +1,9 @@
-import Refresh
-import Mathlib.Data.Finset.Sigma
+module
+
+public import Refresh
+public import Mathlib.Data.Finset.Sigma
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

@@ -1,4 +1,8 @@
-import OriginSplice
+module
+
+public import OriginSplice
+
+@[expose] public section
 
 namespace GeodesicConsensus.Origins
 open Finset
@@ -80,7 +84,7 @@ theorem sixteen (size : Fintype.card I = 16) (band : Band f 8 0) : Best f 15 := 
     unfold Z; rw [card_insert_of_notMem (by simp [v]),card_erase_of_mem y,hy]
   have step : (Y \ Z).card = 1 := by
     have e : Y \ Z = {i} := by
-      ext k; by_cases h : k = i <;> simp [Z,h,y,ne] <;> tauto
+      ext k; by_cases h : k = i <;> simp [Z,h,y,ne]; tauto
     rw [e,card_singleton]
   have longer : (X \ Z).card = 7 := by
     have e : X \ Z = insert i (X \ Y) := by
@@ -120,7 +124,7 @@ private lemma upper (r : ℕ) (i : I) (x : Word I) (p : List I) (mem : i ∈ p) 
   | cons j p ih =>
     rw [changes,List.length_cons]
     rcases List.mem_cons.mp mem with rfl|tail
-    · rw [silent,jump,if_pos rfl,zero_add]
+    · rw [silent,jump,ite_eq_left rfl,zero_add]
       apply Nat.lt_succ_of_le
       apply cap
     · have := ih (flip x j) tail; unfold jump; split <;> omega

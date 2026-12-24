@@ -1,5 +1,9 @@
-import Geodesic
-import Mathlib.Data.Fintype.Pi
+module
+
+public import Geodesic
+public import Mathlib.Data.Fintype.Pi
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

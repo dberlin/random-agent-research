@@ -1,5 +1,9 @@
-import TwoPoint
-import Projection
+module
+
+public import TwoPoint
+public import Projection
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

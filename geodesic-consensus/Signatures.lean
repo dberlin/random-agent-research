@@ -1,7 +1,11 @@
-import Frozen
-import Alignment
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Nat.Choose.Basic
+module
+
+public import Frozen
+public import Alignment
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Nat.Choose.Basic
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

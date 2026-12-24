@@ -1,5 +1,9 @@
-import Gain
-import ResetCost
+module
+
+public import Gain
+public import ResetCost
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset Real

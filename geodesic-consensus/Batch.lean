@@ -1,4 +1,8 @@
-import Potential
+module
+
+public import Potential
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset Real

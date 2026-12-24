@@ -1,4 +1,8 @@
-import Stages
+module
+
+public import Stages
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Real

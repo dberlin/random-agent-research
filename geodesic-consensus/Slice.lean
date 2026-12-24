@@ -1,4 +1,8 @@
-import Service
+module
+
+public import Service
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

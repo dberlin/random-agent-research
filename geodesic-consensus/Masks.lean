@@ -1,6 +1,10 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Tactic.Linarith
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

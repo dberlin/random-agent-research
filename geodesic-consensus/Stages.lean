@@ -1,4 +1,8 @@
-import Batch
+module
+
+public import Batch
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset Real

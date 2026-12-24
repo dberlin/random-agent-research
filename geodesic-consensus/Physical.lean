@@ -1,4 +1,8 @@
-import Movement
+module
+
+public import Movement
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

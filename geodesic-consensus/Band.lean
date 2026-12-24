@@ -1,4 +1,8 @@
-import Orbit
+module
+
+public import Orbit
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

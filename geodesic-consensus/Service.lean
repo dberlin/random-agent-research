@@ -1,4 +1,8 @@
-import Choice
+module
+
+public import Choice
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

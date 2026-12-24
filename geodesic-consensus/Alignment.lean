@@ -1,4 +1,8 @@
-import Boxes
+module
+
+public import Boxes
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

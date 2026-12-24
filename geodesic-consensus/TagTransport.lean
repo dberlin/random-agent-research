@@ -1,4 +1,8 @@
-import TwoPoint
+module
+
+public import TwoPoint
+
+@[expose] public section
 
 namespace GeodesicConsensus.Transport
 open Finset
@@ -8,7 +12,7 @@ noncomputable section
 variable {T I J : Type} [Fintype T] [Fintype I] [Fintype J]
 
 /-- Redistribute a mass within a fibre without drawing from an empty fibre. -/
-private def spread (m : ℝ) (p : I → ℝ) (i : I) := m * (p i / ∑ j, p j)
+def spread (m : ℝ) (p : I → ℝ) (i : I) := m * (p i / ∑ j, p j)
 
 private lemma spread_sum (m : ℝ) (p : I → ℝ) (empty : (∑ i, p i) = 0 → m = 0) :
     ∑ i, spread m p i = m := by
@@ -27,7 +31,7 @@ private lemma spread_self (p : I → ℝ) (hp : ∀ i, 0 ≤ p i) (i : I) :
     rw [h,zero_mul,le_antisymm (le.trans h.le) (hp i)]
   · rw [mul_comm, div_mul_cancel₀ _ h]
 
-private def extra (p q : T → ℝ) (s : T) := p s - min (p s) (q s)
+def extra (p q : T → ℝ) (s : T) := p s - min (p s) (q s)
 
 omit [Fintype T] in
 private lemma extra_nonneg (p q : T → ℝ) (s : T) : 0 ≤ extra p q s :=
@@ -40,7 +44,7 @@ private lemma balance {p q : T → ℝ} (mass : ∑ s, p s = ∑ s, q s) :
   simp only [min_comm]
 
 /-- Keep the common mass in place; only the two disjoint remainders move. -/
-private def pair (p q : T → ℝ) (s t : T) :=
+def pair (p q : T → ℝ) (s t : T) :=
   (if s = t then min (p s) (q s) else 0) + spread (extra p q s) (extra q p) t
 
 private lemma pair_symm {p q : T → ℝ} (mass : ∑ s, p s = ∑ s, q s) (s t : T) :

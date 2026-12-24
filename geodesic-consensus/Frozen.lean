@@ -1,4 +1,8 @@
-import Noise
+module
+
+public import Noise
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

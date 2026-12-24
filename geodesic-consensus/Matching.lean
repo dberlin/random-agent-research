@@ -1,5 +1,9 @@
-import Physical
-import IntervalHull
+module
+
+public import Physical
+public import IntervalHull
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

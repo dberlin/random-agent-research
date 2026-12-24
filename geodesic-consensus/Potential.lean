@@ -1,4 +1,8 @@
-import Stretch
+module
+
+public import Stretch
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Real

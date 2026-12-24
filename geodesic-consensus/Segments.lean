@@ -1,4 +1,8 @@
-import Projection
+module
+
+public import Projection
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

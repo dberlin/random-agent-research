@@ -1,5 +1,9 @@
-import MaskVariance
-import Probe
+module
+
+public import MaskVariance
+public import Probe
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

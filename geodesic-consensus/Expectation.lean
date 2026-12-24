@@ -1,4 +1,8 @@
-import Layer
+module
+
+public import Layer
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset Real

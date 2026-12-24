@@ -1,4 +1,8 @@
-import Probe
+module
+
+public import Probe
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

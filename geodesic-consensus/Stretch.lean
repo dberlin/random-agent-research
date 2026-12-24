@@ -1,4 +1,8 @@
-import Slice
+module
+
+public import Slice
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

@@ -1,5 +1,9 @@
-import Orbit
-import Mathlib.Data.Fintype.Sum
+module
+
+public import Orbit
+public import Mathlib.Data.Fintype.Sum
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

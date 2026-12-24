@@ -1,4 +1,8 @@
-import Matching
+module
+
+public import Matching
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

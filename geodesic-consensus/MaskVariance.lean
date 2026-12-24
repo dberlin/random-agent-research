@@ -1,4 +1,8 @@
-import Frozen
+module
+
+public import Frozen
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

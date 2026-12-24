@@ -1,6 +1,10 @@
-import Geodesic
-import Masks
-import Mathlib.Data.Fintype.Pi
+module
+
+public import Geodesic
+public import Masks
+public import Mathlib.Data.Fintype.Pi
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

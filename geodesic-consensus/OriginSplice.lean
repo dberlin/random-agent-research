@@ -1,5 +1,9 @@
-import OriginPayment
-import Mathlib.Data.Finset.Sum
+module
+
+public import OriginPayment
+public import Mathlib.Data.Finset.Sum
+
+@[expose] public section
 
 namespace GeodesicConsensus.Origins
 open Finset

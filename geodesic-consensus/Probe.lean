@@ -1,4 +1,8 @@
-import Degree
+module
+
+public import Degree
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Finset

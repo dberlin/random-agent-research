@@ -1,5 +1,9 @@
-import Reset
-import Mathlib.Data.Nat.Choose.Bounds
+module
+
+public import Reset
+public import Mathlib.Data.Nat.Choose.Bounds
+
+@[expose] public section
 
 namespace GeodesicConsensus
 open Real Finset
