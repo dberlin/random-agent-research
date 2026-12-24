@@ -213,13 +213,15 @@ For $t>=r/4$ use the atom at $r$, of mass at least $4^(-r)$. Otherwise sum from 
 
 We prove Theorem 4 by carrying a *distribution* of possible settings for a buffer of bits. A common setting along a short stretch will make every flip in that stretch count. The number of possible settings is exponential, but only a second moment of their densities enters the estimate.
 
-*Finite estimate.* Let $r>=1,s>=0$ be integers, $N=2r+s$ and $H=s+2$. The rule is zero below $r$ and one above $r+s$. Take a uniform start of weight $r+j$ for any $0<=j<=s$. For integers $a>=2H,b>=1$, put $P=ceil(r/b)$ and assume $a P<r$. Then
-#math.equation(block: true, numbering: "(1)", $norm(D)_p <= s+2a P+128r H^2/(a+1)+16b sqrt(2(N+1))(sqrt(H)+4sqrt(p)).$) <packets>
+*Finite estimate.* Let $r>=1,s>=0$ be integers, $N=2r+s$ and $H=s+2$. The rule is zero below $r$ and one above $r+s$. Take a uniform start of weight $r+j$ for any $0<=j<=s$. For integers $a>=2H,b>=1$, choose any integer $P>=ceil(r/b)$ with $a P<r$. Then for real $p>=1$,
+#math.equation(block: true, numbering: "(1)", $norm(D)_p <= s+2a P+128r H^2/(a+1)+16b sqrt(2(N+1))(sqrt(H)+sqrt(p)).$) <packets>
 
 == Two bounds for settings
 
 First consider a uniform split as in the proof of Theorem 3. Suppose the candidate tag laws have densities $g_z$ relative to a common probability law $nu$ with $integral g_z^2 dif nu<=L$. Apply the vector split identity in $L^2(nu)$. The average squared centred norm is at most $L$, so Cauchy's inequality gives $E V<=sqrt(L/h_i)$ for the variation distance between the average laws. A single exchange changes it by at most $1/i+1/(q-i)<=2/h_i$. Hence
-$ norm(V)_p <= (sqrt(L)+4sqrt(p))/sqrt(h_i). $
+$ norm(V)_p <= (sqrt(L)+2sqrt(p))/sqrt(h_i). $
+
+Indeed put $A=(sqrt(L)+2sqrt(p))/sqrt(h_i)$ and $t=p/A$. The exchange argument above gives $ln E exp(t(V-E V))<=2t^2/h_i$, even using the weaker bound $t^2 d^2/2$ per exposure. Since $2t/h_i<=A-E V$, the inequality $V^p<=A^p exp(t(V-A))$ gives $E V^p<=A^p$ directly.
 
 Next fix $2a+1$ sites with $r+j-a$ ones in the exterior. For a distinguished site $z$ take $l$ uniformly from $a-j-1,...,a+s-j$, then a uniform $l$-set on the other $2a$ sites. Let $p_z$ be the chance that adding $z$ changes the label. The levels are legal since $a>=2H$, and the extreme weights before the first and after the last addition are $r-1,r+s+1$.
 
@@ -247,13 +249,13 @@ Two distinct averages matter here.
 When tags agree throughout a packet and are nonnull, flip exactly the buffer sites differing from the common setting, execute the packet, then flip the remaining buffer sites. Otherwise execute the packet with unchanged buffer and then complement it. Either way the exterior for later packets is identical. Complement unused buffers and flip the $s$ remaining active sites. Every physical site is used exactly once.
 
 Charge $s+2a P$ for all flips outside the pairs. For null launches pay twice the actual packet lengths in pairs, totalling $2k$ before the probability factor. From a nonnull launch, failure costs at most $2b$ per mismatch. Bound the optimum at each start by the conditional mean charge. Conditional Jensen followed by the triangle inequality in $L^p$ gives
-$ norm(D)_p <= s+2a P+2k (64H^2)/(a+1)+8b sqrt(2(N+1))(2sqrt(H)+4sqrt(p)), $
+$ norm(D)_p <= s+2a P+2k (64H^2)/(a+1)+8b sqrt(2(N+1))(2sqrt(H)+2sqrt(p)), $
 which implies the finite estimate (@packets). No physical setting is ever assigned to the null symbol.
 
 == Choice of scales and arbitrary layers
 
 For $s<=r$ put $rho=(H^4(p+H)/r)^(1/6)$. If $rho>=1/8$, use $D<=3r<=24r rho$. Otherwise take $a=ceil(H^2/rho)$ and $b=ceil(H^2/rho^2)$. Then $a>=2H$, $b<=2H^2/rho^2<=r$ and $a P<=2a r/b<=4r rho<r$. We have $s<=H<=r rho$, $r H^2/(a+1)<=r rho$ and
-$ b sqrt(N+1)(sqrt(H)+4sqrt(p))<=20H^2 sqrt(r(p+H))/rho^2=20r rho. $
+$ b sqrt(N+1)(sqrt(H)+sqrt(p))<=20H^2 sqrt(r(p+H))/rho^2=20r rho. $
 Thus the deficit norm is $O(r^(5/6) H^(2/3)(H+p)^(1/6))$.
 
 For odd $N=2n+1$ and $w<=n$, reserve $2(n-w)$ uniformly chosen original zeros, flipping half before and half after the inner path. Given the reserved sites, the remaining start is uniform at weight $w$ by counting. During the inner path the exterior is balanced and the inner tolerance is $T'=T-(n-w)$. The width $H$ is unchanged. If $H=1$, alternating insertions and deletions in the forced inner majority gives all $2w+1$ changes. Otherwise if $T'>=0$ and $s=H-2<=r'=T'+1$, apply the preceding estimate at $r'$ to the inner table. The start is on a free layer and $r'<=w+1$. If either condition fails, $H$ is at least a constant times $w+1$ and the trivial bound $2w+1$ suffices. In all cases the outer flips can only add changes.

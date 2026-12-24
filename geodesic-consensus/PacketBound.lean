@@ -73,8 +73,8 @@ private lemma affine_cost (w : ℕ) (hw : w ≤ Fintype.card K) (hp : 1 ≤ p)
 
 variable [DecidableEq K] {r s j a b P : ℕ}
 
-/-- Equation (1), with any sufficient number of buffer slots and a smaller
-coefficient of √p. No layout, ordering or packet hypotheses remain. -/
+/-- Equation (2), with any sufficient number of buffer slots.
+No layout, ordering or packet hypotheses remain. -/
 theorem packet_bound (F : Word K → Bool) (band : Band F r s) (size : Fintype.card K = 2*r+s)
     (offset : j ≤ s) (room : 2*(s+2) ≤ a) (hb : 1 ≤ b) (capacity : r ≤ P*b)
     (fit : a*P < r) (hp : 1 ≤ p) :
