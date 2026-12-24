@@ -36,7 +36,7 @@ import Expectation
 import Repairs
 import PathTransport
 import Settings
-import Junctions
+import OriginPayment
 
 open GeodesicConsensus
 
@@ -273,3 +273,10 @@ open GeodesicConsensus
 #print axioms Origins.triple_junctions
 #check Origins.pair_junctions
 #print axioms Origins.pair_junctions
+#print axioms Origins.Paid.join
+#print axioms Origins.Paid.reverse
+#print axioms Origins.Paid.complete
+#print axioms Origins.pay_swap
+#print axioms Origins.pay_same
+#check Origins.well_payment
+#print axioms Origins.well_payment
