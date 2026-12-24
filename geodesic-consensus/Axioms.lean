@@ -62,6 +62,7 @@ public import SettingPacket
 public import SettingSum
 public import BufferLaw
 public import BufferLaunch
+public import PacketRoute
 
 @[expose] public section
 
@@ -447,3 +448,15 @@ open GeodesicConsensus
 #print axioms Settings.Buffer.launch
 #check Settings.Buffer.balanced_launch
 #print axioms Settings.Buffer.balanced_launch
+#check Segment.trans
+#print axioms Segment.trans
+#check Segment.lift
+#print axioms Segment.lift
+#check Segment.ambient
+#print axioms Segment.ambient
+#check Segment.packet
+#print axioms Segment.packet
+#check Segment.fallback
+#print axioms Segment.fallback
+#check Segment.finish
+#print axioms Segment.finish
