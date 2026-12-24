@@ -8,5 +8,6 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "Proofs"
-roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseGrowth", "TaylorCut", "WholeCube", "UpperComposition", "SignedWitness", "Spectral", "LegalVectors", "Evolution", "Polytorus", "ProductEvolution", "Recovery", "LowerComposition", "ShareLaw", "MaskMixing", "DigitCorrection", "SparseTransfer", "Shuffle", "Colored", "Amplify", "ExplicitList", "ScaleBounds", "Certificates", "ExactComposition", "UnboundedComposition", "SliceGap", "FilterPack"]
+roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseGrowth", "TaylorCut", "WholeCube", "UpperComposition", "SignedWitness", "Spectral", "LegalVectors", "Evolution", "Polytorus", "ProductEvolution", "Recovery", "LowerComposition", "ShareLaw", "MaskMixing", "DigitCorrection", "SparseTransfer", "Shuffle", "Colored", "Amplify", "ExplicitList", "ScaleBounds", "Certificates", "ExactComposition", "UnboundedComposition", "SliceGap", "FilterPack",
+  "WeightedHead", "WeightedTail", "WeightedGroups", "WeightedPair"]
 leanOptions = { warningAsError = true }
