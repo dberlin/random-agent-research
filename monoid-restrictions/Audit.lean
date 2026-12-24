@@ -1,6 +1,7 @@
 module
 
 public import Width
+public import ImageLoops
 
 open MonoidRestrictions
 
@@ -10,3 +11,11 @@ open MonoidRestrictions
 #print axioms Cascade.section_exponent
 #check Width.simulation
 #print axioms Width.simulation
+#check ImageLoops.return_inverse
+#print axioms ImageLoops.return_inverse
+#check ImageLoops.card_bound
+#print axioms ImageLoops.card_bound
+#check ImageLoops.exponent
+#print axioms ImageLoops.exponent
+#check ImageLoops.Path.decode
+#print axioms ImageLoops.Path.decode
