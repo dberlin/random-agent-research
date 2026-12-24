@@ -17,4 +17,4 @@ roots = ["Model", "Support", "Antichain", "Covers", "GuardFrame", "GuardEdges",
   "Compress", "Sections", "Generated", "AxisSystem", "AxisSketch", "CriticalRows", "Amalgam",
   "AvoidDirections", "DiagonalCap", "Patterns", "SeparateBlocks", "FieldLift",
   "Restore", "RowCapacity", "RectPattern", "UniversalRow", "PatternBox", "PatternRank",
-  "AllPatterns"]
+  "AllPatterns", "NestedPatterns", "SingletonWitness", "FactorRows", "Essential"]
