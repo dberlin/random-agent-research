@@ -13,7 +13,7 @@
 #author \
 24 December 2026]
 
-*Abstract.* Given full Boolean truth tables, deciding whether one circuit of at most $s$ gates computes them all is NP-complete under deterministic polynomial-time many-one reductions. This holds even for distinct conjunctions of unnegated inputs. From a graph on $n$ vertices we construct $m$ outputs on $O(log n)$ inputs, with $m$ polynomial in $n$. The minimum gate count is exactly $m$ plus the minimum vertex cover size, allowing nonmonotone intermediate functions and unrestricted sharing. This reduction and NP-completeness theorem are formalized in Lean.#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/multi-mcsp")] Replacing the outputs by one addressed bit fails at the same budget on connected cubic instances in every order. On a different family, any one-output encoding that recovers the ordered list and uses at most $m$ inputs costs at least $(2-o(1))m$ gates on almost all instances, against joint cost $(1+o(1))m$. This does not settle single-output NP-hardness.
+*Abstract.* Given full Boolean truth tables, deciding whether one circuit of at most $s$ gates computes them all is NP-complete under deterministic polynomial-time many-one reductions. This holds even for distinct conjunctions of unnegated inputs. From a graph on $n$ vertices we construct $m=n^(O(1))$ outputs on $O(log n)$ inputs. The minimum gate count is exactly $m$ plus the minimum vertex cover size, allowing negations and unrestricted sharing. This reduction and NP-completeness theorem are formalized in Lean.#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/multi-mcsp")] Replacing the outputs by one addressed bit fails at the same budget on connected cubic instances in every order. On a different family, recovering the ordered list from one function on at most $m$ inputs costs at least $(2-o(1))m$ gates on almost all instances, against joint cost $(1+o(1))m$. Even without the order, a sharp count of sets exposing every gate gives a recovery penalty of $Omega(s/(ln s))$ gates on a family of joint cost $s$, for encodings on $o(s)$ inputs. Neither bound rules out a single-output decision reduction.
 
 = The cost of sharing
 
@@ -225,9 +225,104 @@ The exception set may depend on the encoding. More generally, fitting even half 
 
 The factor two is attained to leading order on this family by the ordinary selector. In the given order, store a flag and a pair of vertex numbers for each edge position, using dummy entries for auxiliaries. By the table lookup in Theorem 6 this costs at most $(2+o(1))m$ gates: the words have length $2 ceil(log_2 n)+1$. The two vertex numbers select the label conjunctions using $O(n log n)$ gates by direct comparison and disjunction. For each auxiliary column, test its actual address and its conjunction directly and accumulate their disjunction in $O(A log m)$ gates. Both overheads are $o(m)$ for this choice of $a$. Gate the edge answer by the flag, the guard and address validity, and output zero at unused addresses. Its sections recover the entire order.
 
-This lower bound does not apply if one is free to forget the order. Sorting alone can identify $m!$ presentations. Nor does a decision reduction have to recover the graph or the columns. The theorem concerns the information retained by the function, not the information in a variable threshold.
+The factor-two argument does not apply if one is free to forget the order. Sorting alone can identify $m!$ presentations. We next show that recovering just a set can still cost more than computing it jointly.
 
 *Formal statements.* `Multi.OrderedFamily.faithful` proves that the graph choices and permutations give different ordered column lists. `recovery` proves Theorem 9 with the finite constants above, including the joint budget and the exceptional fraction. `decoder_fibre` gives the lossless case from a decoder on the family. The asymptotic consequences and matching selector upper bound are paper arguments.
+
+#pagebreak()
+== Recovering an unordered set
+
+Call a set of $s$ distinct noninput functions an *all-gates set* if $J=s$: every gate of a minimum circuit must appear among the outputs. The order of the outputs carries no information here. We count sets on named inputs, keeping the term linear in $s$ in the natural logarithm of the count. It is this term that separates the sets from single functions.
+
+*Theorem 10 (unordered entropy).* For $d=o(s)$ the number of all-gates sets on $d$ inputs is at most $exp(s ln s+s ln 2+o(s))$. For every sufficiently large $s$ there is a family $cal(F)_s$ of such sets, using only monotone functions on $d=(1+o(1))log_2 log_2 s$ inputs, with
+$ ln |cal(F)_s|=s ln s+s ln 2+o(s). $ <entropy>
+
+Encode the members of $cal(F)_s$ as single Boolean functions on a common $u=o(s)$ inputs, $u>=1$. If each function has at most $exp(rho s+o(s))$ preimages, the fraction of sets whose encoding costs at most $s+(c s)/(ln s)$ is at most
+$ exp(-(1-ln 2-c-rho)s+o(s)) $ <unordered-tail>
+for fixed $c$ and $rho>=0$. In particular, for lossless recovery and any fixed $c<1-ln 2$, all but an exponentially small fraction exceed this budget. At budget $s$, fitting a constant fraction requires a fibre of size at least $(e/2)^(s-o(s))$.
+
+*Proof: counting single functions.* The estimate in Theorem 8 discards too much information about the linear term. Instead choose one minimum circuit for each function. Every gate is reachable backwards from the output, gate functions are distinct and binary gates have different parents. Let $b$ count binary gates and $q$ count NOT gates, with $j=b+q$.
+
+Order each binary gate's two ports and traverse the circuit depth first from the output. Expand each gate the first time it is visited. Otherwise write a leaf pointing to an input or a completed gate, numbering gates by completion order. An unfinished ancestor cannot be referenced, by acyclicity. The traversal tree has $b+1$ leaves. Before leaf $k$, at most $k-1$ binary gates are complete: the maximal completed subtrees are disjoint, and each contains one more leaf than binary gates. Thus the pointers admit at most
+$ product_(k=1)^(b+1) (u+q+k-1) = ((u+j)!)/((u+q-1)!) $
+choices. This includes a tree consisting just of an input.
+
+Removing unary nodes leaves a plane full binary tree with at most $4^b$ possible shapes (record internal nodes and leaves in preorder, omitting the final leaf). Place chains of unary nodes above its $2b+1$ vertices in $binom(2b+q,q)$ ways. There are $2^b$ choices of binary gate types, but we can also divide by $2^b$. Indeed the tree, gate types and pointers reconstruct the ordered circuit. Two port orders giving the same description would induce an automorphism fixing the inputs. Such an automorphism preserves gate functions and hence fixes every gate.
+
+#pagebreak()
+Since $(u+q-1)! >= (u-1)! q!$ and $binom(2b+q,q)<=(2j)^q/q!$, the number at cost $j$ is at most
+$ 4^j ((u+j)!)/((u-1)!) sum_(q>=0) (2j)^q/(q!)^2
+  <= 4^j ((u+j)!)/((u-1)!) exp(2 sqrt(2j)). $
+The sum is bounded by the square of the exponential series at $sqrt(2j)$. Multiply the last bound at $j=t$ by $t+1$ to count all functions of cost at most $t$. For $u=o(t)$, Stirling's formula and $ln binom(t+u,u)<=u ln(e(t+u)/u)=o(t)$ give
+$ ln |{f : "cost"(f)<=t}| <= t ln t+(ln 4-1)t+o(t). $ <scalar-count>
+With $t=floor(s+(c s)/(ln s))$ the right side is $s ln s+(ln 4-1+c)s+o(s)$. Multiply the count by the maximum fibre size and divide by $|cal(F)_s|$ from @entropy to get @unordered-tail. Conversely, if a constant fraction fits at $t=s$, the maximum fibre size is at least $exp((1-ln 2)s-o(s))$. We need only the upper bound @scalar-count for single functions, not a matching lower bound.
+
+*Counting all-gates sets from above.* Group gates by height, one plus the greatest parent height. Write $n_0=d$ for the number of inputs, $n_1,dots,n_h$ for the positive layer sizes and $N_i=sum_(k=0)^i n_k$, with $N_(-1)=0$. Given earlier layers, at height $i$ there are at most
+$ 2[binom(N_(i-1),2)-binom(N_(i-2),2)]+n_(i-1)
+   = n_(i-1)(N_(i-1)+N_(i-2)) $
+operations: an AND or OR on an unordered pair meeting the previous layer, or a NOT on that layer. The $n_i$ operations must be distinct. Their unordered choices cost at most the $n_i$-th power of this bound divided by $n_i!$. We can name the resulting gates canonically, for instance by sorting their truth tables. No output choices remain.
+
+Use $product_(i=1)^h N_(i-1)^(n_i) <= (d+s)!/d!$, comparing each factor with the next $n_i$ consecutive integers. For each composition of $s$, the remaining product after extracting $2^s$ is bounded by
+$ product_(i=1)^h n_(i-1)^(n_i)/(n_i!)
+  = exp(sum_(i=1)^h n_(i-1)) product_(i=1)^h (e^(-n_(i-1)) n_(i-1)^(n_i))/(n_i!). $
+Start at $d$ and repeatedly draw a Poisson variable of mean the current value. The last product is the probability of a specified initial history. These events are disjoint over positive compositions of $s$: no such history can properly extend another with the same sum. Their probabilities therefore sum to at most one. The total count is bounded by
+$ 2^s ((d+s)!)/(d!) exp(d+s) = exp(s ln s+s ln 2+o(s)) $
+by Stirling as before.
+
+*Construction for the lower bound.* We first make many named functions called atoms using a small fixed dictionary of gates. On any small collection of atoms, every assignment will occur. We then build layers of AND and OR gates as if the atoms were independent variables. We restrict how supports intersect so that the final set of truth tables determines the parent relation.
+
+#pagebreak()
+For sufficiently large $s$ put
+$ B=ceil(log_2 ceil(log_2 s)), quad H=floor((log_2 B)/8), quad a_i=B^2/64^i. $
+Let $r$ be the largest nonnegative integer with $a_r>=2 ceil(log_2 H)$, and set $h=r+H$, $K=2^h$. Thus $2^r<=B^(1/3)$ and $K<=B^(11/24)$. Layer zero will consist of the atoms. For it and the first $r$ layers put
+$ n_i=floor(s/2^(ceil(a_i))) quad (0<=i<=r). $
+Since $a_r<128 ceil(log_2 H)$ and $a_(r-j)=64^j a_r$, for an absolute $delta>0$ we have
+$ (delta s)/H^128<=n_r<=s/H^2, quad n_(r-1)>=(delta s)/H^8192, quad
+  sum_(i=1)^r n_i(a_i+1)=o(s). $
+Indeed the sum divided by $s$ is bounded by the sum of $(64^j a_r+1)2^(-64^j a_r)$ over $j>=0$, which tends to zero by geometric comparison.
+
+*Realizing the atoms.* We need tests giving all patterns on any at most $2K$ atoms. For an integer $v>=2$ take a prime $p(v)$ just above $binom(2K,2)ceil(log_2 v)$ and at most twice that bound, by Bertrand's postulate. Give the integers from zero to $v-1$ distinct polynomials over this field by using their binary digits as coefficients. On any at most $2K$ such integers, some evaluation point gives distinct values: each difference has at most $ceil(log_2 v)$ roots and the union of the bad points misses a field element.
+
+Use this construction twice, with $q=p(s)$ and $q'=p(q)$. Number the atoms from zero. Evaluate their polynomials at $x$ in the field of size $q$, then use the resulting residues as integers for evaluation at $y$ in the field of size $q'$. A row specifies $x,y$ and a subset of at most $2K$ elements of the second field. An atom tests membership of its final value in this subset. Choosing both points successively to separate the specified atoms, then selecting the values to be set to one, gives the required patterns. The number of rows satisfies
+$ R=q q' sum_(j=0)^(2K) binom(q',j) <= 2q(q')^(2K+1). $
+Here $q=Theta(K^2 ln s)$ and $q'=Theta(K^2 ln q)$, so $ln R=ln ln s+O(K ln B)=ln ln s+o(ln ln s)$.
+
+Encode the rows by distinct middle-weight addresses on the least $d_0$ bits with $binom(d_0,floor(d_0/2))>=R$. Add two bits $z_0,z_1$. For each atom and each $z_j$, take the OR over its accepting rows of the conjunction of $z_j$ and all address bits set in that row. Form each term starting with $z_j$. OR the two results to obtain the atom. Equal-weight addresses are incomparable, so either single choice of the active $z_j$ realizes the tests. Every intermediate before the final OR implies one particular $z_j$, whereas each atom can be true with either bit alone active. The atoms are distinct and not inputs: they vanish when both bits are off and can be true with either one off.
+
+Keep all distinct noninput gate functions of this construction as a fixed dictionary, redirecting duplicates as in Theorem 4. Its size $A$ includes the $n_0$ atoms and satisfies
+$ A=O(n_0 R(d_0+2))=o(s/(ln s)), quad d=d_0+2=(1+o(1))log_2 log_2 s. $
+Indeed the middle binomial coefficient lies between $2^(d_0)/(d_0+1)$ and $2^(d_0)$, and $n_0<=s 2^(-B^2)$. The leading input count is necessary even for arbitrary functions since $s<=2^(2^d)$.
+
+#pagebreak()
+*Choosing parents.* Divide the remaining $s-A-sum_(i=1)^r n_i$ gates as evenly as possible among the last $H$ layers, of sizes $n_(r+1),dots,n_h$, placing larger layers first. Now $N_i=sum_(k=0)^i n_k$ counts only atoms and the gates built above them. For the first layer only, use $N_(-1)=n_0$.
+
+Start with singleton supports on the atoms. At each step of layer $i$ choose $P$ in layer $i-1$ and $Q$ from layers zero through $i-2$ (two atoms if $i=1$). Require that no existing support meet both parent supports, including among vertices already added in the same layer. Use AND or OR and take the union as the new support. Cap each vertex's fanout in this construction at $D=floor(s^(1/(10h)))$.
+
+There are at most $2s/D$ saturated vertices. Each atom occurs in at most $1+D+dots+D^h<=2s^(1/10)$ supports by following outgoing paths. Every support has at most $K$ atoms by height. For fixed $P$, at most $4K^2 s^(1/5)$ choices of $Q$ violate the intersection condition: choose an atom in $P$, an existing support containing it, an atom there, then a candidate containing that atom. Both excluded counts are $o(n_0)$ since $n_0=s^(1-o(1))$, $h=O(ln B)$ and $D/2^(B^2)$ tends to infinity. Every layer has at least $n_0$ vertices for large $s$. Thus at each step at least
+$ (1-o(1))n_(i-1) N_(i-2) $
+ordered pairs are available, uniformly over the previous choices. The integer schedule, primes by trial division, row lists, dictionary and allowed choices along any construction can all be generated in polynomial time in $s$: the powers defining the floors can be compared as integers, and the rows and even the full cube have size $(ln s)^(1+o(1))$.
+
+*Recovering the parents.* The two parents have disjoint supports, since otherwise a singleton would meet both. Each formal function is a read-once formula essential in every atom of its support. Indeed the other parent can be fixed independently to one for AND or zero for OR. Any two such functions that differ formally differ on the cube: their combined support has size at most $2K$. Thus each truth table determines its formal function and its essential support. A new gate cannot equal an atom since its support has size at least two. It can be true with either $z_j$ alone active, excluding both the proper dictionary intermediates and the $z_j$ inputs. It vanishes when both are off, excluding address inputs.
+
+Support inclusion is exactly ancestry, allowing a vertex to be its own ancestor. When adjoining a union, no old support contains it, as that would meet both parents. Any old support contained in the union lies entirely in one parent, hence is ancestral by induction. The converse holds by construction. In particular all supports are distinct. Remove the fixed dictionary from the unordered set and restore the named singleton atoms. The two maximal proper supports below each new vertex recover its parents, hence also its layer by height. A test making one parent true and the other false identifies the gate type. We therefore recover the whole graph of formal gates without an output order. The dictionary and new gates give $s$ distinct noninput functions computed in $s$ gates, so $J=s$.
+
+#pagebreak()
+*Counting the resulting sets.* At most $2^(n_1) product_(i=1)^h n_i!$ histories yield any one set: order each layer and choose the port order on the first layer only. Later the heights distinguish the parents. Each gate has two choices of type. Since $n_1=o(s)$ and the Stirling errors sum to $O(h ln s)=o(s)$, the family of all resulting sets satisfies
+$ ln |cal(F)_s| >= sum_(i=1)^h n_i [ln 2+ln N_(i-2)+ln(n_(i-1)/n_i)+1]-o(s). $ <layer-count>
+
+Compare the bracket with $ln 2+ln s+1$. For $1<=i<=r$ the deficit is $O(a_i+1)$: even two layers back the exponent is at most $4096a_i$, with only bounded rounding losses in the logarithms. The weighted loss is $o(s)$ by the schedule. For the first two of the last $H$ layers, the bounds on $n_r,n_(r-1)$ give total loss $O((s ln H)/H)=o(s)$.
+
+Write $M$ for the smallest of the last $H$ sizes, so $M=(1+o(1))s/H$. For $3<=j<=H$ we have $N_(r+j-2)>=(j-2)M$ and consecutive sizes have ratio $1+o(1)$. The remaining loss is at most
+$ (M+1) ln(H^(H-2)/((H-2)!)) + o(s) = s+o(s), $
+using $ln(s/M)=ln H+o(1)$ and Stirling. This cancels the $+1$ in @layer-count, since $sum_(i=1)^h n_i=s-A$ and $A ln s=o(s)$. This proves @entropy and completes Theorem 10. #h(1fr) $square$
+
+*Keeping the graph test.* For any Section 2 graph $G$ on $n$ vertices with $m_G$ columns, put $s=n^3$. Append any member of $cal(F)_s$ on fresh variables, extending both families to the common cube. The resulting unordered set has
+$ J=s+m_G+tau(G). $
+Separate circuits give the upper bound. For the reverse inequality set all fresh inputs to zero. At least $s$ distinct gates, those supplying the appended outputs, now compute constants. Replace _every_ gate that is semantically constant on the restricted cube by its value, even if local simplification alone would not detect it. In the remaining gates bypass AND with one and OR with zero; an absorbing constant or a NOT of a constant would already have made the gate constant. The graph columns are nonconstant and survive in a circuit on the original basis without constant inputs. Apply Theorem 4 to this circuit.
+
+Thus budget $s+m_G+k$ still tests $tau(G)<=k$. For each fixed graph the appended sets are distinguishable by their dependence on the fresh variables. Uniformly for $0<=k<=n$, even on dense graphs, $m_G+k=O(n^2)=o(s/(ln s))$. Hence @scalar-count gives the same bound @unordered-tail at budget $s+m_G+k+(c s)/(ln s)$ for encodings with the stated input and fibre bounds on this family. In particular the obstruction holds even on joint yes instances. An encoding retaining only the graph can discard the entire appended set. A decision reduction need not recover even the graph, and may also vary its threshold. The count constrains recovery from the function, not single-output decision reductions.
+
+*Formal status.* Theorem 10 and its application to the graph test are paper proofs, not formalized in Lean.
 
 #pagebreak()
 = Executing the reduction and verifier
