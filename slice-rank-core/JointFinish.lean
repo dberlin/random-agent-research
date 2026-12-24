@@ -12,7 +12,7 @@ open Classical Module Submodule
 
 variable {F X Y H : Type} [Field F] [Fintype X] [Fintype Y]
 
-private theorem coefficients (f : Dual F (X → F)) :
+theorem coefficients (f : Dual F (X → F)) :
     ∃ a : X → F, ∀ v, f v = ∑ i, a i * v i := by
   refine ⟨fun i => f fun j => if i = j then 1 else 0, fun v => ?_⟩
   rw [LinearMap.pi_apply_eq_sum_univ f v]
@@ -109,12 +109,12 @@ theorem joint_dual [Infinite F] (W : Submodule F (X → Y → F)) (x : X → F) 
   obtain ⟨a,b,h⟩ := extend f
   exact ⟨a,b,fun M => (congrArg f (retract M)).symm.trans (h M.val)⟩
 
-private def coord (p : X × Y) : Dual F (X → Y → F) where
+def coord (p : X × Y) : Dual F (X → Y → F) where
   toFun M := M p.1 p.2
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-private theorem corrected_span (W : Submodule F (X → Y → F)) (P : (X → Y → F) →ₗ[F] W)
+theorem corrected_span (W : Submodule F (X → Y → F)) (P : (X → Y → F) →ₗ[F] W)
     (retract : ∀ M : W, P M.val = M) :
     span F (Set.range fun p : X × Y => (coord p).comp (LinearMap.id - W.subtype.comp P)) =
       W.dualAnnihilator := by
@@ -144,7 +144,7 @@ private theorem corrected_span (W : Submodule F (X → Y → F)) (P : (X → Y �
   exact Submodule.sum_mem _ fun i _ => Submodule.sum_mem _ fun j _ =>
     Submodule.smul_mem _ _ (subset_span ⟨(i,j),rfl⟩)
 
-private theorem correction_matrix (p : X × Y) {n : ℕ}
+theorem correction_matrix (p : X × Y) {n : ℕ}
     (a : Fin n → X → F) (b : Fin n → Y → F) :
     ∃ D : Matrix X Y F, D.rank ≤ n + 1 ∧ ∀ M : X → Y → F,
       M p.1 p.2 - (∑ t, ∑ i, ∑ j, a t i * b t j * M i j) = ∑ i, ∑ j, D i j * M i j := by
