@@ -1,10 +1,8 @@
 module
 
-public import Width
+public import Levels
 public import Separators
 public import Spans
-public import GroupCube
-public import GrowthCost
 
 open MonoidRestrictions
 
@@ -90,3 +88,5 @@ open MonoidRestrictions
 #print axioms growth_cost
 #check Physical.product_bound
 #print axioms Physical.product_bound
+#check Width.lower
+#print axioms Width.lower
