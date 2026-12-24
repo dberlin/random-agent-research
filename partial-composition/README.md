@@ -375,6 +375,16 @@ $$
 
 The maximum of these costs (zero for no opposite pair) gives the bounded approximate degree up to absolute factors, for both ordinary and wildcard composition. It also gives the outer bounded degree charging each monomial the sum of its variable costs. For a gap threshold just the boundary pair suffices; for OR the cost is $\Theta(\|w\|_2)$. The proof in [Section 7](main.tex) uses a common deletion of expensive blocks, adjacent-layer incidence matrices and a single vector witness across all scales. It does not require intermediate layers to be legal.
 
+### Unequal margins and square certificates
+
+Read the sign of $t_i$ when $|t_i|\ge\gamma_i$ and leave it unknown otherwise. Charge each occurrence of $t_i$ in a monomial a positive cost $\mu_i$. For a union of complete layers the same formula with sorted costs $\mu_i/\gamma_i$ gives the least degree up to absolute factors. The polynomial must be bounded by one on the **entire** real cube. The lower bound needs accuracy only when all signs are known and legal. The upper bound works whenever all completions force the same answer, and gives
+
+$$
+(1+P)/2=m^2,\qquad (1-P)/2=\sum_l p_l^2+\sum_i (1-t_i^2)\sum_l q_{il}^2
+$$
+
+within the same degree bound, including each multiplier. For arbitrary partial functions the upper bound holds with the weighted disagreement-vector cost in place of the layer formula.
+
 ### Unequal costs on arbitrary promises (Theorem 1″)
 
 For any partial outer function on $n$ bits, charge a monomial the sum of its variable costs $w_i=b(g_i)>0$. If the resulting bounded approximate degree is $d$, ordinary and wildcard composition have bounded approximate degree $O(d\log\log(4+n))$. The proof rounds on the entire real cube, not just at promised inputs. The loss is constant when the sum of the maximum degrees within the dyadic cost classes, each multiplied by its class’s upper cost, is $O(d)$. This is an upper bound, not a matching weighted composition law in general. Theorem 1″ is a paper proof.
@@ -405,7 +415,9 @@ The Lean 4 project in this folder, built on Mathlib, checks the results listed b
 | Theorem 1′, common cutoff | `Weighted.formula_projection`, `Weighted.formula_boundary` (WeightedProjection.lean), `Weighted.SharpCut.sharp` (WeightedSharp.lean) | Deleting all weights strictly above the formula value $B$ keeps every projected pair at cost at most $5B/4$. No smaller universal factor works for this rule. Gap thresholds attain the maximum at the boundary pair. |
 | Theorem 1′, one rectangle | `Weighted.Window.rectangle_witness` (WeightedCauchy.lean) | For counts at most $2m$ separated by $\delta>0$ in either order, finite real vectors give the unit disagreement sum at cost at most $24M_v(m)/\delta$ on each side. |
 | Theorem 1′, global witness | `Weighted.formula_witness` (WeightedGlobal.lean) | For every layered promise and decreasing nonnegative integer costs, a single finite real vector family has unit disagreement sum on every opposite pair and cost at most $153600B$ per legal input. This includes the sum over scales and restoration of the deleted bits. |
-| Theorem 1′, walk test | `Weighted.reflectionWalk_test` (WeightedReflections.lean) | Given the witness and subspace conditions, one cutoff works for every phase, with value in $[0,1]$ everywhere, at least $4/5$ on positives and below $1/5$ on negatives. |
+| Theorem 1′, wildcard transfer | `Weighted.HasWitness.wildcard_difference` (WeightedDifference.lean) | For any finite block inputs and globally bounded approximants of margin $1/3$, the weighted disagreement vectors give a real difference identity with cost at most $1134$ times their cost. |
+| Unequal margins, recurrence estimates | `Weighted.Port.budget_D`, `Weighted.Port.energy_D`, `Weighted.Delay.sq_sum_window_le`, `Weighted.mean_positive_margin`, `Weighted.mean_negative_margin`, `Weighted.mean_variance` | The local degree and energy bounds, weighted window estimate, scalar tests and variance identity are checked separately. |
+| Alternative walk test | `Weighted.reflectionWalk_test` (WeightedReflections.lean) | Given the witness and subspace conditions, one cutoff works for every phase, with value in $[0,1]$ everywhere, at least $4/5$ on positives and below $1/5$ on negatives. |
 | Lemmas 3–8 | `Ellipse.growth`, `Smooth.smooth`, `Round.sequence`, `Witness.signed`, `Spectral.coupled`, `Spectral.pair`, Evolution.lean, `Spectral.polytorus`, `Spectral.annulus_bound`, `Spectral.extract` | The ingredients of `upper` and `lower`. Lemma 4 is proved through a polynomial spline cutoff. Lemma 5 uses the threshold $3^{12}d$. Lemma 8 is proved through an annulus maximum-modulus bound. The margin change uses the cubic $(3t-t^3)/2$ instead of $M_k$. |
 | Theorem 2 | `Secret.Printed.certificates` (Certificates.lean), with `emit_bounds` and `exact_signed` | Checked in the stronger form of Theorem 2′ above, with exactly those constants. The existential and seeded versions of Theorem 2, which use Sherstov's DNF theorem, and the Iteration paragraph are not formalized. |
 | Proposition 10 | `color_energy`, `isolated_color`, `isolate` (PartialComposition.lean) | Only the three finite inequalities: the masked Bessel bound, the isolated coefficient bound and the factorial-moment estimate. The proposition itself is not formalized. |
@@ -419,7 +431,7 @@ The Lean 4 project in this folder, built on Mathlib, checks the results listed b
 `filterPack` in [FilterPack.lean](FilterPack.lean) proves the common price inequality in Theorem 1‴, including simultaneous ties. The signed-measure and sparse-test arguments and their application to rounding are paper proofs.
 
 The following are not formalized:
-- The remaining upper bound of Theorem 1′ (conversion of the real witness to a bounded polynomial for wildcard composition), its weighted outer-degree comparison, Theorem 1″ and the full Theorem 2″ (including the new decoder, moment bounds and parameter schedule), its circuit, query and communication consequences, and the separate logarithmic-width quantum query proposition;
+- The remaining upper bound of Theorem 1′ (conversion of the difference vectors to a bounded polynomial for wildcard composition), its weighted outer-degree comparison, the full unequal-margin theorem, Theorem 1″ and the full Theorem 2″ (including the new decoder, moment bounds and parameter schedule), its circuit, query and communication consequences, and the separate logarithmic-width quantum query proposition;
 - Proposition 9;
 - Proposition 10, beyond its three finite inequalities;
 - Propositions 11 and 12, including the values $M_{11}(1/8)$ and $M_{13}(1/8)$;
