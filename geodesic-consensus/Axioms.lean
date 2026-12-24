@@ -41,7 +41,7 @@ public import Settings
 public import OriginExact
 public import EightOrigins
 public import OriginFrozen
-public import SplitBoundary
+public import SplitAtoms
 
 @[expose] public section
 
@@ -325,3 +325,7 @@ open GeodesicConsensus
 #print axioms Split.by_parts
 #check Split.absolute_sum
 #print axioms Split.absolute_sum
+#check Split.atom_count
+#print axioms Split.atom_count
+#check Split.mean_variation
+#print axioms Split.mean_variation

@@ -48,6 +48,8 @@ Theorems 3 and 4 have paper proofs; their formalizations are partial. `Band.lean
 
 `SplitBoundary.lean` counts exchanges on that same layer. `Split.by_parts` gives discrete integration by parts for arbitrary functions of the selected red count. `Split.absolute_sum` gives its exact absolute first moment from the single atom at the floor of the mean, before the asymptotic estimate.
 
+`SplitAtoms.lean` proves the hypergeometric count by splitting an actual word into two subsets. `Split.mean_variation` gives the normalized mean variation in binomial coefficients. The large-population asymptotic still needs proof.
+
 `Settings.lean` gives the conditional law on changing settings, a distinct null tag and the common-reference second moment at most `4H`. `Settings.telescope` and `Settings.exceptional` give the sum of level charges and the `64H²` exception bound from the group estimate. The physical reference flows, split tails and sharp first moments, parity witnesses, group estimate and buffer routing with its two distinct conditional averages remain to formalize.
 
 `Origins.seven_origins` in `SevenOrigins.lean` proves that every binary colouring of the triples of a seven-element type has at least 18 distinct starts of monochromatic three-swap paths to disjoint triples. `OriginSharp.lean` proves equality for parity on any three marked sites (`parity_exact`) and the complementary four-set result (`four_origins`, `four_exact`). The physical flip bounds in dimensions 12, 14 and 16 are separate.
