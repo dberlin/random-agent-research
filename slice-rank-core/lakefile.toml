@@ -13,4 +13,5 @@ roots = ["Model", "Support", "Antichain", "Covers", "GuardFrame", "GuardEdges",
   "GuardCost", "Guards", "Lower", "Tests", "Residual", "SymColumns", "FreeProbes",
   "Vanishing", "Relations", "MinimalFactor", "RowBound", "Rectangular", "Delete",
   "Upper", "Mix", "Box", "RectBox", "RankValue", "Family", "Menu", "MenuSeed", "MenuCost", "MenuOrder", "MenuFrame",
-  "MenuPad", "Recursion", "Copies", "Sharp"]
+  "MenuPad", "Recursion", "Copies", "Sharp", "Proxy", "Pivot", "DecoderStep", "CutSemantics",
+  "Compress"]

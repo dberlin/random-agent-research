@@ -43,7 +43,7 @@ private theorem erase_box (T : (I → V) → F) (S : I → Finset V) (s : I) (u 
   simp only [iff]
   by_cases e : x s = u <;> simp [e]
 
-private theorem change_field {T : (I → V) → F} {s : I} {p : V → Poly k I V F}
+theorem change_field {T : (I → V) → F} {s : I} {p : V → Poly k I V F}
     (hp : ∀ c, p ⬝ᵥ generic k T s c = 0) {E : Type} [Field E] (g : F →+* E) :
     ∀ c, (fun v => MvPolynomial.map g (p v)) ⬝ᵥ generic k (fun x => g (T x)) s c = 0 := by
   intro c
