@@ -50,6 +50,7 @@ public import ReferenceFlow
 public import ZigTransfer
 public import TwoLayers
 public import OneLayer
+public import ParityDeficit
 
 @[expose] public section
 
@@ -379,3 +380,7 @@ open GeodesicConsensus
 #print axioms Reference.paired_order
 #check Reference.one_layer
 #print axioms Reference.one_layer
+#check MarkedParity.band
+#print axioms MarkedParity.band
+#check MarkedParity.lower
+#print axioms MarkedParity.lower
