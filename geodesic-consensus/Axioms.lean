@@ -61,6 +61,7 @@ public import SettingCharge
 public import SettingPacket
 public import SettingSum
 public import BufferLaw
+public import BufferLaunch
 
 @[expose] public section
 
@@ -444,3 +445,5 @@ open GeodesicConsensus
 #print axioms Settings.Buffer.probability
 #check Settings.Buffer.launch
 #print axioms Settings.Buffer.launch
+#check Settings.Buffer.balanced_launch
+#print axioms Settings.Buffer.balanced_launch
