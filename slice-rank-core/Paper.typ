@@ -429,6 +429,35 @@ Thus all inputs must remain, again pinning every fixed generator. Both lists hav
 $ (t+k)^2(t k+1)(t^2+1)(t^3+1). $
 Taking $k=floor(sqrt(q/18))$ and disjoint copies proves the lower bound. #h(1fr) $square$
 
+= A smaller common probe in order four
+
+*Theorem 17.* In Theorem 13 one may also use the bound
+$ C_3(q) = binom(2q+1,3) + 12/35 sqrt(8/27) q^(7/2). $
+In particular the leading coefficient in the upper bound drops from $3 sqrt(2)$ to $8 sqrt(2)/(35 sqrt(3))$. We do not assert that this coefficient is optimal.
+
+*Proof.* We use the generic pivot coordinates of Section 9 on three input axes. The improvement comes from charging the rank of a matrix and the position of a specified entry to the _same_ set of pivots.
+
+For each failure quotient out the singleton generators, of span dimensions $a,b,c$ on the three axes. Count the target as one full generator. Write $d$ for the number of generators fixed on the first two axes, $h$ for those fixed on either other pair and $g$ for those fixed on all three. Thus $Q=d+h+g<=q-a-b-c$. A generator fixed on no axis must be zero and may be discarded. Write $M$ for the quotient system before adding the target. The normal functional at the new pivot kills $M$, detects the target and is supported entirely on pivots of the augmented space.
+
+Consider a nonzero entry of this functional. Permute the axes so that its indices $x,y,z$ have $z$ largest. Every raw entry used on undoing the singleton quotients has indices $X<=a+x$, $Y<=b+y$, $Z<=c+z$. If $z<=q$, then $x y<=Q$ by the pivot rectangle bound and $x+y<=Q+1$. Thus $X+Y+Z<=2q+1$.
+
+Suppose $z>q$. Let $J$ be the fibre of the augmented pivots at level $z$, and $j=abs(J)$. Write $r$ for the matrix rank of the functional at this level. We claim
+$ j z <= d z + h j + g, quad z <= h r + g, quad 2(x+y-1) + (r-2)_+^2 <= 2j. $
+Here $v_+=max(v,0)$. For the first inequality the augmented space interpolates arbitrary values on $J times [z]$: by downward closure these are independent pivot evaluations. Each crossing generator uses at most $j$ distinct multiplier entries there. For the second inequality contract on the first two axes with the level-$z$ matrix. The result can be any column on $[z]$, by prescribing one entry per level and setting the others on $J$ to zero. The $d$ generators contribute nothing, since the functional kills them with arbitrary multipliers on the third axis. Each crossing generator contributes at most $r$ dimensions. Finally $J$ contains the first row and column out to $y$ and $x$. Deleting these lines leaves rank at least $u=(r-2)_+$. Its supporting downset contains the triangle of positive indices with sum at most $u+1$: a missing pair $(i,j')$ would cover the support by the first $i-1$ rows and $j'-1$ columns. This costs at least $u^2/2$ additional places.
+
+Since $z>Q$, the first inequality gives $j<=Q$ by moving $h j$ to the left. Put $H=Q-j$. Then
+$ h(z-j) + g(z-1) <= H z. $
+Multiply $z<=h r+g$ by $z-j$. Since $j,r>=1$, this gives $z(z-j)<= r H z$, hence $z<= j+r H$. Combining with the rank charge gives
+$ X+Y+Z <= 2q+1 + H u, quad 2H + u^2 <= 2(q+1-X-Y). $
+Indeed $x+y<=j+1$ and $r<=u+2$. By the arithmetic-geometric mean inequality on $H,H,u^2$,
+$ 27 (X+Y+Z-2q-1)_+^2 <= 8(q+1-X-Y)_+^3. $
+
+Take the simplex of positive triples with sum at most $2q+1$ and the three regions beyond it given by this inequality, one for each choice of the last axis. No ordering of the restored coordinates is required. The simplex has $binom(2q+1,3)$ points. For each orientation the number of additional entries is at most
+$ sqrt(8/27) sum_(X,Y>=1) (q+1-X-Y)_+^(3/2) <= sqrt(8/27) 4/35 q^(7/2). $
+Indeed each summand without its prefactor is the midpoint value of the convex function $(q-s-t)_+^(3/2)$ on the unit square ending at $(X,Y)$. Integrating over the positive quadrant gives the bound.
+
+The region is independent of the failure. As in Section 9 the nonzero augmented minors on it survive a common specialization over the specified infinite subfield. The resulting map separates the failures simultaneously. Lemma 9 and the argument for Theorem 10 therefore give the stated bound, and the same deletion and extension steps apply. #h(1fr) $square$
+
 = Formal statements
 
 The accompanying Lean files use coefficient tables, lists of labelled slices and zero extension of restrictions. `SliceCore.common_spaces` proves Theorem 1. In `SliceCore.Rect`, `family` proves Theorem 2, `exact_extensions` gives the single-tensor exact rank over every extension, and `high_family` gives the nonzero-combination corollary. The common alphabet used internally is removed by pulling back to the product alphabet and projecting selected letters to their original coordinates. The formal proof of Lemma 4's needed implication (`SliceCore.relation`) works over a polynomial ring: it clears the kernel equations by elimination and cancels a determinant specializing to one. It never assumes that the ground field has enough points for polynomial interpolation.
@@ -445,7 +474,9 @@ In `SliceCore.Block`, `simultaneous_over` proves the subfield version of Lemma 8
 
 `SliceCore.Block.FullPair.four_sharp_lower` proves both lower bounds of Theorem 13 over every field. For $s>=1$ and $q>=4$, the same family forces at least $s q^3 floor(sqrt(q))/16384$ output coordinates and that many dimensions in the common factor space. The box need only preserve one list on each tensor. `realizes_iff` identifies the row description with the prescribed bipartitions, and `all_indicators` gives the essential coordinate factors.
 
-For the upper bound `SliceCore.Block.sqrt_test` proves the matrix test over an infinite field. `FullPair.pencil_iff` and `pencil_count` give the pencil solution and equation rank. `rank_tail_sum_of_grid` proves the summation in Theorem 16 given the two pointwise inequalities. The improved upper bounds and the lower bounds in Theorems 14–16 remain paper proofs. Lean proves Theorems 7 and 10–12 with the original recurrence.
+For Theorem 13, `SliceCore.Block.PairTests.separates` handles the singleton quotients and `three_width` proves simultaneous product compression to width $q floor(sqrt(2q))$ over a prescribed infinite subfield. `FullPair.pencil_iff` and `pencil_count` give the pencil solution and equation rank. `rank_tail_sum_of_grid` proves the summation in Theorem 16 given the two pointwise inequalities.
+
+For Theorem 17, `normalProbe` constructs the separating equation on the augmented pivots, and `pivotRestriction_surjective` proves interpolation. `generic_grid` maximizes finitely many polynomial matrix ranks over a prescribed infinite subfield. `MaximalTests.lower` transports a pivot under an involution of the rows realized by a parameter change. `Interpolates.arm` derives the support inequality from interpolation on a downward closed pivot fibre and annihilation of the local pair generators. `probe_count` bounds any finite set of positive triples in the three regions, including the simplex. Applying the generic tests to the tensor quotients and transferring the sharper counts to the box and factor statements remain paper arguments. Lean proves Theorems 7 and 10–12 with the original recurrence, not the improved upper bounds. The lower bounds of Theorems 14–16 are also paper proofs.
 
 #heading(numbering: none)[References]
 
