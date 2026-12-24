@@ -36,7 +36,7 @@ import Expectation
 import Repairs
 import PathTransport
 import Settings
-import OriginSplice
+import OriginExact
 
 open GeodesicConsensus
 
@@ -286,3 +286,11 @@ open GeodesicConsensus
 #print axioms Origins.fourteen
 #check Origins.sixteen_run
 #print axioms Origins.sixteen_run
+#check Origins.sixteen
+#print axioms Origins.sixteen
+#check Origins.twelve_exact
+#print axioms Origins.twelve_exact
+#check Origins.fourteen_exact
+#print axioms Origins.fourteen_exact
+#check Origins.sixteen_exact
+#print axioms Origins.sixteen_exact

@@ -58,4 +58,6 @@ For the isolated case, `OriginBoard.lean` bounds the compatible complementary bl
 
 `OriginPayment.lean` and `OriginSplice.lean` route each swap through a prescribed ball and concatenate at the common start. An order of the right length between antipodes cannot reuse a site. `Origins.twelve` and `Origins.fourteen` give well-ending orders with at least 11 and 13 changes respectively. `Origins.sixteen_run` gives six fully paid swaps, before completing the last four sites.
 
+`OriginExact.lean` completes the sixteen-site order, allowing a start one layer below the middle if the seventh swap changes colour. `Origins.twelve_exact`, `Origins.fourteen_exact` and `Origins.sixteen_exact` prove the sharp values 11, 13 and 15, respectively. The first two use well-ending orders, the last uses the best start. Each upper witness ignores one site.
+
 Build with `lake build`. `Axioms.lean` prints the dependencies and the two prefix extension statements.
