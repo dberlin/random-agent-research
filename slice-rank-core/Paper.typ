@@ -1,4 +1,4 @@
-#set document(title: "Common factor spaces and exact coordinate restrictions for slice rank")
+#set document(title: "Exact coordinate restrictions for partition families and common factor spaces for slice rank")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.54em)
@@ -10,12 +10,14 @@
 #let F = $bb(F)$
 #let E = $bb(E)$
 
-#align(center)[#text(size: 19pt, weight: "bold", hyphenate: false)[Common factor spaces and exact coordinate \
-restrictions for slice rank]
+#align(center)[#text(size: 19pt, weight: "bold", hyphenate: false)[Exact coordinate restrictions for partition families \
+and common factor spaces for slice rank]
 
 24 December 2026]
 
-*Abstract.* Fix an order $d >= 3$ and write $r=d-1$. In any one coordinate, the one-variable factors from all minimum decompositions of a tensor of slice rank $k$ span a space of dimension at most $binom(k+r-1,r)$. The same bound on each side suffices to retain the exact slice rank on a box of original coordinates. For $s$ tensors one box of side at most $s binom(k+r-1,r)$ preserves the slice ranks truncated at $k$ of all linear combinations over all extension fields. Fixed linear maps decode this box to tables admitting exactly the original lists of prescribed one-variable factors of length below $k$. Both the exponent in $k$ and the linear dependence on $s$ are necessary over every field. This proves Karam's common-space conjecture, rules out a linear common-space bound, and proves the slice-rank cases of his single- and multiple-tensor conjectures on exact restrictions. The upper bound uses one shared parameter vector in a formal polynomial. The lower bound uses minimum covers of an antichain, with one such antichain serving as a component of another of the same order.
+*Abstract.* For $s$ tensors of fixed order, one box of original coordinates preserves every rank defined by a family of partitions, truncated at $q$, for all linear combinations over all field extensions. Its sides are linear in $s$ and polynomial in $q$. Even the feasible lists of fewer than $q$ partitions are unchanged. The proof separates tensors from sums of subspaces generated on overlapping sets of axes. It gives the exact restriction bounds asked for in Karam's Conjectures 11.2, 11.4 and 11.5.
+
+For slice rank we obtain the sharp order. Write $r=d-1$ for order $d>=3$. The one-variable factors in all minimum decompositions of a tensor of slice rank $k$ span at most $binom(k+r-1,r)$ dimensions per axis. For simultaneous restriction the side bound is $s binom(q+r-1,r)$. Fixed linear maps decode the box to tables admitting exactly the original lists of prescribed one-variable factors of length below $q$. Examples from minimum covers of antichains show that the exponents and the linear dependence on $s$ are necessary over every field.
 
 = Two problems with the same exponent
 
@@ -40,7 +42,7 @@ For $k>=r+1$ the first bound is at least $(k/(4r))^r$, while $N_r(k)<=k^r$ by co
 
 Each lower bound $b$ on the last side gives a family of $s$ tensors for which every nonzero linear combination has rank $k$ over $F$, but retaining rank at least $k$ for all these combinations requires at least $s b$ positions on the last axis.
 
-*Consequences.* Theorems 1 and 3 prove Conjecture 17 and answer Question 18 negatively in \[1\]. Theorem 2 proves the slice-rank cases of Conjectures 11.2 and 11.4 (also numbered 3.8 for the family version) of \[2\]. In Conjecture 11.5 one may take $G(q)=q$ and $F_(d,"slice")(q)=N_r(q)$: apply Theorem 2 over the base field to the nonzero combinations. We do not address arbitrary families of partitions.
+*Consequences.* Theorems 1 and 3 prove Conjecture 17 and answer Question 18 negatively in \[1\]. Theorem 2 gives the slice-rank cases of Conjectures 11.2, 11.4 and 11.5 of \[2\]. Theorem 7 treats arbitrary families, at a higher polynomial cost.
 
 *Comparison.* Karam's finite-field theorem \[1, Theorem 12\] bounds the number of minimum decompositions up to equivalence. Theorem 1 bounds a space, not that number. For restrictions, Gowers's example in \[2, Proposition 2.1\] has rank four but no side-four box of rank four. For antichain supports Karam \[5, Corollary 2.8(iii)\] gives an exponential side bound for exact retention. Methawisal \[3\] obtains a positive fraction of the rank with linear sides, even with a single ordering for varying thresholds. Theorem 3 explains why one cannot replace the fraction by exact retention at that scale.
 
@@ -137,6 +139,69 @@ In each block the $n$ disjoint links cost at least $n$, in addition to at least 
 
 *The family multiplier.* Give each coordinate a tag in ${1,...,s}$. Tensor $T_j$ ignores the tags except on the last axis, where it equals the original tensor when the tag is $j$ and is zero otherwise. A combination with coefficients $a_j$ pulls back the original tensor along the maps forgetting the tags and multiplies by the coefficient indexed by the last tag. Neither operation increases slice rank: absorb the multiplier into the factor containing the last variable. Fixing all tags to an index with nonzero coefficient recovers a nonzero multiple of the original tensor, so the rank is exactly $k$. For a box preserving each $T_j$, the last positions carrying tag $j$ must project to at least $b$ original positions. Otherwise restricting the original last axis to their projection would already drop rank, and copying, weighting and further restricting could not restore it. Summing over tags gives $s b$. #h(1fr) $square$
 
+= Exact restrictions for arbitrary partitions
+
+For a partition $pi$ of the axes a term of type $pi$ is a product $product_(B in pi) f_B(x_B)$ with one arbitrary function per block. A list is feasible if the tensor is a sum with one term of each indicated type. For a nonempty family $R$ of partitions write $rho_R$ for the minimum length using only members of $R$. This minimum exists by expansion in point masses. In particular, allowing every bipartition gives ordinary partition rank. As for slices, a restriction can be extended by zero: mask each factor on its own block.
+
+Set
+$ e_0=0, quad e_(n+1)=1+floor(n/2)e_n, quad C_r(q)=q^(r e_r). $
+
+*Theorem 7.* For $s$ tensors of order $d>=2$, put $r=d-1$. At every threshold $q>=1$ there is a box $S$ with sides at most $s C_r(q)$ such that, for every extension $E slash F$ and every $a in E^s$, the table $U=sum_j a_j T_j$ and its restriction have exactly the same feasible lists of length less than $q$. Thus, simultaneously for every nonempty family $R$,
+$ min(q,rho_R(U|_S))=min(q,rho_R(U)). $
+
+For example, the bounds in orders four and five are $s q^6$ and $s q^12$. The order-four assertion covers the two crossing cuts $12|34$ and $13|24$ together. No grouping of variables is required. Here we prescribe the partitions, not their individual factors.
+
+Moreover the boxes can be chosen nested in $q$. Start with the entire domain for all sufficiently large thresholds. Descending from $q+1$ to $q$, apply Theorem 7 to the tensors already restricted to the current box. Feasibility for lists shorter than $q$ is preserved at both stages. The new box lies inside the previous one and satisfies the original bound at $q$, with no loss for nesting.
+
+The rank statement gives Conjecture 11.4 (also 3.8) of \[2\]. Take $s=1$ for 11.2; taking $q$ equal to the original rank even preserves the exact rank over every extension, since a base-field decomposition remains available. For 11.5, take $G_(d,R)(q)=q$ and $F_(d,R)(q)=C_r(q)$ and test the nonzero base-field combinations. These bounds do not give full-rank boxes of side $q$ as in 11.3.
+
+*Comparison.* Karam \[2, Proposition 3.7\] gives the optimal $s q$ for ordinary tensor rank. For general families his Theorem 1.4 and Proposition 7.1 allow different input and output rank thresholds. For full partition rank Draisma and Karam \[7\] give polynomial bounds with different thresholds over arbitrary fields; Methawisal \[3\] obtains proportional retention with linear sides over perfect fields. Over a fixed finite field, qualitative detection on bounded coordinate sets also follows from Blatter, Draisma and Rupniewski \[6\]: feasibility of a given list is preserved by linear maps on the separate axes. Here the thresholds coincide, the side bound is polynomial and independent of the field, and one choice works over all extensions.
+
+== Separating a tensor from generated subspaces
+
+On a set $A$ of axes write $V_D$ for the space of tables on the axes in $D subset.eq A$, including $V_emptyset=F$. Write products on disjoint axes as ordinary multiplication. Consider
+$ M=sum_(j=1)^t g_j V_(D_j), quad g_j in V_(A without D_j). $
+The supports of different generators can overlap in any way. A linear map on each axis acts on a product by applying the corresponding maps separately to its two factors. By the _transformed system_ we mean the sum generated by the transformed $g_j$ with arbitrary multipliers on the new axes.
+
+*Lemma 8.* Over an infinite field, for any finite list of failures $T in.not M$ on the same $n$ axes, possibly with different systems of at most $t$ generators, there are common linear maps to spaces of dimension at most $(t+1)^(e_n)$ on each axis preserving every failure.
+
+*Proof.* Pad with zero generators. The assertion on no axes is immediate. Assume it for $n$ axes with width $b=(t+1)^(e_n)$ and consider $n+1$ axes. Choose an axis with letters $z$ and call the other axes $A$. We show how to remove one letter if the current size exceeds
+$ (t+1)b^floor(n/2)=(t+1)^(e_(n+1)). $
+
+First consider one failure. In the space $M+F T$, those generators with the chosen axis in their free multiplier allow an arbitrary contribution from the same local generated space $L$ independently in every row. All other multipliers are shared between rows. Include $T$ with a scalar multiplier. Modulo $L$, the resulting arrays of rows are precisely
+$ z mapsto sum_i C_(i z) u_i mod L, quad C_(i z) in V_(A without D_i), quad u_i in V_(D_i), $
+with at most $t+1$ summands. Denote this linear space of arrays by $W$.
+
+Call a direction $a$ safe if $W$ contains no nonzero array $z mapsto a_z w$ with $w in V_A slash L$. Suppose every coordinate direction is unsafe. For each $y$ choose shared multipliers $u_(i y)$ realizing an array supported just at $y$, nonzero there. Then
+$ H_(z y)=sum_i C_(i z) u_(i y) in L quad "if and only if" quad z != y. $
+By induction compress the $n$ axes simultaneously for all diagonal failures against $L$. The off-diagonal memberships persist by linearity and the product rule. One functional killing the transformed $L$ is nonzero on all transformed diagonal entries: finitely many proper hyperplanes cannot cover a vector space over an infinite field. Applying it gives an invertible diagonal matrix. Each summand contributes a matrix of rank at most
+$ min(b^abs(D_i),b^(n-abs(D_i))) <= b^floor(n/2), $
+by factoring the pairing through either factor space. Rank subadditivity contradicts the number of letters.
+
+Thus each failure separately has a safe direction. Safety means that the map $w mapsto (a_z w)_z mod W$ on $V_A slash L$ is injective. A maximal minor witnessing this is a nonzero polynomial in $a$. The product of one such minor per failure and all the coordinates of $a$ is still nonzero, so some common safe direction has no zero coordinate.
+
+Normalize $a_u=1$ at a chosen letter $u$. Replace row $z$ by row $z$ minus $a_z$ times row $u$, and remove the now zero row $u$. If a transformed target were representable, subtract the original shared terms with the multipliers in that representation. The residual rows modulo $L$ would have the form $a_z w$, with $w$ the residual at $u$. They belong to $W$ by construction, so all vanish. The local terms would then complete the original representation, a contradiction. Repeat on any oversized axis. #h(1fr) $square$
+
+== Choosing original coordinates before choosing the field
+
+*Lemma 9.* On one output axis of $s$ tensors with $r$ other axes, at most $s C_r(q)$ positions can have the following property: some combination over some extension has every other row in a generated space with at most $q-1$ generators, but this row outside it. The combination, field and space may all depend on the position.
+
+*Proof.* Choose one witness per such position. Embed their finitely many fields into a common infinite extension compatibly over $F$. For two fields one can quotient their tensor product over $F$ by a maximal ideal, then iterate and adjoin an indeterminate. Membership in a fixed generated space is linear solvability, so nonmembership persists: apply a linear retraction onto the smaller field to any proposed multipliers.
+
+Use Lemma 8 on the $r$ input axes for the exceptional rows of these witnesses. Each position now has a tuple of $s$ transformed rows in a space of dimension at most $s(q^(e_r))^r$. These tuples are independent. Indeed, to isolate a given position, combine the components using its witness coefficients and reduce modulo its transformed generated space. This linear test kills every other tuple but not that one. #h(1fr) $square$
+
+*Proof of Theorem 7.* On any oversized axis delete a position not exceptional in Lemma 9. If a combination on the remaining box has a prescribed representation of length below $q$, let $B_j$ be the block containing the output axis in term $j$. The product of the other factors of that term is a generator $g_j$. Its free multiplier uses the axes of $B_j$ other than the output. Every surviving row belongs to this generated space. By the choice of the position so does the deleted row. Use its multipliers to fill the missing values of the $B_j$ factors. This restores the entire list. Restriction gives the other implication. Repeat on the current box until the size condition holds. Finally the truncated rank depends only on which lengths below $q$ are feasible using the chosen family. #h(1fr) $square$
+
+== Essential singleton factors
+
+*Theorem 10.* Fix an axis $i$. For each combination $U$ over $F$ consider all expressions
+$ U=f(x_i) H(x_1,...,x_(i-1),x_(i+1),...,x_d) + W $
+where $W$ realizes a list of fewer than $q$ partitions and $U$ does not realize that list. All such $f$ together span a space of dimension at most $s C_r(q)$. In particular this bounds the common span of singleton factors in all minimum decompositions of length at most $q$, even as the combination and the allowed family vary.
+
+*Proof.* From the list for $W$ form the generated space $M$ as in the proof of Theorem 7. Modulo $M$, row $v$ of $U$ equals $f(v)H$. If $H in M$ then every row belongs to $M$ and the row multipliers give the forbidden realization of $U$.
+
+Take independent factors $f_z$ and dual row functionals $d_w$, so $d_w(f_z)$ equals one for $z=w$ and zero otherwise. For each $z$, the corresponding combination of the contracted tables $d_w(T_j)$ therefore belongs to $M_z$ precisely when $w != z$. Apply Lemma 8 to the diagonal failures after passing to an infinite extension. As in Lemma 9, the compressed tuples indexed by $w$ are independent, proving the bound. For a singleton block in a minimum decomposition, take $H$ to be the product of the other factors in its term and delete that term to get the shorter list. #h(1fr) $square$
+
 = Formal statements
 
 The accompanying Lean files use coefficient tables, lists of labelled slices and zero extension of restrictions. `SliceCore.common_spaces` proves Theorem 1. In `SliceCore.Rect`, `family` proves Theorem 2, `exact_extensions` gives the single-tensor exact rank over every extension, and `high_family` gives the nonzero-combination corollary. The common alphabet used internally is removed by pulling back to the product alphabet and projecting selected letters to their original coordinates. The formal proof of Lemma 4's needed implication (`SliceCore.relation`) works over a polynomial ring: it clears the kernel equations by elimination and cancels a determinant specializing to one. It never assumes that the ground field has enough points for polynomial interpolation.
@@ -145,14 +210,20 @@ The accompanying Lean files use coefficient tables, lists of labelled slices and
 
 `SliceCore.lower` and `SliceCore.Menu.recursive_lower` prove the two finite bounds of Theorem 3, and `SliceCore.no_linear` gives the failure of every linear bound. `SliceCore.Menu.grow` proves the recursion. `SliceCore.Support.table_box` identifies the restricted support table with zero extension. `SliceCore.Hard.copies` gives the family multiplier for either bound. `SliceCore.sharp_order` gives the power comparison. `SliceCore.quadratic` proves $k^2 <= 4b + 2k(8 floor(sqrt(k))+6)$ for an attained lower bound $b$ at every $k>=3$, using $t=floor(sqrt(k))+1$.
 
+In `SliceCore.Block`, `simultaneous` proves the common-alphabet, product-compatible sketch statement used in Lemma 8's application, by successive one-axis operations. `avoid_directions` uses the equivalent finite-exception argument on lines, via eigenvalues. `universal_row` proves the deletion form of Lemma 9, with `amalgam`, `transfer_failure` and `row_capacity` handling the fields and the tuple count. `restore` fills in the factors. In `SliceCore.Block.Rectangular`, `pattern_box` and `family` prove Theorem 7 for unequal axes; `threshold`, `exact_extensions` and `high_family` give its rank consequences. `nested` makes the boxes increasing, and `essential_span` proves Theorem 10 via `singleton_witness` and `factor_cap`.
+
 #heading(numbering: none)[References]
 
 \[1\] T. Karam. #link("https://doi.org/10.4230/LIPIcs.ITCS.2024.67")[_Small Sunflowers and the Structure of Slice Rank Decompositions._] ITCS 2024, LIPIcs 287, article 67, especially pp. 18–19.
 
-\[2\] T. Karam. #link("https://doi.org/10.19086/aic/2026.10")[_High-Rank Subtensors of High-Rank Tensors._] Advances in Combinatorics, 2026:10, §2.
+\[2\] T. Karam. #link("https://doi.org/10.19086/aic/2026.10")[_High-Rank Subtensors of High-Rank Tensors._] Advances in Combinatorics, 2026:10, §§2, 3, 7, 11.
 
 \[3\] P. Methawisal. #link("https://arxiv.org/abs/2612.35562")[_Linear-size coordinate subtensors for slice rank and partition rank._] Preprint, 2026.
 
 \[4\] W. Sawin and T. Tao. #link("https://terrytao.wordpress.com/2016/08/24/notes-on-the-slice-rank-of-tensors/")[_Notes on the “slice rank” of tensors._] 24 August 2016.
 
 \[5\] T. Karam. #link("https://arxiv.org/abs/2311.03344")[_Simple proofs for lattice coverings and sparse tensors._] European Journal of Combinatorics 129 (2025), 103975.
+
+\[6\] A. Blatter, J. Draisma and F. Rupniewski. #link("https://arxiv.org/abs/2211.12319")[_A tensor restriction theorem over finite fields._] Corollary 1.3.3 and Theorem 5.1.2.
+
+\[7\] J. Draisma and T. Karam. #link("https://arxiv.org/abs/2303.03485")[_On subtensors of high partition rank._] Theorem 1.1.
