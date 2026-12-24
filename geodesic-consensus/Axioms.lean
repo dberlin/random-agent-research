@@ -53,6 +53,7 @@ public import OneLayer
 public import ParityDeficit
 public import RandomMarks
 public import DeficitMoments
+public import GroupEdges
 
 @[expose] public section
 
@@ -394,3 +395,9 @@ open GeodesicConsensus
 #print axioms Moments.lower
 #check Moments.upper
 #print axioms Moments.upper
+#check Settings.endpoint_bias
+#print axioms Settings.endpoint_bias
+#check Settings.group_step
+#print axioms Settings.group_step
+#check Settings.rare_sites
+#print axioms Settings.rare_sites

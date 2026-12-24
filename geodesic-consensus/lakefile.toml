@@ -23,5 +23,5 @@ roots = [
   "OriginErasures", "OriginFrozen", "SplitBoundary", "SplitAtoms", "SplitMoments", "SplitTail",
   "SplitMixture", "Reference", "ReferencePrice", "MarkedSites", "BinaryMatching",
   "ReferenceFlow", "ZigTransfer", "SplitBudget", "TwoLayers", "OneLayer", "ParityDeficit",
-  "SignTail", "RandomMarks", "DeficitMoments", "Axioms"
+  "SignTail", "RandomMarks", "DeficitMoments", "GroupBias", "GroupEdges", "Axioms"
 ]
