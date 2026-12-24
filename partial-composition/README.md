@@ -379,6 +379,12 @@ The maximum of these costs (zero for no opposite pair) gives the bounded approxi
 
 For any partial outer function on $n$ bits, charge a monomial the sum of its variable costs $w_i=b(g_i)>0$. If the resulting bounded approximate degree is $d$, ordinary and wildcard composition have bounded approximate degree $O(d\log\log(4+n))$. The proof rounds on the entire real cube, not just at promised inputs. The loss is constant when the sum of the maximum degrees within the dyadic cost classes, each multiplied by its class’s upper cost, is $O(d)$. This is an upper bound, not a matching weighted composition law in general. Theorem 1″ is a paper proof.
 
+The joint profile in [Section 7](main.tex) can keep the loss constant even when the class maxima have unbounded sum: it takes account of which classes a single monomial uses heavily.
+
+### Independent linear rounding (Theorem 1‴)
+
+For $G$ classes with $2^g$ variables of cost $d2^{-g}$ in class $g$, a single tensor product of classwise linear maps rounding every unit-bounded multilinear polynomial of weighted degree at most $d$ needs output degree $\Theta(d\log(2+G))$. The lower bound holds even if accuracy is required only where every coordinate has magnitude at least $1/3$. It does not apply to coupled maps, input-dependent rounding or arbitrary composition.
+
 ## 8. Lean formalization
 
 The Lean 4 project in this folder, built on Mathlib, checks the results listed below. Each headline file ends with `#print axioms`, which reports only `propext`, `Classical.choice` and `Quot.sound`. There is no `sorry` and no added axiom. Conventions: a cube point is a map to `Bool`, with `true` read as $+1$. `bdeg f` is $b(f)$, the least degree of a polynomial bounded by one on the whole cube with margin $1/3$ on the promise. `udeg B f ε` is $u_\epsilon$, defined as an infimum, so $u_0$ is `udeg B f 0`. `sdeg` is $\deg_\pm$. `composition` and `wildcard` are the promises of Theorem 1, and `Nonconstant f` means that both outputs occur. All names below are in namespace `PartialComposition`.
@@ -396,6 +402,8 @@ The Lean 4 project in this folder, built on Mathlib, checks the results listed b
 | Proposition 15, values and upper bound | `Unbounded.slice_udeg`, `gapOr_udeg`, `gapOr_bdeg`, `slice_gap_upper` (SliceGap.lean) | $u(\mathrm{SLICE}_{2m-1})=1$ for $m\ge1$; $u(\mathrm{PromiseGapOR}_k)=b(\mathrm{PromiseGapOR}_k)=1$ for $k\ge1$; and, for $k\ge16$, $u(\mathrm{SLICE}_{2m-1}\circ\mathrm{PromiseGapOR}_k)\le\min(k,\lceil\log_{13}(24m)\rceil)$. |
 
 `Secret.Family.amplify_slots` in [Amplify.lean](Amplify.lean) proves the general slot transfer used in Theorem 2″. It charges a signed correction only after its first possible degree, without assuming an additive decoder.
+
+`filterPack` in [FilterPack.lean](FilterPack.lean) proves the common price inequality in Theorem 1‴, including simultaneous ties. The signed-measure and sparse-test arguments and their application to rounding are paper proofs.
 
 The following are not formalized:
 - Theorems 1′ and 1″ and the full Theorem 2″ (including the new decoder, moment bounds and parameter schedule), its circuit, query and communication consequences, and the separate logarithmic-width quantum query proposition;

@@ -16,6 +16,7 @@
 \newtheorem*{linearlift}{Corollary (lifting Theorem 2$''$)}
 \newtheorem*{thmweighted}{Theorem 1$'$ (unequal costs on symmetric promises)}
 \newtheorem*{thmprofile}{Theorem 1$''$ (weighted rounding and composition)}
+\newtheorem*{filterbound}{Theorem 1$'''$ (classwise linear rounding)}
 \newcommand{\E}{\mathbb E}
 \newcommand{\dom}{\operatorname{dom}}
 \title{Bounded approximate degree composes\\for partial Boolean functions}
@@ -25,7 +26,7 @@
 \maketitle
 \begin{abstract}
 For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)b(g))$, where $b$ is constant-error approximate degree with a bound on the entire Boolean cube. For the upper bound we approximate a coordinatewise smooth rounding of a degree-$d$ polynomial to constant error in degree $O(d)$, uniformly on the whole real cube. For the lower bound we compress the spectral construction of Pednekar and Podder to the two legal output sets. A signed extension of the low-degree moments permits this compression with constant loss. As an application, for each $\epsilon>0$ we obtain partial functions of bounded approximate degree $\Omega(n^{1-\epsilon})$ with a unique constant-width certificate on every legal input, for both outputs. Without the global bound these functions have constant exact degree on the promise. Lifted by Sherstov's pattern matrix method, they give communication problems with unambiguous nondeterministic complexity $O(\log n)$ for both outputs and bounded-error quantum communication complexity $\Omega(n^{1-\epsilon})$. Allowing width $w=\exp(O((\log\log n)^2))$, we obtain linear bounded approximate degree and linear quantum communication complexity, with unambiguous cost $O(w)$. Both output indicators extend to total functions of linear approximate degree computed by polynomial-size monotone circuits of depth $O(\log\log n)$. When the global bound is dropped, exact degree on the promise composes multiplicatively, but the approximate degree of a composition is not bounded by any function of the degrees of its factors.
-For unequal positive inner costs $w_i=b(g_i)$ and arbitrary partial $f$ on $n$ bits, we bound the composition degree by $O(b_w(f)\log\log(4+n))$, where $b_w$ charges each monomial the sum of its variable costs. The loss is constant for a bounded profile of degrees across cost scales. On complete Hamming layers with arbitrary labels we give a sharp formula: the hardest pair of oppositely labeled layers determines the degree up to absolute factors. Both results allow wildcards.
+For unequal positive inner costs $w_i=b(g_i)$ and arbitrary partial $f$ on $n$ bits, we bound the composition degree by $O(b_w(f)\log\log(4+n))$, where $b_w$ charges each monomial the sum of its variable costs. The loss is constant for a bounded joint profile across cost scales. The doubly logarithmic loss is necessary for a common tensor product of linear rounding maps, not known to be necessary for composition. On complete Hamming layers with arbitrary labels the hardest pair of oppositely labeled layers determines the degree up to absolute factors. Both composition bounds allow wildcards.
 \end{abstract}
 
 \section{The composition theorem}
@@ -845,6 +846,18 @@ For prescribed $H$, take $B$ to be its Chebyshev truncation through degree $L$. 
 The case $b_w(f)=0$ is immediate. Otherwise apply the freely chosen rounding to an optimal multilinear outer approximant. Substituting inner approximants of degrees $w_i$ costs at most $\deg_w R$ in ordinary degree. Divide by $33/32$ to restore the unit bound. Legal coordinates round to their exact signs; on a forced wildcard input multilinear interpolation averages over completions with the same legal label. Thus the margin is at least $(1/3-1/32)/(33/32)=29/99$ under either convention. Amplify as in Section~1. For zero-cost blocks first use the reductions at the end of Section~\ref{sec:weighted}; they do not require symmetry.
 \end{proof}
 
+\paragraph{A joint profile.}
+The maxima $d_g$ can exaggerate the cost of processing any one monomial. Write $b_g(a)$ for the degree of $x^a$ in class $g$, and put
+\[
+ J_*=\min\left\{K_*,\ 1+\left(\max_{a:x^a\text{ in }p}
+        \sum_{g<G}2^{-g}\sqrt{b_g(a)m_g}\right)^2\right\}
+\]
+with empty maximum zero. Both degree bounds of Theorem~1$''$ hold with $J_*$ in place of $K_*$. Indeed, take $\delta=2^{-20}/J_*$. The error estimates use only $\delta\le2^{-20}$. In each surviving term from $x^a$ we have both $\sum_j\alpha_j\le b_g(a)$ and $\alpha_j\le\delta m_g4^{-j}$. Thus
+\[
+ \sum_j2^j\alpha_j\le4\sqrt{b_g(a)\delta m_g}.
+\]
+Omit zero classes and split at $2^j=\sqrt{\delta m_g/b_g(a)}$. Below the split use the total count, above it sum $\delta m_g2^{-j}$, also when the split lies below one. Hence the extra class cost is at most $4d\sqrt{\delta J_*}$ when the second expression defines $J_*$; otherwise use the original bound. For example, take $2^g$ variables of cost $2^{-g}$ in group $g$, $0\le g<G_0$. Let each monomial use a full group and $\lceil2^{g/2}\rceil$ variables in every other group, with every group full in some monomial. Take $d=8$, so group $g$ lies in class $g+3$. The geometric sum bounds $J_*$ by a constant even though $K_*$ grows linearly in $G_0$.
+
 \paragraph{A limitation of scalar truncation.}
 One might encode all integer costs by a single variable and flatten $z^w$ at one by replacing it with $2z^w-z^{2w}$. A growth estimate $\exp(Cr|1-z|)$ on the unit disk, even with a unit bound on $[0,1]$, does not by itself justify truncating at degree $O(r)$ to recover the value at one. Indeed, for $r=2^J$ let
 \[
@@ -858,11 +871,97 @@ We have $0\le\Phi\le1$ on $[0,1]$ and $\Phi(1)=1$, but the vanishing order at ze
 \]
 by splitting at $2^j|1-z|=1$. This only obstructs an argument using these scalar bounds; it gives no lower bound on the loss in weighted rounding.
 
+\subsection{The price of using independent linear maps}\label{sec:filter}
+
+For a fixed envelope of class degrees, the proof of Theorem~1$''$ can choose the same cutoffs and the same rounding map for all inputs. Its linear operations then act separately on each class. We show that the worst-case loss is optimal in this model, even for approximation only on the sign plateaus $P=[-1,-1/3]\cup[1/3,1]$.
+
+\begin{filterbound}
+Fix costs $0<w_i\le d$ and the classes $I_g$ above. Fix integer caps $0\le d_g\le\min(|I_g|,2^{g+1})$ and let $K=1+\sum_g2^{-g}d_g$. Suppose $A=\bigotimes_g A_g$, where $A_g$ is a linear map from multilinear polynomials on its class to real polynomials on the same variables. Suppose that for every multilinear $p$ of real-cube norm at most one, weighted degree at most $d$ and class degrees at most $d_g$,
+\[
+ \deg_w Ap\le Bd,\qquad
+ \sup_{x\in P^n}|(Ap)(x)-p(\operatorname{sgn}x)|\le1/32 .
+\]
+Then $K=O((B+1)2^B)$. In particular for $G$ classes of $2^g$ variables each of cost $d2^{-g}$, $0\le g<G$, with full caps, the optimal factor is $\Theta(\log(2+G))=\Theta(\log\log(4+n))$.
+\end{filterbound}
+
+\begin{proof}
+Divide all costs by $d$. Write $\chi_S(z)=\prod_{i\in S}z_i$ and $w(S)=\sum_{i\in S}w_i$. At fixed plateau points the images $A_g1$ are nonzero, by the guarantee for $1$. For a local test multiply $A_g$ by the product of the other constant images at these points. The resulting operator $T$ inherits the local approximation guarantee whenever the input meets the caps. This normalization does not change degrees. We do not assume that $A_g1$ is constant.
+
+\paragraph{A moment test.}
+For $\lambda\ge0$ take $\ell=\lceil\lambda/2\rceil$ and $r=2\ell+1$. There are random variables $X\in P$, $Z\in\{\pm1\}$ with
+\[
+ \E ZX^j=0\quad(0\le j<r),\qquad
+ \E Z\operatorname{sgn}X=b,\qquad
+ b=\frac{2^{-\lambda/2}}{64\sqrt{\lambda+4}},
+\]
+and we may decrease $b$ by an independent sign multiplier. Indeed put $t=|2+e^{i\theta}|/3$, weight uniform angle proportionally to $|\cos(\ell\theta)|/t$, and take
+$X=\sigma t,\ Z=\sigma(-1)^\ell\operatorname{sgn}\cos(\ell\theta)$ for an independent fair sign $\sigma$. Even moments vanish by symmetry. For $j=2k+1<r$ use orthogonality of $\cos(\ell\theta)$ to $t^{2k}$. In the binomial expansions of
+\[
+ t^{-1}=\tfrac32(1+e^{i\theta}/2)^{-1/2}(1+e^{-i\theta}/2)^{-1/2}
+\]
+all terms at frequency $\ell$ have sign $(-1)^\ell$. Keeping the first and using normalizer at most three gives bias at least $2^{-\ell-1}\binom{2\ell}{\ell}4^{-\ell}$. This suffices: the central ratio is one at zero and at least $1/(2\sqrt\ell)$ for $\ell\ge1$ by induction, since $(2\ell+1)^2\ge4\ell(\ell+1)$.
+
+Take independent copies on $N=d_g$ chosen coordinates of one class, fixing all its other coordinates at plateau points. Define a linear functional on Boolean functions, identified with their multilinear extensions, by
+\[
+ \nu(p)=\E\bigl(T[p(Z\odot\,\cdot\,)]\bigr)(X).
+\]
+On each admissible unit-bounded input this differs by at most $1/32$ from expectation under independent signs of mean $b$: condition on the realized $X,Z$ when applying the pointwise approximation. If $\nu(\chi_S)\ne0$ then
+\[
+ \deg_w A_g\chi_S\ge r w(S).
+\]
+Indeed every surviving monomial has exponent at least $r$ at each member of $S$, by independence and the vanishing moments.
+
+\paragraph{A signed distribution cannot concentrate at low degree.}
+On $m$ signs a signed measure within $\ell_1$ distance $1/32$ of independent signs of mean $\beta\ge1/2$ has a nonzero Fourier coefficient of order $\Omega(m)-O(1)$. To see this, write its density relative to uniform measure as $f$, of Fourier degree $k$. Then $\|f\|_2\le3^k\|f\|_1$. Indeed,
+$\|f\|_4^2\le\sum_S3^{|S|}\widehat f(S)^2$ by induction: writing $f=a+x_m c$ bounds its fourth moment by $(\|a\|_4^2+3\|c\|_4^2)^2$ by Cauchy--Schwarz. Interpolate $\|f\|_2\le\|f\|_1^{1/3}\|f\|_4^{2/3}$. The event $\sum_i x_i\ge\beta m/2$ has uniform probability at most $e^{-\beta^2m/8}$ and biased probability at least $1-e^{-\beta^2m/8}$ by Hoeffding. Consequently
+\[
+ 1-1/32-e^{-\beta^2m/8}\le (1+1/32)3^k e^{-\beta^2m/16}
+\]
+by Cauchy--Schwarz, proving the claim.
+
+\paragraph{A sparse local test.}
+We need a contributing monomial small enough to pack with other classes. Set $s=\lceil4/b^2\rceil$ and split the $N$ coordinates into $m=\lfloor N/s\rfloor$ disjoint blocks of size $s$, ignoring leftovers. On a block take the Taylor polynomial through degree $D=\lceil4\pi/b\rceil$ of
+\[
+ \sin\left(\frac{\pi\sum_i z_i}{2sb}\right),
+\]
+multilinearize on signs and divide by $17/16$. The Taylor remainder before division is at most $(e/8)^{D+1}<1/16$ by the factorial bound. The result $h$ is bounded by one, odd and of degree at most $4bs$. Its biased expectation is at least $1/2$: before approximation the sine has expectation at least $1-\pi^2/(8sb^2)$ by the variance bound and $\cos t\ge1-t^2/2$.
+
+Suppose $8b\le1$. For every bounded Boolean-cube test $p$ of norm at most one on $m$ signs, $p(h_1,\ldots,h_m)$ is multilinear, unit-bounded and uses at most $4bN$ variables per monomial, of cost at most $8b$. Hence $p\mapsto\nu(p(h_1,\ldots,h_m))$ gives a signed measure within $\ell_1$ distance $1/32$ of a product of bias at least $1/2$, by independence and multilinearity. Expand a nonzero coefficient supplied by the preceding paragraph. Since $h$ has no constant term, some $S$ satisfies
+\[
+ c b^2N-O(1)\le |S|\le4bN,\qquad
+ \deg_w A_g\chi_S\ge r w(S)
+\]
+for an absolute $c>0$. This also covers $m=0$ by using the empty monomial.
+
+\paragraph{Choosing the slope.}
+Let $q=1/(B+2)$. In each class use as options the subsets of its chosen coordinates with $x_g=w(S)\le q$, and write $v_g=\deg_w A_g\chi_S$. Their images are nonzero by approximation on the plateaus. Whenever $\sum_g x_g\le1$, we have $\sum_g v_g\le B$: the product is admissible and the output degrees add exactly on disjoint variables.
+
+Put $M_g(\lambda)=\max_S(v_g-\lambda x_g)$ over these options and minimize
+\[
+ (1-q)\lambda+\sum_g M_g(\lambda)\qquad(\lambda\ge0).
+\]
+The maxima are nonnegative by the empty option, so the minimum exists. At an interior minimum the smallest and largest total weights of maximizing selections straddle $1-q$, by the right and left derivatives. Switch tied options one class at a time from the lightest to the heaviest; each step costs at most $q$, so some maximizing selection weighs between $1-q$ and one. At a boundary minimum take the lightest maximizing selection, of weight at most $1-q$. In either case the minimum is at most $B$. Thus $\lambda\le B+1$ and $\sum_g M_g(\lambda)\le B+1-\lambda$.
+
+Use this slope in the moment test and decrease $b$ to the smaller of its displayed value and $q/8$. The sparse test is now an option in each class. Since $r-\lambda\ge1$ it gives
+\[
+ M_g(\lambda)\ge w(S)\ge c' b^2 d_g2^{-g}-O(2^{-g}).
+\]
+Summing the geometric error and rearranging gives
+\[
+ K\le O\left((B+O(1)-\lambda)
+       \max\{(\lambda+4)2^\lambda,(B+2)^2\}\right)
+   =O((B+1)2^B),
+\]
+using boundedness of $(1+t)2^{-t}$ for $t=B+1-\lambda\ge0$ and absorbing the cubic polynomial. For the matching upper order use Theorem~1$''$ with the fixed caps in place of the class maxima and a common $H,B$ and cutoffs for all inputs. Here $B$ in the construction denotes its base polynomial.
+\end{proof}
+
+The quantifier over a single tensor product matters. The theorem gives no lower bound of this order for coupled linear maps, for choosing a rounding separately for each polynomial, or for composition itself.
+
 \section{Lean formalization}\label{sec:lean}
 \sloppy
 The accompanying Lean~4 project, built on Mathlib, checks the results listed below. Every headline file ends with \texttt{\#print axioms}, which reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; there is no \texttt{sorry} and no added axiom. In the formal setting a point of the cube is a map to \texttt{Bool}, with \texttt{true} read as $+1$. \texttt{Deg x d p} says that $p$ is a polynomial of degree at most $d$ in the coordinate functions \texttt{x}. \texttt{bdeg f} is $b(f)$, defined as the least degree of a polynomial bounded by one on the whole cube with margin $1/3$ on the promise. \texttt{udeg B f $\epsilon$} is $u_\epsilon$, defined as an infimum, so $u_0$ is \texttt{udeg B f 0}. \texttt{sdeg} is $\deg_\pm$. \texttt{composition} and \texttt{wildcard} are the two promises of Theorem~\ref{th:main}, with block coordinates \texttt{blocks J}. \texttt{Nonconstant f} means that both outputs occur on the promise.
 
-Theorems~1$'$ and~1$''$ are paper proofs. The weighted rounding argument, including the prescribed-map variant and the scalar obstruction, is not formalized. For Theorem~2$''$, \texttt{Secret.Family.amplify\_slots} checks the transfer for a general slot decoder, charging each signed correction by its first possible degree. The new choice of decoder, moment estimates and schedule are not checked.
+Theorems~1$'$ and~1$''$ are paper proofs. For Theorem~1$'''$, \texttt{filterPack} in \texttt{FilterPack.lean} proves the common price inequality for finite option sets, including ties. The signed measure, sparse witness and application to rounding maps are paper proofs. For Theorem~2$''$, \texttt{Secret.Family.amplify\_slots} checks the transfer for a general slot decoder, charging each signed correction by its first possible degree. The new choice of decoder, moment estimates and schedule are not checked.
 
 \begin{itemize}
 \item \emph{Theorem~\ref{th:main}, both bounds, including wildcards.} \texttt{upper} (\texttt{UpperComposition.lean}) gives one constant $C>0$ with $b(f\circ(g_i))\le C\,b(f)\max_ib(g_i)$ and the same bound for the wildcard promise, for all finite index types. \texttt{lower} (\texttt{LowerComposition.lean}) gives $C>0$ with $b(f)\min_ib(g_i)\le C\,b(f\circ(g_i))$ and the same for the wildcard promise, for a nonempty outer index type. The supporting files cover Lemma~\ref{le:tube} (\texttt{Ellipse.growth}), Lemma~\ref{le:round} (\texttt{Smooth.smooth} and \texttt{Round.sequence}, through a polynomial spline cutoff rather than Chebyshev sums of a smooth $H$), Lemma~\ref{le:dual} (\texttt{Witness.signed}, with threshold $3^{12}d$ in place of $C_{1/8}$), Lemma~\ref{le:compress} (\texttt{Spectral.coupled}, \texttt{Spectral.pair}), Lemma~\ref{le:wave} (\texttt{Evolution.lean}) and Lemma~\ref{le:extract} (\texttt{Spectral.polytorus}, \texttt{annulus\_bound}, \texttt{Spectral.extract}, through an annulus maximum-modulus bound rather than the averaging used above). The margin change uses iterates of the cubic $(3t-t^3)/2$ instead of $M_k$. \texttt{PartialComposition.lean} keeps the finite cores \texttt{ellipse}, \texttt{box\_tail}, \texttt{compression} and \texttt{recover}.
