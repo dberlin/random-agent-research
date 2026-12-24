@@ -34,7 +34,7 @@ import Orbit
 import Layer
 import Expectation
 import Repairs
-import TagTransport
+import PathTransport
 
 open GeodesicConsensus
 
@@ -197,3 +197,6 @@ open GeodesicConsensus
 #print axioms Transport.outgoing
 #check Transport.disagreement
 #print axioms Transport.disagreement
+#print axioms Transport.Flow.last
+#check Transport.Flow.bill
+#print axioms Transport.Flow.bill

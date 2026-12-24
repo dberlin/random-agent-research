@@ -38,6 +38,8 @@ See [Fernandes and Stein, Problem 1.1 and Conjecture 1.2](https://arxiv.org/abs/
 
 Theorems 3 and 4 have paper proofs; their formalizations are partial. `Band.lean` proves reversal invariance of the physical deficit. `Repairs.lean` proves `Band.one_loss` and `Band.two_loss`: every alternating reference order gives an actual physical order paying only the indicated swap mismatches or eligible turns plus endpoint charges.
 
-`TagTransport.lean` couples the incoming and outgoing sites at a single vertex. `Transport.incoming` and `Transport.outgoing` give both joint site and tag marginals, including zero-mass tags. `Transport.disagreement` identifies the mass of unequal tags with half the sum of absolute tag-mass differences. The propagation of this coupling along the reference path, uniform split estimates, parity witnesses and buffer routing with its two distinct conditional averages remain to formalize.
+`TagTransport.lean` couples the incoming and outgoing sites at a single vertex. `Transport.incoming` and `Transport.outgoing` give both joint site and tag marginals, including zero-mass tags. `Transport.disagreement` identifies the mass of unequal tags with half the sum of absolute tag-mass differences.
+
+`PathTransport.lean` proves `Transport.Flow.bill`: a bound on each supported history passes to the sum of the unconditional transition costs without conditioning on earlier successes. Identifying the reference flows of the physical process, uniform split estimates, parity witnesses and buffer routing with its two distinct conditional averages remain to formalize.
 
 Build with `lake build`. `Axioms.lean` prints the dependencies and the two prefix extension statements.
