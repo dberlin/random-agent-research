@@ -8,7 +8,7 @@ The block theorem gives two distinct deductions. Complementary pairs keep a pres
 
 See [Fernandes and Stein, Problem 1.1 and Conjecture 1.2](https://arxiv.org/abs/1102.4100) for the model and conjecture.
 
-## Lean scope: partial
+## Lean scope: Theorem 1 proved
 
 `Geodesic.lean` defines actual physical bit flips, counts consecutive changes and maximizes over full permutations. `prefix_le` completes any nonrepeating prefix. `Reached` records the existence of a single origin and a prefix confined to retired bits. `Reached.bound` caps its rank by the original low-start bound. `Reached.extend` proves the endpoint-discrepancy rule for fresh bits, including zero flips; `Reached.via` earns two changes through a physical interval witness.
 
@@ -30,6 +30,8 @@ See [Fernandes and Stein, Problem 1.1 and Conjecture 1.2](https://arxiv.org/abs/
 
 `Slice.lean` and `Stretch.lean` track genuine sign assignments, prove rank promotion from a density drop, and terminate the all-mark stretch. `Potential.lean`, `Batch.lean` and `Stages.lean` bound the number of resets and rank stages. `Source.prescribe` obtains a live physical filling with at most `(K+1) * stageCost u` signed exceptions under the dyadic scale and density hypotheses.
 
-Still open: translating the dyadic budget and density thresholds to the paper’s parameters and proving the two headline probability laws. The headline theorems are not yet fully machine checked.
+`Parameters.lean` converts this budget to the real parameters of Theorem 1. `Consensus.fair_tail` and `Consensus.layer_tail` prove its strict tail with the stated `2^(-142)` threshold. `Orbit.lean` proves uniformity by permutation averaging, so different pairings may use different live colours. `Expectation.lean` gives the explicit lower bound `growth T / 2^32` in `Consensus.fair_mean` and `Consensus.layer_mean`.
+
+Theorem 2’s additional low-density range beyond the dyadic starting threshold is not yet formalized. Theorem 1 requires only majority density and does not assume Theorem 2.
 
 Build with `lake build`. `Axioms.lean` prints the dependencies and the two prefix extension statements.

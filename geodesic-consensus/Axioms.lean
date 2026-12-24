@@ -27,6 +27,11 @@ import Stretch
 import Potential
 import Batch
 import Stages
+import Parameters
+import Fair
+import Orbit
+import Layer
+import Expectation
 
 open GeodesicConsensus
 
@@ -136,3 +141,24 @@ open GeodesicConsensus
 #print axioms Source.stages
 #check Source.prescribe
 #print axioms Source.prescribe
+#print axioms window_exists
+#print axioms Window.fits
+#print axioms Window.enough
+#print axioms Window.cost
+#print axioms Chart.low_tail
+#check Consensus.fair_tail
+#print axioms Consensus.fair_tail
+#print axioms permuted_word
+#print axioms orbit_identity
+#print axioms layer_transfer
+#print axioms paired_defeat
+#print axioms paired_tail
+#check Consensus.layer_tail
+#print axioms Consensus.layer_tail
+#print axioms growth_fifth
+#print axioms growth_of_bill
+#print axioms Consensus.mean
+#check Consensus.fair_mean
+#print axioms Consensus.fair_mean
+#check Consensus.layer_mean
+#print axioms Consensus.layer_mean
