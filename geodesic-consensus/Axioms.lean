@@ -67,6 +67,7 @@ public import PacketReplay
 public import PacketCredit
 public import PacketSchedule
 public import ActiveOrder
+public import ActivePacket
 
 @[expose] public section
 
@@ -486,3 +487,11 @@ open GeodesicConsensus
 #print axioms Reference.ActiveOrder.upper_price
 #check Reference.ActiveOrder.lower_price
 #print axioms Reference.ActiveOrder.lower_price
+#check Reference.ActiveOrder.chain
+#print axioms Reference.ActiveOrder.chain
+#check Reference.ActiveOrder.first
+#print axioms Reference.ActiveOrder.first
+#check Reference.ActiveOrder.last
+#print axioms Reference.ActiveOrder.last
+#check Reference.ActiveOrder.packet_price
+#print axioms Reference.ActiveOrder.packet_price
