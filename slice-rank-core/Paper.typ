@@ -17,7 +17,7 @@ and common factor spaces for slice rank]
 
 *Abstract.* For $s$ tensors of fixed order, one box of original coordinates preserves every rank defined by a family of partitions, truncated at $q$, for all linear combinations over all field extensions. Its sides are linear in $s$ and polynomial in $q$. Every decomposition on the box with fewer than $q$ terms extends to the original tensor without changing any observed factor value. Fixed linear maps extend all singleton factors. A single ground-field space on each axis captures the essential singleton factors over all extensions. The proof separates tensors from sums of subspaces generated on overlapping sets of axes. It gives the exact restriction bounds asked for in Karam's Conjectures 11.2, 11.4 and 11.5.
 
-In order four the worst side length for preserving all prescribed partition lists is $Theta(s q^(7/2))$ over every field. For extending every given decomposition the sharp orders in orders five and six are $Theta(s q^(11/2))$ and $Theta(s q^(17/2))$. Merely preserving the lists requires $Omega(s q^5)$ and $Omega(s q^8)$ respectively. In general the necessary exponent for lists grows exponentially in the order, whereas for slice rank it grows linearly. These lower bounds do not concern minimum partition rank alone.
+For extending every given decomposition in each fixed order $d>=4$ the sharp worst side length over every field is $Theta_d(s q^(p_(d-1)))$, where $p_n=sum_(j=1)^n b_j$, the first four $b_j$ are $1,1,3/2,2$ and $b_(j+2)=2b_j$ for $j>=3$. Two lists of bipartitions force every coordinate of a zero–one example to remain; one list suffices for $s>=2$. The proof bounds joint ranks of whole families of slices. Preserving just the feasibility of prescribed lists has the same sharp power in order four and still requires an exponent exponential in the order. These lower bounds do not concern minimum partition rank alone.
 
 For slice rank we obtain the sharp order. Write $r=d-1$ for order $d>=3$. The one-variable factors in all minimum decompositions of a tensor of slice rank $k$ span at most $binom(k+r-1,r)$ dimensions per axis. For simultaneous restriction the side bound is $s binom(q+r-1,r)$. Fixed linear maps decode the box to tables admitting exactly the original lists of prescribed one-variable factors of length below $q$. Examples from minimum covers of antichains show that the exponents and the linear dependence on $s$ are necessary over every field.
 
@@ -152,6 +152,7 @@ $ e_0=0, quad e_(n+1)=1+floor(n/2)e_n, quad C_r(q)=q^(r e_r). $
 $ min(q,rho_R(U|_S))=min(q,rho_R(U)). $
 
 For example, this first recurrence gives $s q^6$ and $s q^12$ in orders four and five. The order-four assertion covers the two crossing cuts $12|34$ and $13|24$ together. No grouping of variables is required. Theorem 12 extends the very factors given on the box. Theorems 13 and 14 improve the bounds in these two orders to the sharp powers for extension.
+Theorems 22 and 23 give matching powers for extension in all orders $d>=4$.
 
 Moreover the boxes can be chosen nested in $q$. Start with the entire domain for all sufficiently large thresholds. Descending from $q+1$ to $q$, apply Theorem 7 to the tensors already restricted to the current box. Feasibility for lists shorter than $q$ is preserved at both stages. The new box lies inside the previous one and satisfies the original bound at $q$, with no loss for nesting.
 
@@ -562,7 +563,139 @@ Now $27 H^2 ell <= 4(H+ell)^3$, with $H+ell<=q+1-a-b-c-x-y$. The simplex and ban
 
 For four input axes at a nonzero entry sort the indices increasingly. The two smallest have product at most $q$. If the third exceeds $q$, take the last two as high. Every nonzero entry of that fibre has its remaining indices at most $q$. There are at most $d$ local matrices for a cost of $d$; Theorem 19 gives the first bound. If the fourth exceeds the third and $q$, take it alone as high. For this step use the first bound whenever the fourth does not exceed that bound; otherwise every nonzero entry at that level has all three other indices strictly below it. The local generators have at most one free axis, so Lemma 20 bounds the fourth index by $(q-d) max(1,d)$ with $d$ now the number of local generators. Since $floor(sqrt(d+1))<=max(1,d)$ and $(q-d)d<=q^2/4$, the second bound always dominates the first. This proves both assertions. As before only finitely many augmented minors need survive specialization. #h(1fr) $square$
 
+= Forcing the entire box with two lists
+
+*Theorem 22.* Let $n=d-1>=3$ and put
+$ b_1=b_2=1, quad b_3=3/2, quad b_4=2, quad b_(j+2)=2b_j quad (j>=3), quad p_n=sum_(j=1)^n b_j. $
+For every sufficiently large $q$ and $s>=1$ there are $s$ zero–one tensors and two lists of fewer than $q$ bipartitions each such that any box extending every given decomposition of each tensor for those lists, preserving both factors on their respective retained blocks, is the entire box. Its output length is $Omega_n(s q^(p_n))$. The same arrays and lists work over every field. No prescribed linear decoder is needed.
+If $s>=2$, there are such examples using just one common list.
+
+The first exponents, starting in order four, are $7/2,11/2,17/2,25/2,37/2$. This strengthens the extension lower bounds, not the obstruction to preserving feasibility alone. The first list forces the first two axes. The other list tests one missing coordinate at a time; in particular the other axes need not be retained in advance.
+
+== Auxiliary sectors of large matrix rank
+
+Put $t=k^2$ for a large integer $k$. We first construct on $m>=2$ axes a system of $O_m(t)$ generators spanning a hyperplane $ker L$. For a nonempty proper set $J$ of its axes of product dimension $r=t^(b_(m+1)-1)$, the $r$ contractions of $L$ by the coordinate vectors on $J$ are independent. Axis $j$ has length $O_m(t^(b_j))$. We only need one chosen realization, so unused equation slots can be zero.
+
+For $m=2+2u$ start with $h=2^u$ pairings on axes of lengths $h k,k$ as in Theorem 15, without the initial singleton kernels. Use a basis of their common kernel as generators. For $m=3+2u$ start instead on axes of lengths $2h,t,t+1$. Use the pencil of Theorem 14 in each of the $h$ two-dimensional blocks of the first axis. Its $t-1$ and $t+2$ generators all fix that axis, so the blocks are independent and leave precisely one form per block. In both seeds take $J$ to be the second axis. The contractions of all surviving forms on $J$ are jointly independent, by the disjoint first-axis blocks and the full row rank of the first pencil slice. Initially $r=k$ or $r=t$, respectively.
+
+Pair the surviving forms and adjoin axes $A,B$ of lengths $a=t r,a+1$, leaving both free in all old generators. For each pair impose the $a-1$ and $a+2$ pencil equations on these two axes. A batch of up to $r$ equations on $A$ uses one generator fixed on $A$ and the old complement of $J$, free on $B$ and $J$. Indeed at each $A$ position joint independence lets us prescribe all the evaluations against the old forms and the coordinates of $J$, setting the other pairs' evaluations and unused slots to zero. Interchange $A,B$ for the other equations. This uses at most $t$ and $t+1$ generators per pair. The annihilator is precisely one form per pair, with the two pencil slices as coefficient matrices. Enlarge $J$ by $A$. As in Theorem 15, reading the coefficients on the first form of each pair proves independence of the new contractions. Thus $r$ becomes $t r^2$.
+
+After $u$ steps a single form remains. The exponent of $r$ is $(3/2)2^u-1$ or $2 dot 2^u-1$ respectively. The appended axis exponents are $3/2,3/2,3,3,...$ or $2,2,4,4,...$, respectively, giving the claimed size bounds.
+
+== Separating primary points
+
+On $m$ inputs construct a product of distinguished coordinate subsets with
+$ N_m=t^2 product_(j=3)^m (t^(b_j)+1) $
+point rows. For every primary point $e$ a system of $O_m(t)$ generators contains all other primary point rows, and has an annihilator $lambda_e$ restricting to evaluation at $e$ on their full product. The fixed supports are independent of $e$. Start on two axes of length $t$ with the singleton slices avoiding the two coordinates of $e$.
+
+For the next step take direct sums on each old axis with the auxiliary sector just constructed on $m$ axes. Extend the old and auxiliary generators by zero on their fixed blocks. Their free multipliers are unrestricted. The sum $lambda_e+L$, with each form extended by zero off its pure sector, kills both systems since every fixed block is nonempty. Link them with the full old generator $e-v$, where $e$ also denotes its point vector and $L(v)=1$ in the auxiliary sector.
+
+Append axis $D$ of size $t r+1=t^(b_(m+1))+1$, free in all these terms. To exclude $(e,d)$ take batches of $r$ of the other coordinate vectors of $D$. For each batch $w_1,...,w_r$ add
+$ sum_(nu=1)^r e_nu^J ⊗ w_nu $
+fixed on $J$ and $D$, with $e_nu^J$ the coordinate vectors in the auxiliary sector. This time $J$ is _fixed_, not free. Contraction by $L$ with arbitrary multipliers on the old complement produces the entire batch span. The link transfers $e$ to $v$, and the auxiliary kernel corrects the residual, giving every desired row above $e$ except at $d$. All rows above the other primary points were already covered. The form $(lambda_e+L) ⊗ delta_d$ annihilates the system and detects the omitted point. No mixed-sector spanning is asserted. This proves the induction, with nested old alphabets and each final axis $j$ of length $O_n(t^(b_j))$.
+
+== Marking without new output positions
+
+Call the first three axes $X,Y,C$. Add one fresh letter $c_*$ to $C$, and disjoint fresh sectors $X_i$ to $X$ for $3<=i<=n$. Take $abs(X_3)=t$ and for $i>=4$ copy into $X_i$ the entire first alphabet of the unmarked construction on $i-1$ axes. Its other alphabets embed by nesting. Write $x=abs(X),y=abs(Y)$, both $O_n(t)$.
+
+Use $s$ disjoint groups of $N_n$ output labels. Tensor $j$ has its primary point rows in group $j$ and zero primary contribution elsewhere. Add the same three arrays to each tensor:
+
+- For $i>=4$ assign each letter on axis $i$ a different primary point of the prefix on $i-1$ axes with first alphabet copied to $X_i$. Put that point at the assigned letter, repeated at every output and every later tuple. There is room since $p_(i-1)>b_i$. All these points avoid $c_*$.
+- Give each letter of $C$, including $c_*$, a distinct key pair in $X_3 times Y$. Put its point there at every output and every later tuple. This fits since $abs(C)=O_n(t^(3/2))$ and $t y>=t^2$.
+- For every nonkey pair in $X times Y$ put a point at that pair and $c_*$, at a distinct existing output label, repeated over all later tuples. Leave one baseline label unused for these extra points. This fits since $x y=O_n(t^2)$ and $N_n>=t^2(t^(3/2)+1)$.
+
+The three arrays and primary contribution are disjoint, giving zero–one tensors. For $n=3$ the first array is empty.
+
+== Why extension forces all the letters
+
+The first list consists of $x-1,y-1$ singleton cuts on $X,Y$. If feasible, nonzero forms $u,v$ killing the respective singleton spans would have product killing every $X Y$ slice. At $c_*$ subtract the baseline slice from each nonkey's assigned slice. This kills the common key and isolates that nonkey, so $u(x')v(y')=0$ for every nonkey. Since $v!=0$, $u$ is supported on $X_3$. At every $C$ letter now only the key can contribute to the contraction, so all key products vanish too. This contradicts nonvanishing. Deleting any $X$ or $Y$ letter makes this list feasible by coordinate slices, as does an empty box. Thus the first two axes are retained and every other retained set is nonempty.
+
+For the second list concatenate the following systems. Interpret each fixed support as the block away from the output of a bipartition.
+
+- The same $x-1,y-1$ singleton cuts, to avoid a specified key pair.
+- For each $i>=4$, the prefix witness on $i-1$ axes in the copy at $X_i$, together with singleton cuts for all of $X$ outside $X_i$ and one singleton cut for $c_*$.
+- The final primary witness with singleton cuts for all fresh $X$ letters and one for $c_*$.
+
+In each test use only the indicated system. Set _both_ factors of every unused term to zero on their retained blocks. At a tuple with only one missing coordinate these unused terms still vanish under any extension: one whole block is retained.
+
+If a $C$ letter is missing, avoid its key pair with the first system. No surviving entry uses that pair. The singleton factors are pinned on $X,Y$, so at the missing letter and that pair, with all other coordinates retained, the extension gives zero instead of one.
+
+Inductively let the first $i-1$ inputs be retained and a letter of axis $i$ missing. Use the prefix witness excluding its assigned point. Every surviving point of that marker sector is generated; the extra singleton cuts cover everything else. Restrict this representation to the box. Every active fixed block is fully retained. At the missing letter fix retained output and later letters and restrict earlier inputs to the embedded unmarked prefix. The extra singletons disappear and the assigned point would be generated, a contradiction.
+
+Finally, if an output in group $j$ is missing, use the last system for tensor $j$, excluding the corresponding primary point. The extra singleton cuts cover all markers. At the missing output restrict to the unmarked inputs: all active fixed factors are pinned and the excluded point would be generated. Repeating markers across groups avoided any assumption that a particular group survived the earlier tests.
+
+Both lists have length at most $K_n t$ for a fixed $K_n$. Taking $k=floor(sqrt((q-1)/K_n))$ gives the asserted output length $s N_n$.
+
+== A small box for all minimum ranks
+
+In the two-list example even the exact slice and partition ranks of _every_ linear combination over every extension can be retained with just $s t+1$ output letters. For any nonzero coefficient vector $alpha$ both ranks equal
+$ t + bold(1)_(sum_j alpha_j != 0). $
+This also holds if the allowed cuts are precisely the types in the second list.
+
+Indeed choose all keys in $X_3$ times the primary part of $Y$. Except for the nonkeys, every contribution then uses the same $t$ primary letters of $Y$, including in the prefix copies. The nonkeys use only $c_*$ and cancel when the coefficient sum is zero. This gives the upper bounds by singleton cuts.
+
+In each output group reserve the same $t$ primary points forming a diagonal on the inputs. Use none of their labels for nonkeys. Pick one nonkey whose two letters are unmarked auxiliary letters outside the primary sets of $X,Y$; such letters occur already in the first auxiliary sector. Assign it a further output label whose primary point uses a $C$ letter outside the diagonal. Keep the reserved and further labels, the diagonal input letters, the two auxiliary letters, $c_*$, and one extra letter on every later axis.
+
+Choose a group with nonzero coefficient and restrict to its reserved labels and the further label. The fresh first-axis sectors have disappeared. Only the $t$ diagonal points and the special nonkey remain, the latter with coefficient $sum_j alpha_j$ and constant on the later axes. On each later axis an invertible linear map fixing the diagonal units sends the all-ones vector to the extra unit. The resulting diagonal has the claimed partition rank by the argument below. This proves simultaneous equality, including when the special coefficient vanishes.
+
+Even feasibility of the two specified lists for the individual tensors needs only the baseline and nonkey output labels, all of $X,Y,C$ and one letter on each later axis. The first-list contradiction still applies, while the second list already has enough $X$ singleton terms to cover the full tensor. Thus preserving feasibility and extending the actual factors differ on these same arrays.
+
+== One common list with a guard tensor
+
+For $s>=2$ start instead with $s-1$ data tensors. Keep only the second list and let $L$ be its length. Pad $X,Y$ with zero positions to length $L+1$ each, without changing the list. This is possible since $L>=x+y-2$. All other axes already have at least $L+1$ letters for large $t$. Add one tensor consisting of $L+1$ diagonal points, distinct on every axis.
+
+A diagonal of $m$ nonzero entries needs at least $m$ bipartition terms. For matrices this is rank. In higher order let $a<m$ terms isolate the last axis. Contract it by a vector killing their last factors and nonzero on at least $m-a$ diagonal positions: restrict to those $m$ letters and set all free variables after elimination to one. Each remaining term still splits the surviving axes, so induction gives at least $m-a$ more terms. The case $a>=m$ needs no argument.
+
+Thus the guard cannot realize the list. Losing any letter of $X$ or $Y$ leaves at most $L$ guard points, realizable by assigning one to each available term and padding with zeros. This forces both axes to remain, and rules out empty boxes. The second-list tests now work unchanged: extend the fixed factors by zero on the padding and restrict the contradiction back to the original alphabets. The output side is $(s-1)N_n>=s N_n/2$. #h(1fr) $square$
+
+= The sharp extension exponent in every order
+
+*Theorem 23.* With $p_n$ as in Theorem 22 and $n=d-1>=3$, the sharp worst-case side length for Theorems 11 and 12 over every field is
+$ Theta_n(s q^(p_n)). $
+The upper bound also applies to Theorems 7 and 10. In particular the exponent grows as $Theta(2^(n/2))$.
+
+The lower bound is Theorem 22. For the upper bound we return to the pivot order and the admissible normal relations of Section 9. The following argument replaces the volume estimate of Theorem 15. A cut of the first few axes admits two ways to take a rank: put all the remaining axes on one side or put them all on the other. We keep track of which choice is inexpensive on each of a bounded number of boxes.
+
+== Two prefix bounds
+
+Fix a maximum number of input axes $n$. Take $M=n^n$ and the integer budgets
+$ T_1=floor(sqrt(q)), quad L_1=1, quad L_2=T_1, $
+$ T_j=4q M L_(j-1) quad (j>=2), quad
+  L_j=2M T_(j-1) L_(j-2) quad (j>=3). $
+Thus $2q L_j=T_(j-1)^2$ for $j>=3$. The budgets are nondecreasing, and $T_j=O_n(q^(b_j))$, $L_j=O_n(q^(b_(j+1)-1))$ by induction.
+
+We use $B_j=T_j$ for $j>=3$, retaining $B_2=q$. On $m$ axes, $2<=m<=n$, the support assertion of Section 9 uses only earlier ranks. Once it holds, we will prove $R_m<=M L_m$, so $q R_m<=T_(m+1)$ licenses the next width. The two-axis support condition starts this outer induction.
+
+Split the indices on every axis into the same intervals ending at $T_1,...,T_m$, intersected with the actual range. The support of an admissible normal relation lies in their product by the preceding bounds. In each nonzero cell order the axes by interval, breaking ties by axis name. We never sort values within an interval. Consequently these are genuine product restrictions. The axis in position $i$ is bounded by $T_i$: this follows from the width bounds for $i>=3$ and from the product condition for the first two.
+
+For a set $S$ of axes let $P(S)$ be the flattening rank of the restricted relation with rows on $S$ and columns on _all_ remaining axes. This is the dimension of the joint span of its $S$-slices. Adding an axis of length $l$ to $S$ increases the bound by at most a factor $l$, by splitting the new row index into its $l$ values. For the prefix $I_k$ of the first $k$ axes we prove simultaneously
+$ min(P(S),P(I_k without S)) <= L_k, quad
+  P(S)<=T_k L_k quad (S subset.eq I_k). $
+The first bound gives a choice of side; the second holds on either side. When $k=m$ the two ranks in the minimum agree. Summing over at most $m^m<=M$ cells gives the required $R_m$.
+
+For one axis the empty side costs at most one. For two axes the first has length at most $T_1$. The second estimates follow from the prefix volumes $T_1$ and $T_1 T_2$.
+
+Suppose $k>=3$ and call the last two axes of the prefix $D,E$ in that order. Put $H=T_(k-1)$. If the $E$ index is at most $H$, both $D,E$ have length at most $H$ here. When they are on opposite sides, use the cheaper side on the first $k-2$ axes and multiply by $H$. When they are on the same side use the second estimate on the opposite side of the first $k-2$ axes. Both give at most $H L_(k-2)<=L_k$. For the second estimate multiply the preceding second bound by the length of $E$, giving at most $H^2 L_(k-1)<=T_k L_k$.
+
+== The high slices
+
+It remains to treat $E>H$. Fix the set $I=I_(k-1)$ of low axes and let the other $h>=1$ axes be high. Take the _full_ slices on $I$ at every tuple of high indices all greater than $H$. Let $W$ be their span and $w=dim W$. By admissibility their support on every low axis is at most $H$: otherwise fewer than $k-1$ indices would be at most $H$. Every slice annihilates the system local to $I$, since the high multipliers of a local generator are arbitrary.
+
+For $S subset.eq I$ write $P_W(S)$ for the dimension of the span of all $S$-slices of members of $W$, and $U$ for the maximum of these dimensions. We claim
+$ U <= M L_(k-2) (H+w). $
+Split the low and high coordinates into the grid cells, at most $M$ in total. Within each relevant cell all the low axes precede all high axes. Its low slices span a space of dimension at most $w$: restricting low coordinates is a common linear map and restricting high tuples deletes columns. If $S$ omits the last low axis $D$ in this cell, the second bound for $k-2$ gives at most $H L_(k-2)$. Otherwise split the first $k-2$ axes into $S without {D}$ and $I without S$. If the former has joint rank at most $L_(k-2)$, adjoining $D$ costs a factor at most $H$. If the latter has joint rank at most $L_(k-2)$, each projected low tensor has rank at most $L_(k-2)$ across this cut of $I$, by transposing its flattening. Take at most $w$ basis tensors. Summing over cells by zero extension proves the claim.
+
+Omit the one high tuple of the designated nonpivot if present. At least $w-1$ independent slices remain. Tensor them with all coordinate evaluations on the initial high cube of side $H$. These tests are independent on the ambient system: each supported low index came from a pivot at a high tuple above $H$, so the entire support of the tests consists of pivots by downward closure. Local generators contribute nothing. For a generator meeting the high axes let $S$ be its free low axes. For each setting of its free high axes the multipliers on $S$ are tested only against the joint $S$-span: contracting the fixed low axes gives linear combinations of its defining slices. Thus this generator contributes at most $H^(h-1) P_W(S)$ dimensions. Cancelling $H^(h-1)$ gives
+$ H(w-1) <= q U <= q M L_(k-2)(H+w) = H(H+w)/4. $
+Since $H>=2$, we get $w<=H$, whence $U<=2M H L_(k-2)=L_k$.
+
+This last bound includes the exceptional slice, which was omitted only for independence. Thus _every_ subset of $I$ has joint rank at most $L_k$ in the original high cell. In the first prefix bound use the side avoiding $E$. For the second, adjoining $E$ costs at most $T_k$. This closes both inductions.
+
+Finally the common probe after restoring singleton quotients lies in the union of permuted boxes of widths $2q,2q,B_3+q,...,B_n+q$, of total size $O_n(q^(p_n))$. The finite-minor specialization and simultaneous transfer of Section 9 apply without change, giving the stated linear dependence on $s$. #h(1fr) $square$
+
 = Formal statements
+
+The all-coordinate obstruction of Theorem 22, including its one-list variant, and the joint-rank induction of Theorem 23 are paper proofs.
 
 The accompanying Lean files use coefficient tables, lists of labelled slices and zero extension of restrictions. `SliceCore.common_spaces` proves Theorem 1. In `SliceCore.Rect`, `family` proves Theorem 2, `exact_extensions` gives the single-tensor exact rank over every extension, and `high_family` gives the nonzero-combination corollary. The common alphabet used internally is removed by pulling back to the product alphabet and projecting selected letters to their original coordinates. The formal proof of Lemma 4's needed implication (`SliceCore.relation`) works over a polynomial ring: it clears the kernel equations by elimination and cancels a determinant specializing to one. It never assumes that the ground field has enough points for polynomial interpolation.
 
