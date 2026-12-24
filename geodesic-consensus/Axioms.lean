@@ -81,6 +81,7 @@ public import InnerCube
 public import Growing
 public import GrowingTail
 public import BestStart
+public import SharpAtom
 
 @[expose] public section
 
@@ -562,3 +563,5 @@ open GeodesicConsensus
 #print axioms Growing.majority_upper
 #check Growing.leading_term
 #print axioms Growing.leading_term
+#check Split.factorial_atom
+#print axioms Split.factorial_atom

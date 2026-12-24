@@ -48,7 +48,9 @@ Theorem 4 is formalized below. Theorem 3 is partial: its sharp asymptotic first-
 
 `SplitBoundary.lean` counts exchanges on that same layer. `Split.by_parts` gives discrete integration by parts for arbitrary functions of the selected red count. `Split.absolute_sum` gives its exact absolute first moment from the single atom at the floor of the mean, before the asymptotic estimate.
 
-`SplitAtoms.lean` proves the hypergeometric count by splitting an actual word into two subsets. `Split.mean_variation` gives the normalized mean variation in binomial coefficients. The large-population asymptotic still needs proof.
+`SplitAtoms.lean` proves the hypergeometric count by splitting an actual word into two subsets. `Split.mean_variation` gives the normalized mean variation in binomial coefficients.
+
+`SharpAtom.lean` proves `Split.factorial_atom`, a finite upper bound with the Gaussian constant for every positive two-by-two table. Pairing each margin with a distinct cell cancels the four numerator Stirling corrections. Boundary cells and the sum of split costs still need separate estimates.
 
 `SplitMoments.lean` bounds consecutive even moments of the unnormalized count difference by pairing upward and downward exchanges and bounding their total rate.
 

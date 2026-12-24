@@ -28,5 +28,6 @@ roots = [
   "SettingCharge", "SettingPacket", "SettingSum", "BufferLaw", "BufferLaunch",
   "PacketRoute", "PacketReplay", "PacketCredit", "PacketSchedule", "ActiveOrder", "ActivePacket",
   "PacketCuts", "PacketBank", "LayoutMean", "LaunchSite", "BankLaunch", "BankBill",
-  "PacketBound", "PacketScale", "FreeRate", "InnerCube", "Growing", "GrowingTail", "BestStart", "Axioms"
+  "PacketBound", "PacketScale", "FreeRate", "InnerCube", "Growing", "GrowingTail", "BestStart",
+  "SharpAtom", "Axioms"
 ]
