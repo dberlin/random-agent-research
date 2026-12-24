@@ -34,6 +34,7 @@ import Orbit
 import Layer
 import Expectation
 import Repairs
+import TagTransport
 
 open GeodesicConsensus
 
@@ -188,3 +189,11 @@ open GeodesicConsensus
 #print axioms Band.one_loss
 #check Band.two_loss
 #print axioms Band.two_loss
+
+#print axioms Transport.joint_nonneg
+#check Transport.incoming
+#print axioms Transport.incoming
+#check Transport.outgoing
+#print axioms Transport.outgoing
+#check Transport.disagreement
+#print axioms Transport.disagreement

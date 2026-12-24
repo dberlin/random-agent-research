@@ -36,6 +36,8 @@ See [Fernandes and Stein, Problem 1.1 and Conjecture 1.2](https://arxiv.org/abs/
 
 `Warm.lean` proves Theorem 2 as `Chart.prescribe`, including the original `2^(-⌈2^60 A² ℓ(A)⌉)` live-density threshold and `2^140` budget coefficient. Nine initial resets retain the original low-start population. Use the physical bits of the blocks as the coordinate type, restricting the rule to its fixed exterior first. Theorem 1 needs only majority density.
 
-Theorems 3 and 4 have paper proofs; their formalizations are partial. `Band.lean` proves reversal invariance of the physical deficit. `Repairs.lean` proves `Band.one_loss` and `Band.two_loss`: every alternating reference order gives an actual physical order paying only the indicated swap mismatches or eligible turns plus endpoint charges. The reference-path coupling, uniform split estimates, parity witnesses and buffer routing with its two distinct conditional averages remain to formalize.
+Theorems 3 and 4 have paper proofs; their formalizations are partial. `Band.lean` proves reversal invariance of the physical deficit. `Repairs.lean` proves `Band.one_loss` and `Band.two_loss`: every alternating reference order gives an actual physical order paying only the indicated swap mismatches or eligible turns plus endpoint charges.
+
+`TagTransport.lean` couples the incoming and outgoing sites at a single vertex. `Transport.incoming` and `Transport.outgoing` give both joint site and tag marginals, including zero-mass tags. `Transport.disagreement` identifies the mass of unequal tags with half the sum of absolute tag-mass differences. The propagation of this coupling along the reference path, uniform split estimates, parity witnesses and buffer routing with its two distinct conditional averages remain to formalize.
 
 Build with `lake build`. `Axioms.lean` prints the dependencies and the two prefix extension statements.
