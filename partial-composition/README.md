@@ -399,6 +399,7 @@ The Lean 4 project in this folder, built on Mathlib, checks the results listed b
 |---|---|---|
 | Theorem 1, upper bound | `upper` (UpperComposition.lean) | There is $C>0$ with $b(f\circ(g_i))\le C\,b(f)\max_i b(g_i)$, and the same bound for the wildcard promise. |
 | Theorem 1, lower bound | `lower` (LowerComposition.lean) | There is $C>0$ with $b(f)\min_i b(g_i)\le C\,b(f\circ(g_i))$, and the same for the wildcard promise, for a nonempty outer index set. |
+| Theorem 1′, weighted adjacency | `Spectral.weighted_adjacency` (WeightedLower.lean) | For any outer promise and positive inner degrees, $\lvert u^\top S_w v\rvert\le 192\cdot3^{12} b(F)$ for all real unit vectors supported on the negative and positive inputs. The degree is for ordinary composition. |
 | Theorem 1′, grouping and incidence | `Weighted.pair_witness` (WeightedPair.lean) | For counts $k,k+t$ with $2k+t\le N$, constructs the group sizes and a nonzero adjacent-layer input of gain $A$ satisfying $M_v(k+t)\le t(v_1+4A)$. Includes the incomplete final group. |
 | Lemmas 3–8 | `Ellipse.growth`, `Smooth.smooth`, `Round.sequence`, `Witness.signed`, `Spectral.coupled`, `Spectral.pair`, Evolution.lean, `Spectral.polytorus`, `Spectral.annulus_bound`, `Spectral.extract` | The ingredients of `upper` and `lower`. Lemma 4 is proved through a polynomial spline cutoff. Lemma 5 uses the threshold $3^{12}d$. Lemma 8 is proved through an annulus maximum-modulus bound. The margin change uses the cubic $(3t-t^3)/2$ instead of $M_k$. |
 | Theorem 2 | `Secret.Printed.certificates` (Certificates.lean), with `emit_bounds` and `exact_signed` | Checked in the stronger form of Theorem 2′ above, with exactly those constants. The existential and seeded versions of Theorem 2, which use Sherstov's DNF theorem, and the Iteration paragraph are not formalized. |
@@ -413,7 +414,7 @@ The Lean 4 project in this folder, built on Mathlib, checks the results listed b
 `filterPack` in [FilterPack.lean](FilterPack.lean) proves the common price inequality in Theorem 1‴, including simultaneous ties. The signed-measure and sparse-test arguments and their application to rounding are paper proofs.
 
 The following are not formalized:
-- The degree comparison, expensive-block deletion and upper bound of Theorem 1′, Theorem 1″ and the full Theorem 2″ (including the new decoder, moment bounds and parameter schedule), its circuit, query and communication consequences, and the separate logarithmic-width quantum query proposition;
+- The transfer to grouped layers, expensive-block deletion and upper bound of Theorem 1′, Theorem 1″ and the full Theorem 2″ (including the new decoder, moment bounds and parameter schedule), its circuit, query and communication consequences, and the separate logarithmic-width quantum query proposition;
 - Proposition 9;
 - Proposition 10, beyond its three finite inequalities;
 - Propositions 11 and 12, including the values $M_{11}(1/8)$ and $M_{13}(1/8)$;
