@@ -83,6 +83,7 @@ public import GrowingTail
 public import BestStart
 public import SharpAtom
 public import SharpSplit
+public import SharpSum
 
 @[expose] public section
 
@@ -568,3 +569,7 @@ open GeodesicConsensus
 #print axioms Split.factorial_atom
 #check Split.sharp_mean
 #print axioms Split.sharp_mean
+#check Split.sharp_sum
+#print axioms Split.sharp_sum
+#check Split.rounding_sum
+#print axioms Split.rounding_sum

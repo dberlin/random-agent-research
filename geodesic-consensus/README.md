@@ -52,7 +52,9 @@ Theorem 4 is formalized below. Theorem 3 is partial: its sharp asymptotic first-
 
 `SharpAtom.lean` proves `Split.factorial_atom`, a finite upper bound with the Gaussian constant for every positive two-by-two table. Pairing each margin with a distinct cell cancels the four numerator Stirling corrections.
 
-`SharpSplit.lean` proves `Split.sharp_mean` for every red count, including zero and the entire population. The determinant remainder costs at most twice the sum of the reciprocal side sizes. Summing the leading term and transferring the sharp constants to the physical deficits remain separate steps.
+`SharpSplit.lean` proves `Split.sharp_mean` for every red count, including zero and the entire population. The determinant remainder costs at most twice the sum of the reciprocal side sizes.
+ 
+`SharpSum.lean` telescopes arcsine increments to bound the sum of the reciprocal geometric means by π. `Split.rounding_sum` bounds the additive cost by `4(1 + log r)`. Transferring these constants to the physical deficits remains separate.
 
 `SplitMoments.lean` bounds consecutive even moments of the unnormalized count difference by pairing upward and downward exchanges and bounding their total rate.
 
