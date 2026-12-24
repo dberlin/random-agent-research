@@ -13,7 +13,7 @@
 #author \
 24 December 2026]
 
-*Abstract.* Given full Boolean truth tables, deciding whether one circuit of at most $s$ gates computes them all is NP-complete under deterministic polynomial-time many-one reductions. This holds even for distinct conjunctions of unnegated inputs. From a graph on $n$ vertices we construct $m$ outputs on $O(log n)$ inputs, with $m$ polynomial in $n$. The minimum gate count is exactly $m$ plus the minimum vertex cover size, allowing nonmonotone intermediate functions and unrestricted sharing. This reduction and NP-completeness theorem are formalized in Lean.#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/multi-mcsp")] Replacing the outputs by one addressed bit fails at the same budget on a family of connected cubic graphs, in every column order. In most common orders the single-output costs even reverse the decision gap. This does not settle single-output NP-hardness.
+*Abstract.* Given full Boolean truth tables, deciding whether one circuit of at most $s$ gates computes them all is NP-complete under deterministic polynomial-time many-one reductions. This holds even for distinct conjunctions of unnegated inputs. From a graph on $n$ vertices we construct $m$ outputs on $O(log n)$ inputs, with $m$ polynomial in $n$. The minimum gate count is exactly $m$ plus the minimum vertex cover size, allowing nonmonotone intermediate functions and unrestricted sharing. This reduction and NP-completeness theorem are formalized in Lean.#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/multi-mcsp")] Replacing the outputs by one addressed bit fails at the same budget on connected cubic instances in every order. On a different family, any one-output encoding that recovers the ordered list and uses at most $m$ inputs costs at least $(2-o(1))m$ gates on almost all instances, against joint cost $(1+o(1))m$. This does not settle single-output NP-hardness.
 
 = The cost of sharing
 
@@ -194,6 +194,38 @@ Indeed, remove duplicate gate functions and label the gates arbitrarily. An auto
 The logarithm of $m! (h!)^9$ is $(m+(3n)/2)log n+O(n)$. Hence the fraction of pairs below $m+(3n)/2-(C n)/(log n)$ is at most $2^(-c n)$ for sufficiently large constant $C$ and some $c>0$. By Markov's inequality at most a $2^(-c n/2)$ fraction of permutations have more than a $2^(-c n/2)$ fraction of exceptional yes graphs. Counting the $m!$ permutations of the fixed no graph alone gives its lower bound. Counting just one cheapest ordering per yes graph gives the final lower bound. The reference orders attain the matching upper bounds. #h(1fr) $square$
 
 Thus no common size threshold can separate the two classes in a typical common order, or in the reference order. The counting argument does not efficiently produce an expensive yes graph. It does not exclude graph-dependent thresholds or other encodings.
+
+#pagebreak()
+== What recovering the order costs
+
+An encoding need not select a column at all. Suppose only that the resulting Boolean function determines the original ordered list. We give a family on which nearly twice the joint budget is necessary. In contrast to Theorem 7, here the scalar function is too expensive even on joint yes instances.
+
+*Theorem 9.* Take positive integers $B,a$ with $1024 B <= a <= 2^ell$. Put $b=2^B$, $c=a b$, $n=2c$. Use $c$ left vertices and $a$ blocks of $b$ right vertices. For each left vertex and each block choose one neighbour there. Take the Section 2 columns in every order, with $e=c a$ edges and $m=A+e$ columns.
+
+All $b^e m!$ ordered instances have joint cost at most $m+c$. Encode each as a single Boolean function on the same $u$ inputs, $1<=u<=m$. Allow at most $2^r$ preimages of each function. If
+$ B s + (6 ell + 28)m + r <= 2 B m, $
+at most a fraction $2^(-m)$ of the instances have encoded cost at most $s$. No restriction is placed on the computation of the encoding or its inverse.
+
+*Proof.* The left shore covers all edges. The guard distinguishes the auxiliary columns from the edges, and @test recovers the graph. All columns are distinct. This proves the claims about the joint cost and population.
+
+For integers $z,j>=0$, $z^j<=j! 2^(z+j)$: for $z>0$ bound the power by the rising factorial $j! binom(z+j-1,j)$, and the zero case is immediate. Apply this with $z=u+j$ to the sum in Theorem 8. The number of functions of cost at most $s$ is at most
+$ (s+1)(u+s)(3(u+s))^s 2^(u+2s) <= 2^((B+2 ell +6)(s+1)+5m). $
+Indeed $B A<=B dot 1024 c<=e$, so $2^B<=m<=2e<=2^(B+2 ell +1)$, and $s<=2m$. Use $s+1<=2^(s+1)$ and $u+s<=3m$.
+
+Now $2^(B(e+m))<=b^e m! 2^(2m)$ by the same factorial inequality. Since $B m<=B e+m$, $B<=m$ and $s+1<=3m$, our hypothesis gives
+$ (B+2 ell+6)(s+1)+5m+r+m+2m <= B(e+m). $
+Multiplying the function count by the fibre bound proves the result. #h(1fr) $square$
+
+#pagebreak()
+*Consequences.* Take $a=1024 B^2$, $ell=ceil(log_2 a)$ and let $B$ grow. Then $log_2 m=B+O(log B)$ and $m<=J<=m+c=m+o(m)$. For a recoverable encoding put $r=0$. Except on a fraction at most $2^(-m)$, the encoded cost exceeds
+$ 2m - O((m log log m)/(log m)). $
+The exception set may depend on the encoding. More generally, fitting even half the instances at the joint upper budget $m+c$ requires some function to have at least $2^((1-o(1))m log_2 m)$ preimages. Indeed apply Theorem 9 with $r$ the ceiling of the logarithm of the largest fibre. The same loss applies to recovery with side information: $r$ further bits distinguish at most $2^r$ inputs per function.
+
+The factor two is attained to leading order on this family by the ordinary selector. In the given order, store a flag and a pair of vertex numbers for each edge position, using dummy entries for auxiliaries. By the table lookup in Theorem 6 this costs at most $(2+o(1))m$ gates: the words have length $2 ceil(log_2 n)+1$. The two vertex numbers select the label conjunctions using $O(n log n)$ gates by direct comparison and disjunction. For each auxiliary column, test its actual address and its conjunction directly and accumulate their disjunction in $O(A log m)$ gates. Both overheads are $o(m)$ for this choice of $a$. Gate the edge answer by the flag, the guard and address validity, and output zero at unused addresses. Its sections recover the entire order.
+
+This lower bound does not apply if one is free to forget the order. Sorting alone can identify $m!$ presentations. Nor does a decision reduction have to recover the graph or the columns. The theorem concerns the information retained by the function, not the information in a variable threshold.
+
+*Formal statements.* `Multi.OrderedFamily.faithful` proves that the graph choices and permutations give different ordered column lists. `recovery` proves Theorem 9 with the finite constants above, including the joint budget and the exceptional fraction. `decoder_fibre` gives the lossless case from a decoder on the family. The asymptotic consequences and matching selector upper bound are paper arguments.
 
 #pagebreak()
 = Executing the reduction and verifier
