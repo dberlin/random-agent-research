@@ -45,7 +45,7 @@ theorem uses_pad (T : (∀ i, A i) → F) (slot : Fin l → I) (f : ∀ j, A (sl
     · intro x
       simpa only [pad, diag, factors] using D.eq_sum (fun i => embed i (x i))
 
-private def copies (A : I → Type) (F : Type) [Field F] (i : I) :
+def copies (A : I → Type) (F : Type) [Field F] (i : I) :
     Submodule F ((∀ i, A i) → F) where
   carrier := {y | ∀ v w, v i = w i → y v = y w}
   add_mem' := fun ha hb v w h => congrArg₂ (· + ·) (ha v w h) (hb v w h)
@@ -54,7 +54,7 @@ private def copies (A : I → Type) (F : Type) [Field F] (i : I) :
 
 variable (T : J → (∀ i, A i) → F)
 
-private theorem initial : Decodes (copies A F) (fun j => pad (T j))
+theorem initial : Decodes (copies A F) (fun j => pad (T j))
     (fun i => Finset.univ.image (embed (V := A) i)) := by
   intro i
   let L := LinearMap.funLeft F F (fun w : ∀ i, A i => embed i (w i))
@@ -100,23 +100,22 @@ private theorem constant_copies {U : J → (I → ∀ i, A i) → F} {B : I → 
         · subst t; simp
         · rw [Function.update_of_ne e, h t (by simp [e, ht])]
 
-/-- A single physical box and base-field sections preserve all short prescribed
-factor lists, including repeated factors and factors only defined after extension. -/
-theorem sections [Fintype J] (k : ℕ) :
+/-- Descend any invariant of the decoded product-alphabet tables to unequal axes. -/
+theorem unpad {width : ℕ} {B : I → Finset (∀ i, A i)} {P : J → (I → ∀ i, A i) → F}
+    (sub : ∀ i, B i ⊆ Finset.univ.image (embed (V := A) i))
+    (size : ∀ i, (B i).card ≤ width) (dec : Decodes (copies A F) P B)
+    (agree : ∀ j x, (∀ i, x i ∈ B i) → P j x = pad (T j) x) :
     ∃ (S : ∀ i, Finset (A i)) (U : J → (∀ i, A i) → F),
-      (∀ i, (S i).card ≤ Fintype.card J * bound k (Fintype.card I - 1)) ∧
+      (∀ i, (S i).card ≤ width) ∧
       (∀ j x, (∀ i, x i ∈ S i) → U j x = T j x) ∧
       (∀ i, ∃ D : Decoder F (S i), ∀ j x, D.lift (fun v => U j (Function.update x i v)) (x i) = U j x) ∧
-      ∀ (E : Type) [Field E] (g : F →+* E) (c : J → E) (l : ℕ), l < k →
-      ∀ (slot : Fin l → I) (f : ∀ j, A (slot j) → E),
-        Uses (fun x => ∑ j, c j * g (T j x)) slot f ↔ Uses (fun x => ∑ j, c j * g (U j x)) slot f := by
-  obtain ⟨B, P, sub, size, dec, agree, same⟩ := compress (initial T) k
+      ∀ j, P j = pad (U j) := by
   let S (i : I) := (B i).image (fun v => v i)
   let U (j : J) (x : ∀ i, A i) := P j (fun i => embed i (x i))
   have eq (j : J) : P j = pad (U j) := by
     funext x
     exact constant_copies dec j _ _ (fun i => (diag i (x i i)).symm)
-  refine ⟨S, U, fun i => Finset.card_image_le.trans (size i), ?_, ?_, ?_⟩
+  refine ⟨S, U, fun i => Finset.card_image_le.trans (size i), ?_, ?_, eq⟩
   · intro j x hx
     have mem (i : I) : embed i (x i) ∈ B i := by
       obtain ⟨w, hw, hwx⟩ := Finset.mem_image.mp (hx i)
@@ -141,11 +140,25 @@ theorem sections [Fintype J] (k : ℕ) :
       rw [eq] at h
       simp only [along, pad, diag_update, diag] at h
       exact h
-  · intro E _ g c l hl slot f
-    rw [uses_pad, uses_pad]
-    have h := same E g c l hl slot (fun j w => f j (w (slot j)))
-    simp only [eq] at h
-    exact h
+
+/-- A single physical box and base-field sections preserve all short prescribed
+factor lists, including repeated factors and factors only defined after extension. -/
+theorem sections [Fintype J] (k : ℕ) :
+    ∃ (S : ∀ i, Finset (A i)) (U : J → (∀ i, A i) → F),
+      (∀ i, (S i).card ≤ Fintype.card J * bound k (Fintype.card I - 1)) ∧
+      (∀ j x, (∀ i, x i ∈ S i) → U j x = T j x) ∧
+      (∀ i, ∃ D : Decoder F (S i), ∀ j x, D.lift (fun v => U j (Function.update x i v)) (x i) = U j x) ∧
+      ∀ (E : Type) [Field E] (g : F →+* E) (c : J → E) (l : ℕ), l < k →
+      ∀ (slot : Fin l → I) (f : ∀ j, A (slot j) → E),
+        Uses (fun x => ∑ j, c j * g (T j x)) slot f ↔ Uses (fun x => ∑ j, c j * g (U j x)) slot f := by
+  obtain ⟨B, P, sub, size, dec, agree, same⟩ := compress (initial T) k
+  obtain ⟨S, U, size', agree', dec', eq⟩ := unpad T sub size dec agree
+  refine ⟨S, U, size', agree', dec', ?_⟩
+  intro E _ g c l hl slot f
+  rw [uses_pad, uses_pad]
+  have h := same E g c l hl slot (fun j w => f j (w (slot j)))
+  simp only [eq] at h
+  exact h
 
 #print axioms uses_pad
 #print axioms sections

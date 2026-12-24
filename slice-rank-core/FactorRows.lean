@@ -7,7 +7,7 @@ noncomputable section
 namespace SliceCore.Block
 open Classical
 
-private theorem factor_dual {V F Z : Type} [Field F] [Fintype V] [Fintype Z]
+theorem factor_dual {V F Z : Type} [Field F] [Fintype V] [Fintype Z]
     (f : Z → V → F) (li : LinearIndependent F f) :
     ∃ d : Z → V → F, ∀ z w, ∑ v, d w v * f z v = if z = w then 1 else 0 := by
   obtain ⟨L, hL⟩ := (Fintype.linearCombination F f).exists_leftInverse_of_injective

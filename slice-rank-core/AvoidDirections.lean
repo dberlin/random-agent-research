@@ -1,6 +1,7 @@
 module
 
 public import Generated
+public import Mathlib.Algebra.Field.Subfield.Basic
 public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 public import Mathlib.Order.Filter.Cofinite
 public import Mathlib.Order.Filter.Finite
@@ -51,25 +52,25 @@ private theorem direction_line (L : Submodule F (V → W)) (N : Submodule F W)
   rw [map_add, map_smul, hrw, map_zero] at h
   exact (eq_neg_of_add_eq_zero_right h).symm
 
-/-- Choose one direction supported exactly on X which works for every quotient. -/
-theorem avoid_directions [Infinite F] [Fintype V] [Fintype J]
+/-- Choose one direction over `B` supported exactly on `X` which works for every quotient. -/
+theorem avoid_directions [Fintype V] [Fintype J] (B : Subfield F) [Infinite B]
     (X : Finset V) (ne : X.Nonempty) (L : J → Submodule F (V → W)) (N : J → Submodule F W)
     (pivot : ∀ j, ∃ z ∈ X, ∀ w : W, (fun v => if v = z then w else 0) ∈ L j → w ∈ N j)
     (contains : ∀ j (f : V → W), (∀ v, f v ∈ N j) → f ∈ L j) :
-    ∃ a : V → F, (∀ v ∉ X, a v = 0) ∧ (∀ v ∈ X, a v ≠ 0) ∧
+    ∃ a : V → F, (∀ v, a v ∈ B) ∧ (∀ v ∉ X, a v = 0) ∧ (∀ v ∈ X, a v ≠ 0) ∧
       ∀ j (w : W), (fun v => a v • w) ∈ L j → w ∈ N j := by
   obtain ⟨_, _⟩ := ne
   let good (a : V → F) (j : J) := ∀ w : W, (fun v => a v • w) ∈ L j → w ∈ N j
-  suffices ∀ s : Finset J, ∃ a : V → F, (∀ v ∉ X, a v = 0) ∧ (∀ v ∈ X, a v ≠ 0) ∧
-      ∀ j ∈ s, good a j by
+  suffices ∀ s : Finset J, ∃ a : V → F, (∀ v, a v ∈ B) ∧ (∀ v ∉ X, a v = 0) ∧
+      (∀ v ∈ X, a v ≠ 0) ∧ ∀ j ∈ s, good a j by
     simpa only [Finset.mem_univ, forall_true_left, good] using this Finset.univ
   intro s
   induction s using Finset.induction_on with
   | empty =>
-    exact ⟨fun v => if v ∈ X then 1 else 0, fun _ h => by simp [h],
-      fun _ h => by simp [h], by simp⟩
+    exact ⟨fun v => if v ∈ X then 1 else 0, fun v => by by_cases h : v ∈ X <;> simp [h],
+      fun _ h => by simp [h], fun _ h => by simp [h], by simp⟩
   | @insert j s _ ih =>
-    obtain ⟨a, ha, ha', hs⟩ := ih
+    obtain ⟨a, ma, ha, ha', hs⟩ := ih
     obtain ⟨z, hz, hp⟩ := pivot j
     let b : V → F := fun v => if v = z then 1 else 0
     have hb : good b j := by
@@ -80,9 +81,15 @@ theorem avoid_directions [Infinite F] [Fintype V] [Fintype J]
       (eventually_all_finset s).mpr fun k hk => direction_line _ _ (contains k) a b (hs k hk)
     have fresh : ∀ᶠ t : F in cofinite, good (fun v => a v + t⁻¹ * b v) j :=
       inv_injective.tendsto_cofinite.eventually (direction_line _ _ (contains j) b a hb)
-    obtain ⟨t, ⟨⟨ht, ht'⟩, ho⟩, hf⟩ := ((((eventually_cofinite_ne (0 : F)).and
-      (eventually_cofinite_ne (-1 / a z))).and old).and fresh).exists
-    refine ⟨fun v => b v + t * a v, ?_, ?_, ?_⟩
+    have inf : (B : Set F).Infinite := Set.infinite_coe_iff.mp (inferInstance : Infinite B)
+    obtain ⟨t, mt, ⟨⟨ht, ht'⟩, ho⟩, hf⟩ := (inf.frequently_cofinite.and_eventually
+      ((((eventually_cofinite_ne (0 : F)).and (eventually_cofinite_ne (-1 / a z))).and old).and
+        fresh)).exists
+    refine ⟨fun v => b v + t * a v, ?_, ?_, ?_, ?_⟩
+    · intro v
+      apply B.add_mem _ (B.mul_mem mt (ma v))
+      unfold b
+      split <;> simp
     · intro v hv
       have hvz : v ≠ z := fun h => hv (h ▸ hz)
       simp [b, hvz, ha v hv]
@@ -102,5 +109,6 @@ theorem avoid_directions [Infinite F] [Fintype V] [Fintype J]
           add_comm] using h
       · exact ho k hk
 
+#check avoid_directions
 #print axioms avoid_directions
 end SliceCore.Block

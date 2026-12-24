@@ -11,7 +11,7 @@ open Classical
 variable {I V J F : Type} [Field F] [Fintype I] [Fintype V] [Fintype J] {k : ℕ}
 
 omit [Fintype I] in
-private theorem mix_cut (U : J → (I → V) → F) (s : I) (a b : V → F)
+theorem mix_cut (U : J → (I → V) → F) (s : I) (a b : V → F)
     {E : Type} [Field E] (g : F →+* E) (c : J → E) :
     (fun x => ∑ j, c j * g (along s (cut a b) (U j) x)) =
       along s (cut (fun v => g (a v)) (fun v => g (b v))) (fun x => ∑ j, c j * g (U j x)) := by
@@ -33,25 +33,28 @@ theorem same_cut {U : J → (I → V) → F} {s : I} {a : V → F} (h : Universa
   rw [mix_cut]
   exact cut_iff s _ _ (fun loc d => h E g c loc d) hl slot f
 
+omit [Fintype J] in
 /-- Shrinking only the active coordinates keeps the old sections' range constraints.
 The reconstructed tables agree with the input on the final physical box. -/
-theorem compress {W : I → Submodule F (V → F)} {T : J → (I → V) → F}
-    {B : I → Finset V} (start : Decodes W T B) (k : ℕ) :
+theorem compress_by {W : I → Submodule F (V → F)} {T : J → (I → V) → F}
+    {B : I → Finset V} (start : Decodes W T B) (width : ℕ)
+    (P : (J → (I → V) → F) → Prop) (init : P T)
+    (step : ∀ U, P U → ∀ s : I, ∀ X : Finset V, width < X.card →
+      ∃ u ∈ X, ∃ a : V → F, a u = 1 ∧ (∀ v ∉ X, a v = 0) ∧
+        ∀ b, P (fun j => along s (cut a b) (U j))) :
     ∃ (S : I → Finset V) (U : J → (I → V) → F),
-      (∀ i, S i ⊆ B i) ∧ (∀ i, (S i).card ≤ Fintype.card J * bound k (Fintype.card I - 1)) ∧
-      Decodes W U S ∧ (∀ j x, (∀ i, x i ∈ S i) → U j x = T j x) ∧ Same k T U := by
+      (∀ i, S i ⊆ B i) ∧ (∀ i, (S i).card ≤ width) ∧
+      Decodes W U S ∧ (∀ j x, (∀ i, x i ∈ S i) → U j x = T j x) ∧ P U := by
   let good (S : I → Finset V) := (∀ i, S i ⊆ B i) ∧ ∃ U, Decodes W U S ∧
-    (∀ j x, (∀ i, x i ∈ S i) → U j x = T j x) ∧ Same k T U
+    (∀ j x, (∀ i, x i ∈ S i) → U j x = T j x) ∧ P U
   let boxes := Finset.univ.filter good
   have full : boxes.Nonempty := by
     refine ⟨B, Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun _ => Finset.Subset.refl _,
-      T, start, fun _ _ _ => rfl, ?_⟩⟩
-    intro E _ g c l hl slot f
-    exact Iff.rfl
+      T, start, fun _ _ _ => rfl, init⟩⟩
   obtain ⟨S, hS, least⟩ := boxes.exists_min_image (fun S => ∑ i, (S i).card) full
   obtain ⟨sub, U, dec, agree, same⟩ := (Finset.mem_filter.mp hS).2
   refine ⟨S, U, sub, fun s => le_of_not_gt fun large => ?_, dec, agree, same⟩
-  obtain ⟨u, hu, a, one, supp, univ⟩ := pivot U s (S s) large
+  obtain ⟨u, hu, a, one, supp, univ⟩ := step U same s (S s) large
   obtain ⟨b, off, dec'⟩ := decoder_step dec s u hu a one supp
   let R := Function.update S s ((S s).erase u)
   have smaller (i : I) : R i ⊆ S i := by
@@ -67,12 +70,23 @@ theorem compress {W : I → Submodule F (V → F)} {T : J → (I → V) → F}
       change U j (Function.update x s (x s)) - _ * b (x s) = _
       rw [Function.update_eq_self, off _ mem ne, mul_zero, sub_zero]
       exact agree _ _ fun i => smaller i (hx i)
-    · intro E _ g c l hl slot f
-      exact (same E g c l hl slot f).trans (same_cut univ b E g c l hl slot f)
+    · exact univ b
   apply (least R (Finset.mem_filter.mpr ⟨Finset.mem_univ _, ok⟩)).not_gt
   apply Finset.sum_lt_sum (fun i _ => Finset.card_le_card (smaller i))
   exact ⟨s, Finset.mem_univ _, by simp only [R, Function.update_self]; exact Finset.card_erase_lt_of_mem hu⟩
 
+theorem compress {W : I → Submodule F (V → F)} {T : J → (I → V) → F}
+    {B : I → Finset V} (start : Decodes W T B) (k : ℕ) :
+    ∃ (S : I → Finset V) (U : J → (I → V) → F),
+      (∀ i, S i ⊆ B i) ∧ (∀ i, (S i).card ≤ Fintype.card J * bound k (Fintype.card I - 1)) ∧
+      Decodes W U S ∧ (∀ j x, (∀ i, x i ∈ S i) → U j x = T j x) ∧ Same k T U := by
+  apply compress_by start _ (Same k T) (fun _ _ _ _ _ _ _ _ => Iff.rfl)
+  intro U same s X large
+  obtain ⟨u, hu, a, one, supp, univ⟩ := pivot U s X large
+  refine ⟨u, hu, a, one, supp, fun b E _ g c l hl slot f => ?_⟩
+  exact (same E g c l hl slot f).trans (same_cut univ b E g c l hl slot f)
+
+#print axioms compress_by
 #print axioms same_cut
 #print axioms compress
 end SliceCore.Proxy
