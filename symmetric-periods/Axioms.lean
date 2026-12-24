@@ -1,6 +1,7 @@
 module
 
 public import Criterion
+public import Cyclic
 
 open SymmetricPeriods
 
@@ -38,3 +39,9 @@ open SymmetricPeriods
 #print axioms period_network
 #check criterion
 #print axioms criterion
+#check detects_orbit
+#print axioms detects_orbit
+#check cyclic_expansion
+#print axioms cyclic_expansion
+#check cyclic_capacity
+#print axioms cyclic_capacity

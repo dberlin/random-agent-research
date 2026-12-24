@@ -37,6 +37,64 @@ theorem detects_power (f : ℕ → K) (m q p j : ℕ) [Fact p.Prime] [CharP K p]
     aeval_X, map_one]
   simp only [LinearMap.sub_apply, Pi.sub_apply, shift_pow, one_apply_eq_self, sub_ne_zero]
 
+omit [Field K] in
+private theorem repeat_period {f : ℕ → K} {p : ℕ} (per : ∀ i, f (i+p) = f i)
+    (n i : ℕ) : f (i+n*p) = f i := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [Nat.succ_mul, ← Nat.add_assoc, per, ih]
+
+/-- On a finite orbit in characteristic zero a nonzero difference cannot
+    be shift invariant: iterating it around the orbit would give nonzero drift. -/
+private theorem drift [CharZero K] {f : ℕ → K} {p q : ℕ} (hp : 0 < p)
+    (per : ∀ i, f (i+p) = f i) (change : ∃ i, f (i+q) ≠ f i) :
+    ∃ i, f (i+q+q) - f (i+q) ≠ f (i+q) - f i := by
+  by_contra! same
+  obtain ⟨i, ne⟩ := change
+  let c := f (i+q) - f i
+  have run (n : ℕ) : f (i+n*q) = f i + n*c ∧ f (i+n*q+q) - f (i+n*q) = c := by
+    induction n with
+    | zero => simp [c]
+    | succ n ih =>
+      rw [Nat.succ_mul, ← Nat.add_assoc, same]
+      refine ⟨?_, ih.2⟩
+      rw [sub_eq_iff_eq_add.mp ih.2, ih.1, Nat.cast_succ]; ring
+  have eq := (run p).1
+  rw [Nat.mul_comm p q, repeat_period per, eq_comm, add_eq_left] at eq
+  exact (mul_ne_zero (Nat.cast_ne_zero.mpr hp.ne') (sub_ne_zero.mpr ne)) eq
+
+/-- Every order detects a moving orbit, provided a full period of starts
+    fits after taking the differences. The period need not be prime. -/
+theorem detects_orbit [CharZero K] {f : ℕ → K} {m p q r : ℕ} (hp : 0 < p)
+    (per : ∀ i, f (i+p) = f i) (change : ∃ i, f (i+q) ≠ f i)
+    (fit : q*r+(p-1) ≤ m) : Detects f m q r := by
+  induction r generalizing f m with
+  | zero =>
+    obtain ⟨i, ne⟩ := change
+    have live : ∃ j, f j ≠ 0 := by
+      by_cases h : f i = 0
+      · exact ⟨i+q, by rwa [← h]⟩
+      exact ⟨i, h⟩
+    obtain ⟨j, hj⟩ := live
+    have rem := repeat_period per (j/p) (j%p)
+    rw [Nat.mul_comm (j/p), Nat.mod_add_div] at rem
+    refine ⟨j%p, by have := Nat.mod_lt j hp; omega, ?_⟩
+    rw [pow_zero, map_one, one_apply_eq_self, ← rem]
+    exact hj
+  | succ r ih =>
+    let g := fun i => f (i+q) - f i
+    have gp (i) : g (i+p) = g i := by
+      unfold g; rw [show i+p+q = i+q+p by omega, per, per]
+    rw [Nat.mul_succ] at fit
+    obtain ⟨i, hi, nz⟩ := ih (m := m-q) gp (drift hp per change) (by omega)
+    have eq : aeval shift (X^q-1 : K[X]) f = g := by
+      funext n
+      rw [map_sub, map_pow, aeval_X, map_one, LinearMap.sub_apply, Pi.sub_apply, shift_pow]
+      rfl
+    refine ⟨i, ?_, ?_⟩
+    · rw [Nat.mul_succ]; omega
+    · rwa [pow_succ, map_mul, mul_apply_eq_comp, eq]
+
 private def symbol (l : List K) : K[X] := (l.map fun a => X - C a).prod
 
 private lemma action (l : List K) (f : ℕ → K) :
