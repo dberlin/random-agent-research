@@ -54,7 +54,9 @@ Theorems 3 and 4 have paper proofs; their formalizations are partial. `Band.lean
 
 `SplitTail.lean` sums that recursion. `Split.exp_variation` bounds the mean of `exp(min(k,q−k) δ²/4)` by 2 for every binary population and every nontrivial split.
 
-`SplitMixture.lean` proves the conditional and weighted Jensen steps (`Split.aggregate`). `Split.binary_aggregate` derives the same bound of 2 for the normalized total charge when each conditional split becomes uniform on averaging the starts. It does not assume independence. Constructing these laws for the physical paths remains separate.
+`SplitMixture.lean` proves the conditional and weighted Jensen steps (`Split.aggregate`). `Split.binary_aggregate` derives the same bound of 2 for the normalized total charge when each conditional split becomes uniform on averaging the starts. It does not assume independence.
+
+`Reference.lean` proves the two conditional laws under a common uniform relabelling of a fixed start, vertex and marked site. Given the vertex, the split by original colour is uniform on its layer. Given both words, the marked site is uniform on its joint colour class. The identities include empty conditioning events without division. Connecting the successive edge laws to the physical path bill remains separate.
 
 `Settings.lean` gives the conditional law on changing settings, a distinct null tag and the common-reference second moment at most `4H`. `Settings.telescope` and `Settings.exceptional` give the sum of level charges and the `64H²` exception bound from the group estimate. The physical reference flows, general exchange-Lipschitz tails and sharp asymptotic first moments, parity witnesses, group estimate and buffer routing with its two distinct conditional averages remain to formalize.
 

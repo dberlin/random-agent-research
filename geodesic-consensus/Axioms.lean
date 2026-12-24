@@ -42,6 +42,7 @@ public import OriginExact
 public import EightOrigins
 public import OriginFrozen
 public import SplitMixture
+public import Reference
 
 @[expose] public section
 
@@ -337,3 +338,7 @@ open GeodesicConsensus
 #print axioms Split.aggregate
 #check Split.binary_aggregate
 #print axioms Split.binary_aggregate
+#check Reference.uniform_split
+#print axioms Reference.uniform_split
+#check Reference.uniform_site
+#print axioms Reference.uniform_site
