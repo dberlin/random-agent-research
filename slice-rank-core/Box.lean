@@ -1,7 +1,7 @@
 module
 
 public import Delete
-public import Upper
+public import Mix
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Fintype.Powerset
 
@@ -53,24 +53,39 @@ private theorem change_field {T : (I → V) → F} {s : I} {p : V → Poly k I V
   have h := congrArg (MvPolynomial.map g) (hp c)
   simpa only [dotProduct, map_sum, map_mul, nat, map_zero] using h
 
-private theorem shrink {T : (I → V) → F} {S : I → Finset V} (keep : Preserves k T S)
-    {s : I} (large : bound k (Fintype.card I - 1) < (S s).card) :
-    ∃ S', Preserves k T S' ∧ (∑ i, (S' i).card) < ∑ i, (S i).card := by
-  rw [← words_card] at large
-  obtain ⟨p, hp, u, mem, ne⟩ := excess_relation (generic k (restrictBox T S) s) (S s) large
+variable {J : Type} [Fintype J]
+
+/-- Choose the box before the field and the coefficients of the linear combination. -/
+def Joint (k : ℕ) (T : J → (I → V) → F) (S : I → Finset V) : Prop :=
+  ∀ (E : Type) [Field E] (g : F →+* E) (a : J → E) (l : ℕ) (slot : Fin l → I),
+    let U := fun x => ∑ j, a j * g (T j x)
+    (Feasible U slot → Feasible (restrictBox U S) slot) ∧
+    (l < k → Feasible (restrictBox U S) slot → Feasible U slot)
+
+private theorem shrink {T : J → (I → V) → F} {S : I → Finset V} (keep : Joint k T S)
+    {s : I} (large : Fintype.card J * bound k (Fintype.card I - 1) < (S s).card) :
+    ∃ S', Joint k T S' ∧ (∑ i, (S' i).card) < ∑ i, (S i).card := by
+  rw [← words_card, ← Fintype.card_prod] at large
+  let A (jc : J × Words k I) := generic k (restrictBox (T jc.1) S) s jc.2
+  obtain ⟨p, hp, u, mem, ne⟩ := excess_relation A (S s) large
   refine ⟨Function.update S s ((S s).erase u), ?_, ?_⟩
-  · intro E _ g l slot
-    obtain ⟨forth, back⟩ := keep E g l slot
-    have eq : (fun x => g (restrictBox T (Function.update S s ((S s).erase u)) x)) =
-        dropRow (fun x => g (restrictBox T S x)) s u := by
+  · intro E _ g a l slot
+    obtain ⟨forth, back⟩ := keep E g a l slot
+    let U := fun x => ∑ j, a j * g (T j x)
+    have eq : (fun x => ∑ j, a j * g (restrictBox (T j) S x)) = restrictBox U S := by
       funext x
-      rw [erase_box]
-      simp [dropRow, apply_ite g]
-    rw [eq]
+      by_cases h : ∀ i, x i ∈ S i <;> simp [restrictBox, U, h]
+    have kill := generic_mix (fun j x => g (restrictBox (T j) S x)) a s
+      (fun v => MvPolynomial.map g (p v))
+      (fun j => change_field (T := restrictBox (T j) S) (s := s) (p := p)
+        (fun c => hp (j, c)) g)
+    rw [eq] at kill
+    dsimp only
+    rw [erase_box]
     refine ⟨fun h => delete_feasible (forth h), fun hl h => back hl ?_⟩
     have ne' : MvPolynomial.map g (p u) ≠ 0 :=
       (map_ne_zero_iff _ (MvPolynomial.map_injective g g.injective)).mpr ne
-    exact (drop_iff (change_field hp g) ne' hl slot).mp h
+    exact (drop_iff kill ne' hl slot).mp h
   · apply Finset.sum_lt_sum
     · intro i _
       by_cases e : i = s
@@ -78,18 +93,33 @@ private theorem shrink {T : (I → V) → F} {S : I → Finset V} (keep : Preser
       · rw [Function.update_of_ne e]
     · exact ⟨s, Finset.mem_univ _, by rw [Function.update_self]; exact Finset.card_erase_lt_of_mem mem⟩
 
-theorem core (T : (I → V) → F) (k : ℕ) :
-    ∃ S : I → Finset V, (∀ s, (S s).card ≤ bound k (Fintype.card I - 1)) ∧ Preserves k T S := by
-  let boxes := Finset.univ.filter (Preserves k T)
+theorem joint_core (T : J → (I → V) → F) (k : ℕ) :
+    ∃ S : I → Finset V, (∀ s, (S s).card ≤ Fintype.card J * bound k (Fintype.card I - 1)) ∧
+      Joint k T S := by
+  let boxes := Finset.univ.filter (Joint k T)
   have full : boxes.Nonempty := by
     refine ⟨fun _ => Finset.univ, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩⟩
-    intro E _ g l slot
-    simp [restrictBox]
+    intro E _ g a l slot
+    have full_box (U : (I → V) → E) : restrictBox U (fun _ => Finset.univ) = U := by
+      funext x
+      simp [restrictBox]
+    simp [full_box]
   obtain ⟨S, hS, least⟩ := boxes.exists_min_image (fun S => ∑ i, (S i).card) full
   have keep := (Finset.mem_filter.mp hS).2
   refine ⟨S, fun s => le_of_not_gt fun large => ?_, keep⟩
   obtain ⟨S', good, smaller⟩ := shrink keep large
   exact smaller.not_ge (least S' (Finset.mem_filter.mpr ⟨Finset.mem_univ _, good⟩))
+
+theorem core (T : (I → V) → F) (k : ℕ) :
+    ∃ S : I → Finset V, (∀ s, (S s).card ≤ bound k (Fintype.card I - 1)) ∧ Preserves k T S := by
+  obtain ⟨S, size, keep⟩ := joint_core (fun _ : Unit => T) k
+  refine ⟨S, by simpa using size, ?_⟩
+  intro E _ g l slot
+  have eq : (fun x => g (restrictBox T S x)) = restrictBox (fun x => g (T x)) S := by
+    funext x
+    simp [restrictBox, apply_ite g]
+  rw [eq]
+  simpa using keep E g (fun _ => 1) l slot
 
 theorem exact_box {T : (I → V) → F} (rank : HasRank T k) :
     ∃ S : I → Finset V, (∀ s, (S s).card ≤ bound k (Fintype.card I - 1)) ∧
@@ -104,6 +134,7 @@ theorem exact_box {T : (I → V) → F} (rank : HasRank T k) :
     obtain ⟨D', _⟩ := (keep F (RingHom.id F) l D.slot).2 lt ⟨D, rfl⟩
     exact lt.not_ge (rank.2 l ⟨D'⟩)
 
+#print axioms joint_core
 #print axioms core
 #print axioms exact_box
 end SliceCore

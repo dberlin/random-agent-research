@@ -20,7 +20,7 @@ def Feasible (T : (∀ i, A i) → F) (slot : Fin k → I) :=
 def keep (S : ∀ i, Finset (A i)) (T : (∀ i, A i) → F) (x : ∀ i, A i) :=
   if ∀ i, x i ∈ S i then T x else 0
 
-private theorem masked {slot : Fin k → I} (D : Feasible T slot) (S : ∀ i, Finset (A i)) :
+theorem masked {slot : Fin k → I} (D : Feasible T slot) (S : ∀ i, Finset (A i)) :
     Feasible (keep S T) slot := by
   obtain ⟨D, rfl⟩ := D
   let P (i : I) (v : A i) := v ∈ S i
@@ -79,21 +79,25 @@ variable [∀ i, Fintype (A i)]
 
 /-- Project selected product letters back to original positions, without paying
 for repetitions or moving the field quantifier ahead of box selection. -/
-theorem core (T : (∀ i, A i) → F) (k : ℕ) :
-    ∃ S : ∀ i, Finset (A i), (∀ s, (S s).card ≤ bound k (Fintype.card I - 1)) ∧
-      ∀ (E : Type) [Field E] (g : F →+* E) (l : ℕ) (slot : Fin l → I),
-      (Feasible (fun x => g (T x)) slot → Feasible (keep S (fun x => g (T x))) slot) ∧
-      (l < k → Feasible (keep S (fun x => g (T x))) slot → Feasible (fun x => g (T x)) slot) := by
-  obtain ⟨B, size, back⟩ := SliceCore.core (pad T) k
+theorem family_core {J : Type} [Fintype J] (T : J → (∀ i, A i) → F) (k : ℕ) :
+    ∃ S : ∀ i, Finset (A i),
+      (∀ s, (S s).card ≤ Fintype.card J * bound k (Fintype.card I - 1)) ∧
+      ∀ (E : Type) [Field E] (g : F →+* E) (a : J → E) (l : ℕ) (slot : Fin l → I),
+      let U := fun x => ∑ j, a j * g (T j x)
+      (Feasible U slot → Feasible (keep S U) slot) ∧
+      (l < k → Feasible (keep S U) slot → Feasible U slot) := by
+  obtain ⟨B, size, back⟩ := joint_core (fun j => pad (T j)) k
   let S (i : I) := (B i).image fun w => w i
   refine ⟨S, fun i => Finset.card_image_le.trans (size i), ?_⟩
-  intro E _ g l slot
+  intro E _ g a l slot
+  let U := fun x => ∑ j, a j * g (T j x)
   refine ⟨fun h => masked h S, ?_⟩
   intro hl h
   apply narrow
-  apply (back E g l slot).2 hl
-  have e : (fun x => g (restrictBox (pad T) B x)) =
-      keep (A := fun _ => ∀ i, A i) B (pad (keep S (fun y => g (T y)))) := by
+  apply (back E g a l slot).2 hl
+  change SliceCore.Feasible (restrictBox (pad U) B) slot
+  have e : restrictBox (pad U) B =
+      keep (A := fun _ => ∀ i, A i) B (pad (keep S U)) := by
     funext x
     by_cases hx : ∀ i, x i ∈ B i
     · have ok : ∀ i, x i i ∈ S i := fun i => Finset.mem_image_of_mem _ (hx i)
@@ -101,6 +105,16 @@ theorem core (T : (∀ i, A i) → F) (k : ℕ) :
     · simp [restrictBox, keep, hx]
   rw [e]
   exact uniform (masked (project h) B)
+
+theorem core (T : (∀ i, A i) → F) (k : ℕ) :
+    ∃ S : ∀ i, Finset (A i), (∀ s, (S s).card ≤ bound k (Fintype.card I - 1)) ∧
+      ∀ (E : Type) [Field E] (g : F →+* E) (l : ℕ) (slot : Fin l → I),
+      (Feasible (fun x => g (T x)) slot → Feasible (keep S (fun x => g (T x))) slot) ∧
+      (l < k → Feasible (keep S (fun x => g (T x))) slot → Feasible (fun x => g (T x)) slot) := by
+  obtain ⟨S, size, pres⟩ := family_core (fun _ : Unit => T) k
+  refine ⟨S, by simpa using size, ?_⟩
+  intro E _ g l slot
+  simpa using pres E g (fun _ => 1) l slot
 
 theorem exact_box (rank : HasRank T k) :
     ∃ S : ∀ i, Finset (A i), (∀ s, (S s).card ≤ bound k (Fintype.card I - 1)) ∧
@@ -122,6 +136,7 @@ theorem Support.table_box {V : Type} (G : Support I V) (S : I → Finset V) :
   funext x
   by_cases h : ∀ i, x i ∈ S i <;> simp [Support.table, Support.box, restrictBox, h]
 
+#print axioms Rect.family_core
 #print axioms Rect.core
 #print axioms Rect.exact_box
 #print axioms Support.table_box
