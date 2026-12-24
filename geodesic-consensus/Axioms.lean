@@ -36,7 +36,7 @@ import Expectation
 import Repairs
 import PathTransport
 import Settings
-import OriginConflict
+import OriginSymmetry
 
 open GeodesicConsensus
 
@@ -248,3 +248,7 @@ open GeodesicConsensus
 #print axioms Origins.Check.read_encode
 #print axioms Origins.Check.read_variable
 #print axioms Origins.Check.survives
+#print axioms Origins.Check.site_ok
+#print axioms Origins.Check.move_ok
+#check Origins.Check.represented
+#print axioms Origins.Check.represented
