@@ -32,6 +32,8 @@ Theorem 3 compresses local products by comparing continuations of smaller scope.
 
 `SelectionWidth.lean` bounds partial sums, scores and both integer cross-products used to compare candidates at every draw. `ProductPanel.recursive_comparison` applies this to the actual nested caches and the recursively computed empirical means. The width depends on the original table payload, descent depth, panel and alphabet sizes, weight width and list lengths; deeper score widths do not accumulate.
 
+`PhaseWidth.lean` bounds the precision chosen from the rational tolerance, the Machin sums, the angle after reducing arbitrary signed turns, and both the running Taylor sum and the next term. `PhaseWidth.turn_bits` gives a polynomial bound on the combined binary length of the contracted rational output.
+
 Still needed for both full running-time theorems: end-to-end bit-operation bounds, including sampler construction, phase generation, operation counts and bit costs per recursive call.
 
 ## Checks

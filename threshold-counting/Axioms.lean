@@ -19,6 +19,15 @@ import GaussianExecute
 import RationalWidth
 import GaussianWidth
 import SelectionWidth
+import PhaseWidth
+
+#print axioms ThresholdCounting.Fits.fract
+#print axioms ThresholdCounting.precision_width
+#print axioms ThresholdCounting.PhaseWidth.arctan
+#print axioms ThresholdCounting.PhaseWidth.angle_fits
+#print axioms ThresholdCounting.PhaseWidth.series
+#check ThresholdCounting.PhaseWidth.turn_bits
+#print axioms ThresholdCounting.PhaseWidth.turn_bits
 
 #print axioms ThresholdCounting.Fits.list_total
 #print axioms ThresholdCounting.Selection.count_le
