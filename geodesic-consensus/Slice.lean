@@ -68,19 +68,22 @@ lemma chart (s : Slice owner orig) (base : Chart owner univ orig) :
     obtain ⟨i,hi,e⟩ := (mem_filter.mp here).2
     exact hj (mem_filter.mpr ⟨mem_univ _,i,hi,by simp [activeOwner,old,e]⟩)
 
+lemma keep (s : Slice owner orig) (base : Chart owner univ orig) :
+    ∀ a b i, i ∈ (univ : Finset I) → a i = b i → ∀ j, s.activeOwner j = some i → orig a j = s.read b j := by
+  intro a b i hi eq j e
+  unfold activeOwner at e
+  split at e
+  · contradiction
+  · rename_i free
+    rw [s.free j free]
+    exact (base.active i hi j e a b).mpr eq
+
 lemma service (s : Slice owner orig) (base : Chart owner univ orig)
     (low : ∀ z ∈ C, W f (orig z) ≤ K) (hc : c ∈ Set.Ioc (0:ℝ) 1) (hC : c ≤ density C)
     (fits : ScaleFits u K c) (mass : (1/2:ℝ)^(4*depth u) ≤ density {x | f (s.read x) = d})
     (w : Word J) : Service {x | f (s.read x) = d}
       (fun R => {x | f ((s.put R w).read x) = d}) u := by
-  refine (s.chart base).service ?_ low hc hC fits mass (fun R => (s.put R w).read) ?_
-  · intro a b i hi eq j e
-    unfold activeOwner at e
-    split at e
-    · contradiction
-    · rename_i free
-      rw [s.free j free]
-      exact (base.active i hi j e a b).mpr eq
+  refine (s.chart base).service (s.keep base) low hc hC fits mass (fun R => (s.put R w).read) ?_
   · intro R x j hj
     have absent : j ∉ bits owner (R \ s.fixed) := by
       intro g

@@ -90,24 +90,28 @@ theorem stages (fuel : ℕ) {s : Slice owner orig} {k n : ℕ} (room : K < k+fue
       refine ⟨t,all,pt.mono ?_,good⟩
       rw [Nat.succ_mul fuel (stageCost u)]; unfold stageCost; omega
 
-/-- At most the stated number of exceptional blocks use genuine signs, with
-all other owned bits prescribed and the original exterior unchanged. -/
-theorem prescribe (mark : Word J) (live : floorMass u ≤ density {x | f (orig x) = d})
+omit src [Fintype I] [DecidableEq J] in
+lemma unpaid (owner : J → Option I) (orig : Word I → Word J) (mark : Word J) :
+    (Slice.start owner orig).Pays mark 0 := by
+  refine ⟨∅,by simp,empty_subset _,?_,fun _ => false,?_⟩ <;> simp [Slice.start,bits]
+
+/-- Initial signed pins do not change the original low-start population.
+Rank zero on its projection suffices, even if every live word is outside it. -/
+theorem prescribeFrom (paid : s.Pays mark n) (live : floorMass u ≤ density (s.live f d))
     (enough : floorMass u/4 ≤ c) :
-    ∃ (P : Finset I) (a : Word I), P.card ≤ (K+1)*stageCost u ∧
+    ∃ (P : Finset I) (a : Word I), P.card ≤ n+(K+1)*stageCost u ∧
       f (fun j => if j ∈ bits owner Pᶜ then mark j else orig a j) = d := by
-  let s := Slice.start owner orig
-  have free : s.Pays mark 0 := by
-    refine ⟨∅,by simp,empty_subset _,?_,fun _ => false,?_⟩ <;> simp [s,Slice.start,bits]
   have seed : floorMass u/4 ≤ density (s.high f C 0) := by
+    have ext : (Slice.start owner orig).Extends s := by simp [Slice.Extends,Slice.start,bits]
+    refine le_trans ?_ (ext.high src.base)
     refine (enough.trans src.mass).trans (fair_mono fun x => bit_mono ?_)
     intro hx
-    have e : bits owner s.fixed = ∅ := by simp [s,Slice.start,bits]
-    change Reached f (orig '' C) (bits owner s.fixed) 0 (orig x)
-    rw [e]; exact initial.mpr ⟨⟨x,hx,rfl⟩,rfl⟩
+    change Reached f (orig '' C) (bits owner ∅) 0 (orig x)
+    rw [show bits owner ∅ = ∅ by simp [bits]]
+    exact initial.mpr ⟨⟨x,hx,rfl⟩,rfl⟩
   obtain ⟨t,all,⟨P,hp,_,ok,a,signed⟩,x,hx⟩ := src.stages (K+1) (k := 0) (d := d)
-    (by omega) free live seed
-  refine ⟨P,a,by simpa using hp,?_⟩
+    (by omega) paid live seed
+  refine ⟨P,a,hp,?_⟩
   have eq : (fun j => if j ∈ bits owner Pᶜ then mark j else orig a j) = t.read x := by
     funext j
     split
@@ -122,6 +126,13 @@ theorem prescribe (mark : Word J) (live : floorMass u ≤ density {x | f (orig x
         have hi : i ∈ P := by simpa [Slice.owned e] using hj
         exact (signed j ((Slice.owned e _).mpr hi) x).symm
   rw [eq]; exact hx
+
+/-- Without preliminary pins there is no extra charge. -/
+theorem prescribe (mark : Word J) (live : floorMass u ≤ density {x | f (orig x) = d})
+    (enough : floorMass u/4 ≤ c) :
+    ∃ (P : Finset I) (a : Word I), P.card ≤ (K+1)*stageCost u ∧
+      f (fun j => if j ∈ bits owner Pᶜ then mark j else orig a j) = d := by
+  simpa only [zero_add] using src.prescribeFrom (d := d) (unpaid owner orig mark) live enough
 
 end Source
 end

@@ -10,7 +10,7 @@ Theorem 3 gives sharp order `min(r, √(pr))` for the largest Lᵖ deficit on on
 
 See [Fernandes and Stein, Problem 1.1 and Conjecture 1.2](https://arxiv.org/abs/1102.4100) for the model and conjecture.
 
-## Lean scope: Theorem 1 proved
+## Lean scope: Theorems 1 and 2
 
 `Geodesic.lean` defines actual physical bit flips, counts consecutive changes and maximizes over full permutations. `prefix_le` completes any nonrepeating prefix. `Reached` records the existence of a single origin and a prefix confined to retired bits. `Reached.bound` caps its rank by the original low-start bound. `Reached.extend` proves the endpoint-discrepancy rule for fresh bits, including zero flips; `Reached.via` earns two changes through a physical interval witness.
 
@@ -34,7 +34,7 @@ See [Fernandes and Stein, Problem 1.1 and Conjecture 1.2](https://arxiv.org/abs/
 
 `Parameters.lean` converts this budget to the real parameters of Theorem 1. `Consensus.fair_tail` and `Consensus.layer_tail` prove its strict tail with the stated `2^(-142)` threshold. `Orbit.lean` proves uniformity by permutation averaging, so different pairings may use different live colours. `Expectation.lean` gives the explicit lower bound `growth T / 2^32` in `Consensus.fair_mean` and `Consensus.layer_mean`.
 
-Theorem 2’s additional low-density range beyond the dyadic starting threshold is not yet formalized. Theorem 1 requires only majority density and does not assume Theorem 2.
+`Warm.lean` proves Theorem 2 as `Chart.prescribe`, including the original `2^(-⌈2^60 A² ℓ(A)⌉)` live-density threshold and `2^140` budget coefficient. Nine initial resets retain the original low-start population. Use the physical bits of the blocks as the coordinate type, restricting the rule to its fixed exterior first. Theorem 1 needs only majority density.
 
 Theorems 3 and 4 are proved in the paper, not yet in Lean. The missing steps are the reference-path coupling, uniform split estimates, simultaneous flip repairs, parity witnesses and buffer routing with its two distinct conditional averages.
 

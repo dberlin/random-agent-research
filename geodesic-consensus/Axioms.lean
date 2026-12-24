@@ -28,6 +28,7 @@ import Potential
 import Batch
 import Stages
 import Parameters
+import Warm
 import Fair
 import Orbit
 import Layer
@@ -162,3 +163,12 @@ open GeodesicConsensus
 #print axioms Consensus.fair_mean
 #check Consensus.layer_mean
 #print axioms Consensus.layer_mean
+#print axioms Slice.keep
+#print axioms Source.unpaid
+#print axioms Source.prescribeFrom
+#print axioms Window.initial_depth
+#print axioms Refresh.warm
+#print axioms Source.warm
+#print axioms warm_budget
+#check Chart.prescribe
+#print axioms Chart.prescribe
