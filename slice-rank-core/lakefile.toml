@@ -19,4 +19,4 @@ roots = ["Model", "Support", "Antichain", "Covers", "GuardFrame", "GuardEdges",
   "Restore", "RowCapacity", "RectPattern", "UniversalRow", "PatternBox", "PatternRank",
   "AllPatterns", "NestedPatterns", "SingletonWitness", "FactorRows", "Essential",
   "ScalarTower", "SubfieldCapacity", "Coefficients", "ExtractRows", "Descent", "Envelope",
-  "UniformFactors", "RigidBlocks", "RigidSections", "TraceLift"]
+  "UniformFactors", "RigidBlocks", "RigidSections", "TraceLift", "MatrixTest", "FullPair", "ProbeBasis"]

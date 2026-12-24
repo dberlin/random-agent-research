@@ -296,7 +296,7 @@ In `SliceCore.Block`, `simultaneous_over` proves the subfield version of Lemma 8
 
 `SliceCore.Block.Rectangular.trace_lift` proves Theorem 12. A factor in `LocalFactors` is written on the ambient product and may use only its named coordinates. The hypothesis tests the sum only on the retained box. A factor given just on its own subbox can be represented by setting it to zero elsewhere. The conclusion fixes its values whenever its own coordinates are retained.
 
-The order-four improvement and lower bound in Theorem 13 are paper proofs. The machine-checked general bound in order four is $s q^6$.
+For Theorem 13, `SliceCore.Block.sqrt_test` proves the low-rank functional representation on a matrix space over an infinite field. `FullPair.isolated_rows` constructs a basis of output rows with the indicated separating probes over every field. The simultaneous three-axis probe and the two list realizability arguments are paper proofs. The machine-checked general bound in order four is $s q^6$.
 
 #heading(numbering: none)[References]
 
