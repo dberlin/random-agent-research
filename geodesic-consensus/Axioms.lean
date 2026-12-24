@@ -48,6 +48,7 @@ public import MarkedSites
 public import BinaryMatching
 public import ReferenceFlow
 public import ZigTransfer
+public import TwoLayers
 
 @[expose] public section
 
@@ -367,3 +368,9 @@ open GeodesicConsensus
 #print axioms Reference.replay
 #check Reference.two_template
 #print axioms Reference.two_template
+#check Reference.split_sum
+#print axioms Reference.split_sum
+#check Reference.two_order
+#print axioms Reference.two_order
+#check Reference.two_layers
+#print axioms Reference.two_layers
