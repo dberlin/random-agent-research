@@ -52,7 +52,8 @@ private theorem fill_lines {k n : ℕ} (D : Submodule K (Fin k → K))
 exactly `groundCount m e` input coordinates. -/
 theorem binary_ground_sharp (m e : ℕ) :
     let k := groundCount m e
-    ∃ (a : ℕ) (W : Submodule K (Fin a → Fin k → K)), finrank K W = m ∧
+    ∃ (a : ℕ) (W : Submodule K (Fin a → Fin k → K)),
+      a = m - min m (e+1) + 1 ∧ (0 < m → 0 < k) ∧ finrank K W = m ∧
       (∀ U : Submodule K (Fin a → K),
         finrank K (W ⊓ cylinders U ⊥ : Submodule K (Fin a → Fin k → K)) ≤ finrank K U + e) ∧
       HasTests W 0 k ∧ ∀ t, HasTests W 0 t → k ≤ t := by
@@ -92,7 +93,9 @@ theorem binary_ground_sharp (m e : ℕ) :
     refine ⟨i.succ, ?_⟩
     rw [succ]
     exact subset_span (Set.mem_singleton _)
-  refine ⟨n+1,rowProduct S,total,price,?_,fun t ht => ?_⟩
+  refine ⟨n+1,rowProduct S,rfl,?_,total,price,?_,fun t ht => ?_⟩
+  · intro hm
+    exact lt_of_lt_of_le (lt_min hm (Nat.zero_lt_succ e)) hk
   · have upper := sharp_ground_columns _ e price
     rw [total] at upper
     exact upper
