@@ -60,6 +60,7 @@ public import SettingFlow
 public import SettingCharge
 public import SettingPacket
 public import SettingSum
+public import BufferLaw
 
 @[expose] public section
 
@@ -437,3 +438,9 @@ open GeodesicConsensus
 #print axioms Reference.Switch.layer_sum
 #check Reference.Switch.setting_sum
 #print axioms Reference.Switch.setting_sum
+#check Settings.Buffer.unit
+#print axioms Settings.Buffer.unit
+#check Settings.Buffer.probability
+#print axioms Settings.Buffer.probability
+#check Settings.Buffer.launch
+#print axioms Settings.Buffer.launch

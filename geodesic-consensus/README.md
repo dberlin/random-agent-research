@@ -84,7 +84,9 @@ Theorems 3 and 4 have paper proofs; their formalizations are partial. `Band.lean
 
 `SettingPacket.lean` joins consecutive turns with matching edge laws. `Reference.Switch.Packet.failure` charges the absence of a common eligible setting to a null launch or an internal mismatch. `Packet.transfer` retains the terminal continuation price and forgets the tag at the packet boundary. The physical routing and fallback inequalities are still hypotheses of this transfer.
 
-`SettingSum.lean` sums the start-conditional mismatch prices in the real `p` norm on the start layer for every `p ≥ 1`, including an empty family. Each turn may have its own menu and threshold. No independence between turns is assumed. Sharp asymptotic first moments and physical buffer routing remain to formalize.
+`SettingSum.lean` sums the start-conditional mismatch prices in the real `p` norm on the start layer for every `p ≥ 1`, including an empty family. Each turn may have its own menu and threshold. No independence between turns is assumed.
+
+`BufferLaw.lean` samples a legal level and then a uniform setting on it. `Settings.Buffer.probability` recovers the exact change probability under any labelling of the buffer and launch site. `Settings.Buffer.launch` bounds the average null mass on a fixed union by `64H²/(a+1)`. Averaging over balanced partitions, sharp asymptotic first moments and physical buffer routing remain to formalize.
 
 `Origins.seven_origins` in `SevenOrigins.lean` proves that every binary colouring of the triples of a seven-element type has at least 18 distinct starts of monochromatic three-swap paths to disjoint triples. `OriginSharp.lean` proves equality for parity on any three marked sites (`parity_exact`) and the complementary four-set result (`four_origins`, `four_exact`). The physical flip bounds in dimensions 12, 14 and 16 are separate.
 
