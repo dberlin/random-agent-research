@@ -12,19 +12,19 @@ noncomputable section
 
 variable {I J K D : Type} [DecidableEq I] [DecidableEq J] [DecidableEq K] [DecidableEq D]
 
-private def cell (e : ((I ⊕ J) ⊕ D) ≃ K) (s : Finset D) (X : Finset I) (Y : Finset J) :=
+def cell (e : ((I ⊕ J) ⊕ D) ≃ K) (s : Finset D) (X : Finset I) (Y : Finset J) :=
   ((X.disjSum Y).disjSum s).image e
 
 omit [DecidableEq I] [DecidableEq J] [DecidableEq D] in
-private lemma size_cell (e : ((I ⊕ J) ⊕ D) ≃ K) (s : Finset D) (X : Finset I) (Y : Finset J) :
+lemma size_cell (e : ((I ⊕ J) ⊕ D) ≃ K) (s : Finset D) (X : Finset I) (Y : Finset J) :
     (cell e s X Y).card = X.card + Y.card + s.card := by
   rw [cell,card_image_of_injective _ e.injective,card_disjSum,card_disjSum]
 
-private lemma diff_sum (X U : Finset I) (Y V : Finset J) :
+lemma diff_sum (X U : Finset I) (Y V : Finset J) :
     X.disjSum Y \ U.disjSum V = (X \ U).disjSum (Y \ V) := by
   ext i; cases i <;> simp
 
-private lemma distance (e : ((I ⊕ J) ⊕ D) ≃ K) (s : Finset D)
+lemma distance (e : ((I ⊕ J) ⊕ D) ≃ K) (s : Finset D)
     (X U : Finset I) (Y V : Finset J) :
     (cell e s X Y \ cell e s U V).card = (X \ U).card + (Y \ V).card := by
   unfold cell
