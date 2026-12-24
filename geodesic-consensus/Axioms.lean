@@ -66,6 +66,7 @@ public import PacketRoute
 public import PacketReplay
 public import PacketCredit
 public import PacketSchedule
+public import ActiveOrder
 
 @[expose] public section
 
@@ -479,3 +480,9 @@ open GeodesicConsensus
 #print axioms Reference.Switch.Schedule.bill
 #check Reference.Switch.Schedule.moment
 #print axioms Reference.Switch.Schedule.moment
+#check Reference.ActiveOrder.exists_order
+#print axioms Reference.ActiveOrder.exists_order
+#check Reference.ActiveOrder.upper_price
+#print axioms Reference.ActiveOrder.upper_price
+#check Reference.ActiveOrder.lower_price
+#print axioms Reference.ActiveOrder.lower_price

@@ -96,6 +96,8 @@ Theorems 3 and 4 have paper proofs; their formalizations are partial. `Band.lean
 
 `PacketSchedule.lean` telescopes physical credits at matching boundaries. `Reference.Switch.Schedule.bill` charges each null launch its own packet length and each mismatch at most the packet cap. `Schedule.moment` sums the real moment costs over all internal turns. Constructing these schedules on every layer, averaging over partitions and the sharp asymptotic first moments remain to formalize.
 
+`ActiveOrder.lean` constructs any positive number of insertion-deletion pairs up to the smaller original population. `upper_price` and `lower_price` compute the exact inverse scales, including unequal populations.
+
 `Origins.seven_origins` in `SevenOrigins.lean` proves that every binary colouring of the triples of a seven-element type has at least 18 distinct starts of monochromatic three-swap paths to disjoint triples. `OriginSharp.lean` proves equality for parity on any three marked sites (`parity_exact`) and the complementary four-set result (`four_origins`, `four_exact`). The physical flip bounds in dimensions 12, 14 and 16 are separate.
 
 For the isolated case, `OriginBoard.lean` bounds the compatible complementary blocks by nine. `OriginArea.lean` counts the squares actually covered and proves `OriginBoard.isolated`: at most 17 entries including the centre, the single moves and the compatible double moves. `OriginChart.lean` and `OriginFamily.lean` give the bound for any 2-intersecting family of four-sets on eight sites. `Origins.isolated_triples` in `OriginLift.lean` lifts both colours at once: at most 17 triples can have all their disjoint neighbours of the opposite colour.
