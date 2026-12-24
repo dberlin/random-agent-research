@@ -82,6 +82,7 @@ public import Growing
 public import GrowingTail
 public import BestStart
 public import SharpAtom
+public import SharpSplit
 
 @[expose] public section
 
@@ -565,3 +566,5 @@ open GeodesicConsensus
 #print axioms Growing.leading_term
 #check Split.factorial_atom
 #print axioms Split.factorial_atom
+#check Split.sharp_mean
+#print axioms Split.sharp_mean

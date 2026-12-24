@@ -182,9 +182,14 @@ For any $0<=R(S)<=sum_j E[delta_j | S]$, with these bounds after averaging the s
 $ E exp(R^2/(4L^2))<=2. $
 Here $j$ indexes the splits with multiplicity; no independence is needed. Empty sums give $R=0$.
 
-For the leading constant, write $p_x=binom(K,x)binom(q-K,i-x)/binom(q,i)$ and $l=floor(i K/q)$. With $a_x=(K-x)(i-x)p_x$, consecutive ratios give $(q x-i K)p_x=a_(x-1)-a_x$. Summing above $l$ and doubling yields $E|q X-i K|=2(K-l)(i-l)p_l$. For fixed $0<eta<1/4$, uniformly for $i/q,u in [eta,1-eta]$, this gives
-$ E delta = (sqrt(2/pi)+O_(eta) (1\/q)) c_i sqrt(u(1-u)). $
-Indeed with $sigma^2=i(q-i)u(1-u)/(q-1)$, Stirling's formula gives $p_l=(1+O_(eta) (1\/q))/sqrt(2pi sigma^2)$. The two numerator fractions are $i/q+e/K$ and $i/q-e/(q-K)$ for $e=l-i K/q$; the linear entropy terms cancel and the quadratic remainders cost $O_(eta) (1\/q)$ in the exponent. Also $(K-l)(i-l)=q sigma^2(1+O_(eta) (1\/q))$. For exterior $u$ use $E delta<=c_i sqrt(eta)$ and for exterior $i/q$ use $c_i/2$, summing to $O(sqrt(eta q))$ at the two ends. Finally $sum_i c_i=(pi+o(1))sqrt(q-1)$ by the Riemann integral of $1/sqrt(x(1-x))$ on the unit interval, with the same endpoint estimate. Take the large-$q$ limit before sending $eta$ to zero.
+For the leading constant, write $p_x=binom(K,x)binom(q-K,i-x)/binom(q,i)$ and $l=floor(i K/q)$. With $a_x=(K-x)(i-x)p_x$, consecutive ratios give $(q x-i K)p_x=a_(x-1)-a_x$. Summing above $l$ and doubling yields $E|q X-i K|=2(K-l)(i-l)p_l$. We use a uniform finite bound, including monochromatic populations:
+$ E delta <= sqrt(2/pi) sqrt(q/(i(q-i))) sqrt(u(1-u)) + 2(1/i+1/(q-i)). $
+
+Indeed put $a=l$, $b=i-l$, $c=K-l$, $d=q-K-i+l$. Then $0<=b c-a d=i K-q l<q$. For positive cells,
+$ p_l^2 dot 2 pi q a b c d <= K(q-K)i(q-i). $
+To see this, expand the factorials in $p_l$ by Stirling's formula. The correction $n!/(sqrt(2 pi n)(n/e)^n)$ decreases to one. Pair the four margins $K,q-K,i,q-i$ with $a,d,b,c$ respectively; all correction ratios are at most one, as is the reciprocal correction at $q$. The remaining exponential is at most one: its log before squaring is $sum_x x log(m_x/x)$ over the four cells, where $m_x$ is the product of the corresponding margins divided by $q$. Use $log t<=t-1$ and $sum_x m_x=q$.
+
+Since $(a d)^2<=a b c d$, we get $a d p_l<=sqrt(K(q-K)i(q-i)/(2 pi q))$. This last bound holds also for a zero cell, since then $a d=0$. Now $b c p_l<=a d p_l+q$, proving the estimate. The additive terms sum to $O(log q)$. The leading weights sum to at most $pi sqrt(q)$: the convex function $1/sqrt(x(1-x))$ at each $i/q$ is bounded by its average on the centred interval of length $1/q$, and its integral over the unit interval is $pi$.
 
 == One free layer
 
