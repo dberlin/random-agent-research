@@ -54,4 +54,6 @@ For the isolated case, `OriginBoard.lean` bounds the compatible complementary bl
 
 `OriginConflict.lean` and `OriginSymmetry.lean` check that each of the `2^18` interior assignments either gives a path between the red poles or is covered by a representative under an actual site permutation. `OriginTransfer.lean` transfers each witness and counts its start only once. `SevenOrigins.lean` labels any same-colour disjoint pair with a failed start as the two poles, so the argument covers arbitrary tables.
 
+`FiveOrigins.lean` proves that at least six pairs on five sites start monochromatic two-swap paths to disjoint pairs. `Junctions.lean` counts common starts for the two arms in a product colouring: at least 40 for five plus seven sites and 35 for seven plus seven sites. These counts are for intact products.
+
 Build with `lake build`. `Axioms.lean` prints the dependencies and the two prefix extension statements.

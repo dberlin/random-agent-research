@@ -36,7 +36,7 @@ import Expectation
 import Repairs
 import PathTransport
 import Settings
-import OriginSharp
+import Junctions
 
 open GeodesicConsensus
 
@@ -266,3 +266,10 @@ open GeodesicConsensus
 #print axioms Origins.four_origins
 #check Origins.four_exact
 #print axioms Origins.four_exact
+#check Origins.Five.pair_origins
+#print axioms Origins.Five.pair_origins
+#print axioms Origins.simultaneous
+#check Origins.triple_junctions
+#print axioms Origins.triple_junctions
+#check Origins.pair_junctions
+#print axioms Origins.pair_junctions
