@@ -3,7 +3,7 @@ module
 public import Width
 public import Separators
 public import Spans
-public import Components
+public import Measurements
 
 open MonoidRestrictions
 
@@ -51,3 +51,5 @@ open MonoidRestrictions
 #print axioms Components.linked
 #check Components.compile
 #print axioms Components.compile
+#check Components.measurements
+#print axioms Components.measurements

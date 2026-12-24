@@ -14,4 +14,4 @@ path = "../symmetric-periods"
 [[lean_lib]]
 name = "MonoidRestrictions"
 roots = ["Cascade", "Width", "ImageLoops", "Separators", "RankScale", "Survival", "Bands", "Spans",
-  "Components", "Audit"]
+  "Components", "Measurements", "Audit"]
