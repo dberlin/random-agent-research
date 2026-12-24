@@ -68,7 +68,9 @@ Theorems 3 and 4 have paper proofs; their formalizations are partial. `Band.lean
 
 `OneLayer.lean` couples only at the intermediate deletion vertices. `Reference.paired_order` reconstructs both physical flips of each pair and charges one split per pair. `Reference.one_layer` proves the one-layer exponential estimate in Theorem 3 with denominator `32(r+1)` and no additive loss.
 
-`ParityDeficit.lean` proves the deterministic part of the matching example. For any marked set, `MarkedParity.lower` bounds the absolute imbalance by the deficit in even dimension and by the deficit plus one in odd dimension. A potential changes only on silent edges, by at most one per edge. The hypergeometric lower tail and the passage to sharp moment orders remain to formalize.
+`ParityDeficit.lean` proves the deterministic part of the matching example. For any marked set, `MarkedParity.lower` bounds the absolute imbalance by the deficit in even dimension and by the deficit plus one in odd dimension. A potential changes only on silent edges, by at most one per edge.
+
+`SignTail.lean` and `RandomMarks.lean` give an alternative to estimating individual hypergeometric atoms. Average over independently marked sites, then fix one marked set for the entire start layer. `MarkedParity.witness` gives a lower tail of at least `exp(-2Nt²)` for `2D+3 ≥ Nt/8` when `0 < t ≤ 1` and `Nt² ≥ 8`. The table may depend on the threshold. The passage to sharp moment orders remains to formalize.
 
 `Settings.lean` gives the conditional law on changing settings, a distinct null tag and the common-reference second moment at most `4H`. `Settings.telescope` and `Settings.exceptional` give the sum of level charges and the `64H²` exception bound from the group estimate. General exchange-Lipschitz tails, sharp asymptotic first moments, the group estimate and buffer routing with its two distinct conditional averages remain to formalize.
 

@@ -51,6 +51,7 @@ public import ZigTransfer
 public import TwoLayers
 public import OneLayer
 public import ParityDeficit
+public import RandomMarks
 
 @[expose] public section
 
@@ -384,3 +385,7 @@ open GeodesicConsensus
 #print axioms MarkedParity.band
 #check MarkedParity.lower
 #print axioms MarkedParity.lower
+#check SignTail.large
+#print axioms SignTail.large
+#check MarkedParity.witness
+#print axioms MarkedParity.witness
