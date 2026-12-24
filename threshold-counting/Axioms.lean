@@ -20,6 +20,13 @@ import RationalWidth
 import GaussianWidth
 import SelectionWidth
 import PhaseWidth
+import BudgetWidth
+
+#print axioms ThresholdCounting.ProductPanel.BudgetPath.bounds
+#check ThresholdCounting.ProductPanel.BudgetPath.tolerance_bits
+#print axioms ThresholdCounting.ProductPanel.BudgetPath.tolerance_bits
+#check ThresholdCounting.ProductPanel.BudgetPath.list_length
+#print axioms ThresholdCounting.ProductPanel.BudgetPath.list_length
 
 #print axioms ThresholdCounting.Fits.fract
 #print axioms ThresholdCounting.precision_width

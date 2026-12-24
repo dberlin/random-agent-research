@@ -34,6 +34,8 @@ Theorem 3 compresses local products by comparing continuations of smaller scope.
 
 `PhaseWidth.lean` bounds the precision chosen from the rational tolerance, the Machin sums, the angle after reducing arbitrary signed turns, and both the running Taylor sum and the next term. `PhaseWidth.turn_bits` gives a polynomial bound on the combined binary length of the contracted rational output.
 
+`BudgetWidth.lean` bounds the tolerance payload and list length along the recursion, including the initial panel and singleton descendants. `BudgetPath.list_length` uses the logarithm of the reciprocal tolerance, not the binary length of its denominator.
+
 Still needed for both full running-time theorems: end-to-end bit-operation bounds, including sampler construction, phase generation, operation counts and bit costs per recursive call.
 
 ## Checks
