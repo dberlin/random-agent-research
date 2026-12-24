@@ -13,7 +13,7 @@ variable {n h N a c D : ℕ}
 /-- The original index of a block retained after deleting the first `h` blocks. -/
 def offset (e : n = h + N) (j : Fin N) : Fin n := ⟨h + j.val, by omega⟩
 
-private theorem layer_exists (le : a ≤ n) : ∃ s : Cube (Fin n), (sites s).card = a := by
+theorem layer_exists (le : a ≤ n) : ∃ s : Cube (Fin n), (sites s).card = a := by
   obtain ⟨S, _, hs⟩ := exists_subset_card_eq (s := (univ : Finset (Fin n))) (by simpa using le)
   refine ⟨(sitesEquiv n).symm S, ?_⟩
   change ((sitesEquiv n) ((sitesEquiv n).symm S)).card = a

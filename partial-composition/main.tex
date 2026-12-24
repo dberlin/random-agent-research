@@ -656,7 +656,7 @@ Let $F$ denote the composition of $f$ with these blocks. For either convention, 
 The minimum is over integers and the empty maximum is zero. Equivalently, $b(F)$ is within constant factors of the largest ordinary composition degree on two opposite layers, and of the bounded approximate degree of $f$ charging a multilinear monomial on $S$ the cost $\sum_{i\in S}w_i$.
 \end{thmweighted}
 
-For a gap threshold with boundaries $a,b$ just the boundary pair suffices. Thus a gap can allow expensive blocks to be ignored, whereas an adjacent pair allows no deletion. We prove the theorem in four steps.
+For a gap threshold with boundaries $a,b$ just the boundary pair suffices. Thus a gap can allow expensive blocks to be ignored, whereas an adjacent pair allows no deletion. In fact the formula itself gives a common cutoff: delete exactly the costs strictly above its value. Every opposite pair, even after projection, then costs at most $5/4$ times that value. The factor is best possible for this rule.
 
 \paragraph{A lower bound from adjacent layers.}
 For any partial outer function let $S_w$ have legal negative rows and legal positive columns, with entry $w_i$ at neighbors differing at $i$ and zero otherwise. Then $b(F)\gtrsim\|S_w\|$. Indeed, let $Q$ approximate the ordinary composition in degree $d$. On the tensor product of the spaces in Lemma~\ref{le:wave} let $B$ be the sum of the operators $A_i$ acting on their respective factors. Every unit-vector matrix coefficient of $e^{itB}M_Qe^{-itB}$ is bounded by one and has frequency at most $d$, by adding the bandwidths in each monomial. The complex growth bound of Lemma~\ref{le:extract} and Cauchy's estimate at radius $1/d$ give $\|[B,M_Q]\|\le ed$ (degree zero is immediate).
@@ -723,14 +723,25 @@ Enlarge $W'$ to at least one if necessary ($W\ge1$ by Cauchy--Schwarz). Globally
 
 The entries of $I-\chi_x\chi_x^*/2$ are affine in $x,\bar x$, so $2q-1$ has total absolute frequency at most $2(T-1)$. Average independently over multiplication of each $x_i$ by $w_i$-th roots of unity and over inversion. This preserves all promises and retains only frequencies $w_i k_i$ in each coordinate. Evenness and the Chebyshev identity give a real polynomial in $t_i$ of weighted degree $O(W)$, bounded on the entire real cube. Substitute the inner approximants. Defined legal blocks have the required signs, and resolving any subset of wildcards preserves a forced answer. This proves the vector upper bound.
 
-\paragraph{One witness for all layers.}
-First consider a gap threshold with boundaries $k,k+s$, oriented so $2k+s\le n$. Ignore any $h<s$ leading coordinates; the remaining counts obey $a\le k$ or $b\ge r=k+s-h$. Put $t=s-h$ and $v=w_{>h}$. Factor $1/(b-a)$ by the two functions
-\[
- z^{k-a+(t-1)/2},\qquad z^{b-r+(t-1)/2}\quad\text{in }L^2[0,1].
-\]
-On differing bits $X_i,Y_i$ we want the additional factor $Y_i-X_i$. Give each zero bit scale $\sqrt{p_i}$ and each one bit scale $1/\sqrt{p_i}$, negating the zero scale on the higher-count side. Take $p_i=1$ on the first $r$ coordinates and $p_i=cv_i$ thereafter, $c=\sqrt{r/\sum_{i>r}v_i^2}$, omitting the tail if empty. Summing over disagreements gives one. The cost is $O(M_v(r)/t)$: squared integral norms are at most $1/t$, and $b/(2(b-r)+t)\le r/t$ controls the higher side's one bits. Thus each ordinary two-layer degree is bounded by a constant times its minimized expression, proving the gap assertion and bounding $D$ by the formula.
+\paragraph{A sharp common cutoff.}
+Let $B$ be the maximum of the minima in Theorem~1$'$. There is nothing to prove if there are no opposite pairs. For the upper bound choose $h=\#\{i:w_i>B\}$, $N=n-h$ and $v=w_{>h}$, independently of any approximating polynomial. Fix an opposite pair $a<b$, put $g=b-a$, $r=\min(b,n-a)$ and choose a minimizing deletion $j<g$. Its numerator is at most $(g-j)B$. Since $r\ge g$, the terms from $j+1$ through $g$ alone would exceed that budget if $h\ge g$. Hence $h<g$.
 
-Return to the common deletion and $(*)$. Let $a,b$ be the counts of the negative and positive strings, respectively, not necessarily in increasing order. We give finite real vectors whose inner product is $1/(b-a)$ whenever $|b-a|\ge\delta>0$. Put $L=\lceil\delta/2\rceil$ and $q_j=1/(b-j)$ if $|b-j|\ge L$, zero otherwise. For $0\le j<N+L$ use the two-coordinate blocks
+If $j\le h$, deleting the extra $h-j$ terms saves at least $(h-j)B$ and cannot increase the square root. Otherwise put $d=j-h$, $G=g-j$ and $t=(G+d)/G$. Restoring $d$ terms costs at most $dB$ in the leading sum. The tail sum of squares is unchanged and its multiplier grows by $\sqrt{(r-h)/(r-j)}\le\sqrt t$. Thus
+\[
+ \frac{M_v(r-h)}{g-h}\le B\frac{t-1+\sqrt t}{t}\le\frac54 B,
+\]
+where the last inequality is $(\sqrt t-2)^2\ge0$.
+
+Project the layers as before. For projected counts $x,y$ the gap increases from $g-h$ to $y-x$, while the radius increases from $r-h$ to $\min(y,N-x)$ by at most the same amount. The ratio $M_v(q)/q$ is nonincreasing for positive integer $q$: both the prefix average and the square root of the tail sum of squares divided by $q$ decrease. Since the radius starts at least as large as the gap, we get
+\[
+ M_v(\min(y,N-x))\le\tfrac54 B(y-x). \tag{**}
+\]
+The same argument at any fixed deletion shows that moving either original boundary outward can only decrease the minimized ratio. This proves the boundary assertion for gap thresholds.
+
+For sharpness take layers $0,4$ and three weights $k+1$ followed by $1+k^2$ unit weights, $k\ge1$. At deletion $j\in\{0,1,2,3\}$ the numerator is $(3-j)(k+1)+1+k\sqrt{4-j}$. Thus $B=k+1$ by taking $j=3$, whereas the strict cutoff deletes nothing and costs $(5B-1)/4$. This tests the specified rule, not the best choice of a common deletion.
+
+\paragraph{One witness for all layers.}
+Let $a,b$ be the counts of the negative and positive strings, respectively, not necessarily in increasing order. We give finite real vectors whose inner product is $1/(b-a)$ whenever $|b-a|\ge\delta>0$. Put $L=\lceil\delta/2\rceil$ and $q_j=1/(b-j)$ if $|b-j|\ge L$, zero otherwise. For $0\le j<N+L$ use the two-coordinate blocks
 \[
  U_a(j)=\frac{\mathbf 1_{\{a\le j<a+L\}}}{L}
  \left(1,\frac{a+L-1-j}{L}\right),\qquad
@@ -739,17 +750,17 @@ Return to the common deletion and $(*)$. Let $a,b$ be the counts of the negative
 Since $|b-a|\ge 2L-1$, no reciprocal in the row window is cut off. Write $F_j=-(a+L-j)q_j/L$. In the window the block inner product equals $F_{j+1}-F_j$: use $q_j-q_{j+1}=-q_jq_{j+1}$ except at the last site, where the second row coordinate vanishes. Summing gives $q_a$.
 
 The row squared norm is at most $2/L$. Each column block contributes at most $2q_j^2$, and each of the two tails contributes at most $\sum_{k\ge L}k^{-2}\le L^{-2}+L^{-1}\le 2/L$ to $\sum_j q_j^2$. Scaling rows by $\sqrt2$ and columns by $1/\sqrt2$ bounds both squared norms by $4/L\le8/\delta$.
-For counts at most $2m$, use the same bit scales as above with $m$ in place of $r$, negating the positive side's zero scale. The signed sum over disagreements is $b-a$, which cancels the reciprocal. Before the scalar factor the cost is at most
+For counts at most $2m$ give zero bits scale $\sqrt{p_i}$ and one bits scale $1/\sqrt{p_i}$, negating the zero scale on the positive side. Put $p_i=1$ on the first $m$ coordinates and $p_i=cv_i$ thereafter, with $c=\sqrt{m/\sum_{i>m}v_i^2}$ when the tail is nonempty. The signed sum over disagreements is $b-a$, which cancels the reciprocal. Before the scalar factor the cost is at most
 $\sum_{i\le m}v_i+c\sum_{i>m}v_i^2+2m/c\le3M_v(m)$,
-so each string costs at most $24M_v(m)/\delta$ on this rectangle.
+omitting both terms involving $c$ if the tail is empty. Thus each string costs at most $24M_v(m)/\delta$ on this rectangle.
 
 Use separate orthogonal slots for disjoint rectangles of opposite pairs, extending vectors by zero outside each side. Split at $N/2$. For comparisons within the upper half count zeros instead. Within either half, for dyadic $1\le m\le N/2$ split the available counts into bands
 \[
  H=[m,2m),\qquad J=[m/2,m),\qquad K=[0,m/2).
 \]
-Use $H\times H,H\times J,J\times H$ and $H\times K,K\times H$, intersected with the corresponding negative and positive counts. The larger count determines the scale uniquely. In the first three rectangles $(*)$ permits $\delta\gtrsim M_v(m)/D$: for $m\le r$ we have $M_v(m)\le2M_v(r)$ by bounding $\sqrt{m\sum_{m<i\le r}v_i^2}$ by $\sum_{i\le r}v_i$ using monotonicity. Each string participates at only constantly many such scales.
+Use $H\times H,H\times J,J\times H$ and $H\times K,K\times H$, intersected with the corresponding negative and positive counts. The larger count determines the scale uniquely. In the first three rectangles $(**)$ permits $\delta\gtrsim M_v(m)/B$: for $m\le r$ we have $M_v(m)\le2M_v(r)$ by bounding $\sqrt{m\sum_{m<i\le r}v_i^2}$ by $\sum_{i\le r}v_i$ using monotonicity. Each string participates at only constantly many such scales.
 
-In the last two rectangles take $\delta=m/2$. If $m_0$ is the first nonempty such scale on that half, $(*)$ gives $M_v(m_0)\lesssim Dm_0$. Since $v_1\le KD$, this gives $\sum v_i^2=O(D^2m_0)$ by splitting at $m_0$. Thus $M_v(m)/m\le 2\|v\|_2/\sqrt m=O(D\sqrt{m_0/m})$, summable even for a string occurring at every larger scale. For the two cross-half rectangles use $m=N$: the radius in $(*)$ is at least $N/2$, so the total weight is at most twice its leading sum. These slots also cost $O(D)$. Each opposite pair shares exactly one slot. Ignoring the deleted bits therefore gives a witness of cost $O(D)$ on the original promise. The vector bound proves the theorem for both conventions.
+In the last two rectangles take $\delta=m/2$. If $m_0$ is the first nonempty such scale on that half, $(**)$ gives $M_v(m_0)\lesssim Bm_0$. Since $v_1\le B$, this gives $\sum v_i^2=O(B^2m_0)$ by splitting at $m_0$. Thus $M_v(m)/m\le 2\|v\|_2/\sqrt m=O(B\sqrt{m_0/m})$, summable even for a string occurring at every larger scale. For the two cross-half rectangles use $m=N$: the radius in $(**)$ is at least $N/2$, so the total weight is at most twice its leading sum. These slots also cost $O(B)$. Each opposite pair shares exactly one slot. Ignoring the deleted bits therefore gives a witness of cost $O(B)$ on the original promise. Together with $B\lesssim D$ and the restriction lower bound this proves the theorem for both conventions.
 
 Finally replace block $i$ by parity on $w_i$ bits. Its degree is $w_i$ by orthogonality. Substitution and averaging over uniform parity fibres identify ordinary composition degree exactly with weighted bounded degree: only products of complete blocks survive averaging. This gives the last equivalence.
 \hfill$\square$
@@ -1133,7 +1144,7 @@ For Theorem~1$'$, \texttt{Spectral.weighted\_adjacency} in \texttt{WeightedLower
 
 \texttt{Weighted.formula\_lower} in \texttt{WeightedDeletion.lean} proves the full lower bound of Theorem~1$'$ for both conventions. It suffices that the layers used in the maximum have constant opposite labels; other inputs are unrestricted. The proof passes from \texttt{Weighted.pair\_witness} to disjoint groups of physical blocks, including the final remainder. The lemma \texttt{common\_deletion} proves $(*)$ simultaneously for all projected pairs with $K=3^{12}\cdot32768$. Instead of the central average the formal proof uses the legal law for all negative signs: \texttt{avg\_close} bounds the change from any other sign choice by $1/16$, leaving margin at least $1/4$ before cubic amplification.
 
-For the upper bound, \texttt{Window.rectangle\_witness} in \texttt{WeightedCauchy.lean} proves the disagreement identity and the $24M_v(m)/\delta$ cost on one rectangle. The lemma \texttt{reflectionWalk\_test} checks the averaging test under its subspace and witness hypotheses. The global rectangle estimates, construction of the phase witnesses and conversion to bounded polynomials are not yet formalized. Theorem~1$''$ remains a paper proof.
+For the upper bound, \texttt{Weighted.formula\_projection} proves $(**)$ and \texttt{formula\_boundary} the exact gap reduction. The theorem \texttt{SharpCut.sharp} rules out every smaller constant for the strict cutoff. The lemma \texttt{Window.rectangle\_witness} proves the disagreement identity and the $24M_v(m)/\delta$ cost on one rectangle. The lemma \texttt{reflectionWalk\_test} checks the averaging test under its subspace and witness hypotheses. The global rectangle estimates, construction of the phase witnesses and conversion to bounded polynomials are not yet formalized. Theorem~1$''$ remains a paper proof.
 
 For Theorem~1$'''$, \texttt{filterPack} in \texttt{FilterPack.lean} proves the common price inequality for finite option sets, including ties. The signed measure, sparse witness and application to rounding maps are paper proofs. For Theorem~2$''$, \texttt{Secret.Family.amplify\_slots} checks the transfer for a general slot decoder, charging each signed correction by its first possible degree. The new choice of decoder, moment estimates and schedule are not checked. The product-law estimates in Section~\ref{sec:law}, including the Gaussian limit and converse, are paper proofs.
 

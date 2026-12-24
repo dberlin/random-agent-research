@@ -64,7 +64,7 @@ def layerCost (w : Fin n → ℕ) (a c : ℕ) : ℝ :=
 def formula (f : Promise (Cube (Fin n))) (w : Fin n → ℕ) : ℝ :=
   (insert 0 ((layerPairs f).image fun z => layerCost w z.1 z.2.1)).max' (insert_nonempty _ _)
 
-private theorem threshold (w : Fin n → ℕ) (order : Antitone w) (B : ℕ) :
+theorem threshold {α : Type} [LinearOrder α] (w : Fin n → α) (order : Antitone w) (B : α) :
     ∃ h ≤ n, (∀ i : Fin n, i.val < h → B < w i) ∧ (∀ i : Fin n, h ≤ i.val → w i ≤ B) := by
   have existsCut : ∃ k : ℕ, ∀ i : Fin n, k ≤ i.val → w i ≤ B :=
     ⟨n,fun i e => (i.isLt.not_ge e).elim⟩
