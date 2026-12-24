@@ -12,7 +12,7 @@ variable {X Y I J F K : Type} [Field F] [Field K] [Fintype I] [Fintype J]
 
 /-- Transfer a maximal minor by first selecting independent columns,
     then independent rows on those columns. -/
-private theorem rank_le_of_minors (A : Matrix I J F) (B : Matrix I J K)
+theorem rank_le_of_minors (A : Matrix I J F) (B : Matrix I J K)
     (keep : ∀ (L : Type) [Fintype L] [DecidableEq L] (u : L → I) (v : L → J),
       (A.submatrix u v).det ≠ 0 → (B.submatrix u v).det ≠ 0) : A.rank ≤ B.rank := by
   obtain ⟨L, v, hv, sv, lv⟩ := exists_linearIndependent' F A.col
