@@ -36,7 +36,7 @@ import Expectation
 import Repairs
 import PathTransport
 import Settings
-import OriginSymmetry
+import SevenOrigins
 
 open GeodesicConsensus
 
@@ -252,3 +252,10 @@ open GeodesicConsensus
 #print axioms Origins.Check.move_ok
 #check Origins.Check.represented
 #print axioms Origins.Check.represented
+#print axioms Origins.Check.raw_size
+#print axioms Origins.Check.triple_size
+#print axioms Origins.Check.transfer
+#check Origins.Check.blocked_count
+#print axioms Origins.Check.blocked_count
+#check Origins.seven_origins
+#print axioms Origins.seven_origins
