@@ -63,6 +63,7 @@ public import SettingSum
 public import BufferLaw
 public import BufferLaunch
 public import PacketRoute
+public import PacketReplay
 
 @[expose] public section
 
@@ -460,3 +461,9 @@ open GeodesicConsensus
 #print axioms Segment.fallback
 #check Segment.finish
 #print axioms Segment.finish
+#check Reference.Switch.Next.agree
+#print axioms Reference.Switch.Next.agree
+#check Reference.Switch.Packet.success
+#print axioms Reference.Switch.Packet.success
+#check Reference.Switch.Packet.failure_route
+#print axioms Reference.Switch.Packet.failure_route
