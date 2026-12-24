@@ -57,6 +57,7 @@ public import GroupEdges
 public import ExchangeTail
 public import TagMoments
 public import SettingFlow
+public import SettingCharge
 
 @[expose] public section
 
@@ -418,3 +419,7 @@ open GeodesicConsensus
 #print axioms Reference.Switch.setting_gap
 #check Reference.Switch.setting_coupling
 #print axioms Reference.Switch.setting_coupling
+#check Reference.conditional_power
+#print axioms Reference.conditional_power
+#check Reference.Switch.setting_moment
+#print axioms Reference.Switch.setting_moment
