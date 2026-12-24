@@ -3,6 +3,7 @@ module
 public import Width
 public import Separators
 public import Spans
+public import Components
 
 open MonoidRestrictions
 
@@ -46,3 +47,7 @@ open MonoidRestrictions
 #print axioms RankScale.sparse
 #check RankScale.separated
 #print axioms RankScale.separated
+#check Components.linked
+#print axioms Components.linked
+#check Components.compile
+#print axioms Components.compile
