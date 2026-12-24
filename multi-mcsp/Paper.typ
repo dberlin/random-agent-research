@@ -127,7 +127,7 @@ A match on $u$ bits costs at most $2+2u$ gates: start at true and conjoin signed
 
 For example, take $G$ cubic, $b=n$ and the shortest name and tag lengths. The joint cost is of order $n^3$, while the selector costs $O(n^2 log n)$. The joint test at $m+n k$ still asks exactly whether $tau(G)<=k$. Its selector at that same budget accepts every sufficiently large instance. This is a polynomial-size total truth table, not a promise about the values at unused addresses.
 
-*Formal statements.* `Multi.Clone.joint` and `count` prove the joint threshold equivalence and edge count. `Multi.Clone.selector` constructs a one-output program at the displayed bound; `lookup` identifies its answer with the matching original column, or zero if none matches. `Multi.Counting.single` proves the finite factorial sum bound in Theorem 8. The graph constructions and asymptotic estimates of Theorems 6–8 are paper proofs.
+*Formal statements.* `Multi.Clone.joint` and `count` prove the joint threshold equivalence and edge count. `Multi.Clone.selector` constructs a one-output program at the displayed bound; `lookup` identifies its answer with the matching original column, or zero if none matches.
 
 #pagebreak()
 == Even arbitrary reordering can lose the cover test
@@ -194,6 +194,8 @@ Indeed, remove duplicate gate functions and label the gates arbitrarily. An auto
 The logarithm of $m! (h!)^9$ is $(m+(3n)/2)log n+O(n)$. Hence the fraction of pairs below $m+(3n)/2-(C n)/(log n)$ is at most $2^(-c n)$ for sufficiently large constant $C$ and some $c>0$. By Markov's inequality at most a $2^(-c n/2)$ fraction of permutations have more than a $2^(-c n/2)$ fraction of exceptional yes graphs. Counting the $m!$ permutations of the fixed no graph alone gives its lower bound. Counting just one cheapest ordering per yes graph gives the final lower bound. The reference orders attain the matching upper bounds. #h(1fr) $square$
 
 Thus no common size threshold can separate the two classes in a typical common order, or in the reference order. The counting argument does not efficiently produce an expensive yes graph. It does not exclude graph-dependent thresholds or other encodings.
+
+*Formal statements.* `Multi.Counting.single` proves the factorial sum bound. `Multi.OrderReversal.selector_tails` proves all three finite lower tails for the addressed columns, for any distinct family of simple graphs indexed by the nine matchings and any fixed comparison list as above. It derives injectivity of the addressed functions. `dyadic` supplies explicit cutoffs. The graph constructions, upper bounds and asymptotic comparison in Theorems 6–8 remain paper proofs.
 
 #pagebreak()
 == What recovering the order costs
