@@ -2,7 +2,7 @@ module
 
 public import Width
 public import Separators
-public import Bands
+public import Spans
 
 open MonoidRestrictions
 
@@ -40,3 +40,9 @@ open MonoidRestrictions
 #print axioms RankScale.edge_price
 #check RankScale.select
 #print axioms RankScale.select
+#check RankScale.near_read
+#print axioms RankScale.near_read
+#check RankScale.sparse
+#print axioms RankScale.sparse
+#check RankScale.separated
+#print axioms RankScale.separated
