@@ -106,7 +106,9 @@ Theorems 3 and 4 have paper proofs; their formalizations are partial. `Band.lean
 
 `LayoutMean.lean` proves `Reference.layout_moment`: a uniform bound for each fixed layout transfers to the physical starting layer after conditioning on the observed start.
 
-`LaunchSite.lean` identifies the physical change event by exposing the launch site beside its buffer. `LaunchSite.price` bounds the null mass conditional on the original start, allowing the current exterior to differ. Applying this to the schedule and proving the sharp asymptotic first moments remain to formalize.
+`LaunchSite.lean` identifies the physical change event by exposing the launch site beside its buffer. `LaunchSite.price` bounds the null mass conditional on the original start, allowing the current exterior to differ.
+
+`BankLaunch.lean` proves `Bank.launches` for every physical start and every compatible active weight. It charges the actual length of each packet, including a short final packet. Combining the two charges and proving the sharp asymptotic first moments remain to formalize.
 
 `Origins.seven_origins` in `SevenOrigins.lean` proves that every binary colouring of the triples of a seven-element type has at least 18 distinct starts of monochromatic three-swap paths to disjoint triples. `OriginSharp.lean` proves equality for parity on any three marked sites (`parity_exact`) and the complementary four-set result (`four_origins`, `four_exact`). The physical flip bounds in dimensions 12, 14 and 16 are separate.
 

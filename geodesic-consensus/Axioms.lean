@@ -72,6 +72,7 @@ public import PacketCuts
 public import PacketBank
 public import LayoutMean
 public import LaunchSite
+public import BankLaunch
 
 @[expose] public section
 
@@ -519,3 +520,5 @@ open GeodesicConsensus
 #print axioms Reference.LaunchSite.event
 #check Reference.LaunchSite.price
 #print axioms Reference.LaunchSite.price
+#check Reference.Bank.launches
+#print axioms Reference.Bank.launches
