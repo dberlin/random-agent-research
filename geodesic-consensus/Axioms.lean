@@ -70,6 +70,7 @@ public import ActiveOrder
 public import ActivePacket
 public import PacketCuts
 public import PacketBank
+public import LayoutMean
 
 @[expose] public section
 
@@ -509,3 +510,7 @@ open GeodesicConsensus
 #print axioms Reference.Bank.bill
 #check Reference.Bank.moment
 #print axioms Reference.Bank.moment
+#check Reference.conditional_shift
+#print axioms Reference.conditional_shift
+#check Reference.layout_moment
+#print axioms Reference.layout_moment

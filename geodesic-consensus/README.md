@@ -102,7 +102,9 @@ Theorems 3 and 4 have paper proofs; their formalizations are partial. `Band.lean
 
 `PacketCuts.lean` partitions `k` pairs into at most `P` nonempty packets whenever `k ≤ P*b`, with no padding in the final packet. `Cuts.length` counts exactly `2*k` active flips and `Cuts.price` bounds the total inverse scale by the two population sums.
 
-`PacketBank.lean` installs the packets in an arbitrary physical layout. `Bank.schedule` proves that entry and exit words agree across changes of buffer. `Bank.bill` and `Bank.moment` give the active flip and mismatch bounds for that layout. Averaging over layouts on the physical starting layer and the sharp asymptotic first moments remain to formalize.
+`PacketBank.lean` installs the packets in an arbitrary physical layout. `Bank.schedule` proves that entry and exit words agree across changes of buffer. `Bank.bill` and `Bank.moment` give the active flip and mismatch bounds for that layout.
+
+`LayoutMean.lean` proves `Reference.layout_moment`: a uniform bound for each fixed layout transfers to the physical starting layer after conditioning on the observed start. Identifying the packet launches in this average and proving the sharp asymptotic first moments remain to formalize.
 
 `Origins.seven_origins` in `SevenOrigins.lean` proves that every binary colouring of the triples of a seven-element type has at least 18 distinct starts of monochromatic three-swap paths to disjoint triples. `OriginSharp.lean` proves equality for parity on any three marked sites (`parity_exact`) and the complementary four-set result (`four_origins`, `four_exact`). The physical flip bounds in dimensions 12, 14 and 16 are separate.
 
