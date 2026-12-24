@@ -15,7 +15,7 @@ and common factor spaces for slice rank]
 
 24 December 2026]
 
-*Abstract.* For $s$ tensors of fixed order, one box of original coordinates preserves every rank defined by a family of partitions, truncated at $q$, for all linear combinations over all field extensions. Its sides are linear in $s$ and polynomial in $q$. Even the feasible lists of fewer than $q$ partitions are unchanged. With linear decoding one may also prescribe every singleton factor. A single ground-field space on each axis captures the essential singleton factors over all extensions. The proof separates tensors from sums of subspaces generated on overlapping sets of axes. It gives the exact restriction bounds asked for in Karam's Conjectures 11.2, 11.4 and 11.5.
+*Abstract.* For $s$ tensors of fixed order, one box of original coordinates preserves every rank defined by a family of partitions, truncated at $q$, for all linear combinations over all field extensions. Its sides are linear in $s$ and polynomial in $q$. Every decomposition on the box with fewer than $q$ terms extends to the original tensor without changing any observed factor value. Fixed linear maps extend all singleton factors. A single ground-field space on each axis captures the essential singleton factors over all extensions. The proof separates tensors from sums of subspaces generated on overlapping sets of axes. It gives the exact restriction bounds asked for in Karam's Conjectures 11.2, 11.4 and 11.5.
 
 For slice rank we obtain the sharp order. Write $r=d-1$ for order $d>=3$. The one-variable factors in all minimum decompositions of a tensor of slice rank $k$ span at most $binom(k+r-1,r)$ dimensions per axis. For simultaneous restriction the side bound is $s binom(q+r-1,r)$. Fixed linear maps decode the box to tables admitting exactly the original lists of prescribed one-variable factors of length below $q$. Examples from minimum covers of antichains show that the exponents and the linear dependence on $s$ are necessary over every field.
 
@@ -149,7 +149,7 @@ $ e_0=0, quad e_(n+1)=1+floor(n/2)e_n, quad C_r(q)=q^(r e_r). $
 *Theorem 7.* For $s$ tensors of order $d>=2$, put $r=d-1$. At every threshold $q>=1$ there is a box $S$ with sides at most $s C_r(q)$ such that, for every extension $E slash F$ and every $a in E^s$, the table $U=sum_j a_j T_j$ and its restriction have exactly the same feasible lists of length less than $q$. Thus, simultaneously for every nonempty family $R$,
 $ min(q,rho_R(U|_S))=min(q,rho_R(U)). $
 
-For example, the bounds in orders four and five are $s q^6$ and $s q^12$. The order-four assertion covers the two crossing cuts $12|34$ and $13|24$ together. No grouping of variables is required. Here we prescribe the partitions, not their individual factors.
+For example, the bounds in orders four and five are $s q^6$ and $s q^12$. The order-four assertion covers the two crossing cuts $12|34$ and $13|24$ together. No grouping of variables is required. Theorem 12 below goes from preserving the list of partitions to extending the very factors given on the box.
 
 Moreover the boxes can be chosen nested in $q$. Start with the entire domain for all sufficiently large thresholds. Descending from $q+1$ to $q$, apply Theorem 7 to the tensors already restricted to the current box. Feasibility for lists shorter than $q$ is preserved at both stages. The new box lies inside the previous one and satisfies the original bound at $q$, with no loss for nesting.
 
@@ -210,7 +210,7 @@ has rank at most $s C_r(q)$. Every kernel vector annihilates each selected profi
 
 == Decoding with prescribed singleton blocks
 
-*Theorem 11.* In Theorem 7 one can choose a box with the same side bound and linear sections of its coordinate restrictions, as in Theorem 2′. For every extension and combination, the original and decoded tables admit exactly the same lists of fewer than $q$ partitions with _every singleton factor prescribed_ on its original axis. The factors on larger blocks may change. The lists need not be minimal.
+*Theorem 11 (prescribed values).* In Theorem 7 one can choose a box with the same side bound and linear sections of its coordinate restrictions, as in Theorem 2′. For every extension and combination, the original and decoded tables admit exactly the same lists of fewer than $q$ partitions with _every singleton factor prescribed_ on its original axis and, simultaneously, every block factor prescribed on its own retained coordinates. The lists need not be minimal.
 
 *Proof.* On the current tables choose an oversized axis $i$. Take a nonzero ground-field functional $a$ supported on its active letters annihilating the space of Theorem 10, including all the profiles in its proof. Normalize $a_u=1$ at an active letter. For any combination $U$, put $Delta=sum_v a_v U_v$. We show that replacing each row $U_v$ by $U_v-b_v Delta$ for any vector $b$ preserves the required tests.
 
@@ -218,7 +218,19 @@ Suppose a realization is given at either endpoint. Form the row system $M$ from 
 
 We claim $Delta in L$. Otherwise take a functional $lambda$ vanishing on $L$ with $lambda(Delta)=1$. Project by $x mapsto x-lambda(x) Delta$. The image of $M$ is again a system of the same length: keep $L$ and project only the generators with scalar multipliers. This new space excludes $Delta$ and contains every $U_v-lambda(U_v) Delta$. Hence $v mapsto lambda(U_v)$ is a profile from Theorem 10. Its pairing with $a$ is both zero and $lambda(Delta)=1$, a contradiction.
 
-Express $Delta$ using only the adjustable terms. Adding or subtracting $b_v$ times their multipliers now moves the realization to the opposite endpoint without changing any singleton factor, including on the other axes. As in Theorem 2′, take $b$ to be the current section applied to the coordinate vector at $u$, delete $u$ from the active set, and update the section. Iterate, recomputing the space of profiles on the current tables. #h(1fr) $square$
+Express $Delta$ using only the adjustable terms. Adding or subtracting $b_v$ times their multipliers now moves the realization to the opposite endpoint without changing any singleton factor, including on the other axes. As in Theorem 2′, take $b$ to be the current section applied to the coordinate vector at $u$, delete $u$ from the active set, and update the section. The section identity gives $b_v=0$ at each surviving letter. Only factors containing $i$ change, and their corrections vanish whenever their $i$-coordinate survives, regardless of all other coordinates. Thus the move preserves each block's own restriction, in either direction. Iterate, recomputing the space of profiles on the current tables. #h(1fr) $square$
+
+== Extending a given decomposition
+
+*Theorem 12 (extension from the box).* Let $S$ and $D_i$ be the box and sections of Theorem 11. Put $S_B=product_(i in B) S_i$. Over any extension $E slash F$, let $U$ be any combination of the original tables. Suppose that on the box we are given
+$ U|_S = sum_(j=1)^ell product_(B in pi_j) a_(j,B), quad a_(j,B):S_B -> E, quad ell < q. $
+There are factors $u_(j,B)$ on the full blocks giving this same sum of products for $U$, with
+$ u_(j,B)|_(S_B) = a_(j,B) quad "for every" j,B. $
+For singleton blocks one can simultaneously take $u_(j,{i})=D_i a_(j,{i})$, extending the scalars of $D_i$ to $E$.
+
+*Proof.* First extend the given decomposition to the decoded table. Release one axis $i$ at a time. In each product apply $D_i$ along the unique block containing $i$. Every other factor is independent of that coordinate and passes unchanged through the linear combination. The resulting sum therefore agrees with the decoded table on the enlarged domain: this table agrees with $U$ on the box and its fibres are fixed by the sections. No observed value changes. After all axes have been released, use Theorem 11 backwards, prescribing the resulting singleton functions everywhere and the original data $a_(j,B)$ on each $S_B$. This gives the required realization of $U$. #h(1fr) $square$
+
+In particular, for the crossing cuts $12|34$ and $13|24$, all four supplied matrices extend together, entry for entry on their respective submatrices. There is no requirement that the extensions of the larger factors be linear functions of the supplied matrices, or that a lift be unique.
 
 = Formal statements
 
@@ -231,6 +243,8 @@ The accompanying Lean files use coefficient tables, lists of labelled slices and
 In `SliceCore.Block`, `simultaneous_over` proves the subfield version of Lemma 8 by successive one-axis operations. `avoid_directions` uses the equivalent finite-exception argument on lines, via eigenvalues. `universal_row` proves the deletion form of Lemma 9, with `amalgam`, `transfer_failure` and `row_capacity` handling the fields and the tuple count. `restore` fills in the factors. In `SliceCore.Block.Rectangular`, `pattern_box` and `family` prove Theorem 7 for unequal axes; `threshold`, `exact_extensions` and `high_family` give its rank consequences. `nested` makes the boxes increasing.
 
 `SliceCore.Block.Rectangular.uniform_factors` proves Theorem 10. Instead of comparing polynomial coefficients, `coefficient_bound` counts independent ground-field extractions of profiles. `scalar_tower` extends the extraction operators coefficientwise to series, providing an infinite subfield over which they are linear. `envelope` returns the common space. `rigid_cut` and `SliceCore.Block.Rectangular.rigid_sections` prove the two-way step and Theorem 11.
+
+`SliceCore.Block.Rectangular.trace_lift` proves Theorem 12. A factor in `LocalFactors` is written on the ambient product and may use only its named coordinates. The hypothesis tests the sum only on the retained box. A factor given just on its own subbox can be represented by setting it to zero elsewhere. The conclusion fixes its values whenever its own coordinates are retained.
 
 #heading(numbering: none)[References]
 

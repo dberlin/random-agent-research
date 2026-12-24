@@ -9,11 +9,13 @@ open Classical
 variable {I V F : Type} [Field F] {l : ℕ}
 
 /-- A realization with all singleton factors prescribed, including those off the cut axis. -/
-def Rigid (U : Table I V F) (p : Fin l → Pattern I) (f : Fin l → I → V → F) : Prop :=
+def Rigid (U : Table I V F) (p : Fin l → Pattern I) (f : Fin l → I → V → F)
+    (S : I → Finset V) (trace : Fin l → Finset I → Table I V F) : Prop :=
   ∃ factors : Fin l → Finset I → Table I V F,
     (∀ j B, B ∈ (p j).parts → On B (factors j B)) ∧
     (∀ x, U x = ∑ j, ∏ B ∈ (p j).parts, factors j B x) ∧
-    ∀ j i, {i} ∈ (p j).parts → ∀ x, factors j {i} x = f j i (x i)
+    (∀ j i, {i} ∈ (p j).parts → ∀ x, factors j {i} x = f j i (x i)) ∧
+    ∀ j B, B ∈ (p j).parts → ∀ x, (∀ i ∈ B, x i ∈ S i) → factors j B x = trace j B x
 
 /-- Discard terms whose row multiplier is a prescribed scalar. -/
 private def adjustable {A : Finset I} (G : System A V F l) : System A V F l where
@@ -94,7 +96,9 @@ theorem rigid_cut [Fintype I] [Fintype V] {q : ℕ} {U : Table I V F} (s : I) (a
       ∀ H : Table I V F, On (Finset.univ.erase s) H → H ∉ G.space → ∀ y : V → F,
         (∀ v, rows s U v - y v • H ∈ G.space) → a ⬝ᵥ y = 0)
     (hl : l < q) (p : Fin l → Pattern I) (f : Fin l → I → V → F) :
-    Rigid U p f ↔ Rigid (Proxy.along s (Proxy.cut a b) U) p f := by
+    ∀ (S : I → Finset V) (trace : Fin l → Finset I → Table I V F), (∀ v ∈ S s, b v = 0) →
+      (Rigid U p f S trace ↔ Rigid (Proxy.along s (Proxy.cut a b) U) p f S trace) := by
+  intro S trace off
   let Δ := ∑ v, a v • rows s U v
   have hΔ : On (Finset.univ.erase s) Δ := by
     have all : On Finset.univ U := fun x y h => congrArg U (funext fun i => h i (Finset.mem_univ i))
@@ -114,8 +118,8 @@ theorem rigid_cut [Fintype I] [Fintype V] {q : ℕ} {U : Table I V F} (s : I) (a
     exact zero_ne_one one
   have move (T W : Table I V F) (c d : V → F)
       (back : ∀ x, T x = U x - c (x s) * Δ x) (diff : ∀ x, W x = T x + d (x s) * Δ x)
-      (h : Rigid T p f) : Rigid W p f := by
-    obtain ⟨u, dep, eq, fixed⟩ := h
+      (zero : ∀ v ∈ S s, d v = 0) (h : Rigid T p f S trace) : Rigid W p f S trace := by
+    obtain ⟨u, dep, eq, fixed, pinned⟩ := h
     choose B hb using fun j => ((p j).unique s).exists
     let g (j : Fin l) (x : I → V) := ∏ C ∈ (p j).parts.erase (B j), u j C x
     have gd (j : Fin l) : On (Finset.univ.erase s \ (B j).erase s) (g j) := by
@@ -157,7 +161,7 @@ theorem rigid_cut [Fintype I] [Fintype V] {q : ℕ} {U : Table I V F} (s : I) (a
       by_cases empty : (B j).erase s = ∅ <;> simp [adjustable, G, R, empty]
     let w (j : Fin l) (C : Finset I) (x : I → V) :=
       if C = B j then u j C x + d (x s) * R j x else u j C x
-    refine ⟨w, ?_, ?_, ?_⟩
+    refine ⟨w, ?_, ?_, ?_, ?_⟩
     · intro j C hc x y e
       by_cases he : C = B j
       · subst C
@@ -183,12 +187,17 @@ theorem rigid_cut [Fintype I] [Fintype V] {q : ℕ} {U : Table I V F} (s : I) (a
         have empty : (B j).erase s = ∅ := by rw [← he, si, Finset.erase_singleton]
         simp [w, R, empty, fixed j i hi]
       · simp only [w, ite_eq_right he, fixed j i hi]
+    · intro j C hc x hx
+      rw [← pinned j C hc x hx]
+      by_cases e : C = B j
+      · subst C; simp [w, zero _ (hx s (hb j).2)]
+      · simp [w, e]
   have cut (x : I → V) : Proxy.along s (Proxy.cut a b) U x = U x - b (x s) * Δ x := by
     simp only [Proxy.along, Proxy.cut, LinearMap.coe_mk, AddHom.coe_mk, Pi.sub_apply,
       Pi.smul_apply, Function.update_eq_self, smul_eq_mul, dotProduct, Δ, Finset.sum_apply, rows]
     rw [mul_comm]
-  exact ⟨move _ _ 0 (-b) (by simp) (by simp [cut, sub_eq_add_neg]),
-    move _ _ b b cut (by simp [cut])⟩
+  exact ⟨move _ _ 0 (-b) (by simp) (by simp [cut, sub_eq_add_neg])
+    (fun v hv => by simp [off v hv]), move _ _ b b cut (by simp [cut]) off⟩
 
 #check Rigid
 #check rigid_cut

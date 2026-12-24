@@ -38,15 +38,16 @@ omit [Fintype J] in
 The reconstructed tables agree with the input on the final physical box. -/
 theorem compress_by {W : I → Submodule F (V → F)} {T : J → (I → V) → F}
     {B : I → Finset V} (start : Decodes W T B) (width : ℕ)
-    (P : (J → (I → V) → F) → Prop) (init : P T)
-    (step : ∀ U, P U → ∀ s : I, ∀ X : Finset V, width < X.card →
-      ∃ u ∈ X, ∃ a : V → F, a u = 1 ∧ (∀ v ∉ X, a v = 0) ∧
-        ∀ b, P (fun j => along s (cut a b) (U j))) :
+    (P : (J → (I → V) → F) → (I → Finset V) → Prop) (init : P T B)
+    (step : ∀ U S, P U S → ∀ s : I, width < (S s).card →
+      ∃ u ∈ S s, ∃ a : V → F, a u = 1 ∧ (∀ v ∉ S s, a v = 0) ∧
+        ∀ b, (∀ v ∈ S s, v ≠ u → b v = 0) →
+          P (fun j => along s (cut a b) (U j)) (Function.update S s ((S s).erase u))) :
     ∃ (S : I → Finset V) (U : J → (I → V) → F),
       (∀ i, S i ⊆ B i) ∧ (∀ i, (S i).card ≤ width) ∧
-      Decodes W U S ∧ (∀ j x, (∀ i, x i ∈ S i) → U j x = T j x) ∧ P U := by
+      Decodes W U S ∧ (∀ j x, (∀ i, x i ∈ S i) → U j x = T j x) ∧ P U S := by
   let good (S : I → Finset V) := (∀ i, S i ⊆ B i) ∧ ∃ U, Decodes W U S ∧
-    (∀ j x, (∀ i, x i ∈ S i) → U j x = T j x) ∧ P U
+    (∀ j x, (∀ i, x i ∈ S i) → U j x = T j x) ∧ P U S
   let boxes := Finset.univ.filter good
   have full : boxes.Nonempty := by
     refine ⟨B, Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun _ => Finset.Subset.refl _,
@@ -54,7 +55,7 @@ theorem compress_by {W : I → Submodule F (V → F)} {T : J → (I → V) → F
   obtain ⟨S, hS, least⟩ := boxes.exists_min_image (fun S => ∑ i, (S i).card) full
   obtain ⟨sub, U, dec, agree, same⟩ := (Finset.mem_filter.mp hS).2
   refine ⟨S, U, sub, fun s => le_of_not_gt fun large => ?_, dec, agree, same⟩
-  obtain ⟨u, hu, a, one, supp, univ⟩ := step U same s (S s) large
+  obtain ⟨u, hu, a, one, supp, univ⟩ := step U S same s large
   obtain ⟨b, off, dec'⟩ := decoder_step dec s u hu a one supp
   let R := Function.update S s ((S s).erase u)
   have smaller (i : I) : R i ⊆ S i := by
@@ -70,7 +71,7 @@ theorem compress_by {W : I → Submodule F (V → F)} {T : J → (I → V) → F
       change U j (Function.update x s (x s)) - _ * b (x s) = _
       rw [Function.update_eq_self, off _ mem ne, mul_zero, sub_zero]
       exact agree _ _ fun i => smaller i (hx i)
-    · exact univ b
+    · exact univ b off
   apply (least R (Finset.mem_filter.mpr ⟨Finset.mem_univ _, ok⟩)).not_gt
   apply Finset.sum_lt_sum (fun i _ => Finset.card_le_card (smaller i))
   exact ⟨s, Finset.mem_univ _, by simp only [R, Function.update_self]; exact Finset.card_erase_lt_of_mem hu⟩
@@ -80,10 +81,10 @@ theorem compress {W : I → Submodule F (V → F)} {T : J → (I → V) → F}
     ∃ (S : I → Finset V) (U : J → (I → V) → F),
       (∀ i, S i ⊆ B i) ∧ (∀ i, (S i).card ≤ Fintype.card J * bound k (Fintype.card I - 1)) ∧
       Decodes W U S ∧ (∀ j x, (∀ i, x i ∈ S i) → U j x = T j x) ∧ Same k T U := by
-  apply compress_by start _ (Same k T) (fun _ _ _ _ _ _ _ _ => Iff.rfl)
-  intro U same s X large
-  obtain ⟨u, hu, a, one, supp, univ⟩ := pivot U s X large
-  refine ⟨u, hu, a, one, supp, fun b E _ g c l hl slot f => ?_⟩
+  apply compress_by start _ (fun U _ => Same k T U) (fun _ _ _ _ _ _ _ _ => Iff.rfl)
+  intro U S same s large
+  obtain ⟨u, hu, a, one, supp, univ⟩ := pivot U s (S s) large
+  refine ⟨u, hu, a, one, supp, fun b _ E _ g c l hl slot f => ?_⟩
   exact (same E g c l hl slot f).trans (same_cut univ b E g c l hl slot f)
 
 #print axioms compress_by
