@@ -104,7 +104,7 @@ Theorem 10 of `multi-mcsp` is a paper proof. There is a family of unordered sets
 
 Theorems 11–12 separate two issues. Taking the OR of the edge outputs can reverse the cost ordering at adjacent cover sizes. Even without recovery, a decision map on the twisted ladders must distinguish parity. For adaptive OR queries, `Multi.ParityEdges.query_bias` proves the stopped edge count assuming the per-string tail estimate. The graph and tail arguments, constant-depth bound and uniform consequences are paper proofs.
 
-For `partial-composition`, Lean proves Theorem 1 for ordinary and wildcard composition and the explicit constant-width Theorem 2′. The sharp unequal-cost formula (Theorem 1′) is a paper proof. Lean checks the general signed transfer (`Secret.Family.amplify_slots`) but not the decoder, moment bounds or schedule for the linear-degree Theorem 2″.
+For `partial-composition`, Lean proves Theorem 1 for ordinary and wildcard composition and the explicit constant-width Theorem 2′. For the sharp unequal-cost formula (Theorem 1′), Lean checks the adjacent-layer incidence witnesses and grouping estimate (`Weighted.pair_witness`), not yet the degree comparison, expensive-block deletion or upper bound. Lean checks the general signed transfer (`Secret.Family.amplify_slots`) but not the decoder, moment bounds or schedule for the linear-degree Theorem 2″.
 
 For arbitrary promises, Theorem 1″ gives an $O(\log\log(4+n))$ loss for weighted rounding. Theorem 1‴ matches this order for a single tensor product of classwise linear maps, not for unrestricted composition. Lean checks the common price inequality (`filterPack`), not the analytic lower bound.
 
