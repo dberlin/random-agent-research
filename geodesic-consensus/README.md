@@ -120,7 +120,9 @@ Theorems 3 and 4 have paper proofs; their formalizations are partial. `Band.lean
 
 `InnerCube.lean` uses a `2u`-site subcube in both parities. `Growing.inside` lifts every inner order after setting the exterior, `Growing.inner_band` checks the two forced colours with width `2H`, and `Growing.transfer` averages over layouts.
 
-`Growing.lean` proves the moment inequality in Theorem 4. `Growing.all_layers` bounds the norm of `(2u+1-W)₊` by `531 (u+1)^(5/6) H^(2/3) (H+p)^(1/6)` on every starting layer, including both poles. The best-start and exceptional-set consequences and the sharp asymptotic first moments remain to formalize.
+`Growing.lean` proves the moment inequality in Theorem 4. `Growing.all_layers` bounds the norm of `(2u+1-W)₊` by `531 (u+1)^(5/6) H^(2/3) (H+p)^(1/6)` on every starting layer, including both poles.
+
+`GrowingTail.lean` proves `Growing.exceptional` for the fraction of the entire `r`-layer with `W ≤ (2−ε)r`. The constants in Theorem 4 can be taken as `c₂ = (1/(1062e))^6` and `c₁ = c₂^(1/5)`. The best-start consequence and the sharp asymptotic first moments remain to formalize.
 
 `Origins.seven_origins` in `SevenOrigins.lean` proves that every binary colouring of the triples of a seven-element type has at least 18 distinct starts of monochromatic three-swap paths to disjoint triples. `OriginSharp.lean` proves equality for parity on any three marked sites (`parity_exact`) and the complementary four-set result (`four_origins`, `four_exact`). The physical flip bounds in dimensions 12, 14 and 16 are separate.
 

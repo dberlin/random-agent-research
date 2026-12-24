@@ -79,6 +79,7 @@ public import PacketScale
 public import FreeRate
 public import InnerCube
 public import Growing
+public import GrowingTail
 
 @[expose] public section
 
@@ -550,3 +551,7 @@ open GeodesicConsensus
 #print axioms Growing.transfer
 #check Growing.all_layers
 #print axioms Growing.all_layers
+#check Growing.tail_pos
+#print axioms Growing.tail_pos
+#check Growing.exceptional
+#print axioms Growing.exceptional
