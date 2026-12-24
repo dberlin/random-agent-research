@@ -76,6 +76,7 @@ public import BankLaunch
 public import BankBill
 public import PacketBound
 public import PacketScale
+public import FreeRate
 
 @[expose] public section
 
@@ -535,3 +536,7 @@ open GeodesicConsensus
 #print axioms Reference.PacketScale.slots
 #check Reference.PacketScale.optimize
 #print axioms Reference.PacketScale.optimize
+#check Growing.sixth
+#print axioms Growing.sixth
+#check Growing.free
+#print axioms Growing.free
