@@ -697,7 +697,7 @@ Finally the common probe after restoring singleton quotients lies in the union o
 
 For Theorem 22, `Joint.diagonal_partition_lower` proves the diagonal lower bound for any list of nontrivial partitions, and `guard_rank` and `guard_forces` give the exact surviving rank and forced letters. The recursive construction and its attachment to the guard are paper proofs.
 
-For Theorem 23, `Joint.rank_le_mul_rank` and `rank_move` prove the projection inequalities. `pivot_charge` derives the high-slice test bound from interpolation, downward closure, local annihilation and the crossing multipliers. `prefix_bounds` and `grid_rank` prove the simultaneous induction and the sum over cells under the local grid hypotheses. `box_square` bounds the squared probe volume with integer exponents. Constructing the grids and test data from arbitrary normal relations and carrying this estimate through the general restriction theorem remain paper proofs.
+For Theorem 23, `Joint.rank_le_mul_rank` and `rank_move` prove the projection inequalities. `pivot_charge` derives the high-slice test bound from interpolation, downward closure, local annihilation and the crossing multipliers. `high_split` combines this bound with the cell prices. `prefix_bounds` proves the simultaneous induction. `physical_cut_rank` partitions a table satisfying the ordered support bounds into product cells and sums their ranks under the local grid hypotheses. `box_square` bounds the squared probe volume with integer exponents. Deriving the local hypotheses from arbitrary normal relations and transferring the estimate to restrictions remain paper proofs.
 
 The accompanying Lean files use coefficient tables, lists of labelled slices and zero extension of restrictions. `SliceCore.common_spaces` proves Theorem 1. In `SliceCore.Rect`, `family` proves Theorem 2, `exact_extensions` gives the single-tensor exact rank over every extension, and `high_family` gives the nonzero-combination corollary. The common alphabet used internally is removed by pulling back to the product alphabet and projecting selected letters to their original coordinates. The formal proof of Lemma 4's needed implication (`SliceCore.relation`) works over a polynomial ring: it clears the kernel equations by elimination and cancels a determinant specializing to one. It never assumes that the ground field has enough points for polynomial interpolation.
 
@@ -724,6 +724,8 @@ For Theorem 18, `TensorBasis.tensor_portions` proves simultaneous conditional co
 `rectangle_dual`, `tangent_test` and `generic_pair` prove the matrix density argument of Theorem 19 for polynomial tests on planes; `Paired.weighted_rank` gives its arbitrary-field rank bound. `Paired.paired_arm` and `cubic_volume` prove the numerical implications of the improved height estimate. Lemma 20, the high-corner argument, and the use of that estimate to construct the smaller boxes of Theorem 21 are paper proofs.
 
 #heading(numbering: none)[References]
+#set text(size: 9.5pt)
+#set par(leading: 0.48em)
 
 \[1\] T. Karam. #link("https://doi.org/10.4230/LIPIcs.ITCS.2024.67")[_Small Sunflowers and the Structure of Slice Rank Decompositions._] ITCS 2024, LIPIcs 287, article 67, especially pp. 18–19.
 

@@ -44,6 +44,9 @@ private theorem width_le (hq : 0 < q) (hM : 0 < M) (i : ℕ) :
       (Nat.le_mul_of_pos_right _ hM))
   | succ j => exact Nat.mul_le_mul_left _ (limit_mono hq hM j)
 
+theorem monotone_width (hq : 0 < q) (hM : 0 < M) : Monotone (width q M) :=
+  monotone_nat_of_le_succ (width_le hq hM)
+
 private theorem height_pos (hq : 0 < q) (hM : 0 < M) (i : ℕ) : 0 < height q M i := by
   have := limit_pos hq hM i
   unfold height
@@ -159,21 +162,18 @@ theorem prefix_bounds (hq : 0 < q) (hM : 0 < M) (G : Grid q M C) (i : ℕ)
         rw [width]
         rcases side with h | h <;> omega
 
-/-- At the full prefix the two cuts are transposes. Summing zero-extended
-cells bounds the rank of the original matrix, including for an empty grid. -/
-theorem grid_rank {F X Y A : Type} [Field F] [Fintype Y] [Fintype X]
-    (hq : 0 < q) (hM : 0 < M) (G : Grid q M C) (i : ℕ)
-    (s : Finset A) (B : A → Matrix X Y F) (count : s.card ≤ M)
-    (cells : ∀ a ∈ s, C i (B a).rank (B a).transpose.rank) :
-    (∑ a ∈ s, B a).rank ≤ M * limit q M i := by
+/-- Common rank budget for the zero-extended summands of any flattening. -/
+theorem sum_rank_bound {F X Y A : Type} [Field F] [Fintype Y] [Fintype X]
+    (s : Finset A) (B : A → Matrix X Y F) {r : ℕ} (count : s.card ≤ M)
+    (cells : ∀ a ∈ s, (B a).rank ≤ r) :
+    (∑ a ∈ s, B a).rank ≤ M * r := by
   classical
-  refine le_trans ?_ (Nat.mul_le_mul_right (limit q M i) count)
+  refine le_trans ?_ (Nat.mul_le_mul_right r count)
   clear count
   induction s using Finset.induction_on with
   | empty => simp
   | @insert a s ha ih =>
-    have bound := (prefix_bounds hq hM G i (cells a (Finset.mem_insert_self ..))).1
-    rw [Matrix.rank_transpose, min_self] at bound
+    have bound := cells a (Finset.mem_insert_self ..)
     rw [Finset.sum_insert ha, Finset.card_insert_of_notMem ha, Nat.succ_mul, add_comm (_ * _)]
     have sum := ih fun b hb => cells b (Finset.mem_insert_of_mem hb)
     have eq : (B a + ∑ b ∈ s, B b).mulVecLin =
@@ -184,6 +184,20 @@ theorem grid_rank {F X Y A : Type} [Field F] [Fintype Y] [Fintype X]
     exact (Submodule.finrank_mono (LinearMap.range_add_le _ _)).trans
       ((Submodule.finrank_add_le_finrank_add_finrank _ _).trans (Nat.add_le_add bound sum))
 
+/-- At the full prefix the two cuts are transposes. Summing zero-extended
+cells bounds the rank of the original matrix, including for an empty grid. -/
+theorem grid_rank {F X Y A : Type} [Field F] [Fintype Y] [Fintype X]
+    (hq : 0 < q) (hM : 0 < M) (G : Grid q M C) (i : ℕ)
+    (s : Finset A) (B : A → Matrix X Y F) (count : s.card ≤ M)
+    (cells : ∀ a ∈ s, C i (B a).rank (B a).transpose.rank) :
+    (∑ a ∈ s, B a).rank ≤ M * limit q M i := by
+  refine sum_rank_bound s B count fun a ha => ?_
+  simpa only [Matrix.rank_transpose, min_self] using (prefix_bounds hq hM G i (cells a ha)).1
+
+#check monotone_width
+#print axioms monotone_width
+#check sum_rank_bound
+#print axioms sum_rank_bound
 #check grid_rank
 #print axioms grid_rank
 #check project_last
