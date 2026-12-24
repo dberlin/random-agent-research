@@ -8,9 +8,11 @@ The block theorem gives two distinct deductions. Complementary pairs keep a pres
 
 Theorem 3 gives sharp order `min(r, √(pr))` for the largest Lᵖ deficit on one or two free layers (`r=T+1`). Theorem 4 gives a `2T−o(T)` lower guarantee for the best start when `N−2T=o(T^(1/5))`, with a moment bound on every layer. Neither asserts exact equality in general.
 
+Theorem 5 proves the sharp minima 11, 13 and 15 for `(N,T) = (12,5), (14,6), (16,7)`. The first two remain sharp with a well-ending order from the middle layer; the last allows the best start. All three are proved in Lean, including attainment by a rule ignoring one site.
+
 See [Fernandes and Stein, Problem 1.1 and Conjecture 1.2](https://arxiv.org/abs/1102.4100) for the model and conjecture.
 
-## Lean scope: Theorems 1 and 2
+## Lean scope
 
 `Geodesic.lean` defines actual physical bit flips, counts consecutive changes and maximizes over full permutations. `prefix_le` completes any nonrepeating prefix. `Reached` records the existence of a single origin and a prefix confined to retired bits. `Reached.bound` caps its rank by the original low-start bound. `Reached.extend` proves the endpoint-discrepancy rule for fresh bits, including zero flips; `Reached.via` earns two changes through a physical interval witness.
 

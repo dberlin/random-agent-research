@@ -10,7 +10,7 @@
 
 23 December 2026]
 
-*Abstract.* Colour a Boolean cube so that the balls of radius $T$ about its two constant words have opposite colours. From a uniform word, choose the order of the bit flips to maximize the number of colour changes, using each bit once. We prove a lower bound of order $T^(1/5)\/log^(2/5)(2T)$ on the expected maximum, independent of the dimension. The bound also holds on each sufficiently central weight layer. The proof controls the lower tail by projecting a family of starting words through a sequence of restrictions. A resampling argument keeps one colour present while the projections grow. For a band of $H-1$ free layers we also bound the cost of flips that do not change the colour. The conjectured worst-case value is correct to leading order when $H=o(T^(1/5))$. On one or two free layers the worst deficit in mean over uniform starts has square-root order.
+*Abstract.* Colour a Boolean cube so that the balls of radius $T$ about its two constant words have opposite colours. From a uniform word, choose the order of the bit flips to maximize the number of colour changes, using each bit once. We prove a lower bound of order $T^(1/5)\/log^(2/5)(2T)$ on the expected maximum, independent of the dimension. The bound also holds on each sufficiently central weight layer. The proof controls the lower tail by projecting a family of starting words through a sequence of restrictions. A resampling argument keeps one colour present while the projections grow. For a band of $H-1$ free layers we also bound the cost of flips that do not change the colour. The conjectured worst-case value is correct to leading order when $H=o(T^(1/5))$. On one or two free layers the worst deficit in mean over uniform starts has square-root order. For one free layer in dimensions 12, 14 and 16 we obtain the exact minimum of the best-start maximum.
 
 = The problem and the bounds
 
@@ -255,3 +255,46 @@ For odd $N=2n+1$ and $w<=n$, reserve $2(n-w)$ uniformly chosen original zeros, f
 For even $N$ append an ignored bit. The same tolerance is respected, with width $H+1<=2H$. For $w<=N/2$ condition on the ignored bit starting zero, of probability at least one half. The projected start is uniform and deleting that flip preserves all changes; conditioning costs at most $2^(1/p)$ in norm. Complementary starts cover the other layers.
 
 At $w=T,p=1$ some start therefore gives at least $2T+1-O(((T+1)H)^(5/6))$ changes. Majority on $2T+1$ sites gives the matching leading upper bound. For the final assertion take $w=r$ and $p=c_2 epsilon^6 r/H^4$. The hypothesis gives $p>=1$ if $c_1^5<=c_2$. The norm divided by $epsilon r$ is at most $C'(c_1^(5/6)+c_2^(1/6))$. Choose $c_2=(2e C')^(-6)$ and $c_1=c_2^(1/5)$. Markov's inequality gives the stated $exp(-p)$ bound. $square$
+
+#pagebreak()
+= Exact values from a common start
+
+*Theorem 5.* For $(N,T)=(12,5),(14,6),(16,7)$ the minimum of $max_x W(x)$ is respectively $11,13,15$. In the first two cases the minimum is unchanged if one requires a _well-ending_ order: the start has weight $N/2$ and either the start is coloured one or the end is coloured zero.
+
+Put $N=2r$. Identify the free layer with the $r$-subsets of the sites. A swap removes one site and inserts another. Throughout this section the supports of successive swaps are pairwise disjoint. We count _starts_, not paths: the same start may have many witnesses. This distinction lets two shorter paths meet at a single prescribed table entry.
+
+== Eighteen starts on seven sites
+
+*Lemma.* In every binary colouring of the triples on seven sites at least 18 of the 35 triples start three monochromatic swaps. The same holds for four-sets. Both bounds are sharp.
+
+A sequence of three unit swaps between disjoint triples necessarily uses six different sites. Call a pair of disjoint triples blocked if they have the same colour but no such monochromatic sequence joins them.
+
+*No blocked pair.* Every unsuccessful triple has all its disjoint neighbours in the other colour. Two failures of the same colour must intersect. Two of opposite colours meet in at most one site: otherwise the complement of their union contains a triple required to have both colours. Adjoin an eighth site to every red failure and replace each blue failure by its complement within the seven sites. The resulting distinct four-sets intersect pairwise in at least two sites.
+
+Here is an elementary bound of 17 for this last family. Fix a member $A$ if the family is nonempty. Other members exchange one or two sites of $A$ with sites outside it. Put the single exchanges on a $4 times 4$ board of departures and arrivals. A double exchange $(R,S)$ forbids all four singles in the square $(A without R) times (A^c without S)$. Two double exchanges satisfy
+$ abs(R inter R')+abs(S inter S')>=2. $
+Group the six choices on each side into three complementary pairs. Each of the resulting nine blocks contains at most two exchanges: opposite corners are incompatible. If two share $R$ they use complementary arrival pairs, so both other blocks in that column are empty. If they share $S$ the analogous row is empty elsewhere. Each empty block receives at most one charge in each direction. Thus there are at least as many empty blocks as blocks holding two exchanges, and at most nine double exchanges.
+
+Their forbidden squares cover at least as many cells as there are double exchanges. Indeed, with covered row lengths $a>=b>=c>=d$ the number of distinct squares in the union is at most
+$ binom(b,2)+2 binom(c,2)+3 binom(d,2), $
+by choosing a row pair and then two common columns. For total area at most eight this is at most six, for area at most five it is at most one, and below four it is zero (substitute $0<=d<=c<=b<=a<=4$). For area at least nine use the block bound. Hence the number of single and double exchanges together is at most 16. Including $A$ gives at most 17 failures.
+
+*Blocked pair.* This case uses a finite check. Call the two poles red. Of the twenty triples on their six sites, the other eighteen are the nine single exchanges from each pole towards the other. Enumerate their binary labels, discarding a pattern whenever a red neighbour of one pole is one swap from a red neighbour of the other. This leaves 1,650 patterns, covered by 58 representatives under permutations within each pole and interchange of the poles. The fifteen labels through the seventh site remain free.
+
+The following recipe reproduces the lower-bound check. For each representative make a bit vector per triple indexed by all $2^15$ assignments of the free labels. For each start, order its three departures and choose three ordered arrivals from the four other sites. Intersect the four visited red vectors, do the same for blue, and take the union of both answers over the $6 dot 24$ orders. Add the 35 resulting indicators separately at each assignment. Every sum is at least 18. The Lean certificate checks coverage under the 72 site permutations and needs only 1,625 witness paths in total across the representatives. It checks each path, counts each start at most once and proves the bound for every assignment; it need not trust the search that selected the paths.
+
+For equality colour by parity of intersection with three marked sites. Every monochromatic swap stays within one class of sites. Thus a successful triple with $j$ marked sites needs $2j<=3$ and $2(3-j)<=4$. Exactly the $3 binom(4,2)=18$ triples with $j=1$ work, by matching within classes. Complementation gives the four-set version. $square$
+
+== The seventy starts on eight sites
+
+On the four-sets of eight sites let $M$ count starts of three monochromatic swaps, and $G$ starts of four swaps with at most one colour change. Fix one site present and apply the lemma to the remaining triples. Fix it absent and use the four-set version. The two start families are disjoint. A fourth swap is always available, so
+$ G>=M>=36, quad M+G>=72. $
+These bounds are attained together. For parity on four marked sites the marked count goes from $j$ to $4-j$ in four swaps. Each unit of movement costs a colour change, so $abs(2j-4)<=1$ is necessary. All $binom(4,2)^2=36$ balanced starts admit a monochromatic matching. Consequently on every product of two such layers at least $2 dot 70 dot 36-70^2=140$ cells start three monochromatic swaps in both directions, by counting the two sets of marks on the same table.
+
+== Joining the arms and counting physical flips
+
+On five sites at least six of the ten pairs start two monochromatic swaps. One small enumeration suffices: for each of the $2^10$ edge colourings of the complete graph, mark both ends of every monochromatic three-edge path on four distinct vertices, where the ends mean the first and last edges. These are exactly the desired pairs. The numbers of colourings with six through ten marked pairs are respectively $50,280,150,260,284$.
+
+On twelve sites split the coordinates into five and seven, using pairs and four-sets respectively. On the resulting $10 times 35$ table at least $35 dot 6+10 dot 18-350=40$ cells start both arms. On fourteen sites use triples and four-sets on two seven-site blocks, giving at least $2 dot 35 dot 18-35^2=35$ common starts. Reverse the first arm and follow the second. The two blocks are disjoint, so this gives $r-1$ monochromatic swaps. On sixteen sites do the fourteen-site construction with one additional present site and one absent site held fixed. Append a swap of this pair. Now there are seven swaps, with at most one switch.
+
+A monochromatic swap earns two physical changes: pass through the neighbouring forced layer of the opposite colour. An unequal swap earns one. If all $r-1$ swaps are monochromatic, append the remaining swap to reach the complement. At least $2r-1$ changes result. Reversing if necessary makes the order well-ending. If there is one switch, orient the history from one to zero. Remove the untouched present site from the starting set and begin one layer lower. Insert that site, execute the history, then insert the untouched absent site into the upper ball. All sites are used once, and the score is $1+2(r-1)-1+1=2r-1$. This second construction need not be well-ending. Majority on $2r-1$ sites ignores one flip, so no order can score more than $2r-1$ for that rule. This proves Theorem 5. $square$
