@@ -73,6 +73,8 @@ open MonoidRestrictions
 #print axioms Physical.transfer
 #check Physical.packWords
 #print axioms Physical.packWords
+#check SymmetricPeriods.chart_size
+#print axioms SymmetricPeriods.chart_size
 #check Physical.periodic_price
 #print axioms Physical.periodic_price
 #check Physical.scale_chart
