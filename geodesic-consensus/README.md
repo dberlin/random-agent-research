@@ -90,7 +90,9 @@ Theorems 3 and 4 have paper proofs; their formalizations are partial. `Band.lean
 
 `PacketRoute.lean` constructs the buffer detour and fallback with the same endpoint, starting from a fresh active path. `Segment.trans` proves that concatenation cannot reuse a site, `Segment.lift` embeds the path in a larger cube and `Segment.finish` compares it with the optimum.
 
-`PacketReplay.lean` derives both routes from compatible oriented turns. `Reference.Switch.Packet.success` counts all `n+2` active changes using the actual endpoint colours at one setting. `failure_route` reaches the same terminal word without assuming a successful setting. The continuation bound, assembly of the packets and sharp asymptotic first moments remain to formalize.
+`PacketReplay.lean` derives both routes from compatible oriented turns. `Reference.Switch.Packet.success` counts all `n+2` active changes using the actual endpoint colours at one setting. `failure_route` reaches the same terminal word without assuming a successful setting.
+
+`PacketCredit.lean` takes the best score from the original start to the current word without repeating a site. `Reference.Switch.Packet.credit_transfer` applies the packet bill to this score in the full physical cube, with arbitrary earlier buffers frozen. No continuation inequality is assumed. Assembly of the packets and sharp asymptotic first moments remain to formalize.
 
 `Origins.seven_origins` in `SevenOrigins.lean` proves that every binary colouring of the triples of a seven-element type has at least 18 distinct starts of monochromatic three-swap paths to disjoint triples. `OriginSharp.lean` proves equality for parity on any three marked sites (`parity_exact`) and the complementary four-set result (`four_origins`, `four_exact`). The physical flip bounds in dimensions 12, 14 and 16 are separate.
 
