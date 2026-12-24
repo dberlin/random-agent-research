@@ -17,4 +17,4 @@ roots = ["Cascade", "Width", "ImageLoops", "Separators", "RankScale", "Survival"
   "Components", "Measurements", "Windows", "Chains", "LocalPieces", "SiteBlocks", "Parents",
   "Geometry", "Words", "Price", "Aligned", "Nesting", "Transfer", "PeriodPrice",
   "Digits", "WordPacking", "ScaleChart", "Lists", "PrimeTest", "GrowthCost", "GroupCube",
-  "Levels", "Audit"]
+  "Levels", "LocalGroups", "Audit"]

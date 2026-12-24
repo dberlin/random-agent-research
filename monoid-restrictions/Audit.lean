@@ -1,6 +1,7 @@
 module
 
 public import Levels
+public import LocalGroups
 public import Separators
 public import Spans
 
@@ -90,3 +91,7 @@ open MonoidRestrictions
 #print axioms Physical.product_bound
 #check Width.lower
 #print axioms Width.lower
+#check SubgroupExponent.power
+#print axioms SubgroupExponent.power
+#check simple_bound
+#print axioms simple_bound
