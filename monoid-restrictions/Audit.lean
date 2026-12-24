@@ -1,7 +1,7 @@
 module
 
 public import Width
-public import ImageLoops
+public import Separators
 
 open MonoidRestrictions
 
@@ -19,3 +19,11 @@ open MonoidRestrictions
 #print axioms ImageLoops.exponent
 #check ImageLoops.Path.decode
 #print axioms ImageLoops.Path.decode
+#check Separators.bridge
+#print axioms Separators.bridge
+#check Separators.ends
+#print axioms Separators.ends
+#check Separators.same_component
+#print axioms Separators.same_component
+#check Separators.run_bound
+#print axioms Separators.run_bound
