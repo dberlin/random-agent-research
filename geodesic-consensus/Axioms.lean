@@ -59,6 +59,7 @@ public import TagMoments
 public import SettingFlow
 public import SettingCharge
 public import SettingPacket
+public import SettingSum
 
 @[expose] public section
 
@@ -432,3 +433,7 @@ open GeodesicConsensus
 #print axioms Reference.Switch.Packet.failure
 #check Reference.Switch.Packet.transfer
 #print axioms Reference.Switch.Packet.transfer
+#check Reference.Switch.layer_sum
+#print axioms Reference.Switch.layer_sum
+#check Reference.Switch.setting_sum
+#print axioms Reference.Switch.setting_sum
