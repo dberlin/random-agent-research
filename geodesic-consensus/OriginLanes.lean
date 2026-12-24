@@ -14,7 +14,7 @@ def variableMask : ℕ → ℕ → ℕ
 lemma full_bit {i n : ℕ} (h : i < n) : (full n).testBit i = true := by
   simp [full,Nat.testBit_two_pow_sub_one,h]
 
-private lemma outside (n i k : ℕ) (ge : 2^n ≤ k) : (variableMask n i).testBit k = false := by
+lemma outside (n i k : ℕ) (ge : 2^n ≤ k) : (variableMask n i).testBit k = false := by
   induction n generalizing k with
   | zero => simp [variableMask]
   | succ n ih =>
