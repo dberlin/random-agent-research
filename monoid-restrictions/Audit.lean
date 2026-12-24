@@ -2,6 +2,7 @@ module
 
 public import Width
 public import Separators
+public import Bands
 
 open MonoidRestrictions
 
@@ -27,3 +28,15 @@ open MonoidRestrictions
 #print axioms Separators.same_component
 #check Separators.run_bound
 #print axioms Separators.run_bound
+#check RankScale.telescope
+#print axioms RankScale.telescope
+#check RankScale.four_tests
+#print axioms RankScale.four_tests
+#check RankScale.survival
+#print axioms RankScale.survival
+#check RankScale.gap_price
+#print axioms RankScale.gap_price
+#check RankScale.edge_price
+#print axioms RankScale.edge_price
+#check RankScale.select
+#print axioms RankScale.select
