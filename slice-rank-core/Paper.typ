@@ -21,6 +21,8 @@ For extending every given decomposition in each fixed order $d>=4$ the sharp wor
 
 For minimum ranks we save a factor $sqrt(q)$ in every order $d>=4$. In order four the sharp side length for preserving the ranks is $Theta(s q^3)$, even for ordinary partition rank alone. For extending decompositions at most $e$ terms above their family minimum the sharp order-four answer is $Theta(s q^3 sqrt(1+min(e,q)))$.
 
+The local matrix problem in this proof has different sharp answers over the ground field and at a generic point. At zero slack the worst number of column tests is $floor(log_2(m+1))$ over arbitrary fields and $(1/2+o(1))log_2 m$ generically, for a space of dimension $m$. We characterize equality in Yang's mean-rank inequality and give a characteristic-free proof of the dimension-dependent rank comparison of Tyagi.
+
 For slice rank we obtain the sharp order. Write $r=d-1$ for order $d>=3$. The one-variable factors in all minimum decompositions of a tensor of slice rank $k$ span at most $binom(k+r-1,r)$ dimensions per axis. For simultaneous restriction the side bound is $s binom(q+r-1,r)$. Fixed linear maps decode the box to tables admitting exactly the original lists of prescribed one-variable factors of length below $q$. Examples from minimum covers of antichains show that the exponents and the linear dependence on $s$ are necessary over every field.
 
 = Two problems with the same exponent
@@ -850,7 +852,121 @@ The overhead for the fixed number of matchings is $O_(r,L,alpha)(n^(1/r))$. Choo
 
 Theorem 26 is a paper proof. The Lean proofs for the original point supports do not include the matching construction or the Hilbert series argument.
 
+= How many columns detect a matrix space?
+
+In the one-sided case of Theorem 24, regard $W$ as a space of maps $Y -> X$. Write $m=dim W$, $T_y u=u y$, and $A H=span{T_y u:y in Y,u in H}$ for $H<=W$, where $A$ denotes the operator space $span{T_y:y in Y}$. A list of columns detects $W$ when the corresponding $T_y$ have zero common kernel. The one-sided price is exactly
+$ dim H <= dim A H+e quad (H<=W). $
+Indeed take the smallest output space containing all the columns of $H$; conversely take all members of $W$ supported on a given output space. We ask for the worst number of tests with only $m,e$ prescribed, allowing arbitrary axis dimensions. Generic columns have independent indeterminate entries and the test is over the resulting rational function field.
+
+== The ground field
+
+*Theorem 27.* Over any field the following number of columns from that field suffices, and equality is possible over $bb(F)_2$ for every $m,e$:
+$ G(m,e)=cases(m & "if " m<=e, floor(log_2(2^(e+1)+m-e-1)) & "if " m>e). $
+The bound concerns one space. It does not assert a simultaneous specialization over a finite field.
+
+*Proof.* We first prove a mean inequality. Write $K_y=ker T_y$, $I_y=T_y W$ and $mu=bb(E)_y dim I_y$. Take the uniform distribution on any of the following:
++ the entire parameter space over a finite field;
++ the subset sums of a basis;
++ a basis vector plus the subset sums of the other basis vectors.
+
+For $0<lambda<1$ maximize separately over subspaces of $W$ and $X$ the functions
+$ f_lambda(U)=bb(E) dim(U ∩ K_y)-lambda dim U, quad g_lambda(B)=bb(E) dim(B ∩ I_y)-lambda dim B. $
+Choose a maximizing $U$ and a maximizing $B$ of greatest dimension. For each free basis direction $z$, translation in the first experiment or toggling its bit in the others permutes the samples by $sigma$ with $T_z K_y subset.eq I_(sigma y)$. Put $U'=U ∩ T_z^(-1) B$ and $B'=B+T_z U$. The losses and gains in ambient dimension are equal. Moreover $T_z$ injects
+$ (U ∩ K_y) \/ (U' ∩ K_y) ↪ (B' ∩ I_(sigma y)) \/ (B ∩ I_(sigma y)). $
+Consequently
+$ 0 <= f_lambda(U)-f_lambda(U') <= g_lambda(B')-g_lambda(B) <= 0. $
+Maximal dimension gives $T_z U subset.eq B$. In the affine experiment $U$ is spanned by the $U ∩ K_y$: replacing it by their sum preserves the first term and can only reduce the cost. On each intersection the fixed direction acts as a negative sum of free directions. Thus $A U subset.eq B$ in all three experiments.
+
+The maxima are continuous piecewise linear functions of $lambda$ (only finitely many intercepts and slopes). Their negative slopes off the breakpoints are $dim U,dim B$. At zero their values are $m-mu,mu$, and at one both vanish. Integrating $dim U<=dim B+e$ gives
+$ m <= 2mu+e. $
+The full uniform inequality works even with a common kernel. For a space of matrices the samples span $Y$, so every nonzero $U$ loses at least one dimension on at least one sample. Near one the maximizing $U$ is therefore zero. If $e>0$ the integrated inequality is strict. If $e=0$ and $m>0$, in the linear cube the zero sample has rank zero, so some rank strictly exceeds $m/2$.
+
+For $m>e>0$ choose a nonzero vector $v$ lying in every subspace of deficiency $e$, where deficiency means $dim H-dim A H$. Such a vector exists: deficiency is supermodular by the dimension formula, so a smallest maximizer lies in every maximizer. If the bound is unattained any nonzero vector works. Choose a scalar entry of $T_y v$ nonzero as a linear form in $y$, and use a basis adapted to this form in the affine experiment, fixing its value at one. Every residual kernel now has price at most $e-1$. Some such kernel has dimension $m'$ with $2m'<m+e$. At zero slack the linear experiment gives the same strict inequality with residual price zero.
+
+To check rounding, $k$ tests suffice if $m<=k$, or if $e<=k$ and $2^(e+1)+m<=2^(k+1)+e$. In the first case separate one nonzero vector at a time. In the second, if $m>k$, the strict inequality just proved gives the second condition with $k-1,m',max(e-1,0)$ in place of $k,m,e$. This proves the upper bound by induction, including $m=0$.
+
+For sharpness when $m<=e+1$ take all maps from an $m$-space to a line. Otherwise put $k=G(m,e)$, $Y=bb(F)_2^k$ and choose an $(e+1)$-space $D<=Y^*$. Use the forms of $D$ on one output line and each form outside $D$ on its own fresh output line. This costs $e+1+2^k-2^(e+1)<=m$ dimensions; repeat nonzero forms on fresh lines for padding. For any $H$, pivot on the separate lines modulo the common-line block. In reduced echelon form each pivot vector is zero on the other pivot lines and has a nonzero form on its own line. Thus the joint output projects onto all pivot coordinates, even if the scalar forms repeat. A nonzero intersection with the common-line block contributes one more output dimension and costs at most $e+1$. This proves the price. Fewer than $k$ columns annihilate a nonzero form, present on some line. The zero-slack projective diagonal example also occurs in Moshkovitz and Zhu \[8\] for a different rank comparison. #h(1fr) $square$
+
+These examples are actual lists with cuts $X$ and $X Y$: take one output row per basis matrix and a dummy third input if needed. If a rival uses $u$ singleton terms their span captures at most $u+e$ dimensions of $W$, so it still needs at least $m-u-e$ pair terms. The supplied $m$ pair terms are within $e$ of the minimum.
+
+== Generic columns and polynomial relations
+
+*Theorem 28.* For $t>=1$ the smallest $m$ at which $t$ generic columns can fail is
+$ b_t(e)=cases(t+1 & "if " e>=t, binom(2t+1,t) & "if " e<t). $
+This is also the threshold for failure of all ground-field choices over each infinite field, by the minor criterion.
+
+*Proof.* Write $C_t(r)$ for the number of $(t+1)$-cliques supported by the first $r$ sets of size $t$ in colexicographic order. This is the largest possible count by Kruskal–Katona \[9\]: the shadow of the family of cliques is contained in the given family. Both the shadow of an initial segment and the cliques of an initial segment are initial segments, the latter by looking at the largest face.
+
+Here is the polynomial statement we need. Take a $t times N$ matrix of variables $y$ and an $r$-dimensional ground-field subspace $D$ of their polynomial ring. Then
+$ dim {f in D^N:y f=0} <= C_t(r). $
+For $r<=binom(N,t)$ equality is attained by the span of the first $r$ maximal minors in colex order: each clique gives a Laplace relation, independent since a component and its minor determine the clique.
+
+Induct on $(t,r)$ lexicographically, the zero space being immediate. Extend scalars by independent variables $u_1,...,u_N$ and specialize the last row $z$ to $u$. On the extended $D$ write $r'$ for the image dimension and $h=r-r'$ for the kernel dimension. We have $r'>=1$ since a nonzero original polynomial survives. The scalar extension preserves the dimension of relations by ordinary linear algebra on coefficients. The kernel on relations contributes at most $C_t(h)$. Their specialized image contributes at most $C_(t-1)(r')$ if $t>1$.
+
+It also contributes at most $h$. Indeed $p=sum_j u_j f_j$ lies in the specialization kernel on $D$, and differentiating $sum_j z_j f_j=0$ before specialization gives
+$ (partial_(z_j) p)|_(z=u)=-f_j|_(z=u). $
+Thus the image factors through the gradient of that kernel, in any characteristic. For $t=1$ we have $r'=1$ and $binom(h,2)+h=binom(r,2)$. Otherwise
+$ C_t(h)+min(h,C_(t-1)(r')) <= C_t(r): $
+take the first $h$ old $t$-sets and adjoin a new vertex to the first $r'$ old $(t-1)$-sets. The new cliques are counted by the intersection of two initial segments. This proves the polynomial bound.
+
+Now clear denominators in a nonzero matrix of $W$ with variable coefficients killing the $t$ generic columns. The span $H<=W$ of its coefficient matrices and the span $D$ of its scalar entries have the same dimension $r$ by row and column rank. The rows are polynomial relations as above. Their constant relations are exactly the annihilator of $A H$, so
+$ C_t(r)>=dim A H>=max(1,r-e). $
+
+Put $M=binom(2t+1,t)$. Below $t+1$ there are no cliques. For $t+1<=r<M$ we claim $r-C_t(r)>=t$. Up to $binom(2t,t)$ write $r=binom(x,t)$; the real form of Kruskal–Katona gives $C_t(r)<=binom(x,t+1)$. Above this cutoff take complements in $[2t+1]$ of the missing $t$-sets of the initial segment and write their number $M-r=binom(x,t+1)$. Their shadow consists of complements of missing cliques and has size at least $binom(x,t)$. Either way the gap is at least
+$ binom(x,t) (2t+1-x)/(t+1) >= t quad (t+1<=x<=2t). $
+The product is log-concave; its endpoint values are $t$ and $binom(2t,t)/(t+1)>=t$ (by the Catalan recurrence). This proves necessity.
+
+For $e>=t$ use the common-line example. Otherwise use exterior multiplication $y mapsto u ∧ y$ with $u in ⋀^t Y$, $dim Y=2t+1$, as in the exterior spaces of \[10\]. The wedge of the $t$ test columns is a nonzero generic kernel vector. For any subspace of parameters take a basis with distinct leading $t$-sets in colex order. Adjoining a common new index preserves order, so every upper neighbor of a pivot occurs as a leading output. The two middle levels have regular incidence of the same degree on both sides; hence the output dimension is at least the number of pivots. This gives price zero in every characteristic. Fresh output lines allow padding as before. #h(1fr) $square$
+
+== Mean rank and trilinear forms
+
+For a space of operators $T_x:V -> Z$ linear in $x in X$, put
+$ nu=min_(U<=V) (codim U+dim span{T_x U:x in X}). $
+This is the compression description of noncommutative rank \[11\]. The uniform comparison in Theorem 27 recovers Yang's inequality $nu<=2 bb(E)_x "rank" T_x$ over every finite field: use $e=dim V-nu$. Yang \[12, §3\] also proved the strict slice-rank corollary below. We retain the three costs separately and determine all cases of equality in the matrix inequality.
+
+*Theorem 29.* Let $T:X times Y times Z -> bb(F)_q$ be trilinear. There is a probability distribution on triples of subspaces $U,V,W$ such that $T$ vanishes on $U times V times W$ and each of the three expected codimensions is at most the analytic rank. All three bounds are strict for nonzero $T$. In particular the slice rank is then strictly less than three times the analytic rank.
+
+*Proof.* Use the zero-fibre argument of Moshkovitz and Zhu \[8\], §6.2, keeping the two costs separate. Write $B(x,y)=T(x,y,-)$ and take $(x,y)$ uniformly on $B=0$. Write $r_x,s_y$ for the ranks of $B(x,-),B(-,y)$ respectively and $a$ for minus the base-$q$ logarithm of the density of this zero set. Counting fibres gives
+$ bb(E) q^(r_x)=bb(E) q^(s_y)=q^a. $
+Both rank means are at most $a$, strictly so for nonzero $T$ by strict convexity: zero and positive ranks both occur in each marginal.
+
+Sample $y$ from this marginal and set $U=ker B(-,y)$, of codimension $s_y$. Conditionally $x$ is uniform on $U$. Apply the uniform optimization in the proof of Theorem 27 to the operators $B(x,-):Y -> Z^*$ for $x in U$. Choose a uniform slope in $(0,1)$ and let $V,L$ be the two optimizers. Then $B(U,V) subset.eq L$. The slope integrals give separately
+$ bb(E)[codim V | y]=bb(E)[dim L | y]=bb(E)[r_x | y]. $
+Only finitely many intervals are needed: choose one optimizer pair on each open linear piece. Put $W=L^perp$. This proves the distribution claim. For any nonnegative weights some triple costs at most their sum times $a$, strictly less for positive total weight and nonzero $T$. With unit weights, expand in bases adapted to the three subspaces: every surviving term uses a complementary coordinate on at least one axis, giving the slice bound. #h(1fr) $square$
+
+*Theorem 30.* For a nonzero matrix space over a finite field, equality in Yang's inequality holds exactly for binary diagonal spaces up to changes of bases and deletion of the common kernel and unused output dimensions. The diagonal entries can be any nonzero linear forms of the parameter, including repetitions.
+
+*Proof.* Deleting the common kernel and restricting to the joint image change neither cost nor ranks. The compression cost is unchanged by transposition, by taking annihilators. Strictness at positive deficiency in Theorem 27 applied on each side therefore forces both reduced dimensions to equal $nu$. In particular every subspace expands weakly.
+
+Fix a nonzero member $D$ of rank $r$. For a uniform member $M$, Yang's rank-sum inequality is
+$ "rank" M+"rank"(D+M) >= r+"rank"(M|_(ker D))+"rank"(pi_D M), $
+where $pi_D$ kills the image of $D$ by quotient. Indeed factor the sum through $v mapsto (D v,M v)$ and addition; the loss is at most the dimension of the intersection of the two images. Each space on the right has compression cost at least $nu-r$ by lifting any compression. Averaging and applying the mean inequality to both forces equality throughout, including pointwise in the displayed formula. A nonzero multiple $M$ of $D$ other than $-D$ would give strict inequality. Thus the field is binary.
+
+If every nonzero member is invertible, equality forces the operator space to have dimension one, giving the claim. Otherwise choose $0<r<nu$. The restriction to $ker D$ has no common kernel and attains equality, so its joint image has dimension $nu-r$. Split into upper triangular blocks along this input and output pair. Both square diagonal blocks expand weakly, the second by taking preimages and subtracting the tight dimensions. Rank dominates the sum of diagonal ranks. Thus both blocks attain equality and rank adds for every parameter.
+
+Induct on the reduced dimension to diagonalize both blocks. An off-diagonal entry $h_(i j)$ must vanish whenever both corresponding diagonal forms $l_i,l_j$ vanish, since otherwise the rank would exceed the sum. Thus $h_(i j)$ is a constant combination of the two forms. Upper block unitriangular row and column operations remove all these entries simultaneously. Conversely every indicated diagonal space has mean rank half its size and full compression cost by the pivot argument of Theorem 27. #h(1fr) $square$
+
+== Coefficient dimension and generic rank
+
+*Theorem 31.* Let $s>=1$ be the dimension of a linear matrix space over any field, $r$ its generic rank and $nu$ its noncommutative rank. Then
+$ (s+1)nu <= 2s r. $
+Tyagi \[13\] proves this in characteristic zero. For odd $s$ equality is attained by the middle exterior spaces \[10\], giving the sharp ratio for generic rank in this case of Tomar's question \[14\]. Over an infinite field generic rank equals maximum rank; over a finite field the two can differ. For even $s$ equality is impossible; this alone does not determine the supremum.
+
+*Proof.* Remove the common kernel and unused outputs as above, leaving dimensions $m,a$ respectively. Write $e=m-nu$. The price is unchanged over purely transcendental extensions: for any $H$ and $B$ with $A H subset.eq B$, take the leading spaces of Theorem 24. Every constant operator maps the first into the second, since on leading coefficients it either gives the leading coefficient or zero. Both dimensions are preserved.
+
+Take an independent generic basis $T_1,...,T_s$ of the operator space over a rational function field, with kernels $K_i$ and images $I_i$. Then $A K_i subset.eq I_i$ by differentiating $T_i v=0$ for a rational kernel vector $v$ in each coefficient of $T_i$. Use the two functions of Theorem 27 with sums instead of means and slopes $lambda,lambda+1$ respectively for $0<=lambda<=s-1$. In the comparison with $T_i$ use the identity permutation. For the index $i$ the loss in the intersection with $K_i$ is zero, whereas the gain in the intersection with $I_i$ is the full dimension gain, cancelling the extra unit of slope. Thus again $A U subset.eq B$ for optimizers with $B$ of greatest dimension.
+
+At slope zero the kernel maximum is $s(m-r)$ and at $s-1$ it is zero since the kernels intersect trivially. At slope one the image maximum is $s r-a$: on quotienting by $B$ the images span the whole quotient, so their dimensions there sum to at least $a-dim B$. At slope $s$ the maximum is zero. Integrating gives
+$ s(m-r) <= s r-a+(s-1)e, quad 2s r >= s m+a-(s-1)e = (s+1)nu+e+(a-nu). $
+Both final excesses are nonnegative.
+
+For equality we therefore have square full compression rank. Split along proper nonzero tight pairs as in Theorem 30, using that the generic rank of a block triangular matrix is at least the sum of the generic ranks of its diagonal blocks. Each diagonal block must attain equality with the same $s$ (a smaller coefficient dimension gives a strictly stronger bound). We can thus assume every nonzero proper subspace expands strictly. This persists over the rational extension by leading spaces.
+
+Suppose $s>1$. Equality of integrals forces the two optimizing dimensions to agree off the breakpoints. By strict expansion the optimizers are then both full or both zero. The common transition is at $c=(s-1)/2$, obtained by equating the full and zero values of the kernel objective. By continuity both choices maximize each objective at the transition. Compare full input to zero output there using $T_i$. Both inequalities in the comparison must be equalities, so $K_i$ maximizes the kernel objective. Its maximizers are closed under intersection by supermodularity. Take a maximal index set $J$ with nonzero kernel intersection $H$ (the empty intersection is permitted). Only indices of $J$ meet $H$ nontrivially. Thus $0=(abs(J)-c)dim H$, forcing $s$ odd. For $s=2t+1$ the exterior example of Theorem 28 has $nu=binom(2t+1,t)$ and $r=binom(2t,t)$ by choosing a basis starting with the test vector; $s=1$ is immediate. #h(1fr) $square$
+
 = Formal statements
+
+`JointKernel.cube_average`, `cube_half`, `tight_witness` and `affine_half` give the averaging and price-drop steps of Theorem 27. `sharp_ground_columns` proves the exact upper count including the small dimensions. `Rectangular.Supplied.ground_tests` derives it from the original near-shortest list and the allowed singleton cut, with the two singleton spans as quotient kernels. `JointKernel.uniform_average` proves the finite-field mean inequality with arbitrary common kernel. The matching examples and Theorems 28–31 are paper proofs.
 
 For Theorem 24, `Rectangular.Supplied.quotient_tests` starts from the given partition list, its factors and its length relative to the family minimum. It extracts the singleton spans and pair generators and proves the local price. `JointKernel.specialize_price` transfers the price to rational functions. `geometric_kernel` proves the rounded halving recurrence; `logarithmic_columns` uses the number of supplied generators and allows one redundant round at zero excess dimension. `PairBounds.low_first` and `low_both` give faithful initial rectangles and spanning annihilators, including asymmetric budgets. `common_profile` proves simultaneous maximization over an infinite subfield; `one_column_sharp` proves width necessity. The remaining probe construction and the simultaneous tensor transfer are paper proofs. Theorem 25 is a paper proof; its common space concerns nonabsorption with fixed generators, not essentiality in the stronger sense of Theorem 10.
 
@@ -899,3 +1015,17 @@ For Theorem 18, `TensorBasis.tensor_portions` proves simultaneous conditional co
 \[6\] A. Blatter, J. Draisma and F. Rupniewski. #link("https://arxiv.org/abs/2211.12319")[_A tensor restriction theorem over finite fields._] Corollary 1.3.3 and Theorem 5.1.2.
 
 \[7\] J. Draisma and T. Karam. #link("https://arxiv.org/abs/2303.03485")[_On subtensors of high partition rank._] Theorem 1.1.
+
+\[8\] G. Moshkovitz and D. G. Zhu. #link("https://arxiv.org/abs/2603.11038v1")[_Schur complements for tensors and multilinear commutative rank._] §§5.1, 6.2.
+
+\[9\] P. Keevash. #link("https://arxiv.org/abs/0806.2023")[_Shadows and intersections: stability and new proofs._] §1.
+
+\[10\] H. Derksen and V. Makam. #link("https://arxiv.org/abs/1606.06701")[_On non-commutative rank and tensor rank._] §4.
+
+\[11\] M. Fortin and C. Reutenauer. #link("https://www.mat.univie.ac.at/~slc/wpapers/s52reut.pdf")[_Commutative/noncommutative rank of linear matrices and subspaces of matrices of low rank._] Séminaire Lotharingien de Combinatoire 52 (2004), B52f.
+
+\[12\] W. C. Yang. #link("https://doi.org/10.5281/zenodo.25457843")[_Sharp Trilinear Slice Rank, Explicit Quartic Partition Rank, and Linear Non-Classical Strength–Bias in Low Characteristic._] Version 1.0.1, 20 December 2026.
+
+\[13\] K. Tyagi. #link("https://hexagonmath.org/2612.07273v1")[_Noncommutative rank versus rank for matrix spaces of dimension s._] 24 December 2026.
+
+\[14\] T. S. Tomar. #link("https://hexagonmath.org/2612.04951v1")[_Super-Logarithmic Gaps for Non-Commutative Rank, Dimension-Dependent Bounds, and Tightness of the Multilinear Partition-Rank Constant $2^d$._] 20 December 2026.
