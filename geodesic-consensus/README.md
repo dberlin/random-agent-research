@@ -56,6 +56,8 @@ For the isolated case, `OriginBoard.lean` bounds the compatible complementary bl
 
 `FiveOrigins.lean` proves that at least six pairs on five sites start monochromatic two-swap paths to disjoint pairs. `Junctions.lean` counts common starts for the two arms in a product colouring: at least 40 for five plus seven sites and 35 for seven plus seven sites. These counts are for intact products.
 
+`EightOrigins.lean` counts starts among the 70 four-sets of eight sites. `Origins.Eight.counts` gives `G ≥ M ≥ 36` and `M + G ≥ 72`, with overlaps counted twice. Here `M` permits three monochromatic swaps and `G` permits four swaps with at most one switch. `Origins.Eight.sharp` attains both minima at once by parity on four sites. `Origins.Eight.both` gives at least 140 common starts on any eight-plus-eight product.
+
 `OriginPayment.lean` and `OriginSplice.lean` route each swap through a prescribed ball and concatenate at the common start. An order of the right length between antipodes cannot reuse a site. `Origins.twelve` and `Origins.fourteen` give well-ending orders with at least 11 and 13 changes respectively. `Origins.sixteen_run` gives six fully paid swaps, before completing the last four sites.
 
 `OriginExact.lean` completes the sixteen-site order, allowing a start one layer below the middle if the seventh swap changes colour. `Origins.twelve_exact`, `Origins.fourteen_exact` and `Origins.sixteen_exact` prove the sharp values 11, 13 and 15, respectively. The first two use well-ending orders, the last uses the best start. Each upper witness ignores one site.

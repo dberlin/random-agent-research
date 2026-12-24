@@ -39,6 +39,7 @@ public import Repairs
 public import PathTransport
 public import Settings
 public import OriginExact
+public import EightOrigins
 
 @[expose] public section
 
@@ -298,3 +299,9 @@ open GeodesicConsensus
 #print axioms Origins.fourteen_exact
 #check Origins.sixteen_exact
 #print axioms Origins.sixteen_exact
+#check Origins.Eight.counts
+#print axioms Origins.Eight.counts
+#check Origins.Eight.sharp
+#print axioms Origins.Eight.sharp
+#check Origins.Eight.both
+#print axioms Origins.Eight.both
