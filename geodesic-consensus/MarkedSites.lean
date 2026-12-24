@@ -17,7 +17,7 @@ def label (t : Turn S) (y : Word I) (i : I) : Bool :=
 def mark (t : Turn S) (j : I) (σ : Perm I) := t.label (t.Y ∘ σ) (σ.symm j)
 
 omit [DecidableEq I] in
-private lemma restrict_sum (s y : Word I) (a b : Bool) (g : I → ℝ) :
+lemma restrict_sum (s y : Word I) (a b : Bool) (g : I → ℝ) :
     ∑ i ∈ candidates s y a b, g i = ∑ i : Sites y b, if s i.val = a then g i.val else 0 := by
   rw [← sum_filter]
   symm
@@ -35,7 +35,7 @@ private lemma count_side {X : Type} [Fintype X] (R : Finset X) (x : Word X) (a :
   simp_rw [h]
   cases a <;> simp [Split.red,sum_sub_distrib]
 
-private lemma counts (t : Turn S) (s y : Word I) (a : Bool) (live : (joint S t.Y s y).Nonempty) :
+lemma counts (t : Turn S) (s y : Word I) (a : Bool) (live : (joint S t.Y s y).Nonempty) :
     let X := Split.red (t.red y) (splitWord s y t.b)
     ((candidates s y a t.b).card : ℝ) = (if a then (t.k:ℝ) else t.q - (t.k:ℝ)) ∧
     (∑ i ∈ candidates s y a t.b, ((t.label y i).toNat : ℝ)) =

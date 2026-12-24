@@ -56,6 +56,7 @@ public import DeficitMoments
 public import GroupEdges
 public import ExchangeTail
 public import TagMoments
+public import SettingFlow
 
 @[expose] public section
 
@@ -413,3 +414,7 @@ open GeodesicConsensus
 #print axioms VectorSplit.moment
 #check Settings.variation_moment
 #print axioms Settings.variation_moment
+#check Reference.Switch.setting_gap
+#print axioms Reference.Switch.setting_gap
+#check Reference.Switch.setting_coupling
+#print axioms Reference.Switch.setting_coupling

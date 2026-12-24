@@ -78,7 +78,9 @@ Theorems 3 and 4 have paper proofs; their formalizations are partial. `Band.lean
 
 `Exposure.lean` averages over permutations fixing the exposed sites. `ExchangeTail.lean` exposes the smaller colour class and bounds the centred moment generating function of any exchange-Lipschitz split statistic. Symmetrizing each increment costs a factor four in the exponent compared with the paper’s interval estimate.
 
-`VectorSplit.lean` bounds the mean variation of the two class averages using a common reference law. `TagMoments.lean` combines exchange concentration with that mean for real `p ≥ 1`. `Settings.variation_moment` applies this to changing settings including the null tag, with bound `(2√H + 2√p)/√h` for smaller class size `h`. The sharp asymptotic first moments and buffer routing with its two distinct conditional averages remain to formalize.
+`VectorSplit.lean` bounds the mean variation of the two class averages using a common reference law. `TagMoments.lean` combines exchange concentration with that mean for real `p ≥ 1`. `Settings.variation_moment` applies this to changing settings including the null tag, with bound `(2√H + 2√p)/√h` for smaller class size `h`.
+
+`SettingFibre.lean` identifies the mismatch cost inside each joint start and vertex fibre. `SettingFlow.lean` couples the relabelling and setting together, preserving both edge laws and charging the exact start-conditional variation. Sharp asymptotic first moments and physical buffer routing remain to formalize.
 
 `Origins.seven_origins` in `SevenOrigins.lean` proves that every binary colouring of the triples of a seven-element type has at least 18 distinct starts of monochromatic three-swap paths to disjoint triples. `OriginSharp.lean` proves equality for parity on any three marked sites (`parity_exact`) and the complementary four-set result (`four_origins`, `four_exact`). The physical flip bounds in dimensions 12, 14 and 16 are separate.
 
