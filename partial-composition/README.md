@@ -4,7 +4,7 @@
 
 ## Abstract
 
-For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)b(g))$, where $b$ is constant-error approximate degree with a bound on the entire Boolean cube. For the upper bound we approximate a coordinatewise smooth rounding of a degree-$d$ polynomial to constant error in degree $O(d)$, uniformly on the whole real cube. For the lower bound we compress the spectral construction of Pednekar and Podder to the two legal output sets. A signed extension of the low-degree moments permits this compression with constant loss. As an application, for each $\epsilon>0$ we obtain partial functions of bounded approximate degree $\Omega(n^{1-\epsilon})$ with a unique constant-width certificate on every legal input, for both outputs. Without the global bound these functions have constant exact degree on the promise. Lifted by Sherstov's pattern matrix method, they give communication problems with unambiguous nondeterministic complexity $O(\log n)$ for both outputs and bounded-error quantum communication complexity $\Omega(n^{1-\epsilon})$. When the global bound is dropped, exact degree on the promise composes multiplicatively, but the approximate degree of a composition is not bounded by any function of the degrees of its factors.
+For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)b(g))$, where $b$ is constant-error approximate degree with a bound on the entire Boolean cube. For the upper bound we approximate a coordinatewise smooth rounding of a degree-$d$ polynomial to constant error in degree $O(d)$, uniformly on the whole real cube. For the lower bound we compress the spectral construction of Pednekar and Podder to the two legal output sets. A signed extension of the low-degree moments permits this compression with constant loss. As an application, for each $\epsilon>0$ we obtain partial functions of bounded approximate degree $\Omega(n^{1-\epsilon})$ with a unique constant-width certificate on every legal input, for both outputs. Without the global bound these functions have constant exact degree on the promise. Lifted by Sherstov's pattern matrix method, they give communication problems with unambiguous nondeterministic complexity $O(\log n)$ for both outputs and bounded-error quantum communication complexity $\Omega(n^{1-\epsilon})$. Allowing width $w=\exp(O((\log\log n)^2))$, we obtain linear bounded approximate degree and linear quantum communication complexity, with unambiguous cost $O(w)$. Both output indicators extend to total functions of linear approximate degree computed by polynomial-size monotone circuits of depth $O(\log\log n)$. When the global bound is dropped, exact degree on the promise composes multiplicatively, but the approximate degree of a composition is not bounded by any function of the degrees of its factors.
 
 ## 1. The composition theorem
 
@@ -34,7 +34,7 @@ The two bounds face different problems off the promise. In the upper bound a sin
 **Theorem 2.**
 For every $0<\epsilon<1$ and all sufficiently large $n$ there is a list of $n^{O_\epsilon(1)}$ conjunctions of width $O_\epsilon(1)$ on $n$ bits, each colored $+1$ or $-1$. On the promise that exactly one conjunction is true, returning its color has bounded approximate degree $\Omega_\epsilon(n^{1-\epsilon})$. There is also an explicit version on $n+O_\epsilon(\log n)$ bits with width $O_\epsilon(\log n)$ and the same degree bound.
 
-Here uniqueness is on the promise: the conjunctions may overlap on illegal inputs. Each true conjunction certifies the output among legal inputs. Their signed sum is exact on the promise, but need not be bounded elsewhere. Section 6 also gives fixed-depth compositions with the same separation. It also states Theorem 2′, an explicit constant-width variant on exactly $N$ bits with a different, self-contained proof; that variant is the form of Theorem 2 that is machine-checked (Section 8). Section 7 lifts Theorem 2 to communication complexity and treats composition without the global bound.
+Here uniqueness is on the promise: the conjunctions may overlap on illegal inputs. Each true conjunction certifies the output among legal inputs. Their signed sum is exact on the promise, but need not be bounded elsewhere. Section 6 gives fixed-depth compositions with the same separation and states Theorem 2′, an explicit constant-width variant on exactly $N$ bits with a different, self-contained proof; that variant is the form of Theorem 2 that is machine-checked (Section 8). Theorem 2″ trades larger width for linear $b$. A separate construction gives linear quantum query complexity already at logarithmic width, but has sublinear $b$. Section 7 lifts Theorems 2 and 2″ to communication complexity and treats composition without the global bound.
 
 **Related work.**
 
@@ -350,9 +350,30 @@ For fixed $h$, compose the fixed-list problem with itself in $h$ levels on $N=n^
 
 Put $\mathrm{growth}(h)=(h+13)\cdot2(h+12)$, $s_h=576+128\,\mathrm{growth}(h)^{h+1}$ and $N_h=s_h^{h+9}$. Let $0<\epsilon<1$ and let $h$ be an integer with $h>9/\epsilon$; put $w=(2(h+12)^2)^h$ and $\alpha=2^{-h}$. There is $c=c(h)$ such that for every $N\ge N_h$ an explicit list of at most $N^c$ colored conjunctions of exactly $w$ positive literals on exactly $N$ bits has $b(F_N)\ge\alpha N^{1-\epsilon}$, where $F_N$ returns the color of the unique true conjunction. The signed sum of the conjunctions has degree at most $w$ and equals $F_N$ on the promise. The proof does not use Sherstov's DNF theorem or Proposition 10. It starts from a two-bit seed and applies $h$ hardness-amplification steps. Each step writes the true variables of a low-weight legal input into slots, writes each slot label in base $n^4$ with $h+12$ digits, and shares each digit additively into $2(h+12)$ one-hot groups. A moment-matching correction of the share distributions, found by a Hahn–Banach argument, multiplies the degree by $n$ at each step; here $n$ is the largest integer with $n^{h+9}\le N$. The statement and proof sketch are in [main.tex](main.tex), and the Lean statement is `PartialComposition.Secret.Printed.certificates`.
 
+**Theorem 2″ (linear bounded approximate degree, paper-only).**
+
+For every sufficiently large integer $N$, an explicit list on exactly $N$ bits has $2^{O(w)}$ colored conjunctions of $w=\exp(O((\log\log N)^2))$ positive literals each. The unique-match color function satisfies $b(F_N)>2^{-68}N$ and $Q(F_N)=\Theta(N)$, while the signed sum is exact on the promise in degree at most $w$. Each color's OR extends its output indicator to a total monotone function of ordinary approximate degree $\Omega(N)$ with polynomial-size monotone circuits of unbounded fan-in and depth $O(\log\log N)$. The circuits and any indexed term are constructible in time polynomial in $N$; printing the entire list is not.
+
+The proof in [main.tex](main.tex) encodes each slot label by a binary syndrome using $k=\Theta(\log N)$ groups of $q$ bits. A signed correction matches moments through degree $D$ and annihilates degrees below $k/4$. Thus a degree-$L$ polynomial gets no contribution from products with more than $4L/k$ corrected slots. This bounds the extra weight needed by $4Lq$, not $Lkq$. Varying $q$ across $O(\log\log N)$ stages gives linear degree for every large $N$.
+
+**Quantum queries alone (paper-only).** A separate existential list of polynomial length and width $O(\log N)$ uses both positive and negative literals. Its unique-match promise has constant density, and the color has $Q=\Theta(N)$ but $b=O(\sqrt{N\log N})$. The proof uses the negative-weight adversary theorem [10, Theorem 2; 9, Theorem 7] on two copies of a family of binary syndrome tests. A uniform bound on simultaneous matches gives the contrasting polynomial upper bound.
+
 ## 7. Communication and the role of the global bound
 
 Statements and proofs are in [main.tex](main.tex). Proposition 11 lifts bounded approximate degree through Sherstov's pattern matrices [6] for matrices bounded at every entry, the convention of [8, footnote 2], and with [7] Proposition 12 gives, for the functions of Theorem 2, unambiguous nondeterministic communication $O_\epsilon(\log n)$ for both outputs against bounded-error quantum communication $\Omega_\epsilon(n^{1-\epsilon})$. Without the global bound, Propositions 13–15 show that exact degree on the promise composes multiplicatively, that approximate degree $u$ satisfies $u(g)/9\le u(f\circ g)=O(b(f)u(g))$, and that $u(\mathrm{SLICE}_{2m-1}\circ\mathrm{PromiseGapOR}_k)=\Theta(\min(k,1+\log m))$ although both factors have $u=1$; Remark 16 is stated without proof. Proposition 13, parts (1) and (2) of Proposition 14, and the values and upper bound of Proposition 15 are machine-checked (Section 8). Propositions 11 and 12, Proposition 14(3) and the lower bound of Proposition 15 are not.
+
+**Lifting Theorem 2″ (paper-only).** The partial pattern matrix $[F_N]_2$ on $2N$ bits per party has unambiguous cost $O(w)$ for each output and a completion of rank $2^{O(w)}$. Every globally unit-bounded margin-$1/3$ approximant has $\gamma_2\ge(5/27)2^{b(F_N)/26}$ and rank at least $(5/27)^2 2^{b(F_N)/13}$. Entanglement-assisted bounded-error quantum communication costs $\Theta(N)$ for the partial lift and for both total lifts. The two-sided small covers are specific to the promise: the false inputs of each total lift require $2^{\Omega(N/w)}$ monochromatic rectangles.
+
+### Unequal costs on symmetric promises (Theorem 1′)
+
+Suppose the outer promise is a union of complete Hamming layers, each with its own label. Sort the nonconstant inner degrees $w_i=b(g_i)$ in decreasing order. For each pair of oppositely labeled layers $a<b$, set $r=\min(b,n-a)$. Its cost up to absolute factors is
+
+$$
+\min_{0\le h<b-a}
+\frac{\sum_{i=h+1}^{r} w_i+\sqrt{(r-h)\sum_{i>r}w_i^2}}{b-a-h}.
+$$
+
+The maximum of these costs (zero for no opposite pair) gives the bounded approximate degree up to absolute factors, for both ordinary and wildcard composition. It also gives the outer bounded degree charging each monomial the sum of its variable costs. For a gap threshold just the boundary pair suffices; for OR the cost is $\Theta(\|w\|_2)$. The proof in [Section 7](main.tex) uses a common deletion of expensive blocks, adjacent-layer incidence matrices and a single vector witness across all scales. It does not require intermediate layers to be legal.
 
 ## 8. Lean formalization
 
@@ -370,7 +391,10 @@ The Lean 4 project in this folder, built on Mathlib, checks the results listed b
 | Proposition 14(2) | `Unbounded.unbounded_lower`, with `outer_lower`, `inner_lower`, `sign_lower` and `inner_ninth` | For nonconstant $f,g$ and every $\epsilon\ge0$, $\max(u_\epsilon(f),u_{\sqrt\epsilon}(g),u_\epsilon(f)\deg_\pm(g))\le u_\epsilon(f\circ g)$, and $u(g)\le 9\,u(f\circ g)$. |
 | Proposition 15, values and upper bound | `Unbounded.slice_udeg`, `gapOr_udeg`, `gapOr_bdeg`, `slice_gap_upper` (SliceGap.lean) | $u(\mathrm{SLICE}_{2m-1})=1$ for $m\ge1$; $u(\mathrm{PromiseGapOR}_k)=b(\mathrm{PromiseGapOR}_k)=1$ for $k\ge1$; and, for $k\ge16$, $u(\mathrm{SLICE}_{2m-1}\circ\mathrm{PromiseGapOR}_k)\le\min(k,\lceil\log_{13}(24m)\rceil)$. |
 
+`Secret.Family.amplify_slots` in [Amplify.lean](Amplify.lean) proves the general slot transfer used in Theorem 2″. It charges a signed correction only after its first possible degree, without assuming an additive decoder.
+
 The following are not formalized:
+- Theorem 1′ and the full Theorem 2″ (including the new decoder, moment bounds and parameter schedule), its circuit, query and communication consequences, and the separate logarithmic-width quantum query proposition;
 - Proposition 9;
 - Proposition 10, beyond its three finite inequalities;
 - Propositions 11 and 12, including the values $M_{11}(1/8)$ and $M_{13}(1/8)$;
@@ -389,6 +413,8 @@ Remark 16 has no proof.
 6. A. A. Sherstov. [The pattern matrix method](https://arxiv.org/abs/0906.4291). SIAM J. Comput. 40 (2011), 1969–2000.
 7. N. Linial and A. Shraibman. Lower bounds in communication complexity based on factorization norms. Random Structures Algorithms 34 (2009), 368–394.
 8. A. Anshu, S. Ben-David, A. Garg, R. Jain, R. Kothari and T. Lee. [Separating quantum communication and approximate rank](https://arxiv.org/abs/1611.05754). CCC 2017; arXiv:1611.05754.
+9. A. Belovs and R. Špalek. [Adversary lower bound for the $k$-sum problem](https://arxiv.org/abs/1206.6528v2). arXiv:1206.6528, version 2 (2012).
+10. P. Høyer, T. Lee and R. Špalek. [Negative weights make adversaries stronger](https://arxiv.org/abs/quant-ph/0611054v2). arXiv:quant-ph/0611054, version 2 (2007).
 
 ## Reproduction
 

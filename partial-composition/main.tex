@@ -11,6 +11,10 @@
 \newtheorem{remark}[theorem]{Remark}
 \theoremstyle{plain}
 \newtheorem*{thmprime}{Theorem 2$'$ (machine-checked explicit variant)}
+\newtheorem*{thmlinear}{Theorem 2$''$ (linear bounded approximate degree)}
+\newtheorem*{queryonly}{Proposition (linear quantum query complexity)}
+\newtheorem*{linearlift}{Corollary (lifting Theorem 2$''$)}
+\newtheorem*{thmweighted}{Theorem 1$'$ (unequal costs on symmetric promises)}
 \newcommand{\E}{\mathbb E}
 \newcommand{\dom}{\operatorname{dom}}
 \title{Bounded approximate degree composes\\for partial Boolean functions}
@@ -19,7 +23,8 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)b(g))$, where $b$ is constant-error approximate degree with a bound on the entire Boolean cube. For the upper bound we approximate a coordinatewise smooth rounding of a degree-$d$ polynomial to constant error in degree $O(d)$, uniformly on the whole real cube. For the lower bound we compress the spectral construction of Pednekar and Podder to the two legal output sets. A signed extension of the low-degree moments permits this compression with constant loss. As an application, for each $\epsilon>0$ we obtain partial functions of bounded approximate degree $\Omega(n^{1-\epsilon})$ with a unique constant-width certificate on every legal input, for both outputs. Without the global bound these functions have constant exact degree on the promise. Lifted by Sherstov's pattern matrix method, they give communication problems with unambiguous nondeterministic complexity $O(\log n)$ for both outputs and bounded-error quantum communication complexity $\Omega(n^{1-\epsilon})$. When the global bound is dropped, exact degree on the promise composes multiplicatively, but the approximate degree of a composition is not bounded by any function of the degrees of its factors.
+For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)b(g))$, where $b$ is constant-error approximate degree with a bound on the entire Boolean cube. For the upper bound we approximate a coordinatewise smooth rounding of a degree-$d$ polynomial to constant error in degree $O(d)$, uniformly on the whole real cube. For the lower bound we compress the spectral construction of Pednekar and Podder to the two legal output sets. A signed extension of the low-degree moments permits this compression with constant loss. As an application, for each $\epsilon>0$ we obtain partial functions of bounded approximate degree $\Omega(n^{1-\epsilon})$ with a unique constant-width certificate on every legal input, for both outputs. Without the global bound these functions have constant exact degree on the promise. Lifted by Sherstov's pattern matrix method, they give communication problems with unambiguous nondeterministic complexity $O(\log n)$ for both outputs and bounded-error quantum communication complexity $\Omega(n^{1-\epsilon})$. Allowing width $w=\exp(O((\log\log n)^2))$, we obtain linear bounded approximate degree and linear quantum communication complexity, with unambiguous cost $O(w)$. Both output indicators extend to total functions of linear approximate degree computed by polynomial-size monotone circuits of depth $O(\log\log n)$. When the global bound is dropped, exact degree on the promise composes multiplicatively, but the approximate degree of a composition is not bounded by any function of the degrees of its factors.
+For unequal inner costs and any outer promise consisting of complete Hamming layers with arbitrary labels, we give a sharp formula: the hardest pair of oppositely labeled layers determines the degree up to absolute factors, even with wildcards.
 \end{abstract}
 
 \section{The composition theorem}
@@ -45,7 +50,9 @@ The two bounds face different problems off the promise. In the upper bound a sin
 For every $0<\epsilon<1$ and all sufficiently large $n$ there is a list of $n^{O_\epsilon(1)}$ conjunctions of width $O_\epsilon(1)$ on $n$ bits, each colored $+1$ or $-1$. On the promise that exactly one conjunction is true, returning its color has bounded approximate degree $\Omega_\epsilon(n^{1-\epsilon})$. There is also an explicit version on $n+O_\epsilon(\log n)$ bits with width $O_\epsilon(\log n)$ and the same degree bound.
 \end{theorem}
 
-Here uniqueness is on the promise: the conjunctions may overlap on illegal inputs. Each true conjunction certifies the output among legal inputs. Their signed sum is exact on the promise, but need not be bounded elsewhere. Section~\ref{sec:iso} also gives fixed-depth compositions with the same separation. It also states Theorem~2$'$, an explicit constant-width variant on exactly $N$ bits with a different, self-contained proof; that variant is the form of Theorem~\ref{th:iso} that is machine-checked (Section~\ref{sec:lean}). Section~\ref{sec:global} lifts Theorem~\ref{th:iso} to communication complexity and treats composition without the global bound.
+Here uniqueness is on the promise: the conjunctions may overlap on illegal inputs. Each true conjunction certifies the output among legal inputs. Their signed sum is exact on the promise, but need not be bounded elsewhere. Section~\ref{sec:iso} gives fixed-depth compositions with the same separation and states Theorem~2$'$, an explicit constant-width variant on exactly $N$ bits with a different, self-contained proof; that variant is the form of Theorem~\ref{th:iso} that is machine-checked (Section~\ref{sec:lean}). Theorem~2$''$ trades larger width for linear $b$. A separate construction gives linear quantum query complexity already at logarithmic width, but has sublinear $b$. Section~\ref{sec:global} lifts Theorems~\ref{th:iso} and~2$''$ to communication complexity and treats composition without the global bound.
+
+For example, for an OR of nonconstant partial functions the correct cost is the Euclidean norm of the vector of inner degrees, not in general either extreme in Theorem~\ref{th:main}. Section~\ref{sec:weighted} treats arbitrary symmetric promises.
 
 \paragraph{Related work.}
 Sherstov's robustification theorem \cite[Theorem 6.2]{robust} approximates the values at Boolean corners throughout fixed neighborhoods of those corners. It gives the composition upper bound for total functions. Its stated approximation region leaves a gap in each coordinate. Ben-David, Bouland, Garg and Kothari \cite[Theorems 11, 16 and 17]{bbgk} discuss a lower bound of order $b(f)^2b(g)/n$ for partial functions, a Promise-OR lower bound, and robustness obtained from quantum query algorithms. Chakraborty et al.\ \cite[Definition 3.9 and Theorem 2.8]{ck} use the global bound above and prove a lower bound of order $\sqrt n\min_i b(g_i)/\log n$ for Promise-OR composed with partial inner functions. Pednekar and Podder \cite[Theorem 18]{pp} prove the general lower bound for total Boolean functions; their Section 3.2 also treats an inner promise threshold. We use their polynomial filtration, unitary evolution and squarefree extraction. We give the details, including a direct complex-variable estimate for the extraction, to separate the use of global boundedness from the use of the promise. The hardness input for Theorem~\ref{th:iso} is Sherstov's large-error DNF theorem \cite[Theorem 1.2]{dnf}.
@@ -293,8 +300,192 @@ For the degree, suppose a polynomial $P$ of degree $D<n^{j+1}$ is bounded and ha
 After $h$ steps the list is $(\theta_h,n^h)$-hard on at most $n^{h+9}$ bits, with width $w$ and size at most $N^c$ for an explicit recursively defined $c=c(h)$. Padding to $N$ bits completes the proof.
 \end{proof}
 
+\subsection*{Linear degree with growing width}
+We now encode a whole slot label at once. The key to the weight bound is to use more than the zero mass of each signed correction: a correction contributes nothing until a monomial spends a constant fraction of the slot's groups on it. The additive shares above also have label-independent marginals on proper subsets of the shares; here we use this kind of cancellation \emph{before} bounding the weight of inputs needed for a product of corrections.
+
+\begin{thmlinear}
+For every sufficiently large integer $N$ there is an explicit list on exactly $N$ bits of $2^{O(w)}$ colored conjunctions of $w=\exp(O((\log\log N)^2))$ positive literals each. On the promise that exactly one list entry is true, its color $F_N$ satisfies
+\[
+ b(F_N)>2^{-68}N.
+\]
+The signed sum is exact on the promise and has degree at most $w$. For each sign $\sigma$, the OR $F_{N,\sigma}$ of the terms of that color extends $\mathbf 1[F_N=\sigma]$ to a total monotone function with $\deg_{1/3}(F_{N,\sigma})=\Omega(N)$. Both ORs have polynomial-size monotone circuits of depth $O(\log\log N)$ with unbounded fan-in. The circuits are constructible in polynomial time in $N$; any indexed list entry can be generated in polynomial time in $N$.
+\end{thmlinear}
+
+\begin{proof}
+Use $0,1$ coordinates $x_i=(1+z_i)/2$, which preserve degree in both directions. We first give one step of the construction with free parameters, then choose them for each $N$.
+
+\medskip\noindent\textbf{Encoding a label.}
+Take positive integers $m,k$ with $4\mid k$ and $k\ge128m$. Choose an $m\times k$ binary matrix $H$ with
+\[
+ |vH|\ge k/4\qquad(0\ne v\in\mathbb F_2^m),
+\]
+where bars count ones. For independent uniform columns the expected number of violations is at most $2^m e^{-k/8}<1$ by Hoeffding's inequality. Fix columns successively, choosing the first in binary order minimizing this conditional expectation. For each candidate and each nonzero $v$ the remaining contribution to $|vH|$ is binomial with parameter $1/2$, so the expectation is computed exactly by summing binomial tails, in time polynomial in $2^m,k$. It never increases, hence at the end there are no violations. In particular $H$ has full row rank.
+
+Let $q\ge32$ be even and $\beta:[q]\to\mathbb F_2$ mark the second half of $[q]$. A slot has $k$ groups of $q$ bits. For $a\in[q]^k$ put $s(a)=H(\beta(a_i))_{i=1}^k$, using a column vector. Under $\mu$ choose $a$ uniformly and in each group $i$ put a single one at $a_i$. The syndrome $s(a)$ is uniform; write $\mu_s$ for the conditional law given $s(a)=s$. These laws agree with $\mu$ on polynomials of degree below $k/4$. Indeed,
+\[
+ 2^m\mathbf 1[s(a)=s]=\sum_{v\in\mathbb F_2^m}(-1)^{v\cdot s}
+ \prod_i(-1)^{(vH)_i\beta(a_i)}.
+\]
+For a monomial touching fewer than $k/4$ groups, each nonconstant character has a factor of mean zero in an untouched group.
+
+\medskip\noindent\textbf{Correcting the moments.}
+For each integer $D\ge k/4$ and each $s$ we claim there is a signed measure $u_s$ on the full slot cube satisfying
+\[
+\begin{aligned}
+ \|u_s\|_1&\le\delta:=2^m16^{-k/8}\exp(3D\sqrt{16/q}),\\
+ \langle\mu_s+u_s,P\rangle&=\langle\mu,P\rangle &&(\deg P\le D),\\
+ \langle u_s,P\rangle&=0 &&(\deg P<k/4).
+\end{aligned}
+\]
+To see this, independently turn on each unplanted bit with probability $p$, obtaining laws $\mu_{s,p}$ and $\mu_p$. Planting one specified bit changes the density relative to product Bernoulli-$p$ by a factor $x_{ia}/p$. Thus for $0<p<1$ the difference of the two densities is
+\[
+ \sum_{v\ne0}(-1)^{v\cdot s}\prod_{i=1}^k
+ \left(\frac1{qp}\sum_{a=1}^q(-1)^{(vH)_i\beta(a)}x_{ia}\right).
+\]
+Under the product law a factor with $(vH)_i=0$ is nonnegative of mean one. Otherwise it has mean zero and second moment $(1-p)/(qp)$ by balance and independence. By Cauchy--Schwarz and independence between groups, for $a_0=16/q\le p\le1$,
+\[
+ \|\mu_{s,p}-\mu_p\|_1\le 2^m(qp)^{-k/8}\le2^m16^{-k/8},
+\]
+including $p=1$ by continuity.
+
+For $P$ of degree at most $D$ bounded by one on the slot cube, the expectation difference is a polynomial in $p$ of degree at most $D$: condition on the planted bits and average each multilinear monomial. Extrapolating from $[a_0,1]$ to zero costs a factor at most
+\[
+ T_D\left(\frac{1+a_0}{1-a_0}\right)
+ \le \exp(3D\sqrt{a_0}).
+\]
+Indeed, after rescaling the interval to $[-1,1]$ and reflecting, a polynomial of norm at most one cannot exceed $T_D$ in absolute value at a point beyond one. Otherwise scale the polynomial down to agree with $T_D$ there: their difference has that root and a root between each consecutive pair of the $D+1$ alternating extrema. For the inequality use $T_D(\cosh t)=\cosh(Dt)$ and
+$2\operatorname{arctanh}\sqrt{a_0}\le2\sqrt{a_0}(1+a_0/(3(1-a_0)))\le3\sqrt{a_0}$ by the power series and $a_0\le1/2$.
+Thus the functional $\mu-\mu_s$ on degree-$D$ cube functions has sup-dual norm at most $\delta$. Extend it by Hahn--Banach with that bound and take its representing vector $u_s$. The last identity follows from the uncorrected low moments.
+
+\medskip\noindent\textbf{Transferring sparse hardness.}
+Use $(\theta,d)$-hardness as in Theorem~2$'$, with positive integer parameters; a weight bound above the dimension simply includes the whole cube. Suppose the old list uses $I$ bits with $I+1\le2^m$. Label the dummy symbol $\bot$ and the bits $1,\ldots,I$ by the binary expansions of $0,\ldots,I$, respectively, writing $s_i$ for a label. Use $\theta$ slots. Replace each occurrence of literal $x_i$ by a choice of a slot $r$ and $a\in[q]^k$ with $s(a)=s_i$, contributing
+\[
+ \bigwedge_{\ell=1}^k x_{r,\ell,a_\ell}.
+\]
+List all simultaneous choices for each old conjunction with its original color. For any old input of weight at most $\theta$, pack each true variable into a different slot and fill the rest with dummies. Independently encode the labels by their $\mu_s$. On every such encoding, each old true literal has exactly one matching choice and each false literal has none. Thus matching list indices correspond bijectively, even with repeated literals or syntactically coincident expansions. We do not deduplicate the list.
+
+For $3\mid D$, let $d'=dD/3$. We claim that the new list is $(\theta',d')$-hard provided
+\[
+ \theta'\ge k\theta+4qd',\qquad (1+\delta)^\theta-1\le1/32.
+\]
+Suppose a polynomial $P$ of degree $L<d'$ violates this. Shuffle the packed labels uniformly over slots and average $P$ against the product of the signed laws $\mu_s+u_s$ for these labels.
+
+On the old inputs of weight at most $\theta$ this average agrees with a polynomial $A$ of degree at most $\lfloor L/D\rfloor$. Indeed, for a monomial only slots of individual degree greater than $D$ can retain label dependence. For the $r\le\lfloor L/D\rfloor$ such slots one averages a product of $r$ label functions over ordered draws of distinct \emph{positions} from the packed slots. For a single function $f$ the unrestricted sum is
+\[
+ \theta f(\bot)+\sum_{i=1}^I x_i(f(i)-f(\bot)).
+\]
+Inclusion--exclusion on pairwise coincidences of positions gives products of at most $r$ such linear sums, multiplying the functions within each class forced equal. Divide by the number $(\theta)_r$ of ordered draws, nonzero since $r\le\theta$. This works with repeated dummies and also for $r=0$.
+
+For a fixed shuffle expand the product according to the subset $S$ of slots using $u_s$. If $|S|k/4>L$, each monomial has degree below $k/4$ in some corrected slot, so the entire summand vanishes. For every remaining summand its support has weight at most
+\[
+ k\theta+|S|kq\le k\theta+4Lq\le\theta'.
+\]
+Only now use the sparse bound on $P$: each such summand has absolute value at most $\delta^{|S|}$. Hence $A$ differs from the base probability average by at most $(1+\delta)^\theta-1\le1/32$. It is bounded by $33/32$ on the old sparse cube and has margin at least $1/3-1/32$ on its legal part. Dividing by $33/32$ gives margin $29/99>1/4$. The odd cubic $V(t)=(3t-t^3)/2$ is increasing on $[-1,1]$, fixes the endpoints and has $V(1/4)=47/128>1/3$. Applying it contradicts old hardness since $3\lfloor L/D\rfloor<d$.
+
+\medskip\noindent\textbf{Choosing the stages for every large $N$.}
+Set
+\[
+ m=\lceil8\log_2 N\rceil,\qquad k=2^{\lceil\log_2(128m)\rceil},\qquad
+ Q_0=2^{32},\qquad B=\left\lfloor\log_2\frac{N}{8Q_0^2}\right\rfloor .
+\]
+Choose integers $t_1,\ldots,t_h$ such that
+\[
+ t_j\ge4,\quad t_h=4,\quad 2t_{j-1}\le3t_j-1\ (2\le j\le h),
+ \qquad h\log_2 k+\sum_j t_j=B.
+\]
+For each tentative length the coordinatewise maximum is given backwards by $t_h=4$, $t_{j-1}=\lfloor(3t_j-1)/2\rfloor$. Take the least positive length whose maximum gives at least $B$ on the left of the last equality. The backwards map is at least $5t/4$ for integers $t\ge4$, so $h=O(\log\log N)$. The minimum $h(\log_2 k+4)$ is then at most $B$ for large $N$. Starting with all fours, increase $t_{h-1},t_{h-2},\ldots,t_1$ in order, each up to its allowed maximum, stopping as soon as equality holds. Each unit increase respects the constraints and the process reaches the maximum if not stopped earlier.
+
+Start with the two oppositely colored literals on two bits, hard for $\theta_0=d_0=1$ since a constant cannot have both required signs. At step $j$ put
+\[
+ q_j=2^{2(t_j+12)},\quad D_j=3k\,2^{t_j},\quad
+ d_j=k\,2^{t_j}d_{j-1},\quad \theta_j=8q_jd_j.
+\]
+The new dimension is $I_j=kq_j\theta_{j-1}$. For $j\ge2$,
+\[
+ \frac{k\theta_{j-1}}{q_jd_j}=8\cdot2^{2t_{j-1}-3t_j}\le4;
+\]
+for $j=1$ the ratio is $2^{-3t_1-24}$. This gives the required weight bound. Also $d_j\le d_h=2^B\le N$, $q_j\le2^{24}N^2$, so $\theta_j\le2^{27}N^3$ and $I_j\le2^{51}kN^5\le N^6$ eventually. Thus labels suffice at every stage, and
+\[
+ \delta_j\le 2^m16^{-k/8}\exp(36k/4096)\le 2^{-61m}\le N^{-20}
+\]
+by $k\ge128m$. The accumulated error at each step is at most $\exp(N^{-14})-1<1/32$. The transfer therefore gives $(\theta_h,d_h)$-hardness. Since $q_h=Q_0$,
+\[
+ I_h\le4Q_0^2d_h\le N/2,\qquad d_h>N/(16Q_0^2)=2^{-68}N .
+\]
+Pad with unused bits to exactly $N$. A global approximant restricts at zero padding to one satisfying the last sparse conditions, proving the lower bound.
+
+\medskip\noindent\textbf{List and circuit costs.}
+The width is $w=k^h=\exp(O((\log\log N)^2))$. Each literal at step $j$ has exactly $\theta_{j-1}q_j^k/2^m$ choices by uniformity of the syndrome. Thus the final list length $M_h$ satisfies
+\[
+ \log_2 M_h=1+\sum_{j=1}^h k^{j-1}
+ (\log_2\theta_{j-1}+k\log_2 q_j-m)=O(w).
+\]
+Indeed $\log_2\theta_{j-1}=O(k)$ and $t_j\le4(3/2)^{h-j}$; after division by $k^h$ the sums are bounded by geometric series of ratios $1/k$ and $3/(2k)$. The last step alone contributes $\Omega(w)$. Index the choices in stage and literal order by mixed radices of the indicated sizes. For a given label solve $Hb=s_i$ by elimination, indexing the free bits and then the $q_j/2$ symbols of each specified bit. This gives polynomial-time indexed access since $w=N^{o(1)}$, $2^m=N^{O(1)}$ and the schedule uses only integer and power-of-two comparisons. This is not a polynomial total time bound for printing the list.
+
+The signed sum is exact by uniqueness. For either sign $\sigma$, an ordinary error-$1/3$ approximant $p$ of the total OR $F_{N,\sigma}$ gives $\sigma(2p-1)/(5/3)$ bounded by one everywhere and of margin at least $1/5$ for $F_N$. Since $V(1/5)=37/125>1/4$, two applications of $V$ suffice, so $\deg_{1/3}(F_{N,\sigma})\ge b(F_N)/9$. To compute the two ORs, at each step substitute for each old input $i$ the monotone circuit
+\[
+ \bigvee_{\substack{r\in[\theta_{j-1}],\ b\in\{0,1\}^k\\ Hb=s_i}}
+ \ \bigwedge_{\ell=1}^k\
+ \bigvee_{\substack{a\in[q_j]\\ \beta(a)=b_\ell}} x_{r,\ell,a}.
+\]
+Distributivity gives precisely the expanded ORs on the whole cube. Share the inner ORs and each old input's replacement across all occurrences. With $I_0=2$ this adds at most $O(I_j+I_{j-1}\theta_{j-1} k2^k)$ wires and three layers per step. Since $2^k=N^{O(1)}$, the circuits have the asserted size, construction time and depth.
+\end{proof}
+
+Write $Q(f)$ for quantum query complexity at error $1/3$. In particular $Q(F_N)=\Theta(N)$: after $T$ bit queries each amplitude is a polynomial of degree at most $T$, since a query selects between two amplitudes by a single input bit and the intervening unitaries are input-independent. The difference of the two output probabilities then witnesses $b(F_N)\le2T$, while reading the entire input suffices.
+
+\subsection*{Logarithmic width for quantum queries alone}
+The following separate construction adapts the orthogonal-array adversary of Belovs and \v{S}palek~\cite{bs}. It is existential and uses literals of both signs.
+
+\begin{queryonly}
+For every sufficiently large $N$ there is a polynomial-length colored list on $N$ bits of width $O(\log N)$ whose unique-match promise has uniform density $\Omega(1)$. Returning the color has $Q=\Theta(N)$ but $b=O(\sqrt{N\log N})$.
+\end{queryonly}
+\begin{proof}
+Use two copies of $n=\lfloor N/2\rfloor$ bits, ignoring any extra bit. Set
+\[
+ M=n^5,\quad k=1024\lceil\log_2 n\rceil,\quad t=k/16,\quad
+ c=2^{-12},\quad r=\lceil\log_2(4096M)\rceil,\quad \ell=2^r.
+\]
+Choose $M$ sets $S_j\subseteq[n]$ of size $k$ so that every $U$ with $|U|\le cn+1$ meets at most $M/n^2$ of them in at least $t$ elements. Indeed, for one independent uniform set the probability is at most $\binom kt(2c)^t\le(32ec)^t\le n^{-300}$, by sampling without replacement and taking a union over $t$ positions. A union bound over $n^3$ successes and over $U$ costs at most $2^n\binom M{n^3}n^{-300n^3}=o(1)$.
+
+Take an $r\times k$ binary matrix $H$ as above, possible since $k\ge128r$ eventually. Its nonzero row combinations have weight at least $k/4>2(t+1)$. Define $E_j=\{x:Hx|_{S_j}=s_j\}$ in increasing coordinate order. Each event has density $1/\ell$. Write $Z(x)$ for their count. Choose the $s_j$ independently and uniformly for now. In a row sampled by choosing $j$ uniformly and then $x$ uniformly from $E_j$, the expected fraction with $Z(x)>1$ is at most $(M-1)/\ell\le1/4096$, by independence of the other labels. By Markov's inequality this fraction is at most $1/1024$ with probability at least $3/4$. Simultaneously we can ensure $Z(x)\le B=\lceil4n/\log_2 n\rceil$ everywhere: the probability of any violation is at most
+\[
+ 2^n\binom MB\ell^{-B}\le2^n(eM/(\ell B))^B=o(1),
+\]
+since $B\log_2 B=(4+o(1))n$. Fix such labels. For uniform $x$, let $p_a=\Pr[Z(x)=a]$. Then $p_0\ge1-M/\ell$ and $p_1\ge(M/\ell)(1-1/1024)$ by counting the rows with one match. Since $4096M\le\ell<8192M$, both are bounded below by positive constants.
+
+On each copy list the $2^{k-r}$ satisfying assignments of each event as width-$k$ conjunctions, using opposite colors for the two copies. There are $2M2^{k-r}=n^{O(1)}$ terms. The promise $Z(x)+Z(y)=1$ has density $2p_0p_1$. To bound $b$, put $a=\lceil\sqrt B\rceil$, $L=T_a((B+1)/(B-1))$ and
+\[
+ P(z)=\frac{L-T_a((B+1-2z)/(B-1))}{L+1}.
+\]
+Here $L=\cosh(2a\operatorname{arctanh}(1/\sqrt B))\ge\cosh 2>2$. Thus $P(0)=0$ and $1/3\le P(z)\le1$ for $1\le z\le B$. With the first copy positive, $P(Z(x))-P(Z(y))$ is globally bounded by one with the required margin and degree at most $ak=O(\sqrt{n\log n})$.
+
+For the query lower bound let $\Gamma$ map the uniform $L^2$ space of the cube to the orthogonal direct sum of the uniform $L^2(E_j)$ spaces. On the characters $\chi_U(x)=(-1)^{\sum_{i\in U}x_i}$ define its $j$th component by
+\[
+ \Gamma_j\chi_U=m_j(U)\chi_U|_{E_j},\qquad
+ m_j(U)=(1-|U|/(cn))_+\,\mathbf 1[|U\cap S_j|\le t].
+\]
+For each $j$ the restricted characters with $|U\cap S_j|\le t+1$ are orthonormal. Indeed a character averages to zero on the affine space $E_j$ unless its frequency is supported on $S_j$ and belongs there to the row space of $H$ (translate by a kernel vector flipping the sign otherwise). The symmetric difference of two distinct such frequencies cannot satisfy both conditions by the distance bound. Hence each component is a contraction and $\|\Gamma\|=\sqrt M$, attained on the constant function.
+
+Let $X_i$ multiply by $(-1)^{x_i}$ on both spaces and write $U'=U\triangle\{i\}$. The $j$th component of $(X_i\Gamma-\Gamma X_i)\chi_U$ is
+$(m_j(U)-m_j(U'))\chi_{U'}|_{E_j}$. Nonzero terms have $|U'\cap S_j|\le t+1$, so images of distinct frequencies are orthogonal. For $|U|>cn+1$ the difference vanishes. Otherwise the radial factor changes by at most $1/(cn)$, and the indicator can change only if $|U\cap S_j|\ge t$. The choice of the sets gives
+\[
+ \|X_i\Gamma-\Gamma X_i\|^2
+ =\max_U\sum_j|m_j(U)-m_j(U')|^2
+ \le 2M/(cn)^2+2M/n^2.
+\]
+In orthonormal point bases let $\Delta_i$ be the mask for unequal $i$th bits of the row and column inputs. The commutator equals $2X_i(\Gamma\circ\Delta_i)$, where $\circ$ here denotes entrywise product, so $\|\Gamma\circ\Delta_i\|=O(\sqrt M/n)$.
+
+Project the rows onto $Z=1$ and columns onto $Z=0$, obtaining $G$; the retained rows now have unique input labels. Filtered norms cannot increase. The unit constant column vector maps to $\sqrt M$ times the unit constant row vector. The deleted parts of these two unit vectors have norms at most $1/64$ and $1/32$, respectively, by the column and row fractions above. Projecting both in the corresponding bilinear form loses at most $(1/64+1/32)\|\Gamma\|$ by the triangle inequality. Thus $\|G\|=\Omega(\sqrt M)$.
+
+Now $A=G\otimes G^*$ has positive inputs as rows and negative inputs as columns. Its norm is $\|G\|^2$, and filtering any bit acts on only one factor, giving norm $O(\|G\|\sqrt M/n)$. The negative-weight adversary theorem of H{\o}yer, Lee and \v{S}palek~\cite[Theorem 2]{hls}, in the rectangular form of \cite[Theorem 7]{bs}, gives
+\[
+ Q=\Omega\left(\frac{\|A\|}{\max_i\|A\circ\Delta_i\|}\right)=\Omega(n).
+\]
+Indeed the Hermitian adversary with off-diagonal blocks $A,A^*$ and diagonal blocks zero vanishes on equal outputs and preserves these norms, including after filtering. An unused bit can be fixed for this lower bound. Reading all bits proves the upper bound.
+\end{proof}
+
 \section{Communication and the role of the global bound}\label{sec:global}
-This section lifts Theorem~\ref{th:iso} to communication complexity and records what survives of composition when the global bound is dropped.
+This section lifts Theorems~\ref{th:iso} and~2$''$ to communication complexity and records what survives of composition when the global bound is dropped.
 
 \paragraph{Pattern matrices.}
 For a function $h$ on $\mathcal C_n$ and $k\ge2$, Alice receives $x\in\mathcal C_{kn}$, split into blocks $x^{(1)},\ldots,x^{(n)}$ of $k$ bits, and Bob receives $J\in[k]^n$ and $\beta\in\mathcal C_n$. Put $z(x,J,\beta)_i=x^{(i)}_{J_i}\beta_i$ and let $[h]_k$ be the matrix with entries $h(z(x,J,\beta))$, with rows indexed by $X=\mathcal C_{kn}$ and columns by $Y=[k]^n\times\mathcal C_n$. For a partial $F$ the partial matrix $[F]_k$, defined where $z\in\dom F$, is the pattern matrix of Sherstov \cite{pattern}. Write $\bar b_a$ for the measure $b$ with margin $a$ in place of $1/3$, so that $b=\bar b_{1/3}$. Let $\gamma_2(R)$ be the least value of $\max_x\|U_x\|\max_y\|W_y\|$ over factorizations $R=UW^{\mathsf T}$, where $U_x$ and $W_y$ are rows.
@@ -337,6 +528,22 @@ For the lower bound, the odd polynomial $M_{13}$ of the margin paragraph in Sect
 \]
 Hence $M_{13}$ raises margin $1/8$ to margin $1/3$ with the unit bound, so $b(F)\le13\,\bar b_{1/8}(F)$. The variance estimate of Section~1 would require $C_{1/8}\ge193$; by direct evaluation of $M_1,M_3,\ldots,M_{11}$ at $1/8$, the degree $13$ is the least odd one that works. Proposition~\ref{pr:lift} with $k=2$, $\alpha=1/3$ and $\eta=1/8$ gives $\gamma_2(R)\ge\frac5{27}2^{b(F)/26}$, and $\log_2(27/5)<3$. Applying this to the acceptance-bias matrix of a protocol, with the bound of \cite{ls}, gives the last claim, since $b(F)=\Omega_\epsilon(n^{1-\epsilon})$ by Theorem~\ref{th:iso}.
 \end{proof}
+
+\begin{linearlift}
+For $F_N,w$ of Theorem~2$''$, the partial matrix $[F_N]_2$ on $2N$ bits per party has unambiguous nondeterministic communication cost $O(w)$ for each output and a completion of rank $2^{O(w)}$. Every globally unit-bounded matrix $R$ with margin $1/3$ on its promise satisfies
+\[
+ \gamma_2(R)\ge(5/27)2^{b(F_N)/26},\qquad
+ \operatorname{rk}R\ge(5/27)^2 2^{b(F_N)/13}.
+\]
+In particular its entanglement-assisted bounded-error quantum communication cost is $\Theta(N)$. The same quantum cost holds for the lifts of both total monotone extensions.
+\end{linearlift}
+\begin{proof}
+Fix Bob's gadget choices on the distinct coordinates of each conjunction, giving at most $4^w$ disjoint rectangles per term as in Proposition~\ref{pr:upcc}. Over all terms there are $2^{O(w)}$ rectangles and exactly one covers each legal input. Guessing its index and checking membership proves the two unambiguous bounds. The signed sum of the rectangle indicators is exact on the promise and has rank at most the number of rectangles, with no global bound required.
+
+The $M_{13}$ calculation in Proposition~\ref{pr:upcc} gives $\bar b_{1/8}(F_N)\ge b(F_N)/13$. Apply Proposition~\ref{pr:lift} with $\eta=1/8$, $\alpha=1/3$ and $k=2$ for the displayed bounds. For any other fixed positive margin $\alpha\le1$, taking $\eta=\alpha/2$ and using constant amplification still gives $\gamma_2(R),\operatorname{rk}R\ge2^{\Omega_\alpha(N)}$. Applying \cite{ls} to protocol bias gives the quantum lower bound. A protocol for either total lift would solve the partial problem by restriction and output recoding; sending Alice's input suffices for the upper bounds.
+\end{proof}
+
+The two-sided small covers do not carry over to the total lifts. Indeed, let $r$ be the maximum number of zeros in a coordinatewise maximal false input of one total OR. Its deterministic query cost is at most $rw$: while undecided, query all remaining bits of any term not yet falsified. If still undecided after $r$ rounds, take a false completion and increase it to a maximal false input. Each queried term and one still viable term must meet its zero set, at distinct positions since previously queried zeros of the completion rule out later viable terms. This contradicts the definition of $r$. A decision tree gives an exact polynomial of degree at most its depth by summing accepting path indicators, so $r=\Omega(N/w)$. Fixing the ones of a maximizing input leaves the OR of $r$ bits in the $0,1$ convention by maximality. In its lift let Alice repeat a sign $a_i$ in both positions of each free block and Bob use $\beta_i=-b_i$ with $J_i=1$, fixing the other blocks to output $+1$. The restricted function is false exactly when $a=b$. No false rectangle contains two distinct diagonal pairs, so even a possibly ambiguous false cover requires $2^r$ rectangles.
 
 \paragraph{Without the global bound.}
 Write $u_\epsilon(f)$ for the least degree of a polynomial $p$ with $|p-f|\le\epsilon$ on $\dom f$ and no condition elsewhere, and $u=u_{1/3}$. Write $u_0(f)$ for the least degree of a polynomial equal to $f$ on $\dom f$, and $\deg_\pm(f)$ for the least degree of a polynomial $p$ with $f(x)p(x)>0$ on $\dom f$. Composition and legality are as in Section~1. By linear programming duality, $u_\epsilon(f)>d$ precisely when some $\psi$ supported on $\dom f$ satisfies $\psi\perp\mathcal P_d$ and $\langle\psi,f\rangle>\epsilon\|\psi\|_1$. Similarly $u_0(f)>d$ precisely when some such $\psi\perp\mathcal P_d$ has $\langle\psi,f\rangle\ne0$, and $\deg_\pm(f)>d$ precisely when some nonzero such $\psi\perp\mathcal P_d$ has $f\psi\ge0$.
@@ -426,9 +633,121 @@ For total inner $\mathrm{OR}_k$, which is $-1$ only at $|x|=0$, and $k\ge16$, we
 The lower bound would come from the construction in the proof of Proposition~\ref{pr:slice} with nodes $1,\ldots,t+1$ followed by $\lfloor cj^2\rfloor$, where $c=k/d^2$ and $t=\lceil4/c\rceil$. We do not give the details here, and nothing else in the paper depends on this claim.
 \end{remark}
 
+\subsection{Unequal costs on symmetric promises}\label{sec:weighted}
+
+Count $+1$ as a one. Suppose $\dom f$ is a union of whole Hamming layers and $f$ is constant on each, with label $f_a$ on layer $a$. The inner blocks need not have equal sizes or identical functions. Assume both outputs occur in every block and sort the costs $w_i=b(g_i)$ in decreasing order. For any decreasing positive vector $v$ put
+\[
+ M_v(r)=\sum_{i\le r}v_i+\sqrt{r\sum_{i>r}v_i^2}.
+\]
+Write $w_{>h}$ for the remaining vector after deleting the first $h$ entries.
+
+\begin{thmweighted}
+Let $F$ denote the composition of $f$ with these blocks. For either convention, with absolute constants,
+\[
+ b(F)\asymp
+ \max_{\substack{a<b\text{ promised}\\ f_a\ne f_b}}
+ \ \min_{0\le h<b-a}
+ \frac{M_{w_{>h}}(\min(b,n-a)-h)}{b-a-h}.
+\]
+The minimum is over integers and the empty maximum is zero. Equivalently, $b(F)$ is within constant factors of the largest ordinary composition degree on two opposite layers, and of the bounded approximate degree of $f$ charging a multilinear monomial on $S$ the cost $\sum_{i\in S}w_i$.
+\end{thmweighted}
+
+For a gap threshold with boundaries $a,b$ just the boundary pair suffices. Thus a gap can allow expensive blocks to be ignored, whereas an adjacent pair allows no deletion. We prove the theorem in four steps.
+
+\paragraph{A lower bound from adjacent layers.}
+For any partial outer function let $S_w$ have legal negative rows and legal positive columns, with entry $w_i$ at neighbors differing at $i$ and zero otherwise. Then $b(F)\gtrsim\|S_w\|$. Indeed, let $Q$ approximate the ordinary composition in degree $d$. On the tensor product of the spaces in Lemma~\ref{le:wave} let $B$ be the sum of the operators $A_i$ acting on their respective factors. Every unit-vector matrix coefficient of $e^{itB}M_Qe^{-itB}$ is bounded by one and has frequency at most $d$, by adding the bandwidths in each monomial. The complex growth bound of Lemma~\ref{le:extract} and Cauchy's estimate at radius $1/d$ give $\|[B,M_Q]\|\le ed$ (degree zero is immediate).
+
+Only now compress to the orthonormal family $U_z=\bigotimes_i u_{i,z_i}$ of legal singular vectors. Put $L(z)=\langle U_z,M_QU_z\rangle$. Disjoint supports kill all entries at distance greater than one. For neighbors $z,z'$ differing at $i$ the entry is exactly $\lambda_i(L(z')-L(z))$, by the two singular equations of Lemma~\ref{le:wave}. On the opposite-label rectangle this dominates a positive constant times $S_w$, since $\lambda_i\gtrsim w_i$. The norm comparison follows by testing nonnegative vectors.
+
+For layers $p-1,p$ on $l\ge2p-1$ bits of costs $v$, the incidence norm is at least a constant times
+\[
+ \sum_{j\le p}v_j+\sqrt{p\sum_{j\ge p}v_j^2}.
+\]
+For the first term fix the other bits to put the transition at $u,u+1$ on the first $p$, with $u=\lfloor(p-1)/2\rfloor$. Uniform unit vectors give $\sqrt{(u+1)(p-u)}\sum_{j\le p}v_j/p$. For the second, the upward incidence map sends the vector $\prod_{j\in A}v_j$ on $(p-1)$-sets to $p$ times the analogous vector on $p$-sets. Its squared norm ratio is $p^2 e_p(v^2)/e_{p-1}(v^2)$, with $e_j$ elementary symmetric. In $p e_p$ each $(p-1)$-set contributes its product times the sum of remaining squared weights, at least $\sum_{j\ge p}v_j^2$.
+
+\paragraph{Deleting expensive blocks and grouping the rest.}
+Let $D$ be the largest ordinary degree on an opposite pair. Assume such a pair exists. Take the same $h=\#\{i:w_i>KD\}$ for every pair, where $K$ is a sufficiently large absolute constant. In each pair approximant average the first $h$ blocks against their central laws $\rho_0$. For arbitrary fixed remaining inputs this differs from averaging at \emph{any} prescribed legal signs with the laws $\nu_\pm$ by at most $1/15$: the positive-degree terms in Section~4 sum to at most $\sum_{j\ge1}(C/(Kj))^j$. The assertion is immediate for $h=0$. The central average still has global bound one and degree at most $D$. It has margin at least $4/15$ on both projected layers, since every retained legal input there admits a completion to the original layer.
+
+Put $N=n-h$ and $v=w_{>h}$. Layer $a$ projects to every count in $[\max(0,a-h),\min(a,N)]$. Opposite intervals cannot meet, so $h<b-a$ for every opposite pair. Label their union by inheritance. Each opposite pair $x<y$ of projected counts has ordinary composition degree $O(D)$ by the preceding averaging and amplification. We claim
+\[
+ M_v(\min(y,N-x))\lesssim D(y-x). \tag{*}
+\]
+Complementing all signs if needed, write the counts as $k,k+t$ with $N\ge2k+t$. Write $k=(p-1)t+u$, $0\le u<t$, and $l=\lfloor(N-u)/t\rfloor\ge2p-1$. Group the first $lt$ blocks consecutively in groups of $t$, fixing the rest to legal inputs with exactly $u$ ones. Require each group's outputs to agree and return their common value. By Theorem~\ref{th:main} this new inner function costs at least a constant times $v_{jt}$ in group $j$: the two-point outer promise has degree one. No physical variables have been identified. The group counts are $p-1,p$, so the incidence bound gives
+\[
+ \sum_{j=1}^p v_{jt}+\sqrt{p\sum_{j=p}^l v_{jt}^2}\lesssim D.
+\]
+For $r=k+t=pt+u$ we have
+\[
+ \sum_{i\le r}v_i\le t\left(v_1+\sum_{j=1}^p v_{jt}\right),\qquad
+ \sum_{i>r}v_i^2\le 2t\sum_{j=p}^l v_{jt}^2.
+\]
+Indeed the final remainder after $lt$ has fewer than $2t$ blocks. Now $r<2pt$ and $v_1\le KD$, proving $(*)$. Taking $x=a,y=b-h$ proves that the displayed maximum in the theorem is $O(D)$.
+
+\paragraph{A general upper bound by vectors.}
+For any partial outer function suppose that legal strings have real Hilbert vectors $u_{z,i}$ satisfying
+\[
+ \sum_{i:z_i\ne z'_i}\langle u_{z,i},u_{z',i}\rangle=1
+ \quad(f(z)=-1,\ f(z')=1),\qquad
+ \sum_i w_i\|u_{z,i}\|^2\le W.
+\]
+We show that even wildcard composition has degree $O(W)$. The constant case is immediate. Use phases $x_i$ on the unit circle and interpret $t_i=\operatorname{Re}(x_i^{w_i})$ by sign for $|t_i|\ge1/3$, as unknown otherwise. A phase input is promised when every completion is legal with the same label.
+
+Let $R_i(x_i)$ rotate the real sign plane by a smooth function of $t_i$ equal to zero on the negative arc and $\pi/2$ on the positive arc. Write $R_x=\bigotimes_i R_i(x_i)$ and $s_x=R_x e_{0^n}$. Its support consists of completions. For opposite promised inputs $x,y$, expand $1=s_x^{\mathsf T}R_xR_y^{\mathsf T}s_y$ over $z,z'$ in their supports and insert the vector identity in each summand. This yields complex vectors $v_{x,i}$ with
+\[
+ \sum_i(1-\overline{x_i}y_i)\langle v_{x,i},v_{y,i}\rangle=1,\qquad
+ \sum_i\|v_{x,i}\|^2\le W'=C W,
+\]
+using conjugate-first inner products. Here are details of the factorization. Each off-diagonal entry $ab$ of $R_i(x)R_i(y)^{\mathsf T}$ is a signed sine of an angle difference. It is a sum of differences $H(x^{w_i})-H(y^{w_i})$ times bounded functions of $y$, with $H$ smooth on the circle (use sine and cosine). Divide by $1-\bar x y$ by telescoping each Fourier power: $(1-z^m)/(1-z)$ is a sum of $|m|$ signed Laurent monomials also for negative $m$. Splitting coefficient magnitudes by square roots gives left and right factors $P_{ab}(x),Q_{ab}(y)$ of squared norms $O(w_i\sum_j |j\widehat H(j)|)=O(w_i)$, summed over the fixed functions. The identity holds also at equal phases without division. In slot $ab$ use on the negative side
+\[
+ \sum_{z:z_i=a}s_x(z)\,u_{z,i}\otimes
+ \bigotimes_{\ell\ne i}(R_\ell(x_\ell)^{\mathsf T}e_{z_\ell})
+ \otimes P_{ab}(x_i)
+\]
+over supported strings, and on the positive side use $b,y,Q_{ab}$. The middle tensors are orthonormal within a slot. Summing squared norms therefore costs at most $C\sum_z s_x(z)^2\sum_i w_i\|u_{z,i}\|^2$.
+
+To convert to a polynomial, take a distinguished unit vector $e$ orthogonal to the coordinate summands and put $\chi_x=(1,x)$, $\chi'_x=(1,-x)$. With $\alpha^2=8W'$ form
+\[
+ V_x=e-\alpha\bigoplus_i v_{x,i}\otimes\chi_{x_i},\qquad
+ H_y=e+\alpha^{-1}\bigoplus_i v_{y,i}\otimes\chi'_{y_i}
+\]
+for negative $x$ and positive $y$. These families are mutually orthogonal across signs. Let $\Lambda$ project onto the orthogonal complement of the closed span of the $V_x$, and $\Pi_x$ retain $e$ and project each last factor onto $\chi_{x_i}^\perp$. For every phase input set
+\[
+ U_x=(2\Pi_x-I)(2\Lambda-I),\qquad
+ q(x)=\left\|T^{-1}\sum_{j=0}^{T-1}U_x^je\right\|^2,\quad T=\lceil20W'\rceil .
+\]
+Enlarge $W'$ to at least one if necessary ($W\ge1$ by Cauchy--Schwarz). Globally $0\le q\le1$ by unitarity. On positives $H_x$ is fixed by both reflections, so $q\ge1/\|H_x\|^2\ge4/5$. On negatives $(I-U_x)V_x=2e$, so telescoping gives $q\le\|V_x\|^2/T^2\le(1+16W'^2)/T^2<1/5$.
+
+The entries of $I-\chi_x\chi_x^*/2$ are affine in $x,\bar x$, so $2q-1$ has total absolute frequency at most $2(T-1)$. Average independently over multiplication of each $x_i$ by $w_i$-th roots of unity and over inversion. This preserves all promises and retains only frequencies $w_i k_i$ in each coordinate. Evenness and the Chebyshev identity give a real polynomial in $t_i$ of weighted degree $O(W)$, bounded on the entire real cube. Substitute the inner approximants. Defined legal blocks have the required signs, and resolving any subset of wildcards preserves a forced answer. This proves the vector upper bound.
+
+\paragraph{One witness for all layers.}
+First consider a gap threshold with boundaries $k,k+s$, oriented so $2k+s\le n$. Ignore any $h<s$ leading coordinates; the remaining counts obey $a\le k$ or $b\ge r=k+s-h$. Put $t=s-h$ and $v=w_{>h}$. Factor $1/(b-a)$ by the two functions
+\[
+ z^{k-a+(t-1)/2},\qquad z^{b-r+(t-1)/2}\quad\text{in }L^2[0,1].
+\]
+On differing bits $X_i,Y_i$ we want the additional factor $Y_i-X_i$. Give each zero bit scale $\sqrt{p_i}$ and each one bit scale $1/\sqrt{p_i}$, negating the zero scale on the higher-count side. Take $p_i=1$ on the first $r$ coordinates and $p_i=cv_i$ thereafter, $c=\sqrt{r/\sum_{i>r}v_i^2}$, omitting the tail if empty. Summing over disagreements gives one. The cost is $O(M_v(r)/t)$: squared integral norms are at most $1/t$, and $b/(2(b-r)+t)\le r/t$ controls the higher side's one bits. Thus each ordinary two-layer degree is bounded by a constant times its minimized expression, proving the gap assertion and bounding $D$ by the formula.
+
+Return to the common deletion and $(*)$. On a rectangle of negative and positive strings with counts $a,b$ separated by $|b-a|\ge\delta>0$, the scalar kernel $1/(b-a)$ has Hilbert factors of squared norms $O(1/\delta)$. Indeed take a smooth function $H$ zero near zero and equal to $1/x$ for $|x|\ge1$. Since $H,H'\in L^2(\mathbb R)$, Plancherel and Cauchy--Schwarz with weight $1+\xi^2$ give $\widehat H\in L^1$. Fourier inversion of $\delta^{-1}H((b-a)/\delta)$, with square-root coefficient magnitudes and realification, gives these factors. For counts at most $2m$, use the same bit scales as above with $m$ in place of $r$, negating the positive side's zero scale. Before the scalar factor the cost is at most
+$\sum_{i\le m}v_i+c\sum_{i>m}v_i^2+2m/c=O(M_v(m))$.
+
+Use separate orthogonal slots for disjoint rectangles of opposite pairs, extending vectors by zero outside each side. Split at $N/2$. For comparisons within the upper half count zeros instead. Within either half, for dyadic $1\le m\le N/2$ split the available counts into bands
+\[
+ H=[m,2m),\qquad J=[m/2,m),\qquad K=[0,m/2).
+\]
+Use $H\times H,H\times J,J\times H$ and $H\times K,K\times H$, intersected with the corresponding negative and positive counts. The larger count determines the scale uniquely. In the first three rectangles $(*)$ permits $\delta\gtrsim M_v(m)/D$: for $m\le r$ we have $M_v(m)\le2M_v(r)$ by bounding $\sqrt{m\sum_{m<i\le r}v_i^2}$ by $\sum_{i\le r}v_i$ using monotonicity. Each string participates at only constantly many such scales.
+
+In the last two rectangles take $\delta=m/2$. If $m_0$ is the first nonempty such scale on that half, $(*)$ gives $M_v(m_0)\lesssim Dm_0$. Since $v_1\le KD$, this gives $\sum v_i^2=O(D^2m_0)$ by splitting at $m_0$. Thus $M_v(m)/m\le 2\|v\|_2/\sqrt m=O(D\sqrt{m_0/m})$, summable even for a string occurring at every larger scale. For the two cross-half rectangles use $m=N$: the radius in $(*)$ is at least $N/2$, so the total weight is at most twice its leading sum. These slots also cost $O(D)$. Each opposite pair shares exactly one slot. Ignoring the deleted bits therefore gives a witness of cost $O(D)$ on the original promise. The vector bound proves the theorem for both conventions.
+
+Finally replace block $i$ by parity on $w_i$ bits. Its degree is $w_i$ by orthogonality. Substitution and averaging over uniform parity fibres identify ordinary composition degree exactly with weighted bounded degree: only products of complete blocks survive averaging. This gives the last equivalence.
+\hfill$\square$
+
+\paragraph{Degenerate blocks.}
+An empty inner promise makes ordinary composition empty. Otherwise fix nonempty constant blocks to their legal signs and remove them. For wildcards also universally quantify empty blocks, retaining a string only if every such completion is legal with a common sign. These reductions preserve degree: restrict removed blocks to legal representatives when possible for one direction, and ignore them for the other. Illegal constant blocks only strengthen the completion requirement. Symmetry persists on the remaining coordinates.
+
 \section{Lean formalization}\label{sec:lean}
 \sloppy
 The accompanying Lean~4 project, built on Mathlib, checks the results listed below. Every headline file ends with \texttt{\#print axioms}, which reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; there is no \texttt{sorry} and no added axiom. In the formal setting a point of the cube is a map to \texttt{Bool}, with \texttt{true} read as $+1$. \texttt{Deg x d p} says that $p$ is a polynomial of degree at most $d$ in the coordinate functions \texttt{x}. \texttt{bdeg f} is $b(f)$, defined as the least degree of a polynomial bounded by one on the whole cube with margin $1/3$ on the promise. \texttt{udeg B f $\epsilon$} is $u_\epsilon$, defined as an infimum, so $u_0$ is \texttt{udeg B f 0}. \texttt{sdeg} is $\deg_\pm$. \texttt{composition} and \texttt{wildcard} are the two promises of Theorem~\ref{th:main}, with block coordinates \texttt{blocks J}. \texttt{Nonconstant f} means that both outputs occur on the promise.
+
+Theorem~1$'$ is a paper proof. For Theorem~2$''$, \texttt{Secret.Family.amplify\_slots} checks the transfer for a general slot decoder, charging each signed correction by its first possible degree. The new choice of decoder, moment estimates and schedule are not checked.
 
 \begin{itemize}
 \item \emph{Theorem~\ref{th:main}, both bounds, including wildcards.} \texttt{upper} (\texttt{UpperComposition.lean}) gives one constant $C>0$ with $b(f\circ(g_i))\le C\,b(f)\max_ib(g_i)$ and the same bound for the wildcard promise, for all finite index types. \texttt{lower} (\texttt{LowerComposition.lean}) gives $C>0$ with $b(f)\min_ib(g_i)\le C\,b(f\circ(g_i))$ and the same for the wildcard promise, for a nonempty outer index type. The supporting files cover Lemma~\ref{le:tube} (\texttt{Ellipse.growth}), Lemma~\ref{le:round} (\texttt{Smooth.smooth} and \texttt{Round.sequence}, through a polynomial spline cutoff rather than Chebyshev sums of a smooth $H$), Lemma~\ref{le:dual} (\texttt{Witness.signed}, with threshold $3^{12}d$ in place of $C_{1/8}$), Lemma~\ref{le:compress} (\texttt{Spectral.coupled}, \texttt{Spectral.pair}), Lemma~\ref{le:wave} (\texttt{Evolution.lean}) and Lemma~\ref{le:extract} (\texttt{Spectral.polytorus}, \texttt{annulus\_bound}, \texttt{Spectral.extract}, through an annulus maximum-modulus bound rather than the averaging used above). The margin change uses iterates of the cubic $(3t-t^3)/2$ instead of $M_k$. \texttt{PartialComposition.lean} keeps the finite cores \texttt{ellipse}, \texttt{box\_tail}, \texttt{compression} and \texttt{recover}.
@@ -444,10 +763,10 @@ The accompanying Lean~4 project, built on Mathlib, checks the results listed bel
 through the Chebyshev construction above.
 \end{itemize}
 
-The following are not formalized: Proposition~\ref{pr:small}; Proposition~\ref{pr:transfer} beyond its three finite inequalities; Propositions~\ref{pr:lift} and~\ref{pr:upcc}, including the values of $M_{11}(1/8)$ and $M_{13}(1/8)$; Proposition~\ref{pr:unb}(3); and the lower bound $\Omega(\min(k,1+\log m))$ of Proposition~\ref{pr:slice} together with its consequence $b(\mathrm{SLICE}_{2m-1})=\Omega(1+\log m)$. Remark~\ref{re:or} has no proof. The proofs of these statements are given only in the text above.
+Theorem~2$''$, its circuit, query and communication consequences, and the separate logarithmic-width quantum query proposition are paper-only. Also not formalized are Proposition~\ref{pr:small}; Proposition~\ref{pr:transfer} beyond its three finite inequalities; Propositions~\ref{pr:lift} and~\ref{pr:upcc}, including the values of $M_{11}(1/8)$ and $M_{13}(1/8)$; Proposition~\ref{pr:unb}(3); and the lower bound $\Omega(\min(k,1+\log m))$ of Proposition~\ref{pr:slice} together with its consequence $b(\mathrm{SLICE}_{2m-1})=\Omega(1+\log m)$. Remark~\ref{re:or} has no proof.
 
 \small
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \setlength{\itemsep}{2pt}
 \bibitem{robust} A. A. Sherstov. \href{https://theoryofcomputing.org/articles/v009a018/}{Making polynomials robust to noise}. Theory of Computing 9 (2013), 593--615.
 \bibitem{bbgk} S. Ben-David, A. Bouland, A. Garg and R. Kothari. \href{https://arxiv.org/abs/1807.06256}{Classical lower bounds from quantum upper bounds}. arXiv:1807.06256 (2018).
@@ -457,5 +776,7 @@ The following are not formalized: Proposition~\ref{pr:small}; Proposition~\ref{p
 \bibitem{pattern} A. A. Sherstov. \href{https://arxiv.org/abs/0906.4291}{The pattern matrix method}. SIAM J. Comput. 40 (2011), 1969--2000.
 \bibitem{ls} N. Linial and A. Shraibman. Lower bounds in communication complexity based on factorization norms. Random Structures Algorithms 34 (2009), 368--394.
 \bibitem{abgjkl} A. Anshu, S. Ben-David, A. Garg, R. Jain, R. Kothari and T. Lee. \href{https://arxiv.org/abs/1611.05754}{Separating quantum communication and approximate rank}. CCC 2017; arXiv:1611.05754.
+\bibitem{bs} A. Belovs and R. \v{S}palek. \href{https://arxiv.org/abs/1206.6528v2}{Adversary lower bound for the $k$-sum problem}. arXiv:1206.6528, version 2 (2012).
+\bibitem{hls} P. H{\o}yer, T. Lee and R. \v{S}palek. \href{https://arxiv.org/abs/quant-ph/0611054v2}{Negative weights make adversaries stronger}. arXiv:quant-ph/0611054, version 2 (2007).
 \end{thebibliography}
 \end{document}
