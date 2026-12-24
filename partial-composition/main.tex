@@ -15,6 +15,7 @@
 \newtheorem*{queryonly}{Proposition (linear quantum query complexity)}
 \newtheorem*{linearlift}{Corollary (lifting Theorem 2$''$)}
 \newtheorem*{thmweighted}{Theorem 1$'$ (unequal costs on symmetric promises)}
+\newtheorem*{thmprofile}{Theorem 1$''$ (weighted rounding and composition)}
 \newcommand{\E}{\mathbb E}
 \newcommand{\dom}{\operatorname{dom}}
 \title{Bounded approximate degree composes\\for partial Boolean functions}
@@ -24,7 +25,7 @@
 \maketitle
 \begin{abstract}
 For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)b(g))$, where $b$ is constant-error approximate degree with a bound on the entire Boolean cube. For the upper bound we approximate a coordinatewise smooth rounding of a degree-$d$ polynomial to constant error in degree $O(d)$, uniformly on the whole real cube. For the lower bound we compress the spectral construction of Pednekar and Podder to the two legal output sets. A signed extension of the low-degree moments permits this compression with constant loss. As an application, for each $\epsilon>0$ we obtain partial functions of bounded approximate degree $\Omega(n^{1-\epsilon})$ with a unique constant-width certificate on every legal input, for both outputs. Without the global bound these functions have constant exact degree on the promise. Lifted by Sherstov's pattern matrix method, they give communication problems with unambiguous nondeterministic complexity $O(\log n)$ for both outputs and bounded-error quantum communication complexity $\Omega(n^{1-\epsilon})$. Allowing width $w=\exp(O((\log\log n)^2))$, we obtain linear bounded approximate degree and linear quantum communication complexity, with unambiguous cost $O(w)$. Both output indicators extend to total functions of linear approximate degree computed by polynomial-size monotone circuits of depth $O(\log\log n)$. When the global bound is dropped, exact degree on the promise composes multiplicatively, but the approximate degree of a composition is not bounded by any function of the degrees of its factors.
-For unequal inner costs and any outer promise consisting of complete Hamming layers with arbitrary labels, we give a sharp formula: the hardest pair of oppositely labeled layers determines the degree up to absolute factors, even with wildcards.
+For unequal positive inner costs $w_i=b(g_i)$ and arbitrary partial $f$ on $n$ bits, we bound the composition degree by $O(b_w(f)\log\log(4+n))$, where $b_w$ charges each monomial the sum of its variable costs. The loss is constant for a bounded profile of degrees across cost scales. On complete Hamming layers with arbitrary labels we give a sharp formula: the hardest pair of oppositely labeled layers determines the degree up to absolute factors. Both results allow wildcards.
 \end{abstract}
 
 \section{The composition theorem}
@@ -52,7 +53,7 @@ For every $0<\epsilon<1$ and all sufficiently large $n$ there is a list of $n^{O
 
 Here uniqueness is on the promise: the conjunctions may overlap on illegal inputs. Each true conjunction certifies the output among legal inputs. Their signed sum is exact on the promise, but need not be bounded elsewhere. Section~\ref{sec:iso} gives fixed-depth compositions with the same separation and states Theorem~2$'$, an explicit constant-width variant on exactly $N$ bits with a different, self-contained proof; that variant is the form of Theorem~\ref{th:iso} that is machine-checked (Section~\ref{sec:lean}). Theorem~2$''$ trades larger width for linear $b$. A separate construction gives linear quantum query complexity already at logarithmic width, but has sublinear $b$. Section~\ref{sec:global} lifts Theorems~\ref{th:iso} and~2$''$ to communication complexity and treats composition without the global bound.
 
-For example, for an OR of nonconstant partial functions the correct cost is the Euclidean norm of the vector of inner degrees, not in general either extreme in Theorem~\ref{th:main}. Section~\ref{sec:weighted} treats arbitrary symmetric promises.
+For example, for an OR of nonconstant partial functions the correct cost is the Euclidean norm of the vector of inner degrees, not in general either extreme in Theorem~\ref{th:main}. Section~\ref{sec:weighted} treats arbitrary symmetric promises. Section~\ref{sec:profile} gives a weighted upper bound without symmetry, by rounding across several cost scales.
 
 \paragraph{Related work.}
 Sherstov's robustification theorem \cite[Theorem 6.2]{robust} approximates the values at Boolean corners throughout fixed neighborhoods of those corners. It gives the composition upper bound for total functions. Its stated approximation region leaves a gap in each coordinate. Ben-David, Bouland, Garg and Kothari \cite[Theorems 11, 16 and 17]{bbgk} discuss a lower bound of order $b(f)^2b(g)/n$ for partial functions, a Promise-OR lower bound, and robustness obtained from quantum query algorithms. Chakraborty et al.\ \cite[Definition 3.9 and Theorem 2.8]{ck} use the global bound above and prove a lower bound of order $\sqrt n\min_i b(g_i)/\log n$ for Promise-OR composed with partial inner functions. Pednekar and Podder \cite[Theorem 18]{pp} prove the general lower bound for total Boolean functions; their Section 3.2 also treats an inner promise threshold. We use their polynomial filtration, unitary evolution and squarefree extraction. We give the details, including a direct complex-variable estimate for the extraction, to separate the use of global boundedness from the use of the promise. The hardness input for Theorem~\ref{th:iso} is Sherstov's large-error DNF theorem \cite[Theorem 1.2]{dnf}.
@@ -743,11 +744,125 @@ Finally replace block $i$ by parity on $w_i$ bits. Its degree is $w_i$ by orthog
 \paragraph{Degenerate blocks.}
 An empty inner promise makes ordinary composition empty. Otherwise fix nonempty constant blocks to their legal signs and remove them. For wildcards also universally quantify empty blocks, retaining a string only if every such completion is legal with a common sign. These reductions preserve degree: restrict removed blocks to legal representatives when possible for one direction, and ignore them for the other. Illegal constant blocks only strengthen the completion requirement. Symmetry persists on the remaining coordinates.
 
+\subsection{Unequal costs on arbitrary promises}\label{sec:profile}
+
+For positive real costs $w_i$ write $\deg_w p$ for the maximum of $\sum_i w_i\alpha_i$ over monomials $x^\alpha$ of $p$, with degree zero for constants. Define $b_w(f)$ by replacing ordinary degree with $\deg_w$ in the definition of $b(f)$. Multilinearization still cannot increase cost.
+
+Suppose $\deg_w p\le d$ with $d>0$. Ignore unused coordinates; in particular no cost above $d$ occurs. For $g=0,1,\ldots$ put
+\[
+ I_g=\{i:d2^{-g-1}<w_i\le d2^{-g}\},\qquad
+ d_g=\max_{x^\alpha\text{ in }p}\sum_{i\in I_g}\alpha_i,\qquad
+ K=1+\sum_{g\ge0}2^{-g}d_g,
+\]
+taking missing degrees to be zero. The maxima may come from different monomials. Always $d_g\le 2^{g+1}$; for multilinear $p$ also $d_g\le n$, so splitting at $g=\lceil\log_2 n\rceil$ gives $K=O(\log(2+n))$. The latter estimate need not hold on the real cube: with costs $w_{g+1}=2^{-g}$, the polynomial $n^{-1}\sum_{g=0}^{n-1}T_{2^g}(x_{g+1})$ has unit bound, weighted degree one and $K=n+1$, where $T_k(\cos\theta)=\cos(k\theta)$.
+
+\begin{thmprofile}
+Let $n\ge1$ and $|p|\le1$ on $[-1,1]^n$, with the degree bound above. There are a smooth $H:[-1,1]\to[-1,1]$ equal to $\operatorname{sgn}$ on $|t|\ge1/3$ and a real polynomial $R$ such that
+\[
+ \|R-p(H(x_1),\ldots,H(x_n))\|_\infty\le1/32,\qquad
+ \deg_w R=O(d\log(2K)).
+\]
+In fact one may replace $K$ by $K_*=1+\sum_{0\le g<G}2^{-g}d_g$ with $G=\lceil 2\log_2 n\rceil$, giving degree $O(d\log\log(4+n))$ even without multilinearity. For any prescribed smooth map $H:[-1,1]\to[-1,1]$ and any $\epsilon>0$ the same error is attainable in degree $O_{H,\epsilon}(dK_*^\epsilon)$.
+
+In particular, if $w_i=b(g_i)>0$, then for either composition convention and any partial $f$,
+\[
+ b\bigl(f\circ(g_1,\ldots,g_n)\bigr)
+ \le O\bigl(b_w(f)\log\log(4+n)\bigr).
+\]
+For $d=b_w(f)>0$ the sharper $O(d\log(2K_*))$ bound holds with the profile of any optimal multilinear approximant for $f$.
+\end{thmprofile}
+
+\begin{proof}
+We treat classes $g<G$ together within each class, but the very cheap coordinates $w_i\le d2^{-G}\le d/n^2$ one at a time. This lets us pay an additive degree in each cheap coordinate rather than charging its full class maximum. We use the same rounding function for both parts.
+
+\paragraph{A small smooth correction.}
+Put $\delta=2^{-20}/K_*$. We first arrange a polynomial $B$ of degree at most $L=O(\log(1/\delta))$ and a smooth rounding $H$ such that
+\[
+ H=B+\sum_{j\ge0}\Delta_j,\qquad
+ \deg\Delta_j\le 2^j,\qquad
+ \|\Delta_j\|_\infty\le 2^{-20}\delta^3\,2^{-8j}.
+\]
+Take $B=M_L$ for odd $L$, and let $\chi$ be a fixed smooth cutoff in $[0,1]$, zero for $|t|\le1/4$ and one for $|t|\ge1/3$. Set $H=(1-\chi)B+\chi\operatorname{sgn}$. On each of the two intervals $|t|\ge1/4$ Hoeffding's inequality gives $|B-\operatorname{sgn}|\le 2e^{-L/32}$. Iterating Markov's polynomial inequality on each interval through nine derivatives gives
+$\|H-B\|_{C^9}\le C L^{18}e^{-L/32}$.
+Use the Chebyshev series of $H-B$, grouping degrees zero and one in $\Delta_0$ and degrees $(2^{j-1},2^j]$ in $\Delta_j$ for $j\ge1$. Nine integrations by parts as in Lemma~\ref{le:round} give the required bounds for a sufficiently large absolute multiplier in $L$.
+
+\paragraph{Truncation in one class.}
+Let $P$ be the current polynomial, with real-cube norm $M$. Processing other classes does not increase its degree in any unprocessed class. In class $g<G$ substitute
+\[
+ B(x_i)+\sum_{\ell=0}^J z_\ell\Delta_\ell(x_i)
+ \quad(i\in I_g),\qquad m_g=\max(d_g,2^{g/2}).
+\]
+Keep powers $z^\alpha$ with $\alpha_j\le u_j=\delta m_g4^{-j}$ for every $j$, then put all $z_j=1$. As in Lemma~\ref{le:round} this stabilizes for large $J$ and the untruncated substitution converges uniformly to the exact one.
+
+Group discarded terms by the largest violating index $j$. Set earlier variables to one before taking absolute values, and use circles of radii $r_\ell=128\cdot2^\ell/\delta$ for $\ell\ge j$. Each varying argument is within
+\[
+ \sum_{\ell\ge j}(1+r_\ell)\|\Delta_\ell\|_\infty
+ \le 131\cdot 2^{-20}\delta^2\,2^{-7j}
+\]
+of $H(x_i)$. Fixing all other coordinates real, Lemma~\ref{le:tube} bounds the modulus by $M2^{u_j}$ since $\sqrt{262}\,2^{-10}<\log 2$ and $d_g\le m_g$. With $N=1+\lfloor u_j\rfloor$, Cauchy's estimate bounds the group by
+\[
+ M2^N r_j^{-N}\prod_{\ell=j}^J(1-r_\ell^{-1})^{-1}
+ \le M\,\frac{\delta}{32}2^{-j}64^{-\lfloor u_j\rfloor}.
+\]
+Here the product is at most two since the sum of inverse radii is at most $1/64$. Using $64^{-\lfloor u\rfloor}\le\min(1,1/u)$ and splitting the sum at $2^j=\sqrt{\delta m_g}$ gives error at most $M\eta_g$, where
+\[
+ \eta_g=\frac{\delta}{8}\min\{1,(\delta m_g)^{-1/2}\},\qquad
+ \sum_{g<G}\eta_g\le\frac{\delta}{8}\bigl(2\log_2(1/\delta)+8\bigr)<10^{-5}.
+\]
+Indeed, after $g=2\log_2(1/\delta)$ the bound from $m_g\ge2^{g/2}$ decays geometrically with ratio $2^{-1/4}$.
+
+\paragraph{Very cheap coordinates.}
+Set $m=32n$. For one such coordinate expand $P=\sum_{k\ge0}a_k T_k(x_i)$, with coefficient polynomials in the remaining variables. Chebyshev orthogonality gives $\|a_k\|_\infty\le2M$. Leave $T_0$ unchanged. For each $k\ge1$ approximate $T_k(H(x_i))$ by the same truncation, now with $u_j=(k+m)4^{-j}$ and $r_\ell=128\cdot 2^{4\ell}$. The distance bound becomes
+\[
+ \sum_{\ell\ge j}(1+r_\ell)\|\Delta_\ell\|_\infty
+ \le138\cdot2^{-20}2^{-4j}.
+\]
+Thus the modulus bound is at most $2^{k4^{-j}}\le 2^{u_j}$ by Lemma~\ref{le:tube}, and the inverse radii still sum to less than $1/64$. The resulting polynomial has degree at most $Lk+\sum_j2^ju_j=(L+2)k+2m$. Writing $a=k+m$, its error is at most
+\[
+ \frac1{32}\sum_{j\ge0}16^{-j}64^{-\lfloor a4^{-j}\rfloor}
+ \le \frac{1}{32a^2}\left(\frac43+\frac{16}{15}\right)
+ <\frac1{8a^2}.
+\]
+For $4^j\le a$ use $64^{-\lfloor u\rfloor}\le u^{-3}$ for $u\ge1$ and sum $4^j/a^3$; for $4^j>a$ sum $16^{-j}$. The error for the coordinate is therefore at most $(M/4)\sum_{k\ge1}(k+m)^{-2}\le M/(4m)$.
+
+\paragraph{Combining the substitutions.}
+Each exact substitution is a contraction in the uniform norm. A step with relative error bound $\eta$ increases the current norm by a factor at most $1+\eta$. Telescoping against the exact substitutions therefore bounds the final error by
+\[
+ \prod_{g<G}(1+\eta_g)\,(1+1/(4m))^n-1
+ \le \exp(10^{-5}+1/128)-1<1/32.
+\]
+For the degree, follow any original monomial through these linear operations. Expanding a power in the Chebyshev basis never increases its degree. The base factors in the classes and the terms proportional to $k$ in the cheap coordinates together cost at most $(L+2)d$. The additional cost is at most
+\[
+ \sum_{g<G} d2^{-g}\sum_{j\ge0}2^j\delta m_g4^{-j}
+   +2m\sum_{w_i\le d2^{-G}}w_i
+ \le 2d\delta(K_*+4)+64d,
+\]
+since $\sum_{g\ge0}2^{-g/2}<4$. This gives the claimed degree, as $K_*\le\min(K,1+2G)$.
+
+For prescribed $H$, take $B$ to be its Chebyshev truncation through degree $L$. For every fixed $s>0$, $\|H-B\|_{C^9}=O_{H,s}(L^{-s})$: the coefficients decay faster than every inverse power, and Markov's inequality bounds the first nine derivatives of $T_k$ by $O(k^{18})$ for $k\ge1$. Taking $s>3/\epsilon$ and $L$ a sufficiently large multiple of $K_*^\epsilon$ gives the same correction bounds. Nothing else in the argument changes.
+
+\paragraph{Composition.}
+The case $b_w(f)=0$ is immediate. Otherwise apply the freely chosen rounding to an optimal multilinear outer approximant. Substituting inner approximants of degrees $w_i$ costs at most $\deg_w R$ in ordinary degree. Divide by $33/32$ to restore the unit bound. Legal coordinates round to their exact signs; on a forced wildcard input multilinear interpolation averages over completions with the same legal label. Thus the margin is at least $(1/3-1/32)/(33/32)=29/99$ under either convention. Amplify as in Section~1. For zero-cost blocks first use the reductions at the end of Section~\ref{sec:weighted}; they do not require symmetry.
+\end{proof}
+
+\paragraph{A limitation of scalar truncation.}
+One might encode all integer costs by a single variable and flatten $z^w$ at one by replacing it with $2z^w-z^{2w}$. A growth estimate $\exp(Cr|1-z|)$ on the unit disk, even with a unit bound on $[0,1]$, does not by itself justify truncating at degree $O(r)$ to recover the value at one. Indeed, for $r=2^J$ let
+\[
+ \Phi(z)=\prod_{j=0}^J(2z^{2^j}-z^{2^{j+1}})^{r/2^j}.
+\]
+We have $0\le\Phi\le1$ on $[0,1]$ and $\Phi(1)=1$, but the vanishing order at zero is $(J+1)r$. For $|z|\le1$ use $2u-u^2=1-(1-u)^2$ to obtain
+\[
+ |\Phi(z)|\le\exp\left(\sum_{j=0}^J\frac{r}{2^j}
+       \min\{4,2^{2j}|1-z|^2\}\right)
+ \le\exp(Cr|1-z|),
+\]
+by splitting at $2^j|1-z|=1$. This only obstructs an argument using these scalar bounds; it gives no lower bound on the loss in weighted rounding.
+
 \section{Lean formalization}\label{sec:lean}
 \sloppy
 The accompanying Lean~4 project, built on Mathlib, checks the results listed below. Every headline file ends with \texttt{\#print axioms}, which reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; there is no \texttt{sorry} and no added axiom. In the formal setting a point of the cube is a map to \texttt{Bool}, with \texttt{true} read as $+1$. \texttt{Deg x d p} says that $p$ is a polynomial of degree at most $d$ in the coordinate functions \texttt{x}. \texttt{bdeg f} is $b(f)$, defined as the least degree of a polynomial bounded by one on the whole cube with margin $1/3$ on the promise. \texttt{udeg B f $\epsilon$} is $u_\epsilon$, defined as an infimum, so $u_0$ is \texttt{udeg B f 0}. \texttt{sdeg} is $\deg_\pm$. \texttt{composition} and \texttt{wildcard} are the two promises of Theorem~\ref{th:main}, with block coordinates \texttt{blocks J}. \texttt{Nonconstant f} means that both outputs occur on the promise.
 
-Theorem~1$'$ is a paper proof. For Theorem~2$''$, \texttt{Secret.Family.amplify\_slots} checks the transfer for a general slot decoder, charging each signed correction by its first possible degree. The new choice of decoder, moment estimates and schedule are not checked.
+Theorems~1$'$ and~1$''$ are paper proofs. The weighted rounding argument, including the prescribed-map variant and the scalar obstruction, is not formalized. For Theorem~2$''$, \texttt{Secret.Family.amplify\_slots} checks the transfer for a general slot decoder, charging each signed correction by its first possible degree. The new choice of decoder, moment estimates and schedule are not checked.
 
 \begin{itemize}
 \item \emph{Theorem~\ref{th:main}, both bounds, including wildcards.} \texttt{upper} (\texttt{UpperComposition.lean}) gives one constant $C>0$ with $b(f\circ(g_i))\le C\,b(f)\max_ib(g_i)$ and the same bound for the wildcard promise, for all finite index types. \texttt{lower} (\texttt{LowerComposition.lean}) gives $C>0$ with $b(f)\min_ib(g_i)\le C\,b(f\circ(g_i))$ and the same for the wildcard promise, for a nonempty outer index type. The supporting files cover Lemma~\ref{le:tube} (\texttt{Ellipse.growth}), Lemma~\ref{le:round} (\texttt{Smooth.smooth} and \texttt{Round.sequence}, through a polynomial spline cutoff rather than Chebyshev sums of a smooth $H$), Lemma~\ref{le:dual} (\texttt{Witness.signed}, with threshold $3^{12}d$ in place of $C_{1/8}$), Lemma~\ref{le:compress} (\texttt{Spectral.coupled}, \texttt{Spectral.pair}), Lemma~\ref{le:wave} (\texttt{Evolution.lean}) and Lemma~\ref{le:extract} (\texttt{Spectral.polytorus}, \texttt{annulus\_bound}, \texttt{Spectral.extract}, through an annulus maximum-modulus bound rather than the averaging used above). The margin change uses iterates of the cubic $(3t-t^3)/2$ instead of $M_k$. \texttt{PartialComposition.lean} keeps the finite cores \texttt{ellipse}, \texttt{box\_tail}, \texttt{compression} and \texttt{recover}.

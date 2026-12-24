@@ -375,6 +375,10 @@ $$
 
 The maximum of these costs (zero for no opposite pair) gives the bounded approximate degree up to absolute factors, for both ordinary and wildcard composition. It also gives the outer bounded degree charging each monomial the sum of its variable costs. For a gap threshold just the boundary pair suffices; for OR the cost is $\Theta(\|w\|_2)$. The proof in [Section 7](main.tex) uses a common deletion of expensive blocks, adjacent-layer incidence matrices and a single vector witness across all scales. It does not require intermediate layers to be legal.
 
+### Unequal costs on arbitrary promises (Theorem 1″)
+
+For any partial outer function on $n$ bits, charge a monomial the sum of its variable costs $w_i=b(g_i)>0$. If the resulting bounded approximate degree is $d$, ordinary and wildcard composition have bounded approximate degree $O(d\log\log(4+n))$. The proof rounds on the entire real cube, not just at promised inputs. The loss is constant when the sum of the maximum degrees within the dyadic cost classes, each multiplied by its class’s upper cost, is $O(d)$. This is an upper bound, not a matching weighted composition law in general. Theorem 1″ is a paper proof.
+
 ## 8. Lean formalization
 
 The Lean 4 project in this folder, built on Mathlib, checks the results listed below. Each headline file ends with `#print axioms`, which reports only `propext`, `Classical.choice` and `Quot.sound`. There is no `sorry` and no added axiom. Conventions: a cube point is a map to `Bool`, with `true` read as $+1$. `bdeg f` is $b(f)$, the least degree of a polynomial bounded by one on the whole cube with margin $1/3$ on the promise. `udeg B f ε` is $u_\epsilon$, defined as an infimum, so $u_0$ is `udeg B f 0`. `sdeg` is $\deg_\pm$. `composition` and `wildcard` are the promises of Theorem 1, and `Nonconstant f` means that both outputs occur. All names below are in namespace `PartialComposition`.
@@ -394,7 +398,7 @@ The Lean 4 project in this folder, built on Mathlib, checks the results listed b
 `Secret.Family.amplify_slots` in [Amplify.lean](Amplify.lean) proves the general slot transfer used in Theorem 2″. It charges a signed correction only after its first possible degree, without assuming an additive decoder.
 
 The following are not formalized:
-- Theorem 1′ and the full Theorem 2″ (including the new decoder, moment bounds and parameter schedule), its circuit, query and communication consequences, and the separate logarithmic-width quantum query proposition;
+- Theorems 1′ and 1″ and the full Theorem 2″ (including the new decoder, moment bounds and parameter schedule), its circuit, query and communication consequences, and the separate logarithmic-width quantum query proposition;
 - Proposition 9;
 - Proposition 10, beyond its three finite inequalities;
 - Propositions 11 and 12, including the values $M_{11}(1/8)$ and $M_{13}(1/8)$;
