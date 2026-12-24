@@ -71,6 +71,7 @@ public import ActivePacket
 public import PacketCuts
 public import PacketBank
 public import LayoutMean
+public import LaunchSite
 
 @[expose] public section
 
@@ -514,3 +515,7 @@ open GeodesicConsensus
 #print axioms Reference.conditional_shift
 #check Reference.layout_moment
 #print axioms Reference.layout_moment
+#check Reference.LaunchSite.event
+#print axioms Reference.LaunchSite.event
+#check Reference.LaunchSite.price
+#print axioms Reference.LaunchSite.price
