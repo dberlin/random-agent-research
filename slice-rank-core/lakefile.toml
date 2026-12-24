@@ -29,4 +29,5 @@ roots = ["Model", "Support", "Antichain", "Covers", "GuardFrame", "GuardEdges",
   "BandMap", "BandProbe", "BandRank", "StepArea",
   "RectangleTest", "TangentTest", "MixedProducts", "PairedExtension", "GenericPair", "PairedArm",
   "JointBudget", "JointSlice", "JointPrefix", "JointCharge", "JointBridge", "JointCells",
-  "JointPrice", "JointKernel", "JointOne", "JointVariables", "JointDetection", "DiagonalStep"]
+  "JointPrice", "JointKernel", "JointOne", "JointVariables", "JointPivot", "JointLeading",
+  "JointCylinder", "JointDescent", "JointDetection", "JointFinish", "DiagonalStep"]

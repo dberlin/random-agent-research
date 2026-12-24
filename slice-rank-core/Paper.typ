@@ -711,7 +711,9 @@ where $U subset.eq X,V subset.eq Y$ are subspaces and a disallowed axis must use
 
 Indeed keep original pair generators forming a basis modulo the two cylinders. Express the discarded ones through them and through slices on bases of $U,V$. Their coefficients on the remaining axes, including the output, are arbitrary for these replacement slices. The error in lifting the quotient is absorbed by the existing singleton generators. The retained pair generators keep their original factorizations, even if the pair had been partitioned into two blocks. A violation would save more than $e$ terms.
 
-The inequality persists under purely transcendental extension. Specialize one variable at a time at zero. In each moving space choose a basis matrix and normalize a maximal minor of least valuation to the identity. All entries are regular by the minor formulas. The ranks of the two bases and the dimension of the sum of cylinders stay fixed, while the dimension of its intersection with the constant space $W$ can only increase, by the rank of the concatenated matrices. We do not assume that minimum length persists under arbitrary field extension.
+The inequality persists under purely transcendental extension. Here is a specialization that needs no regularity assumption on a chosen basis. Fix a monomial order. For a rational subspace $S$ let $S_0$ be the ground-field span of the leading coefficient vectors of all polynomial vectors in $S$, using the largest monomial across the entire vector. Then $dim S_0=dim S$. Indeed, clear denominators to obtain a nonzero polynomial vector $p$ unless $S=0$. Pick a coordinate $i$ with nonzero leading coefficient in that vector. The subspace cut out by zeroing coordinate $i$ loses one dimension. Its specialization also has codimension one in $S_0$: for every polynomial vector $u$ in $S$, the vector $p_i u-u_i p$ vanishes there, and its coefficient at the product of the two leading monomials is the corresponding pivot elimination on their leading vectors, possibly zero.
+
+Specialize $U,V$ and the sum of $W$ with the cylinders. The specialized sum contains the constant generators of $W$ and both cylinders on $U_0,V_0$, by placing a polynomial vector in one row or column at a time. The dimension of the cylinder sum is unchanged: for dimensions $a,b$ of the moving spaces it is $a dim Y+b dim X-a b$. Thus the intersection dimension can only increase on passing to the ground field. This argument transfers the price, not minimum length under arbitrary field extension.
 
 == Cheap tests on the pair
 
@@ -840,7 +842,7 @@ Theorem 26 is a paper proof. The Lean proofs for the original point supports do 
 
 = Formal statements
 
-For Theorem 24, `Joint.exchange_generators` selects original generators modulo the replacement space. `local_price` deduces the intersection bound from competitiveness against these replacements on the given fibres. `JointKernel.generic_pair` and `generic_columns` construct the coordinate derivations and prove the kernel bounds $e$ and $floor(abs(I)/h)+e$ for $abs(I)$ original generators and $h>0$ test columns in the one-sided case. They assume competitiveness on the fibres over the rational function field. Its deduction from near-minimality over the original field, the rest of the probe and the simultaneous transfer remain paper proofs. Theorem 25 is a paper proof; its common space concerns nonabsorption with fixed generators, not essentiality in the stronger sense of Theorem 10.
+For Theorem 24, `Joint.exchange_generators` and `local_price` use only competition against replacements on the given ground-field fibres. `JointKernel.finrank_initialSpace` and `specialize_price` transfer the price to the rational function field. `generic_pair` and `generic_columns` give kernel bounds $e$ and $floor(abs(I)/h)+e$ for $abs(I)$ generators and $h>0$ columns in the one-sided case. `ground_corrections` gives a spanning family of annihilators of rank at most $3+2 floor(sqrt(e))$ and `ground_columns` completes the one-sided test. Deriving fibre competitiveness from a tensor decomposition, the low rectangle, the rest of the probe and the simultaneous transfer remain paper proofs. Theorem 25 is a paper proof; its common space concerns nonabsorption with fixed generators, not essentiality in the stronger sense of Theorem 10.
 
 For Theorem 22, `Joint.diagonal_partition_lower` proves the diagonal lower bound for any list of nontrivial partitions, and `guard_rank` and `guard_forces` give the exact surviving rank and forced letters. The recursive construction and its attachment to the guard are paper proofs.
 
@@ -872,7 +874,7 @@ For Theorem 18, `TensorBasis.tensor_portions` proves simultaneous conditional co
 
 #heading(numbering: none)[References]
 #set text(size: 9.5pt)
-#set par(leading: 0.48em)
+#set par(leading: 0.48em, spacing: 0.65em)
 
 \[1\] T. Karam. #link("https://doi.org/10.4230/LIPIcs.ITCS.2024.67")[_Small Sunflowers and the Structure of Slice Rank Decompositions._] ITCS 2024, LIPIcs 287, article 67, especially pp. 18–19.
 
