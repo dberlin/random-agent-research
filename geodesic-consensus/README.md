@@ -100,6 +100,8 @@ Theorems 3 and 4 have paper proofs; their formalizations are partial. `Band.lean
 
 `ActivePacket.lean` turns any nonempty consecutive interval of pairs into a packet for a reversal-invariant menu. `chain`, `first` and `last` verify the physical order and its two boundaries. `packet_price` sums the inverse scales exactly, omitting one lower turn at the right boundary.
 
+`PacketCuts.lean` partitions `k` pairs into at most `P` nonempty packets whenever `k ≤ P*b`, with no padding in the final packet. `Cuts.length` counts exactly `2*k` active flips and `Cuts.price` bounds the total inverse scale by the two population sums.
+
 `Origins.seven_origins` in `SevenOrigins.lean` proves that every binary colouring of the triples of a seven-element type has at least 18 distinct starts of monochromatic three-swap paths to disjoint triples. `OriginSharp.lean` proves equality for parity on any three marked sites (`parity_exact`) and the complementary four-set result (`four_origins`, `four_exact`). The physical flip bounds in dimensions 12, 14 and 16 are separate.
 
 For the isolated case, `OriginBoard.lean` bounds the compatible complementary blocks by nine. `OriginArea.lean` counts the squares actually covered and proves `OriginBoard.isolated`: at most 17 entries including the centre, the single moves and the compatible double moves. `OriginChart.lean` and `OriginFamily.lean` give the bound for any 2-intersecting family of four-sets on eight sites. `Origins.isolated_triples` in `OriginLift.lean` lifts both colours at once: at most 17 triples can have all their disjoint neighbours of the opposite colour.
