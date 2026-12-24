@@ -29,6 +29,36 @@ lemma samplingList_length (hm : 0 < m) (K Q : ℕ) :
     _ ≤ ∑ _ : Fin K, 32*(K+1)^2 * Q := sum_le_sum fun i _ => Nat.mul_le_mul_right _ (prime_bound i)
     _ = _ := by simp
 
+/-- Even with zero requested primes or shifts no zero-weight occurrence
+is emitted: the two list indices witness positivity of the counts. -/
+lemma samplingList_pos (hm : 0 < m) (K Q : ℕ) (v : Fin m × ℚ)
+    (hv : v ∈ samplingList hm K Q) : 0 < v.2 := by
+  obtain ⟨i,_,hi⟩ := List.mem_flatMap.mp hv
+  obtain ⟨j,_,hj⟩ := List.mem_flatMap.mp hi
+  obtain ⟨a,_,rfl⟩ := List.mem_map.mp hj
+  have hk : 0 < K := Nat.zero_lt_of_lt i.isLt
+  have hp : 0 < primeAt i := Nat.zero_lt_of_lt j.isLt
+  have hq : 0 < Q := Nat.zero_lt_of_lt a.isLt
+  dsimp only
+  positivity
+
+lemma listWeight_support (l : List (Fin m × ℚ)) (t : Fin m)
+    (pos : ∀ v ∈ l, 0 < v.2) :
+    0 ≤ listWeight l t ∧ (t ∈ l.map Prod.fst ↔ listWeight l t ≠ 0) := by
+  induction l with
+  | nil => simp [listWeight]
+  | cons v l ih =>
+    obtain ⟨nonneg,iff⟩ := ih fun u hu => pos u (List.mem_cons_of_mem _ hu)
+    have pv := pos v (by simp)
+    rw [show listWeight (v :: l) t = (if v.1 = t then v.2 else 0) + listWeight l t by
+      simp only [listWeight,List.map_cons,List.sum_cons],List.map_cons,List.mem_cons]
+    by_cases h : v.1 = t
+    · have hp := add_pos_of_pos_of_nonneg pv nonneg
+      rw [ite_eq_left h]
+      exact ⟨hp.le,fun _ => hp.ne',fun _ => Or.inl h.symm⟩
+    · rw [ite_eq_right h,zero_add,or_iff_right (Ne.symm h)]
+      exact ⟨nonneg,iff⟩
+
 lemma samplingList_weight (hm : 0 < m) (K Q : ℕ) :
     listWeight (samplingList hm K Q) = rationalSampler hm K Q := by
   funext t

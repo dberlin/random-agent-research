@@ -23,6 +23,16 @@ import PhaseWidth
 import BudgetWidth
 import CompiledWidth
 import InvocationWidth
+import SamplingWidth
+
+#print axioms ThresholdCounting.samplingList_pos
+#print axioms ThresholdCounting.listWeight_support
+#print axioms ThresholdCounting.ProductPanel.raw_pos
+#check ThresholdCounting.SampleWidth.operands
+#print axioms ThresholdCounting.SampleWidth.operands
+#print axioms ThresholdCounting.SampleWidth.occurrence
+#check ThresholdCounting.ProductPanel.raw_width
+#print axioms ThresholdCounting.ProductPanel.raw_width
 
 #print axioms ThresholdCounting.ProductPanel.compile_entry
 #print axioms ThresholdCounting.ProductPanel.Invocation.paths

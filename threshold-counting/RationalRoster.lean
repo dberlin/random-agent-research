@@ -64,24 +64,24 @@ lemma raw_weight (he : 0 < ε) (p : Box b) (t : Fin (volume p)) :
     rw [mass]; simp [listWeight,eq]
   next => rw [cyclicList_weight,panelBias_cast]; rfl
 
-/-- Only sampled indices are candidates. The period itself can be exponential.
-Filter after merging repeated locations, using exact rational weight. -/
+lemma raw_pos (p : Box b) (ε : ℚ) (v : Fin (volume p) × ℚ) (hv : v ∈ raw p ε) :
+    0 < v.2 := by
+  rw [raw] at hv
+  split at hv
+  · obtain rfl := List.mem_singleton.mp hv
+    exact one_pos
+  · exact samplingList_pos (volume_pos p) _ _ v hv
+
+/-- Every occurrence has positive weight. Deduplicate sampled locations
+without rescanning the list to compute a mass at each location. -/
 def supportIndices (p : Box b) (ε : ℚ) :=
-  let l := raw p ε
-  (l.map Prod.fst).dedup.filter fun j => listWeight l j != 0
+  ((raw p ε).map Prod.fst).dedup
 
 lemma support_iff (he : 0 < ε) (p : Box b) (t : Fin (volume p)) :
     t ∈ supportIndices p ε ↔ panelSampler b ε p t ≠ 0 := by
   rw [← raw_weight he, Ne, Rat.cast_eq_zero]
-  simp only [supportIndices,List.mem_filter,List.mem_dedup,bne_iff_ne]
-  refine and_iff_right_of_imp fun h => ?_
-  by_contra hn
-  apply h
-  rw [listWeight]
-  apply List.sum_eq_zero
-  intro z hz
-  obtain ⟨a,ha,rfl⟩ := List.mem_map.mp hz
-  exact ite_eq_right (fun e => hn (List.mem_map.mpr ⟨a,ha,e⟩))
+  rw [supportIndices,List.mem_dedup]
+  exact (listWeight_support _ t (raw_pos p ε)).2
 
 def rows (he : 0 < ε) (p : Box b) : List (Tests b ε) :=
   (supportIndices p ε).attach.map fun t => ⟨p,t.val,(support_iff he p t.val).mp t.property⟩
