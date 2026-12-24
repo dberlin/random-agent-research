@@ -10,4 +10,5 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 [[lean_lib]]
 name = "SliceRankCore"
 roots = ["Model", "Support", "Antichain", "Covers", "GuardFrame", "GuardEdges",
-  "GuardCost", "Guards", "Lower", "Tests"]
+  "GuardCost", "Guards", "Lower", "Tests", "Residual", "SymColumns", "FreeProbes",
+  "Vanishing", "Relations"]
