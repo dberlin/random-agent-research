@@ -21,5 +21,5 @@ roots = [
   "OriginTransfer", "SevenOrigins", "OriginSharp", "FiveOrigins", "Junctions", "EightOrigins",
   "OriginPayment", "OriginSplice", "OriginExact", "OriginPlacement", "OriginHistory",
   "OriginErasures", "OriginFrozen", "SplitBoundary", "SplitAtoms", "SplitMoments", "SplitTail",
-  "SplitMixture", "Reference", "ReferencePrice", "MarkedSites", "Axioms"
+  "SplitMixture", "Reference", "ReferencePrice", "MarkedSites", "BinaryMatching", "Axioms"
 ]

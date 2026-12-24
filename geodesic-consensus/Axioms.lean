@@ -45,6 +45,7 @@ public import SplitMixture
 public import Reference
 public import ReferencePrice
 public import MarkedSites
+public import BinaryMatching
 
 @[expose] public section
 
@@ -352,3 +353,5 @@ open GeodesicConsensus
 #print axioms Reference.exp_bill
 #check Reference.Turn.imbalance
 #print axioms Reference.Turn.imbalance
+#check Reference.Binary.matching
+#print axioms Reference.Binary.matching
