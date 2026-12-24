@@ -38,7 +38,7 @@ See [Fernandes and Stein, Problem 1.1 and Conjecture 1.2](https://arxiv.org/abs/
 
 `Warm.lean` proves Theorem 2 as `Chart.prescribe`, including the original `2^(-⌈2^60 A² ℓ(A)⌉)` live-density threshold and `2^140` budget coefficient. Nine initial resets retain the original low-start population. Use the physical bits of the blocks as the coordinate type, restricting the rule to its fixed exterior first. Theorem 1 needs only majority density.
 
-Theorem 4 is formalized below. Theorem 3 is partial: the sharp two-layer mean coefficient remains to formalize. `Band.lean` proves reversal invariance of the physical deficit. `Repairs.lean` proves `Band.one_loss` and `Band.two_loss`: every alternating reference order gives an actual physical order paying only the indicated swap mismatches or eligible turns plus endpoint charges.
+Theorems 3 and 4 have finite bounds in Lean. `Band.lean` proves reversal invariance of the physical deficit. `Repairs.lean` proves `Band.one_loss` and `Band.two_loss`: every alternating reference order gives an actual physical order paying only the indicated swap mismatches or eligible turns plus endpoint charges.
 
 `TagTransport.lean` couples the incoming and outgoing sites at a single vertex. `Transport.incoming` and `Transport.outgoing` give both joint site and tag marginals, including zero-mass tags. `Transport.disagreement` identifies the mass of unequal tags with half the sum of absolute tag-mass differences.
 
@@ -56,7 +56,9 @@ Theorem 4 is formalized below. Theorem 3 is partial: the sharp two-layer mean co
 
 `SharpSum.lean` telescopes arcsine increments to bound the sum of the reciprocal geometric means by π. `Split.rounding_sum` bounds the additive cost by `4(1 + log r)`.
 
-`SharpOne.lean` proves `Reference.one_mean` on the actual middle layer: the mean deficit is at most `√(π/2) √(r+1) + 4(1 + log r)`. The two-layer coefficient still requires the joint incidence estimate.
+`SharpOne.lean` proves `Reference.one_mean` on the actual middle layer: the mean deficit is at most `√(π/2) √(r+1) + 4(1 + ln r)`.
+
+`Incidence.lean` proves `Reference.credit_pair` by averaging flipped neighbours over permutations. `LinearTurn.lean` bounds the cost at an eligible centre by the sum of the two endpoint probabilities times half the leading weight, plus the rounding error. `SharpTwo.lean` proves `Reference.two_mean` on either free layer separately: the mean deficit is at most `2 + √π √(r+1) + 8(1 + ln r)`.
 
 `SplitMoments.lean` bounds consecutive even moments of the unnormalized count difference by pairing upward and downward exchanges and bounding their total rate.
 

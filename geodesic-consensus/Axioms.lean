@@ -85,6 +85,9 @@ public import SharpAtom
 public import SharpSplit
 public import SharpSum
 public import SharpOne
+public import Incidence
+public import LinearTurn
+public import SharpTwo
 
 @[expose] public section
 
@@ -580,3 +583,9 @@ open GeodesicConsensus
 #print axioms Reference.half_turn
 #check Reference.one_mean
 #print axioms Reference.one_mean
+#check Reference.credit_pair
+#print axioms Reference.credit_pair
+#check Reference.linear_turn
+#print axioms Reference.linear_turn
+#check Reference.two_mean
+#print axioms Reference.two_mean

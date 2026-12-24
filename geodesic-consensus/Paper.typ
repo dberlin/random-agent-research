@@ -204,7 +204,11 @@ For $N=2r+1$ begin at a lower $r$-set. Bookkeep insertion then deletion $r$ time
 Assign each silent one-one edge to its upper endpoint and each silent zero-zero edge to its lower endpoint. When an interior vertex receives both edges, reverse these two flips. At an upper one the replacement visits weight $r-1$ between ones, and at a lower zero it visits weight $r+2$ between zeros. Both edges now change. These intervals share no edges and touching intervals retain their shared endpoint. A single assignment occurs at an eligible centre precisely for unequal neighbour colours. The two endpoints cost at most two. Thus
 $ D(S)<=2+sum_(i=1)^r E[bold(1)_(f(B_i)=1) delta_i^B + bold(1)_(f(A_i)=0) delta_i^A | S]. $
 
-Write $p_(a b)$ for the probabilities of lower and upper labels on a uniform incident pair. Each side has constant degree $q$ and the reference vertex is uniform on its layer. At an upper centre with red fraction $u$ (red means one), Cauchy's inequality bounds $E[bold(1)_(f(B_i)=1)sqrt(u(1-u))]$ by $sqrt(p_(11)p_(01))$. The lower term similarly gives $sqrt(p_(01)p_(00))$. Their sum is at most $sqrt(2p_(01)(1-p_(01)))<=1/sqrt(2)$. The split estimates therefore give coefficient $pi sqrt(2/pi)/sqrt(2)=sqrt(pi)$. Dropping the indicators gives $L<=4sqrt(2q)$ for $(D-2)_+$. Reversal handles the upper start.
+At a centre $Y$ write $b=1$ on the upper layer and $b=0$ on the lower. Let $s$ be the fraction of its $q$ neighbours on the other layer with colour $b$. The split estimate uses
+$ bold(1)_(f(Y)=b) sqrt(2s(1-s)) <= (bold(1)_(f(Y)=b)+s)/2. $
+Indeed $8s(1-s)<=(1+s)^2$ by $(1-3s)^2>=0$. Each reference centre is uniform on its layer. Its uniform neighbour is uniform on the opposite layer since all degrees are $q$. Thus the two right sides sum to one in expectation: on each layer the probabilities of colours zero and one add to one. Summing the leading weights and the two rounding errors gives
+$ E D <= 2 + sqrt(pi q) + 8(1+ln r). $
+Dropping the indicators gives $L<=4sqrt(2q)$ for $(D-2)_+$. Reversal handles the upper start.
 
 == Why the square-root scale is necessary
 

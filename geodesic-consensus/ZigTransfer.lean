@@ -72,11 +72,18 @@ def budget (S x : Word I) (b : Bool) : List I → ℝ
   | i :: j :: p => turnWeight S (flip x i) (!b) + budget S (flip x i) (!b) (j :: p)
   | _ => 0
 
+/-- Sum any vertex price over the interior turns of this physical template. -/
+def tour (g : Word I → Bool → ℝ) (x : Word I) (b : Bool) : List I → ℝ
+  | i :: j :: p => g (flip x i) (!b) + tour g (flip x i) (!b) (j :: p)
+  | _ => 0
+
 /-- Each compatible sequence yields a genuine order. Its first site is the
     incoming mark for the next induction step, not a new independent draw. -/
 theorem replay (f : Word I → Bool) (rem : Remaining S x (i :: l))
     (nd : (i :: l).Nodup) (zig : Zig x b (i :: l)) :
     ∃ t : Fin l.length → Switch S, (∑ k, (t k).scale⁻¹) = budget S x b (i :: l) ∧
+      (∀ k y, (t k).red y = univ.filter fun a => neighbour f (t k).b y a.val = true) ∧
+      (∀ g, (∑ k, g (t k).Y (t k).b) = tour g x b (i :: l)) ∧
       ∀ (s : Word I) (p : ℕ → Perm I), S ∘ p 0 = s →
       (∀ k, (t k).Compatible s (p k.val) (p (k.val+1))) →
       ∃ q : List I, let r := (p 0).symm i :: q
@@ -84,7 +91,7 @@ theorem replay (f : Word I → Bool) (rem : Remaining S x (i :: l))
         (turns f (x ∘ p 0) b r : ℝ) = ∑ k, (t k).fee (p k.val) (p (k.val+1)) := by
   induction l generalizing x i b with
   | nil =>
-    refine ⟨Fin.elim0,by simp [budget],?_⟩
+    refine ⟨Fin.elim0,by simp [budget],fun k => Fin.elim0 k,by simp [tour],?_⟩
     intro s p start _
     refine ⟨[],by simp,?_,?_,by simp [turns]⟩
     · intro a; rw [← start]
@@ -101,10 +108,17 @@ theorem replay (f : Word I → Bool) (rem : Remaining S x (i :: l))
       rw [← (rem i).mp (by simp),← (rem j).mp (by simp),zig.1,second]
       cases b <;> decide
     let u := nextSwitch f (flip x i) (!b) i j hi hj opp
-    obtain ⟨t,price,go⟩ := ih (advance rem fresh) tail zig.2
+    obtain ⟨t,price,labels,fees,go⟩ := ih (advance rem fresh) tail zig.2
     simp only [List.length_cons]
-    refine ⟨Fin.cons u t,?_,?_⟩
+    refine ⟨Fin.cons u t,?_,?_,?_,?_⟩
     · rw [budget,Fin.sum_univ_succ]; simp only [Fin.cons_zero,Fin.cons_succ,price]; rfl
+    · intro k
+      refine Fin.cases ?_ (fun j => ?_) k
+      · intro y; rw [Fin.cons_zero]; rfl
+      · rw [Fin.cons_succ]; exact labels j
+    · intro g
+      rw [tour,Fin.sum_univ_succ]
+      simp only [Fin.cons_zero,Fin.cons_succ,fees]; rfl
     intro s p start ok
     have e : u.Compatible s (p 0) (p 1) := by simpa only [Fin.cons_zero,Fin.val_zero] using ok 0
     have same : flip x i ∘ p 0 = flip x i ∘ p 1 := e.2.2
@@ -142,7 +156,7 @@ theorem two_template {r : ℕ} {f : Word I → Bool} (band : Band f r 1)
     layerMean (ones S) (fun s => Real.exp (((deficit f s - 2 : ℕ) : ℝ)^2 /
       (4 * budget S S b (i :: l)^2))) ≤ 2 := by
   have rem : Remaining S S (i :: l) := fun a => iff_of_true (full.2 a) rfl
-  obtain ⟨t,price,go⟩ := replay f rem full.1 zig
+  obtain ⟨t,price,_,_,go⟩ := replay f rem full.1 zig
   rw [← price]
   apply Switch.moment t _ (by intros; positivity)
   intro s hs p start ok
