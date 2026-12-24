@@ -16,4 +16,4 @@ name = "MonoidRestrictions"
 roots = ["Cascade", "Width", "ImageLoops", "Separators", "RankScale", "Survival", "Bands", "Spans",
   "Components", "Measurements", "Windows", "Chains", "LocalPieces", "SiteBlocks", "Parents",
   "Geometry", "Words", "Price", "Aligned", "Nesting", "Transfer", "PeriodPrice",
-  "Digits", "WordPacking", "Audit"]
+  "Digits", "WordPacking", "ScaleChart", "Audit"]

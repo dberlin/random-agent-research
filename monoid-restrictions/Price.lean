@@ -64,6 +64,7 @@ theorem priced (u : ℕ → Bool → M) (x : I → Bool) {n e : ℕ} (law : ∀ 
     (tests : ∀ p, Tests R (locHit S loc (a p) D R) (childValue owner active u (a p) D)) :
     ∃ (U : Finset I) (Q : Finset (ℕ × Finset I)), U ⊆ S ∧ (∃ b, ∀ i ∈ U, x i = b) ∧
       m ≤ 48*t*D*Fintype.card M^t*U.card ∧ L*Q.card ≤ U.card ∧
+      Q.card ≤ Fintype.card P * Fintype.card M ∧
       (∀ q ∈ Q, 0 < q.1 ∧ q.1 ∣ e ∧ q.2 ⊆ U) ∧
       ∀ B ⊆ U, ∀ C ⊆ U, (∀ q ∈ Q, reading q B = reading q C) → ∀ ps : List P,
         (ps.map fun p => piece (siteFactor owner active u) B (a p) (a p + R*D)).prod =
@@ -74,7 +75,7 @@ theorem priced (u : ℕ → Bool → M) (x : I → Bool) {n e : ℕ} (law : ∀ 
     (cost.trans (Nat.add_le_add_left (Nat.mul_le_mul_left _ big) _))
   let trim := fun q : ℕ × Finset I => (q.1,q.2 ∩ U)
   refine ⟨U,Q.image trim,su.trans sub,flat,size,
-    (Nat.mul_le_mul_left L (card_image_le.trans num)).trans bill,?_,?_⟩
+    (Nat.mul_le_mul_left L (card_image_le.trans num)).trans bill,card_image_le.trans num,?_,?_⟩
   · intro r hr
     obtain ⟨q,hq,rfl⟩ := mem_image.mp hr
     exact ⟨(ord q hq).1,(ord q hq).2.1,inter_subset_right⟩

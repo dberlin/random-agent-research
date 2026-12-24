@@ -3,9 +3,8 @@ module
 public import Width
 public import Separators
 public import Spans
-public import Transfer
+public import ScaleChart
 public import PeriodPrice
-public import Digits
 public import WordPacking
 
 open MonoidRestrictions
@@ -78,3 +77,5 @@ open MonoidRestrictions
 #print axioms Physical.packWords
 #check Physical.periodic_price
 #print axioms Physical.periodic_price
+#check Physical.scale_chart
+#print axioms Physical.scale_chart
