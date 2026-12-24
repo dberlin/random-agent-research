@@ -3,7 +3,7 @@ module
 public import Width
 public import Separators
 public import Spans
-public import Measurements
+public import Words
 
 open MonoidRestrictions
 
@@ -53,3 +53,13 @@ open MonoidRestrictions
 #print axioms Components.compile
 #check Components.measurements
 #print axioms Components.measurements
+#check Physical.locHit_layout
+#print axioms Physical.locHit_layout
+#check Physical.chain_tested
+#print axioms Physical.chain_tested
+#check Physical.parent
+#print axioms Physical.parent
+#check Physical.measured
+#print axioms Physical.measured
+#check Physical.words
+#print axioms Physical.words
