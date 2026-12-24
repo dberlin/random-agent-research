@@ -308,3 +308,7 @@ Extend the colouring arbitrarily to the holes. Under a uniform permutation of th
 On twelve sites $350 dot 5 < 2 dot 924$. Exclude the row and column of the possible hole from the search for a common start (choose either arbitrarily if there is no hole). The $9 times 34$ remaining cells have at least $34 dot 5 + 9 dot 17 - 9 dot 34 = 17$ common starts. Each arm can use its entire original line, which is intact. On fourteen sites $1225 dot 2 < 3432$, so an entire product survives.
 
 On sixteen sites count both choices for the exterior pair together: $2450 dot 10 < 2 dot 12870$. One product is intact and the other misses at most one vertex. The six-swap history on the intact product has distinct endpoints. Swapping the exterior pair takes them to distinct vertices of the other product. At least one survives; reverse the history if necessary to finish there with the seventh swap. $square$
+
+*Prescribed sites.* On sixteen sites, without deletions, fix any distinct $i,j$. The seven swaps can keep $i$ present and $j$ absent throughout. Indeed on the other fourteen sites take the six monochromatic swaps from a seven-set $X$ to $Y$. They share one site, so $Y$ is one swap from the complement of $X$ within the fourteen sites. Use that swap last, leaving the prescribed sites untouched.
+
+In particular let $A,B$ be disjoint six-sets. Choose both $i,j$ in $A$. This single history avoids all twelve sets $A union U$ and $B union U$ for two-sets $U$ on the four remaining sites: the former contain both prescribed sites and the latter contain neither. $square$

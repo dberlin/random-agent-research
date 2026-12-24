@@ -66,4 +66,6 @@ For the isolated case, `OriginBoard.lean` bounds the compatible complementary bl
 
 `OriginPlacement.lean`, `OriginHistory.lean` and `OriginErasures.lean` prove the deletion guarantees `Origins.Erasure.twelve`, `.fourteen` and `.sixteen`. Every visited middle vertex survives; final distance equals the number of swaps. Only the seventh swap on sixteen sites may switch colour. These claims concern the histories, not a completion avoiding holes.
 
+`OriginFrozen.lean` proves the separate fixed-site version on sixteen sites. `Origins.Erasure.frozen` keeps an arbitrary ordered pair present and absent throughout. `Origins.Erasure.poles` chooses the pair inside the first pole and avoids both families of translates simultaneously.
+
 Build with `lake build`. `Axioms.lean` prints the dependencies and the two prefix extension statements.
