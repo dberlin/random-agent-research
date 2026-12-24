@@ -58,6 +58,7 @@ public import ExchangeTail
 public import TagMoments
 public import SettingFlow
 public import SettingCharge
+public import SettingPacket
 
 @[expose] public section
 
@@ -423,3 +424,11 @@ open GeodesicConsensus
 #print axioms Reference.conditional_power
 #check Reference.Switch.setting_moment
 #print axioms Reference.Switch.setting_moment
+#check Transport.Flow.transfer
+#print axioms Transport.Flow.transfer
+#check Reference.Switch.Packet.flow
+#print axioms Reference.Switch.Packet.flow
+#check Reference.Switch.Packet.failure
+#print axioms Reference.Switch.Packet.failure
+#check Reference.Switch.Packet.transfer
+#print axioms Reference.Switch.Packet.transfer

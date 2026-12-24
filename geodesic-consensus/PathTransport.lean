@@ -111,6 +111,19 @@ private lemma backward (h : Flow n μ w) (c : ℕ → X → X → ℝ) (u v : X 
     rw [sum_range_succ]
     linarith
 
+/-- Retain a continuation price at the terminal state. The two expectations
+can be joined to adjacent flows without choosing a common path in advance. -/
+theorem Flow.transfer (h : Flow n μ w) (c : ℕ → X → X → ℝ) (u f g : X → ℝ)
+    (bound : ∀ p, Supported μ w n p →
+      f (p 0) ≤ u (p 0) + (∑ k ∈ range n, c k (p k) (p (k+1))) + g (p n)) :
+    (∑ x, μ 0 x * f x) ≤ (∑ x, μ 0 x * u x) +
+      (∑ k ∈ range n, ∑ x, ∑ y, w k x y * c k x y) + ∑ y, μ n y * g y := by
+  have b := backward h c (fun x => u x - f x) g 0 (by
+    intro p live
+    linarith only [bound p live])
+  simp only [mul_zero,mul_sub,sum_sub_distrib] at b
+  linarith only [b]
+
 /-- A physical deficit bounded on each supported order is bounded by the
 unconditional charge of the initial state and all consecutive transitions. -/
 theorem Flow.bill (h : Flow n μ w) (unit : ∑ x, μ 0 x = 1) (c : ℕ → X → X → ℝ)
