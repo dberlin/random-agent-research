@@ -1,7 +1,7 @@
 module
 
 public import Criterion
-public import Runs
+public import Selection
 
 open SymmetricPeriods
 
@@ -55,3 +55,7 @@ open SymmetricPeriods
 #print axioms Run.aggregate
 #check Run.size
 #print axioms Run.size
+#check Run.select
+#print axioms Run.select
+#check Run.sparse_size
+#print axioms Run.sparse_size
