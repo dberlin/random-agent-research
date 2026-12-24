@@ -1,7 +1,7 @@
 module
 
 public import Criterion
-public import Cyclic
+public import Chart
 
 open SymmetricPeriods
 
@@ -45,3 +45,7 @@ open SymmetricPeriods
 #print axioms cyclic_expansion
 #check cyclic_capacity
 #print axioms cyclic_capacity
+#check chart_capacity
+#print axioms chart_capacity
+#check chart_size
+#print axioms chart_size

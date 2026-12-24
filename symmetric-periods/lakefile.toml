@@ -9,4 +9,4 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "SymmetricPeriods"
-roots = ["Window", "RootTest", "Placement", "Switching", "PhaseBound", "GateExpansion", "Network", "Synthesis", "Criterion", "Cyclic", "Axioms"]
+roots = ["Window", "RootTest", "Placement", "Switching", "PhaseBound", "GateExpansion", "Network", "Synthesis", "Criterion", "Cyclic", "Chart", "Axioms"]
