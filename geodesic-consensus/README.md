@@ -66,7 +66,9 @@ Theorems 3 and 4 have paper proofs; their formalizations are partial. `Band.lean
 
 `TwoLayers.lean` constructs that template on either free layer. Each split size from 1 through r occurs twice. `SplitBudget.lean` sums the inverse square roots from both ends, giving `Reference.two_layers`, the two-layer exponential estimate in Theorem 3 with denominator `128(r+1)`. No choice of order or coupling is assumed.
 
-`Settings.lean` gives the conditional law on changing settings, a distinct null tag and the common-reference second moment at most `4H`. `Settings.telescope` and `Settings.exceptional` give the sum of level charges and the `64H²` exception bound from the group estimate. The physical reference flows, general exchange-Lipschitz tails and sharp asymptotic first moments, parity witnesses, group estimate and buffer routing with its two distinct conditional averages remain to formalize.
+`OneLayer.lean` couples only at the intermediate deletion vertices. `Reference.paired_order` reconstructs both physical flips of each pair and charges one split per pair. `Reference.one_layer` proves the one-layer exponential estimate in Theorem 3 with denominator `32(r+1)` and no additive loss.
+
+`Settings.lean` gives the conditional law on changing settings, a distinct null tag and the common-reference second moment at most `4H`. `Settings.telescope` and `Settings.exceptional` give the sum of level charges and the `64H²` exception bound from the group estimate. General exchange-Lipschitz tails, sharp asymptotic first moments, parity witnesses, the group estimate and buffer routing with its two distinct conditional averages remain to formalize.
 
 `Origins.seven_origins` in `SevenOrigins.lean` proves that every binary colouring of the triples of a seven-element type has at least 18 distinct starts of monochromatic three-swap paths to disjoint triples. `OriginSharp.lean` proves equality for parity on any three marked sites (`parity_exact`) and the complementary four-set result (`four_origins`, `four_exact`). The physical flip bounds in dimensions 12, 14 and 16 are separate.
 

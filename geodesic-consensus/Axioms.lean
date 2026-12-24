@@ -49,6 +49,7 @@ public import BinaryMatching
 public import ReferenceFlow
 public import ZigTransfer
 public import TwoLayers
+public import OneLayer
 
 @[expose] public section
 
@@ -374,3 +375,7 @@ open GeodesicConsensus
 #print axioms Reference.two_order
 #check Reference.two_layers
 #print axioms Reference.two_layers
+#check Reference.paired_order
+#print axioms Reference.paired_order
+#check Reference.one_layer
+#print axioms Reference.one_layer

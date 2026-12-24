@@ -26,7 +26,7 @@ lemma relabel (x : Word I) (i : I) (σ : Perm I) : flip (x ∘ σ) (σ.symm i) =
 
 variable [Fintype I] {S x : Word I} {i j : I} {b : Bool} {l : List I}
 
-private lemma nontrivial {X : Type} [Fintype X] (z : Word X) (a c : X) (diff : z a ≠ z c) :
+lemma split_nontrivial {X : Type} [Fintype X] (z : Word X) (a c : X) (diff : z a ≠ z c) :
     0 < ones z ∧ ones z < Fintype.card X := by
   rw [ones_card,Fintype.card_subtype]
   have pair (u v : X) (hu : z u = true) (hv : z v = false) :
@@ -45,13 +45,13 @@ private lemma nontrivial {X : Type} [Fintype X] (z : Word X) (a c : X) (diff : z
 def neighbour (f : Word I → Bool) (b : Bool) (y : Word I) (a : I) :=
   if f y = b then f (flip y a) else false
 
-private def nextSwitch (f : Word I → Bool) (Y : Word I) (b : Bool) (i j : I)
+def nextSwitch (f : Word I → Bool) (Y : Word I) (b : Bool) (i j : I)
     (hi : Y i = b) (hj : Y j = b) (opp : S i ≠ S j) : Switch S :=
-  let h := nontrivial (splitWord S Y b) ⟨i,hi⟩ ⟨j,hj⟩ opp
+  let h := split_nontrivial (splitWord S Y b) ⟨i,hi⟩ ⟨j,hj⟩ opp
   { Y := Y, b := b, red := fun y => univ.filter fun a => neighbour f b y a.val = true,
     left := h.1, right := h.2, i := i, j := j, hi := hi, hj := hj, opp := opp }
 
-private lemma read_mark (f : Word I → Bool) (Y : Word I) (b : Bool) (i j : I)
+lemma read_mark (f : Word I → Bool) (Y : Word I) (b : Bool) (i j : I)
     (hi : Y i = b) (hj : Y j = b) (opp : S i ≠ S j) (a : I) (ha : Y a = b) (σ : Perm I) :
     (nextSwitch f Y b i j hi hj opp).mark a σ = neighbour f b (Y ∘ σ) (σ.symm a) := by
   apply Bool.eq_iff_iff.mpr
