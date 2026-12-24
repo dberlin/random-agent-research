@@ -1,4 +1,8 @@
-import SevenOrigins
+module
+
+public import SevenOrigins
+
+@[expose] public section
 
 namespace GeodesicConsensus.Origins
 open Finset

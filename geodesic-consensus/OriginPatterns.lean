@@ -1,4 +1,8 @@
-import OriginCheck
+module
+
+public import OriginCheck
+
+@[expose] public section
 
 namespace GeodesicConsensus.Origins.Check
 

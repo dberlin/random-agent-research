@@ -1,5 +1,17 @@
-import Mathlib.Data.Nat.Choose.Bounds
-import Orbit
+module
+
+public import Mathlib.Data.Nat.Choose.Bounds
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Option
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Group.Action.Defs
+public import Mathlib.Tactic.Push
+public import Mathlib.Tactic.Tauto
+
+@[expose] public section
 
 namespace GeodesicConsensus.OriginBoard
 open Finset

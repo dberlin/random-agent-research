@@ -1,4 +1,9 @@
-import OriginBoard
+module
+
+public import OriginBoard
+public import Mathlib.Algebra.BigOperators.Fin
+
+@[expose] public section
 
 namespace GeodesicConsensus.OriginBoard
 open Finset

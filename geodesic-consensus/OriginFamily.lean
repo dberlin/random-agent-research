@@ -1,4 +1,8 @@
-import OriginChart
+module
+
+public import OriginChart
+
+@[expose] public section
 
 namespace GeodesicConsensus.OriginBoard
 open Finset

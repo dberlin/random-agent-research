@@ -1,5 +1,9 @@
-import OriginSymmetry
-import Mathlib.Data.Finset.Powerset
+module
+
+public import OriginSymmetry
+public import Mathlib.Data.Finset.Powerset
+
+@[expose] public section
 
 namespace GeodesicConsensus.Origins
 open Finset

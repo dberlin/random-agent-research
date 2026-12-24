@@ -1,4 +1,8 @@
-import OriginFamily
+module
+
+public import OriginFamily
+
+@[expose] public section
 
 namespace GeodesicConsensus.Origins
 open Finset

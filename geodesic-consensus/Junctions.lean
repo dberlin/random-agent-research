@@ -1,4 +1,9 @@
-import FiveOrigins
+module
+
+public import FiveOrigins
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+
+@[expose] public section
 
 namespace GeodesicConsensus.Origins
 open Finset

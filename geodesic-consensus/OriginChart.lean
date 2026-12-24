@@ -1,4 +1,8 @@
-import OriginArea
+module
+
+public import OriginArea
+
+@[expose] public section
 
 namespace GeodesicConsensus.OriginBoard
 open Finset

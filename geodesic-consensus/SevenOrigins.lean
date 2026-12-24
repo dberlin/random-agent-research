@@ -1,4 +1,8 @@
-import OriginTransfer
+module
+
+public import OriginTransfer
+
+@[expose] public section
 
 namespace GeodesicConsensus.Origins
 open Finset Check

@@ -1,4 +1,8 @@
-import OriginLift
+module
+
+public import OriginLift
+
+@[expose] public section
 
 namespace GeodesicConsensus.Origins.Lanes
 

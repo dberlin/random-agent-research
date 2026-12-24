@@ -1,4 +1,8 @@
-import OriginConflict
+module
+
+public import OriginConflict
+
+@[expose] public section
 
 namespace GeodesicConsensus.Origins.Check
 open Lanes

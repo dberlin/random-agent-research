@@ -1,4 +1,8 @@
-import OriginSharp
+module
+
+public import OriginSharp
+
+@[expose] public section
 
 namespace GeodesicConsensus.Origins
 open Finset Lanes
