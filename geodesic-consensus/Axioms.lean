@@ -52,6 +52,7 @@ public import TwoLayers
 public import OneLayer
 public import ParityDeficit
 public import RandomMarks
+public import DeficitMoments
 
 @[expose] public section
 
@@ -389,3 +390,7 @@ open GeodesicConsensus
 #print axioms SignTail.large
 #check MarkedParity.witness
 #print axioms MarkedParity.witness
+#check Moments.lower
+#print axioms Moments.lower
+#check Moments.upper
+#print axioms Moments.upper
