@@ -1,6 +1,6 @@
 module
 
-public import Placement
+public import PhaseBound
 
 open SymmetricPeriods
 
@@ -16,3 +16,11 @@ open SymmetricPeriods
 #print axioms covers
 #check root_cover
 #print axioms root_cover
+#check Switching.bound
+#print axioms Switching.bound
+#check phase_bound
+#print axioms phase_bound
+#check failed_period
+#print axioms failed_period
+#check phase_power
+#print axioms phase_power
