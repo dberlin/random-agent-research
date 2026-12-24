@@ -27,4 +27,5 @@ roots = ["Model", "Support", "Antichain", "Covers", "GuardFrame", "GuardEdges",
   "PivotSlab", "ProbeQuotient", "AxisComplement", "TripleCover", "TripleError", "CurvedProbe",
   "TensorSlot", "SlotRead", "SlotPresent", "SlotTransport", "CommonProbe",
   "BandMap", "BandProbe", "BandRank", "StepArea",
-  "RectangleTest", "TangentTest", "MixedProducts", "PairedExtension", "GenericPair", "PairedArm"]
+  "RectangleTest", "TangentTest", "MixedProducts", "PairedExtension", "GenericPair", "PairedArm",
+  "JointBudget", "JointSlice"]
