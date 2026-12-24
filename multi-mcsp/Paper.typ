@@ -11,9 +11,9 @@
 #align(center)[#text(size: 19pt, weight: "bold", hyphenate: false)[Multi-output circuit minimization is NP-complete \ under deterministic polynomial-time reductions]
 
 #author \
-19 December 2026]
+24 December 2026]
 
-*Abstract.* Given the full truth tables of several Boolean functions, deciding whether one circuit of at most $s$ gates computes them all is NP-complete under deterministic polynomial-time many-one reductions. This holds even for distinct conjunctions of unnegated inputs. From a graph on $n$ vertices we construct $m$ outputs on $O(log n)$ inputs, with $m$ polynomial in $n$. The minimum gate count is exactly $m$ plus the minimum vertex cover size. The lower bound allows arbitrary nonmonotone intermediate functions over AND, OR and NOT, with unrestricted sharing. It uses no randomly chosen hard subfunction. The reduction relies on having many outputs and leaves NP-hardness for a single output open. The proof has been formalized in Lean.#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/multi-mcsp")]
+*Abstract.* Given full Boolean truth tables, deciding whether one circuit of at most $s$ gates computes them all is NP-complete under deterministic polynomial-time many-one reductions. This holds even for distinct conjunctions of unnegated inputs. From a graph on $n$ vertices we construct $m$ outputs on $O(log n)$ inputs, with $m$ polynomial in $n$. The minimum gate count is exactly $m$ plus the minimum vertex cover size, allowing nonmonotone intermediate functions and unrestricted sharing. This reduction and NP-completeness theorem are formalized in Lean.#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/multi-mcsp")] Replacing the outputs by one addressed bit fails at the same budget on a family of connected cubic graphs, in every column order. In most common orders the single-output costs even reverse the decision gap. This does not settle single-output NP-hardness.
 
 = The cost of sharing
 
@@ -112,6 +112,90 @@ which costs at most $3r+1$ gates on the same basis.
 In Theorem 4 the $m$ distinct noninput columns already require $m$ gates. The decision at budget $m+k$ turns on whether $k$ *additional* gates suffice. A small circuit for a selected entry gives no such guarantee. Thus the compression step above does not yield $"EXP" != "ZPP"$ from Theorem 1. Whether another argument gives that implication is a separate question.
 
 #pagebreak()
+== A selector on the hard instances
+
+The preceding powerset example has no vertex cover hidden in its cost. We now give two obstructions on the graph construction itself. The first has an explicit gate count. The second allows an adversary to permute the columns, even after seeing the graph. Both use the same AND, OR and charged NOT gates as Theorem 1.
+
+*Theorem 5 (clones).* Replace each vertex of an $n$-vertex graph $G$ by $b>=1$ independent copies, and each of its $M$ edges by all $b^2$ edges between the two groups. Use the construction of Section 2 on these $n b$ vertices, with $d$ data bits and $A$ auxiliary columns. Then
+$ m=A+M b^2, quad J=m+b tau(G). $
+Give each original edge and each auxiliary column a different $w$-bit name and each clone index a different $r$-bit tag. The single output takes a name and two tags in addition to the original row. An edge name selects the indicated pair of clones, using a fixed orientation of that edge. An auxiliary name requires two all-zero tags. Unused addresses give zero. With $p=2+b(d+2r+6)$ the cost is at most
+$ 5+M(2w+2p+6)+A(2w+4r+d+12). $
+
+*Proof.* The groups wholly contained in a cover must cover $G$: otherwise two omitted clones are adjacent. Conversely take every clone of each vertex in a cover of $G$. Theorem 4 now gives the joint optimum.
+
+A match on $u$ bits costs at most $2+2u$ gates: start at true and conjoin signed literals. True and false each cost two gates using the guard and its negation. A data conjunction costs at most $2+d$. For a fixed endpoint, OR the $b$ conjunctions of a tag match with the corresponding data conjunction, starting at false. This costs at most $p$. For an edge, conjoin two such answers, the guard and the name match. For an auxiliary, conjoin its data test, its name match and two zero-tag tests. Accumulate the two lists separately by OR, then OR the results. This gives the displayed bound, including the case of an empty list. #h(1fr) $square$
+
+For example, take $G$ cubic, $b=n$ and the shortest name and tag lengths. The joint cost is of order $n^3$, while the selector costs $O(n^2 log n)$. The joint test at $m+n k$ still asks exactly whether $tau(G)<=k$. Its selector at that same budget accepts every sufficiently large instance. This is a polynomial-size total truth table, not a promise about the values at unused addresses.
+
+*Formal statements.* `Multi.Clone.joint` and `count` prove the joint threshold equivalence and edge count. `Multi.Clone.selector` constructs a one-output program at the displayed bound; `lookup` identifies its answer with the matching original column, or zero if none matches. The next results on permutation and counting are mathematical arguments, separate from these Lean theorems.
+
+#pagebreak()
+== Even arbitrary reordering can lose the cover test
+
+Use consecutive binary column addresses starting at zero, with zero on all unused addresses. Write $I$ for the minimum cost of this one-output function. Here the address has just $ceil(log_2 m)$ bits.
+
+*Theorem 6 (sparse graphs).* Let $G$ be a labelled cubic graph on $n$ vertices. Apply Section 2 to four disjoint copies, numbered copy by copy. For _every_ ordering of the $m$ columns, uniformly in the graph and order,
+$ J=m+4 tau(G), quad I <= m+(3n)/2+o(n). $
+Thus for $k>=n/2$ even a joint no instance becomes a yes instance at budget $m+4k$, with at least $n/2-o(n)$ gates to spare. Restricting to these thresholds loses no nontrivial cubic cover tests: each vertex covers only three edges.
+
+*Proof.* The identity follows by adding cover sizes. We specify a reference order evaluable in $(3n)/2+o(n)$ gates and then pay for an arbitrary permutation. The circuits are nonuniform: their wiring may depend on the graph and the order. Logarithms in the estimates are binary.
+
+*Table lookup.* A table of $M=Theta(n)$ words of $r=O(log n)$ bits, indexed from zero, costs at most
+$ (M r)/(log n) + o(n) $
+gates. Split into blocks of $B$ addresses, with $B$ a power of two of order $(log n)^3$. Decode the high block indicators and low within-block indicators once, at cost $O((M/B+B) log n)$. Group the $B$ low indicators in batches of $ell=floor(log n-6 log log n)$ and precompute every subset OR in each batch by adjoining one indicator at a time. This costs $O(ceil(B/ell) 2^ell)=o(n)$. For each block and output bit, OR the selected masks, gate by the block indicator, and OR across blocks. Including a padded last block, this takes at most $ceil(M/B) r (ceil(B/ell)+2)$ further gates, as required. A monotone list of $M$ integers below $O(n)$ costs only $o(n)$: look up the bottom $ceil(2 log log n)$ bits and use interval indicators for the $O(n/(log n)^2)$ runs of the high part.
+
+*Access to a label.* Put $N=4n$. View the base-32 words of Lemma 2 as binary integers. A difference under bitwise XOR is forbidden precisely when at least $L$ of its five-bit symbols vanish. The full integer-order greedy scan gives a binary linear space, a lexicode property (compare \[5\]). Induct on bit length, allowing any set of forbidden differences. The lower half gives a subspace $V$. In the upper half admissibility against $V$ is invariant under translation by $V$. If there is any admissible word, let $x$ be the first. The coset $x+V$ is internally compatible. For any admissible $y$ outside the coset, $d=x ⊕ y$ was rejected in the lower half, so some $v in V$ with $v<d$ has forbidden difference $d ⊕ v$. At the leading differing bit of $d,v$, the bit of $x$ must be zero: otherwise $y ⊕ v<x$ is admissible. Hence $x ⊕ v<y$, and this coset member blocks $y$. Induction along the scan adds exactly the coset.
+
+#pagebreak()
+In a reduced binary basis in descending pivot order, the first differing coefficient determines the leading differing word bit. Thus the sorted words are linear functions of their binary ranks. We use just the first $N$ words. Reversing their indices if necessary and evaluating a selected label cost only polynomially many gates in $log N$.
+
+*Access to the dictionary.* Put $w=floor(log N)$. Each coordinate block of width at most $w$ meets at most $w/32+2$ symbol positions. There are at most $256 dot 33^(w/32+2)$ local supports, since each position contributes at most one of 32 coordinates. Their actual list can be stored directly at cost $o(n)$, even with a polynomial factor in $log N$.
+
+For the nonlocal prefixes, the binary ranks below $N$ split into $O(log N)$ aligned dyadic intervals. Their images are affine binary spaces with nested direction spaces, since each interval frees a suffix of rank bits. At each block boundary condition on the value of any partially exposed symbol and project to the included symbol prefix. For a fixed projection and conditioning map the directions remain nested: intersect with the kernel and project. Nonempty cosets are therefore disjoint or nested; discard contained copies. An included partial symbol gives one more symbol than an excluded one. Different boundaries give distinct retained lengths for sufficiently large $w$: consecutive whole blocks have width $w$ and a final short block has width 128, since there are $128(w+1)$ coordinates. The first block supplies only local prefixes; later prefixes span multiple blocks. Ignore repeated boundaries after the end.
+
+This gives disjoint lists of affine spaces of symbol prefixes. Order them consecutively, using binary basis coordinates within each. Subtracting offsets, evaluating these affine maps and testing the resulting conjunction costs only a polynomial in $log N$. This reference order is independent of $G$; it need not be the order printed by the reduction.
+
+*Edges and permutation.* After the dictionary, list the edges in copy order, then by increasing pair of endpoints. Within a copy the first endpoint is monotone, and the second is a table of $(3n)/2$ words of $ceil(log n)$ bits. Use the lookup bound once, not once per copy. Computing the copy and rank within it, adding offsets, testing both labels and the guard, and rejecting out-of-range addresses add $o(n)$ gates. Finally a permutation takes a lookup of $m=Theta(n)$ words of $ceil(log m)$ bits, hence at most $m+o(n)$ gates. This proves Theorem 6. #h(1fr) $square$
+
+In all these upper bounds one can replace the additive $o(n)$ by $O((n log log n)/(log n))$. Indeed the loss from $ell$ in the table construction is of this order, and the other costs are no larger.
+
+#pagebreak()
+== Connected graphs and the direction of the gap
+
+*Theorem 7.* Given any simple cubic graph $G$ on $n$ vertices, one can construct in deterministic polynomial time a connected simple cubic graph $H$ on $N=n+8a$ vertices, $a=ceil(n/4)$, whose Section 2 columns satisfy, in every order,
+$ J=m+5a+tau(G), quad I<=m+(3n)/2+o(n). $
+At the inherited budget $m+5a+k$ for $k>=n/2$, the selector always fits for large $n$, with slack at least $n/4-o(n)$. The joint circuit fits exactly when $tau(G)<=k$.
+
+*Proof.* Mark the first $a$ vertices, relabelling if necessary so that every component is met. This is possible because each has at least four vertices. Each marked vertex $v$ chooses one incident edge, say the one to its least neighbour. Insert two vertices $p_v,q_v$ at its end of that edge, in this order from $v$. If both endpoints choose an edge, insert both pairs.
+
+Between each marked vertex $v$ and its cyclic successor $v'$ place a fresh triangular prism with one matching edge removed. Join the two exposed terminals to $q_v$ and $p_(v')$, one to each. This restores degree three everywhere. The cycle of prisms and inserted pairs connects all components.
+
+Each prism needs four vertices to cover its two triangles. Four suffice even with both terminals included: omit a nonterminal in each triangle at different matching positions. On an original edge with $2r$ inserted vertices one needs at least $r$ internal vertices, and at least $r+1$ if both endpoints are omitted (impossible when $r=0$). Alternating choices attain $r$ whenever an endpoint is taken. Thus a cover of $G$ extends at cost $a+4a$. Conversely, from a cover of $H$ keep its original vertices and add one endpoint of each original edge they miss. The path bounds pay for these additions after deducting $5a$. This proves the identity.
+
+Give each group of eight new vertices consecutive labels. Besides one representative per original edge, there are $12a$ edges: two local path edges, eight prism edges and two links per mark. They can be indexed by arithmetic on $O(log n)$ bits. In the original edge list store two extra flags indicating which endpoints to replace by their $q$ vertices. This adds only $o(n)$ gates to the lookup cost in Theorem 6. The dictionary argument there applies unchanged at $N=n+8a$. #h(1fr) $square$
+
+*Why a smaller budget is not enough.* We next compare graphs with the same $n,m,k$ and the same permutation applied to their reference lists. Use the dictionary order of Theorem 6, then the original-edge representatives in lexicographic endpoint order, then the local edges in arithmetic order. Take $12$ dividing $n$ and $k=n/2$. We call a graph yes or no according to the joint test, not the selector.
+
+#pagebreak()
+*Theorem 8 (reversal).* There is a fixed no graph and a family of yes graphs for each such $n$. For all but a $2^(-Omega(n))$ fraction of common permutations, all but a $2^(-Omega(n))$ fraction of these yes graphs have
+$ I_"yes"=m+(3n)/2+o(n), quad I_"no"=m+o(n). $
+In contrast $J_"yes"=m+(7n)/4$ and $J_"no"=m+2n$. Moreover, for all but a $2^(-Omega(n))$ fraction of the yes graphs, even their _cheapest_ ordering has cost $(3n)/2+o(n)$, whereas the no graph has reference cost $o(n)$.
+
+*Proof.* For the no graph before applying Theorem 7, take disjoint cliques on ${j,j+a,j+2a,j+3a}$ for $0<=j<a$. The cover size is $3n/4$. Its endpoints and flags are given by arithmetic: the four layers of first endpoints have respectively three, two, one and zero forward neighbours, in increasing layers with the same residue. Its reference selector therefore costs $o(n)$ and every permutation costs at most $m+o(n)$.
+
+For the yes graphs, split each shore of a balanced bipartition into three fixed classes of $h=n/6$ vertices. Choose a perfect matching independently for each of the nine pairs of opposite classes. These are $(h!)^9$ distinct labelled cubic graphs, each with cover size $n/2$ by a perfect matching and the shore cover. Place one whole class among the marks. Every component meets every class, so neither family requires relabelling. Apply Theorem 7. The joint costs follow.
+
+Every graph and permutation pair gives a different selector: its sections recover the ordered columns. The guard distinguishes edge columns, and @test recovers the endpoints. Undoing the labelled subdivisions recovers the graph, and all columns are distinct.
+
+On $u=O(log n)$ inputs the number of functions of cost at most $s=O(n)$ is bounded by
+$ sum_(j=0)^s ((u+j)(3(u+j)^2)^j)/(j!) <= 2^(s log n + O(n)). $
+Indeed, remove duplicate gate functions and label the gates arbitrarily. An automorphism fixing the inputs preserves gate functions, so each circuit has $j!$ different labellings. Allow all predecessor pairs, even cyclic descriptions, for the upper count. Use $j! >= (j/e)^j$ and $(1+u/j)^(2j)<=e^(2u)$ for $j>0$.
+
+The logarithm of $m! (h!)^9$ is $(m+(3n)/2)log n+O(n)$. Hence the fraction of pairs below $m+(3n)/2-(C n)/(log n)$ is at most $2^(-c n)$ for sufficiently large constant $C$ and some $c>0$. By Markov's inequality at most a $2^(-c n/2)$ fraction of permutations have more than a $2^(-c n/2)$ fraction of exceptional yes graphs. Counting the $m!$ permutations of the fixed no graph alone gives its lower bound. Counting just one cheapest ordering per yes graph gives the final lower bound. The reference orders attain the matching upper bounds. #h(1fr) $square$
+
+Thus no common size threshold can separate the two classes in a typical common order, or in the reference order. The counting argument does not efficiently produce an expensive yes graph. It does not exclude graph-dependent thresholds or other encodings.
+
+#pagebreak()
 = Executing the reduction and verifier
 
 *Programs.* We first write the reduction and verifier as finite expressions using constants, indexed reads, arithmetic, comparisons, Boolean operations and two bounded loops. One loop counts successful tests. The other appends one word at a time to a table. Its body can read the iteration index and earlier entries. A bound fixed before the loop clips each new entry.
@@ -133,4 +217,5 @@ In Theorem 4 the $m$ distinct noninput columns already require $m$ gates. The de
 \[1\] J. Arpe and B. Manthey. #link("https://doi.org/10.4230/DagSemProc.06111.4")[_Approximability of Minimum AND-Circuits._] Dagstuhl Seminar Proceedings 06111, 2006. \
 \[2\] R. Ilango, B. Loff and I. C. Oliveira. #link("https://doi.org/10.4230/LIPIcs.CCC.2020.22")[_NP-Hardness of Circuit Minimization for Multi-Output Functions._] CCC, 2020. \
 \[3\] P. Alimonti and V. Kann. #link("https://doi.org/10.1007/3-540-62592-5_80")[_Hardness of Approximating Problems on Cubic Graphs._] CIAC, 1997. \
-\[4\] C. D. Murray and R. Williams. #link("https://doi.org/10.4086/toc.2017.v013a004")[_On the (Non) NP-Hardness of Computing Circuit Complexity._] Theory of Computing, 2017.
+\[4\] C. D. Murray and R. Williams. #link("https://doi.org/10.4086/toc.2017.v013a004")[_On the (Non) NP-Hardness of Computing Circuit Complexity._] Theory of Computing, 2017. \
+\[5\] J. H. Conway and N. J. A. Sloane. #link("https://doi.org/10.1109/TIT.1986.1057187")[_Lexicographic codes: Error-correcting codes from game theory._] IEEE Transactions on Information Theory 32 (1986), 337–348.

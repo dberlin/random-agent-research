@@ -15,7 +15,7 @@ path = "../signed-repair"
 name = "Conjunctions"
 roots = [
   "Model", "Codes", "Dictionary", "Charge", "Synthesis", "Verifier", "Tableau",
-  "Reduction", "Headline",
+  "Reduction", "Headline", "Clone", "Selector",
   "MachineLang", "Steps", "MaskProg", "LabelProg", "AuxProg", "GraphProg",
   "VerifyProg", "OrderedProg", "Enumerate", "EdgeProg", "OutputProg", "Execution",
   "Tape", "Ports", "TapeVerifier", "BitCost", "TMBase", "TMSweep", "TMSigned",
