@@ -498,7 +498,7 @@ Even without descriptions of the budget trees it suffices that each budget bit u
 $ (lambda(z^i))_(0<=i<b). $
 The chosen monomials and the sum of all $b$ monomials are linearly independent as polynomials since $k<b$. The nonzero binary combinations exclude fewer than $Q$ field elements by the root bound. At any remaining element the evaluations are independent, so some form realizes the required bits and parity. A field presentation can be found in polynomial time by trial division of candidate binary polynomials of degree $log_2 Q$. Choose the odd list member giving the largest budget. This again gives an explicit hard table, conditionally on the reduction.
 
-These are restrictions on decision maps, not a separation for unrestricted polynomial-time reductions. Theorem 12 and its consequences are paper proofs.
+`Multi.ParityEdges.query_bias` proves the stopped edge bound given @read-tail. The rest of Theorem 12 is a paper proof. Unrestricted reductions are not ruled out.
 
 #pagebreak()
 = Executing the reduction and verifier

@@ -16,7 +16,7 @@ name = "Conjunctions"
 roots = [
   "Model", "Codes", "Dictionary", "Charge", "Synthesis", "Verifier", "Tableau",
   "Reduction", "Headline", "Clone", "Selector", "Counting", "OrderedFamily", "Capacity", "Recovery",
-  "OrderReversal", "Address", "Lexicode", "LabelOrder",
+  "OrderReversal", "Address", "Lexicode", "LabelOrder", "ParityEdges",
   "MachineLang", "Steps", "MaskProg", "LabelProg", "AuxProg", "GraphProg",
   "VerifyProg", "OrderedProg", "Enumerate", "EdgeProg", "OutputProg", "Execution",
   "Tape", "Ports", "TapeVerifier", "BitCost", "TMBase", "TMSweep", "TMSigned",
