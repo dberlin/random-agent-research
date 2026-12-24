@@ -17,5 +17,5 @@ roots = [
   "Potential", "Batch", "Stages", "Parameters", "Warm", "Fair", "Orbit", "Layer", "Expectation",
   "Band", "Repairs", "TagTransport", "PathTransport", "Split", "Settings",
   "OriginBoard", "OriginArea", "OriginChart", "OriginFamily", "OriginLift",
-  "OriginLanes", "Axioms"
+  "OriginLanes", "OriginCheck", "OriginPatterns", "Axioms"
 ]

@@ -36,7 +36,7 @@ import Expectation
 import Repairs
 import PathTransport
 import Settings
-import OriginLanes
+import OriginPatterns
 
 open GeodesicConsensus
 
@@ -241,3 +241,7 @@ open GeodesicConsensus
 #print axioms Origins.Lanes.count_value
 #check Origins.Lanes.enough_sound
 #print axioms Origins.Lanes.enough_sound
+#check Origins.Check.sound
+#print axioms Origins.Check.sound
+#check Origins.Check.certified
+#print axioms Origins.Check.certified
