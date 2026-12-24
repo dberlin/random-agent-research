@@ -36,6 +36,7 @@ import Expectation
 import Repairs
 import PathTransport
 import Settings
+import OriginBoard
 
 open GeodesicConsensus
 
@@ -220,3 +221,8 @@ open GeodesicConsensus
 #print axioms Settings.telescope
 #check Settings.exceptional
 #print axioms Settings.exceptional
+
+#check OriginBoard.nine
+#print axioms OriginBoard.nine
+#check OriginBoard.area
+#print axioms OriginBoard.area

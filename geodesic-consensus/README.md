@@ -46,4 +46,6 @@ Theorems 3 and 4 have paper proofs; their formalizations are partial. `Band.lean
 
 `Settings.lean` gives the conditional law on changing settings, a distinct null tag and the common-reference second moment at most `4H`. `Settings.telescope` and `Settings.exceptional` give the sum of level charges and the `64H²` exception bound from the group estimate. The physical reference flows, split tails and sharp first moments, parity witnesses, group estimate and buffer routing with its two distinct conditional averages remain to formalize.
 
+For the separate seven-site origin problem, `OriginBoard.lean` bounds the compatible complementary blocks by nine and proves the corresponding forbidden-area estimate on a four-by-four board. These are ingredients of the isolated case, not a formal certificate for the full seven-site count.
+
 Build with `lake build`. `Axioms.lean` prints the dependencies and the two prefix extension statements.
