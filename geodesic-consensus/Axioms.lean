@@ -46,6 +46,7 @@ public import Reference
 public import ReferencePrice
 public import MarkedSites
 public import BinaryMatching
+public import ReferenceFlow
 
 @[expose] public section
 
@@ -355,3 +356,9 @@ open GeodesicConsensus
 #print axioms Reference.Turn.imbalance
 #check Reference.Binary.matching
 #print axioms Reference.Binary.matching
+#check Reference.Switch.coupling
+#print axioms Reference.Switch.coupling
+#check Reference.Switch.bill
+#print axioms Reference.Switch.bill
+#check Reference.Switch.moment
+#print axioms Reference.Switch.moment
