@@ -55,6 +55,7 @@ public import RandomMarks
 public import DeficitMoments
 public import GroupEdges
 public import ExchangeTail
+public import TagMoments
 
 @[expose] public section
 
@@ -406,3 +407,9 @@ open GeodesicConsensus
 #print axioms Exposure.step
 #check Exposure.split_mgf
 #print axioms Exposure.split_mgf
+#check VectorSplit.mean
+#print axioms VectorSplit.mean
+#check VectorSplit.moment
+#print axioms VectorSplit.moment
+#check Settings.variation_moment
+#print axioms Settings.variation_moment
