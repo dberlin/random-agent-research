@@ -38,6 +38,8 @@ Theorem 3 compresses local products by comparing continuations of smaller scope.
 
 `CompiledWidth.lean` constructs the factor rows from local settings, at most `a^d` per factor for maximum alphabet size `a`. `ProductPanel.compiled_mean` and `ProductPanel.compiled_comparison` carry the signed frequency and local integer bounds through compilation and Gram descents to the fresh mean and the selector’s cross-products.
 
+`InvocationWidth.lean` covers the support-repaired panel used by `execute`. `Invocation.bounds` controls the tolerance and sample length from the root parameters. `execute_comparisons` gives one root-data bound for every draw and candidate comparison, even allowing arbitrary words and pin sets in the recursive calls.
+
 Still needed for both full running-time theorems: end-to-end bit-operation bounds, including sampler construction, phase generation, operation counts and bit costs per recursive call.
 
 ## Checks

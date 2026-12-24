@@ -92,6 +92,19 @@ def entryWidth (B L p : ℕ) := 4*(PhaseWidth.width p (0 + (1 + B + 0 + 1 + (1 +
 def rootWidth (B L a d h m : ℕ) (ε : ℚ) :=
   m*(a^d*entryWidth B L (phasePrecision (localAccuracy ε h m)))
 
+omit [DecidableEq I] in
+lemma compile_entry (ko : Order K) (terms : Order (Σ i, J i)) {ε : ℚ}
+    (f : ∀ i, J i → LocalScore A d) (u : Tests b ε) {B L : ℕ} (hb : ∀ i, b i ≤ B)
+    (hl : ∀ i j x, ((f i j).value x).natAbs ≤ 2^L) (t : RationalFactor A)
+    (ht : t ∈ compile ko terms ε f u) (x : Word A) :
+    scalarBits (t.eval x).1 + scalarBits (t.eval x).2 ≤ entryWidth B L
+      (phasePrecision (localAccuracy ε (Fintype.card (Box b)) terms.items.length)) := by
+  obtain ⟨r,_,rfl⟩ := List.mem_map.mp ht
+  have hf := frequency_fits _ (hb r.1) (slot_bound u.1 ko.items u.2.val.val r.1)
+  have hi : Fits ((f r.1 r.2).value x : ℚ) L :=
+    ⟨(f r.1 r.2).value x,1,one_ne_zero,by simp,hl _ _ _,by simpa using (show 1 ≤ 2^L from Nat.one_le_two_pow)⟩
+  exact PhaseWidth.turn_bits (hf.mul hi) _
+
 /-- Uniform over every box, including zero blocks, and every sampler index.
 The input width here is for the integer local values, not their sum. -/
 theorem compile_payload (letters : ∀ i, Roster (A i)) (ko : Order K) (terms : Order (Σ i, J i))
@@ -103,15 +116,8 @@ theorem compile_payload (letters : ∀ i, Roster (A i)) (ko : Order K) (terms : 
   unfold rootWidth
   have len : (compile ko terms ε f u).length = terms.items.length := by
     simp only [compile,List.length_map]
-  refine (local_payload letters pos ha (compile_valid ko terms ε f u) (c := entryWidth B L
-    (phasePrecision (localAccuracy ε (Fintype.card (Box b)) terms.items.length))) ?_).trans_eq ?_
-  · intro t ht x
-    obtain ⟨r,_,rfl⟩ := List.mem_map.mp ht
-    have hf := frequency_fits _ (hb r.1) (slot_bound u.1 ko.items u.2.val.val r.1)
-    have hi : Fits ((f r.1 r.2).value x : ℚ) L :=
-      ⟨(f r.1 r.2).value x,1,one_ne_zero,by simp,hl _ _ _,by simpa using (show 1 ≤ 2^L from Nat.one_le_two_pow)⟩
-    exact PhaseWidth.turn_bits (hf.mul hi) _
-  · rw [len]
+  exact (local_payload letters pos ha (compile_valid ko terms ε f u)
+    (compile_entry ko terms f u hb hl)).trans_eq (by rw [len])
 
 /-- No table or validity certificate is supplied by the caller. -/
 theorem compiled_mean (letters : ∀ i, Roster (A i)) (ko : Order K) (terms : Order (Σ i, J i))

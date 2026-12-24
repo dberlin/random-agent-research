@@ -22,6 +22,14 @@ import SelectionWidth
 import PhaseWidth
 import BudgetWidth
 import CompiledWidth
+import InvocationWidth
+
+#print axioms ThresholdCounting.ProductPanel.compile_entry
+#print axioms ThresholdCounting.ProductPanel.Invocation.paths
+#print axioms ThresholdCounting.ProductPanel.Invocation.bounds
+#print axioms ThresholdCounting.ProductPanel.prepared_payload
+#check ThresholdCounting.ProductPanel.execute_comparisons
+#print axioms ThresholdCounting.ProductPanel.execute_comparisons
 
 #print axioms ThresholdCounting.frequency_fits
 #print axioms ThresholdCounting.ProductPanel.settings_cover

@@ -17,5 +17,5 @@ roots = [
   "RationalLoop", "RationalSupport", "RationalRoster", "RationalExecute", "RationalQueries",
   "GaussianHybrid", "GaussianPolynomial", "GaussianAtomic", "GaussianGrid", "GaussianWeights",
   "GaussianCells", "GaussianMass", "GaussianExecute", "RationalWidth", "BinarySize",
-  "GaussianWidth", "SelectionWidth", "PhaseWidth", "BudgetWidth", "CompiledWidth", "Axioms",
+  "GaussianWidth", "SelectionWidth", "PhaseWidth", "BudgetWidth", "CompiledWidth", "InvocationWidth", "Axioms",
 ]
