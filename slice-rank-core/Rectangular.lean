@@ -29,9 +29,9 @@ def common (T : (∀ i, V i) → F) (k : ℕ) (i : I) : Submodule F (V i → F) 
 variable {T : (∀ i, V i) → F} {k b : ℕ}
 
 /-- Each slot reads its own coordinate of the common product alphabet. -/
-private def pad (T : (∀ i, V i) → F) (x : I → ∀ i, V i) : F := T (fun i => x i i)
+def pad (T : (∀ i, V i) → F) (x : I → ∀ i, V i) : F := T (fun i => x i i)
 
-private def extend (D : Decomp T k) : SliceCore.Decomp (pad T) k where
+def extend (D : Decomp T k) : SliceCore.Decomp (pad T) k where
   slot := D.slot
   factor j w := D.factor j (w (D.slot j))
   rest j x := D.rest j (fun i => x i i)
@@ -40,10 +40,10 @@ private def extend (D : Decomp T k) : SliceCore.Decomp (pad T) k where
 
 variable [∀ i, Nonempty (V i)]
 
-private def embed (i : I) (v : V i) : ∀ j, V j :=
+def embed (i : I) (v : V i) : ∀ j, V j :=
   Function.update (fun j => Classical.arbitrary (V j)) i v
 
-private def restrict (D : SliceCore.Decomp (pad T) k) : Decomp T k where
+def restrict (D : SliceCore.Decomp (pad T) k) : Decomp T k where
   slot := D.slot
   factor j v := D.factor j (embed (D.slot j) v)
   rest j x := D.rest j (fun i => embed i (x i))

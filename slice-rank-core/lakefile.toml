@@ -12,4 +12,4 @@ name = "SliceRankCore"
 roots = ["Model", "Support", "Antichain", "Covers", "GuardFrame", "GuardEdges",
   "GuardCost", "Guards", "Lower", "Tests", "Residual", "SymColumns", "FreeProbes",
   "Vanishing", "Relations", "MinimalFactor", "RowBound", "Rectangular", "Delete",
-  "Upper", "Box"]
+  "Upper", "Box", "RectBox"]
