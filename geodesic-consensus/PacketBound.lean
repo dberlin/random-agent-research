@@ -38,7 +38,7 @@ lemma ActiveOrder.potential_bound (S : Word I) (one : k ≤ ones S)
   linarith only [first,second]
 
 /-- Add a deterministic loss to a scaled charge on the same layer. -/
-private lemma affine_cost (w : ℕ) (hw : w ≤ Fintype.card K) (hp : 1 ≤ p)
+lemma affine_cost (w : ℕ) (hw : w ≤ Fintype.card K) (hp : 1 ≤ p)
     (f g : Word K → ℝ) (fn : ∀ x, 0 ≤ f x) (gn : ∀ x, 0 ≤ g x)
     {A D M : ℝ} (ha : 0 < A) (hd : 0 < D) (hm : 0 < M)
     (point : ∀ x ∈ layer K w, f x ≤ A + D*g x)

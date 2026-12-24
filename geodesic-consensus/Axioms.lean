@@ -77,6 +77,7 @@ public import BankBill
 public import PacketBound
 public import PacketScale
 public import FreeRate
+public import InnerCube
 
 @[expose] public section
 
@@ -540,3 +541,9 @@ open GeodesicConsensus
 #print axioms Growing.sixth
 #check Growing.free
 #print axioms Growing.free
+#check Growing.inside
+#print axioms Growing.inside
+#check Growing.inner_band
+#print axioms Growing.inner_band
+#check Growing.transfer
+#print axioms Growing.transfer
