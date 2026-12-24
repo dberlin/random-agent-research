@@ -38,7 +38,7 @@ See [Fernandes and Stein, Problem 1.1 and Conjecture 1.2](https://arxiv.org/abs/
 
 `Warm.lean` proves Theorem 2 as `Chart.prescribe`, including the original `2^(-⌈2^60 A² ℓ(A)⌉)` live-density threshold and `2^140` budget coefficient. Nine initial resets retain the original low-start population. Use the physical bits of the blocks as the coordinate type, restricting the rule to its fixed exterior first. Theorem 1 needs only majority density.
 
-Theorems 3 and 4 have paper proofs; their formalizations are partial. `Band.lean` proves reversal invariance of the physical deficit. `Repairs.lean` proves `Band.one_loss` and `Band.two_loss`: every alternating reference order gives an actual physical order paying only the indicated swap mismatches or eligible turns plus endpoint charges.
+Theorem 4 is formalized below. Theorem 3 is partial: its sharp asymptotic first-moment coefficients remain to formalize. `Band.lean` proves reversal invariance of the physical deficit. `Repairs.lean` proves `Band.one_loss` and `Band.two_loss`: every alternating reference order gives an actual physical order paying only the indicated swap mismatches or eligible turns plus endpoint charges.
 
 `TagTransport.lean` couples the incoming and outgoing sites at a single vertex. `Transport.incoming` and `Transport.outgoing` give both joint site and tag marginals, including zero-mass tags. `Transport.disagreement` identifies the mass of unequal tags with half the sum of absolute tag-mass differences.
 
@@ -122,7 +122,9 @@ Theorems 3 and 4 have paper proofs; their formalizations are partial. `Band.lean
 
 `Growing.lean` proves the moment inequality in Theorem 4. `Growing.all_layers` bounds the norm of `(2u+1-W)₊` by `531 (u+1)^(5/6) H^(2/3) (H+p)^(1/6)` on every starting layer, including both poles.
 
-`GrowingTail.lean` proves `Growing.exceptional` for the fraction of the entire `r`-layer with `W ≤ (2−ε)r`. The constants in Theorem 4 can be taken as `c₂ = (1/(1062e))^6` and `c₁ = c₂^(1/5)`. The best-start consequence and the sharp asymptotic first moments remain to formalize.
+`GrowingTail.lean` proves `Growing.exceptional` for the fraction of the entire `r`-layer with `W ≤ (2−ε)r`. The constants in Theorem 4 can be taken as `c₂ = (1/(1062e))^6` and `c₁ = c₂^(1/5)`.
+
+`BestStart.lean` proves the finite radius-layer lower bound (`Growing.best_start`) and constructs majority on `2T+1` sites (`Growing.majority_upper`). `Growing.leading_term` gives the uniform ε form of the minimax conclusion: for all large `T` and `1 ≤ H ≤ δ T^(1/5)`, every table has a start above `(2−ε)T` and one table keeps every start at or below `(2+ε)T`.
 
 `Origins.seven_origins` in `SevenOrigins.lean` proves that every binary colouring of the triples of a seven-element type has at least 18 distinct starts of monochromatic three-swap paths to disjoint triples. `OriginSharp.lean` proves equality for parity on any three marked sites (`parity_exact`) and the complementary four-set result (`four_origins`, `four_exact`). The physical flip bounds in dimensions 12, 14 and 16 are separate.
 

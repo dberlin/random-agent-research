@@ -80,6 +80,7 @@ public import FreeRate
 public import InnerCube
 public import Growing
 public import GrowingTail
+public import BestStart
 
 @[expose] public section
 
@@ -555,3 +556,9 @@ open GeodesicConsensus
 #print axioms Growing.tail_pos
 #check Growing.exceptional
 #print axioms Growing.exceptional
+#check Growing.best_start
+#print axioms Growing.best_start
+#check Growing.majority_upper
+#print axioms Growing.majority_upper
+#check Growing.leading_term
+#print axioms Growing.leading_term
