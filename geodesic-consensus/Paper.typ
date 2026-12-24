@@ -10,7 +10,7 @@
 
 23 December 2026]
 
-*Abstract.* Colour a Boolean cube so that the balls of radius $T$ about its two constant words have opposite colours. From a uniform word, choose the order of the bit flips to maximize the number of colour changes, using each bit once. We prove a lower bound of order $T^(1/5)\/log^(2/5)(2T)$ on the expected maximum, independent of the dimension. The bound also holds on each sufficiently central weight layer. The proof controls the lower tail by projecting a family of starting words through a sequence of restrictions. A resampling argument keeps one colour present while the projections grow.
+*Abstract.* Colour a Boolean cube so that the balls of radius $T$ about its two constant words have opposite colours. From a uniform word, choose the order of the bit flips to maximize the number of colour changes, using each bit once. We prove a lower bound of order $T^(1/5)\/log^(2/5)(2T)$ on the expected maximum, independent of the dimension. The bound also holds on each sufficiently central weight layer. The proof controls the lower tail by projecting a family of starting words through a sequence of restrictions. A resampling argument keeps one colour present while the projections grow. For a band of $H-1$ free layers we also bound the cost of flips that do not change the colour. The conjectured worst-case value is correct to leading order when $H=o(T^(1/5))$. On one or two free layers the worst deficit in mean over uniform starts has square-root order.
 
 = The problem and the bounds
 
@@ -139,3 +139,119 @@ Keep taking these steps until one condition fails. Dimension strictly decreases.
 No rank exceeds $K$, so there are at most $K+1$ stages. Including a separate reset after the stretch or a terminal allowance, each stage spends at most
 $ m + (m\/(2h)+2)L + 256h\/q <= 2^20 L^2 log(2h)\/h <= 2^140 A^4 ell(A)^2 $
 signs, using $32(h+1)\/q<=L<=2^25 A h$, $h<=2^61 A^2 ell(A)$ and $log(2h)<=65ell(A)$. All other retired sites were marked. This proves Theorem 2. $square$
+
+#pagebreak()
+= Starts near the middle in a narrow band
+
+Here the objective is to make almost *every* flip count. Identify words with their sets of ones and put $D(S)=N-W(S)$. Reversing the order from the complementary start preserves the optimum. Write $H=N-2T$ for the distance between the forced layers. All asymptotic estimates below are uniform in the table. We use $norm(X)_p=(E |X|^p)^(1/p)$ for real $p>=1$.
+
+*Theorem 3 (one and two free layers).* Let $r=T+1>=2$ and take the start uniformly on any one free layer.
+
+- For $N=2r$, $E D <= (sqrt(pi/2)+o(1))sqrt(r)$ and $E exp(D^2/(32(r+1)))<=3$.
+- For $N=2r+1$, $E D <= (sqrt(pi)+o(1))sqrt(r)$ and $E exp((D-2)_+^2/(128(r+1)))<=3$.
+
+In both cases $max_f norm(D)_p$ is of order $min(r,sqrt(p r))$ for large $r$, uniformly in $p$. The order is sharp, not necessarily the displayed mean coefficients. A table with a large deficit at typical starts may still have an optimal start with no silent flips.
+
+*Theorem 4 (growing bands).* For a uniform start of any weight $w$, put $u=min(w,N-w)$. Then
+$ norm((2u+1-W)_+)_p <= C (u+1)^(5/6) H^(2/3) (H+p)^(1/6). $
+In particular if $H=o(T^(1/5))$, the minimum over tables of the maximum over starts is $2T+o(T)$. This is a leading-term result, not exact equality. Moreover, when $N>=2r$, $0<epsilon<=1$ and $H<=c_1 epsilon^(6/5) r^(1/5)$, the fraction of all $r$-sets with $W<=(2-epsilon)r$ is at most $exp(-c_2 epsilon^6 r/H^4)$ for absolute positive $c_1,c_2$.
+
+== Coupling consecutive choices
+
+The reference experiment independently permutes the original zeros and the original ones. A prescribed legal pattern of insertions and deletions reads from the corresponding lists. At a vertex $Y$ immediately after insertion and before deletion, the possible incoming and outgoing sites are $Y without S$ and $Y inter S$. After deletion and before insertion they are $S without Y$ and the complement of $S union Y$. Given $S,Y$, the two relevant sites have uniform marginals on their classes, by counting the orders within each used and unused portion. Given $Y$ alone when $S$ is uniform on its layer, the split of the candidates is uniform of the prescribed sizes. These statements also apply to a set of active sites with a fixed exterior.
+
+Give each candidate site $z$ a probability law $mu_z$ of a tag. Average separately over incoming and outgoing sites to get laws $P,Q$. Match the tags with mass $min(P(t),Q(t))$ at $t$ and couple the remaining disjoint masses independently after normalization. Given the actual incoming tag, sample its partner conditionally. Given outgoing tag $t$, choose site $z$ in the outgoing class of size $d$ with probability $mu_z(t)/(d Q(t))$. Only positive denominators are used. The outgoing joint probability of $z,t$ is exactly $mu_z(t)/d$. The probability of unequal tags is the total variation distance $V$ of $P,Q$.
+
+Start uniformly with the prescribed first tag. Flipping the outgoing site determines the next vertex and incoming site. Thus the joint marginal of vertex, site and carried edge tag is preserved by induction at fixed start. For tags computed afresh at the next vertex only the site marginal is needed. One may also restart with a fresh uniform site at a prescribed boundary. We never condition this argument on the preceding matches having succeeded.
+
+== The price of a uniform split
+
+Split $q>=2$ candidates uniformly into $I,I^c$ of sizes $i,q-i$ with both nonempty. Put $h_i=min(i,q-i)$ and $c_i=q/sqrt((q-1)i(q-i))$. For vectors $v_z$ in a Euclidean space with average $overline(v)$,
+$ E norm(overline(v)_I-overline(v)_(I^c))^2 = c_i^2/q sum_z norm(v_z-overline(v))^2. $
+Indeed the difference is $q/(i(q-i))$ times the centred sum on $I$. Expand the square with inclusion probabilities $i/q$ and $i(i-1)/(q(q-1))$; the off-diagonal inner products sum to minus the diagonal sum. We have $c_i<=2/sqrt(h_i)$ and $sum_i 1/sqrt(h_i)<=2sqrt(2q)$ by integration.
+
+Suppose that exchanging one member of the smaller class changes a statistic $F$ by at most $d$. Expose that class in uniform order. Two next choices have completions paired by transposing them, so each conditional mean increment has range of length at most $d$. A centred variable on such an interval has log moment generating function at most $t^2 d^2/8$: its second derivative is a tilted variance, at most $d^2/4$ by comparison with the midpoint. Iteration and exponential Markov give $P(F-E F>x)<=exp(-2x^2/(h_i d^2))$ for $x>0$ (constant statistics are immediate). For $d=2/h_i$ integration gives $E exp(h_i(F-E F)_+^2/4)<=2$, hence $norm((F-E F)_+)_p<=4sqrt(p/h_i)$ by maximizing $x^p exp(-h_i x^2/4)$.
+
+For binary tags let $K$ of the $q$ sites be red, $u=K/q$, and $X$ the red count in $I$. The variation distance is $delta=abs(q X-i K)/(i(q-i))$. The split identity gives $E delta^2=c_i^2 u(1-u)$. Applying the preceding tail argument to the smaller red fraction and its negative with $d=1/h_i$ gives $P(sqrt(h_i)delta>x)<=2exp(-x^2/2)$, since its absolute deviation from $u$ is at least $delta/2$. Thus $E exp(h_i delta^2/4)<=3$. For any $0<=R(S)<=sum_j E[delta_j | S]$, with these bounds after averaging the starts, put $L=sum_j h_j^(-1/2)$. Jensen's inequality conditional on $S$ and with weights $h_j^(-1/2)\/L$ gives
+$ E exp(R^2/(4L^2))<=3. $
+Here $j$ indexes the splits with multiplicity; no independence is needed. Empty sums give $R=0$.
+
+For the leading constant, write $p_x=binom(K,x)binom(q-K,i-x)/binom(q,i)$ and $l=floor(i K/q)$. With $a_x=(K-x)(i-x)p_x$, consecutive ratios give $(q x-i K)p_x=a_(x-1)-a_x$. Summing above $l$ and doubling yields $E|q X-i K|=2(K-l)(i-l)p_l$. For fixed $0<eta<1/4$, uniformly for $i/q,u in [eta,1-eta]$, this gives
+$ E delta = (sqrt(2/pi)+O_(eta) (1\/q)) c_i sqrt(u(1-u)). $
+Indeed with $sigma^2=i(q-i)u(1-u)/(q-1)$, Stirling's formula gives $p_l=(1+O_(eta) (1\/q))/sqrt(2pi sigma^2)$. The two numerator fractions are $i/q+e/K$ and $i/q-e/(q-K)$ for $e=l-i K/q$; the linear entropy terms cancel and the quadratic remainders cost $O_(eta) (1\/q)$ in the exponent. Also $(K-l)(i-l)=q sigma^2(1+O_(eta) (1\/q))$. For exterior $u$ use $E delta<=c_i sqrt(eta)$ and for exterior $i/q$ use $c_i/2$, summing to $O(sqrt(eta q))$ at the two ends. Finally $sum_i c_i=(pi+o(1))sqrt(q-1)$ by the Riemann integral of $1/sqrt(x(1-x))$ on the unit interval, with the same endpoint estimate. Take the large-$q$ limit before sending $eta$ to zero.
+
+== One free layer
+
+For $N=2r$ the optimum deficit is exactly the minimum number of unequal labels along $r$ disjoint swaps from $S$ to its complement. Equal labels allow the two flips through the oppositely coloured forced layer, and unequal labels give one change. Conversely between successive middle visits a path uses $k$ insertions and $k$ deletions. For $k>=2$ all intermediate labels agree, so at least $2k-2>=k$ flips are silent, enough to pay for any rematching into swaps. The case $k=1$ is immediate.
+
+Bookkeep each swap as deletion then insertion. At the $i$th intermediate $(r-1)$-set $Y$ tag a missing site $z$ by $f(Y union {z})$. Delete uniformly and use the coupling for the insertion. The classes have sizes $i,q-i$ for $q=r+1$. Thus $D(S)<=sum_i E[delta_i | S]$. After averaging starts, the split at fixed $Y$ is uniform. The preceding estimates with $sqrt(u(1-u))<=1/2$ give the first mean coefficient $pi sqrt(2/pi)/2$ and $L<=2sqrt(2q)$ gives the exponential bound. The swaps may now be performed in their best physical orders. Some middle start has deficit at most the mean; reversing if necessary gives a path starting at colour one or ending at colour zero.
+
+== Two free layers
+
+For $N=2r+1$ begin at a lower $r$-set. Bookkeep insertion then deletion $r$ times with one last insertion, writing the vertices $A_0,B_1,A_1,...,B_r,A_r,B_(r+1)$. Tag each candidate by the colour of the neighbour obtained by flipping it. Recompute the tags locally. Both interior types at index $i$ have classes $i,q-i$ with $q=r+1$. Couple at each, starting with a uniform insertion.
+
+Assign each silent one-one edge to its upper endpoint and each silent zero-zero edge to its lower endpoint. When an interior vertex receives both edges, reverse these two flips. At an upper one the replacement visits weight $r-1$ between ones, and at a lower zero it visits weight $r+2$ between zeros. Both edges now change. These intervals share no edges and touching intervals retain their shared endpoint. A single assignment occurs at an eligible centre precisely for unequal neighbour colours. The two endpoints cost at most two. Thus
+$ D(S)<=2+sum_(i=1)^r E[bold(1)_(f(B_i)=1) delta_i^B + bold(1)_(f(A_i)=0) delta_i^A | S]. $
+
+Write $p_(a b)$ for the probabilities of lower and upper labels on a uniform incident pair. Each side has constant degree $q$ and the reference vertex is uniform on its layer. At an upper centre with red fraction $u$ (red means one), Cauchy's inequality bounds $E[bold(1)_(f(B_i)=1)sqrt(u(1-u))]$ by $sqrt(p_(11)p_(01))$. The lower term similarly gives $sqrt(p_(01)p_(00))$. Their sum is at most $sqrt(2p_(01)(1-p_(01)))<=1/sqrt(2)$. The split estimates therefore give coefficient $pi sqrt(2/pi)/sqrt(2)=sqrt(pi)$. Dropping the indicators gives $L<=4sqrt(2q)$ for $(D-2)_+$. Reversal handles the upper start.
+
+== Why the square-root scale is necessary
+
+Either exponential bound gives $norm(D)_p=O(sqrt(p r))$ by maximizing a power times a Gaussian, and $D<=N$. On the lower free layer use the parity of intersection with a fixed $r$-set $J$ and label every higher layer one. Between successive visits to weight $r$, an excursion of two flips changing the count in $J$ costs a silence by parity; a longer excursion of $2k$ flips costs at least $2k-2>=k$, covering the count change. In odd dimension the final $2k+1$ flips after the last visit cost at least $2k$ against a count change at most $k+1$. Thus $D(S)>=abs(2abs(S inter J)-r)-1$ in either dimension.
+
+In odd dimension discard one fixed site outside $J$, replacing it if present by a uniformly chosen missing site among the other $2r$. The resulting $r$-set is uniform there by symmetry. In even dimension use $S$ itself. Its intersection count $X$ has mass $binom(r,j)^2/binom(2r,r)$ at $j$, and $Z=|2X-r|<=D+3$. For $0<=t<=r$,
+$ P(Z>=t)>=c exp(-C t^2/r). $
+For $t>=r/4$ use the atom at $r$, of mass at least $4^(-r)$. Otherwise sum from $(r+t)/2$ to $(r+t)/2+sqrt(r)/8$. For $r>=256$ there are at least $sqrt(r)/16$ integers in this interval, all in $[r/4,3r/4]$. Stirling and Taylor expansion of binary entropy at $1/2$ bound each mass below by $c r^(-1/2)exp(-C(j-r/2)^2/r)$. Smaller $r$ use the endpoint atom with reduced $c$. Taking $t=min(r,sqrt(p r))$ gives $norm(Z)_p>=c' t$, and the subtraction of three is absorbed uniformly for large $r$. This proves Theorem 3. $square$
+
+= Transport through a growing band
+
+We prove Theorem 4 by carrying a *distribution* of possible settings for a buffer of bits. A common setting along a short stretch will make every flip in that stretch count. The number of possible settings is exponential, but only a second moment of their densities enters the estimate.
+
+*Finite estimate.* Let $r>=1,s>=0$ be integers, $N=2r+s$ and $H=s+2$. The rule is zero below $r$ and one above $r+s$. Take a uniform start of weight $r+j$ for any $0<=j<=s$. For integers $a>=2H,b>=1$, put $P=ceil(r/b)$ and assume $a P<r$. Then
+#math.equation(block: true, numbering: "(1)", $norm(D)_p <= s+2a P+128r H^2/(a+1)+16b sqrt(2(N+1))(sqrt(H)+4sqrt(p)).$) <packets>
+
+== Two bounds for settings
+
+First consider a uniform split as in the proof of Theorem 3. Suppose the candidate tag laws have densities $g_z$ relative to a common probability law $nu$ with $integral g_z^2 dif nu<=L$. Apply the vector split identity in $L^2(nu)$. The average squared centred norm is at most $L$, so Cauchy's inequality gives $E V<=sqrt(L/h_i)$ for the variation distance between the average laws. A single exchange changes it by at most $1/i+1/(q-i)<=2/h_i$. Hence
+$ norm(V)_p <= (sqrt(L)+4sqrt(p))/sqrt(h_i). $
+
+Next fix $2a+1$ sites with $r+j-a$ ones in the exterior. For a distinguished site $z$ take $l$ uniformly from $a-j-1,...,a+s-j$, then a uniform $l$-set on the other $2a$ sites. Let $p_z$ be the chance that adding $z$ changes the label. The levels are legal since $a>=2H$, and the extreme weights before the first and after the last addition are $r-1,r+s+1$.
+
+For a nonempty group $M$ of $m$ sites, average over $z$ uniform in $M$. At fixed $l$ the probabilities of the lower set $X$ and upper set $Y$ are respectively
+$ abs(M without X)/(m binom(2a,l)), quad abs(M inter Y)/(m binom(2a,l)). $
+Relative to the uniform levels these densities are the displayed counts divided by their means. The means are $m(2a+1-l)/(2a+1)$ and $m(l+1)/(2a+1)$, both at least $m/4$. Each variance is at most $m$ by nonpositive covariances between distinct sampling indicators. Thus each law differs from uniform by variation at most $2/sqrt(m)$. Change probability dominates signed expected increment, and the uniform increments telescope from zero to one over the $H$ levels. Consequently
+$ 1/m sum_(z in M) p_z >= 1/H-4/sqrt(m). $
+Taking the group with $p_z<1/(2H)$ shows that fewer than $64 H^2$ sites are bad.
+
+For fixed buffer sites the unconditioned setting law $pi$ is common to all tests. On a good edge use it conditioned on change; on a bad edge use a separate null tag. Relative to $nu=(pi+delta_("null"))/2$ the squared density integral on a good edge is $2/p_z<=4H$, and at null it is two. The law is unchanged by reversing the edge.
+
+== From tags to physical paths
+
+At fixed start choose uniformly $P$ disjoint ordered buffers of $2a$ sites, each with $a$ original ones and $a$ original zeros. Equivalently first choose the partition uniformly, fill the buffers independently and uniformly with balanced words, and choose a uniform $(k+j)$-set on the remaining $2k+s$ active sites, where $k=r-a P>=1$. Indeed permutation symmetry gives a uniform start and each compatible partition has the same probability.
+
+Bookkeep $k$ insertion-deletion pairs on active sites in successive packets of at most $b$ pairs, each with a fresh buffer. There are at most $P$ packets. Earlier buffers are complemented and later ones unchanged. At each lower active vertex the number of exterior ones off the current buffer and edge site is $k+j+a(P-1)=r+j-a$. Thus the test law is determined by the edge and oriented buffers, without knowing which active bits were originally ones.
+
+Launch each packet with a uniform unused original zero and its tag. At the upper vertex of pair $i$ the present sites split into $i$ additions and $k+j+1-i$ surviving original ones. After deletion, if there is another insertion in the packet, absent sites split into $i$ deletions and $k+s-j-i$ unused original zeros. Both required parts are nonempty. Couple tags at every interior transition, keeping the traversed edge's tag at the next vertex. At each packet boundary retain just the active state. The reference marginals proved above apply even though successes may be dependent.
+
+Two distinct averages matter here.
+
+- For a launch, keep the start fixed and average over compatible partitions. In the reference marginal condition on the union of the launch site and its buffer and on the exterior word, *not* on the partition inside that union. Permutations of the $a+1$ original zeros in it preserve these data and the reference experiment, and act transitively on possible launch sites. All use the same restricted table. Thus null probability is at most $64H^2/(a+1)$. This is symmetry of the sampling, not of the rule.
+- For an interior transition, instead fix oriented buffers and the current active vertex, averaging over starts. The candidate laws are fixed and the split is uniform. Apply the variation estimate with $L=4H$. For upper vertices $q=k+j+1$, for lower ones $q=k+s-j$. Each list uses each index $1<=i<q$ at most once and costs at most $2sqrt(2(N+1))$ in the sum of $h_i^(-1/2)$. A list with $q=1$ has no transitions.
+
+When tags agree throughout a packet and are nonnull, flip exactly the buffer sites differing from the common setting, execute the packet, then flip the remaining buffer sites. Otherwise execute the packet with unchanged buffer and then complement it. Either way the exterior for later packets is identical. Complement unused buffers and flip the $s$ remaining active sites. Every physical site is used exactly once.
+
+Charge $s+2a P$ for all flips outside the pairs. For null launches pay twice the actual packet lengths in pairs, totalling $2k$ before the probability factor. From a nonnull launch, failure costs at most $2b$ per mismatch. Bound the optimum at each start by the conditional mean charge. Conditional Jensen followed by the triangle inequality in $L^p$ gives
+$ norm(D)_p <= s+2a P+2k (64H^2)/(a+1)+8b sqrt(2(N+1))(2sqrt(H)+4sqrt(p)), $
+which implies the finite estimate (@packets). No physical setting is ever assigned to the null symbol.
+
+== Choice of scales and arbitrary layers
+
+For $s<=r$ put $rho=(H^4(p+H)/r)^(1/6)$. If $rho>=1/8$, use $D<=3r<=24r rho$. Otherwise take $a=ceil(H^2/rho)$ and $b=ceil(H^2/rho^2)$. Then $a>=2H$, $b<=2H^2/rho^2<=r$ and $a P<=2a r/b<=4r rho<r$. We have $s<=H<=r rho$, $r H^2/(a+1)<=r rho$ and
+$ b sqrt(N+1)(sqrt(H)+4sqrt(p))<=20H^2 sqrt(r(p+H))/rho^2=20r rho. $
+Thus the deficit norm is $O(r^(5/6) H^(2/3)(H+p)^(1/6))$.
+
+For odd $N=2n+1$ and $w<=n$, reserve $2(n-w)$ uniformly chosen original zeros, flipping half before and half after the inner path. Given the reserved sites, the remaining start is uniform at weight $w$ by counting. During the inner path the exterior is balanced and the inner tolerance is $T'=T-(n-w)$. The width $H$ is unchanged. If $H=1$, alternating insertions and deletions in the forced inner majority gives all $2w+1$ changes. Otherwise if $T'>=0$ and $s=H-2<=r'=T'+1$, apply the preceding estimate at $r'$ to the inner table. The start is on a free layer and $r'<=w+1$. If either condition fails, $H$ is at least a constant times $w+1$ and the trivial bound $2w+1$ suffices. In all cases the outer flips can only add changes.
+
+For even $N$ append an ignored bit. The same tolerance is respected, with width $H+1<=2H$. For $w<=N/2$ condition on the ignored bit starting zero, of probability at least one half. The projected start is uniform and deleting that flip preserves all changes; conditioning costs at most $2^(1/p)$ in norm. Complementary starts cover the other layers.
+
+At $w=T,p=1$ some start therefore gives at least $2T+1-O(((T+1)H)^(5/6))$ changes. Majority on $2T+1$ sites gives the matching leading upper bound. For the final assertion take $w=r$ and $p=c_2 epsilon^6 r/H^4$. The hypothesis gives $p>=1$ if $c_1^5<=c_2$. The norm divided by $epsilon r$ is at most $C'(c_1^(5/6)+c_2^(1/6))$. Choose $c_2=(2e C')^(-6)$ and $c_1=c_2^(1/5)$. Markov's inequality gives the stated $exp(-p)$ bound. $square$

@@ -6,6 +6,8 @@ A Boolean rule must take opposite values on the radius-`T` balls around the two 
 
 The block theorem gives two distinct deductions. Complementary pairs keep a prescribed layer fixed. The whole-cube bound follows directly by taking singleton blocks, allowing a mark to equal a sign; it needs no concentration loss outside the central layers.
 
+Theorem 3 gives sharp order `min(r, √(pr))` for the largest Lᵖ deficit on one or two free layers (`r=T+1`). Theorem 4 gives a `2T−o(T)` lower guarantee for the best start when `N−2T=o(T^(1/5))`, with a moment bound on every layer. Neither asserts exact equality in general.
+
 See [Fernandes and Stein, Problem 1.1 and Conjecture 1.2](https://arxiv.org/abs/1102.4100) for the model and conjecture.
 
 ## Lean scope: Theorem 1 proved
@@ -33,5 +35,7 @@ See [Fernandes and Stein, Problem 1.1 and Conjecture 1.2](https://arxiv.org/abs/
 `Parameters.lean` converts this budget to the real parameters of Theorem 1. `Consensus.fair_tail` and `Consensus.layer_tail` prove its strict tail with the stated `2^(-142)` threshold. `Orbit.lean` proves uniformity by permutation averaging, so different pairings may use different live colours. `Expectation.lean` gives the explicit lower bound `growth T / 2^32` in `Consensus.fair_mean` and `Consensus.layer_mean`.
 
 Theorem 2’s additional low-density range beyond the dyadic starting threshold is not yet formalized. Theorem 1 requires only majority density and does not assume Theorem 2.
+
+Theorems 3 and 4 are proved in the paper, not yet in Lean. The missing steps are the reference-path coupling, uniform split estimates, simultaneous flip repairs, parity witnesses and buffer routing with its two distinct conditional averages.
 
 Build with `lake build`. `Axioms.lean` prints the dependencies and the two prefix extension statements.
