@@ -19,5 +19,5 @@ roots = [
   "OriginBoard", "OriginArea", "OriginChart", "OriginFamily", "OriginLift",
   "OriginLanes", "OriginCheck", "OriginPatterns", "OriginConflict", "OriginSymmetry",
   "OriginTransfer", "SevenOrigins", "OriginSharp", "FiveOrigins", "Junctions",
-  "OriginPayment", "Axioms"
+  "OriginPayment", "OriginSplice", "Axioms"
 ]

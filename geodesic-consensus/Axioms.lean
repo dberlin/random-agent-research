@@ -36,7 +36,7 @@ import Expectation
 import Repairs
 import PathTransport
 import Settings
-import OriginPayment
+import OriginSplice
 
 open GeodesicConsensus
 
@@ -280,3 +280,9 @@ open GeodesicConsensus
 #print axioms Origins.pay_same
 #check Origins.well_payment
 #print axioms Origins.well_payment
+#check Origins.twelve
+#print axioms Origins.twelve
+#check Origins.fourteen
+#print axioms Origins.fourteen
+#check Origins.sixteen_run
+#print axioms Origins.sixteen_run

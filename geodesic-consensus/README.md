@@ -56,4 +56,6 @@ For the isolated case, `OriginBoard.lean` bounds the compatible complementary bl
 
 `FiveOrigins.lean` proves that at least six pairs on five sites start monochromatic two-swap paths to disjoint pairs. `Junctions.lean` counts common starts for the two arms in a product colouring: at least 40 for five plus seven sites and 35 for seven plus seven sites. These counts are for intact products.
 
+`OriginPayment.lean` and `OriginSplice.lean` route each swap through a prescribed ball and concatenate at the common start. An order of the right length between antipodes cannot reuse a site. `Origins.twelve` and `Origins.fourteen` give well-ending orders with at least 11 and 13 changes respectively. `Origins.sixteen_run` gives six fully paid swaps, before completing the last four sites.
+
 Build with `lake build`. `Axioms.lean` prints the dependencies and the two prefix extension statements.
