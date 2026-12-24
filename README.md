@@ -98,7 +98,7 @@ Each project specifies its own Lean version. `affine-orders` imports `separate-p
 
 For `multi-mcsp`, Lean proves membership and hardness for the same polynomial-clock one-tape NP class. It verifies the deterministic one-tape reduction, including every output bit, and proves the equivalence with polynomially bounded word-machine verification.
 
-The single-output extension in `multi-mcsp` is partially formalized. Lean verifies the cloned graph's exact joint cost, the selector's gate bound and its lookup semantics (Theorem 5). The sparse and connected graph bounds and the permutation counts (Theorems 6–8) are paper proofs. They rule out this address construction, not other reductions to single-output MCSP.
+The single-output extension in `multi-mcsp` is partially formalized. Lean verifies the cloned graph's exact joint cost, the selector's gate bound and its lookup semantics (Theorem 5), and the finite circuit count in Theorem 8 (`Multi.Counting.single`). The sparse and connected graph bounds and typical-order reversal (Theorems 6–8) remain paper proofs. They rule out this address construction, not other reductions to single-output MCSP.
 
 For `slice-rank-core`, Lean proves the nested rank theorem (`nested`), a common ground-field space for essential singleton factors across extensions (`uniform_factors`), and the extension of a given decomposition from the box (`trace_lift`). Only singleton factors have a prescribed linear extension. The sharp order-four list bound (Theorem 13) is a paper proof; the Lean bound in order four is $s k^6$. The list lower bound does not apply to minimum rank alone.
 
