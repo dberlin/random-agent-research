@@ -14,7 +14,7 @@
 #align(center)[#text(size: 19pt, weight: "bold", hyphenate: false)[Exact decision trees from weighted literal covers \
 with leakage]
 
-22 December 2026]
+24 December 2026]
 
 *Abstract.* Suppose weighted conjunctions of literals give the right answer weight at least one and each wrong answer weight at most one half at every input. From total weight $A$ we obtain an exact bit tree with logarithmic leaf count $O(log^3(2+A))$, independent of the number of variables and answers. The exponent drops to two for monochromatic covers. The key is to find a monochromatic subcube of low surprisal under a product law chosen from the current costs of the two answers to each query. This gives a cubic bound in the logarithm of the expected number of leaves of a randomized tree, including search with a fixed canonical answer. We also obtain randomized parity and public-coin XOR simulations with cost linear in the logarithm of the constructed tree size.
 
@@ -138,6 +138,27 @@ On input $x xor y$, use public coins for the vectors. For each parity both parti
 
 The simulation uses the literal paths, not a rank bound. It gives neither a deterministic parity depth estimate of this order nor a logarithmic ordinary bit depth bound.
 
+= Why the whole cube matters
+
+A tree that sees only the outputs of majority gates can face a very different problem from a tree that sees their inputs. The following example uses the _entire_ image of the gates, not a selected subset.
+
+*Theorem 5.* For every integer $n>=1$ there are $M=16n$ majority gates on a header bit $h$ and $n$ data bits. Each gate takes five copies of $h$ and ten signed data literals, allowing repetitions. On the image of this map, $h$ is a function of the output vector. It has a literal cover of weight $8/3$ with leakage at most $1/3$. Yet with $k=floor(n/2^26)$, every exact tree querying output coordinates asks at least $k+1$ distinct questions on every promised input and reaches at least $2^(k+1)$ different leaves.
+
+*Proof.* First choose the ten data addresses per gate, independently and uniformly with replacement. We want every set of $s<=k$ gates to use at least $8s$ different addresses. For $1<=s<=k$, failure implies that all its addresses lie in some set of size $8s$. The probability of any such failure at size $s$ is at most
+$ binom(16n,s) binom(n,8s) (8s/n)^(10s)
+  <= (48 dot 3^8 dot 8^2 dot s/n)^s <= 2^(-s). $
+Here $binom(a,b)<=(3a/b)^b$ for $b>=1$. The finite sum is strictly less than one. Fix successful addresses.
+
+Give each of any $s<=k$ chosen gates eight copies in a bipartite graph, each adjacent to all the data addresses of that gate. Any collection of copies from $t$ gates has at most $8t$ members and at least $8t$ neighbors. Hall's theorem gives eight distinct addresses per gate, all disjoint across gates. For _any_ signs and either header, prescribe arbitrary outputs on the chosen gates by making the eight matched literals at each gate equal its prescribed bit. Even if all seven remaining votes disagree, the prescription holds.
+
+Now sign every data pin by an independent fair bit. For fixed raw input, even repeated addresses give independent signed votes. An error requires at most two of the ten to agree with the header. Thus its probability is $(1+10+45)/1024$. If $E$ counts erroneous gates, independence across gates gives $avg 2^E=(1080/1024)^(16n)$. Summing over all raw inputs gives
+$ 2^(n+1) (1080/1024)^(16n) <= (4(1080/1024)^16)^n < 2^(4n). $
+Some single signing therefore has fewer than $4n$ errors on every input. In particular the majority of the outputs recovers the header. For each coordinate and each bit, give the literal asserting that bit weight $4/(3M)$ and have it vote for that bit. Correct weight is at least one and incorrect weight at most one third.
+
+Every prescription on at most $k$ coordinates has both labels, so no reached leaf can stop there. Ignore repeated questions by following their forced answers. Through the first $k$ distinct queries both branches are feasible. At each resulting prefix both labels still occur, requiring at least two reached leaves below it. This counts no unreachable leaf. #h(1fr) $square$
+
+A raw-input tree simply reads the header. The obstruction concerns precisely the promise on the observed outputs: overwriting a coordinate need not stay in that promise.
+
 = Lean formalization
 
 `Assembly.lean` proves Theorems 1 and 3 from the cover and the distribution, respectively. The formal construction uses a shorter certificate operation: charge conflicts with the entire certificate, then query just one of its free literals and recurse on either answer. At a nonconstant node the certificate is nonempty. The two exits each satisfy the same score bound. The overwrite argument uses only the pins before the charge, so it still counts conflicts with unqueried literals. This proves the first bound of @size even with $r+1$ replaced by two for nonconstant functions.
@@ -145,6 +166,9 @@ The simulation uses the literal paths, not a rank bound. It gives neither a dete
 `exactTree` gives both bounds of @size, `exactTreeRates` and `pureTree` give the leakage and pure estimates, and `expectedSearchWithFailures` preserves the designated selector with the two explicit constants. It relabels any invalid outputs before forming the cover; this preserves the leaf count and every correct run.
 
 `Locate.simulate` and `Locate.cover_simulation` in `Simulation.lean` prove Theorem 4, with a common finite random tape for the two simulations. The formal construction keeps even unreachable leaves. A path is a set of literals: if both prescriptions for a bit occur, their parity coefficients are sampled independently, so a mismatch still makes the five-bit syndrome uniform. A round of `Search` asks five parities. A round of `Exchange` sends two five-bit messages computed locally and branches on their public values. `Search.public_run` proves agreement on every tape, not just in distribution.
+
+`Promise.majority_obstruction` in `Expansion.lean` proves Theorem 5. It combines the finite neighborhood count with `MajorityImage.lean` (simultaneous prescriptions), `SignChoice.lean` (one signing for every input) and `Promise.lean` (literal weights, distinct queries and reached leaves). The proof checks that majority decodes the header and constructs an exact tree before bounding all such trees from below.
+
 = The pure limit and comparisons
 
 For $rho=0$ each positive-weight term is monochromatic. In particular, a two-sided monochromatic cover by $N$ terms with unit weights gives $log M<=95 log^2(2+N)$, without requiring a partition. For Boolean $f$ the minimum such $N$ is $dnf(f)+dnf(not f)$, where $dnf$ counts terms in a smallest DNF: each color class of the cover represents precisely its corresponding indicator, and conversely the two DNFs give a cover.

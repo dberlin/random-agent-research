@@ -1,5 +1,14 @@
 import Simulation
-import Promise
+import Expansion
+
+#check LeakyCovers.Promise.majority_obstruction
+#print axioms LeakyCovers.Promise.majority_obstruction
+
+#check LeakyCovers.Promise.accurate
+#print axioms LeakyCovers.Promise.accurate
+
+#check LeakyCovers.Promise.rich_output
+#print axioms LeakyCovers.Promise.rich_output
 
 #check LeakyCovers.Promise.lower
 #print axioms LeakyCovers.Promise.lower
