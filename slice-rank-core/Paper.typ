@@ -17,6 +17,8 @@ and common factor spaces for slice rank]
 
 *Abstract.* For $s$ tensors of fixed order, one box of original coordinates preserves every rank defined by a family of partitions, truncated at $q$, for all linear combinations over all field extensions. Its sides are linear in $s$ and polynomial in $q$. Every decomposition on the box with fewer than $q$ terms extends to the original tensor without changing any observed factor value. Fixed linear maps extend all singleton factors. A single ground-field space on each axis captures the essential singleton factors over all extensions. The proof separates tensors from sums of subspaces generated on overlapping sets of axes. It gives the exact restriction bounds asked for in Karam's Conjectures 11.2, 11.4 and 11.5.
 
+For order four the worst side length for preserving all prescribed partition lists is $Theta(s q^(7/2))$ over every field. This is strictly larger than the cubic order for slice rank. The lower bound concerns the lists themselves, not just the least length for one family.
+
 For slice rank we obtain the sharp order. Write $r=d-1$ for order $d>=3$. The one-variable factors in all minimum decompositions of a tensor of slice rank $k$ span at most $binom(k+r-1,r)$ dimensions per axis. For simultaneous restriction the side bound is $s binom(q+r-1,r)$. Fixed linear maps decode the box to tables admitting exactly the original lists of prescribed one-variable factors of length below $q$. Examples from minimum covers of antichains show that the exponents and the linear dependence on $s$ are necessary over every field.
 
 = Two problems with the same exponent
@@ -149,7 +151,7 @@ $ e_0=0, quad e_(n+1)=1+floor(n/2)e_n, quad C_r(q)=q^(r e_r). $
 *Theorem 7.* For $s$ tensors of order $d>=2$, put $r=d-1$. At every threshold $q>=1$ there is a box $S$ with sides at most $s C_r(q)$ such that, for every extension $E slash F$ and every $a in E^s$, the table $U=sum_j a_j T_j$ and its restriction have exactly the same feasible lists of length less than $q$. Thus, simultaneously for every nonempty family $R$,
 $ min(q,rho_R(U|_S))=min(q,rho_R(U)). $
 
-For example, the bounds in orders four and five are $s q^6$ and $s q^12$. The order-four assertion covers the two crossing cuts $12|34$ and $13|24$ together. No grouping of variables is required. Theorem 12 below goes from preserving the list of partitions to extending the very factors given on the box.
+For example, the recurrence gives $s q^6$ and $s q^12$ in orders four and five. The order-four assertion covers the two crossing cuts $12|34$ and $13|24$ together. No grouping of variables is required. Theorem 12 extends the very factors given on the box. Theorem 13 improves the order-four bound to the sharp power for list preservation.
 
 Moreover the boxes can be chosen nested in $q$. Start with the entire domain for all sufficiently large thresholds. Descending from $q+1$ to $q$, apply Theorem 7 to the tensors already restricted to the current box. Feasibility for lists shorter than $q$ is preserved at both stages. The new box lies inside the previous one and satisfies the original bound at $q$, with no loss for nesting.
 
@@ -232,6 +234,54 @@ For singleton blocks one can simultaneously take $u_(j,{i})=D_i a_(j,{i})$, exte
 
 In particular, for the crossing cuts $12|34$ and $13|24$, all four supplied matrices extend together, entry for entry on their respective submatrices. There is no requirement that the extensions of the larger factors be linear functions of the supplied matrices, or that a lift be unique.
 
+= The sharp exponent for lists in order four
+
+*Theorem 13.* In order four one can replace $C_3(q)$ in Theorems 7 and 10–12 by
+$ 3 q^3 floor(sqrt(2q)). $
+Conversely, over every field and for all sufficiently large $q$, some $s$ tensors require $Omega(s q^(7/2))$ coordinates on one axis even to preserve feasibility of a single prescribed list for each tensor. The same lower bound holds for the common space in Theorem 10.
+
+== Low-rank matrix tests
+
+Put $r=floor(sqrt(2q))$. We first improve the width in Lemma 8 on three axes to $B=q r$ for systems of fewer than $q$ generators.
+
+On two axes, the annihilator of any local system $L$ of fewer than $q$ generators is spanned by matrices of rank at most $r$. To see this, separate any $T in.not L$. A nonzero constant generator with both axes free is impossible. Quotient each axis by the span of the generators supported on that axis alone. The kernel on the product is the sum of the two singleton cylinders, as one sees in adapted bases. Thus the image of $T$ lies outside the span of the remaining fixed matrices. Together with $T$ these span a space of dimension at most $q$.
+
+Over an infinite field, a matrix space of dimension less than $binom(m+2,2)$ is detected injectively by at most $m$ row and column contractions in total. Induct from $m=0$. If some row contraction has image of dimension at least $m+1$, use it and apply induction to its kernel. Otherwise the images of all coordinate rows have dimension at most $m$. The same $m$ generic column contractions are injective on each of these finitely many spaces, by nonvanishing of minors. This proves the claim. Since $q<binom(r+2,2)$, a functional separating the image of $T$ from the fixed matrices pulls back to a sum of at most $r$ rank-one functionals. Pulling back through the singleton quotients does not increase rank. Separation of every outside vector proves the spanning assertion.
+
+In the one-axis step of Lemma 8 choose a finite spanning set of these functionals on the other two axes. Fix one such $lambda$. Applying it row by row to $W$ gives a space of scalar columns of dimension at most $q r$: a shared multiplier on one axis contributes at most the matrix rank of $lambda$, and a scalar or a multiplier on both axes contributes at most one. Choose a direction $a$ outside all these spaces for all the systems. This is possible when there are more than $B$ rows, also over the specified infinite subfield, by the polynomial argument of Lemma 8. If $(a_z w)_z in W$, then every $lambda$ kills $w$, so $w=0$ in the quotient. This proves safety. Iterate on the three axes.
+
+== Three sets of probes
+
+We now separate all the selected failures by one linear map with at most $3 B q^2$ scalar outputs. It need not be a product of three maps. After the preceding compression pad each axis to $B$ coordinates. Take independent generic changes of basis and retain entries where at least two of the three indices are at most $q$. Call these indices low.
+
+For each failure quotient out the singleton generators as before. If their spans have dimensions $a_i$, eliminate the first $a_i$ coordinates on axis $i$ using these spans. Their initial minors are invertible in generic coordinates. Explicitly, subtract from each later coordinate a combination of the first $a_i$ coordinates killing the span. Thus zero on the retained entries implies zero on the corresponding quotient entries, now with $q-a_i$ low indices. The resulting coordinates are generic on each quotient: conditional on the initial pivot functionals, the correction maps each later functional surjectively onto the annihilator of the span. The three choices are independent.
+
+Consider the residual $R$ of the target minus any proposed representation on the compressed product, after these quotients. Write the three quotient spaces as $A,B',C$. At a fixed coordinate $c$ of $C$, the matrix $R_c$ belongs to
+$ S_c + U_c ⊗ B' + A ⊗ V_c. $
+Here $S_c$ is spanned by the target slice, fixed full slices and the generators on $A,B'$; $U_c,V_c$ are the slice spans of generators on $A,C$ and $B',C$, respectively. The sum of the three dimensions is at most $q-sum_i a_i$. These spaces do not depend on the proposed multipliers.
+
+If $R_c$ vanishes on the low rows and on the low columns, then $R_c=0$. Indeed, eliminate $U_c,V_c$ by their first row and column pivots. On the quotient each low width remaining is at least $dim S_c$. The low rectangle detects the image of $S_c$: any $h$-dimensional matrix space is detected by $h$ pairs of row and column evaluations, since such evaluations span the dual, and generic rectangles of widths at least $h$ contain such tests. Thus $R_c$ belongs to the two cylinders. In the adapted coordinates it is supported on the pivot rows or columns, where it is zero. The elimination uses only low pivots, so preserves vanishing on the two strips.
+
+These tests hold simultaneously. Conditional on the basis of $C$, the other two bases are generic, and the same reasoning applies cyclically. There are finitely many slices and systems. All pivot and injectivity requirements are nonvanishing minors after clearing denominators, so the bases may again be chosen over the specified infinite subfield.
+
+For low $c$ both strips vanish by the choice of probes. Thus the entire slice vanishes. Applying this on each axis gives zero wherever even one index is low. Now both strips vanish for arbitrary $c$, so every slice is zero. The discarded singleton cylinders restore membership on the compressed product, which was impossible. Hence the probe map $P$ satisfies $P(T) in.not P(M)$ for every selected failure.
+
+The proofs of Lemma 9 and Theorem 10 use only this separation property and the output dimension of $P$. The former counts independent tuples; the latter uses the coefficients of a kernel over $F(u)$. Thus both bounds improve to $3s B q^2$. The deletion, nesting and factor extension arguments then apply unchanged.
+
+== A list that requires more than cubic side length
+
+Fix $k>=2$, set $t=k^2$, and take three input spaces $X,Y,Z$ of dimensions $t+k,t+k,t k+1$. Describe a bipartition by its block away from the output axis. Use the list
+$ t " copies of " X, quad t " of " Y, quad k^2-1 " of " X Y, quad t " of " X Z. $
+It has length $4t-1$. Feasibility says precisely that the output rows lie in a common generated space of this type.
+
+No such space is the whole product. Quotient $X,Y$ to dimension $k$ killing the respective singleton generators. Some nonzero matrix functional $lambda$ kills the $k^2-1$ projected pair generators on $X Y$. Contracting with it maps the product onto $Z$, but each generator on $X Z$ with its free $Y$ multiplier contributes at most $k$ dimensions. Their total is less than $dim Z$.
+
+Conversely, let $lambda$ be any matrix functional of rank $k$ on $X,Y$, and $alpha$ any nonzero functional on $Z$. The hyperplane killed by $lambda ⊗ alpha$ is generated by this list. Use bases for the left and right kernels of $lambda$ as the singleton generators. On the two $k$-dimensional quotients use a basis of the hyperplane annihilated by $lambda$ for the pair generators. It remains to generate $ker alpha$ after contraction. Divide a basis of that kernel into $t$ groups of $k$ vectors. In paired bases for the nonsingular pairing, an $X Z$ generator with those vectors as its $k$ rows produces their span on contraction as the $Y$ multiplier varies. Lift back to the original spaces.
+
+Rank-$k$ matrices span the dual matrix space over every field. Each matrix unit is the difference of two rank-$k$ matrices: use a partial permutation matrix with the desired row occupied and desired column unused, and add the unit. Hence the displayed product functionals contain a basis of the full dual. Use its dual basis as the output rows of a tensor. All rows together fail the list, but omitting any one leaves rows inside the corresponding generated hyperplane. A further restriction cannot destroy the resulting realization. Every list-preserving box must therefore retain all $(t+k)^2 (t k+1)$ output positions.
+
+Each coordinate indicator on that axis is also a factor as in Theorem 10: realize the other rows with zero at the omitted row and add it back as one term. For $s$ tensors place disjoint copies on the output axis, zero elsewhere. Taking $k=floor(sqrt(q/4))$ proves both lower bounds. This example does not exclude shorter decompositions with a different list. #h(1fr) $square$
+
 = Formal statements
 
 The accompanying Lean files use coefficient tables, lists of labelled slices and zero extension of restrictions. `SliceCore.common_spaces` proves Theorem 1. In `SliceCore.Rect`, `family` proves Theorem 2, `exact_extensions` gives the single-tensor exact rank over every extension, and `high_family` gives the nonzero-combination corollary. The common alphabet used internally is removed by pulling back to the product alphabet and projecting selected letters to their original coordinates. The formal proof of Lemma 4's needed implication (`SliceCore.relation`) works over a polynomial ring: it clears the kernel equations by elimination and cancels a determinant specializing to one. It never assumes that the ground field has enough points for polynomial interpolation.
@@ -245,6 +295,8 @@ In `SliceCore.Block`, `simultaneous_over` proves the subfield version of Lemma 8
 `SliceCore.Block.Rectangular.uniform_factors` proves Theorem 10. Instead of comparing polynomial coefficients, `coefficient_bound` counts independent ground-field extractions of profiles. `scalar_tower` extends the extraction operators coefficientwise to series, providing an infinite subfield over which they are linear. `envelope` returns the common space. `rigid_cut` and `SliceCore.Block.Rectangular.rigid_sections` prove the two-way step and Theorem 11.
 
 `SliceCore.Block.Rectangular.trace_lift` proves Theorem 12. A factor in `LocalFactors` is written on the ambient product and may use only its named coordinates. The hypothesis tests the sum only on the retained box. A factor given just on its own subbox can be represented by setting it to zero elsewhere. The conclusion fixes its values whenever its own coordinates are retained.
+
+The order-four improvement and lower bound in Theorem 13 are paper proofs. The machine-checked general bound in order four is $s q^6$.
 
 #heading(numbering: none)[References]
 
