@@ -36,7 +36,7 @@ import Expectation
 import Repairs
 import PathTransport
 import Settings
-import OriginLift
+import OriginLanes
 
 open GeodesicConsensus
 
@@ -236,3 +236,8 @@ open GeodesicConsensus
 #print axioms OriginBoard.four_sets
 #check Origins.isolated_triples
 #print axioms Origins.isolated_triples
+#check Origins.Lanes.covers
+#print axioms Origins.Lanes.covers
+#print axioms Origins.Lanes.count_value
+#check Origins.Lanes.enough_sound
+#print axioms Origins.Lanes.enough_sound
