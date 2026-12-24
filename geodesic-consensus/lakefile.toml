@@ -18,5 +18,5 @@ roots = [
   "Band", "Repairs", "TagTransport", "PathTransport", "Split", "Settings",
   "OriginBoard", "OriginArea", "OriginChart", "OriginFamily", "OriginLift",
   "OriginLanes", "OriginCheck", "OriginPatterns", "OriginConflict", "OriginSymmetry",
-  "OriginTransfer", "SevenOrigins", "Axioms"
+  "OriginTransfer", "SevenOrigins", "OriginSharp", "Axioms"
 ]
