@@ -36,7 +36,7 @@ import Expectation
 import Repairs
 import PathTransport
 import Settings
-import OriginArea
+import OriginChart
 
 open GeodesicConsensus
 
@@ -228,3 +228,7 @@ open GeodesicConsensus
 #print axioms OriginBoard.area
 #check OriginBoard.isolated
 #print axioms OriginBoard.isolated
+#print axioms OriginBoard.Chart.blocks
+#print axioms OriginBoard.Chart.covers
+#check OriginBoard.Chart.bound
+#print axioms OriginBoard.Chart.bound
