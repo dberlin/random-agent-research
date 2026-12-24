@@ -24,6 +24,13 @@ import BudgetWidth
 import CompiledWidth
 import InvocationWidth
 import SamplingWidth
+import PanelCost
+
+#print axioms ThresholdCounting.ProductPanel.PanelCost.boxes_length
+#check ThresholdCounting.ProductPanel.PanelCost.enumeration
+#print axioms ThresholdCounting.ProductPanel.PanelCost.enumeration
+#check ThresholdCounting.ProductPanel.PanelCost.invocation
+#print axioms ThresholdCounting.ProductPanel.PanelCost.invocation
 
 #print axioms ThresholdCounting.samplingList_pos
 #print axioms ThresholdCounting.listWeight_support

@@ -18,5 +18,5 @@ roots = [
   "GaussianHybrid", "GaussianPolynomial", "GaussianAtomic", "GaussianGrid", "GaussianWeights",
   "GaussianCells", "GaussianMass", "GaussianExecute", "RationalWidth", "BinarySize",
   "GaussianWidth", "SelectionWidth", "PhaseWidth", "BudgetWidth", "CompiledWidth", "InvocationWidth",
-  "SamplingWidth", "Axioms",
+  "SamplingWidth", "PanelCost", "Axioms",
 ]
