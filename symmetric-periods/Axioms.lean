@@ -1,7 +1,7 @@
 module
 
 public import PhaseBound
-public import GateExpansion
+public import Network
 
 open SymmetricPeriods
 
@@ -29,3 +29,7 @@ open SymmetricPeriods
 #print axioms annihilator
 #check periodic_gate
 #print axioms periodic_gate
+#check literal_cost
+#print axioms literal_cost
+#check Network.cost
+#print axioms Network.cost
