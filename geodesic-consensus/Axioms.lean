@@ -75,6 +75,7 @@ public import LaunchSite
 public import BankLaunch
 public import BankBill
 public import PacketBound
+public import PacketScale
 
 @[expose] public section
 
@@ -530,3 +531,7 @@ open GeodesicConsensus
 #print axioms Reference.Bank.pointwise
 #check Reference.packet_bound
 #print axioms Reference.packet_bound
+#check Reference.PacketScale.slots
+#print axioms Reference.PacketScale.slots
+#check Reference.PacketScale.optimize
+#print axioms Reference.PacketScale.optimize

@@ -112,7 +112,9 @@ Theorems 3 and 4 have paper proofs; their formalizations are partial. `Band.lean
 
 `BankBill.lean` combines both charges. `Bank.pointwise` bounds the deficit of the original rule at each start, and `Bank.cost_moment` bounds the remaining random cost on the physical layer.
 
-`PacketBound.lean` proves `Reference.packet_bound`, the finite estimate (2) on every free layer for real `p ≥ 1`. It constructs the layout and order for any `r ≤ P*b` and `a*P < r`. The choice of scales, reduction from arbitrary layers and sharp asymptotic first moments remain to formalize.
+`PacketBound.lean` proves `Reference.packet_bound`, the finite estimate (2) on every free layer for real `p ≥ 1`. It constructs the layout and order for any `r ≤ P*b` and `a*P < r`.
+
+`PacketScale.lean` takes `t = 1/ρ ≥ 8`. `PacketScale.slots` rounds all three integer parameters and `PacketScale.optimize` bounds the resulting bill by `265r/t`. The unrestricted rate, reduction from arbitrary layers and sharp asymptotic first moments remain to formalize.
 
 `Origins.seven_origins` in `SevenOrigins.lean` proves that every binary colouring of the triples of a seven-element type has at least 18 distinct starts of monochromatic three-swap paths to disjoint triples. `OriginSharp.lean` proves equality for parity on any three marked sites (`parity_exact`) and the complementary four-set result (`four_origins`, `four_exact`). The physical flip bounds in dimensions 12, 14 and 16 are separate.
 
