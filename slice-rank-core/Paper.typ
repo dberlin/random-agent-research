@@ -15,7 +15,7 @@ restrictions for slice rank]
 
 24 December 2026]
 
-*Abstract.* Fix an order $d >= 3$ and write $r=d-1$. In any one coordinate, the one-variable factors from all minimum decompositions of a tensor of slice rank $k$ span a space of dimension at most $binom(k+r-1,r)$. The same bound on each side suffices to retain the exact slice rank on a box of original coordinates. More generally, for $s$ tensors one box of side at most $s binom(k+r-1,r)$ preserves the slice ranks truncated at $k$ of all linear combinations over all extension fields. Both the exponent in $k$ and the linear dependence on $s$ are necessary over every field. This proves Karam's common-space conjecture, rules out a linear common-space bound, and proves the slice-rank cases of his single- and multiple-tensor conjectures on exact restrictions. The upper bound uses one shared parameter vector in a formal polynomial. The lower bound uses minimum covers of an antichain, with one such antichain serving as a component of another of the same order.
+*Abstract.* Fix an order $d >= 3$ and write $r=d-1$. In any one coordinate, the one-variable factors from all minimum decompositions of a tensor of slice rank $k$ span a space of dimension at most $binom(k+r-1,r)$. The same bound on each side suffices to retain the exact slice rank on a box of original coordinates. For $s$ tensors one box of side at most $s binom(k+r-1,r)$ preserves the slice ranks truncated at $k$ of all linear combinations over all extension fields. Fixed linear maps decode this box to tables admitting exactly the original lists of prescribed one-variable factors of length below $k$. Both the exponent in $k$ and the linear dependence on $s$ are necessary over every field. This proves Karam's common-space conjecture, rules out a linear common-space bound, and proves the slice-rank cases of his single- and multiple-tensor conjectures on exact restrictions. The upper bound uses one shared parameter vector in a formal polynomial. The lower bound uses minimum covers of an antichain, with one such antichain serving as a component of another of the same order.
 
 = Two problems with the same exponent
 
@@ -78,6 +78,26 @@ The injectivity just proved gives $m<=b$. Use a basis of this residual in the ou
 
 Repeat until all sides meet the bound. Each step reduces total side length and preserves every required equivalence. Recompute the coefficient space for the current table at each step. No runtime bound for the symbolic selections is needed. #h(1fr) $square$
 
+= Retaining the factors themselves
+
+Deleting a position changes the space in which the factors live. Zero extension need not repair this: a nonzero factor may have had a nonzero entry at the missing position. Instead, we choose linear maps back to the original spaces.
+
+*Theorem 2′ (prescribed factors).* Under the hypotheses of Theorem 2 one may choose a box of the same size and linear sections $D_i:F^(S_i) -> F^(X_i)$ of coordinate restriction. Apply the sections on their respective axes to the restricted tables, obtaining $T'_j$. For every $E slash F$ and $c in E^s$, the two tables
+$ sum_j c_j T_j quad "and" quad sum_j c_j T'_j $
+admit exactly the same lists of fewer than $q$ prescribed pairs $(i,f)$ with $f in E^(X_i)$. Only the partners of the factors may change.
+
+Thus for a combination of rank $k<q$ one recovers all its minimum factor lists on the original alphabets, not just the counts per axis. For a single rank-$k$ tensor use $q=k+1$ for this guarantee. The sections depend on the input family; this is not reconstruction of the original entries outside the box.
+
+*Proof.* Maintain active positions on each axis and sections whose images contain every corresponding fibre of the current tables. Initially take the identity maps. The current tables agree with the originals on the active box.
+
+If an axis has more than $s N_r(q)$ active positions, take the polynomial relation from the proof of Theorem 2 on the current tables, using only active rows on this axis. Clear denominators. Its dot product with any affordable residual vector over any extension field is identically zero. Since that vector is constant in the indeterminates, each monomial coefficient of the relation kills it too. Take a nonzero coefficient vector $a$ and normalize it at an active position $u$ so $a_u=1$. This gives one equation over $F$, before choosing the extension or the combination.
+
+Let $D$ be the current section in this direction and put $b=D e_u$. Apply
+$ C y = y - (a^top y)b $
+on every fibre in this direction. The other active entries are unchanged. As $a$ is supported on active positions, $a^top b=1$, so $C D$ kills $e_u$ and factors through deletion of $u$, giving the new section. Sections on different axes commute. This maintains both invariants and also shows that the final tables are obtained from the original box by applying the sections.
+
+Fix a combination and a prescribed list of length $ell<q$, with $h$ output factors. Impose the other factors' kernel equations and write $R$ for the residual before the step. After the step it is $C R$. If either table admits the list, then $R$ or $C R$ lies in the span of the $h$ factors, by the vanishing criterion. In either case $dim R<=h+1$ and the total cost is at most $ell+1<=q$. Thus $a$ kills $R$, so $C R=R$ and the same factors work in both tables. Iterate. #h(1fr) $square$
+
 = Supports with many indispensable coordinates
 
 Use disjoint sets of vertices for the axes. Each edge consists of one vertex per axis, and the tensor is one on the edges and zero elsewhere. A cover is a set of vertices meeting every edge. Suppose the vertices have integer weights so that for each ordered pair of distinct edges some coordinate of the first has strictly smaller weight. Breaking ties arbitrarily gives an antichain in the product order.
@@ -120,6 +140,8 @@ In each block the $n$ disjoint links cost at least $n$, in addition to at least 
 = Formal statements
 
 The accompanying Lean files use coefficient tables, lists of labelled slices and zero extension of restrictions. `SliceCore.common_spaces` proves Theorem 1. In `SliceCore.Rect`, `family` proves Theorem 2, `exact_extensions` gives the single-tensor exact rank over every extension, and `high_family` gives the nonzero-combination corollary. The common alphabet used internally is removed by pulling back to the product alphabet and projecting selected letters to their original coordinates. The formal proof of Lemma 4's needed implication (`SliceCore.relation`) works over a polynomial ring: it clears the kernel equations by elimination and cancels a determinant specializing to one. It never assumes that the ground field has enough points for polynomial interpolation.
+
+`SliceCore.Rect.sections` proves Theorem 2′ on unequal alphabets. It specifies the decoded tables by agreement on the physical box and the section identity on every fibre. `Uses` quantifies over the partners while keeping every prescribed factor fixed. `SliceCore.Proxy.pivot` extracts the base-field equation and `SliceCore.Proxy.compress` iterates the cuts.
 
 `SliceCore.lower` and `SliceCore.Menu.recursive_lower` prove the two finite bounds of Theorem 3, and `SliceCore.no_linear` gives the failure of every linear bound. `SliceCore.Menu.grow` proves the recursion. `SliceCore.Support.table_box` identifies the restricted support table with zero extension. `SliceCore.Hard.copies` gives the family multiplier for either bound. `SliceCore.sharp_order` gives the power comparison. `SliceCore.quadratic` proves $k^2 <= 4b + 2k(8 floor(sqrt(k))+6)$ for an attained lower bound $b$ at every $k>=3$, using $t=floor(sqrt(k))+1$.
 
