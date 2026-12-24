@@ -38,7 +38,7 @@ See [Fernandes and Stein, Problem 1.1 and Conjecture 1.2](https://arxiv.org/abs/
 
 `Warm.lean` proves Theorem 2 as `Chart.prescribe`, including the original `2^(-⌈2^60 A² ℓ(A)⌉)` live-density threshold and `2^140` budget coefficient. Nine initial resets retain the original low-start population. Use the physical bits of the blocks as the coordinate type, restricting the rule to its fixed exterior first. Theorem 1 needs only majority density.
 
-Theorem 4 is formalized below. Theorem 3 is partial: its sharp asymptotic first-moment coefficients remain to formalize. `Band.lean` proves reversal invariance of the physical deficit. `Repairs.lean` proves `Band.one_loss` and `Band.two_loss`: every alternating reference order gives an actual physical order paying only the indicated swap mismatches or eligible turns plus endpoint charges.
+Theorem 4 is formalized below. Theorem 3 is partial: the sharp two-layer mean coefficient remains to formalize. `Band.lean` proves reversal invariance of the physical deficit. `Repairs.lean` proves `Band.one_loss` and `Band.two_loss`: every alternating reference order gives an actual physical order paying only the indicated swap mismatches or eligible turns plus endpoint charges.
 
 `TagTransport.lean` couples the incoming and outgoing sites at a single vertex. `Transport.incoming` and `Transport.outgoing` give both joint site and tag marginals, including zero-mass tags. `Transport.disagreement` identifies the mass of unequal tags with half the sum of absolute tag-mass differences.
 
@@ -53,8 +53,10 @@ Theorem 4 is formalized below. Theorem 3 is partial: its sharp asymptotic first-
 `SharpAtom.lean` proves `Split.factorial_atom`, a finite upper bound with the Gaussian constant for every positive two-by-two table. Pairing each margin with a distinct cell cancels the four numerator Stirling corrections.
 
 `SharpSplit.lean` proves `Split.sharp_mean` for every red count, including zero and the entire population. The determinant remainder costs at most twice the sum of the reciprocal side sizes.
- 
-`SharpSum.lean` telescopes arcsine increments to bound the sum of the reciprocal geometric means by π. `Split.rounding_sum` bounds the additive cost by `4(1 + log r)`. Transferring these constants to the physical deficits remains separate.
+
+`SharpSum.lean` telescopes arcsine increments to bound the sum of the reciprocal geometric means by π. `Split.rounding_sum` bounds the additive cost by `4(1 + log r)`.
+
+`SharpOne.lean` proves `Reference.one_mean` on the actual middle layer: the mean deficit is at most `√(π/2) √(r+1) + 4(1 + log r)`. The two-layer coefficient still requires the joint incidence estimate.
 
 `SplitMoments.lean` bounds consecutive even moments of the unnormalized count difference by pairing upward and downward exchanges and bounding their total rate.
 
@@ -78,7 +80,7 @@ Theorem 4 is formalized below. Theorem 3 is partial: its sharp asymptotic first-
 
 `SignTail.lean` and `RandomMarks.lean` give an alternative to estimating individual hypergeometric atoms. Average over independently marked sites, then fix one marked set for the entire start layer. `MarkedParity.witness` gives a lower tail of at least `exp(-2Nt²)` for `2D+3 ≥ Nt/8` when `0 < t ≤ 1` and `Nt² ≥ 8`. The table may depend on the threshold.
 
-`DeficitMoments.lean` proves the sharp order in Theorem 3 for every real `p ≥ 1` and `r ≥ 1024`. On either free layer, `Moments.upper` bounds every admissible table by `64 min(r, √(pr))` and `Moments.lower` gives one table attaining at least `exp(-16) min(r, √(pr))/32`. The same witness works on the complementary layer by reversal. The sharp asymptotic mean coefficients remain separate.
+`DeficitMoments.lean` proves the sharp order in Theorem 3 for every real `p ≥ 1` and `r ≥ 1024`. On either free layer, `Moments.upper` bounds every admissible table by `64 min(r, √(pr))` and `Moments.lower` gives one table attaining at least `exp(-16) min(r, √(pr))/32`. The same witness works on the complementary layer by reversal.
 
 `Settings.lean` gives the conditional law on changing settings, a distinct null tag and the common-reference second moment at most `4H`. `GroupBias.lean` controls the signed bias of a group at a uniform endpoint. `GroupEdges.lean` counts the actual changing edges at each level and telescopes their signed increments. `Settings.rare_sites` proves that fewer than `64H²` sites have change probability below `1/(2H)` for the specified uniform mixture of levels.
 

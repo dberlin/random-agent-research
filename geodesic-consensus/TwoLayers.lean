@@ -26,15 +26,20 @@ lemma initial (S : Word I) (b : Bool) : (unused S S b).card = Fintype.card (Site
   simp [unused,Sites,Fintype.card_subtype]
 
 omit [DecidableEq I] in
-lemma turn_price (S x : Word I) (b : Bool) :
-    turnWeight S x b = splitCost (Fintype.card (Sites x b)) (unused S x b).card := by
+lemma unused_sites (S x : Word I) (b : Bool) :
+    Fintype.card (Sites (splitWord S x b) b) = (unused S x b).card := by
   let e : Sites (splitWord S x b) b ≃ ↥(unused S x b) :=
     { toFun := fun a => ⟨a.val.val,mem_filter.mpr ⟨mem_univ _,a.val.property,a.property⟩⟩
       invFun := fun a => ⟨⟨a.val,(mem_filter.mp a.property).2.1⟩,(mem_filter.mp a.property).2.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   have h := Fintype.card_congr e
-  rw [Fintype.card_coe] at h
+  rwa [Fintype.card_coe] at h
+
+omit [DecidableEq I] in
+lemma turn_price (S x : Word I) (b : Bool) :
+    turnWeight S x b = splitCost (Fintype.card (Sites x b)) (unused S x b).card := by
+  have h := unused_sites S x b
   obtain ⟨t,f⟩ := site_counts (splitWord S x b)
   unfold turnWeight splitCost
   dsimp only

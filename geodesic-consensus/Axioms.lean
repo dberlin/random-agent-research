@@ -84,6 +84,7 @@ public import BestStart
 public import SharpAtom
 public import SharpSplit
 public import SharpSum
+public import SharpOne
 
 @[expose] public section
 
@@ -573,3 +574,9 @@ open GeodesicConsensus
 #print axioms Split.sharp_sum
 #check Split.rounding_sum
 #print axioms Split.rounding_sum
+#check Reference.paired_bill
+#print axioms Reference.paired_bill
+#check Reference.half_turn
+#print axioms Reference.half_turn
+#check Reference.one_mean
+#print axioms Reference.one_mean

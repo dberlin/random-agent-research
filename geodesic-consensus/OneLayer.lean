@@ -15,13 +15,14 @@ variable {I : Type} [Fintype I] [DecidableEq I] {S x : Word I} {r n : ℕ} {f : 
 theorem paired_order (band : Band f r 0) (size : Fintype.card I = 2*r) (wt : ones x = r)
     (del : (unused S x true).card = n) (ins : (unused S x false).card = n) :
     ∃ t : Fin n → Switch S, (∑ k, (t k).scale⁻¹) = splitSum r n ∧
+      (∀ k, (t k).q = r+1 ∧ (t k).q - (t k).k = n-k.val) ∧
       ∀ (s : Word I) (p : ℕ → Perm I), S ∘ p 0 = s →
       (∀ k, (t k).Compatible s (p k.val) (p (k.val+1))) →
       ∃ q : List I, q.Nodup ∧ Remaining s (x ∘ p 0) q ∧ Zig (x ∘ p 0) true q ∧
         (swapLoss f (x ∘ p 0) q : ℝ) = ∑ k, (t k).fee (p k.val) (p (k.val+1)) := by
   induction n generalizing x with
   | zero =>
-    refine ⟨Fin.elim0,by simp [splitSum],?_⟩
+    refine ⟨Fin.elim0,by simp [splitSum],fun k => Fin.elim0 k,?_⟩
     intro s p start _
     refine ⟨[],List.nodup_nil,?_,by simp [Zig],by simp [swapLoss]⟩
     intro a
@@ -46,12 +47,21 @@ theorem paired_order (band : Band f r 0) (size : Fintype.card I = 2*r) (wt : one
       have := (site_counts (flip x i)).2
       omega
     let u := nextSwitch f (flip x i) false i j yi yj opp
-    obtain ⟨t,price,go⟩ := ih (z.pair.1.trans wt) ((congrArg Finset.card keep).trans rest) tail
-    refine ⟨Fin.cons u t,?_,?_⟩
+    obtain ⟨t,price,sizes,go⟩ := ih (z.pair.1.trans wt) ((congrArg Finset.card keep).trans rest) tail
+    refine ⟨Fin.cons u t,?_,?_,?_⟩
     · rw [Fin.sum_univ_succ,splitSum_succ]
       simp only [Fin.cons_zero,Fin.cons_succ,price]
       change turnWeight S (flip x i) false + splitSum r n = _
       rw [turn_price,count,more,add_comm]
+    · intro k
+      refine Fin.cases ?_ (fun j => ?_) k
+      · rw [Fin.cons_zero]
+        refine ⟨count,?_⟩
+        have pop := (site_counts (splitWord S (flip x i) false)).2
+        rw [unused_sites,more] at pop
+        change Fintype.card (Sites (flip x i) false) - ones (splitWord S (flip x i) false) = n+1-0
+        omega
+      · simpa only [Fin.cons_succ,Fin.val_succ,Nat.add_sub_add_right] using sizes j
     intro s p start ok
     have e : u.Compatible s (p 0) (p 1) := by simpa only [Fin.cons_zero,Fin.val_zero] using ok 0
     have same : flip x i ∘ p 0 = flip x i ∘ p 1 := e.2.2
@@ -87,22 +97,34 @@ theorem paired_order (band : Band f r 0) (size : Fintype.card I = 2*r) (wt : one
       simp only [← first,flip_twice,a,c]
     · rw [first,second]; exact eq
 
-/-- Theorem 3, even dimension. One split sum, with no launch loss. -/
-theorem one_layer (band : Band f r 0) (size : Fintype.card I = 2*r) (pos : 0 < r) :
-    layerMean r (fun s => Real.exp ((deficit f s : ℝ)^2 / (32 * ((r:ℝ)+1)))) ≤ 2 := by
+/-- Both moment estimates use the same physical order and charges. -/
+theorem paired_bill (band : Band f r 0) (size : Fintype.card I = 2*r) :
+    ∃ (S : Word I) (t : Fin r → Switch S), ones S = r ∧
+      (∑ k, (t k).scale⁻¹) = splitSum r r ∧
+      (∀ k, (t k).q = r+1 ∧ (t k).q - (t k).k = r-k.val) ∧
+      ∀ s ∈ layer I (ones S), (deficit f s : ℝ) ≤ ∑ k, (t k).charge s := by
   obtain ⟨S,hS⟩ := layer_nonempty (J := I) (w := r) (by omega)
   have wt := mem_layer.mp hS
   have ins : (unused S S false).card = r := by
     rw [initial]; have := (site_counts S).2; omega
-  obtain ⟨t,price,go⟩ := paired_order band size wt
+  obtain ⟨t,price,sizes,go⟩ := paired_order band size wt
     ((initial S true).trans ((site_counts S).1.trans wt)) ins
-  have h := Switch.moment t (fun s => (deficit f s : ℝ)) (by intros; positivity) (by
-    intro s hs p start ok
-    obtain ⟨q,nd,rem,zig,eq⟩ := go s p start ok
-    rw [start] at rem zig eq
-    have all : Full q := ⟨nd,fun a => (rem a).mpr rfl⟩
-    rw [← eq]
-    exact_mod_cast band.one_loss size ((mem_layer.mp hs).trans wt) all zig)
+  refine ⟨S,t,wt,price,sizes,?_⟩
+  intro s hs
+  apply Switch.bill t hs
+  intro p start ok
+  obtain ⟨q,nd,rem,zig,eq⟩ := go s p start ok
+  rw [start] at rem zig eq
+  have all : Full q := ⟨nd,fun a => (rem a).mpr rfl⟩
+  rw [← eq]
+  exact_mod_cast band.one_loss size ((mem_layer.mp hs).trans wt) all zig
+
+/-- Theorem 3, even dimension. One split sum, with no launch loss. -/
+theorem one_layer (band : Band f r 0) (size : Fintype.card I = 2*r) (pos : 0 < r) :
+    layerMean r (fun s => Real.exp ((deficit f s : ℝ)^2 / (32 * ((r:ℝ)+1)))) ≤ 2 := by
+  obtain ⟨S,t,wt,price,_,bill⟩ := paired_bill band size
+  have h := exp_bill (fun k => (t k).toTurn) (fun s => (deficit f s : ℝ))
+    (fun s hs => ⟨by positivity,bill s hs⟩)
   rw [wt,price] at h
   have p := splitSum_pos pos
   refine le_trans ?_ h
