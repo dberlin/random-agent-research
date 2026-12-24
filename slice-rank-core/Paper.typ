@@ -19,6 +19,8 @@ and common factor spaces for slice rank]
 
 For extending every given decomposition in each fixed order $d>=4$ the sharp worst side length over every field is $Theta_d(s q^(p_(d-1)))$, where $p_n=sum_(j=1)^n b_j$, the first four $b_j$ are $1,1,3/2,2$ and $b_(j+2)=2b_j$ for $j>=3$. Two lists of bipartitions force every coordinate of a zero–one example to remain; one list suffices for $s>=2$. The proof bounds joint ranks of whole families of slices. Preserving just the feasibility of prescribed lists has the same sharp power in order four and still requires an exponent exponential in the order. These lower bounds do not concern minimum partition rank alone.
 
+For minimum ranks we save a factor $sqrt(q)$ in every order $d>=4$. In order four the sharp side length for preserving the ranks is $Theta(s q^3)$, even for ordinary partition rank alone. For extending decompositions at most $e$ terms above their family minimum the sharp order-four answer is $Theta(s q^3 sqrt(1+min(e,q)))$.
+
 For slice rank we obtain the sharp order. Write $r=d-1$ for order $d>=3$. The one-variable factors in all minimum decompositions of a tensor of slice rank $k$ span at most $binom(k+r-1,r)$ dimensions per axis. For simultaneous restriction the side bound is $s binom(q+r-1,r)$. Fixed linear maps decode the box to tables admitting exactly the original lists of prescribed one-variable factors of length below $q$. Examples from minimum covers of antichains show that the exponents and the linear dependence on $s$ are necessary over every field.
 
 = Two problems with the same exponent
@@ -693,7 +695,152 @@ This last bound includes the exceptional slice, which was omitted only for indep
 
 Finally the common probe after restoring singleton quotients lies in the union of permuted boxes of widths $2q,2q,B_3+q,...,B_n+q$, of total size $O_n(q^(p_n))$. The finite-minor specialization and simultaneous transfer of Section 9 apply without change, giving the stated linear dependence on $s$. #h(1fr) $square$
 
+= Minimum ranks and nearly shortest decompositions
+
+*Theorem 24.* Put $n=d-1>=3$ and let $e>=0$ be an integer. One box of sides
+$ O_n(s q^(p_n-1/2) sqrt(1+min(e,q))) $
+preserves every family rank truncated at $q$ and has the extension property of Theorem 12 for all lists of length $ell<q$ with $ell<=rho_R+e$ using partitions from $R$. Here $rho_R$ is the minimum for the combination under consideration, not the minimum for its prescribed list. The trace and singleton guarantees of Theorem 11 hold for these lists. All choices are simultaneous over families, combinations and extension fields. The boxes can be nested in both parameters with commuting projections for comparable parameters.
+
+In particular, set $e=0$ to preserve minima. In order four the power drops from $7/2$ to $3$. The improvement comes from a constraint on matrices in a shortest decomposition, not from a different estimate of the volume of the universal box.
+
+== A local price for replacing generators
+
+Fix the family and a realization within $e$ of minimum. Form its row system on the $n$ input axes as in Theorem 7. Call an input axis allowed if the family contains the bipartition isolating that axis. A generator fixed on just one input axis can only come from such a cut. Quotient by all these singleton spaces. For a pair of quotient axes $X,Y$ (also denoting their vector spaces), let $W$ be the span of the projected generators fixed on exactly that pair. Then
+$ dim(W ∩ (U ⊗ Y + X ⊗ V)) <= dim U + dim V + e, $
+where $U subset.eq X,V subset.eq Y$ are subspaces and a disallowed axis must use the zero subspace.
+
+Indeed keep original pair generators forming a basis modulo the two cylinders. Express the discarded ones through them and through slices on bases of $U,V$. Their coefficients on the remaining axes, including the output, are arbitrary for these replacement slices. The error in lifting the quotient is absorbed by the existing singleton generators. The retained pair generators keep their original factorizations, even if the pair had been partitioned into two blocks. A violation would save more than $e$ terms.
+
+The inequality persists under purely transcendental extension. Specialize one variable at a time at zero. In each moving space choose a basis matrix and normalize a maximal minor of least valuation to the identity. All entries are regular by the minor formulas. The ranks of the two bases and the dimension of the sum of cylinders stay fixed, while the dimension of its intersection with the constant space $W$ can only increase, by the rank of the concatenated matrices. We do not assume that minimum length persists under arbitrary field extension.
+
+== Cheap tests on the pair
+
+Suppose just $X$ is allowed. Evaluate all matrices of $W$ on $h=ceil(sqrt(q))$ independent generic columns. Let $K$ be the kernel and $U$ the span of the column spaces of its members. Differentiating the equations $A y_j=0$ of a rational kernel member with respect to entries of one $y_j$ at a time shows that the joint image of $W$ contains $U^h$: the derivative of $A$ belongs to $W$ and contributes a specified column in one slot and zeros elsewhere. Thus $h dim U<=q$. The local price gives $dim K<=dim U+e$. At most this many further generic columns detect the kernel, since columns separate matrices. In total $O(sqrt(q)+e)$ columns suffice, and we can always stop at $q$ columns or the whole axis if shorter.
+
+If both axes are allowed use one generic row $x^top$ and one generic column $y$. Let $K$ be their joint kernel in $W$, and $U,V$ the joint column and row spaces of $K$. Put $J=W ∩ (U ⊗ Y+X ⊗ V)$. For every rational $A in K$ its derivatives lie in $J$: differentiate a rank factorization of $A$, with factors spanning its own column and row spaces. Differentiating $A y=0$ and $x^top A=0$ separately in the two sets of variables now puts $U times V$ in the joint evaluation image of $J$. Its kernel contains $K$. The local price implies $dim K<=e$. By the contraction argument of Theorem 19 another $floor(sqrt(e))$ generic rows and as many columns suffice. Subtract from each coordinate evaluation a combination of the detecting evaluations agreeing with it on $W$. These corrected tests span the annihilator of $W$ and have matrix rank at most
+$ l=3+2 floor(sqrt(e)). $
+
+These statements hold also on a low rectangle of generic quotient coordinates of widths at least $q+1$ or the whole axis if shorter. Use the detecting rows and columns first. Their images on the opposite axes each have dimension at most $q$ for each fixed contraction, so generic opposite coordinates detect them simultaneously. The two sets of coordinates are independent. As in Theorem 13, after the first singleton pivots have been fixed, the remaining quotient coordinates are generic. One can equivalently apply the detecting tests to the original space and then restrict their outputs.
+
+== Removing the interior of the probe
+
+Truncate $e$ at $q$. Use independent indeterminates over the ground field, read separately over each witness field. We only need separation for systems satisfying the local prices on all pairs. Adjoin the target as one full generator, so at most $q$ generators occur and no pair space changes. Work in each permuted raw box of Theorem 23. Call the first two axes low and all others high, and put $D=product_(j=4)^n (B_j+q)$, with empty product one. The high volume is $O_n(q^(3/2)D)$.
+
+Keep the boundary where some high raw index is at most $(l+1)q$. This costs $O_n(q^3 D sqrt(1+e))$ evaluations. Consider any element of the augmented system vanishing on the retained tests. In the box, elimination of high singletons now has no effect except for removing their pivot positions. Low singleton elimination stays within the low rectangle. On the quotient the element belongs to
+$ W ⊗ V_"high" + N, quad dim N=O_n(q^2 D). $
+Indeed each nonlocal generator fixes a high axis and at least one further axis. Its free volume is at most $O_n(q D)$, using the nominal widths even on short axes. Include the following extra probes for every orientation, regardless of the family.
+
+- With neither low axis allowed, there is no low quotient. The displayed space has dimension $O_n(q^(5/2)D)$. Use that many independent generic linear tests on the raw interior.
+- With just $X$ allowed keep the detecting $Y$ columns throughout the box. Their cost is $O_n((sqrt(q)+e) q^(5/2)D)$, within budget since $e<=q$. On their vanishing the residual space has dimension at most $dim N$: its intersection with the first summand is zero. Apply the identity on raw $X$ times a generic map on the other axes with $O_n(q^2 D)$ outputs. This commutes with the $X$ quotient and detects that space: for a space of dimension $m$, at most $m$ complementary tuples suffice, by selecting independent entries. The generic map uses fresh parameters.
+- With both allowed, contract the quotient low rectangle by any corrected test. The local pair space disappears. On the high axes at most $l q$ generators remain, each fixed on a nonempty set: expand the test across the fixed and free low axes of each nonlocal generator. Their coefficients before the high basis change depend only on low coordinates and the original system. In generic high coordinates every pivot has some index at most $l q$, by the initial-rectangle argument of Section 9 with one fixed axis instead of two. These entries vanish by the raw boundary, allowing up to $q$ singleton pivots. Thus the contraction is zero throughout. Each low fibre belongs to the restricted $W$.
+
+In the first two cases the quotient vanishes in this box. In the third, the normal separator of Section 9 kills the low fibres: its full slice at a high tuple annihilates the local pair space. Indeed outside the boundary only these two axes can be low, and the separator there is supported in their low rectangle. Overlaps of high boxes can therefore be assigned one whole low fibre at a time. Equivalently, use the full retained low rectangle, extending the separator by zero on unused low positions. The boundary pairs to zero directly. Thus the common probe separates the target from the original system. Its size is as claimed since $q^3 D=O_n(q^(p_n-1/2))$.
+
+== Simultaneous transfer
+
+Use the profile proof of Theorem 10 for all systems satisfying the local prices for some set of allowed axes containing the singleton generators. A kernel vector of the common probe on the $s$ tables annihilates every such profile, interpreting the same indeterminates separately in its field. Clear denominators and compare coefficients there. The resulting ground-field annihilator has codimension at most $s$ times the probe size. This avoids transferring an optimality assumption between witness fields.
+
+In Theorem 11 the projection along $Delta$ changes only generators with scalar multipliers, fixed on all $n>=3$ axes. It changes neither singleton spaces nor pair generators, so the modified system still qualifies. The argument therefore transports any qualifying realization from either endpoint. First apply it to a minimum of length below $q$ at either endpoint. This proves equality of truncated minima, so the slack condition now agrees in both directions. The decoded table and physical box have equal minima by restriction and application of the sections. Theorem 12 then gives the asserted lifting.
+
+For joint nesting round $q$ and $u=1+min(e,q-1)$ up to powers of 16, using slack $u-1$ on the rounded grid. Construct each grid point from the original tables, in increasing order of the parameters. Protect the retained coordinates and section images of the immediate predecessors
+$ (q/16,min(u,q/16)), quad (q,u/16), $
+omitting invalid points. Never delete a protected coordinate and require the deleting functional to annihilate the protected images. This costs at most twice the sum of the preceding side bounds in additional dimensions. Each protected image remains fixed by every deletion. With $a=p_n-1/2>=3$, the inequality $2(16^(-a)+16^(-1/2))<1$ absorbs the additional cost by induction. Nested images and nested sets of retained letters imply that composing either way gives the smaller projection. Rounding costs only an order-dependent constant. #h(1fr) $square$
+
+= Sharpness for minima and for slack in order four
+
+*Theorem 25.* Over every field, preserving ordinary partition ranks truncated at $q$ can require $Omega_n(s q^n)$ letters on one axis. In order four the sharp worst side length for extension with slack $e$ in Theorem 24 is
+$ Theta(s q^3 sqrt(1+min(e,q))). $
+The latter lower bound also holds for the dimension of a common space for output singleton factors of such decompositions that cannot be absorbed by changing just the other terms' multipliers. This last condition keeps their generators fixed; it does not assert infeasibility of the remaining list with new generators.
+
+== One point per output
+
+Give each edge of an $n$-partite hypergraph its own output letter, with that input point as the only nonzero entry of the row. Ordinary partition rank equals the minimum number $tau$ of input vertices meeting all edges. An input cover gives slices. Conversely, use one polynomial variable per input vertex, $N$ in all. Identify each input point with the product of its variables and extend linearly, doing the same on subsets of axes. In a decomposition of length $m$, the factors away from the output give $m$ homogeneous polynomials of positive degree whose ideal contains every edge monomial.
+
+At $0<z<1$ the quotient's Hilbert series is at least $(1-z)^(m-N)$. Indeed imposing a degree-$j$ generator removes in each degree at most the dimension $j$ degrees earlier, hence multiplies the series by at least $1-z^j$. But surviving monomials are supported on independent sets of size at most $N-tau$, giving an upper bound $2^N (1-z)^(tau-N)$. Letting $z$ increase to one gives $m>=tau$. This also works for any family of nontrivial partitions containing all input singleton cuts, by grouping all factors away from the output.
+
+Adapt the initial construction of Section 5. Keep the $t^n$ input tuples, and for each input group put its guard lists $A,B$ on two distinct other input axes. Give every guard pair its own output too, completing it privately on missing inputs. Private fillers may be replaced by endpoints in any cover. The block count of Section 5 forces cost $n(2t-1)+1$, dropping by one on deletion of any marked output. Pad with isolated edges to rank $q$ and use $t$ of order $q$. Each omitted mark can instead be paid for by its output singleton in a minimum decomposition. Disjoint output copies on common inputs give the factor $s$: every nonzero combination has the same rank by restriction to one copy and the common input cover. Use rank $q-1$ if the minimum decomposition itself must have length strictly below $q$.
+
+== An interpolation example
+
+Use inputs $X,Y,Z$ and output $O$. Specify the allowed bipartitions by their blocks away from $O$:
+$ X, Y, X Y, X Z, Y Z. $
+On each of $X,Y$ take five disjoint sets $P,bar(P),C,M,bar(M)$ of size $t$ and a set of size $k$, with respective auxiliary basis vectors $a_alpha,b_alpha$, $1<=alpha<=k$. Assume $t>=k+2$, $k>=1$. Let $Z$ consist of a star, a zero and the pairs $(i,alpha)$ for $1<=i<=t$. Write $Z_0$ for the nonstar letters. Identify points with coordinate vectors and juxtaposition with tensor product.
+
+The baseline row has a point $(m_z,n_z,z)$ for each $z$, using distinct pairs in $M_X times M_Y$, possible since $t^2>=t k+2$. Include this row and add it to each of the following rows:
+- every point of $P_X times P_Y times Z_0$, separately;
+- at the star, four perfect matchings between $P_X,bar(P)_Y$; $bar(P)_X,P_Y$; $M_X,bar(M)_Y$; and $bar(M)_X,M_Y$, and the $k$ points $a_alpha b_alpha$, each with its own row;
+- for each $i$, the row $G_i c_i^Y$, where $c_i^X,c_i^Y$ are the corresponding $C$ vectors and
+  $ G_i=c_i^X e_(star) + sum_alpha a_alpha e_((i,alpha)). $
+
+Subtract the baseline and fix the star. The remaining matching is a diagonal of length $5t+k$ on $X,Y,O$, and every allowed term becomes a slice. All $X$ slices give the reverse bound. Thus the family minimum is $5t+k$, and rank preservation forces every $X,Y$ letter to remain.
+
+If $z$ is missing, take the $3t+k$ singleton $X$ letters outside $M_X,bar(M)_X$. Take all $M_X,M_Y$ except $m_z,n_z$ and add their two opposite matching mates. These $5t+k$ slices cover the restriction but with the given singleton factors cannot extend at the missing marker. If the baseline output itself is missing, use any output row at that marker. Hence $Z$ too is retained in full.
+
+Suppose a primary output $(x,y,z)$ is missing. Use the $P_X,P_Y$ singletons except $x,y$ and add their two opposite matching mates. Take all $M_X,bar(M)_X$, for a total of $4t$ slices. Add the following generators:
+- on $X Y$, a basis of the auxiliary trace kernel and the link $e_x e_y-a_1 b_1$, costing $k^2$;
+- on $X Z$, all $G_i$, replacing the occurrence of $z$ in its batch by the zero _letter_ if $z!=0$;
+- on $Y Z$, all $b_alpha e_(star)$;
+- if a batch changed, the single $X Y$ generator $a_alpha c_i^Y$ at its changed entry, to restore the original row by the difference of the two $Z$ indicators.
+
+These generate every other row. Indeed multiplying a modified batch by $b_alpha$ and cancelling its star term leaves, modulo the trace kernel, $a_1 b_1$ at its $alpha$-th letter. These letters run through precisely $Z_0$ without $z$. The link therefore supplies all remaining points at $(x,y)$. But evaluation at $z$ followed by the sum of evaluation at $(x,y)$ and auxiliary trace kills the entire system and detects the missing row. Every fixed block has already been retained in full, so this realization cannot extend. The cost is at most $5t+k+k^2+1$.
+
+Adding the output singleton cut does not change the diagonal bound. Reinsert the missing row by its output indicator and that row as partner. The same functional proves that the indicator cannot be absorbed with the remaining generators fixed. This costs one further term. Take $t=floor(q/10)$ and $k$ of order $sqrt(min(e,q))$ with a sufficiently small constant for $k^2+2<=e$ and total length below $q$. For bounded slack use the minimum example. Disjoint output groups multiply the number $t^2(1+t k)$ of forced positions by $s$, applying the argument to each tensor separately. #h(1fr) $square$
+
+= A larger leading coefficient for minimum ranks
+
+*Theorem 26.* Fix $r=d-1>=3$, a positive integer $L$ and a real $alpha>0$. For every sufficiently large $q$ there are $s$ zero–one tensors such that over every extension field each nonzero combination has rank $q$ for every family of nontrivial partitions containing all singleton cuts. Retaining rank $q$ even for the individual tensors forces at least
+$ s (C_(r,L,alpha)-o(1)) (q/r)^r, quad
+  C_(r,L,alpha) = (r/(L+r alpha))^r
+  sum_(j=1)^min(r,L) binom(r,j) binom(L-1,j-1) alpha^(r-j) $
+output letters. The same lower bound holds for the dimension of a common space containing all output singleton factors in minimum decompositions.
+
+For $r=3,L=2,alpha=(sqrt(7)-1)/3$ the multiplier exceeds $1.42$. For $alpha=1,L=floor(r^2/2)$, comparison with the leading coefficient of Theorem 1 gives
+$ (r! C_(r,L,1))/r^r = r/(L+r) product_(j=1)^(r-1) (1-j/(L+r)) = (2+o(1))/(exp(1) r) $
+as $r$ grows, taking the large-rank limit first. The identity counts all weak compositions of $L$ into $r$ parts; the logarithm of the product tends to $-1$ by summing its linear terms. The loss against the slice upper bound is thus at most linear in the order.
+
+== Cover constraints on levels
+
+Take $r$ input axes, each with groups numbered $0,...,L$. Level zero has $v=floor(alpha n)$ vertices on each axis; every positive group has $n$. For now a selection must meet every tuple of level sum less than $L$. Mark the tuples with level sum exactly $L$. Impose two more requirements:
+- Select all but at most one vertex of each zero group.
+- For each tuple of positive groups of levels $h_i$ with $sum_i(h_i-1)=L-1$, take $K$ independent uniform perfect matchings between the groups. In each matching meet all but at most one edge.
+
+The budget before covering marks is
+$ B=r(v-1)+L(n-1)+L. $
+We claim that for suitable matchings every selection of cost at most $B$ leaves a mark uncovered, and any desired mark can be the unique one left. Indeed, to isolate a mark with levels $a_i$, fill every earlier group on each axis, select all but the indicated vertex of level $a_i$, and leave later levels empty. The cost on axis $i$ is $v-1+a_i n$. Each positive matching has some $h_i<=a_i$, as otherwise $sum_i(h_i-1)>=L$.
+
+For the converse, the first nonfull levels, with sentinel $L+1$, sum to at least $L$. So at least $L$ groups are full. Also, meeting every positive group tuple by groups requires at least $L$ groups. If fewer are selected, take the least unselected offsets $h_i-1$ on the first $r-2$ axes. Their sum $b$ is at most the number selected there. Among the $L-b$ disjoint complementary pairs of offsets summing to $L-1-b$ on the last two axes some pair remains. Selecting one entire axis of positive groups suffices.
+
+Fix $0<delta<1/(8L)$. With probability tending to one, positive groups having fewer than $delta n$ omissions meet every positive group tuple in the requirements. Indeed if all its groups have at least $delta n$ omissions, expose the first $floor(delta n/2)$ edges in random order. At every step the conditional chance of missing is at least $(delta/2)^r$. The chance of at most one miss is exponentially small in $n$ by binomial domination. Choose a sufficiently large constant $K$ to sum over all $2^(r L n)$ positive selections and the bounded number of tuples. There are then exactly $L$ such nearly full groups, since $(L+1)(1-delta)>L$ and the positive selection costs at most $L n$. Each has a private tuple, one containing no other nearly full group.
+
+Let $m_i$ count omissions in these $L$ groups and let $lambda$ count selections in all other positive groups. The zero groups cost $r(v-1)$ plus one per full zero group. Since there are at least $L$ full groups altogether,
+$ lambda <= sum_i max(0,m_i-1). $
+If $m=max_i m_i>=2$, consider a private tuple for a maximizing group. At most $L(m-1)$ vertices are selected in its other groups. In one random matching the probability that at least $m-1$ of its holes are blocked is at most
+$ m (lambda/n)^(m-1) <= (2 L m/n)^(m-1). $
+Choose the spared hole and sum over assignments of the others to blocking groups. For any group use sampling without replacement, which only decreases the all-selected probability. There are at most $(C n/m)^((L+1)m)$ choices of the holes and blockers for a constant $C$ depending on $r,L$. Since $m/n<=delta$, increasing $K$ makes the product of this count with the $K$-th power of the probability at most $(m/n)^(2m)$. The sum tends to zero, splitting at $sqrt(n)$. This argument sums over all possible private tuples, without conditioning on how they were chosen. Hence all $m_i<=1$, $lambda=0$, and the budget forces exactly $L$ full groups. The first nonfull levels must sum to $L$, giving an uncovered mark.
+
+== Realizing a matching on all input axes
+
+Use a separate point row for every required low-sum tuple and every mark. Regard each zero group as a matching of single vertices, completing each privately to an input tuple. For every matching of size $u$ put $t=ceil(u^(1/r))$. Make a private copy of the initial construction of Section 5 on the inputs, using the two distinct other input axes for the guard lists as in Theorem 25. Each privately completed pair has its own point row. Its unmarked block cost is $h_u=r(2t-1)$, leaving just one freely chosen $X$ tuple uncovered at equality.
+
+Associate the $u$ matching edges $M_j$ with distinct $X$ tuples $X_j$. Instead of two rows use one row
+$ M_j+X_j $
+per edge, in the monomial notation of Theorem 25. Unused $X$ tuples get point rows. Each effective selection missing at most one matching edge extends for cost $h_u+1$: expose its associated $X$ tuple, or any one if none was missed, and pay for that row by an output singleton. Cover all other entries by the selected input slices. Thus after isolating any mark one more output singleton suffices for the full table.
+
+For the reverse bound write $I$ for the homogeneous ideal generated by the rows. For every cover $C$ of all private auxiliary pairs, including their fillers as possible choices, write $J_C$ for its coordinate ideal. The product of all $J_C$ lies in $I$: a monomial meeting every cover contains a completed pair, since otherwise the complement of its support is a cover. Filter the quotient by the successive partial products of the $J_C$ in any order. Each successive quotient is annihilated by the next $J_C$, and generated by finitely many homogeneous elements. Thus the Hilbert series is bounded above by a finite sum of shifts of those for the quotients by $I+J_C$.
+
+Fix $C$ and kill its variables. Each private gadget paid at least $h_u$ variables. At equality exactly one $X$ tuple survives: replace selected fillers by non-$X$ endpoints, which cannot change the selected $X$ variables or lower a minimum cost. Order monomials lexicographically, putting the $X$ variables of equality gadgets first, then all matching variables including their fillers, then all remaining $X$ variables. In an equality gadget the surviving $X$ tuple leads its row and requires one more private variable in a cover of leading monomials. All other matching edges lead their rows. In a more expensive gadget every matching edge leads, with $h_u+1$ already paid. For singleton matchings replace any selected completion by its original vertex. Product rows and marks are unchanged.
+
+In each degree the monomials not divisible by these leading terms span the quotient, by successive subtraction. Their supports therefore miss a cover of size at least
+$ B+1+sum_"matchings" (h_u+1), $
+counting killed variables as well. The Hilbert comparison of Theorem 25 applies unchanged, since finitely many shifts do not change the exponent at one. This proves the matching lower bound even for ordinary partition rank. Deleting any one mark saves a term, and the displayed upper construction uses its indicator in a minimum decomposition.
+
+The overhead for the fixed number of matchings is $O_(r,L,alpha)(n^(1/r))$. Choose $n=q/(L+r alpha)-O_(r,L,alpha)(q^(1/r))$ rounded down with sufficient allowance, and pad to rank $q$ by isolated point rows on fresh vertices. Each adds one in both bounds. There are $sum_j binom(r,j) binom(L-1,j-1) n^j v^(r-j)$ marks by counting positive levels. Finally give the $s$ copies disjoint outputs on the same inputs. Every nonzero combination is obtained by a linear map on the output and recovers the original on restriction to one nonzero copy and rescaling. This preserves rank and multiplies the forced positions by $s$. Use rank $q-1$ for the strict cutoff on decomposition length. #h(1fr) $square$
+
+Theorem 26 is a paper proof. The Lean proofs for the original point supports do not include the matching construction or the Hilbert series argument.
+
 = Formal statements
+
+For Theorem 24, `Joint.exchange_generators` selects original generators modulo the replacement space. `local_price` deduces the intersection bound from competitiveness against these replacements on the given fibres. `JointKernel.generic_pair` and `generic_columns` construct the coordinate derivations and prove the kernel bounds $e$ and $floor(abs(I)/h)+e$ for $abs(I)$ original generators and $h>0$ test columns in the one-sided case. They assume competitiveness on the fibres over the rational function field. Its deduction from near-minimality over the original field, the rest of the probe and the simultaneous transfer remain paper proofs. Theorem 25 is a paper proof; its common space concerns nonabsorption with fixed generators, not essentiality in the stronger sense of Theorem 10.
 
 For Theorem 22, `Joint.diagonal_partition_lower` proves the diagonal lower bound for any list of nontrivial partitions, and `guard_rank` and `guard_forces` give the exact surviving rank and forced letters. The recursive construction and its attachment to the guard are paper proofs.
 
