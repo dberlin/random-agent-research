@@ -127,7 +127,7 @@ A match on $u$ bits costs at most $2+2u$ gates: start at true and conjoin signed
 
 For example, take $G$ cubic, $b=n$ and the shortest name and tag lengths. The joint cost is of order $n^3$, while the selector costs $O(n^2 log n)$. The joint test at $m+n k$ still asks exactly whether $tau(G)<=k$. Its selector at that same budget accepts every sufficiently large instance. This is a polynomial-size total truth table, not a promise about the values at unused addresses.
 
-*Formal statements.* `Multi.Clone.joint` and `count` prove the joint threshold equivalence and edge count. `Multi.Clone.selector` constructs a one-output program at the displayed bound; `lookup` identifies its answer with the matching original column, or zero if none matches. The next results on permutation and counting are mathematical arguments, separate from these Lean theorems.
+*Formal statements.* `Multi.Clone.joint` and `count` prove the joint threshold equivalence and edge count. `Multi.Clone.selector` constructs a one-output program at the displayed bound; `lookup` identifies its answer with the matching original column, or zero if none matches. `Multi.Counting.single` proves the finite factorial sum bound in Theorem 8. The graph constructions and asymptotic estimates of Theorems 6–8 are paper proofs.
 
 #pagebreak()
 == Even arbitrary reordering can lose the cover test
