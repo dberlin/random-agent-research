@@ -78,6 +78,7 @@ public import PacketBound
 public import PacketScale
 public import FreeRate
 public import InnerCube
+public import Growing
 
 @[expose] public section
 
@@ -547,3 +548,5 @@ open GeodesicConsensus
 #print axioms Growing.inner_band
 #check Growing.transfer
 #print axioms Growing.transfer
+#check Growing.all_layers
+#print axioms Growing.all_layers
