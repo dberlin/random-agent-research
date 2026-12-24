@@ -385,6 +385,12 @@ The joint profile in [Section 7](main.tex) can keep the loss constant even when 
 
 For $G$ classes with $2^g$ variables of cost $d2^{-g}$ in class $g$, a single tensor product of classwise linear maps rounding every unit-bounded multilinear polynomial of weighted degree at most $d$ needs output degree $\Theta(d\log(2+G))$. The lower bound holds even if accuracy is required only where every coordinate has magnitude at least $1/3$. It does not apply to coupled maps, input-dependent rounding or arbitrary composition.
 
+### Weighted approximation of product laws
+
+For independent signs of means $b_i$ and positive costs $w_i$, put $s_i=\sqrt{1-b_i^2}$, $S=\sum_iw_i(1-s_i)$ and $T^2=\sum_iw_i^2b_i^2$. At fixed error strictly between zero and one the least weighted Fourier degree is $S+O_\epsilon(T)$, even for signed approximants. The upper bound uses a probability law.
+
+For $T>0$ write $h_i=w_i/T$. If $\sum_{h_i>\delta s_i}h_i^2 b_i^2\to0$ for every $\delta>0$, the minimum $\ell_1$ error at degree $S+zT$ tends to $\Phi(-z)$ without a mass constraint and $2\Phi(-z)$ with mass one, with or without nonnegativity. Under $\max_i h_i|b_i|\to0$ this condition is also necessary for the whole curve. These are paper proofs, not a lower bound for general composition.
+
 ## 8. Lean formalization
 
 The Lean 4 project in this folder, built on Mathlib, checks the results listed below. Each headline file ends with `#print axioms`, which reports only `propext`, `Classical.choice` and `Quot.sound`. There is no `sorry` and no added axiom. Conventions: a cube point is a map to `Bool`, with `true` read as $+1$. `bdeg f` is $b(f)$, the least degree of a polynomial bounded by one on the whole cube with margin $1/3$ on the promise. `udeg B f ε` is $u_\epsilon$, defined as an infimum, so $u_0$ is `udeg B f 0`. `sdeg` is $\deg_\pm$. `composition` and `wildcard` are the promises of Theorem 1, and `Nonconstant f` means that both outputs occur. All names below are in namespace `PartialComposition`.

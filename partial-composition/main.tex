@@ -17,6 +17,7 @@
 \newtheorem*{thmweighted}{Theorem 1$'$ (unequal costs on symmetric promises)}
 \newtheorem*{thmprofile}{Theorem 1$''$ (weighted rounding and composition)}
 \newtheorem*{filterbound}{Theorem 1$'''$ (classwise linear rounding)}
+\newtheorem*{lawbound}{Theorem (weighted approximation of product laws)}
 \newcommand{\E}{\mathbb E}
 \newcommand{\dom}{\operatorname{dom}}
 \title{Bounded approximate degree composes\\for partial Boolean functions}
@@ -27,6 +28,7 @@
 \begin{abstract}
 For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)b(g))$, where $b$ is constant-error approximate degree with a bound on the entire Boolean cube. For the upper bound we approximate a coordinatewise smooth rounding of a degree-$d$ polynomial to constant error in degree $O(d)$, uniformly on the whole real cube. For the lower bound we compress the spectral construction of Pednekar and Podder to the two legal output sets. A signed extension of the low-degree moments permits this compression with constant loss. As an application, for each $\epsilon>0$ we obtain partial functions of bounded approximate degree $\Omega(n^{1-\epsilon})$ with a unique constant-width certificate on every legal input, for both outputs. Without the global bound these functions have constant exact degree on the promise. Lifted by Sherstov's pattern matrix method, they give communication problems with unambiguous nondeterministic complexity $O(\log n)$ for both outputs and bounded-error quantum communication complexity $\Omega(n^{1-\epsilon})$. Allowing width $w=\exp(O((\log\log n)^2))$, we obtain linear bounded approximate degree and linear quantum communication complexity, with unambiguous cost $O(w)$. Both output indicators extend to total functions of linear approximate degree computed by polynomial-size monotone circuits of depth $O(\log\log n)$. When the global bound is dropped, exact degree on the promise composes multiplicatively, but the approximate degree of a composition is not bounded by any function of the degrees of its factors.
 For unequal positive inner costs $w_i=b(g_i)$ and arbitrary partial $f$ on $n$ bits, we bound the composition degree by $O(b_w(f)\log\log(4+n))$, where $b_w$ charges each monomial the sum of its variable costs. The loss is constant for a bounded joint profile across cost scales. The doubly logarithmic loss is necessary for a common tensor product of linear rounding maps, not known to be necessary for composition. On complete Hamming layers with arbitrary labels the hardest pair of oppositely labeled layers determines the degree up to absolute factors. Both composition bounds allow wildcards.
+For independent signs we also determine the critical weighted Fourier degree for approximation in $\ell_1$, and characterize the Gaussian transition under an infinitesimality hypothesis. Requiring mass one doubles the limiting error; requiring nonnegativity does not change it.
 \end{abstract}
 
 \section{The composition theorem}
@@ -957,11 +959,167 @@ using boundedness of $(1+t)2^{-t}$ for $t=B+1-\lambda\ge0$ and absorbing the cub
 
 The quantifier over a single tensor product matters. The theorem gives no lower bound of this order for coupled linear maps, for choosing a rounding separately for each polynomial, or for composition itself.
 
+\subsection{Which Fourier degrees approximate a product law?}\label{sec:law}
+
+The moment test above leads to a question independent of rounding. On the sign cube let $\mu$ have independent coordinates of means $b_i$, and give coordinate $i$ arbitrary cost $w_i>0$. We identify measures with densities relative to uniform measure. A Walsh character $\chi_J$ costs $w(J)=\sum_{i\in J}w_i$. Let $E(d)$ be the least $\ell_1$ error in approximating $\mu$ by a real density of Walsh degree at most $d$, meaning that all characters of cost above $d$ have zero coefficient. We allow four conventions, imposing either, both or neither of nonnegativity and mass one. The error is not divided by two. Put
+\[
+ s_i=\sqrt{1-b_i^2},\quad W=\sum_i w_i,\quad R=\sum_i w_i s_i,\quad
+ S=W-R,\qquad T^2=\sum_i w_i^2b_i^2 .
+\]
+By reflections take $b_i\ge0$. Write $\Phi$ for the standard Gaussian distribution function.
+
+\begin{lawbound}
+Under each convention, for $0<\epsilon<1$ the least degree at error at most $\epsilon$ lies in
+\[
+ \left[S-\frac{\pi T}{\sqrt{2(1-\epsilon)}},\quad S+\sqrt{4/\epsilon^2-1}\,T\right].
+\]
+For a sequence of such problems with $T>0$ put $h_i=w_i/T$. Suppose
+\begin{equation}\label{eq:lawL}
+ \sum_{h_i>\delta s_i}h_i^2b_i^2\longrightarrow0\qquad\text{for every }\delta>0.
+\end{equation}
+Then at every fixed real $z$,
+\[
+ E(S+zT)\longrightarrow
+ \begin{cases}\Phi(-z)&\text{without a mass constraint},\\
+ 2\Phi(-z)&\text{with mass one}.
+ \end{cases}
+\]
+In particular the $T$ scale is necessary even for identical fixed biases in $(0,1)$ and unit costs.
+\end{lawbound}
+
+\paragraph{A finite test.}
+Let $C(D)$ be the maximum correlation with parity under $\mu$ of a real function bounded by one of Walsh degree at most $D$. Multiplication by parity complements every support. Thus $E(d)\ge C(D)$ when $d+D<W$, by testing the difference against parity times the function. In fact without either constraint finite-dimensional norm duality gives equality with the supremum using costs strictly below $W-d$.
+
+For one sign put $a=b/(1+s)$ and $F_a(x,z)=(a+xz)/(1+axz)$, using the constant one when $a=1$. At $z=e^{iv}$ this has modulus one; for $a<1$ its absolutely convergent power series has nonnegative frequencies, with frequency at least one for dependence on $x$. For $s>0$ write
+\[
+ \phi_s(v)=\E_b[xF_a(x,e^{iv})]=\frac{s-ib^2\sin v}{s\cos v-i\sin v},\qquad
+ |\phi_s(v)-e^{isv}|\le b^2v^2/2 .
+\]
+Indeed the numerator minus $e^{isv}$ times the denominator vanishes at zero and has derivative $ib^2\cos v(e^{isv}-1)$; the denominator has modulus at least $s$. At $s=0$ the expectation is one.
+
+Let $p_A$ be the squared modulus of the unitary Fourier transform of the $L_2$-normalized cosine $\cos(\pi v/A)\mathbf 1_{|v|\le A/2}$, $A>0$. It is a probability density with second moment $\pi^2/A^2$ by Plancherel, and its transform is supported on $[-A,A]$ by autocorrelation. Take the real part of
+\[
+ \int p_A(t)e^{-itR}\prod_i F_{a_i}(x_i,e^{itw_i})\,dt .
+\]
+The norm is at most one. A support $J$ requires frequency at least $w(J)$ before centering, so this has degree at most $R+A$. Telescoping the expectation gives
+$C(R+A)\ge1-\pi^2T^2/(2A^2)$. This proves the finite lower estimate by taking $A$ strictly between the required gap and $S-d$ whenever $d$ violates the bound.
+
+For the upper bound let $u=\prod_i\sqrt{1+b_ix_i}$, so $u^2$ is the density. Under its squared Walsh coefficients the cost is a sum of independent weights with inclusion probabilities $(1-s_i)/2$, of mean $S/2$ and variance $T^2/4$. Project onto costs at most $(S+A)/2$ and normalize to a unit vector $v$. Cantelli's inequality bounds the lost squared norm by $T^2/(T^2+A^2)$. The probability density $v^2$ has degree at most $S+A$ and error at most $\|u-v\|_2\|u+v\|_2=2\sqrt{1-\langle u,v\rangle^2}$. This gives the stated estimate; $T=0$ is immediate. For these finite estimates only, one can remove deterministic coordinates from $T$ by taking their factors exactly in the upper bound and using their constant tests in the lower bound.
+
+\paragraph{A tilted version.}
+For $t\ge0$ put $v_i=\min(tw_i,\operatorname{arctanh}s_i)$, allowing infinity for the second argument. Define
+\[
+ G=\prod_i(\cosh v_i-s_i\sinh v_i),\qquad R_t=-\partial_t\log G=\sum_i w_i q_i,
+ \quad q_i=\tanh(\operatorname{arctanh}s_i-v_i)
+\]
+with $q_i=1$ at $s_i=1$. Write $k_i=q_i/s_i$ (zero at $s_i=0$), $V_t=\sum_i w_i^2(k_i-q_i^2)$. Then
+\begin{equation}\label{eq:lawtilt}
+ C(D)\le e^{tD}G,\qquad C(R_t+A)\ge e^{t(R_t-A)}G\left(1-\frac{\pi^2 V_t}{2A^2}\right).
+\end{equation}
+Indeed multiplication by a feasible function is a contraction $M$ in Walsh coordinates, zero between sets with symmetric difference of cost above $D$. Let $H$ be diagonal with entries $\sum_{i\in J}v_i$. Then $e^{-ztD}e^{zH}Me^{-zH}$ is bounded analytic in the right half-plane and contractive on its boundary, hence throughout by the bounded maximum principle applied to matrix coefficients. Evaluate at one and use $\|e^{-H}\chi_{[n]}u\|_2\|e^Hu\|_2=G$ by multiplication over coordinates.
+
+For the reverse inequality use parameter $a_i/r_i$ when $r_i=e^{-tw_i}>a_i$, and a constant one otherwise. Filter as above about $R_t$, before attenuation, retaining the complex values. As a function of a common translation of the arguments $w_i y$ by $w_i y_0$, this has norm at most one and finitely many frequencies in $[R_t-A,R_t+A]$. Attenuating frequency $\xi$ by $e^{-t\xi}$ costs norm at most $e^{-t(R_t-A)}$, by the same maximum principle after subtracting the left endpoint. This replaces $e^{iw_i y}$ by $r_i e^{iw_i y}$ inside the filter. For an active coordinate use
+\[
+ F_{a/r}(x,rz)=\frac{a(1-r^2)+(r^2-a^2)F_a(x,z)}{r(1-a^2)} .
+\]
+The local parity expectation divided by the corresponding factor of $G$ is $1-k_i+k_i\phi_{s_i}(w_i y)$; it is one on inactive coordinates. Its distance from $e^{iq_iw_i y}$ is at most $(k_i-q_i^2)w_i^2y^2/2$, using the phase estimate and the variance of a random variable taking $s_i,0$ with probabilities $k_i,1-k_i$. Integrate, rescale to norm one and take the real part. For example, for unit costs, fixed $0<b<1$ and $0<\rho<s$, this gives
+\[
+ \lim_{n\to\infty}n^{-1}\log C(\rho n)
+ =-D_{\rm KL}\left(\frac{1+\rho}2\,\middle\|\,\frac{1+s}2\right),
+\]
+using natural logarithms and binary relative entropy. Take $t=\operatorname{arctanh}s-\operatorname{arctanh}\rho$ for the upper bound and replace $\rho$ by $\rho-n^{-1/3}$ for the lower with $A=n^{2/3}$.
+
+\paragraph{Reduction for the limiting curve.}
+Choose $\delta\downarrow0$ slowly enough that the sum in \eqref{eq:lawL} is $o(\delta^2)$. Among the exceptional coordinates with $s_i\ge1/2$, set $b_i=0$: their total squared bias is $o(1)$, so the change of law is $o(1)$ in $\ell_1$ by the second moment $\prod(1+b_i^2)$ of their density. On the rest of the exceptional set replace $s_i$ by $h_i/\delta$. There $\sum(h_i/\delta)^2=o(1)$, so the sum of changes of biases is $o(1)$. In both operations the change in $S$ is $o(T)$, by $1-s_i\le b_i^2$ and Cauchy--Schwarz on the first set and $\sum h_i^2/\delta=o(1)$ on the second. The new variance is $(1+o(1))T^2$. Unbiased signs can be marginalized and restored at no cost. By squeezing at $z\pm\eta$ it suffices to handle
+$H=\max_i h_i/s_i\to0$; then $S/T\ge 1/(2H)$.
+
+\paragraph{Projection at the critical degree.}
+On a single coordinate write $u_i=\sqrt{1+b_ix_i}$ and let $A_i=s_i I-\mathrm{flip}_i$, $B_i=s_i/(1+b_ix_i)-s_i$ acting by multiplication in the latter case. In state $u_i$ both have mean zero and variance $b_i^2$. The sum $A_i+B_i$ annihilates $u_i$, with eigenvalues $0,2/s_i$. Thus
+\[
+ \left|\frac{d}{dt}\langle e^{itA_i}u_i,e^{-itB_i}u_i\rangle\right|
+ \le (2/s_i)\|(e^{itA_i}-1)u_i\|_2\|(e^{-itB_i}-1)u_i\|_2\le 2t^2 b_i^2/s_i .
+\]
+Set $K=\sum_i h_i A_i$ and $X=\sum_i X_i$, $X_i=h_i B_i$. Their spectral laws in $u$ tend to the standard Gaussian by the independent array central limit theorem: total variance one, summands bounded by $2H$. Multiplying the preceding inner products at times $h_i t$ shows $\|e^{itK}u-e^{-itX}u\|_2\to0$ for each $t$, since $\sum h_i^3b_i^2/s_i\le H$. Fourier inversion gives the same comparison for smooth compactly supported functions, hence for the indicator of $(-\infty,z]$ by the two spectral limits and Gaussian continuity. Since $K$ has Walsh eigenvalues $(2w(J)-S)/T$, the projection onto costs at most $(S+zT)/2$ differs in $L_2$ by $o(1)$ from $u\mathbf1_{X\ge-z}$. Squaring gives error $\Phi(-z)+o(1)$; normalizing the square gives $2\Phi(-z)+o(1)$.
+
+\paragraph{A bounded dual test for unequal costs.}
+We need a uniform bound on the cube, not just convergence in probability. For smooth $0\le f\le1$ compactly supported in $(-\infty,-z)$ we construct a real test of expectation $\E_\mu f(X)+o(1)$ with values in $[-o(1),1+o(1)]$ and all Walsh costs strictly above $S+zT$.
+
+Use the continuous phase $\theta_i(v)$ of $x_i F_{a_i}(x_i,e^{iv})$ starting at zero. Its derivative is $s_i/(1+b_ix_i\cos v)$. Resolving this two-valued function into its biased mean and centered parts gives
+\[
+ \theta_i(v)-s_iv=B_i L_i(v)+m_i(v),\quad
+ L_i'(v)=\frac{\cos v}{1+(b_i/s_i)^2\sin^2v},\quad L_i(0)=0,
+ \quad |m_i(v)|\le b_i^2 |v|^3/(6s_i).
+\]
+Indeed the mean derivative minus $s_i$ is $-s_i b_i^2\cos v(1-\cos v)/(1-b_i^2\cos^2v)$.
+
+Put $p_i=((h_i/H)^2,(b_ih_i/(s_iH))^2)$, whose entries sum to at most one. For each nonzero two-dimensional multi-index $\lambda$ put $d_\lambda=(1+|\lambda|)^{-3}$ and take independent $Y_\lambda$, each the difference of two independent copies of a real variable with smooth compactly supported density of finite Fisher information (for instance a normalized square of a smooth bump). Their characteristic functions are nonnegative. Write
+\[
+ U(p)=t+H\sum_{\lambda\ne0}d_\lambda Y_\lambda p^\lambda,\qquad v_i=h_i U(p_i).
+\]
+Take the real part of the average over $Y$ of
+\[
+ \frac{1}{2\pi}\int \widehat f(t)\exp\left(i\sum_i(\theta_i(v_i)-s_i v_i)\right)\,dt,
+ \qquad \widehat f(t)=\int f(y)e^{-ity}\,dy .
+\]
+The translations do not change frequencies in $t$. Before multiplication by parity, a Walsh support $J$ has frequencies at least $(w(J)-R)/T$ after centering. Fourier inversion and the support of $f$ give $w(J)<R-zT$ for every surviving term; parity takes complements. All expansions here converge absolutely for each finite cube.
+
+To check the uniform bound put $a_\lambda=\sum_i X_i p_i^\lambda$ and $\beta_\lambda=H d_\lambda a_\lambda$. Uniformly for bounded $t$, the total phase is
+\[
+ tX+\langle\beta,Y\rangle+E_0+O(H),\qquad
+ \|E_0\|_{L_2(Y)}+\sup_{\|v\|_2=1}\|\partial_v E_0\|_{L_1(Y)}\le C H\|\beta\|_2 ,
+\]
+where directions have finite support. The last $O(H)$ is the sum of the $m_i$. For the other error expand $L_i(h_i U)/h_i$ about zero. Beyond $U$ the terms are
+$c_\alpha H^{2|\alpha|}p_i^\alpha U^{2|\alpha|+1}$ with $\alpha\ne0$ and $|c_\alpha|\le C^{|\alpha|}$. This follows by integrating the power series of $\cos v/(1+(b_i/s_i)^2v^2(\sin v/v)^2)$ in the two arguments $v^2,(b_i/s_i)^2v^2$.
+
+For $l=2|\alpha|+1$, expansion of $U^l$ gives sums of
+$a_{\alpha+\lambda_1+\cdots+\lambda_l}\prod_j D_{\lambda_j}$, where $D_0=t$, $D_\lambda=Hd_\lambda Y_\lambda$ otherwise. Split according to the largest index in total degree among $\alpha,\lambda_1,\ldots,\lambda_l$, breaking ties by position. If $\alpha$ is largest the first factor is bounded by $(1+(l+1)|\alpha|)^3\|\beta\|_2/H$. Otherwise hold the other indices fixed and sum over the largest $\lambda_j$. Its $Hd_{\lambda_j}$ cancels the reciprocal weight of the combined index up to $(l+1)^3$. Orthogonality of the centered $Y_{\lambda_j}$ then bounds this sum in $L_2$ by $C(l+1)^3\|\beta\|_2$ before multiplication by the other bounded factors, since the combined indices are distinct. If this factor is differentiated, use Cauchy--Schwarz with the direction instead. All other factors sum absolutely, also when one is differentiated, since $\sum d_\lambda<\infty$. Thus polynomial factors in $l$ times a constant to the power $l$ suffice, and summing with $H^{2|\alpha|}$ gives the claimed estimate.
+
+For $\beta\ne0$ choose a finite-support unit direction $v$ with $\langle\beta,v\rangle\ge\|\beta\|_2/2$. Integrate by parts in the first copies defining $Y$ along $v$ on $e^{i\langle\beta,Y\rangle}(e^{iE_0}-1)$. The directional logarithmic derivative of their joint density has bounded $L_2$ norm by independence and finite Fisher information. The expectation has modulus at most $2(C\|E_0\|_2+\|\partial_v E_0\|_1)/\|\beta\|_2=O(H)$. At $\beta=0$ the estimate is immediate. Truncating the integrable Fourier tail therefore gives the test uniformly as
+$f(X)\E_Y e^{i\langle\beta,Y\rangle}+o(1)$. The multiplier is in $[0,1]$ and tends to one in mean since $\E_\mu\|\beta\|_2^2\le H^2\sum d_\lambda^2$. This proves the test claim. Use the Gaussian limit of $X$ and exhaust the half-line. For mass one use twice the test minus one, since the difference of the two densities integrates to zero. This proves both lower constants.\hfill$\square$
+
+\paragraph{Converse and moderate deviations.}
+Assume $\max_i h_i b_i\to0$. For any one of the four conventions, convergence to the stated curve at every fixed $z$ implies \eqref{eq:lawL}. Also, if $x\to\infty$ and $x\max_i(h_i/s_i)\to0$, then under all four conventions
+\[
+ \log E(S+xT)=-(1/2+o(1))x^2 .
+\]
+Here and below $h_i/s_i=+\infty$ for deterministic signs.
+
+We first give a smoothing estimate. Work in units of $T$ on any subset of coordinates; in this paragraph $K,u,S$ refer to that subset, $V=\sum h_i^2b_i^2\le1$, and $H=\max h_i/s_i$. Fix $0<\eta<1/8$, $B=4e^4/\eta$ and take $x\ge2$, $xH\le c$ sufficiently small in terms of $\eta$. At degree $S+(1-\eta)xT$ a probability density achieves error
+\begin{equation}\label{eq:smoothLaw}
+ O_\eta\left(\exp\bigl((-1+V/2+3\eta)x^2\bigr)\right).
+\end{equation}
+Let $m=\lceil x^2\rceil$, let $U$ sum $m$ independent uniforms on $[0,\eta x/m]$, and set $\rho(k)=\Pr((1-2\eta)x+U\le k)$. Use the square of $(1-\rho(K))u$, which fits the degree budget by spectral support. Its error before normalization is at most
+$2\E_{\rm unif}u|\rho(K)u|+\|\rho(K)u\|_2^2$; normalizing at most doubles this.
+
+For $\zeta=x+iy$, $|y|\le Bx$, we have
+\[
+ \log\E_{\rm unif}u|e^{\zeta K}u|\le V x^2/2+C V H|\zeta|^3\le(V/2+\eta)x^2 .
+\]
+Indeed put $D=(e^{\zeta h_i A_i}-1)u_i/u_i$ pointwise. Then $\|D\|_\infty\le C h_i|\zeta|/s_i$ since $u_i\ge s_i/\sqrt2$, and $\E_{\mu_i}|D|^2\le C h_i^2 b_i^2|\zeta|^2$ by spectral averaging. In $|1+D|=1+\Re D+(\Im D)^2/2+O(|D|^3)$ the two expectation corrections are
+$h_i^2b_i^2(x^2-y^2)/2$ and $h_i^2b_i^2y^2/2$, up to $O(h_i^3b_i^2|\zeta|^3)$. To see this average $e^{xh_i A_i}\cos(yh_i A_i)-1$ and $e^{2xh_i A_i}\sin^2(yh_i A_i)/2$ in state $u_i$, using reality and $|A_i|\le2$. Bound the cubic by $\|D\|_\infty\E_{\mu_i}|D|^2$ and multiply. At all $y$ Cauchy--Schwarz gives $\|e^{xK}u\|_2\le e^{2x^2}$: for $t\ge0$ the spectral log moment generating function is at most $Vt^2 e^{2Ht}/2$ by the centered Taylor bound.
+
+The transform of $e^{-xk}\rho(k)$ at $y$ is
+\[
+ \frac{e^{-\zeta(1-2\eta)x}}{\zeta}
+ \left(\frac{1-e^{-\zeta\eta x/m}}{\zeta\eta x/m}\right)^m .
+\]
+Invert and multiply by $e^{xk}$. After extracting $e^{-(1-2\eta)x^2}$, the integral of the absolute transform costs at most $2B$ on $|y|\le Bx$ and at most $(2/m)(4/(B\eta))^m$ outside, by bounding the numerator by two. The preceding bounds therefore control the first error term, and spectral Markov at $x$ controls the second, proving \eqref{eq:smoothLaw}.
+
+Suppose \eqref{eq:lawL} fails, with variance fraction at least $v>0$ on $\lambda_i=h_i/s_i>\delta_0$ along a subsequence. If some band $\delta\le h_i\le L$ retains positive variance along a further subsequence, its biases tend uniformly to zero. For each large fixed $m$, split it into $m$ groups with squared bias sum at least $c_0/m$ each. In each group use the odd sign of the difference between the law and its reflection, zero on ties. Its expectation is their total variation, at least $1-\prod s_i\ge c_1/m$ by the square-root affinity. Its uniform mean is zero. Multiply these tests by the finite parity-times-filter test on the complement with $A=2\pi T$. The band contributes at most $T/\delta$ to $S$, and each group costs at least $\delta T$ in every term. Thus at $z=m\delta-1/\delta-2\pi-1$ the error is at least $(7/8)(c_1/m)^m$, contradicting either Gaussian curve for sufficiently large fixed $m$.
+
+Otherwise take $\eta=v/32$ and $c$ from the smoothing estimate. For arbitrarily large \emph{fixed} $x$ with $c/x<\delta_0$ we can pass to a further subsequence with
+\[
+ \sum_{\lambda_i>c/x}\frac{h_i^2 b_i^2}{x\lambda_i}\le\eta/2 .
+\]
+Indeed the sum over dyadic $x$ is at most $2/c$ per row, so use more than $4/(c\eta)$ successive choices and pigeonhole. Replace all $h_i\ge c/(2x)$ by fair signs at $o(1)$ error: on bounded bands the squared bias mass vanishes and the part above $L$ contributes at most $L^{-2}$. This only decreases the center. Keep the remaining $\lambda_i>c/x$ signs exactly. They have $s_i<1/2$, so their extra cost over their center divided by $T$ is $\sum h_i s_i\le (4/3)\sum h_i^2b_i^2/\lambda_i\le\eta x$. The rest have $V\le1-v$. Applying \eqref{eq:smoothLaw} gives limiting upper error at $z=x$ at most $O_v(e^{-(1/2+v/4)x^2})$, again impossible.
+
+Finally in the moderate deviation regime apply \eqref{eq:smoothLaw} with $V=1$ and then let $\eta\downarrow0$. For the reverse bound scale costs to $T=1$, take $t=x+5$, $A=4$ in \eqref{eq:lawtilt}. All coordinates are active eventually. For $0\le u\le t$, $\Delta(u)=R-R_u$ satisfies $1\le\Delta'(u)=\sum_i h_i^2(1-q_i(u)^2)\le e^{2tH}$ by the hyperbolic tangent formula, and $V_t\le\Delta'(t)$. Thus $R_t+4<R-x$ and the log error is at least $-4t-\int_0^t u\Delta'(u)\,du+O(1)$, as required.\hfill$\square$
+
 \section{Lean formalization}\label{sec:lean}
 \sloppy
 The accompanying Lean~4 project, built on Mathlib, checks the results listed below. Every headline file ends with \texttt{\#print axioms}, which reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; there is no \texttt{sorry} and no added axiom. In the formal setting a point of the cube is a map to \texttt{Bool}, with \texttt{true} read as $+1$. \texttt{Deg x d p} says that $p$ is a polynomial of degree at most $d$ in the coordinate functions \texttt{x}. \texttt{bdeg f} is $b(f)$, defined as the least degree of a polynomial bounded by one on the whole cube with margin $1/3$ on the promise. \texttt{udeg B f $\epsilon$} is $u_\epsilon$, defined as an infimum, so $u_0$ is \texttt{udeg B f 0}. \texttt{sdeg} is $\deg_\pm$. \texttt{composition} and \texttt{wildcard} are the two promises of Theorem~\ref{th:main}, with block coordinates \texttt{blocks J}. \texttt{Nonconstant f} means that both outputs occur on the promise.
 
-Theorems~1$'$ and~1$''$ are paper proofs. For Theorem~1$'''$, \texttt{filterPack} in \texttt{FilterPack.lean} proves the common price inequality for finite option sets, including ties. The signed measure, sparse witness and application to rounding maps are paper proofs. For Theorem~2$''$, \texttt{Secret.Family.amplify\_slots} checks the transfer for a general slot decoder, charging each signed correction by its first possible degree. The new choice of decoder, moment estimates and schedule are not checked.
+Theorems~1$'$ and~1$''$ are paper proofs. For Theorem~1$'''$, \texttt{filterPack} in \texttt{FilterPack.lean} proves the common price inequality for finite option sets, including ties. The signed measure, sparse witness and application to rounding maps are paper proofs. For Theorem~2$''$, \texttt{Secret.Family.amplify\_slots} checks the transfer for a general slot decoder, charging each signed correction by its first possible degree. The new choice of decoder, moment estimates and schedule are not checked. The product-law estimates in Section~\ref{sec:law}, including the Gaussian limit and converse, are paper proofs.
 
 \begin{itemize}
 \item \emph{Theorem~\ref{th:main}, both bounds, including wildcards.} \texttt{upper} (\texttt{UpperComposition.lean}) gives one constant $C>0$ with $b(f\circ(g_i))\le C\,b(f)\max_ib(g_i)$ and the same bound for the wildcard promise, for all finite index types. \texttt{lower} (\texttt{LowerComposition.lean}) gives $C>0$ with $b(f)\min_ib(g_i)\le C\,b(f\circ(g_i))$ and the same for the wildcard promise, for a nonempty outer index type. The supporting files cover Lemma~\ref{le:tube} (\texttt{Ellipse.growth}), Lemma~\ref{le:round} (\texttt{Smooth.smooth} and \texttt{Round.sequence}, through a polynomial spline cutoff rather than Chebyshev sums of a smooth $H$), Lemma~\ref{le:dual} (\texttt{Witness.signed}, with threshold $3^{12}d$ in place of $C_{1/8}$), Lemma~\ref{le:compress} (\texttt{Spectral.coupled}, \texttt{Spectral.pair}), Lemma~\ref{le:wave} (\texttt{Evolution.lean}) and Lemma~\ref{le:extract} (\texttt{Spectral.polytorus}, \texttt{annulus\_bound}, \texttt{Spectral.extract}, through an annulus maximum-modulus bound rather than the averaging used above). The margin change uses iterates of the cubic $(3t-t^3)/2$ instead of $M_k$. \texttt{PartialComposition.lean} keeps the finite cores \texttt{ellipse}, \texttt{box\_tail}, \texttt{compression} and \texttt{recover}.
