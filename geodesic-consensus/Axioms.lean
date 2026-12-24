@@ -33,6 +33,7 @@ import Fair
 import Orbit
 import Layer
 import Expectation
+import Repairs
 
 open GeodesicConsensus
 
@@ -172,3 +173,18 @@ open GeodesicConsensus
 #print axioms warm_budget
 #check Chart.prescribe
 #print axioms Chart.prescribe
+#print axioms reverse_walk
+#print axioms reverse_changes
+#print axioms ones_opposite
+#print axioms W_reverse_le
+#print axioms deficit_opposite
+#print axioms Full.loss
+#print axioms ones_flip
+#print axioms Zig.pair
+#print axioms Band.off
+#print axioms Band.swap_order
+#print axioms Band.repair_order
+#check Band.one_loss
+#print axioms Band.one_loss
+#check Band.two_loss
+#print axioms Band.two_loss

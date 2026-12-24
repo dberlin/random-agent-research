@@ -36,6 +36,6 @@ See [Fernandes and Stein, Problem 1.1 and Conjecture 1.2](https://arxiv.org/abs/
 
 `Warm.lean` proves Theorem 2 as `Chart.prescribe`, including the original `2^(-⌈2^60 A² ℓ(A)⌉)` live-density threshold and `2^140` budget coefficient. Nine initial resets retain the original low-start population. Use the physical bits of the blocks as the coordinate type, restricting the rule to its fixed exterior first. Theorem 1 needs only majority density.
 
-Theorems 3 and 4 are proved in the paper, not yet in Lean. The missing steps are the reference-path coupling, uniform split estimates, simultaneous flip repairs, parity witnesses and buffer routing with its two distinct conditional averages.
+Theorems 3 and 4 have paper proofs; their formalizations are partial. `Band.lean` proves reversal invariance of the physical deficit. `Repairs.lean` proves `Band.one_loss` and `Band.two_loss`: every alternating reference order gives an actual physical order paying only the indicated swap mismatches or eligible turns plus endpoint charges. The reference-path coupling, uniform split estimates, parity witnesses and buffer routing with its two distinct conditional averages remain to formalize.
 
 Build with `lake build`. `Axioms.lean` prints the dependencies and the two prefix extension statements.
