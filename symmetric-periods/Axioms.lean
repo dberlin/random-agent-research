@@ -1,7 +1,7 @@
 module
 
 public import Criterion
-public import Chart
+public import Runs
 
 open SymmetricPeriods
 
@@ -49,3 +49,9 @@ open SymmetricPeriods
 #print axioms chart_capacity
 #check chart_size
 #print axioms chart_size
+#check Run.normalize
+#print axioms Run.normalize
+#check Run.aggregate
+#print axioms Run.aggregate
+#check Run.size
+#print axioms Run.size
