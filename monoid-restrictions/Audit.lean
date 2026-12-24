@@ -3,9 +3,9 @@ module
 public import Width
 public import Separators
 public import Spans
-public import ScaleChart
-public import PeriodPrice
-public import WordPacking
+public import Lists
+public import PrimeTest
+public import GrowthCost
 
 open MonoidRestrictions
 
@@ -79,3 +79,13 @@ open MonoidRestrictions
 #print axioms Physical.periodic_price
 #check Physical.scale_chart
 #print axioms Physical.scale_chart
+#check Physical.lists
+#print axioms Physical.lists
+#check Physical.periodic
+#print axioms Physical.periodic
+#check primeTest
+#print axioms primeTest
+#check primeTestA5
+#print axioms primeTestA5
+#check growth_cost
+#print axioms growth_cost
