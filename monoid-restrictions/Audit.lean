@@ -3,7 +3,10 @@ module
 public import Width
 public import Separators
 public import Spans
-public import Price
+public import Transfer
+public import PeriodPrice
+public import Digits
+public import WordPacking
 
 open MonoidRestrictions
 
@@ -65,3 +68,13 @@ open MonoidRestrictions
 #print axioms Physical.words
 #check Physical.priced
 #print axioms Physical.priced
+#check Physical.nesting
+#print axioms Physical.nesting
+#check Physical.digits
+#print axioms Physical.digits
+#check Physical.transfer
+#print axioms Physical.transfer
+#check Physical.packWords
+#print axioms Physical.packWords
+#check Physical.periodic_price
+#print axioms Physical.periodic_price
