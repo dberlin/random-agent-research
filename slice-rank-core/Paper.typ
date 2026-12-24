@@ -695,7 +695,9 @@ Finally the common probe after restoring singleton quotients lies in the union o
 
 = Formal statements
 
-The all-coordinate obstruction of Theorem 22, including its one-list variant, and the joint-rank induction of Theorem 23 are paper proofs.
+For Theorem 22, `Joint.diagonal_partition_lower` proves the diagonal lower bound for any list of nontrivial partitions, and `guard_rank` and `guard_forces` give the exact surviving rank and forced letters. The recursive construction and its attachment to the guard are paper proofs.
+
+For Theorem 23, `Joint.rank_le_mul_rank` and `rank_move` prove the projection inequalities. `pivot_charge` derives the high-slice test bound from interpolation, downward closure, local annihilation and the crossing multipliers. `prefix_bounds` and `grid_rank` prove the simultaneous induction and the sum over cells under the local grid hypotheses. `box_square` bounds the squared probe volume with integer exponents. Constructing the grids and test data from arbitrary normal relations and carrying this estimate through the general restriction theorem remain paper proofs.
 
 The accompanying Lean files use coefficient tables, lists of labelled slices and zero extension of restrictions. `SliceCore.common_spaces` proves Theorem 1. In `SliceCore.Rect`, `family` proves Theorem 2, `exact_extensions` gives the single-tensor exact rank over every extension, and `high_family` gives the nonzero-combination corollary. The common alphabet used internally is removed by pulling back to the product alphabet and projecting selected letters to their original coordinates. The formal proof of Lemma 4's needed implication (`SliceCore.relation`) works over a polynomial ring: it clears the kernel equations by elimination and cancels a determinant specializing to one. It never assumes that the ground field has enough points for polynomial interpolation.
 
