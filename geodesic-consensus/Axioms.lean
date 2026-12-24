@@ -43,6 +43,7 @@ public import EightOrigins
 public import OriginFrozen
 public import SplitMixture
 public import Reference
+public import ReferencePrice
 
 @[expose] public section
 
@@ -342,3 +343,9 @@ open GeodesicConsensus
 #print axioms Reference.uniform_split
 #check Reference.uniform_site
 #print axioms Reference.uniform_site
+#check Reference.mean_price
+#print axioms Reference.mean_price
+#check Reference.exp_price
+#print axioms Reference.exp_price
+#check Reference.exp_bill
+#print axioms Reference.exp_bill
