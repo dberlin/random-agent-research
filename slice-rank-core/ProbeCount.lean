@@ -100,7 +100,7 @@ theorem probe_count (q : ℕ) (s : Finset (ℕ × ℕ × ℕ))
     · exact ⟨0, mem_univ _, mem_extra 0 hx hy (by omega) h⟩
     · exact ⟨1, mem_univ _, mem_extra 1 hy hz (by omega) h⟩
     · exact ⟨2, mem_univ _, mem_extra 2 hz hx (by omega) h⟩
-  refine le_trans ?_ (probe_volume q (fun _ => height q) (fun _ _ _ => le_height.mp le_rfl))
+  refine le_trans ?_ (cubic_volume 8 q (fun _ => height q) (fun _ _ _ => le_height.mp le_rfl))
   apply Nat.cast_le.mpr
   refine (card_le_card cover).trans ((card_union_le _ _).trans ?_)
   rw [card_probeSimplex]

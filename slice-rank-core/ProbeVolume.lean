@@ -58,15 +58,15 @@ private theorem step_seven (x : ℝ) (hx : 0 ≤ x) :
       positivity
   linarith only [h]
 
-/-- Two midpoint sums bound the volume of one arm by `(4/35) √(8/27) q^(7/2)`. -/
-theorem probe_arm_volume (q : ℕ) (H : ℕ → ℕ → ℕ)
-    (bound : ∀ i j, 27 * H i j ^ 2 ≤ 8 * (q + 1 - (i + 1) - (j + 1)) ^ 3) :
+/-- Two midpoint sums for a general cubically bounded arm. -/
+theorem cubic_arm_volume (c q : ℕ) (H : ℕ → ℕ → ℕ)
+    (bound : ∀ i j, 27 * H i j ^ 2 ≤ c * (q + 1 - (i + 1) - (j + 1)) ^ 3) :
     ((∑ i ∈ range q, ∑ j ∈ range q, H i j : ℕ) : ℝ) ≤
-      4 / 35 * √(8 / 27) * (q : ℝ) ^ 3 * √q := by
+      4 / 35 * √((c : ℝ) / 27) * (q : ℝ) ^ 3 * √q := by
   let m (i : ℕ) := q - (i + 1)
   have cell (i j : ℕ) : (H i j : ℝ) ≤
-      √(8 / 27) * ((m i - j : ℕ) * √(m i - j : ℕ)) := by
-    have h : 27 * (H i j : ℝ) ^ 2 ≤ 8 * ((m i - j : ℕ) : ℝ) ^ 3 := by
+      √((c : ℝ) / 27) * ((m i - j : ℕ) * √(m i - j : ℕ)) := by
+    have h : 27 * (H i j : ℝ) ^ 2 ≤ c * ((m i - j : ℕ) : ℝ) ^ 3 := by
       have b := bound i j
       rw [show q + 1 - (i + 1) - (j + 1) = m i - j by unfold m; omega] at b
       exact_mod_cast b
@@ -74,7 +74,7 @@ theorem probe_arm_volume (q : ℕ) (H : ℕ → ℕ → ℕ)
     rw [mul_pow, mul_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity)]
     linarith only [h]
   let mid (n : ℕ) := ((n : ℝ) + 1 / 2) ^ 2 * √((n : ℝ) + 1 / 2)
-  have row (i : ℕ) : ∑ j ∈ range q, (H i j : ℝ) ≤ √(8 / 27) * (2 / 5 * mid (m i)) := by
+  have row (i : ℕ) : ∑ j ∈ range q, (H i j : ℝ) ≤ √((c : ℝ) / 27) * (2 / 5 * mid (m i)) := by
     refine (sum_le_sum (fun j _ => cell i j)).trans ?_
     rw [← mul_sum]
     apply mul_le_mul_of_nonneg_left _ (Real.sqrt_nonneg _)
@@ -99,22 +99,22 @@ theorem probe_arm_volume (q : ℕ) (H : ℕ → ℕ → ℕ)
   refine (sum_le_sum (fun i _ => row i)).trans ?_
   rw [← mul_sum, ← mul_sum]
   refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left outer
-    (by norm_num : (0 : ℝ) ≤ 2 / 5)) (Real.sqrt_nonneg (8 / 27))).trans_eq ?_
+    (by norm_num : (0 : ℝ) ≤ 2 / 5)) (Real.sqrt_nonneg ((c : ℝ) / 27))).trans_eq ?_
   ring
 
 /-- The core and three arms, allowing different height functions on the arms. -/
-theorem probe_volume (q : ℕ) (H : Fin 3 → ℕ → ℕ → ℕ)
-    (bound : ∀ a i j, 27 * H a i j ^ 2 ≤ 8 * (q + 1 - (i + 1) - (j + 1)) ^ 3) :
+theorem cubic_volume (c q : ℕ) (H : Fin 3 → ℕ → ℕ → ℕ)
+    (bound : ∀ a i j, 27 * H a i j ^ 2 ≤ c * (q + 1 - (i + 1) - (j + 1)) ^ 3) :
     ((Nat.choose (2 * q + 1) 3 + ∑ a, ∑ i ∈ range q, ∑ j ∈ range q, H a i j : ℕ) : ℝ) ≤
-      Nat.choose (2 * q + 1) 3 + 12 / 35 * √(8 / 27) * (q : ℝ) ^ 3 * √q := by
+      Nat.choose (2 * q + 1) 3 + 12 / 35 * √((c : ℝ) / 27) * (q : ℝ) ^ 3 * √q := by
   rw [Nat.cast_add, Nat.cast_sum]
   apply add_le_add_right
-  refine (sum_le_sum (fun a _ => probe_arm_volume q (H a) (bound a))).trans_eq ?_
+  refine (sum_le_sum (fun a _ => cubic_arm_volume c q (H a) (bound a))).trans_eq ?_
   rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
   ring
 
-#check probe_arm_volume
-#print axioms probe_arm_volume
-#check probe_volume
-#print axioms probe_volume
+#check cubic_arm_volume
+#print axioms cubic_arm_volume
+#check cubic_volume
+#print axioms cubic_volume
 end SliceCore.Block
