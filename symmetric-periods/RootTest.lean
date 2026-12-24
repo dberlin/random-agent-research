@@ -86,6 +86,25 @@ private lemma count_rounds (s : Finset K) (r : ℕ) (b : K) :
       List.count_append, single, ih]
     split <;> omega
 
+/-- Full rounds annihilate any periodic table, without a digit expansion. -/
+theorem annihilator {q p : ℕ} [Fact p.Prime] [CharP K p] {ζ : K}
+    (root : IsPrimitiveRoot ζ q) (pos : 0 < q) (b : ℕ)
+    (f : ℕ → K) (period : ∀ n, f (n + q*p^b) = f n) :
+    ∃ l : List K, l.length = q*p^b ∧ (∀ a ∈ l, a ^ q = 1) ∧ contract l f = 0 := by
+  let s := nthRootsFinset q (1 : K)
+  refine ⟨rounds s (p^b), ?_, ?_, ?_⟩
+  · rw [length_rounds, show s.card = q from root.card_nthRootsFinset]
+  · intro a ha
+    have h := List.count_pos_iff.mpr ha
+    rw [count_rounds] at h
+    exact (mem_nthRootsFinset pos _).mp (by by_contra bad; simp [bad] at h : a ∈ s)
+  · rw [action, full, ← X_pow_sub_one_eq_prod pos root,
+      sub_pow_char_pow (X^q : K[X]) 1 b, one_pow, ← pow_mul, map_sub, map_pow,
+      aeval_X, map_one]
+    funext i
+    simp only [LinearMap.sub_apply, Pi.sub_apply, shift_pow, one_apply_eq_self,
+      period, sub_self, Pi.zero_apply]
+
 /-- The chosen root occurs `r` times, all others `h` times. Both the
     polynomial test and the list witness use only fitting starts. -/
 theorem root_test {q r h m : ℕ} {ζ : K} (root : IsPrimitiveRoot ζ q) (pos : 0 < q)

@@ -1,6 +1,7 @@
 module
 
 public import PhaseBound
+public import GateExpansion
 
 open SymmetricPeriods
 
@@ -24,3 +25,7 @@ open SymmetricPeriods
 #print axioms failed_period
 #check phase_power
 #print axioms phase_power
+#check annihilator
+#print axioms annihilator
+#check periodic_gate
+#print axioms periodic_gate
