@@ -35,7 +35,7 @@ import Layer
 import Expectation
 import Repairs
 import PathTransport
-import Split
+import Settings
 
 open GeodesicConsensus
 
@@ -209,3 +209,14 @@ open GeodesicConsensus
 #print axioms Split.binary_square
 #check Split.incidence
 #print axioms Split.incidence
+
+#print axioms Settings.reference_total
+#print axioms Settings.law_nonneg
+#print axioms Settings.null_mass
+#print axioms Settings.supported
+#print axioms Settings.law_total
+#check Settings.square
+#print axioms Settings.square
+#print axioms Settings.telescope
+#check Settings.exceptional
+#print axioms Settings.exceptional
