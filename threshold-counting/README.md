@@ -36,6 +36,8 @@ Theorem 3 compresses local products by comparing continuations of smaller scope.
 
 `BudgetWidth.lean` bounds the tolerance payload and list length along the recursion, including the initial panel and singleton descendants. `BudgetPath.list_length` uses the logarithm of the reciprocal tolerance, not the binary length of its denominator.
 
+`CompiledWidth.lean` constructs the factor rows from local settings, at most `a^d` per factor for maximum alphabet size `a`. `ProductPanel.compiled_mean` and `ProductPanel.compiled_comparison` carry the signed frequency and local integer bounds through compilation and Gram descents to the fresh mean and the selector’s cross-products.
+
 Still needed for both full running-time theorems: end-to-end bit-operation bounds, including sampler construction, phase generation, operation counts and bit costs per recursive call.
 
 ## Checks

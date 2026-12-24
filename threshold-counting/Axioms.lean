@@ -21,6 +21,18 @@ import GaussianWidth
 import SelectionWidth
 import PhaseWidth
 import BudgetWidth
+import CompiledWidth
+
+#print axioms ThresholdCounting.frequency_fits
+#print axioms ThresholdCounting.ProductPanel.settings_cover
+#print axioms ThresholdCounting.ProductPanel.settings_length
+#print axioms ThresholdCounting.ProductPanel.localRows_cover
+#print axioms ThresholdCounting.ProductPanel.local_payload
+#print axioms ThresholdCounting.ProductPanel.compile_payload
+#check ThresholdCounting.ProductPanel.compiled_mean
+#print axioms ThresholdCounting.ProductPanel.compiled_mean
+#check ThresholdCounting.ProductPanel.compiled_comparison
+#print axioms ThresholdCounting.ProductPanel.compiled_comparison
 
 #print axioms ThresholdCounting.ProductPanel.BudgetPath.bounds
 #check ThresholdCounting.ProductPanel.BudgetPath.tolerance_bits
