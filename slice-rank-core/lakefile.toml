@@ -37,4 +37,4 @@ roots = ["Model", "Support", "Antichain", "Covers", "GuardFrame", "GuardEdges",
   "JointHalf", "JointFresh", "JointLog", "JointLow", "JointSlope", "JointTransfer",
   "JointToggle", "JointEnvelope", "JointAverage", "JointCube", "JointTight",
   "JointAffine", "JointGround", "JointUniform", "JointRatio", "JointPencil",
-  "JointGenericRank", "DiagonalStep"]
+  "JointGenericRank", "JointRows", "JointBinary", "DiagonalStep"]
