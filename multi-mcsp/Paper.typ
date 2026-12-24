@@ -445,6 +445,62 @@ In particular, if the function determines the graph, this class cannot preserve 
 *Formal status.* Theorem 11, including its new label construction, counting and circuit bounds, and the histogram consequence are paper proofs, not formalized in Lean.
 
 #pagebreak()
+== A decision test without recovery
+
+The preceding counting arguments assume that very few graphs give the same function. A decision reduction need not satisfy this assumption. We now force many different outputs from the _answers alone_, under restrictions on how the table is produced.
+
+*Theorem 12 (adaptive tests).* Use the coloured vertices and range of $d$ of Theorem 11 and test cover size at most $n/2+d$. Put $b=2(r-ceil(3(d-min(eta,d))/2))=n/2-3d+O(1)$. For $b>=4$ there is a family of connected properly coloured simple cubic graphs indexed by $b$ independent bits, with yes and no instances exactly the even and odd strings, respectively. Let $Y$ be a string of $M>=1$ output bits. Each bit may use a different adaptive tree of at most $p$ queries, each query an OR of literals of the $b$ bits and constants. This includes arbitrary evaluations of $F_G$ or $F_G^*$, with the next evaluation depending on the previous replies.
+
+For any collection of $K>=1$ strings let $A$ be the event that $Y$ belongs to the collection. For $1<=p<=b$,
+$ |Pr_("even")(A)-Pr_("odd")(A)| <=
+  (16p log_2(2K b/p)+9p+8log_2 M)/b . $ <query-bias>
+In particular when $p+log M=o(b)$, separating the parities requires $2^(Omega(b/p))$ different strings on each parity. This order of the logarithm is sharp: output the parities of consecutive groups of at most $p$ bits. Individual switches can be read by the pair test of Theorem 11.
+
+*The graphs.* With $r,eta$ as before put $e=min(eta,d)$, $D=d-e$, $t=floor(D/2)$, $h=D-2t$, $R=r-3t-2h$ and $b=2R$. Use a circular ladder of $b$ rungs, alternating the ordered colour pairs AB and CD. Between successive rungs, including at closure, put the parallel or crossed perfect matching according to the corresponding bit. Replace one B–A rung edge by a path from B to A whose internal vertices are the six-vertex part if present (with parameter $e$), then $t$ triangle groups and $h$ diamond pairs, with the internal matching edges of Theorem 11. With no internal vertices just keep the rung. All joins respect the colouring, and all vertices have degree three. Use the ordinary labels bijectively within each colour and the six extra labels for the optional part.
+
+Even without the designated edge, taking both its ends in an independent set empties both neighbouring rungs, leaving at most $b-1$ vertices on the ladder. Taking one on every rung is possible just for even parity: the selected side changes at every parallel step and no crossed step. In this case omit B and take A on the designated rung. For odd parity omit that rung altogether and take one vertex on each remaining rung. The inserted parts attain their separate maxima omitting their last vertices. Thus the independence number is
+$ b+3eta-e+4t+3h-[ "odd parity" ] = n/2-d-[ "odd parity" ]. $
+Each possible edge is fixed or controlled by one literal. On fixing the inputs, the edge OR, masked or not, is therefore a query of the stated kind.
+
+*Proof of @query-bias.* Read literals of each query in a fixed order up to the first true one, consulting previously inspected positions for free. Even with arbitrary initial pins and independent fair remaining bits, each query reads at most a geometric number of new bits with success probability $1/2$, in stochastic order. Its exponential moment at base $2^(1/4)$ is at most $2^(1/4)/(2-2^(1/4))<3/2$. Iterating conditionally gives $bb(E) 2^(ell/4)<=(3/2)^p$ for the new reads $ell$ of a whole row.
+
+Fix a proposed string $y$. Process rows in order. Under uniform completion of just the bits inspected, compute the probability of the claimed row answer. If it exceeds $1/2$, skip this row without imposing a condition. Otherwise evaluate the row and stop with failure if the claim is false. No running time bound on this procedure is needed. At an evaluation, Cauchy–Schwarz and concavity give
+$ bb(E) [1_{"correct"} 2^(ell/(8p))] <= sqrt(1/2 (bb(E) 2^(ell/4))^(1/p)) <= sqrt(3/4). $
+The unexamined bits are still independent fair bits at each node of this fixed-$y$ procedure. In particular no conditioning on skipped claims is allowed. Multiply the estimates down the tree. If $L$ denotes the number read when supplied the actual output, then under uniform input
+$ Pr[Y=y, L>=a] <= 2^(-a/(8p)) . $ <read-tail>
+Indeed on this event the fixed-$y$ procedure never fails.
+
+Stop the actual-output procedure after the first _completed_ row bringing its count to at least $a>0$, or at the end. Its cost is at most $a+W$, where $W$ is the maximum number read by any row starting from scratch on the same input. This comparison uses the fixed literal orders. By the moment bound and Jensen,
+$ bb(E) W <= 4(log_2 M + p log_2(3/2)). $
+Pair a uniform even input with its neighbour at a uniformly chosen bit $i$. Suppose the even input is accepted with $L<a$ and the odd one is rejected. At least one stopped procedure reads $i$. Until a read of $i$ or the first row with different answers, the two procedures have the same history, and neither has stopped early. At that row at least one claimed answer has probability at most one half. Its evaluation must read $i$ to distinguish the two inputs, even if the count passes $a$ during the row.
+
+Each inspected position pays for at most one incident edge. Dividing the sum of stopped costs over the cube by $b 2^(b-1)$ and using @read-tail for the other accepted even inputs bounds the difference by
+$ 2K 2^(-a/(8p)) + 2(a+bb(E) W)/b. $
+Interchange the parities and take $a=8p log_2(2K b/p)$. This proves @query-bias. #h(1fr) $square$
+
+*Single-output budgets.* Let the output consist of a scalar table on $1<=u=O(log n)$ inputs and optionally $v=O(log n)$ binary budget bits, each bit produced as above. A fixed budget need not be included. There are at most
+$ 2^v (s+1)(u+s)(3(u+s)^2)^s $ <small-table>
+outputs with scalar cost at most $s$: describe the gate types, parent indices and output. If the decision is correct, accept just the yes outputs of cost at most $s$. This event has zero odd probability. For $b$ linear in $n$ and $p<=n^(1-epsilon)$ with fixed $epsilon>0$, @query-bias and @small-table force a positive fraction of even strings to have cost, and hence budget, at least $c b/(p log n)$ for a sufficiently small absolute $c>0$. More generally when all budgets are $o(b/(p log n))$ the success probability on uniform switches is at most $1/2+o(1)$, even with random coins: apply the bound for each fixed seed to its accepted outputs and average.
+
+For a common budget, _every_ no graph in the domain of an exact reduction must therefore have cost above this lower bound. The cheap graph of Theorem 11 need not itself be a ladder. Suppose a circuit generating a scalar bit on all the coloured cubic graphs uses $a$ ordinary gates and at most $p$ evaluations of the edge OR or its masked version, with query arguments computed by the circuit. On that no graph the cost is at most $a+O(p sqrt(n) log^2 n)$ by substitution. Hence no such common budget works if
+$ a=o(b/(p log n)), quad p=o(n^(1/4)/log^(3/2)n) $
+and $b$ is linear. The same contradiction holds for budgets of range $o(b/(p log n))$ when their bits also obey the query bound. Without some restriction, the budget itself could encode the answer.
+
+*Constant-depth maps.* Suppose instead that all output bits are computed from adjacency by polynomial-size depth-$D$ circuits of unbounded fan-in AND and OR with literal negations, for fixed $D>=1$. Equality to any one string on the ladder has depth at most $D+1$: substitute the edge literals, dualize complemented bits and conjoin. By Håstad \[6, Corollary 3.2\], its absolute difference of conditional probabilities is at most $2^(-Omega(b/log^D n))$. Summing over the disjoint output events replaces the right side of @query-bias by
+$ K 2^(-Omega(b/log^D n)). $
+Thus for linear $b$ a correct map has scalar cost at least $c b/log^(D+1)n$ on all but a $2^(-Omega(b/log^D n))$ fraction of even strings, with $c>0$ depending on the circuit bounds. The same lower bound holds for the budget on those strings. It transfers to all but an exponentially small fraction in the same scale on odd strings: sum the correlation bound for equality to each small budget alone, of which there are polynomially many. On odd strings cost exceeds budget. This argument also gives exponentially small advantage on uniform switches at sufficiently small budgets, seed by seed.
+
+*Uniform consequence.* Suppose the deterministic map is computable in polynomial time and correct for all sufficiently large $n=2^j$ at $d=0$. Use $u=O(log n)$, fixed depth in the constant-depth model, and $p<=n^(1-epsilon)$ for fixed $epsilon>0$ in the adaptive model. With common budgets either model would give a language in $upright(E)$ requiring $2^(Omega(m))$ gates at every sufficiently large input length $m$. Indeed set $j=floor(m/L)$ for a fixed integer $L$ large enough that $u<=m$. Use a specified one-switch no graph and compute its table in time $2^(O(m))$. On an $m$-bit input return the bit addressed by its first $u$ bits. Identifying the dummy inputs with the first input cannot increase circuit size. The exponential lower bound follows from the common budget. Compare the hardness consequences in \[4\]; here only the stated graph test is used.
+
+For variable budgets in the adaptive model the same conclusion holds if the budget trees can be followed in polynomial time, including listing their query literals. Force every budget bit in turn: at each nonconstant OR fix one available literal true and follow that branch. This fixes at most $p v=o(b)$ switches. On the remaining cube the budget is constant and the query argument applies again, interchanging parities if needed. Complete to any odd string to obtain the required no graph.
+
+Even without descriptions of the budget trees it suffices that each budget bit uses $O(log n)$ queries, while the table may still use $p<=n^(1-epsilon)$. Some even string with large budget has every budget row readable from scratch with at most $k=O(log n)$ inspected bits, by the geometric moment bound and a union bound. The highest set bit alone certifies at least half that budget on fixing at most $k$ switches. A polynomial-size list hits every such fixing with odd parity. To see this, in a binary field of size $Q$ the least power of two above $b 2^(k+1)$, enumerate all $z$ and all binary linear forms $lambda$ and use the strings
+$ (lambda(z^i))_(0<=i<b). $
+The chosen monomials and the sum of all $b$ monomials are linearly independent as polynomials since $k<b$. The nonzero binary combinations exclude fewer than $Q$ field elements by the root bound. At any remaining element the evaluations are independent, so some form realizes the required bits and parity. A field presentation can be found in polynomial time by trial division of candidate binary polynomials of degree $log_2 Q$. Choose the odd list member giving the largest budget. This again gives an explicit hard table, conditionally on the reduction.
+
+These are restrictions on decision maps, not a separation for unrestricted polynomial-time reductions. Theorem 12 and its consequences are paper proofs.
+
+#pagebreak()
 = Executing the reduction and verifier
 
 *Programs.* We first write the reduction and verifier as finite expressions using constants, indexed reads, arithmetic, comparisons, Boolean operations and two bounded loops. One loop counts successful tests. The other appends one word at a time to a table. Its body can read the iteration index and earlier entries. A bound fixed before the loop clips each new entry.
@@ -462,9 +518,12 @@ In particular, if the function determines the graph, this class cannot preserve 
 *Equivalence.* A nondeterministic machine guesses a certificate and runs the compiled verifier with its length check. Every accepting run yields a valid guess, and a short accepting guess gives a run within the polynomial clock. Conversely, for any polynomial-clock machine, compose its reduction with the verifier: compute each requested input bit of the verifier by the writer and check the certificate bound against the actual output length. This proves `Multi.word_np_iff` without assuming the equivalence in the reduction.
 
 = References
+#set text(size: 9.5pt)
+#set par(leading: 0.48em)
 
 \[1\] J. Arpe and B. Manthey. #link("https://doi.org/10.4230/DagSemProc.06111.4")[_Approximability of Minimum AND-Circuits._] Dagstuhl Seminar Proceedings 06111, 2006. \
 \[2\] R. Ilango, B. Loff and I. C. Oliveira. #link("https://doi.org/10.4230/LIPIcs.CCC.2020.22")[_NP-Hardness of Circuit Minimization for Multi-Output Functions._] CCC, 2020. \
 \[3\] P. Alimonti and V. Kann. #link("https://doi.org/10.1007/3-540-62592-5_80")[_Hardness of Approximating Problems on Cubic Graphs._] CIAC, 1997. \
 \[4\] C. D. Murray and R. Williams. #link("https://doi.org/10.4086/toc.2017.v013a004")[_On the (Non) NP-Hardness of Computing Circuit Complexity._] Theory of Computing, 2017. \
-\[5\] J. H. Conway and N. J. A. Sloane. #link("https://doi.org/10.1109/TIT.1986.1057187")[_Lexicographic codes: Error-correcting codes from game theory._] IEEE Transactions on Information Theory 32 (1986), 337–348.
+\[5\] J. H. Conway and N. J. A. Sloane. #link("https://doi.org/10.1109/TIT.1986.1057187")[_Lexicographic codes: Error-correcting codes from game theory._] IEEE Transactions on Information Theory 32 (1986), 337–348. \
+\[6\] J. Håstad. #link("https://doi.org/10.1137/120897432")[_On the Correlation of Parity and Small-Depth Circuits._] SIAM Journal on Computing 43 (2014), 1699–1708.
