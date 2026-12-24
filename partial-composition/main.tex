@@ -730,8 +730,18 @@ First consider a gap threshold with boundaries $k,k+s$, oriented so $2k+s\le n$.
 \]
 On differing bits $X_i,Y_i$ we want the additional factor $Y_i-X_i$. Give each zero bit scale $\sqrt{p_i}$ and each one bit scale $1/\sqrt{p_i}$, negating the zero scale on the higher-count side. Take $p_i=1$ on the first $r$ coordinates and $p_i=cv_i$ thereafter, $c=\sqrt{r/\sum_{i>r}v_i^2}$, omitting the tail if empty. Summing over disagreements gives one. The cost is $O(M_v(r)/t)$: squared integral norms are at most $1/t$, and $b/(2(b-r)+t)\le r/t$ controls the higher side's one bits. Thus each ordinary two-layer degree is bounded by a constant times its minimized expression, proving the gap assertion and bounding $D$ by the formula.
 
-Return to the common deletion and $(*)$. On a rectangle of negative and positive strings with counts $a,b$ separated by $|b-a|\ge\delta>0$, the scalar kernel $1/(b-a)$ has Hilbert factors of squared norms $O(1/\delta)$. Indeed take a smooth function $H$ zero near zero and equal to $1/x$ for $|x|\ge1$. Since $H,H'\in L^2(\mathbb R)$, Plancherel and Cauchy--Schwarz with weight $1+\xi^2$ give $\widehat H\in L^1$. Fourier inversion of $\delta^{-1}H((b-a)/\delta)$, with square-root coefficient magnitudes and realification, gives these factors. For counts at most $2m$, use the same bit scales as above with $m$ in place of $r$, negating the positive side's zero scale. Before the scalar factor the cost is at most
-$\sum_{i\le m}v_i+c\sum_{i>m}v_i^2+2m/c=O(M_v(m))$.
+Return to the common deletion and $(*)$. Let $a,b$ be the counts of the negative and positive strings, respectively, not necessarily in increasing order. We give finite real vectors whose inner product is $1/(b-a)$ whenever $|b-a|\ge\delta>0$. Put $L=\lceil\delta/2\rceil$ and $q_j=1/(b-j)$ if $|b-j|\ge L$, zero otherwise. For $0\le j<N+L$ use the two-coordinate blocks
+\[
+ U_a(j)=\frac{\mathbf 1_{\{a\le j<a+L\}}}{L}
+ \left(1,\frac{a+L-1-j}{L}\right),\qquad
+ V_b(j)=(q_j,-Lq_jq_{j+1}).
+\]
+Since $|b-a|\ge 2L-1$, no reciprocal in the row window is cut off. Write $F_j=-(a+L-j)q_j/L$. In the window the block inner product equals $F_{j+1}-F_j$: use $q_j-q_{j+1}=-q_jq_{j+1}$ except at the last site, where the second row coordinate vanishes. Summing gives $q_a$.
+
+The row squared norm is at most $2/L$. Each column block contributes at most $2q_j^2$, and each of the two tails contributes at most $\sum_{k\ge L}k^{-2}\le L^{-2}+L^{-1}\le 2/L$ to $\sum_j q_j^2$. Scaling rows by $\sqrt2$ and columns by $1/\sqrt2$ bounds both squared norms by $4/L\le8/\delta$.
+For counts at most $2m$, use the same bit scales as above with $m$ in place of $r$, negating the positive side's zero scale. The signed sum over disagreements is $b-a$, which cancels the reciprocal. Before the scalar factor the cost is at most
+$\sum_{i\le m}v_i+c\sum_{i>m}v_i^2+2m/c\le3M_v(m)$,
+so each string costs at most $24M_v(m)/\delta$ on this rectangle.
 
 Use separate orthogonal slots for disjoint rectangles of opposite pairs, extending vectors by zero outside each side. Split at $N/2$. For comparisons within the upper half count zeros instead. Within either half, for dyadic $1\le m\le N/2$ split the available counts into bands
 \[
@@ -1121,7 +1131,9 @@ The accompanying Lean~4 project, built on Mathlib, checks the results listed bel
 
 For Theorem~1$'$, \texttt{Spectral.weighted\_adjacency} in \texttt{WeightedLower.lean} proves the adjacency lower bound for any outer promise and positive inner degrees. For real unit vectors supported on the legal negative and positive inputs respectively, the absolute bilinear form of $S_w$ is at most $192\cdot3^{12}$ times the ordinary composition degree. The proof differentiates a scalar matrix coefficient of the product evolution and uses both frequency bounds, including at degree zero.
 
-\texttt{Weighted.pair\_witness} in \texttt{WeightedPair.lean} proves the finite grouping and incidence estimate. For counts $k,k+t$ with $2k+t\le N$ it produces the groups and a nonzero vector on the lower adjacent layer. If $A$ is the ratio of the output norm to the input norm for weighted upward incidence on that vector, then $M_v(k+t)\le t(v_1+4A)$. The head estimate uses the central layers on the first $2p-1$ bits; the tail estimate uses the product vector. The transfer to grouped layers, deletion of expensive blocks, upper bound and Theorem~1$''$ remain paper proofs.
+\texttt{Weighted.formula\_lower} in \texttt{WeightedDeletion.lean} proves the full lower bound of Theorem~1$'$ for both conventions. It suffices that the layers used in the maximum have constant opposite labels; other inputs are unrestricted. The proof passes from \texttt{Weighted.pair\_witness} to disjoint groups of physical blocks, including the final remainder. The lemma \texttt{common\_deletion} proves $(*)$ simultaneously for all projected pairs with $K=3^{12}\cdot32768$. Instead of the central average the formal proof uses the legal law for all negative signs: \texttt{avg\_close} bounds the change from any other sign choice by $1/16$, leaving margin at least $1/4$ before cubic amplification.
+
+For the upper bound, \texttt{Window.rectangle\_witness} in \texttt{WeightedCauchy.lean} proves the disagreement identity and the $24M_v(m)/\delta$ cost on one rectangle. The lemma \texttt{reflectionWalk\_test} checks the averaging test under its subspace and witness hypotheses. The global rectangle estimates, construction of the phase witnesses and conversion to bounded polynomials are not yet formalized. Theorem~1$''$ remains a paper proof.
 
 For Theorem~1$'''$, \texttt{filterPack} in \texttt{FilterPack.lean} proves the common price inequality for finite option sets, including ties. The signed measure, sparse witness and application to rounding maps are paper proofs. For Theorem~2$''$, \texttt{Secret.Family.amplify\_slots} checks the transfer for a general slot decoder, charging each signed correction by its first possible degree. The new choice of decoder, moment estimates and schedule are not checked. The product-law estimates in Section~\ref{sec:law}, including the Gaussian limit and converse, are paper proofs.
 
