@@ -20,7 +20,7 @@ def raw (i : Key m n p) : Dual F (Grid m n p → F) := LinearMap.proj (key.symm 
 def indices (U : Submodule F (Grid m n p → F)) : Set (Grid m n p) :=
   {i | key i ∈ probePivots raw U}
 
-private theorem out_zero (A : AxisCut X) (B : AxisCut Y) (C : AxisCut Z)
+theorem out_zero (A : AxisCut X) (B : AxisCut Y) (C : AxisCut Z)
     (T : Grid m n p → F) (i : Grid A.size B.size C.size)
     (zero : ∀ j ≤ retained A B C i, T j = 0) : tripleMap A.out B.out C.out T i = 0 := by
   apply A.local_zero (fun a => B.out (fun b => C.out (fun c => T (a,b,c)) i.2.2) i.2.1) i.1
@@ -103,9 +103,12 @@ theorem Presentation.detect (H : Presentation S U q) (down : IsLowerSet (indices
       (show retained A B C j ≤ retained A B C i from
         ⟨A.keep.monotone le.1,B.keep.monotone le.2.1,C.keep.monotone le.2.2⟩)
       (Finset.mem_filter.mp hi).2⟩
-  obtain ⟨P,Q,R,G,interp,xy,xz,yz⟩ := H.projected A B C D fun f => by
+  obtain ⟨P,Q,R,G,expand,xy,xz,yz⟩ := H.projected A B C
+  have interp : TensorInterpolates D P Q R G := by
+    intro f
     obtain ⟨t,ht,eq⟩ := out_interpolate A B C down f
-    exact ⟨t,ht,fun i hi => eq i (Finset.mem_filter.mp hi).2⟩
+    obtain ⟨u,v,w,r,h⟩ := expand t ht
+    exact ⟨u,v,w,r,fun i j k hi => (eq (i,j,k) (Finset.mem_filter.mp hi).2).symm.trans (h i j k)⟩
   have inj : Function.Injective (fun v => fun i => raw (F := F) (m := m) (n := n) (p := p) i v) :=
     fun _ _ eq => funext fun i => congrFun eq (key i)
   obtain ⟨c,support,kill,unit⟩ := normalProbe raw inj S T bad

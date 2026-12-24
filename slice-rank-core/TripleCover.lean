@@ -32,15 +32,16 @@ private theorem mul_out (L : (Fin m → F) →ₗ[F] (Fin a → F)) (r : F) (u :
 variable {S U : Submodule F (Grid m n p → F)}
 
 theorem Presentation.projected (H : Presentation S U q)
-    (A : AxisCut H.X) (B : AxisCut H.Y) (C : AxisCut H.Z)
-    (D : Finset (Grid A.size B.size C.size))
-    (interp : ∀ f : Grid A.size B.size C.size → F, ∃ T ∈ U, ∀ i ∈ D,
-      tripleMap A.out B.out C.out T i = f i) :
+    (A : AxisCut H.X) (B : AxisCut H.Y) (C : AxisCut H.Z) :
     ∃ (P : Fin H.d → Fin A.size → Fin B.size → F)
       (Q : Fin H.h₁ → Fin A.size → Fin C.size → F)
       (R : Fin H.h₂ → Fin B.size → Fin C.size → F)
       (G : Fin H.g → Fin A.size → Fin B.size → Fin C.size → F),
-      TensorInterpolates D P Q R G ∧
+      (∀ T ∈ U, ∃ (u : Fin H.d → Fin C.size → F) (v : Fin H.h₁ → Fin B.size → F)
+          (w : Fin H.h₂ → Fin A.size → F) (r : Fin H.g → F), ∀ i j k,
+        tripleMap A.out B.out C.out T (i,j,k) =
+          (∑ l, P l i j * u l k) + (∑ l, Q l i k * v l j) +
+          (∑ l, R l j k * w l i) + ∑ l, G l i j k * r l) ∧
       (∀ i (u : Fin C.size → F), ∃ T ∈ S, tripleMap A.out B.out C.out T =
         fun t => P i t.1 t.2.1 * u t.2.2) ∧
       (∀ i (v : Fin B.size → F), ∃ T ∈ S, tripleMap A.out B.out C.out T =
@@ -67,8 +68,7 @@ theorem Presentation.projected (H : Presentation S U q)
     dsimp [O, tripleMap, R]
     simp_rw [out_mul C.out, out_mul B.out, mul_out A.out]
   refine ⟨P, Q, R, fun l i j k => O (H.G l) (i,j,k), ?_, ?_, ?_, ?_⟩
-  · intro f
-    obtain ⟨T, hT, hf⟩ := interp f
+  · intro T hT
     obtain ⟨X, Y, Z, u, v, w, r, hx, hy, hz, rfl⟩ := H.cover T hT
     have eX : O X = 0 := by
       funext t
@@ -90,8 +90,7 @@ theorem Presentation.projected (H : Presentation S U q)
       rw [map_zero]
       exact congrFun (map_zero A.out) t.1
     refine ⟨fun l => C.out (u l), fun l => B.out (v l), fun l => A.out (w l), r, ?_⟩
-    intro i j k h
-    rw [← hf _ h]
+    intro i j k
     simp only [← show O = tripleMap A.out B.out C.out from rfl, map_add, map_sum,
       map_smul, eX, eY, eZ, zero_add, xy, xz, yz, Pi.add_apply, Finset.sum_apply,
       Pi.smul_apply, smul_eq_mul]
