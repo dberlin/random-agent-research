@@ -3,7 +3,7 @@ module
 public import Width
 public import Separators
 public import Spans
-public import Words
+public import Price
 
 open MonoidRestrictions
 
@@ -63,3 +63,5 @@ open MonoidRestrictions
 #print axioms Physical.measured
 #check Physical.words
 #print axioms Physical.words
+#check Physical.priced
+#print axioms Physical.priced
