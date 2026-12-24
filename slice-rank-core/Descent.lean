@@ -15,8 +15,7 @@ variable {I V F J : Type} [Field F] [Fintype I] [Fintype V] [Nonempty V] [Fintyp
 
 /-- All scalar extractions of all extension-field witnesses fit in a single
 small ground-field space, with no separability assumption. -/
-theorem coefficient_bound (A : Finset I) (t : ℕ) (T : J → V → Table I V F)
-    (dep : ∀ j v, On A (T j v)) :
+theorem coefficient_bound (A : Finset I) (t : ℕ) (T : J → V → Table I V F) :
     Module.finrank F (Submodule.span F {y | Coefficient A t T y}) ≤
       Fintype.card J * cost (t+1) A.card := by
   obtain ⟨b, sub, spans, li⟩ := exists_linearIndependent F {y | Coefficient A t T y}
@@ -33,19 +32,13 @@ theorem coefficient_bound (A : Finset I) (t : ℕ) (T : J → V → Table I V F)
   let U (j : J) (v : V) : Table I V L := fun x => k (T j v x)
   let W (z : b) : Table I V L := fun x => i (H z x)
   have good (z : b) : On A (W z) := fun x y e => congrArg i (onH z x y e)
-  obtain ⟨P, S, size, small, keep, inside⟩ := simultaneous_over A t B M W good
+  obtain ⟨X, _, P, size, keep, inside⟩ := common_probe A t B M W good
     (fun z hz => out z ((reflect z _).mp hz))
   let R (w : b) (j : J) := ∑ v, k (r w v) • U j v
-  have active (w : b) (j : J) : On A (R w j) := by
-    intro x y he
-    simp only [R, U, Finset.sum_apply, Pi.smul_apply, dep _ _ x y he]
   have ground (w : b) (j : J) (x : I → V) : R w j x ∈ B := by
     simp only [R, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
     exact B.sum_mem fun v _ => B.mul_mem (base _) (base _)
-  rw [cost, pow_mul]
-  apply subfield_capacity B S size (fun w j => P.act A (R w j))
-    (fun w j => P.localize (Finset.Subset.refl _) (active w j))
-    (fun w j => small (Finset.Subset.refl _) (active w j))
+  apply subfield_capacity B size (fun w j => P (R w j))
     (fun w j => inside _ (ground w j))
   intro a ha hz z
   refine extract_row P (M z) (W z) (keep z) k B base (D z) (comm z) U

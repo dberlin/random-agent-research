@@ -1,0 +1,183 @@
+module
+
+public import CurvedProbe
+public import SlotRead
+public import SlotPresent
+public import SlotTransport
+public import SeparateBlocks
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+
+@[expose] public section
+noncomputable section
+namespace SliceCore.Block
+open Classical Module
+variable {I V F J : Type} [Field F] [Fintype J] {A : Finset I} {t : ℕ}
+
+/-- The finite bound of Theorem 17, before multiplying by the family size. -/
+def curvedCost (q : ℕ) : ℝ :=
+  Nat.choose (2*q+1) 3 + 12/35 * √(8/27) * (q : ℝ)^3 * √q
+
+/-- The linear map may mix coordinates of different axes. Only the image of
+actual representations, not arbitrary multipliers after restriction, matters. -/
+def Probes (A : Finset I) (V : Type) (B : Subfield F) (t b : ℕ) : Prop :=
+  ∀ {J : Type} [Fintype J] (G : J → System A V F t) (T : J → Table I V F),
+    (∀ j, On A (T j)) → (∀ j, T j ∉ (G j).space) →
+    ∃ (D : Type) (_ : Fintype D) (P : Table I V F →ₗ[F] (D → F)), Fintype.card D ≤ b ∧
+      (∀ j, P (T j) ∉ (G j).space.map P) ∧
+      ∀ U : Table I V F, (∀ x, U x ∈ B) → ∀ i, P U i ∈ B
+
+namespace TensorBasis
+variable {m n p : ℕ}
+
+private theorem changed_indices (x : Params m n p → F) (U : Submodule F (Grid m n p → F)) :
+    indices (U.map (change x)) = {i | key i ∈ probePivots (coordinates x) U} := by
+  ext i
+  change key i ∈ probePivots raw (U.map (change x)) ↔ key i ∈ probePivots (coordinates x) U
+  rw [mem_probePivots,mem_probePivots]
+  constructor
+  · rintro ⟨⟨_,u,hu,rfl⟩,ne,earlier⟩
+    exact ⟨⟨u,hu⟩,ne,earlier⟩
+  · rintro ⟨u,ne,earlier⟩
+    exact ⟨⟨change x u, u.val,u.property,rfl⟩,ne,earlier⟩
+
+/-- One product basis over the specified subfield works for all failures.
+The augmentation and the basis change take place before singleton elimination. -/
+theorem common_region (B : Subfield F) [Infinite B]
+    (s : J → Fin t → Slot m n p F) (T : J → Grid m n p → F)
+    (bad : ∀ j, T j ∉ generated (s j)) :
+    ∃ x : Params m n p → F, (∀ a, x a ∈ B) ∧ ∀ j, ∀ V ∈ generated (s j),
+      ∃ i ∈ region m n p (t+1), change x (T j) i ≠ change x V i := by
+  let U j := generated (s j) ⊔ Submodule.span F {T j}
+  obtain ⟨x,base,inj,down⟩ := common_pivots B U
+  refine ⟨x,base,fun j V hV => ?_⟩
+  obtain ⟨r,eq⟩ := transport_slots x inj (s j)
+  obtain ⟨H⟩ := present_slots r (change x (T j))
+  have lower : IsLowerSet (indices (generated r ⊔ Submodule.span F {change x (T j)})) := by
+    have d : IsLowerSet (indices ((U j).map (change x))) := by
+      rw [changed_indices]; exact down j
+    simpa only [U,Submodule.map_sup,Submodule.map_span,Set.image_singleton,eq] using d
+  have fail : change x (T j) ∉ generated r := by
+    rw [← eq]
+    rintro ⟨v,hv,h⟩
+    exact bad j (inj h ▸ hv)
+  exact H.detect lower fail rfl _ (eq ▸ Submodule.mem_map_of_mem hV)
+
+end TensorBasis
+open TensorBasis
+variable [Fintype V] [Nonempty V]
+
+theorem curved_probe (three : A.card = 3) (t : ℕ) (B : Subfield F) [Infinite B] :
+    Probes A V B t ⌊curvedCost (t+1)⌋₊ := by
+  obtain ⟨a,b,c,hab,hac,hbc,rfl⟩ := Finset.card_eq_three.mp three
+  intro J _ G T dep bad
+  let m := Fintype.card V
+  let e : Fin m ≃ V := (Fintype.equivFin V).symm
+  let base : I → V := fun _ => Classical.arbitrary V
+  let R := readThree (F := F) e a b c base
+  choose s eq using fun j => read_slots e a b c base hab hac hbc (G j) ⟨T j,dep j,bad j⟩
+  have fail (j) : R (T j) ∉ generated (s j) := by
+    rw [← eq]
+    rintro ⟨u,hu,h⟩
+    exact bad j (readThree_inj e a b c base hab hac hbc ((G j).on_space hu) (dep j) h ▸ hu)
+  obtain ⟨x,hx,detect⟩ := common_region B s (fun j => R (T j)) fail
+  let D := region m m m (t+1)
+  let P := (LinearMap.funLeft F F (Subtype.val : ↥D → Grid m m m)).comp ((change x).comp R)
+  refine ⟨↥D,inferInstance,P,?_,?_,fun U hu i => change_mem x B hx (R U) (fun _ => hu _) i⟩
+  · rw [Fintype.card_coe]
+    exact Nat.le_floor (region_card m m m (t+1))
+  · rintro j ⟨v,hv,h⟩
+    obtain ⟨i,hi,ne⟩ := detect j (R v) (by rw [← eq]; exact ⟨v,hv,rfl⟩)
+    exact ne (congrFun h.symm ⟨i,hi⟩)
+
+/-- General product compression as a probe with one scalar per supported entry. -/
+theorem product_probe [Fintype I] (A : Finset I) (t : ℕ) (B : Subfield F) [Infinite B] :
+    Probes A V B t ((t+1) ^ (degree A.card * A.card)) := by
+  intro J _ G T dep bad
+  obtain ⟨P,S,size,small,keep,inside⟩ := simultaneous_over A t B G T dep bad
+  let D := (i : ↥A) → ↥(S i.val)
+  let extend (y : D) (i : I) : V := if h : i ∈ A then (y ⟨i,h⟩).val else Classical.arbitrary V
+  let L := (LinearMap.funLeft F F extend).comp (P.act A)
+  refine ⟨D,inferInstance,L,?_,?_,fun U hu y => inside U hu (extend y)⟩
+  · unfold D
+    rw [Fintype.card_pi,pow_mul]
+    calc
+      _ ≤ ∏ _ : ↥A, (t+1) ^ degree A.card := Finset.prod_le_prod fun i _ => by
+        simpa only [Fintype.card_coe] using size i i.property
+      _ = _ := by simp
+  · rintro j ⟨v,hv,h⟩
+    have active := (G j).on_space hv
+    have he : P.act A v = P.act A (T j) := by
+      funext u
+      by_cases fit : ∀ i ∈ A, u i ∈ S i
+      · let y : D := fun i => ⟨u i,fit i i.property⟩
+        have same : ∀ i ∈ A, u i = extend y i := fun i hi => by simp [extend,hi,y]
+        exact (P.localize (Finset.Subset.refl A) active u _ same).trans ((congrFun h y).trans
+          (P.localize (Finset.Subset.refl A) (dep j) u _ same).symm)
+      · have zero (f) (onF : On A f) : P.act A f u = 0 :=
+          Classical.byContradiction fun ne => fit (small (Finset.Subset.refl A) onF u ne)
+        rw [zero v active,zero _ (dep j)]
+    exact keep j (he ▸ P.map_mem (G j) hv)
+
+/-- Per-tensor cost, taking the better finite estimate on three input axes. -/
+def cost (q r : ℕ) : ℕ :=
+  if r = 3 then min (q ^ (degree r * r)) ⌊curvedCost q⌋₊ else q ^ (degree r * r)
+
+theorem cost_three (q : ℕ) : (cost q 3 : ℝ) ≤ curvedCost q := by
+  have h : 0 ≤ curvedCost q := by unfold curvedCost; positivity
+  exact (Nat.cast_le.mpr (show cost q 3 ≤ ⌊curvedCost q⌋₊ by simp [cost])).trans (Nat.floor_le h)
+
+/-- In particular the same cost meets the integer estimate in Theorem 13. -/
+theorem cost_three_strip (q : ℕ) (hq : 0 < q) :
+    cost q 3 ≤ 3 * q^3 * Nat.sqrt (2*q) := by
+  have pairs : (2*q).choose 2 ≤ 2*q^2 := by
+    have h := Nat.choose_succ_right_eq (2*q) 1
+    rw [Nat.choose_one_right] at h
+    nlinarith [Nat.mul_le_mul_left (2*q) (Nat.sub_le (2*q) 1)]
+  have triples : (2*q+1).choose 3 ≤ 2*q^3 := by
+    have h := Nat.add_one_mul_choose_eq (2*q) 2
+    nlinarith [Nat.mul_le_mul (show 2*q+1 ≤ 3*q by omega) pairs]
+  let b := Nat.sqrt (2*q)
+  have pos : 1 ≤ b := Nat.sqrt_pos.mpr (by omega)
+  have bp : (1 : ℝ) ≤ b := by exact_mod_cast pos
+  have sq : √(q : ℝ) ≤ 2 * b := by
+    apply Real.sqrt_le_iff.mpr
+    refine ⟨by positivity,?_⟩
+    have h : 2*q < (b+1)^2 := by rw [pow_two]; exact Nat.lt_succ_sqrt (2*q)
+    have le : q ≤ (2*b)^2 := by nlinarith [Nat.pow_le_pow_left (show b+1 ≤ 2*b by omega) 2]
+    exact_mod_cast le
+  have k : √((8:ℝ)/27) ≤ 1 := Real.sqrt_le_iff.mpr ⟨by norm_num,by norm_num⟩
+  have first : ((2*q+1).choose 3 : ℝ) ≤ 2 * (q:ℝ)^3 * b :=
+    (show ((2*q+1).choose 3 : ℝ) ≤ 2 * (q:ℝ)^3 by exact_mod_cast triples).trans
+      (le_mul_of_one_le_right (by positivity) bp)
+  have second : 12/35 * √((8:ℝ)/27) * (q:ℝ)^3 * √q ≤ (q:ℝ)^3 * b := by
+    calc
+      _ ≤ 12/35 * 1 * (q:ℝ)^3 * (2*b) := by gcongr
+      _ ≤ _ := by nlinarith [show (0:ℝ) ≤ (q:ℝ)^3 * b by positivity]
+  have h := cost_three q
+  unfold curvedCost at h
+  have claim : (cost q 3 : ℝ) ≤ 3 * (q:ℝ)^3 * b := by linarith
+  exact_mod_cast claim
+
+#check cost_three_strip
+#print axioms cost_three_strip
+theorem common_probe [Fintype I] (A : Finset I) (t : ℕ) (B : Subfield F) [Infinite B] :
+    Probes A V B t (cost (t+1) A.card) := by
+  unfold cost
+  split
+  · rename_i three
+    rcases le_total ((t+1) ^ (degree A.card * A.card)) ⌊curvedCost (t+1)⌋₊ with h | h
+    · rw [min_eq_left h]; exact product_probe A t B
+    · rw [min_eq_right h]; exact curved_probe three t B
+  · exact product_probe A t B
+
+#check common_region
+#print axioms common_region
+#check curved_probe
+#print axioms curved_probe
+#check product_probe
+#print axioms product_probe
+#check cost_three
+#print axioms cost_three
+#check common_probe
+#print axioms common_probe
+end SliceCore.Block

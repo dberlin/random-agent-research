@@ -49,11 +49,7 @@ theorem envelope (T : J → Table I V F) (s : I) (t : ℕ) :
         f ∈ extendSpace g W := by
   let A := Finset.univ.erase s
   let R (j : J) := rows s (T j)
-  have dep (j : J) (v : V) : On A (R j v) := by
-    have full : On Finset.univ (T j) := fun x y e => congrArg (T j)
-      (funext fun i => e i (Finset.mem_univ _))
-    exact full.row s v
-  have cap := coefficient_bound A t R dep
+  have cap := coefficient_bound A t R
   rw [show A.card = Fintype.card I - 1 by simp [A, Finset.card_erase_of_mem]] at cap
   refine ⟨_, cap, ?_⟩
   intro E _ g c n len G H active out f mem

@@ -11,19 +11,19 @@ variable {I V F L J Z : Type} [Field F] [Field L] [Fintype V] [Fintype J] [Finty
 
 /-- Recover one scalar coefficient of a putative dependence. The quotient is over L,
 whereas the dependence and the dual rows use the smaller field B. -/
-theorem extract_row (P : Sketch A V L) (G : System A V L t) (H : Table I V L)
-    (out : P.act A H ∉ (P.image G).space) (h : F →+* L) (B : Subfield L)
+theorem extract_row {X : Type} (P : Table I V L →ₗ[L] (X → L)) (G : System A V L t) (H : Table I V L)
+    (out : P H ∉ G.space.map P) (h : F →+* L) (B : Subfield L)
     (base : ∀ x, h x ∈ B) (D : L →+ L) (comm : ∀ b ∈ B, ∀ x, D (b * x) = b * D x)
     (T : J → V → Table I V L) (c : J → L) (f : V → L)
     (mem : ∀ v, (∑ j, c j • T j v) - f v • H ∈ G.space)
     (r : Z → V → F) (z : Z) (dual : ∀ w, ∑ v, h (r w v) * D (f v) = if z = w then 1 else 0)
     (a : Z → L) (inside : ∀ w, a w ∈ B)
-    (zero : ∀ j, ∑ w, a w • P.act A (∑ v, h (r w v) • T j v) = 0) : a z = 0 := by
-  let M := (P.image G).space
-  let R (w : Z) (j : J) := P.act A (∑ v, h (r w v) • T j v)
+    (zero : ∀ j, ∑ w, a w • P (∑ v, h (r w v) • T j v) = 0) : a z = 0 := by
+  let M := G.space.map P
+  let R (w : Z) (j : J) := P (∑ v, h (r w v) • T j v)
   let u (w : Z) := ∑ v, h (r w v) * f v
-  have row (w : Z) : (∑ j, c j • R w j) - u w • P.act A H ∈ M := by
-    have e := P.map_mem G (G.space.sum_mem (t := Finset.univ) fun v _ =>
+  have row (w : Z) : (∑ j, c j • R w j) - u w • P H ∈ M := by
+    have e := Submodule.mem_map_of_mem (f := P) (G.space.sum_mem (t := Finset.univ) fun v _ =>
       G.space.smul_mem (h (r w v)) (mem v))
     simp only [smul_sub, Finset.sum_sub_distrib, Finset.smul_sum, smul_smul, map_sub,
       map_sum, map_smul] at e
@@ -37,8 +37,8 @@ theorem extract_row (P : Sketch A V L) (G : System A V L t) (H : Table I V L)
     exact Finset.sum_eq_zero fun j _ => by
       simpa only [R, Finset.smul_sum, smul_comm (c j), smul_zero] using
         congrArg (c j • ·) (zero j)
-  rw [show (∑ w, a w • ((∑ j, c j • R w j) - u w • P.act A H)) =
-      -(∑ w, a w * u w) • P.act A H by
+  rw [show (∑ w, a w • ((∑ j, c j • R w j) - u w • P H)) =
+      -(∑ w, a w * u w) • P H by
         simp only [smul_sub, Finset.sum_sub_distrib, hz, zero_sub, smul_smul,
           Finset.sum_smul, neg_smul]] at hsum
   have eq : ∑ w, a w * u w = 0 := by

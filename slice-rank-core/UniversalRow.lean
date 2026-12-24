@@ -10,9 +10,6 @@ noncomputable section
 namespace SliceCore.Block
 open Classical
 
-/-- Cost per tensor with r input axes and one output axis. -/
-def cost (q r : ℕ) : ℕ := q ^ (degree r * r)
-
 variable {I J V F : Type} [Field F] [Fintype I] [Fintype J] [Fintype V] [Nonempty V]
 
 /-- A different field, linear combination and system can witness each indispensable row. -/
@@ -51,8 +48,8 @@ theorem universal_row (T : J → Table I V F) (s : I) (X : Finset V) (t : ℕ)
     exact ⟨fun hw e' => by subst w; exact out hw, fun ne => other w
       (fun hw => ne (Subtype.ext hw.symm))⟩
   choose G diag using witness
-  have cap := row_capacity (simultaneous A t) U dep d G diag
-  rw [Fintype.card_coe, card, ← pow_mul] at cap
+  have cap := row_capacity U dep d G diag
+  rw [Fintype.card_coe, card] at cap
   exact large.not_ge cap
 
 #check universal_row

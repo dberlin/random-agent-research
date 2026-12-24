@@ -458,6 +458,52 @@ Indeed each summand without its prefactor is the midpoint value of the convex fu
 
 The region is independent of the failure. As in Section 9 the nonzero augmented minors on it survive a common specialization over the specified infinite subfield. The resulting map separates the failures simultaneously. Lemma 9 and the argument for Theorem 10 therefore give the stated bound, and the same deletion and extension steps apply. #h(1fr) $square$
 
+== Compressing the three arms together
+
+*Theorem 18.* In order four one can also use
+$ C_3(q) = 7193/24696 sqrt(8/27) q^(7/2) + O(q^3). $
+This saves a fraction $1-35965/42336$ of the leading term of Theorem 17. The new probe is linear but its outputs need not be individual entries in any product basis.
+
+*Proof.* Put $K=sqrt(8/27)$. Keep the entire cube with sides $2q$. Outside the cube orient each entry by its high axis, say the third. In the notation of Theorem 17, $Z>2q$ implies $z>q$, and the other quotient indices are at most $q$ by the pivot rectangle bound. Keeping the singleton dimensions in that proof gives
+$ Z <= c+j+r H <= 2q+H u <= 2q+K(q+1-a-b-c-x-y)^(3/2). $
+Here $2H+u^2<=2(q+1-a-b-c-x-y)$. In band $n q < Z-2q <= (n+1)q$, $n>=0$, set
+$ L=floor(q+1-(n q/K)^(2/3)). $
+Only bands with $L>=2$ matter. Every required entry satisfies
+$ a+b+c+x+y <= L, quad X+Y<=L, quad X<=L-b-c, quad Y<=L-a-c. $
+These inequalities hold also for entries introduced by undoing the quotient. In particular each band has three triangles of low coordinates, one per orientation. A system needing any part with $max(X,Y)>(1-t)L$ has two singleton dimensions summing to less than $t L$, though the pair can depend on the orientation.
+
+*What can be omitted.* Process the three triangles together, in portions whose successive unions are downward closed in both low indices. At each stage use one linear map on the current portion, common to all failures still relevant. Require injectivity only on the image of each augmented space subject to zero entries in the cube and earlier portions of this band. These are finitely many subspaces. A generic map with as many outputs as their largest dimension is injective on each: preserve a maximal minor for a basis of each image. Relevance conditions below are nested, so every system tested at a stage has been tested at all earlier stages. Thus zero probe outputs imply zero entries up through every stage needed for separation.
+
+Here is a bound on that dimension. In the third arm, at each $X>a,Y>b$ use the evaluation corrected on all three axes by the initial singleton pivots. Corrections on the high axis use only the cube. Corrections on the two low axes use only earlier or current entries. On the conditional space these are therefore tests of the current portion alone, with distinct leading entries and triangular lower terms. They annihilate the singleton cylinders. All remaining generators together give at most $3q^2$ dimensions in the test values: each free axis has at most $q$ positions per arm in a band, and the corrected free factors are evaluated at those positions. Consequently one may subtract the number of such tests from the number of entries, adding back $3q^2$ per portion. With short axes one may pad the original tables and fixed factors by zeros before starting: a representation after padding would restrict to one before padding.
+
+*The area calculation.* Normalize low coordinates and singleton dimensions by $L$, writing $a,b,c$ again for the normalized dimensions. In each unit triangle the area saved counts points above both corresponding singleton dimensions. For a lower bound increase the largest dimension until $a+b+c=1$. This preserves any constraint on the sum of the two smallest. The full saved area over the three triangles is then $(a^2+b^2+c^2)/2$.
+
+Write $w=1-max(X,Y)$ and $y=min(X,Y)$ in normalized coordinates, and let $E_t$ denote $w<t$ in all three triangles. Put
+$ e=1/(14 sqrt(12)), quad p=15e, quad m=13e, quad r=7e, quad k=m/2. $
+Use the upward closed tail
+$ D: quad w<p quad "and" quad (y>r " or " w<m). $
+Process first its complement, then $D without E_k$, then $E_t without E_(t/2)$ for $t=k,k/2,k/4,...$ . Stop when $t L<=1$, since the integer tail is then empty. The core needs only $a+b+c<=1$ before normalization. For the second portion the two smallest dimensions must sum to at most $p$, and for each subsequent shell at most $t$. These are necessary conditions for needing any entry in that tail.
+
+For the core the saved area removed with $D$ is at most $sum_(d in (a,b,c)) G(d)$, counting repetitions, where
+$ G(d)=(p-d)_+^2-2(p-m)(r-d)_+. $
+This counts the two sectors with smaller coordinate subject to $d$, ignoring the constraint on the larger coordinate. When two dimensions are below $p$, each such $G(d)$ is at most $(1/3-d)^2$ and the largest squared deviation covers both. When just one is below $p$, the excess of the full saving over $1/6$ is at least $3/4 (1/3-d)^2$. On $[0,r]$ and $[r,p]$ the difference $G(d)-3/4 (1/3-d)^2$ is convex, and at $0,r,p$ it is at most $e^2$ (at $r$ use $97>=56 sqrt(3)$). Thus the core saves at least $1/6-e^2$.
+
+For the remaining portions sort $a>=b>=c$ and put $s=b+c<=p$. On $0<=y<=w<p$ the six sectors together have saving multiplicity
+$ (1+bold(1)_(w<s))(bold(1)_(y>b)+bold(1)_(y>c)). $
+Indeed the largest dimension cannot be assigned to the smaller coordinate; if assigned to the larger coordinate it requires $w<s$. Integrating gives the saving on $E_t$, for $t<=p$:
+$ F_t=cases(t^2-t s+b^2+c^2 & "if " s<=t, (t-b)_+^2+(t-c)_+^2 & "if " s>=t). $
+For a relevant dyadic shell $s<=t$. If $s<=t/2$, subtraction gives $F_t-F_(t/2)=3t^2/4-t s/2>=t^2/2$. Otherwise replace the two positive-part squares in $F_(t/2)$ by ordinary squares to obtain the same bound. These shells save $2k^2/3$ in total, up to the final rounding.
+
+It remains to price the stepped portion. Removing $E_p without D$ subtracts $(2e+(s-m)_+)sum_(d in (b,c))(r-d)_+$ by the multiplicity formula. Subtract also $F_k<=sum_(d in (b,c))(k-d)_+^2$. The saving on $D without E_k$ is therefore at least
+$ p^2/2 + sum_(d in (b,c)) ((d-k)_+^2-2e(d-r)_+) - (s-m)_+ sum_(d in (b,c))(r-d)_+. $
+The summands in parentheses are nonnegative: for $d>=r$ each is $(d-r-e/2)^2$. If both dimensions are at least $r$, the last term vanishes; if both are at most $r$ it costs at most $e^2/4$. In the mixed case write $b=r+v,c=r-u$. When $s>m$ the excess over $p^2/2$ is at least
+$ (v-e/2)^2-(e+v-u)u = (v-(e+u)/2)^2+3/4 (u-e)^2-3/4 e^2. $
+Adding the three savings gives at least
+$ 1/6-e^2+p^2/2-3/4 e^2+2k^2/3 = 2/9+11/3136. $
+The original area is $3/2$, leaving the stated fraction.
+
+Each portion has a bounded number of straight edges. Counting lattice cells meeting these edges costs $O(L+1)$ per layer, hence $O(q^2)$ per band per portion, including the generator allowance. There are $O(sqrt(q))$ bands and $O(log(2q))$ portions per band. The omitted end of the geometric series costs only $O(1)$ per layer. The sum of the uncompressed band volumes is at most $(12K/35)q^(7/2)+O(q^3)$: integrate $3/2 (q-(z/K)^(2/3))_+^2$ over $z>=0$; using left endpoints at spacing $q$ costs at most one initial band by monotonicity. Rounding $L$ changes this by $O(q^(5/2))$. This proves the bound. The common choice over a prescribed infinite subfield follows by keeping one separating augmented minor per failure in the composite map, as in Theorem 17. #h(1fr) $square$
+
 = Formal statements
 
 The accompanying Lean files use coefficient tables, lists of labelled slices and zero extension of restrictions. `SliceCore.common_spaces` proves Theorem 1. In `SliceCore.Rect`, `family` proves Theorem 2, `exact_extensions` gives the single-tensor exact rank over every extension, and `high_family` gives the nonzero-combination corollary. The common alphabet used internally is removed by pulling back to the product alphabet and projecting selected letters to their original coordinates. The formal proof of Lemma 4's needed implication (`SliceCore.relation`) works over a polynomial ring: it clears the kernel equations by elimination and cancels a determinant specializing to one. It never assumes that the ground field has enough points for polynomial interpolation.
@@ -476,7 +522,9 @@ In `SliceCore.Block`, `simultaneous_over` proves the subfield version of Lemma 8
 
 For Theorem 13, `SliceCore.Block.PairTests.separates` handles the singleton quotients and `three_width` proves simultaneous product compression to width $q floor(sqrt(2q))$ over a prescribed infinite subfield. `FullPair.pencil_iff` and `pencil_count` give the pencil solution and equation rank. `rank_tail_sum_of_grid` proves the summation in Theorem 16 given the two pointwise inequalities.
 
-For Theorem 17, `normalProbe` constructs the separating equation on the augmented pivots, and `pivotRestriction_surjective` proves interpolation. `generic_grid` maximizes finitely many polynomial matrix ranks over a prescribed infinite subfield. `MaximalTests.lower` transports a pivot under an involution of the rows realized by a parameter change. `Interpolates.arm` derives the support inequality from interpolation on a downward closed pivot fibre and annihilation of the local pair generators. `probe_count` bounds any finite set of positive triples in the three regions, including the simplex. Applying the generic tests to the tensor quotients and transferring the sharper counts to the box and factor statements remain paper arguments. Lean proves Theorems 7 and 10–12 with the original recurrence, not the improved upper bounds. The lower bounds of Theorems 14–16 are also paper proofs.
+For Theorem 17, `TensorBasis.common_pivots` chooses a single invertible product basis over the specified infinite subfield, using maximal ranks rather than indeterminates. `TensorBasis.Presentation.detect` separates a target from the generated space on the curved region. It interpolates on the raw pivots before applying triangular singleton corrections; `TensorInterpolates.arms` gives all three orientations. `TensorBasis.read_slots`, `transport_slots` and `present_slots` pass from arbitrary systems through the change of basis to this presentation. `curved_probe` proves simultaneous separation with the finite count of Theorem 17.
+
+The cost in `nested`, `uniform_factors`, `rigid_sections` and `trace_lift` is the smaller of the original recurrence and the rounded Theorem 17 bound in order four. `cost_three` and `cost_three_strip` give the estimates of Theorems 17 and 13 respectively. The latter follows numerically from the stronger probe, without formalizing the separate three-strip argument. The improved upper bounds and constructions in Theorems 14–16 and the conditional compression in Theorem 18 remain paper proofs.
 
 #heading(numbering: none)[References]
 

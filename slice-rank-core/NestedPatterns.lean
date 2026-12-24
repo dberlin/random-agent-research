@@ -29,6 +29,29 @@ private theorem descend (T : J → (∀ i, X i) → F) (q : ℕ)
   rw [eq, both] at step
   exact (ha E g c l (Nat.lt_succ_of_lt hl) p).trans step
 
+private theorem le_cost (q r : ℕ) (hr : 0 < r) : q ≤ cost q r := by
+  have pos : 0 < degree r * r := by
+    obtain ⟨n,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hr.ne'
+    rw [degree]
+    positivity
+  have power := Nat.le_self_pow pos.ne' q
+  unfold cost
+  split
+  · refine le_min power (Nat.le_floor ?_)
+    have count : q ≤ (2*q+1).choose 3 := by
+      rw [← card_probeSimplex]
+      let f := fun i : ℕ => (i+1,1,1)
+      have inj : Function.Injective f := fun i j e => Nat.succ.inj (congrArg Prod.fst e)
+      have sub : (Finset.range q).image f ⊆ probeSimplex (2*q+1) := by
+        intro p hp
+        obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp hp
+        have := Finset.mem_range.mp hi
+        exact mem_probeSimplex.mpr ⟨by omega,by omega,by omega,by omega⟩
+      simpa only [Finset.card_image_of_injective _ inj,Finset.card_range] using Finset.card_le_card sub
+    unfold curvedCost
+    exact (Nat.cast_le.mpr count).trans (le_add_of_nonneg_right (by positivity))
+  · exact power
+
 /-- The same increasing boxes preserve all ordered patterns and all truncated ranks. -/
 theorem nested [Nonempty J] (T : J → (∀ i, X i) → F) (hi : 2 ≤ Fintype.card I) :
     ∃ S : ℕ → ∀ i, Finset (X i), Monotone S ∧ ∀ q,
@@ -48,11 +71,7 @@ theorem nested [Nonempty J] (T : J → (∀ i, X i) → F) (hi : 2 ≤ Fintype.c
       rw [Finset.card_univ]
       have h : Fintype.card (X i) ≤ N := Finset.single_le_sum
         (f := fun i => Fintype.card (X i)) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
-      have pos : 0 < degree (Fintype.card I - 1) * (Fintype.card I - 1) := by
-        obtain ⟨r, e⟩ := Nat.exists_eq_succ_of_ne_zero (show Fintype.card I - 1 ≠ 0 by omega)
-        rw [e, degree]
-        positivity
-      exact (h.trans hq).trans ((Nat.le_self_pow (Nat.ne_of_gt pos) q).trans
+      exact (h.trans hq).trans ((le_cost q (Fintype.card I - 1) (by omega)).trans
         (Nat.le_mul_of_pos_left _ Fintype.card_pos))
     · intro E _ g c l hl p
       have full (U : (∀ i, X i) → E) : Rect.keep (fun _ => Finset.univ) U = U := by

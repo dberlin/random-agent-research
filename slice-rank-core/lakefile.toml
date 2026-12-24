@@ -23,4 +23,6 @@ roots = ["Model", "Support", "Antichain", "Covers", "GuardFrame", "GuardEdges",
   "PairKernel", "FourList", "FrameKernel", "RankSum", "PencilLine", "FourRows", "FourPattern",
   "FourSharp", "StripQuotient", "PairTests", "ColumnWidth", "SubfieldDirection", "ThreeWidth",
   "ProbeShape", "FibreCharge", "PivotGrid", "ProbeFibre", "ProbeVolume", "ProbeCount",
-  "GenericGrid", "NormalProbe", "PivotDescent"]
+  "GenericGrid", "NormalProbe", "PivotDescent", "TensorBasis", "TensorPivots", "TensorArm",
+  "PivotSlab", "ProbeQuotient", "AxisComplement", "TripleCover", "TripleError", "CurvedProbe",
+  "TensorSlot", "SlotRead", "SlotPresent", "SlotTransport", "CommonProbe"]

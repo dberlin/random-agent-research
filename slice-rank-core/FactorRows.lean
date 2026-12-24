@@ -70,8 +70,8 @@ theorem factor_cap (T : J → Table I V F) (s : I) (t : ℕ) (Z : Type) [Fintype
       funext x
       simp [U, Finset.sum_apply]
     rw [eq, reflect, diag]
-  have cap := row_capacity (simultaneous A t) U dep (fun z j => e (c z j)) B lifted
-  rw [card, ← pow_mul] at cap
+  have cap := row_capacity U dep (fun z j => e (c z j)) B lifted
+  rw [card] at cap
   exact cap
 
 #check factor_cap
