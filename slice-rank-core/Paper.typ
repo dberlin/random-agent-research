@@ -443,7 +443,9 @@ In `SliceCore.Block`, `simultaneous_over` proves the subfield version of Lemma 8
 
 `SliceCore.Block.Rectangular.trace_lift` proves Theorem 12. A factor in `LocalFactors` is written on the ambient product and may use only its named coordinates. The hypothesis tests the sum only on the retained box. A factor given just on its own subbox can be represented by setting it to zero elsewhere. The conclusion fixes its values whenever its own coordinates are retained.
 
-For Theorem 13, `SliceCore.Block.sqrt_test` proves the low-rank functional representation on a matrix space over an infinite field. `FullPair.isolated_rows` constructs a basis of output rows with separating probes over every field. `FullPair.pair_kernel` supplies a nonzero test killing the prescribed singleton and pair generators, and `unpack` and `Frame.pack` prove the two batching identities. The complete bounds of Theorems 13–16 are paper proofs. Lean proves the general bounds of Theorems 7 and 10–12 with the original recurrence, not the improved exponents.
+`SliceCore.Block.FullPair.four_sharp_lower` proves both lower bounds of Theorem 13 over every field. For $s>=1$ and $q>=4$, the same family forces at least $s q^3 floor(sqrt(q))/16384$ output coordinates and that many dimensions in the common factor space. The box need only preserve one list on each tensor. `realizes_iff` identifies the row description with the prescribed bipartitions, and `all_indicators` gives the essential coordinate factors.
+
+For the upper bound `SliceCore.Block.sqrt_test` proves the matrix test over an infinite field. `FullPair.pencil_iff` and `pencil_count` give the pencil solution and equation rank. `rank_tail_sum_of_grid` proves the summation in Theorem 16 given the two pointwise inequalities. The improved upper bounds and the lower bounds in Theorems 14–16 remain paper proofs. Lean proves Theorems 7 and 10–12 with the original recurrence.
 
 #heading(numbering: none)[References]
 
