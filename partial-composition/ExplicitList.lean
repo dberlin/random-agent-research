@@ -68,7 +68,7 @@ def flatten (r k t m : ℕ) : Family.Bits (Fin r) (Fin k) (Fin t) (Fin m) ≃ Fi
 def next (P : Printed a) (r k t m : ℕ) [NeZero m] : Printed (r*k*(t*m)) where
   L := P.L × Fin k × Fin t
   W := Family.Witness P.L P.W (Fin r) (Fin k) (Fin t) (Fin m)
-  family := (P.family.expand (Fin r) (Fin t) (digits m k)).remap (flatten r k t m)
+  family := (P.family.expand (Fin r) (fun a : Fin t → Fin m => ∑ i,a i) (digits m k)).remap (flatten r k t m)
 
 theorem next_width (P : Printed a) (r k t m : ℕ) [NeZero m] :
     (P.next r k t m).width=P.width*(k*t) := by

@@ -62,42 +62,50 @@ theorem expansion (μ ν : I → Ω → ℝ) (p : (I → Ω) → ℝ) :
   apply sum_congr rfl; intro x _; rw [← mul_sum]; congr 1
   simp only [e]; rw [← prod_add (fun i => ν i (x i)) (fun i => μ i (x i))]; simp [add_comm]
 
-theorem cancels (μ ν : I → Cube B → ℝ) (S : Finset I) (l : d<S.card)
-    (v : ∀ i,∑ z,ν i z=0) (p : Cube (I × B) → ℝ) (h : Deg (ordinary _).coord d p) :
+/-- A signed correction must spend at least `r` degrees in its own slot. -/
+def Vanishes (ν : Cube B → ℝ) (r : ℕ) :=
+  ∀ n, n < r → ∀ f, Deg (ordinary B).coord n f → ∑ z, ν z * f z = 0
+
+theorem vanishes_one (ν : Cube B → ℝ) (v : ∑ z,ν z=0) : Vanishes ν 1 := by
+  intro n l f h
+  have w : ∃ b,∀ z,f z=b := by
+    apply h.by_var (fun j q => j<1 → ∃ b,∀ z,q z=b) _ _ _ _ l
+    · exact fun a _ => ⟨a,by simp⟩
+    · intro j a b u v e; obtain ⟨c,m⟩ := u e; obtain ⟨d,n⟩ := v e; exact ⟨c+d,by simp [m,n]⟩
+    · intro j a u i e; omega
+    · intro j k a u e l; exact u (by omega)
+  obtain ⟨b,a⟩ := w
+  simp only [a,← sum_mul,v,zero_mul]
+
+theorem cancels {r : ℕ} (μ ν : I → Cube B → ℝ) (S : Finset I) (l : d<S.card*r)
+    (v : ∀ i,Vanishes (ν i) r) (p : Cube (I × B) → ℝ) (h : Deg (ordinary _).coord d p) :
     mean (chooseRows μ ν S) (fun x => p (joint x))=0 := by
   apply factor p h (fun f => mean (chooseRows μ ν S) f=0)
   · intro u v a b; rw [mean_add,a,b,zero_add]
   intro c n f e t; rw [disjoint_mean]
-  obtain ⟨i,r,g⟩ : ∃ i ∈ S,n i=0 := by
+  obtain ⟨i,hi,g⟩ : ∃ i ∈ S,n i<r := by
     by_contra! a
-    have k : ∑ i ∈ S,1≤∑ i ∈ S,n i := sum_le_sum fun i j => Nat.one_le_iff_ne_zero.mpr (a i j)
-    simp only [sum_const,smul_eq_mul,mul_one] at k
+    have k : ∑ _i ∈ S,r≤∑ i ∈ S,n i := sum_le_sum a
+    simp only [sum_const,smul_eq_mul] at k
     exact (not_le_of_gt l) (k.trans ((sum_le_univ_sum_of_nonneg (fun _ => Nat.zero_le _)).trans e))
-  have w : ∃ b,∀ z,f i z=b := by
-    have z := t i; rw [g] at z
-    apply z.by_var (fun j q => j=0 → ∃ b,∀ z,q z=b) _ _ _ _ rfl
-    · exact fun a _ => ⟨a,by simp⟩
-    · intro j a b u v e; obtain ⟨c,m⟩ := u e; obtain ⟨d,n⟩ := v e; exact ⟨c+d,by simp [m,n]⟩
-    · intro j a u i e; omega
-    · intro j k a u l e; exact u (by omega)
-  obtain ⟨b,a⟩ := w
-  rw [prod_eq_zero (mem_univ i) (by simp only [chooseRows,ite_eq_left r,a,← sum_mul,v,zero_mul]),mul_zero]
+  rw [prod_eq_zero (mem_univ i) (by simp only [chooseRows,ite_eq_left hi,v i _ g _ (t i)]),mul_zero]
 
-theorem sparse_bound (μ ν : I → Cube B → ℝ) {δ : ℝ} {k : ℕ} (l : 0≤δ)
+theorem sparse_bound (μ ν : I → Cube B → ℝ) {δ : ℝ} {k r : ℕ} (l : 0≤δ) (hr : 0<r)
     (a : ∀ i x,0≤μ i x) (b : ∀ i,∑ x,μ i x=1) (c : ∀ i x,μ i x≠0 → weight x≤k)
-    (v : ∀ i,∑ z,ν i z=0) (e : ∀ i,∑ z,|ν i z|≤δ)
+    (v : ∀ i,Vanishes (ν i) r) (e : ∀ i,∑ z,|ν i z|≤δ)
     (p : Cube (I × B) → ℝ) (h : Deg (ordinary _).coord d p)
-    (u : ∀ x,weight x ≤ Fintype.card I*k+d*Fintype.card B → |p x|≤1) :
+    (u : ∀ x,weight x ≤ Fintype.card I*k+d/r*Fintype.card B → |p x|≤1) :
     |mean (fun i z => μ i z+ν i z) (fun x => p (joint x))-mean μ (fun x => p (joint x))|≤
       (1+δ)^Fintype.card I-1 := by
   rw [expansion]; apply (abs_sum_le_sum_abs ..).trans
   have y : (1+δ)^Fintype.card I-1=∑ S ∈ (univ : Finset I).powerset.erase ∅,∏ _ ∈ S,δ := by
     rw [sum_erase_eq_sub (by simp),← prod_one_add]; simp
   rw [y]; apply sum_le_sum; intro S _
-  by_cases t : d<S.card
+  by_cases t : d<S.card*r
   · rw [cancels μ ν S t v p h,abs_zero]; positivity
+  have paid := (Nat.le_div_iff_mul_le hr).mpr (not_lt.mp t)
   let W := chooseRows μ ν S
-  have g (x : I → Cube B) (q : ∏ i,W i (x i)≠0) : weight (joint x) ≤ Fintype.card I*k+d*Fintype.card B := by
+  have g (x : I → Cube B) (q : ∏ i,W i (x i)≠0) : weight (joint x) ≤ Fintype.card I*k+d/r*Fintype.card B := by
     have r : weight (joint x)=∑ i,weight (x i) := by
       unfold weight; rw [Fintype.sum_prod_type]; apply sum_congr rfl; intro i _
       apply sum_congr rfl; intro j _; unfold joint; rfl
@@ -109,7 +117,7 @@ theorem sparse_bound (μ ν : I → Cube B → ℝ) {δ : ℝ} {k : ℕ} (l : 0�
         · rw [ite_eq_right h,add_zero]; apply c i; simpa [W,chooseRows,h] using prod_ne_zero_iff.mp q i (mem_univ _)
       _ ≤ _ := by
         rw [sum_add_distrib,← sum_filter,filter_mem_eq_inter,univ_inter]
-        simp only [sum_const,smul_eq_mul,card_univ]; exact Nat.add_le_add_left (Nat.mul_le_mul_right _ (by omega)) _
+        simp only [sum_const,smul_eq_mul,card_univ]; exact Nat.add_le_add_left (Nat.mul_le_mul_right _ paid) _
   apply (abs_sum_le_sum_abs ..).trans
   calc
     _ ≤ ∑ x : I → Cube B,∏ i,|W i (x i)| := by
@@ -124,6 +132,8 @@ theorem sparse_bound (μ ν : I → Cube B → ℝ) {δ : ℝ} {k : ℕ} (l : 0�
       · simpa only [W,chooseRows,ite_eq_left h] using e i
       · simp only [W,chooseRows,ite_eq_right h,abs_of_nonneg (a i _),b,le_refl]
 
+#check sparse_bound
+#print axioms cancels
 #print axioms sparse_bound
 end
 end PartialComposition.Secret

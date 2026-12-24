@@ -62,41 +62,43 @@ theorem product_margin {U : Bool → Prop} {a : ℝ} (μ : I → Ω → ℝ) (p 
 variable (F : Family I L W) [Nonempty T]
 
 set_option maxHeartbeats 900000 in
-theorem Family.amplify (w : Option I → K → A) (inj : Function.Injective w)
-    (q : F.Hard (Fintype.card R) d (1/3)) (l : 0<n) (e : 0<δ)
-    (v : 128*Fintype.card (R × K)*δ≤1)
-    (mix : (Fintype.card A:ℝ)^2*((Fintype.card A:ℝ)*bias (3*n))⁻¹^Fintype.card T ≤ δ^2)
-    (budget : Fintype.card (R × K)*Fintype.card T+d*n*Fintype.card (T × A)≤θ) :
-    (F.expand R T w).Hard θ (d*n) (1/3) := by
+omit [AddCommGroup A] [Nonempty T] in
+/-- Amplify using any symbol decoder, paying for a full slot only after `r`
+degrees have been spent there. The decoder need not be additive. -/
+theorem Family.amplify_slots {S : Type} [DecidableEq S] {r : ℕ}
+    (decode : (T → A) → S) (w : Option I → K → S) (inj : Function.Injective w)
+    (q : F.Hard (Fintype.card R) d (1/3)) (l : 0<n) (hr : 0<r)
+    (base u : S → Cube (T × A) → ℝ)
+    (pos : ∀ s z,0≤base s z) (mass : ∀ s,∑ z,base s z=1)
+    (good : ∀ s z,base s z≠0 → ∃ a,decode a=s ∧ z=single a)
+    (low : ∀ s,Vanishes (u s) r) (norm : ∀ s,∑ z,|u s z|≤δ)
+    (equal : ∀ s t f,Deg (ordinary _).coord (3*n) f →
+      ∑ x,(base s x+u s x)*f x=∑ x,(base t x+u t x)*f x)
+    (e : 0≤δ) (v : (1+δ)^Fintype.card (R × K)-1≤1/32)
+    (budget : Fintype.card (R × K)*Fintype.card T+d*n/r*Fintype.card (T × A)≤θ) :
+    (F.expand R decode w).Hard θ (d*n) (1/3) := by
   intro D p h a b; by_contra! m
-  choose u norm corr using fun s : A => correction (T:=T) (show 0<3*n by omega) s e mix
-  let μ := fun s x => base s x+u s x
-  have zero (s : A) : ∑ x,u s x=0 := by
-    have k := corr s _ (Deg.constant 1)
-    simp only [mul_one,sum_add_distrib,mass,common_one] at k; linarith
-  have equal (s t : A) (f : Row T A → ℝ) (l : Deg (ordinary _).coord (3*n) f) :
-      ∑ x,μ s x*f x=∑ x,μ t x*f x := (corr s f l).trans (corr t f l).symm
   have eq : @univ (Row T A) (inferInstance : Fintype (Row T A)) =
       @univ (Cube (T × A)) (by letI : DecidableEq (T × A) := Classical.typeDecidableEq _; infer_instance) := by
     ext; simp
-  obtain ⟨P,r,j⟩ := shuffle_degree w μ (D:=3*n) (by
-    intro a b f g; have q := equal a b f g; rw [eq] at q; exact q) p h (by omega)
-  have B : Fintype.card (R × K)*Fintype.card T+D*Fintype.card (T × A)≤θ :=
-    le_trans (Nat.add_le_add_left (Nat.mul_le_mul_right _ m.le) _) budget
+  simp only [eq] at mass norm equal
+  let μ := fun s x => base s x+u s x
+  obtain ⟨P,deg,j⟩ := shuffle_degree w μ (D:=3*n) equal p h (by omega)
+  have B : Fintype.card (R × K)*Fintype.card T+D/r*Fintype.card (T × A)≤θ :=
+    le_trans (Nat.add_le_add_left (Nat.mul_le_mul_right _ (Nat.div_le_div_right m.le)) _) budget
   have t (x : Cube I) (kx : weight x≤Fintype.card R) : Margin (F.Unique x) (1/32) (P x) := by
     obtain ⟨y,c⟩ := pack x kx
     rw [j x y c,shuffled]; simp only [mul_comm (uni (Equiv.Perm R))]
     apply average_margin _ _ (fun _ => by unfold uni; positivity) uniform; intro σ _
     let s := fun i : R × K => w (y (σ i.1)) i.2
-    let W := fun i => base (T:=T) (s i)
-    have v' := sparse_bound W (fun i => u (s i)) (by positivity : 0≤2*δ)
-      (fun i => base_pos _) (fun i => by have y := mass (T:=T) (s i); rw [eq] at y; exact y) (k:=Fintype.card T) (by
+    let W := fun i => base (s i)
+    have v' := sparse_bound W (fun i => u (s i)) e hr
+      (fun i => pos _) (fun i => mass _) (k:=Fintype.card T) (by
         intro i z k; obtain ⟨a,_,rfl⟩ := good (s i) z k; exact (weight_one a).le)
-      (fun i => by have y := zero (s i); rw [eq] at y; exact y)
-      (fun i => by have y := norm (s i); rw [eq] at y; exact y) p h (fun z l => a z (l.trans B))
-    apply perturb _ (v'.trans (accumulation e v))
+      (fun i => low _) (fun i => norm _) p h (fun z l => a z (l.trans B))
+    apply perturb _ (v'.trans v)
     let _ : Fintype (Row T A) := by letI : DecidableEq (T × A) := Classical.typeDecidableEq _; infer_instance
-    apply product_margin W _ (fun i => base_pos _) (fun i => by have y := mass (T:=T) (s i); rw [eq] at y; exact y)
+    apply product_margin W _ (fun i => pos _) (fun i => mass _)
     intro z k
     choose α sum eq using fun i => good (s i) (z i) (k i)
     rw [show z=(fun i => single (α i)) from funext eq]
@@ -105,12 +107,12 @@ theorem Family.amplify (w : Option I → K → A) (inj : Function.Injective w)
       change ∑ i,weight (single (α i))≤θ
       simp only [weight_one,sum_const,smul_eq_mul,card_univ]; omega
     refine ⟨by rw [add_zero]; exact a _ sz,?_⟩
-    intro j l; rw [sub_zero]; exact b _ sz j (F.expand_unique inj (c.permute σ) l α sum)
+    intro j l; rw [sub_zero]; exact b _ sz j (F.expand_unique decode inj (c.permute σ) l α sum)
   let Z := fun x => P x/(33/32)
   have y (x) (l : weight x≤Fintype.card R) : |Z x|≤1 := by
     have k := abs_le.mp (t x l).1; unfold Z; rw [abs_le]; constructor <;> linarith
   have a' : d≤3*(D/(3*n)) := by
-    apply q _ (fun x => cubic (Z x)) ((iter_deg (r.div (33/32)) 1).mono (by rw [pow_one]))
+    apply q _ (fun x => cubic (Z x)) ((iter_deg (deg.div (33/32)) 1).mono (by rw [pow_one]))
     · exact fun x e => preserves (y x e) 1
     intro x e b g
     have k := (t x e).2 b g; have j := abs_le.mp (y x e)
@@ -123,6 +125,27 @@ theorem Family.amplify (w : Option I → K → A) (inj : Function.Injective w)
     _ = D/(3*n)*(3*n) := by ring
     _ ≤ _ := Nat.div_mul_le_self _ _
 
+theorem Family.amplify (w : Option I → K → A) (inj : Function.Injective w)
+    (q : F.Hard (Fintype.card R) d (1/3)) (l : 0<n) (e : 0<δ)
+    (v : 128*Fintype.card (R × K)*δ≤1)
+    (mix : (Fintype.card A:ℝ)^2*((Fintype.card A:ℝ)*bias (3*n))⁻¹^Fintype.card T ≤ δ^2)
+    (budget : Fintype.card (R × K)*Fintype.card T+d*n*Fintype.card (T × A)≤θ) :
+    (F.expand R (fun a : T → A => ∑ i,a i) w).Hard θ (d*n) (1/3) := by
+  choose u norm corr using fun s : A => correction (T:=T) (show 0<3*n by omega) s e mix
+  have eq : @univ (Row T A) (inferInstance : Fintype (Row T A)) =
+      @univ (Cube (T × A)) (by letI : DecidableEq (T × A) := Classical.typeDecidableEq _; infer_instance) := by
+    ext; simp
+  refine F.amplify_slots (fun a : T → A => ∑ i,a i) w inj q l (r:=1) (by decide) base u base_pos mass good ?_ norm ?_
+    (by positivity) (accumulation e v) (by simpa using budget)
+  · intro s; apply vanishes_one
+    have k := corr s _ (Deg.constant 1)
+    simp only [mul_one,sum_add_distrib,mass,common_one] at k
+    have zero : ∑ x,u s x=0 := by linarith
+    rw [eq] at zero; exact zero
+  · exact fun s t f g => (corr s f g).trans (corr t f g).symm
+
+#check Family.amplify_slots
+#print axioms Family.amplify_slots
 #print axioms Family.amplify
 end
 end PartialComposition.Secret

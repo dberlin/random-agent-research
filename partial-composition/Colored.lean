@@ -92,19 +92,19 @@ theorem remap_hard {J : Type} [Fintype J] {d θ θ' : ℕ} {m : ℝ} (h : F.Hard
 abbrev Witness (L W R K T A : Type) := W × (L → R) × (L → K → T → A)
 abbrev Bits (R K T A : Type) := (R × K) × T × A
 
-variable [Fintype T] [Fintype K] [AddCommGroup A] [DecidableEq A]
+variable {S : Type} [Fintype K] [DecidableEq S]
 
-def expand (R T : Type) [Fintype T] (w : Option I → K → A) :
+def expand (R : Type) (decode : (T → A) → S) (w : Option I → K → S) :
     Family (Bits R K T A) (L × K × T) (Witness L W R K T A) where
-  used z := F.used z.1 && decide (∀ l k,∑ t,z.2.2 l k t=w (some (F.key z.1 l)) k)
+  used z := F.used z.1 && decide (∀ l k,decode (z.2.2 l k)=w (some (F.key z.1 l)) k)
   color z := F.color z.1
   key z i := ((z.2.1 i.1,i.2.1),i.2.2,z.2.2 i.1 i.2.1 i.2.2)
 
 omit [Fintype W] [Fintype I] in
-theorem expand_unique {x : Cube I} {y : R → Option I} {b : Bool} {w : Option I → K → A}
-    (inj : Function.Injective w) (c : Codes x y) (g : F.Unique x b)
-    (a : R × K → T → A) (u : ∀ i,∑ t,a i t=w (y i.1) i.2) :
-    (F.expand R T w).Unique (joint fun i => single (a i)) b := by
+theorem expand_unique {x : Cube I} {y : R → Option I} {b : Bool} {w : Option I → K → S}
+    (decode : (T → A) → S) (inj : Function.Injective w) (c : Codes x y) (g : F.Unique x b)
+    (a : R × K → T → A) (u : ∀ i,decode (a i)=w (y i.1) i.2) :
+    (F.expand R decode w).Unique (joint fun i => single (a i)) b := by
   obtain ⟨v,⟨q,h⟩,r,l⟩ := g
   choose p e using fun j => (c.1 _).mpr (h j)
   let m : Witness L W R K T A := (v,p,fun j k => a (p j,k))
