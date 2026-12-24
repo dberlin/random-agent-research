@@ -181,28 +181,45 @@ lemma put_sign (s : Slice owner orig) (base : Chart owner univ orig) (R : Finset
         exact (base.active i (mem_univ _) j own _ _).mpr (by simp [pin,hi])
   ext x; simp only [live,cylinder,Set.mem_ofPred_eq,e]
 
-/-- Paid sites are an upper bound: a pin coinciding with its mark can be free. -/
+/-- A paid block carries an actual original sign, not an arbitrary exception.
+All paid signs are witnessed by a single word. -/
 def Pays (s : Slice owner orig) (mark : Word J) (n : ℕ) :=
-  ∃ P : Finset I, P.card ≤ n ∧ ∀ j ∈ bits owner (s.fixed \ P), ∀ x, s.read x j = mark j
+  ∃ P : Finset I, P.card ≤ n ∧ P ⊆ s.fixed ∧
+    (∀ j ∈ bits owner (s.fixed \ P), ∀ x, s.read x j = mark j) ∧
+    ∃ a, ∀ j ∈ bits owner P, ∀ x, s.read x j = orig a j
 
 variable {mark : Word J}
 
-omit [Fintype I] in
-lemma Pays.put (h : s.Pays mark n) (R : Finset I) (w : Word J) :
-    (s.put R w).Pays mark (n+R.card) := by
-  obtain ⟨P,hp,ok⟩ := h
-  refine ⟨P ∪ R,(card_union_le _ _).trans (Nat.add_le_add hp le_rfl),?_⟩
-  intro j hj x
-  obtain ⟨i,hi,e⟩ := (mem_filter.mp hj).2
-  change i ∈ (s.fixed ∪ R) \ (P ∪ R) at hi
-  have old : i ∈ s.fixed \ P := by grind
-  exact ((s.extends_put R w).2 j ((owned e _).mpr (mem_sdiff.mp old).1) x).symm.trans
-    (ok j ((owned e _).mpr old) x)
+lemma Pays.put (h : s.Pays mark n) (base : Chart owner univ orig) (R : Finset I) (a : Word I) :
+    (s.put R (orig a)).Pays mark (n+R.card) := by
+  obtain ⟨P,hp,sub,ok,b,signed⟩ := h
+  refine ⟨P ∪ (R \ s.fixed),(card_union_le _ _).trans
+    (Nat.add_le_add hp (card_le_card sdiff_subset)),?_,?_,pin s.fixed b a,?_⟩
+  · exact union_subset (sub.trans subset_union_left) (sdiff_subset.trans subset_union_right)
+  · intro j hj x
+    obtain ⟨i,hi,e⟩ := (mem_filter.mp hj).2
+    change i ∈ (s.fixed ∪ R) \ (P ∪ (R \ s.fixed)) at hi
+    have old : i ∈ s.fixed \ P := by grind
+    exact ((s.extends_put R _).2 j ((owned e _).mpr (mem_sdiff.mp old).1) x).symm.trans
+      (ok j ((owned e _).mpr old) x)
+  · intro j hj x
+    obtain ⟨i,hi,e⟩ := (mem_filter.mp hj).2
+    rcases mem_union.mp hi with old | fresh
+    · rw [← (s.extends_put R (orig a)).2 j ((owned e _).mpr (sub old)) x,
+        signed j ((owned e _).mpr old) x]
+      exact (base.active i (mem_univ _) j e _ _).mpr (by simp [pin,sub old])
+    · change (if j ∈ bits owner (R \ s.fixed) then orig a j else s.read x j) = _
+      rw [ite_eq_left ((owned e _).mpr fresh)]
+      exact (base.active i (mem_univ _) j e _ _).mpr (by simp [pin,(mem_sdiff.mp fresh).2])
 
 omit [Fintype I] in
 lemma Pays.prescribe (h : s.Pays mark n) (R : Finset I) : (s.put R mark).Pays mark n := by
-  obtain ⟨P,hp,ok⟩ := h
-  refine ⟨P,hp,?_⟩
+  obtain ⟨P,hp,sub,ok,b,signed⟩ := h
+  refine ⟨P,hp,sub.trans subset_union_left,?_,b,?_⟩
+  case refine_2 =>
+    intro j hj x
+    obtain ⟨i,hi,e⟩ := (mem_filter.mp hj).2
+    exact ((s.extends_put R mark).2 j ((owned e _).mpr (sub hi)) x).symm.trans (signed j hj x)
   intro j hj x
   obtain ⟨i,hi,e⟩ := (mem_filter.mp hj).2
   change i ∈ (s.fixed ∪ R) \ P at hi

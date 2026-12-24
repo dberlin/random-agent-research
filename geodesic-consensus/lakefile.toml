@@ -13,5 +13,6 @@ roots = [
   "Geodesic", "Masks", "Projection", "Segments", "Movement", "Physical",
   "IntervalHull", "Matching", "Boxes", "Alignment",
   "TwoPoint", "Noise", "Frozen", "Signatures", "Return", "Refresh", "Degree", "Probe", "Reset",
-  "ResetCost", "MaskVariance", "Gain", "Choice", "Service", "Slice", "Stretch", "Axioms"
+  "ResetCost", "MaskVariance", "Gain", "Choice", "Service", "Slice", "Stretch",
+  "Potential", "Batch", "Stages", "Axioms"
 ]

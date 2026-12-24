@@ -53,7 +53,7 @@ lemma refresh (paid : s.Pays mark n) (prob : floorMass u/4 ≤ density (s.live f
     ∃ t : Slice owner orig, s.Extends t ∧ t.Pays mark (n+signCost u) ∧
       floorMass u < density (t.live f d) := by
   obtain ⟨R,small,a,h⟩ := (src.supply mark prob).reset
-  refine ⟨s.put R (orig a),s.extends_put _ _,(paid.put R _).mono (by omega),?_⟩
+  refine ⟨s.put R (orig a),s.extends_put _ _,(paid.put src.base R a).mono (by omega),?_⟩
   rw [s.put_sign src.base]; exact h
 
 lemma stretch {s : Slice owner orig} (paid : s.Pays mark n) (prob : floorMass u/4 ≤ density (s.live f d)) :
@@ -92,7 +92,7 @@ theorem finish (paid : s.Pays mark n) (live : floorMass u ≤ density (s.live f 
       have zero : density (v.live f d) = 0 := by simp [density,dead]
       linarith [floorMass_pos u]
     obtain ⟨a,ha⟩ := someLive
-    refine ⟨v.put v.fixedᶜ (orig a),?_,(pv.put _ _).mono (by omega),a,?_⟩
+    refine ⟨v.put v.fixedᶜ (orig a),?_,(pv.put src.base _ a).mono (by omega),a,?_⟩
     · change v.fixed ∪ v.fixedᶜ = univ; simp
     · rw [v.put_sign src.base]
       have e : pin v.fixedᶜ a a = a := by funext; simp [pin]

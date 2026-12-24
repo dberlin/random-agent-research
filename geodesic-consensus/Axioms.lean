@@ -24,6 +24,9 @@ import Choice
 import Service
 import Slice
 import Stretch
+import Potential
+import Batch
+import Stages
 
 open GeodesicConsensus
 
@@ -120,3 +123,16 @@ open GeodesicConsensus
 #print axioms Source.stretch
 #check Source.finish
 #print axioms Source.finish
+#print axioms potential_mono
+#print axioms potential_step
+#print axioms potential_range
+#print axioms sign_choice
+#print axioms Source.push
+#print axioms Source.steps
+#check Source.batch
+#print axioms Source.batch
+#print axioms batch_capacity
+#print axioms Source.amplify
+#print axioms Source.stages
+#check Source.prescribe
+#print axioms Source.prescribe

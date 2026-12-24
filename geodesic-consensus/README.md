@@ -28,6 +28,8 @@ See [Fernandes and Stein, Problem 1.1 and Conjecture 1.2](https://arxiv.org/abs/
 
 `MaskVariance.lean` and `Gain.lean` derive the variance bound and diminishing projection gains directly by conditioning on a mask bit and composing coordinate averages. `Choice.lean` proves the logarithmic projection gain on a successful mask or a single site, and obtains a nonempty all-mark step above the dimensional cutoff.
 
-Still open: the rank stages, the total sign budget, and the two headline probability laws. The headline theorems are not yet fully machine checked.
+`Slice.lean` and `Stretch.lean` track genuine sign assignments, prove rank promotion from a density drop, and terminate the all-mark stretch. `Potential.lean`, `Batch.lean` and `Stages.lean` bound the number of resets and rank stages. `Source.prescribe` obtains a live physical filling with at most `(K+1) * stageCost u` signed exceptions under the dyadic scale and density hypotheses.
+
+Still open: translating the dyadic budget and density thresholds to the paper’s parameters and proving the two headline probability laws. The headline theorems are not yet fully machine checked.
 
 Build with `lake build`. `Axioms.lean` prints the dependencies and the two prefix extension statements.
