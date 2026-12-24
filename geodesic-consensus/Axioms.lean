@@ -35,6 +35,7 @@ import Layer
 import Expectation
 import Repairs
 import PathTransport
+import Split
 
 open GeodesicConsensus
 
@@ -200,3 +201,11 @@ open GeodesicConsensus
 #print axioms Transport.Flow.last
 #check Transport.Flow.bill
 #print axioms Transport.Flow.bill
+
+#check Split.centered_square
+#print axioms Split.centered_square
+#print axioms Split.binary_norm
+#check Split.binary_square
+#print axioms Split.binary_square
+#check Split.incidence
+#print axioms Split.incidence

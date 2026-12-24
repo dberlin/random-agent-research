@@ -40,6 +40,8 @@ Theorems 3 and 4 have paper proofs; their formalizations are partial. `Band.lean
 
 `TagTransport.lean` couples the incoming and outgoing sites at a single vertex. `Transport.incoming` and `Transport.outgoing` give both joint site and tag marginals, including zero-mass tags. `Transport.disagreement` identifies the mass of unequal tags with half the sum of absolute tag-mass differences.
 
-`PathTransport.lean` proves `Transport.Flow.bill`: a bound on each supported history passes to the sum of the unconditional transition costs without conditioning on earlier successes. Identifying the reference flows of the physical process, uniform split estimates, parity witnesses and buffer routing with its two distinct conditional averages remain to formalize.
+`PathTransport.lean` proves `Transport.Flow.bill`: a bound on each supported history passes to the sum of the unconditional transition costs without conditioning on earlier successes.
+
+`Split.lean` proves the finite-population second moment directly by averaging over a weight layer (`Split.centered_square`, `Split.binary_square`) and bounds the sum of the two eligible incidence terms by `1/√2` (`Split.incidence`). The physical reference flows, split tails and sharp first moments, parity witnesses and buffer routing with its two distinct conditional averages remain to formalize.
 
 Build with `lake build`. `Axioms.lean` prints the dependencies and the two prefix extension statements.
