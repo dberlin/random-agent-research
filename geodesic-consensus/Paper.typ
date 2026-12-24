@@ -147,8 +147,8 @@ Here the objective is to make almost *every* flip count. Identify words with the
 
 *Theorem 3 (one and two free layers).* Let $r=T+1>=2$ and take the start uniformly on any one free layer.
 
-- For $N=2r$, $E D <= (sqrt(pi/2)+o(1))sqrt(r)$ and $E exp(D^2/(32(r+1)))<=3$.
-- For $N=2r+1$, $E D <= (sqrt(pi)+o(1))sqrt(r)$ and $E exp((D-2)_+^2/(128(r+1)))<=3$.
+- For $N=2r$, $E D <= (sqrt(pi/2)+o(1))sqrt(r)$ and $E exp(D^2/(32(r+1)))<=2$.
+- For $N=2r+1$, $E D <= (sqrt(pi)+o(1))sqrt(r)$ and $E exp((D-2)_+^2/(128(r+1)))<=2$.
 
 In both cases $max_f norm(D)_p$ is of order $min(r,sqrt(p r))$ for large $r$, uniformly in $p$. The order is sharp, not necessarily the displayed mean coefficients. A table with a large deficit at typical starts may still have an optimal start with no silent flips.
 
@@ -172,8 +172,14 @@ Indeed the difference is $q/(i(q-i))$ times the centred sum on $I$. Expand the s
 
 Suppose that exchanging one member of the smaller class changes a statistic $F$ by at most $d$. Expose that class in uniform order. Two next choices have completions paired by transposing them, so each conditional mean increment has range of length at most $d$. A centred variable on such an interval has log moment generating function at most $t^2 d^2/8$: its second derivative is a tilted variance, at most $d^2/4$ by comparison with the midpoint. Iteration and exponential Markov give $P(F-E F>x)<=exp(-2x^2/(h_i d^2))$ for $x>0$ (constant statistics are immediate). For $d=2/h_i$ integration gives $E exp(h_i(F-E F)_+^2/4)<=2$, hence $norm((F-E F)_+)_p<=4sqrt(p/h_i)$ by maximizing $x^p exp(-h_i x^2/4)$.
 
-For binary tags let $K$ of the $q$ sites be red, $u=K/q$, and $X$ the red count in $I$. The variation distance is $delta=abs(q X-i K)/(i(q-i))$. The split identity gives $E delta^2=c_i^2 u(1-u)$. Applying the preceding tail argument to the smaller red fraction and its negative with $d=1/h_i$ gives $P(sqrt(h_i)delta>x)<=2exp(-x^2/2)$, since its absolute deviation from $u$ is at least $delta/2$. Thus $E exp(h_i delta^2/4)<=3$. For any $0<=R(S)<=sum_j E[delta_j | S]$, with these bounds after averaging the starts, put $L=sum_j h_j^(-1/2)$. Jensen's inequality conditional on $S$ and with weights $h_j^(-1/2)\/L$ gives
-$ E exp(R^2/(4L^2))<=3. $
+For binary tags let $K$ of the $q$ sites be red, $u=K/q$, and $X$ the red count in $I$. Put $B=i(q-i)$ and $Z=q X-i K$. The variation distance is $delta=abs(Z)/B$. The split identity gives $E delta^2=c_i^2 u(1-u)$.
+
+There are $U=(K-X)(i-X)$ exchanges increasing $X$ and $U+Z=X(q-K-i+X)$ decreasing it. Reversing an exchange gives $E[U g(X+1)]=E[(U+Z)g(X)]$. Subtract $E[U g(X)]$ and take $g(X)=Z^(2n+1)$. The derivative of $z^(2n+1)$ is convex, so its integral from $Z$ to $Z+q$ is bounded by the trapezoid. Reversing again at the shifted endpoint gives
+$ 2 E Z^(2n+2) <= (2n+1) q E[(2U+Z)Z^(2n)] <= (2n+1) q B E Z^(2n), $
+since the two kinds of exchanges are disjoint. Hence $E Z^(2n)<=n! (q B)^n$. As $h_i q<=2B$, the exponential series gives $E exp(h_i delta^2/4)<=sum_(n>=0) 2^(-n)=2$.
+
+For any $0<=R(S)<=sum_j E[delta_j | S]$, with these bounds after averaging the starts, put $L=sum_j h_j^(-1/2)$. Jensen's inequality conditional on $S$ and with weights $h_j^(-1/2)\/L$ gives
+$ E exp(R^2/(4L^2))<=2. $
 Here $j$ indexes the splits with multiplicity; no independence is needed. Empty sums give $R=0$.
 
 For the leading constant, write $p_x=binom(K,x)binom(q-K,i-x)/binom(q,i)$ and $l=floor(i K/q)$. With $a_x=(K-x)(i-x)p_x$, consecutive ratios give $(q x-i K)p_x=a_(x-1)-a_x$. Summing above $l$ and doubling yields $E|q X-i K|=2(K-l)(i-l)p_l$. For fixed $0<eta<1/4$, uniformly for $i/q,u in [eta,1-eta]$, this gives

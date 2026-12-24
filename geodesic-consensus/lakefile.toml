@@ -20,5 +20,6 @@ roots = [
   "OriginLanes", "OriginCheck", "OriginPatterns", "OriginConflict", "OriginSymmetry",
   "OriginTransfer", "SevenOrigins", "OriginSharp", "FiveOrigins", "Junctions", "EightOrigins",
   "OriginPayment", "OriginSplice", "OriginExact", "OriginPlacement", "OriginHistory",
-  "OriginErasures", "OriginFrozen", "SplitBoundary", "SplitAtoms", "SplitMoments", "SplitTail", "Axioms"
+  "OriginErasures", "OriginFrozen", "SplitBoundary", "SplitAtoms", "SplitMoments", "SplitTail",
+  "SplitMixture", "Axioms"
 ]

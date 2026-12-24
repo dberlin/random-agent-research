@@ -41,7 +41,7 @@ public import Settings
 public import OriginExact
 public import EightOrigins
 public import OriginFrozen
-public import SplitTail
+public import SplitMixture
 
 @[expose] public section
 
@@ -333,3 +333,7 @@ open GeodesicConsensus
 #print axioms Split.moment_step
 #check Split.exp_variation
 #print axioms Split.exp_variation
+#check Split.aggregate
+#print axioms Split.aggregate
+#check Split.binary_aggregate
+#print axioms Split.binary_aggregate
