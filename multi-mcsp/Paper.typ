@@ -13,7 +13,7 @@
 #author \
 24 December 2026]
 
-*Abstract.* Given full Boolean truth tables, deciding whether one circuit of at most $s$ gates computes them all is NP-complete under deterministic polynomial-time many-one reductions. This holds even for distinct conjunctions of unnegated inputs. From a graph on $n$ vertices we construct $m=n^(O(1))$ outputs on $O(log n)$ inputs. The minimum gate count is exactly $m$ plus the minimum vertex cover size, allowing negations and unrestricted sharing. This reduction and NP-completeness theorem are formalized in Lean.#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/multi-mcsp")] Replacing the outputs by one addressed bit fails at the same budget on connected cubic instances in every order. On a different family, recovering the ordered list from one function on at most $m$ inputs costs at least $(2-o(1))m$ gates on almost all instances, against joint cost $(1+o(1))m$. Even without the order, a sharp count of sets exposing every gate gives a recovery penalty of $Omega(s/(ln s))$ gates on a family of joint cost $s$, for encodings on $o(s)$ inputs. Neither bound rules out a single-output decision reduction.
+*Abstract.* Given full Boolean truth tables, deciding whether one circuit of at most $s$ gates computes them all is NP-complete under deterministic polynomial-time many-one reductions. This holds even for distinct conjunctions of unnegated inputs. From a graph on $n$ vertices we construct $m=n^(O(1))$ outputs on $O(log n)$ inputs. The minimum gate count is exactly $m$ plus the minimum vertex cover size, allowing negations and unrestricted sharing. This reduction and NP-completeness theorem are formalized in Lean.#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/multi-mcsp")] Replacing the outputs by one addressed bit fails at the same budget on connected cubic instances in every order. On a different family, recovering the ordered list from one function on at most $m$ inputs costs at least $(2-o(1))m$ gates on almost all instances, against joint cost $(1+o(1))m$. Even without the order, a sharp count of sets exposing every gate gives a recovery penalty of $Omega(s/(ln s))$ gates on a family of joint cost $s$, for encodings on $o(s)$ inputs. Finally, with a different labelling, the OR of the edge columns determines the graph but reverses the cost comparison: at every integer $n/2<=k<floor(2n/3)$ for sufficiently large even $n$, it costs $Omega(n)$ on some connected cubic graphs of cover size $k$ and $O(sqrt(n)log^2 n)$ on one of cover size $k+1$. These obstructions do not rule out a general single-output decision reduction.
 
 = The cost of sharing
 
@@ -323,6 +323,126 @@ Separate circuits give the upper bound. For the reverse inequality set all fresh
 Thus budget $s+m_G+k$ still tests $tau(G)<=k$. For each fixed graph the appended sets are distinguishable by their dependence on the fresh variables. Uniformly for $0<=k<=n$, even on dense graphs, $m_G+k=O(n^2)=o(s/(ln s))$. Hence @scalar-count gives the same bound @unordered-tail at budget $s+m_G+k+(c s)/(ln s)$ for encodings with the stated input and fibre bounds on this family. In particular the obstruction holds even on joint yes instances. An encoding retaining only the graph can discard the entire appended set. A decision reduction need not recover even the graph, and may also vary its threshold. The count constrains recovery from the function, not single-output decision reductions.
 
 *Formal status.* Theorem 10 and its application to the graph test are paper proofs, not formalized in Lean.
+
+#pagebreak()
+== Taking the OR of the edge columns
+
+Can we dispense with the address by asking whether _any_ edge column is true? This loses neither the graph nor, with a mask, access to individual edge columns. Nevertheless the cost can go down by a linear amount when the minimum cover grows by one. Here only the graph varies: there is no output permutation or appended set.
+
+*Theorem 11 (adjacent cover levels).* For every sufficiently large even $n$ fix a common set of coloured vertices and positive conjunctions $U_v$ on $O(log n)$ data bits $X$, as constructed below. For a properly coloured simple graph $G$ use $A=2n+O(sqrt(n))$ fixed auxiliary columns and the edge columns $x U_v U_w$. Put
+$ F_G(x,X)=x and ⋁_(v w in E) U_v(X) U_w(X), quad
+  F_G^*(x,X,Y)=F_G(x,X and Y), $
+with coordinatewise masking. Write $C$ for single-output cost. Both functions determine the labelled graph. With $m=A+|E|$,
+$ J=m+tau(G), quad C(F_G)<=J, quad C(F_G^*)<=J+O(log n). $
+Each edge column is a cofactor of $F_G^*$ obtained by fixing just $Y$.
+
+For each integer $0<=d<floor(n/6)$ put $k=n/2+d$ and
+$ B(n,d)=(3n)/2-50/19 max(0,d-n/25). $
+There is a connected simple cubic graph of cover size exactly $k+1$ on which both functions cost $O(sqrt(n)log^2 n)$. There is a family of connected simple cubic graphs of cover size exactly $k$ on which, except for a fraction at most $2^(-Omega(n))$, both costs are at least
+$ B(n,d)-O(n/(log n)). $ <latin-tail>
+All these graphs respect the same colouring. The bounds are uniform in $d$. Thus the joint answers at $m+k$ are opposite, but no common single-output threshold gives those answers for either function.
+
+*Proof: labels.* Write $n=4r+6 eta$ with $eta in {0,1}$. Use $r$ vertices of each colour A, B, C, D, plus, if $eta=1$, six more of colours A, B, C, B, C, D. Let $q$ be the least power of four with $q^2>=r+2$. In the $q$-by-$q$ grid indexed from zero choose $r$ cells common to all colours. Include the first two rows and columns, possible for large $r$; we specify the remaining choice below. Give the extra vertices distinct unused cells within each colour.
+
+For each colour $c$ use three separate copies of the Section 2 data dictionary on $q$ names, with full labels $P_c(a),Q_c(b),W_c(z)$. All twelve copies have disjoint inputs. For a selected cell use
+$ U_(c,a,b)=P_c(a) Q_c(b) W_c(a ⊕ b), $
+where $⊕$ is binary XOR. Request the inner dictionaries, the products $P_c(a) Q_c(b)$ and the full labels, the last two only for actual vertices. These are distinct noninputs computed in $A$ gates by Lemma 3 and two gates per vertex. Each inner name occurs in at least two vertices of its colour, even for the XOR coordinate by the two full rows. Thus each auxiliary support lies in a vertex support, and every used bit occurs in at least two vertices.
+
+*Separation and costs.* A label cannot be covered by two other labels of its colour. By @sep each of its three names would have to agree with one of the two corresponding names. Two agreements with one vertex determine the whole triple. Consequently on a union of supports with at most two vertices per colour precisely those vertices are true. In particular testing a pair of vertices with $x=1$ recovers adjacency from $F_G$. Setting $Y$ to the union for an edge kills every other edge identically and preserves its own column. Setting $Y$ to all ones recovers $F_G$. Both truth tables have polynomial size.
+
+This weaker separation suffices for Theorem 4. Edge incomparability and the NOT and OR charges use only single edges and the extreme rows. In the uncovered AND case take a missing endpoint different from the containing vertex of any data or auxiliary parent (for an input use an endpoint containing it). Each extra parent is forced by an edge omitting that missing endpoint. The witnesses are at most two edges, or one edge and one vertex, or fewer if the guard is a parent. Proper colouring gives at most two vertices per colour, so their union still falsifies the edge in question. The upper construction is unchanged. This proves the joint identity.
+
+For a nonempty edge set orient each edge towards an endpoint in a minimum cover. For each of the $t$ nonempty heads take the OR of the incoming tail labels and AND it with the head label. OR the results and apply the guard. Beyond the dictionary this costs
+$ (|E|-t)+t+(t-1)+1=|E|+t<=|E|+tau(G). $
+For no edges use $x and not x$. Masking adds just one AND per data bit.
+
+In fact the labels alone require at least $2n$ gates. Deduplicate as in Theorem 4. For each label output choose a private parent. For AND, some parent is not implied by any other label: otherwise the union of two other supports, possibly just one, would force the output. This parent is not an input, since a bit true at the minimal label row occurs in another label. For OR choose a parent true at that row; it implies the label and cannot be an input. For NOT take the complement. None is another label. Two AND choices cannot coincide since each is implied by its own label; two OR choices cannot coincide by the minimal rows. A mixed choice would imply containment between labels, and complements are excluded from either kind by the all-one and all-zero rows. Thus the $n$ parents are distinct from one another and from the $n$ outputs.
+
+*Exact levels.* Use a Hamiltonian cycle in the indicated six-vertex order if present, followed by $r$ blocks ABCD. Complete it by a perfect matching. For a desired cover size $n/2+D$, $0<=D<=floor(n/6)$, spend $e=min(eta,D)$ units on the six-vertex part. Number positions locally from zero. If present, use matching pairs
+$ (0,3),(1,4),(2,5) quad "for" e=0; quad
+  (0,2),(1,4),(3,5) quad "for" e=1. $
+The path bound in the first case and two triangles in the second give independence at most $3-e$, attained by positions $0,2,4$ or $0,3$ respectively.
+
+Put $D_0=D-e<=floor(2r/3)$, $t=floor(D_0/2)$, $h=D_0-2t$ and $s=r-3t-2h$. Here $s>=0$ since $3t+2h=ceil(3D_0/2)$. If $s=1$ replace $(t,h,s)$ by $(t-1,h+2,0)$; then $t$ before replacement is positive for large $r$. This keeps $3t+2h+s=r$ and $2t+h=D_0$. Use the following consecutive regions.
+
+- In each of $t$ groups of three blocks, split the twelve positions into consecutive triples. Match the ends of each triple, then match the centres in pairs $(1,4),(7,10)$. The four triangles allow at most four independent vertices; take the first of each triple.
+- In each of $h$ pairs of blocks add AC and BD within each block. Only A and D can be taken together within a block, and adjacent doubles conflict. Take A and D in the first and B in the second, attaining three.
+- In the last $s$ blocks, if nonempty, match A to B and C to D of the next block cyclically within this region. Since $s>=2$ these are not cycle edges. Take A and C in each block, attaining the path bound of two per block.
+
+All pairs join different colours and are disjoint from the cycle edges. The displayed independent sets do not use the last vertex of any part, so also work across boundaries and at closure. Their size is
+$ 3eta-e+4t+3h+2s=n/2-D. $
+The complement of a maximum independent set is a minimum cover. This proves the exact level, including both parities of $n/2$. We use $D=d+1$ for the cheap graph.
+
+*Many graphs at the lower level.* We first show how to vary a suffix of $R$ blocks. Temporarily close it into a cycle. Fix the vertices in its positions. For integers $0<=l<=4R/25$ and sufficiently large $R$ there are at least $(R!)^2 exp(-O(R))$ different matchings obtainable as follows. At the start the suffix has an independent set consisting of all A and C vertices. At the end its closed cycle with matching has independence _strictly less_ than $2R-l$. We will count matchings at an intermediate time, chosen separately for each history.
+
+Take four independent uniform lists of the four colours, each a permutation of its $R$ vertices. At each list index initially match A to B and C to D. In list order switch the two pairs at that index to AC and BD. With probability at least $1/9$ both initial bijections avoid the corresponding cycle pairs: each is a uniform permutation relative to them, and the derangement fraction $sum_(i=0)^R (-1)^i/i!$ is at least $1/3$ for $R>=2$ by inclusion-exclusion. Then simplicity holds throughout, since the new pairs join opposite colours in the cyclic order. Each switch changes independence by at most one: an independent set cannot contain both ends of both new pairs, as those four vertices contained old pairs. Delete at most one vertex, and argue also in reverse.
+
+Here is the probability estimate for the end, without conditioning on simplicity. Put $delta=l/R$. There are at most
+$ (4R)/(2R+l) binom(2R+l,2l) $
+independent sets of size $2R-l$ on the cycle: distinguish one selected vertex, distribute the $2R+l$ omitted vertices in positive gaps, and divide by $2R-l$. For a fixed such set let $a,b,c,f$ count its four colours in order. The final AC and BD bijections are independent and uniform. Avoiding the selected pairs for AC has probability zero if $a+c>R$, otherwise
+$ ((R-a)!(R-c)!)/(R!(R-a-c)!). $
+Indeed the $a$ images must avoid $c$ forbidden vertices. Use the same formula for BD. Set $u=1-(a+c)/R$, $v=|a-c|/R$, with $u',v'$ defined from $b,f$. In the nonzero case $u+u'=delta$ and $v+v'<=delta$: the cycle matches every colour to each adjacent colour, so $max(a,c)+max(b,f)<=R$.
+
+Use natural logarithms and $0 ln 0=0$. Define
+$ g(u)=(1+u)ln((1+u)/2)-u ln u, quad
+  H(z)=((1+z)ln(1+z)+(1-z)ln(1-z))/2. $
+By Stirling the log probability for AC is
+$ R[g(u)+(1+u)H(v/(1+u))]+O(log R). $
+The error is uniform, including zero factorials. The function $g$ is concave, and $H$ is convex and increasing on $[0,1]$ with $H(0)=0$. Thus $(1+u)H(v/(1+u))<=H(v)$ and $H(v)+H(v')<=H(v+v')$. The log survival probability for both pairs is at most $R[2g(delta/2)+H(delta)]+O(log R)$. The log count of cycle sets is at most $R W(delta)+O(log R)$, where
+$ W(z)=(2+z)ln(2+z)-2z ln(2z)-(2-z)ln(2-z). $
+Both coefficients increase on $[0,4/25]$: $g'(u)=ln((1+u)/(2u))$ and $W'(z)=ln((4-z^2)/(4z^2))$ in the interior. At the right endpoint
+$ W(4/25)<0.907, quad 2g(2/25)+H(4/25)<-0.913. $
+For instance these inequalities follow by expanding $ln x=2 sum_(i>=0) y^(2i+1)/(2i+1)$ at $y=(x-1)/(x+1)$, bounding the tail from $i=60$ by $2|y|^121/(121(1-y^2))$. A union bound therefore gives failure probability $exp(-Omega(R))$ for the strict final bound. A constant fraction of the $(R!)^4$ histories satisfy both requirements.
+
+At any chosen time $j$ after $j$ switches, the matching determines the four lists up to at most $(j!)^2((R-j)!)^2$ choices: order the AC and BD pairs independently in the first $j$ slots and the AB and CD pairs independently in the remainder. Even allowing all $R+1$ times, the multiplicity is at most $(R+1)(R!)^2$. This proves the asserted matching count for _any_ rule choosing one time on each good history.
+
+*Combining the levels.* Take $D=d$ and use the same six-vertex rule as before. Now put
+$ t=ceil(max(0,25D_0-4r)/38), quad R=r-3t, quad l=D_0-2t. $
+When $R$ exceeds a fixed large constant, $0<=l<=4R/25$. Indeed if $t>0$ then $4R-38<25l<=4R$; for $t=0$ the claim is immediate. Use $t$ triangle groups, but match all centres at position 1 bijectively to those at position 4 across the groups, and likewise 7 to 10, giving $(t!)^2$ choices. Neither the triangles nor their attaining set changes. In the remaining $R$ blocks run the switching construction.
+
+Initially the whole graph has an independent set of size $3eta-e+4t+2R$, using A and C in the suffix. Finally the suffix has independence at most $2R-l$ even when opened into a path: deleting its closing edge gains at most one. The other parts still satisfy their upper bounds. Thus the whole graph reaches independence exactly $n/2-d$ at some time, since a step changes it by at most one. Take the first such time. For each fixed labelled cycle the two regions give at least $(t!)^2(R!)^2 exp(-O(n))$ different matchings.
+
+If $R$ is below the required cutoff (even negative), use the original exact-level construction at $D=d$ instead. In this case $t=r/3+O(1)$ and $D_0=2r/3+O(1)$ by the ceiling formula. The original construction has $r/3+O(1)$ triangle groups, so varying just their two centre bijections gives the same leading count below.
+
+Permute the $r$ ordinary vertices of each colour independently around the cycle, leaving any six extra vertices fixed. A cubic graph admits at most $2n 3^n$ rooted directed Hamiltonian cycles: specify the omitted incident edge at each vertex, then the root and direction. Given this cycle the matching is determined. Thus the family $cal(Y)$ of distinct labelled graphs satisfies
+$ log_2 |cal(Y)| >= (4r+2t+2R) log_2 n-O(n)
+  = B(n,d) log_2 n-O(n). $ <latin-count>
+Indeed $log_2(j!)=j log_2 n-O(n)$ uniformly for $0<=j<=n$, and $4r+2t+2R=6r-4t$. Rounding and the extra six vertices change the coefficient by only $O(1)$, also in the cutoff case.
+
+On $O(log n)$ inputs Theorem 8 bounds the number of functions of cost at most $s=O(n)$ by $2^(s log_2 n+O(n))$. Both scalar maps are injective by the pair test. Comparing with @latin-count at $s=B(n,d)-C_0 n/(log_2 n)$ for a sufficiently large constant $C_0$ gives @latin-tail, taking the union of the two exceptional sets. Even with the entire labelled cycle fixed the same proof loses only $n$ in the coefficient, by omitting $(r!)^4$. Alternatively, keeping one graph per isomorphism class costs at most a factor $n!$. Either variant still gives a linear lower bound since $B(n,d)>=7n/6$.
+
+*Labelling the cheap graph.* It remains to compute the OR cheaply at $D=d+1$. Order the grid recursively: split a square into sixteen equal squares by quartering both axes, visit them in a fixed order and recurse to cells. Take the first $r$ cells, replacing $O(q)$ of them if necessary to include the two full rows and columns. Fix this choice once for each $n$. For the moment assign the original cells to the ordinary blocks. At the end transfer displaced cells to their replacements.
+
+Cut the first $r$ positions into the three regions of the exact-level construction. Split each interval into maximal whole squares of the recursion. There are $O(1)$ squares of each side $L=4^j$, since at most two partially cut parents per interval continue to the next scale. Within a square only the low $log_2 L$ bits of both coordinates vary. We may assign these cells to the consecutive blocks of the square in any order.
+
+For $L>1$ identify the low bits with a binary vector space underlying a field of size $L$, and take a generator $gamma$ of its multiplicative group. To recall existence, in a splitting field of $Z^L-Z$ over the binary field the roots are distinct by differentiation and form a field by repeated squaring. Its nonzero elements form a cyclic group: for each prime dividing their orders take an element realizing the largest such prime power in its order and raise it to remove the other factors. The product has order the least common multiple of all orders, which must be at least $L-1$ by the root bound for a polynomial. Fix a binary basis, so field addition is XOR.
+
+List low coordinate pairs
+$ (gamma^i,z gamma^i), quad i=0,dots,L-2, $
+in that order for each field element $z$ in turn, then the $L$ pairs with first coordinate zero. These exhaust the square. Away from the last pair of each run and the zero row, the successor multiplies both low coordinates and hence their XOR by $gamma$. Since $3$ divides $L-1$, the block position modulo three in these runs depends only on the first low coordinate and the fixed starting offset of the square.
+
+Apart from $O(L)$ edges per square, every edge has one of a constant number of descriptions: fixed endpoint colours in the same block or in consecutive blocks, optionally restricted by the source block modulo three. Indeed the twelve-position pattern repeats every three blocks, the diamond chords are internal and the suffix matching goes to the next block except at wraparound. Treat region and square crossings, run ends, zero rows, singleton squares and the extra six vertices directly. In each remaining description the first low coordinate alone can select valid sources, including exclusion of the run ends for successor edges.
+
+*Counting active edges.* For one description let $a,b$ denote low coordinates in its square. Both endpoints' first names depend only on $a$, their second names only on $b$, and their third names only on $a ⊕ b$, since the high bits are fixed. Multiply corresponding pairs of dictionary bits, including the source restriction in the first array, to obtain Boolean arrays $f,g,h$ of length $L$. The active edge count for this description is
+$ sum_(a,b) f(a)g(b)h(a ⊕ b)
+  = 1/L sum_lambda hat(f)(lambda) hat(g)(lambda) hat(h)(lambda), $
+where $hat(f)(lambda)=sum_a (-1)^(lambda dot a) f(a)$ uses the binary dot product. Expanding gives the identity: the sum of signs over $lambda$ is $L$ at zero and cancels in pairs elsewhere. Compute each transform by replacing pairs by their sum and difference along each binary coordinate in turn. This takes $O(L log L)$ additions or subtractions. All intermediate integers, including products and sums, have $O(log L)$ bits; the division is an exact shift. On the charged basis a ripple carry uses a constant number of gates per bit and schoolbook multiplication a quadratic number in the bit length. Thus each square costs $O(L log^2 L)$ for $L>1$.
+
+Sum the counts, testing positivity and applying the guard. Over all scales the cost is $O(q log^2 q)$, including adding the $O(q)$ direct terms with $O(log n)$-bit accumulators. For each edge incident with a displaced cell subtract its old contribution and add its actual one, once per edge. There are only $O(q)$ such edges by cubicity, and the inner arrays include even unused names. This corrects the count without disturbing the square computations. Since $q=Theta(sqrt(n))$, and masking adds only $O(log n)$, this proves both upper bounds. #h(1fr) $square$
+
+*Other edge statistics.* More generally, fix for each $n,d$ an encoding of these graphs by Boolean functions on a common $u=O(log n)$ inputs, $u>=1$. Suppose each function has at most $2^(rho n log_2 n)$ preimages in $cal(Y)$, for fixed $rho>=0$. Then @latin-tail holds for this encoding with $B(n,d)$ replaced by $B(n,d)-rho n$, simply by multiplying the function count by the fibre bound. The exceptional graphs may depend on the encoding.
+
+Here is a class for which the cheap graph still costs $o(n)$. On each input generate $p$ Boolean probes of every vertex, each of the form
+$ L_c(a) M_c(b) N_c(a ⊕ b) $
+with its own arrays for each colour. Use the histogram of pairs of endpoint probe strings over the edges, followed by Boolean processing. Endpoints may be ordered by a fixed colour convention, counted in both directions or treated as unordered, not oriented by arbitrary additional edge data. Assume that generating all arrays and final processing together cost $o(n)$ gates on the cheap graph, and that
+$ 4^p sqrt(n) log^2 n=o(n). $
+In particular $p<=(1/4-epsilon)log_2 n$ suffices for any fixed $epsilon>0$ with the same processing assumption.
+
+For each subset of the $2p$ endpoint bits count the edges on which all selected bits are one. Taking products within each coordinate gives the same three-array calculation for each fixed colour pair, with endpoints exchanged if necessary. Forming arrays costs $O((p+1)q)$ per subset, and $p=O(log n)$. These counts sum histogram entries over supersets. For each bit in turn subtract the entry with that bit added from every entry missing it, undoing the summation in $O(p 4^p log n)$ gates. Unordered bins can be combined after this calculation. Thus the whole cost is $o(n)$.
+
+In particular, if the function determines the graph, this class cannot preserve the joint decision by a common threshold, even allowing thresholds with range $o(n)$ for fixed $n,d$. Indeed any successful thresholds must accept an expensive yes graph and reject the cheap no graph, so their range is at least $B(n,d)-rho n-o(n)$ under the stated fibre bound. This says nothing against unrestricted graph-dependent thresholds or encodings outside the class.
+
+*Formal status.* Theorem 11, including its new label construction, counting and circuit bounds, and the histogram consequence are paper proofs, not formalized in Lean.
 
 #pagebreak()
 = Executing the reduction and verifier
