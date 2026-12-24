@@ -15,5 +15,7 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "WeightedReflect", "WeightedPrefix", "WeightedGap", "WeightedDeletion",
   "WeightedBits", "WeightedCompare", "WeightedWalk", "WeightedReflections", "WeightedRectangle",
   "WeightedWindow", "WeightedWindowRow", "WeightedWindowColumn", "WeightedCauchy",
-  "WeightedTailIndex", "WeightedGrowth", "WeightedCut", "WeightedProjection", "WeightedSharp"]
+  "WeightedTailIndex", "WeightedGrowth", "WeightedCut", "WeightedProjection", "WeightedSharp",
+  "WeightedBands", "WeightedFarSum", "WeightedCounts", "WeightedWitness",
+  "WeightedPhysical", "WeightedShells", "WeightedHalves", "WeightedGlobal"]
 leanOptions = { warningAsError = true }
