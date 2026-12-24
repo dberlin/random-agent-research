@@ -54,6 +54,7 @@ public import ParityDeficit
 public import RandomMarks
 public import DeficitMoments
 public import GroupEdges
+public import ExchangeTail
 
 @[expose] public section
 
@@ -401,3 +402,7 @@ open GeodesicConsensus
 #print axioms Settings.group_step
 #check Settings.rare_sites
 #print axioms Settings.rare_sites
+#check Exposure.step
+#print axioms Exposure.step
+#check Exposure.split_mgf
+#print axioms Exposure.split_mgf
