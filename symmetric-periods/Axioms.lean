@@ -1,7 +1,6 @@
 module
 
-public import PhaseBound
-public import Network
+public import Criterion
 
 open SymmetricPeriods
 
@@ -33,3 +32,9 @@ open SymmetricPeriods
 #print axioms literal_cost
 #check Network.cost
 #print axioms Network.cost
+#check synthesize
+#print axioms synthesize
+#check period_network
+#print axioms period_network
+#check criterion
+#print axioms criterion
