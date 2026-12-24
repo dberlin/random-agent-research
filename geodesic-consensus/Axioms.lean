@@ -41,6 +41,7 @@ public import Settings
 public import OriginExact
 public import EightOrigins
 public import OriginFrozen
+public import SplitBoundary
 
 @[expose] public section
 
@@ -320,3 +321,7 @@ open GeodesicConsensus
 #print axioms Origins.Erasure.frozen
 #check Origins.Erasure.poles
 #print axioms Origins.Erasure.poles
+#check Split.by_parts
+#print axioms Split.by_parts
+#check Split.absolute_sum
+#print axioms Split.absolute_sum
