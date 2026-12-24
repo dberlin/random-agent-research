@@ -195,7 +195,7 @@ The logarithm of $m! (h!)^9$ is $(m+(3n)/2)log n+O(n)$. Hence the fraction of pa
 
 Thus no common size threshold can separate the two classes in a typical common order, or in the reference order. The counting argument does not efficiently produce an expensive yes graph. It does not exclude graph-dependent thresholds or other encodings.
 
-*Formal statements.* `Multi.Counting.single` proves the factorial sum bound. `Multi.OrderReversal.selector_tails` proves all three finite lower tails for the addressed columns, for any distinct family of simple graphs indexed by the nine matchings and any fixed comparison list as above. It derives injectivity of the addressed functions. `dyadic` supplies explicit cutoffs. The graph constructions, upper bounds and asymptotic comparison in Theorems 6–8 remain paper proofs.
+*Formal statements.* `Multi.Lexicode.sorted_linear` proves the integer-order lexicode lemma for arbitrary permitted differences. `build_linear` identifies every prefix of the actual base-32 construction with a reversed prefix of one such linear enumeration. `Multi.Counting.single` proves the factorial sum bound. `Multi.OrderReversal.selector_tails` proves all three finite lower tails for the addressed columns, for any distinct family of simple graphs indexed by the nine matchings and any fixed comparison list as above. It derives injectivity of the addressed functions. `dyadic` supplies explicit cutoffs. The graph constructions, upper bounds and asymptotic comparison in Theorems 6–8 remain paper proofs.
 
 #pagebreak()
 == What recovering the order costs
