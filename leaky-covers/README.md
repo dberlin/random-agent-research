@@ -16,6 +16,8 @@ The proof charges the cost of conflicting with a certificate rather than its len
 - `Locate.simulate` and `Locate.cover_simulation` in `Simulation.lean` prove Theorem 4 for an arbitrary bit tree and then for the tree obtained from the cover. Each round of `Search` asks five parities. Each round of `Exchange` sends one five-bit vector from each party and leaves the answer public. One uniform finite tape law gives error at most `1/6` on each input, with at most `140 log₂ M` queries and `280 log₂ M` bits. The one-leaf case uses no rounds.
 - `Subtree.lean` names leaves separately even when they share an output. `Parity.lean` indexes coefficients by literals, so repeated or contradictory tests need no pruning. `Contraction.lean` charges the opposite side of the chosen test and proves the conditional factor `163/192`.
 
+- `Promise.lean` concerns a different domain: trees may query only the coordinates of a promised output vector. `Promise.lower` proves that if every prescription of at most `k` coordinates occurs with either label, every reached leaf requires more than `k` distinct queries and at least `2^(k+1)` leaves are reached. `Promise.votes` gives literal weights of total `8/3` and leakage `1/3` when at least three quarters of the coordinates agree with the label. These lemmas do not by themselves construct a majority image with both properties.
+
 ## Checks
 
 Run `python -I Check.py` for finite controls, `lake build` for the Lean proofs and `Axioms.lean` dependency report, and `typst compile Paper.typ` for the paper. The controls do not certify asymptotic bounds.

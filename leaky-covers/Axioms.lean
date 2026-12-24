@@ -1,4 +1,10 @@
 import Simulation
+import Promise
+
+#check LeakyCovers.Promise.lower
+#print axioms LeakyCovers.Promise.lower
+#check LeakyCovers.Promise.votes
+#print axioms LeakyCovers.Promise.votes
 
 #print axioms LeakyCovers.cheapAnchor
 #print axioms LeakyCovers.nearestCompatibility
