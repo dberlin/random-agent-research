@@ -16,5 +16,5 @@ roots = [
   "ResetCost", "MaskVariance", "Gain", "Choice", "Service", "Slice", "Stretch",
   "Potential", "Batch", "Stages", "Parameters", "Warm", "Fair", "Orbit", "Layer", "Expectation",
   "Band", "Repairs", "TagTransport", "PathTransport", "Split", "Settings",
-  "OriginBoard", "Axioms"
+  "OriginBoard", "OriginArea", "Axioms"
 ]
