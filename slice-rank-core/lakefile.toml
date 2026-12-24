@@ -15,4 +15,6 @@ roots = ["Model", "Support", "Antichain", "Covers", "GuardFrame", "GuardEdges",
   "Upper", "Mix", "Box", "RectBox", "RankValue", "Family", "Menu", "MenuSeed", "MenuCost", "MenuOrder", "MenuFrame",
   "MenuPad", "Recursion", "Copies", "Sharp", "Proxy", "Pivot", "DecoderStep", "CutSemantics",
   "Compress", "Sections", "Generated", "AxisSystem", "AxisSketch", "CriticalRows", "Amalgam",
-  "AvoidDirections", "DiagonalCap", "Patterns", "SeparateBlocks", "FieldLift"]
+  "AvoidDirections", "DiagonalCap", "Patterns", "SeparateBlocks", "FieldLift",
+  "Restore", "RowCapacity", "RectPattern", "UniversalRow", "PatternBox", "PatternRank",
+  "AllPatterns"]

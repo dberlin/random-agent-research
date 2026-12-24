@@ -22,7 +22,7 @@ def Preserves (k : ℕ) (T : (I → V) → F) (S : I → Finset V) : Prop :=
     (l < k → Feasible (fun x => g (restrictBox T S x)) slot → Feasible (fun x => g (T x)) slot)
 
 omit [Fintype V] in
-private theorem erase_box (T : (I → V) → F) (S : I → Finset V) (s : I) (u : V) :
+theorem erase_box (T : (I → V) → F) (S : I → Finset V) (s : I) (u : V) :
     restrictBox T (Function.update S s ((S s).erase u)) = dropRow (restrictBox T S) s u := by
   funext x
   have iff : (∀ i, x i ∈ Function.update S s ((S s).erase u) i) ↔
