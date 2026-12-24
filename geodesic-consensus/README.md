@@ -64,4 +64,6 @@ For the isolated case, `OriginBoard.lean` bounds the compatible complementary bl
 
 `OriginExact.lean` completes the sixteen-site order, allowing a start one layer below the middle if the seventh swap changes colour. `Origins.twelve_exact`, `Origins.fourteen_exact` and `Origins.sixteen_exact` prove the sharp values 11, 13 and 15, respectively. The first two use well-ending orders, the last uses the best start. Each upper witness ignores one site.
 
+`OriginPlacement.lean`, `OriginHistory.lean` and `OriginErasures.lean` prove the deletion guarantees `Origins.Erasure.twelve`, `.fourteen` and `.sixteen`. Every visited middle vertex survives; final distance equals the number of swaps. Only the seventh swap on sixteen sites may switch colour. These claims concern the histories, not a completion avoiding holes.
+
 Build with `lake build`. `Axioms.lean` prints the dependencies and the two prefix extension statements.

@@ -40,7 +40,7 @@ public import PathTransport
 public import Settings
 public import OriginExact
 public import EightOrigins
-public import OriginHistory
+public import OriginErasures
 
 @[expose] public section
 
@@ -310,3 +310,9 @@ open GeodesicConsensus
 #print axioms Origins.Erasure.place
 #print axioms Origins.Erasure.five
 #print axioms Origins.Erasure.six
+#check Origins.Erasure.twelve
+#print axioms Origins.Erasure.twelve
+#check Origins.Erasure.fourteen
+#print axioms Origins.Erasure.fourteen
+#check Origins.Erasure.sixteen
+#print axioms Origins.Erasure.sixteen
