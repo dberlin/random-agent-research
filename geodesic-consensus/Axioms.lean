@@ -36,7 +36,7 @@ import Expectation
 import Repairs
 import PathTransport
 import Settings
-import OriginChart
+import OriginLift
 
 open GeodesicConsensus
 
@@ -232,3 +232,7 @@ open GeodesicConsensus
 #print axioms OriginBoard.Chart.covers
 #check OriginBoard.Chart.bound
 #print axioms OriginBoard.Chart.bound
+#check OriginBoard.four_sets
+#print axioms OriginBoard.four_sets
+#check Origins.isolated_triples
+#print axioms Origins.isolated_triples
