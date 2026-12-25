@@ -860,6 +860,15 @@ Write $P_{N,i}$ to restore the marked coordinate. Each $P_{N,i}(0)<0$ by the sig
 \]
 since $4r(r-1)\le D^2$. This contradiction includes $r=1$. The weighted estimate is formalized as \texttt{weighted\_impossible} and the gate theorem as \texttt{sharp\_gate} in the \texttt{Slot} development.
 
+\medskip\noindent\textbf{Thresholds, even on two adjacent layers.}
+Suppose each of the $s$ slots is either a word or broken. For $1\le t\le s$ let the answer be positive if at least $t$ slots are words. Put $u=s-t+1$ and $D_t=\min(k,2u)$. For $b\ge1152D_t^2$ the strict sign degree is exactly $D_t$, even if the only allowed word counts are $t-1$ and $t$.
+
+Indeed, the sum of the products of group weights counts the words, giving a degree-$k$ test. Alternatively, if $z_i$ is the sum of squared deviations of the group weights from one in slot $i$, use
+\[
+ \tfrac12-\sum_{\substack{U\subseteq[s]\\|U|=u}}\prod_{i\in U}z_i .
+\]
+Every product vanishes when there are at least $t$ words; otherwise one product is at least one and the rest are nonnegative. This gives degree $2u$. For necessity, fill $t-1$ slots with fixed words and restrict the other $u$ slots to the original zero-versus-one gate. This restriction lands in the adjacent layers and has degree $D_t$ by the preceding result (\texttt{sharp\_threshold} and \texttt{sharp\_adjacent\_threshold}).
+
 \begin{proof}[Proof of the full-promise theorem]
 We use two elementary composition rules. An inner sign degree of at least $d>0$ multiplies both outer sign degree and outer $u_\epsilon$ by at least $d$, without changing the error. Indeed the two output classes admit probability laws matching all moments below $d$; otherwise strict separation of their finite moment hulls gives a lower-degree sign polynomial. Take independent conditional means over blocks. A monomial of degree $D$ depends after averaging on at most $\lfloor D/d\rfloor$ outer bits, and both strict signs and error bounds are preserved. The inner functions may differ. We also use the composition lemma at high precision proved below.
 

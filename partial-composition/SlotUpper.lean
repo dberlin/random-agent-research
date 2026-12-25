@@ -9,12 +9,26 @@ noncomputable section
 variable {S G A : Type} [Fintype S] [Fintype G] [Fintype A]
 
 /-- Count the words present in a row by multiplying its group weights. -/
-private def words (y : Row G A) : ℝ :=
+def words (y : Row G A) : ℝ :=
   ∏ i : G, ∑ a : A, if y (i,a) then (1 : ℝ) else 0
 
-private theorem words_dead {y : Row G A} (h : dead y) : words y = 0 := by
+theorem words_dead {y : Row G A} (h : dead y) : words y = 0 := by
   obtain ⟨i,hi⟩ := h
   exact prod_eq_zero (mem_univ i) (by simp [hi])
+
+omit [Fintype S] in
+theorem words_degree (s : S) :
+    Deg (ordinary (S × G × A)).coord (Fintype.card G) (fun x => words (atSlot x s)) := by
+  unfold words atSlot
+  apply Deg.prod
+  intro i _
+  apply Deg.sum
+  intro a _
+  convert (Deg.constant (d:=1) (1/2)).add
+    ((Deg.var (x:=(ordinary (S × G × A)).coord) (s,i,a)).smul (1/2)) using 1
+  funext x
+  change _ = _ + _ * sgn (x (s,i,a))
+  cases x (s,i,a) <;> norm_num [sgn]
 
 theorem exact_gate : ∃ p : Cube (S × G × A) → ℝ,
     Deg (ordinary _).coord (Fintype.card G) p ∧ ∀ x b, gate S G A x = some b → p x = sgn b := by
@@ -22,17 +36,7 @@ theorem exact_gate : ∃ p : Cube (S × G × A) → ℝ,
   · apply Deg.sub _ (Deg.constant _)
     apply Deg.smul
     apply Deg.sum
-    intro s _
-    unfold words atSlot
-    apply Deg.prod
-    intro i _
-    apply Deg.sum
-    intro a _
-    convert (Deg.constant (d:=1) (1/2)).add
-      ((Deg.var (x:=(ordinary (S × G × A)).coord) (s,i,a)).smul (1/2)) using 1
-    funext x
-    change _ = _ + _ * sgn (x (s,i,a))
-    cases x (s,i,a) <;> norm_num [sgn]
+    exact fun s _ => words_degree s
   · intro x b h
     cases b with
     | false =>

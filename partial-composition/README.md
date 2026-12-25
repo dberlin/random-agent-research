@@ -376,11 +376,13 @@ The proof in [main.tex](main.tex) encodes each slot label by a binary syndrome u
 
 **Exact slot degree.** With $s$ slots and $k$ groups put $D=\min(k,2s)$. At least $1152D^2$ bits per group suffice for [strict sign degree exactly $D$](SlotSharp.lean). The [weighted face maximum](SlotMaximum.lean) needs only $\lceil D/2\rceil$ retained slots. The [quadratic separator](SlotQuadratic.lean) need not interpolate. For $\log_2 k\le3t_1+27$, the printed list [fits $k/2$ slots per seed wire](SlotHalf.lean), so strict sign degree reaches at least $w/2$ with the same reserve and deletion guarantee. The condition suffices for this allocation, not necessarily for the lower bound.
 
+**Word-count thresholds.** When every slot is either a word or broken, [testing for at least $t$ words](SlotThreshold.lean) has strict sign degree $D_t=\min(k,2(s-t+1))$ for $1\le t\le s$ and $b\ge1152D_t^2$. Even the two layers $t-1,t$ require that degree.
+
 **Mixed moments of the slot test.** In the [filtered polynomial](SlotPolynomial.lean), a nonconstant factor of degree $j$ in one slot costs at least $j+1$ input bits. A product of finite signed measures killing degrees below $j_i$ on slot $i$ therefore annihilates the average when $\sum_{i:j_i>0}(j_i+1)$ exceeds the original degree. The full mixed difference takes every $j_i=1$.
 
 **Face coefficients.** The [triangular subset transform](SlotTriangle.lean) truncates two nested subset sums at $m$ and $\lfloor m/2\rfloor$. It recovers the weights $8^j/(j+1)$ exactly for $2j\le m$, never exceeds them in magnitude, and changing from $m$ to $\lfloor m/2\rfloor$ costs at most $4\cdot8^j/m$ for $m>0$. For an input degree below twice the number of slots, the [projected section](SlotProjection.lean) in any marked slot has degree at most $2m$.
 
-**Signed extrapolation.** For $a(2m)^2\le1/16$, if the sum of the absolute section changes from $a$ to any point of $[a,1]$, weighted by $8^{|T|}$, is at most $M$, the [projected change](SlotOscillation.lean) from $a$ to zero is at most $256amM$. The dyadic jumps cost only linearly in their degree scale.
+**Signed extrapolation.** Let $Q$ have weighted degree $d<2r$ on $r$ slots, with the costs above. For $a>0$ and $a(2m)^2\le1/16$, if the sum of the absolute section changes from $a$ to any point of $[a,1]$, weighted by $8^{|T|}$, is at most $M>0$, the [projected change](SlotOscillation.lean) from $a$ to zero is at most $256amM$. The dyadic jumps cost only linearly in their degree scale.
 
 **When the allocation fails.** Let $\ell=\log_2 k$ and let $g$ be the budget above the maximum for one fewer stage. The first expansion has $t_1=\max(4,g-\ell)$. The [exact exceptional window](SlotWindow.lean) is $\ell\ge40$ and $1\le g\le\ell+\lfloor(\ell-28)/3\rfloor$. This is not an upper bound on sign degree.
 

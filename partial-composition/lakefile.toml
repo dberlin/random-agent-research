@@ -69,7 +69,7 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "SlotDrop", "SlotSensitivity", "SlotUpper", "SlotSign",
   "SlotPin", "SlotFace", "SlotQuadratic", "SlotCloud", "SlotDistribution",
   "SlotPolynomial", "SlotCloudSigns", "SlotTriangle", "SlotProjection",
-  "SlotOscillation", "SlotMaximum", "SlotSharp",
+  "SlotOscillation", "SlotMaximum", "SlotSharp", "SlotThreshold",
   "SlotTransfer", "SlotTransport", "SlotGhost", "SlotFiber",
   "SlotSeed", "SlotSecond", "SlotRadius", "SlotScale", "SlotShape", "SlotBudget",
   "SlotFine", "SlotPrecision", "SlotEmbed", "SlotApprox", "SlotHalf", "SlotIteration", "SlotWidth",
