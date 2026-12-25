@@ -14,7 +14,7 @@ def shift (N j : ℕ) (s : Label N) : Label N :=
 theorem shift_val (N j : ℕ) (s : Label N) :
     (shift N j s).val = (sample N (2^j)).val ^^^ s.val := rfl
 
-private theorem sample_xor (N a b : ℕ) (ha : a < 2^groups N) (hb : b < 2^groups N) :
+theorem sample_xor (N a b : ℕ) (ha : a < 2^groups N) (hb : b < 2^groups N) :
     (sample N (a ^^^ b)).val = (sample N a).val ^^^ (sample N b).val := by
   have h : (Fin.ofNat (2^groups N) (a ^^^ b)).val =
       (Fin.ofNat (2^groups N) a).val ^^^ (Fin.ofNat (2^groups N) b).val := by
@@ -43,6 +43,8 @@ theorem sample_split (N : ℕ) : Split (sample N) (shift N) (groups N) := by
 
 #check shift_val
 #print axioms shift_val
+#check sample_xor
+#print axioms sample_xor
 #check sample_zero
 #print axioms sample_zero
 #check sample_split
