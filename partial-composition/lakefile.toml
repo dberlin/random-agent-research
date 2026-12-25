@@ -30,5 +30,6 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "WeightedCenter", "WeightedBlock", "WeightedPrices", "WeightedAverage",
   "WeightedRealFormula", "WeightedConverse", "WeightedGrid", "WeightedTight", "WeightedOptimum",
   "SliceEdges", "SliceLaws", "SliceVariance", "SliceAmplify", "SliceComposition",
-  "LinearSparseWeight", "LinearStageFill"]
+  "LinearSparseWeight", "LinearStageFill", "LinearStageBudget", "LinearStageError",
+  "LinearSchedule"]
 leanOptions = { warningAsError = true }
