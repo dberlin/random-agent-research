@@ -63,5 +63,10 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "RouteDigit", "RouteShift", "RouteCover", "RouteInterpolate", "RouteDegree",
   "HalfStart", "HalfFlat", "HalfStep", "HalfMask", "HalfBasis", "HalfFree", "HalfSeed",
   "PairModel", "HalfDual", "TopCancel", "TopMass", "TopEndpoint", "PairCutoff",
-  "HalfOrient", "HalfPack", "HalfParity", "HalfWidth"]
+  "HalfOrient", "HalfPack", "HalfParity", "HalfWidth",
+  "SlotModel", "SlotFilter", "SlotMoment", "SlotLine", "SlotGrowth",
+  "SlotDrop", "SlotSensitivity", "SlotUpper", "SlotSign",
+  "SlotTransfer", "SlotTransport", "SlotGhost", "SlotFiber",
+  "SlotSeed", "SlotSecond", "SlotRadius", "SlotScale", "SlotShape", "SlotBudget",
+  "SlotFine", "SlotPrecision", "SlotEmbed", "SlotApprox", "SlotIteration", "SlotWidth"]
 leanOptions = { warningAsError = true }

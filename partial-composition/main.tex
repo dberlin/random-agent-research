@@ -16,6 +16,8 @@
 \newtheorem*{termbasis}{Proposition (dependence on the label basis)}
 \newtheorem*{promview}{Corollary (sign degree after erasures)}
 \newtheorem*{exactview}{Corollary (high precision after erasures)}
+\newtheorem*{slotview}{Theorem (degree on the full promise)}
+\newtheorem*{slotgate}{Lemma (one complete word among broken slots)}
 \newtheorem*{signedtransfer}{Lemma (composition at high precision)}
 \newtheorem*{linearouter}{Theorem (composition without a global bound)}
 \newtheorem*{queryonly}{Proposition (linear quantum query complexity)}
@@ -322,6 +324,7 @@ For every sufficiently large integer $N$ there is an explicit list on exactly $N
  b(F_N)>2^{-68}N.
 \]
 The signed sum is exact on the promise and has degree at most $w$. For each sign $\sigma$, the OR $F_{N,\sigma}$ of the terms of that color extends $\mathbf 1[F_N=\sigma]$ to a total monotone function with $\deg_{1/3}(F_{N,\sigma})=\Omega(N)$. Both ORs have polynomial-size monotone circuits of depth $O(\log\log N)$ with unbounded fan-in. The circuits are constructible in polynomial time in $N$; any indexed list entry can be generated in polynomial time in $N$.
+Even with no bound outside the promise, strict sign degree is at least $2w/11$, and approximation at any fixed error below one requires degree at least $w/2$ for sufficiently large $N$. We prove these assertions separately below.
 \end{thmlinear}
 
 \begin{proof}
@@ -755,6 +758,90 @@ In particular, the least error at degree at most $rK-1$ is exactly $1/M$. The lo
  Q(x)=G(x)\bigl(1-(-1)^r\chi(x)/M\bigr).
 \]
 Its top parity coefficient vanishes since $\chi^2=1$ and $\sum_xG(x)=M$. In the multilinear expansion this removes the only degree-$rK$ term. The inverse map attains the bound. This sharpness concerns the paired promise, not the full list.
+
+\subsection*{Degree on the full promise}
+
+The complementary pairs lose their half-width bound at a very small error. The full list does not. The difference is that a slot with an empty group cannot complete a word, even if its other groups contain many ones. We use these assignments rather than just the supports of terms.
+
+\begin{slotview}
+For the very same list of Theorem~2$''$, with no bound on illegal inputs,
+\[
+ \frac{2w}{11}\le\deg_\pm(F_N)\le u_\epsilon(F_N)\le w
+ \quad(0\le\epsilon<1),\qquad
+ u_\epsilon(F_N)\ge\frac w2
+ \quad(0\le\epsilon<k^2/(k^2+1)).
+\]
+Put $R_*=\lfloor N/(2k)\rfloor+2^{\lfloor3B/4\rfloor+32}w=o(N)$. One fixed set of at most $R_*$ bits gives both lower bounds under every fixing of the other bits. Below the respective degree thresholds there are at least $2^{N-R_*}$ legal failures: a wrong sign or zero in the first case, absolute error strictly above $\epsilon$ in the second. Both bounds survive fewer arbitrary deletions.
+\end{slotview}
+
+We first isolate the local calculation. A slot has $k\ge1$ groups of $b$ bits each. It is \emph{broken} if a group is empty and is a \emph{word} if each group has precisely one bit set. The gate on $s$ slots is negative if all are broken and positive if one is a word and all others are broken. There are no other legal inputs.
+
+\begin{slotgate}
+Suppose $0<a\le1/2$, $ba\ge2$, $\rho>1$ and
+\[
+ \frac{2a}{1-a}\le\frac{(\rho-1)^2}{2\rho}.
+\]
+For $s>1024k^2\rho^k$ the gate has strict sign degree, exact degree and approximation degree at every error below one all equal to $k$. Even for $s=1$ the approximation degree is $k$ at every nonnegative error $\delta$ with $\delta(1+\rho^k)<2$.
+\end{slotgate}
+
+\begin{proof}
+The exact polynomial is twice the sum over slots of the product of group sizes, minus one. Here sizes count set bits.
+
+\medskip\noindent\textbf{Extrapolation from broken slots.}
+If $P$ has degree below $k$ and $|P|\le1$ on broken slots, its mean on uniform words has magnitude at most $\rho^k$. Indeed, for $a\le p\le1$ give each group the independent law
+\[
+ \mu_p=(1-1/(bp))\delta_0+(bp)^{-1}\operatorname{Bern}(p)^{\otimes b}.
+\]
+Its mass at zero is at least half. Writing $\nu_p=\mu_p-\delta_0$, the measure $\mu_p^{\otimes k}-\nu_p^{\otimes k}$ is nonnegative since $|\nu_p|\le\mu_p$ pointwise. It has mass one, is supported on broken slots and gives the same mean of $P$ as the product law: every monomial misses a group. Thus this mean is bounded by one in magnitude. It is a polynomial of degree below $k$ in $p$: a nonempty group monomial on $j$ distinct bits contributes $p^{j-1}/b$. At zero this gives exactly the uniform word moments. Rescale $[a,1]$ to $[-1,1]$. Zero maps to $-1-2a/(1-a)$, inside or on the ellipse of parameter $\rho$. The polynomial growth bound gives the claim: for a degree-$d$ polynomial $H$ bounded by one on $[-1,1]$, apply the maximum principle to $z^d H((z+z^{-1})/2)$ on the unit disk.
+
+For one slot, a degree below $k$ approximant $P$ at positive error $\delta$ would make $(P+1)/\delta$ bounded by one on broken slots and strictly above $\rho^k$ on all words. Error zero follows by monotonicity.
+
+\medskip\noindent\textbf{No margin needed with many slots.}
+Negate a putative strict sign polynomial of degree below $k$ and normalize its maximum on all-broken tuples to one. Call the result $Q$ and a maximizing tuple $x$. For each slot $i$ there is a broken replacement decreasing $Q$ by at least $\rho^{-k}$ at $x$. Otherwise $\rho^k(1-Q)$, with just that slot varying, lies in $[0,1]$ on broken slots and exceeds $\rho^k$ on every word.
+
+Choose these replacements independently with probability $p$. The mean is a polynomial of degree below $k$ in $p$, since each input bit depends on only one choice. It lies in $[0,1]$ throughout $[0,1]$, and its derivative at zero is at most $-s\rho^{-k}$. Markov's polynomial inequality on this interval gives $s\rho^{-k}\le2k^2$, a contradiction. The stated looser constant also follows from the disk estimate used in the formal proof.
+\end{proof}
+
+\begin{proof}[Proof of the full-promise theorem]
+We use two elementary composition rules. An inner sign degree of at least $d>0$ multiplies both outer sign degree and outer $u_\epsilon$ by at least $d$, without changing the error. Indeed the two output classes admit probability laws matching all moments below $d$; otherwise strict separation of their finite moment hulls gives a lower-degree sign polynomial. Take independent conditional means over blocks. A monomial of degree $D$ depends after averaging on at most $\lfloor D/d\rfloor$ outer bits, and both strict signs and error bounds are preserved. The inner functions may differ. We also use the composition lemma at high precision proved below.
+
+\medskip\noindent\textbf{Embedding.}
+Start with the $2k$ wires of the first-stage parity construction above. Their sign degree is at least $k/2$: after substitution each wire reads at most one free bit, and parity is orthogonal to lower degrees. For a subsequent expansion, assign each old live variable a disjoint pool of $s$ slots. In each choose a fixed half pattern of its address syndrome, using $b$ distinct symbols in the chosen half of each group. Set all other bits to zero. On legal gate inputs a broken slot offers no word; a positive pool offers precisely one word for its own address. Thus every matching old term has precisely one extension, including when an address repeats. Conversely every competing match must use such words, so it projects to an old match. This argument imposes no routing restriction on competitors.
+
+\medskip\noindent\textbf{The second stage.}
+We cannot assume a large pool per variable here. There are at least $2k$ slots, so give each variable just one. For signs, enable one symbol in each of the two halves in each group as possible wires. Select exactly one of the two by a fresh bit per group. Allow the resulting pattern to have either the old address syndrome (true) or the first unused address syndrome (false). A false word cannot serve any old occurrence. The two uniform syndrome fibers match moments below $d=\lfloor4k/11\rfloor+1$: in the character expansion of a fiber indicator every nonconstant character has weight at least $d$. The two wires read affine functions of the same bit. Hence the degree after two stages is at least $(k/2)d\ge2k^2/11$.
+
+For approximation use the one-slot gate instead, with $b=2^{23}k^8$. Put $x=k^4$, $a=1/(2^{22}x^2)$ and $\rho=1+1/(768x)$. These satisfy the lemma since $(\rho-1)^2=64a/9$. Take $L=\rho^{2k}$ and $\delta=2/(1+L)$. The lemma gives inner $u_\delta=k$, and
+\[
+ L^{2k}=\rho^{4k^2}\le\exp(1/(192k^2))\le1+1/k^2 .
+\]
+By the high-precision lemma the degree is at least $k$ times the seed degree at error $\epsilon L^{2k}<1$, hence at least $k^2/2$. This is the only stage that increases the error.
+
+\medskip\noindent\textbf{Later stages.}
+Write $\ell=\log_2 k$. At a stage with parameter $t=t_j$, $j\ge3$, take
+\[
+ x=\min(2^t,k),\qquad b=2^{23}x^2,\qquad
+ s=2^{12}k^2\,2^{\lfloor k/(384\cdot2^t)\rfloor}.
+\]
+The same $a,\rho$ formulas with this $x$ work. We have $b\le q_j/2$ and $\rho^{384x}\le2$. Since $k<384x(1+\lfloor k/(384\cdot2^t)\rfloor)$, the pool suffices for sign degree $k$. Both lower bounds therefore multiply by $k$ at each remaining step, with no further error loss.
+
+\medskip\noindent\textbf{Space in the actual list.}
+Here are details since a new schedule would give a different list. For large $N$, $k\le2080B$ and $h(8\ell+50)\le B/128$. We have $B\le32t_2$ and $t_h,\ldots,t_3$ are strictly increasing in that order. Indeed let $T$ be the next backwards maximum after the first $h-2$ entries. Their sum is at most $4T$ by geometric growth. Minimality of $h$ gives $T<\ell+t_1+t_2$ by comparing the maximum at length $h-1$ with the actual total. Thus
+\[
+ B\le h\ell+4T+t_1+t_2 < (h+4)\ell+5(t_1+t_2)
+\]
+and $2t_1+1\le3t_2$ gives the claim. Since $t_2>4$, every entry from $t_h$ through $t_3$ was saturated. Also $q_2/2\ge 2^{23}k^8$.
+
+After stage $j\ge2$ the live bit count is at most $2^{C_j}$, where
+\[
+ C_j=j(8\ell+50)+\sum_{i=3}^j\left\lfloor\frac{k}{384\cdot2^{t_i}}\right\rfloor .
+\]
+Indeed the second stage uses at most $\max(4k^2,2^{24}k^{10})$ bits and each later stage multiplies their count by $skb$. The sum is at most $k/3072$ by distinctness and $t_i\ge4$, so $C_j\le3B/4$. To allocate stage $j\ge3$ we need at most $2^{C_j}$ slots. If $t_j\ge\ell$ the sum vanishes, so $C_j\le B/128\le t_2$. Otherwise all parameters from $j$ onwards are below $\ell$, so $\log_2 d_{j-1}\ge B-2h\ell>3B/4$. In either case $\theta_{j-1}\ge d_{j-1}\ge2^{C_j}$.
+
+Finally reserve group zero in every last-stage slot and all groups in the first $2^{\lfloor3B/4\rfloor}k^{h-1}$ slots (or all if fewer). This costs at most $R_*$ since $I_h\le N/2$. Both embeddings fit there. Set the unused reserved bits to zero: outside slots are broken regardless of the exterior assignment. Each exterior setting therefore gives a distinct legal failure below the relevant degree. The signed sum gives the upper bound.
+\end{proof}
+
+The formal proof uses \texttt{Slot.growth}, \texttt{Slot.sign\_gate} and \texttt{Slot.exact\_multiplier} for the local lemma. Instead of Markov's inequality it bounds the change of the mean using a disk around the all-broken endpoint (\texttt{Slot.sensitivity}). The two initial embeddings are \texttt{Slot.second} and \texttt{Slot.approx\_second}; \texttt{Slot.capacity} and \texttt{Slot.packed} check the actual schedule. The conclusion is \texttt{linear\_slot\_degree}, with the common reserve, failure count and deletion bounds in \texttt{Access.slot\_restriction}, \texttt{Access.slot\_failures} and \texttt{Access.slot\_erasure}.
 
 \subsection*{Logarithmic width for quantum queries alone}
 The following separate construction adapts the orthogonal-array adversary of Belovs and \v{S}palek~\cite{bs}. It is existential and uses literals of both signs.
