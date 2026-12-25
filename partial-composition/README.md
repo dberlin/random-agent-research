@@ -4,7 +4,7 @@
 
 ## Abstract
 
-For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)b(g))$, where $b$ is constant-error approximate degree with a bound on the entire Boolean cube. For the upper bound we approximate a coordinatewise smooth rounding of a degree-$d$ polynomial to constant error in degree $O(d)$, uniformly on the whole real cube. For the lower bound we compress the spectral construction of Pednekar and Podder to the two legal output sets. A signed extension of the low-degree moments permits this compression with constant loss. As an application, for each $\epsilon>0$ we obtain partial functions of bounded approximate degree $\Omega(n^{1-\epsilon})$ with a unique constant-width certificate on every legal input, for both outputs. Without the global bound these functions have constant exact degree on the promise. Lifted by Sherstov's pattern matrix method, they give communication problems with unambiguous nondeterministic complexity $O(\log n)$ for both outputs and bounded-error quantum communication complexity $\Omega(n^{1-\epsilon})$. Allowing width $w=\exp(O((\log\log n)^2))$, we obtain linear bounded approximate degree and linear quantum communication complexity, with unambiguous cost $O(w)$. Both output indicators extend to total functions of linear approximate degree computed by polynomial-size monotone circuits of depth $O(\log\log n)$. When the global bound is dropped, exact degree on the promise composes multiplicatively, but the approximate degree of a composition is not bounded by any function of the degrees of its factors.
+For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)b(g))$, where $b$ is constant-error approximate degree with a bound on the entire Boolean cube. For the upper bound we approximate a coordinatewise smooth rounding of a degree-$d$ polynomial to constant error in degree $O(d)$, uniformly on the whole real cube. For the lower bound we compress the spectral construction of Pednekar and Podder to the two legal output sets. A signed extension of the low-degree moments permits this compression with constant loss. As an application, for each $\epsilon>0$ we obtain partial functions of bounded approximate degree $\Omega(n^{1-\epsilon})$ with a unique constant-width certificate on every legal input, for both outputs. Without the global bound these functions have constant exact degree on the promise. Lifted by Sherstov's pattern matrix method, they give communication problems with unambiguous nondeterministic complexity $O(\log n)$ for both outputs and bounded-error quantum communication complexity $\Omega(n^{1-\epsilon})$. Allowing width $w=\exp(O((\log\log n)^2))$, we obtain linear bounded approximate degree and linear quantum communication complexity, with unambiguous cost $O(w)$. Both output indicators extend to total functions of linear approximate degree computed by polynomial-size monotone circuits of depth $O(\log\log n)$. When the global bound is dropped, exact degree on the promise composes multiplicatively, but the approximate degree of a composition is not bounded by any function of the degrees of its factors. For the two central layers on $2m-1$ bits, however, the composition degree is within a factor of three of the inner degree at error $1/(6m)$.
 
 ## 1. The composition theorem
 
@@ -360,7 +360,7 @@ The proof in [main.tex](main.tex) encodes each slot label by a binary syndrome u
 
 ## 7. Communication and the role of the global bound
 
-Statements and proofs are in [main.tex](main.tex). Proposition 11 lifts bounded approximate degree through Sherstov's pattern matrices [6] for matrices bounded at every entry, the convention of [8, footnote 2], and with [7] Proposition 12 gives, for the functions of Theorem 2, unambiguous nondeterministic communication $O_\epsilon(\log n)$ for both outputs against bounded-error quantum communication $\Omega_\epsilon(n^{1-\epsilon})$. Without the global bound, Propositions 13–15 show that exact degree on the promise composes multiplicatively, that approximate degree $u$ satisfies $u(g)/9\le u(f\circ g)=O(b(f)u(g))$, and that $u(\mathrm{SLICE}_{2m-1}\circ\mathrm{PromiseGapOR}_k)=\Theta(\min(k,1+\log m))$ although both factors have $u=1$; Remark 16 is stated without proof. Proposition 13, parts (1) and (2) of Proposition 14, and the values and upper bound of Proposition 15 are machine-checked (Section 8). Propositions 11 and 12, Proposition 14(3) and the lower bound of Proposition 15 are not.
+Statements and proofs are in [main.tex](main.tex). Proposition 11 lifts bounded approximate degree through Sherstov's pattern matrices [6] for matrices bounded at every entry, the convention of [8, footnote 2], and with [7] Proposition 12 gives, for the functions of Theorem 2, unambiguous nondeterministic communication $O_\epsilon(\log n)$ for both outputs against bounded-error quantum communication $\Omega_\epsilon(n^{1-\epsilon})$. Without the global bound, Propositions 13–15 show that exact degree on the promise composes multiplicatively, that approximate degree $u$ satisfies $u(g)/9\le u(f\circ g)=O(b(f)u(g))$, and that $u(\mathrm{SLICE}_{2m-1}\circ\mathrm{PromiseGapOR}_k)=\Theta(\min(k,1+\log m))$ although both factors have $u=1$. Theorem 16 gives the general central-layer law for every inner promise. For total $\mathrm{OR}_k$ this yields $\Theta(\min(k,\sqrt{k(1+\log m)}))$ by the small-error degree of OR [11]. Proposition 13, parts (1) and (2) of Proposition 14, and the values and upper bound of Proposition 15 are machine-checked (Section 8). Propositions 11 and 12, Proposition 14(3) and the lower bound of Proposition 15 are not.
 
 **Lifting Theorem 2″ (paper-only).** The partial pattern matrix $[F_N]_2$ on $2N$ bits per party has unambiguous cost $O(w)$ for each output and a completion of rank $2^{O(w)}$. Every globally unit-bounded margin-$1/3$ approximant has $\gamma_2\ge(5/27)2^{b(F_N)/26}$ and rank at least $(5/27)^2 2^{b(F_N)/13}$. Entanglement-assisted bounded-error quantum communication costs $\Theta(N)$ for the partial lift and for both total lifts. The two-sided small covers are specific to the promise: the false inputs of each total lift require $2^{\Omega(N/w)}$ monochromatic rectangles.
 
@@ -429,6 +429,7 @@ The Lean 4 project in this folder, built on Mathlib, checks the results listed b
 | Proposition 14(1) | `Unbounded.unbounded_upper` (UnboundedComposition.lean) | There is $C>0$ with $u(f\circ(g_i))\le C\,b(f)\max_i u(g_i)$, for arbitrary inner functions. |
 | Proposition 14(2) | `Unbounded.unbounded_lower`, with `outer_lower`, `inner_lower`, `sign_lower` and `inner_ninth` | For nonconstant $f,g$ and every $\epsilon\ge0$, $\max(u_\epsilon(f),u_{\sqrt\epsilon}(g),u_\epsilon(f)\deg_\pm(g))\le u_\epsilon(f\circ g)$, and $u(g)\le 9\,u(f\circ g)$. |
 | Proposition 15, values and upper bound | `Unbounded.slice_udeg`, `gapOr_udeg`, `gapOr_bdeg`, `slice_gap_upper` (SliceGap.lean) | $u(\mathrm{SLICE}_{2m-1})=1$ for $m\ge1$; $u(\mathrm{PromiseGapOR}_k)=b(\mathrm{PromiseGapOR}_k)=1$ for $k\ge1$; and, for $k\ge16$, $u(\mathrm{SLICE}_{2m-1}\circ\mathrm{PromiseGapOR}_k)\le\min(k,\lceil\log_{13}(24m)\rceil)$. |
+| Theorem 16 | [`Unbounded.slice_composition`](SliceComposition.lean) | For $D=u(\mathrm{SLICE}_{2m-1}\circ g)$, $u_{1/\sqrt{6m}}(g)\le D\le u_{1/(6m)}(g)\le 3D$ for every $m\ge1$ and every partial $g$. |
 
 `Secret.Family.amplify_slots` in [Amplify.lean](Amplify.lean) proves the general slot transfer used in Theorem 2″. It charges a signed correction only after its first possible degree, without assuming an additive decoder.
 
@@ -440,9 +441,8 @@ The following are not formalized:
 - Proposition 10, beyond its three finite inequalities;
 - Propositions 11 and 12, including the values $M_{11}(1/8)$ and $M_{13}(1/8)$;
 - Proposition 14(3);
-- the lower bound of Proposition 15 and its consequence $b(\mathrm{SLICE}_{2m-1})=\Omega(1+\log m)$.
-
-Remark 16 has no proof.
+- the lower bound of Proposition 15 and its consequence $b(\mathrm{SLICE}_{2m-1})=\Omega(1+\log m)$;
+- the application of Theorem 16 to total OR, which uses the external small-error bound [11].
 
 ## References
 
@@ -456,6 +456,7 @@ Remark 16 has no proof.
 8. A. Anshu, S. Ben-David, A. Garg, R. Jain, R. Kothari and T. Lee. [Separating quantum communication and approximate rank](https://arxiv.org/abs/1611.05754). CCC 2017; arXiv:1611.05754.
 9. A. Belovs and R. Špalek. [Adversary lower bound for the $k$-sum problem](https://arxiv.org/abs/1206.6528v2). arXiv:1206.6528, version 2 (2012).
 10. P. Høyer, T. Lee and R. Špalek. [Negative weights make adversaries stronger](https://arxiv.org/abs/quant-ph/0611054v2). arXiv:quant-ph/0611054, version 2 (2007).
+11. R. de Wolf. [A note on quantum algorithms and the minimal degree of $\varepsilon$-error polynomials for symmetric functions](https://arxiv.org/abs/0802.1816v2). arXiv:0802.1816, version 2 (2008).
 
 ## Reproduction
 

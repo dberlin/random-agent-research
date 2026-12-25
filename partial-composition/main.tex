@@ -7,9 +7,6 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
-\theoremstyle{remark}
-\newtheorem{remark}[theorem]{Remark}
-\theoremstyle{plain}
 \newtheorem*{thmprime}{Theorem 2$'$ (machine-checked explicit variant)}
 \newtheorem*{thmlinear}{Theorem 2$''$ (linear bounded approximate degree)}
 \newtheorem*{queryonly}{Proposition (linear quantum query complexity)}
@@ -27,7 +24,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)b(g))$, where $b$ is constant-error approximate degree with a bound on the entire Boolean cube. For the upper bound we approximate a coordinatewise smooth rounding of a degree-$d$ polynomial to constant error in degree $O(d)$, uniformly on the whole real cube. For the lower bound we compress the spectral construction of Pednekar and Podder to the two legal output sets. A signed extension of the low-degree moments permits this compression with constant loss. As an application, for each $\epsilon>0$ we obtain partial functions of bounded approximate degree $\Omega(n^{1-\epsilon})$ with a unique constant-width certificate on every legal input, for both outputs. Without the global bound these functions have constant exact degree on the promise. Lifted by Sherstov's pattern matrix method, they give communication problems with unambiguous nondeterministic complexity $O(\log n)$ for both outputs and bounded-error quantum communication complexity $\Omega(n^{1-\epsilon})$. Allowing width $w=\exp(O((\log\log n)^2))$, we obtain linear bounded approximate degree and linear quantum communication complexity, with unambiguous cost $O(w)$. Both output indicators extend to total functions of linear approximate degree computed by polynomial-size monotone circuits of depth $O(\log\log n)$. When the global bound is dropped, exact degree on the promise composes multiplicatively, but the approximate degree of a composition is not bounded by any function of the degrees of its factors.
+For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)b(g))$, where $b$ is constant-error approximate degree with a bound on the entire Boolean cube. For the upper bound we approximate a coordinatewise smooth rounding of a degree-$d$ polynomial to constant error in degree $O(d)$, uniformly on the whole real cube. For the lower bound we compress the spectral construction of Pednekar and Podder to the two legal output sets. A signed extension of the low-degree moments permits this compression with constant loss. As an application, for each $\epsilon>0$ we obtain partial functions of bounded approximate degree $\Omega(n^{1-\epsilon})$ with a unique constant-width certificate on every legal input, for both outputs. Without the global bound these functions have constant exact degree on the promise. Lifted by Sherstov's pattern matrix method, they give communication problems with unambiguous nondeterministic complexity $O(\log n)$ for both outputs and bounded-error quantum communication complexity $\Omega(n^{1-\epsilon})$. Allowing width $w=\exp(O((\log\log n)^2))$, we obtain linear bounded approximate degree and linear quantum communication complexity, with unambiguous cost $O(w)$. Both output indicators extend to total functions of linear approximate degree computed by polynomial-size monotone circuits of depth $O(\log\log n)$. When the global bound is dropped, exact degree on the promise composes multiplicatively, but the approximate degree of a composition is not bounded by any function of the degrees of its factors. For the two central layers on $2m-1$ bits, however, the composition degree is within a factor of three of the inner degree at error $1/(6m)$.
 For unequal positive inner costs $w_i=b(g_i)$ and arbitrary partial $f$ on $n$ bits, we bound the composition degree by $O(b_w(f)\log\log(4+n))$, where $b_w$ charges each monomial the sum of its variable costs. The loss is constant for a bounded joint profile across cost scales. The doubly logarithmic loss is necessary for a common tensor product of linear rounding maps, not known to be necessary for composition. On complete Hamming layers with arbitrary labels the hardest pair of oppositely labeled layers determines the degree up to absolute factors. The same formula gives the sharp cost of robust approximation with a separate margin in each coordinate, even with square certificates for both bounds. Both composition bounds allow wildcards.
 For independent signs we also determine the critical weighted Fourier degree for approximation in $\ell_1$, and characterize the Gaussian transition under an infinitesimality hypothesis. Requiring mass one doubles the limiting error; requiring nonnegativity does not change it.
 \end{abstract}
@@ -630,13 +627,43 @@ It is supported on $\dom H$ and orthogonal to $\mathcal P_d$, since each term is
 to the norm. Hence the ratio is at least $2m/(2m+L\sqrt m)$, which exceeds $1/3$ when $L<4\sqrt m$. Take $d=\min(\lfloor k/8\rfloor,\lfloor\log(4\sqrt m)/\log44\rfloor)$ when this is positive, so that $L<44^d\le4\sqrt m$ and $u(H)\ge d+1$. Otherwise use $u\ge1$. Since $\lfloor k/8\rfloor\ge k/16$, this is the lower bound. The final claim follows from part~(1) of Proposition~\ref{pr:unb} with $k\ge1+\log m$.
 \end{proof}
 
-\begin{remark}[stated without proof]\label{re:or}
-For total inner $\mathrm{OR}_k$, which is $-1$ only at $|x|=0$, and $k\ge16$, we claim
+The two central layers amplify the accuracy required of \emph{any} inner promise. The point is to use all edges between the layers: neither sign of an inner dual witness needs to be supported on a single input.
+\begin{theorem}[Central layers]\label{th:slice}
+For $m\ge1$ and any partial Boolean function $g$, put $D=u(\mathrm{SLICE}_{2m-1}\circ g)$. Then
+\[
+ u_{1/\sqrt{6m}}(g)\le D\le u_{1/(6m)}(g)\le 3D.
+\]
+\end{theorem}
+\begin{proof}
+Summing the inner polynomials gives the middle inequality. Put $\delta=1/\sqrt{6m}$ and $r=1/\delta$. Suppose $D<u_\delta(g)$. By finite-dimensional duality there is a real measure $\psi$ on $\dom g$ annihilating degree at most $D$, with $\langle\psi,g\rangle>\delta\|\psi\|_1$. Its positive-label and negative-label restrictions have masses $c,-c$ with $c>0$, since it annihilates constants. Divide each by its own signed mass, obtaining signed measures $\sigma_b$ of mass one on the two fibres $b=\pm1$. They agree on every polynomial of degree at most $D$. Write
+\[
+ L_b=\|\sigma_b\|_1,\qquad \mu_b=|\sigma_b|/L_b,\qquad
+ v_b=d\sigma_b/d\mu_b.
+\]
+Then $L_++L_-<2r$, and under $\mu_b$ the score $v_b$ has mean one and second moment $L_b^2$.
+
+Let $P$ witness $D$. At a central vertex $z$ of label $b$, sample the blocks independently from $\mu_{z_i}$. For each of the $m$ indices with $z_i=b$, the quantity $\E_z[v_b(X_i)P(X)]$ is unchanged on crossing edge $i$ and using the opposite score there: condition on the other blocks and apply moment agreement. Hence the sum of these quantities over all incidences on one layer equals that on the other.
+
+At $z$, put $V=\sum_{i:z_i=b}v_b(X_i)$. Independence gives $\E_z V^2=m^2+m(L_b^2-1)$. Since $0\le L_b\le 2r$ and $r^2=6m$, squaring gives
+\[
+ \E_z|V|\le\sqrt{m^2+m(L_b^2-1)}\le m+rL_b/3.
+\]
+Thus $\E_z[VP]$ differs from $bm$ by at most $(m+rL_b/3)/3$: the sampled inputs are all legal. The two layers have the same positive size, so their equal incidence averages would give
+\[
+ 2m\le (2m+r(L_++L_-)/3)/3 < 2m,
+\]
+a contradiction.
+
+Finally the odd cubic $A(t)=((3+\delta^2)t-t^3)/2$ reduces error $\delta$ to $\delta^2$. For $|t-1|\le\delta$, twice the distances from the lower and upper endpoints of $[1-\delta^2,1+\delta^2]$ are respectively
+$(t+2)(\delta^2-(t-1)^2)$ and $(t+2)(t-1)^2+(2-t)\delta^2$, both nonnegative. Apply this once to an inner approximant and use the first inequality.
+\end{proof}
+
+\paragraph{Application to total OR.}
+For $\mathrm{OR}_k$, equal to $-1$ only at $|x|=0$, and every $k\ge1$,
 \[
  u(\mathrm{SLICE}_{2m-1}\circ\mathrm{OR}_k)=\Theta\bigl(\min(k,\sqrt{k(1+\log m)})\bigr).
 \]
-The lower bound would come from the construction in the proof of Proposition~\ref{pr:slice} with nodes $1,\ldots,t+1$ followed by $\lfloor cj^2\rfloor$, where $c=k/d^2$ and $t=\lceil4/c\rceil$. We do not give the details here, and nothing else in the paper depends on this claim.
-\end{remark}
+Indeed the signed error $1/(6m)$ becomes $1/(12m)$ in the $0,1$ convention. For error $\eta$ from $2^{-k}$ to $1/3$, the small-error degree of OR is $\Theta(\sqrt{k\log(1/\eta)})$ \cite[Theorem~1 and Section~2.2]{wolf}. Below that range use monotonicity at $2^{-k}$ and exact degree at most $k$ (for $k=1$ use nonconstancy). Apply Theorem~\ref{th:slice}.
 
 \subsection{Unequal costs on symmetric promises}\label{sec:weighted}
 
@@ -1254,9 +1281,10 @@ For Theorem~1$'''$, \texttt{filterPack} in \texttt{FilterPack.lean} proves the c
  u(\mathrm{SLICE}_{2m-1}\circ\mathrm{PromiseGapOR}_k)\le\min\bigl(k,\lceil\log_{13}(24m)\rceil\bigr),
 \]
 through the Chebyshev construction above.
+\item \emph{Theorem~\ref{th:slice}.} \texttt{Unbounded.slice\_composition} in \texttt{SliceComposition.lean} proves all three inequalities, including the edge cancellation and cubic amplification, without assuming either sign occurs.
 \end{itemize}
 
-Theorem~2$''$, its circuit, query and communication consequences, and the separate logarithmic-width quantum query proposition are paper-only. Also not formalized are Proposition~\ref{pr:small}; Proposition~\ref{pr:transfer} beyond its three finite inequalities; Propositions~\ref{pr:lift} and~\ref{pr:upcc}, including the values of $M_{11}(1/8)$ and $M_{13}(1/8)$; Proposition~\ref{pr:unb}(3); and the lower bound $\Omega(\min(k,1+\log m))$ of Proposition~\ref{pr:slice} together with its consequence $b(\mathrm{SLICE}_{2m-1})=\Omega(1+\log m)$. Remark~\ref{re:or} has no proof.
+Theorem~2$''$, its circuit, query and communication consequences, and the separate logarithmic-width quantum query proposition are paper-only. Also not formalized are Proposition~\ref{pr:small}; Proposition~\ref{pr:transfer} beyond its three finite inequalities; Propositions~\ref{pr:lift} and~\ref{pr:upcc}, including the values of $M_{11}(1/8)$ and $M_{13}(1/8)$; Proposition~\ref{pr:unb}(3); the lower bound $\Omega(\min(k,1+\log m))$ of Proposition~\ref{pr:slice} together with its consequence $b(\mathrm{SLICE}_{2m-1})=\Omega(1+\log m)$; and the application of Theorem~\ref{th:slice} to total OR using the external small-error theorem.
 
 \small
 \begin{thebibliography}{99}
@@ -1271,5 +1299,6 @@ Theorem~2$''$, its circuit, query and communication consequences, and the separa
 \bibitem{abgjkl} A. Anshu, S. Ben-David, A. Garg, R. Jain, R. Kothari and T. Lee. \href{https://arxiv.org/abs/1611.05754}{Separating quantum communication and approximate rank}. CCC 2017; arXiv:1611.05754.
 \bibitem{bs} A. Belovs and R. \v{S}palek. \href{https://arxiv.org/abs/1206.6528v2}{Adversary lower bound for the $k$-sum problem}. arXiv:1206.6528, version 2 (2012).
 \bibitem{hls} P. H{\o}yer, T. Lee and R. \v{S}palek. \href{https://arxiv.org/abs/quant-ph/0611054v2}{Negative weights make adversaries stronger}. arXiv:quant-ph/0611054, version 2 (2007).
+\bibitem{wolf} R. de Wolf. \href{https://arxiv.org/abs/0802.1816v2}{A note on quantum algorithms and the minimal degree of $\varepsilon$-error polynomials for symmetric functions}. Quantum Information and Computation 8 (2008), 943--950.
 \end{thebibliography}
 \end{document}
