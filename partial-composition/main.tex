@@ -1215,7 +1215,13 @@ For Theorem~1$'$, \texttt{Spectral.weighted\_adjacency} in \texttt{WeightedLower
 
 For the upper bound, \texttt{Weighted.formula\_projection} proves $(**)$ and \texttt{formula\_boundary} the exact gap reduction. The theorem \texttt{SharpCut.sharp} rules out every smaller constant for the strict cutoff. The lemma \texttt{Window.rectangle\_witness} proves the disagreement identity and the $24M_v(m)/\delta$ cost on one rectangle. The theorem \texttt{Weighted.formula\_witness} in \texttt{WeightedGlobal.lean} gives a single finite-dimensional real witness on the original promise of cost at most $153600B$. It charges only rectangles with both sides nonempty, sums the far scales, reflects the upper half and restores the deleted coordinates with zero vectors.
 
-For Section~\ref{sec:margins}, \texttt{HasWitness.wildcard\_difference} proves the difference identity for arbitrary inner approximants of margin $1/3$, with cost at most $1134$ times the original vector cost. Lean checks the four-coordinate transformation, the window estimate, both scalar margin tests and the variance identity separately. The assembly into a polynomial, the general unequal-margin theorem, the parity-fibre comparison and Theorem~1$''$ remain paper proofs.
+The theorem \texttt{Weighted.weighted\_composition} in \texttt{WeightedComposition.lean} proves Theorem~1$'$ end to end. With $D_2$ the largest ordinary two-layer degree, $D_o,D_*$ the ordinary and wildcard degrees, and $D_w$ the least weighted outer degree, its conclusions are
+\[
+ B\le L D_2,\quad D_2\le D_o\le D_*\le U B,\qquad B\le L D_w,\quad D_w\le U B,
+\]
+where $L=\texttt{lowerPrice}$ and $U=56700\cdot153600$. The lemma \texttt{parity\_degree\_iff} proves the exact parity-fibre equivalence at every degree budget.
+
+For Section~\ref{sec:margins}, \texttt{HasWitness.wildcard\_difference} proves the difference identity at margin $1/3$, with cost at most $1134$ times the original vector cost. The theorem \texttt{Difference.polynomial} constructs the delayed recurrence and proves the global bound and margin $3/5$ with a further factor $50$. Its degree proof charges each hidden component one delay and proves it vanishes before then. The full unequal-margin theorem with square certificates and Theorem~1$''$ remain paper proofs.
 
 For Theorem~1$'''$, \texttt{filterPack} in \texttt{FilterPack.lean} proves the common price inequality for finite option sets, including ties. The signed measure, sparse witness and application to rounding maps are paper proofs. For Theorem~2$''$, \texttt{Secret.Family.amplify\_slots} checks the transfer for a general slot decoder, charging each signed correction by its first possible degree. The new choice of decoder, moment estimates and schedule are not checked. The product-law estimates in Section~\ref{sec:law}, including the Gaussian limit and converse, are paper proofs.
 

@@ -20,5 +20,8 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "WeightedPhysical", "WeightedShells", "WeightedHalves", "WeightedGlobal",
   "WeightedHarmonic", "WeightedHinge", "WeightedRotation", "WeightedRadical",
   "WeightedRotationProduct", "WeightedScatter", "WeightedPort", "WeightedDifference",
-  "WeightedMean", "WeightedWindowSum"]
+  "WeightedMean", "WeightedWindowSum", "WeightedParity", "WeightedScalar",
+  "WeightedMirror", "WeightedPortBounds", "WeightedDelay", "WeightedTests",
+  "WeightedEnergy", "WeightedSignal", "WeightedDegree", "WeightedOutput",
+  "WeightedComposition"]
 leanOptions = { warningAsError = true }
