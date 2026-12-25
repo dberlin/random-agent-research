@@ -11,7 +11,7 @@ variable {D V K B H C : Type}
 /-- One output in the same charged-NOT model as the joint lower bound. -/
 def Cost (f : Table D) (s : ℕ) := ∃ l, Program l ∧ l.length ≤ s ∧ Has l.toFinset f
 
-private theorem concatenate {u v : List (Table D)} (hu : Program u) (hv : Program v) :
+theorem concatenate {u v : List (Table D)} (hu : Program u) (hv : Program v) :
     Program (u ++ v) := by
   induction hu with
   | nil => exact hv
@@ -69,7 +69,7 @@ private theorem foldAnd {I : Type} (A : Finset I) (w : I → Table D) (n : ℕ)
 def matchBits [Fintype H] (pos : H → D) (code : Finset H) : Table D :=
   fun _ R => ∀ i ∈ (univ : Finset H), (pos i ∈ R ↔ i ∈ code)
 
-private theorem test [Fintype H] (pos : H → D) (code : Finset H) :
+theorem matchCost [Fintype H] (pos : H → D) (code : Finset H) :
     Cost (matchBits pos code) (2 + Fintype.card H * 2) := by
   let w (i : H) : Table D := fun _ R => (pos i ∈ R ↔ i ∈ code)
   have h (i : H) (_ : i ∈ (univ : Finset H)) : Cost (w i) 1 := by
@@ -120,7 +120,7 @@ private theorem pick_cost (S : V × B → Finset D) (tag : B → Finset C) (pos 
       (2 + Fintype.card D) + 1 + 1)) := by
   have result := foldOr univ
     (fun b => both (matchBits pos (tag b)) (data (S (v,b)))) _ (fun b _ =>
-      (test pos _).merge (label _) Step.conj)
+      (matchCost pos _).merge (label _) Step.conj)
   rw [card_univ] at result
   exact result
 
@@ -138,11 +138,11 @@ theorem selector [Fintype K] (G : Edges V K) (S : V × B → Finset D) (A : Fins
   let auxTerm (a : Finset D) : Table (Pins D H C) := both (matchBits header (auxId a))
     (both (matchBits first ∅) (both (matchBits second ∅) (data a)))
   have z : Cost (guard (Pins D H C)) 0 := input (.inl rfl)
-  have el := foldOr univ edgeTerm _ fun e _ => (test header (edgeId e)).merge
+  have el := foldOr univ edgeTerm _ fun e _ => (matchCost header (edgeId e)).merge
     (z.merge ((pick_cost S tag first (G.left e)).merge (pick_cost S tag second (G.right e))
       Step.conj) Step.conj) Step.conj
-  have al := foldOr A auxTerm _ fun a _ => (test header (auxId a)).merge
-    ((test first (∅ : Finset C)).merge ((test second (∅ : Finset C)).merge (label a)
+  have al := foldOr A auxTerm _ fun a _ => (matchCost header (auxId a)).merge
+    ((matchCost first (∅ : Finset C)).merge ((matchCost second (∅ : Finset C)).merge (label a)
       Step.conj) Step.conj) Step.conj
   apply (el.merge al Step.disj).weaken
   rw [card_univ]; exact le_of_eq (by ring)

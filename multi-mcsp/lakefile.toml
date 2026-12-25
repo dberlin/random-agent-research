@@ -17,6 +17,8 @@ roots = [
   "Model", "Codes", "Dictionary", "Charge", "Synthesis", "Verifier", "Tableau",
   "Reduction", "Headline", "Clone", "Selector", "Counting", "OrderedFamily", "Capacity", "Recovery",
   "OrderReversal", "Address", "Lexicode", "LabelOrder", "ParityEdges",
+  "VertexTransport", "CopyFamily", "ShoreGraph", "CliqueGraph", "CubicReversal",
+  "BatchMasks", "TableAssembly",
   "MachineLang", "Steps", "MaskProg", "LabelProg", "AuxProg", "GraphProg",
   "VerifyProg", "OrderedProg", "Enumerate", "EdgeProg", "OutputProg", "Execution",
   "Tape", "Ports", "TapeVerifier", "BitCost", "TMBase", "TMSweep", "TMSigned",

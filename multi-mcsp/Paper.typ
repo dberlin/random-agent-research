@@ -162,7 +162,7 @@ In all these upper bounds one can replace the additive $o(n)$ by $O((n log log n
 #pagebreak()
 == Connected graphs and the direction of the gap
 
-*Theorem 7.* Given any simple cubic graph $G$ on $n$ vertices, one can construct in deterministic polynomial time a connected simple cubic graph $H$ on $N=n+8a$ vertices, $a=ceil(n/4)$, whose Section 2 columns satisfy, in every order,
+*Theorem 7.* Given a simple cubic graph $G$ on $n>0$ vertices, one can construct in deterministic polynomial time a connected simple cubic graph $H$ on $N=n+8a$ vertices, $a=ceil(n/4)$, whose Section 2 columns satisfy, in every order,
 $ J=m+5a+tau(G), quad I<=m+(3n)/2+o(n). $
 At the inherited budget $m+5a+k$ for $k>=n/2$, the selector always fits for large $n$, with slack at least $n/4-o(n)$. The joint circuit fits exactly when $tau(G)<=k$.
 
@@ -195,7 +195,7 @@ The logarithm of $m! (h!)^9$ is $(m+(3n)/2)log n+O(n)$. Hence the fraction of pa
 
 Thus no common size threshold can separate the two classes in a typical common order, or in the reference order. The counting argument does not efficiently produce an expensive yes graph. It does not exclude graph-dependent thresholds or other encodings.
 
-*Formal statements.* `Multi.Lexicode.sorted_linear` proves the integer-order lexicode lemma for arbitrary permitted differences. `build_linear` identifies every prefix of the actual base-32 construction with a reversed prefix of one such linear enumeration. `Multi.Counting.single` proves the factorial sum bound. `Multi.OrderReversal.selector_tails` proves all three finite lower tails for the addressed columns, for any distinct family of simple graphs indexed by the nine matchings and any fixed comparison list as above. It derives injectivity of the addressed functions. `dyadic` supplies explicit cutoffs. The graph constructions, upper bounds and asymptotic comparison in Theorems 6–8 remain paper proofs.
+*Formal statements.* `Multi.Lexicode.sorted_linear` and `build_linear` give the linear enumeration and its reversed prefixes for the actual labels. `Multi.Lookup.lookup` charges both address decoders, shared masks and output assembly. In `Multi.OrderReversal`, `fourCopies_joint` proves the joint identity for any numbering. Before the connectivity step, `cubic_joint` and `cubic_tails` give the two families' exact prices and three finite lower tails. They use `Multi.Counting.single` and `selector_tails`; `dyadic` supplies cutoffs. The connectivity step, full selector upper bounds and asymptotic comparison remain paper proofs.
 
 #pagebreak()
 == What recovering the order costs
