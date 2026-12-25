@@ -10,6 +10,7 @@
 \newtheorem*{thmprime}{Theorem 2$'$ (machine-checked explicit variant)}
 \newtheorem*{thmlinear}{Theorem 2$''$ (linear bounded approximate degree)}
 \newtheorem*{termview}{Proposition (the color of an ordered term)}
+\newtheorem*{promview}{Corollary (sign degree after erasures)}
 \newtheorem*{queryonly}{Proposition (linear quantum query complexity)}
 \newtheorem*{linearlift}{Corollary (lifting Theorem 2$''$)}
 \newtheorem*{thmweighted}{Theorem 1$'$ (unequal costs on symmetric promises)}
@@ -474,6 +475,31 @@ All slot counts and digit radices are powers of two. The indexing above therefor
 Mark any inspected leaves of the expansion tree. Working upwards, mark a parent if at least $k/4$ children are marked. If the root stays unmarked there is a permutation of list indices reversing the color while preserving every inspected address. To see this, flip the seed and proceed downwards, keeping the addresses of marked nodes unchanged. At a marked parent copy its expansion digit. At any other parent keep its slot and within-half digits. Match patterns for the old and new parent labels bijectively, agreeing on the marked children. Such a matching exists: for each prescription on fewer than $k/4$ groups the two buckets have equal counts, by the character calculation above applied to binary patterns. Fix a matching for each label pair. Each step is invertible given the preceding choices, proving the permutation claim.
 
 Marking the root requires at least $(k/4)^h$ leaves. Thus each prescription on fewer positions has equal counts of the two colors. This applies to each leaf of an adaptive decision tree, since the path fixes just such a prescription. Each monomial of degree below $D_*$ also depends on fewer than $D_*$ positions, so its signed sum is zero. Strict sign agreement would make that sum for the polynomial positive. Finally $D_*^r\ge w^{r-1}$ whenever $4^r\le k$, and $k$ tends to infinity.
+\end{proof}
+
+\subsection*{Sign degree on legal assignments}
+The ordered records need not themselves describe legal inputs. We select a sublist for which they do. This gives a lower bound even when there is no constraint at all outside the promise.
+
+\begin{promview}
+For the same $F_N$ and every $0\le\epsilon<1$,
+\[
+ D_*\le\deg_\pm(F_N)\le u_\epsilon(F_N)\le u_0(F_N)\le w.
+\]
+Here $\deg_\pm$ asks only for a strictly correct sign, and $u_\epsilon$ for error at most $\epsilon$ on legal inputs with outputs in $\{-1,1\}$. Put
+\[
+ R=\lfloor N/(2k)\rfloor+2^{32}w=o(N).
+\]
+There is a fixed set of at most $R$ input bits such that \emph{every} setting of the remaining bits leaves sign degree at least $D_*$. In particular every polynomial of degree below $D_*$ has $F_N(x)p(x)\le0$ on at least $2^{N-R}$ legal inputs. Deleting fewer arbitrary inputs preserves the lower bound.
+\end{promview}
+
+\begin{proof}
+At every stage assign the old occurrences distinct slots in occurrence order, leaving all pattern and within-half choices free. This is possible since $\theta_{j-1}\ge k^{j-1}$, with equality at the seed. Call the resulting terms routed. Their addresses within each term are distinct: the slot and group identify the position.
+
+Set exactly the addresses of a routed term to one. We claim that it is the unique match in the \emph{full} list. This holds at the seed. For any competing match each sibling block uses just one slot, so all its groups match the same routed parent. The symbols recover the old literal by its syndrome. Thus the competitor's old term matches the old routed support and by induction equals the old routed term. Its old addresses are distinct, so each occurrence must use its designated slot. The symbols there force all remaining choices.
+
+The color-reversing permutation above preserves all slots. On routed supports, each actual input bit is constant or depends on the address at just one fixed position, determined by its slot and group. Thus for any fewer than $D_*$ bits a permutation of these legal assignments preserves the bits and reverses the color. Summing against any monomial of degree below $D_*$ gives zero, excluding strict sign agreement. Error below one forces that agreement, and the signed list gives the exact upper bound.
+
+In the last expansion reserve all bits of the $k^{h-1}$ designated slots, and group zero of every other slot. This costs at most $q_hw+q_h\theta_{h-1}$ bits, at most $R$ since $q_h=2^{32}$ and $2kq_h\theta_{h-1}\le N$. Here $k\to\infty$ and $w=N^{o(1)}$. Keep the routed support values on the reserve. Whatever the other bits, no undesignated slot can contribute a match: its group zero is empty. The same cancellation therefore holds in every restriction. Distinct settings outside the reserve give distinct failures. This counts failures, including zeros; it does not assert a constant error fraction.
 \end{proof}
 
 \subsection*{Logarithmic width for quantum queries alone}
@@ -1340,6 +1366,8 @@ through the Chebyshev construction above.
 For the bit-query model, \texttt{Quantum.query\_bounds} proves $b(f)\le2Q(f)$ and $Q(f)\le N$ by the amplitude argument and a reversible readout. The theorem \texttt{Quantum.indicator\_extension} proves the comparison by relabeling. The joint theorem \texttt{explicit\_linear} includes the query bounds for the promise and both numerical output ports.
 
 For ordered terms, \texttt{index\_length}, \texttt{bitIndex\_seed} and \texttt{recover\_index} verify the binary indexing and recovery. The permutation \texttt{indexed\_swap} gives \texttt{transcript\_balance}. Theorems \texttt{address\_orthogonal}, \texttt{address\_degree}, \texttt{adaptive\_balance} and \texttt{threshold\_power} check the polynomial, probe and exponent bounds.
+
+On assignments, \texttt{fixed\_unique} excludes unrestricted competitors. Theorems \texttt{support\_orthogonal}, \texttt{Access.promise\_sign} and \texttt{linear\_promise\_degrees} give the sign and approximation bounds. The finite reserve, failure count and erasure guarantee are proved in \texttt{Access.every\_restriction}, \texttt{Access.many\_failures} and \texttt{Access.erasure}.
 
 The communication applications of Theorem~2$''$ and the separate logarithmic-width quantum query proposition are paper-only. Also not formalized are Proposition~\ref{pr:small}; Proposition~\ref{pr:transfer} beyond its three finite inequalities; Propositions~\ref{pr:lift} and~\ref{pr:upcc}, including the values of $M_{11}(1/8)$ and $M_{13}(1/8)$; Proposition~\ref{pr:unb}(3); the lower bound $\Omega(\min(k,1+\log m))$ of Proposition~\ref{pr:slice} together with its consequence $b(\mathrm{SLICE}_{2m-1})=\Omega(1+\log m)$; and the application of Theorem~\ref{th:slice} to total OR using the external small-error theorem.
 

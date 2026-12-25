@@ -7,7 +7,7 @@ open scoped Classical
 
 variable {N t : ℕ} {l : List ℕ}
 
-private theorem key_lt (v : Valid N) (l : List ℕ) (c : Choices N l) (p : Place N l) :
+theorem key_lt (v : Valid N) (l : List ℕ) (c : Choices N l) (p : Place N l) :
     keyAt v l c p < inputs N l := by
   cases l with
   | nil => exact Bool.toNat_lt _
@@ -16,7 +16,7 @@ private theorem key_lt (v : Valid N) (l : List ℕ) (c : Choices N l) (p : Place
 
 /-- The half bits reveal the parent label and the chosen pattern. The
     remaining bits of the letters reveal the within-half digits. -/
-private theorem recover_digit (v : Valid N) {i i' : ℕ} {d d' : Digit N t}
+theorem recover_digit (v : Valid N) {i i' : ℕ} {d d' : Digit N t}
     (hi : i + 1 < 2^labels N) (hi' : i' + 1 < 2^labels N)
     (eq : ∀ j, symbol v t i d j = symbol v t i' d' j) : i = i' ∧ d = d' := by
   let s (n : ℕ) := Fin.ofNat (2^labels N) (n+1)

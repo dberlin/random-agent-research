@@ -36,7 +36,7 @@ theorem indexed_swap (large : 16 ≤ depth N) (S : Finset (Position N))
   refine ⟨(he (u i)).1, ?_⟩
   intro j hj
   rw [(materialize_spec _ _ _).2 j, (materialize_spec _ _ _).2 j]
-  exact (he (u i)).2 _ (mem_map.mpr ⟨j,hj,rfl⟩)
+  exact (he (u i)).2.1 _ (mem_map.mpr ⟨j,hj,rfl⟩)
 
 /-- Every fixed transcript of address inspections has the same number of
     compatible indices of each color, including impossible transcripts. -/

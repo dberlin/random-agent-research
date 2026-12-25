@@ -1,7 +1,7 @@
 module
 public import LinearMarginals
 public import ProjectionFibers
-public import LinearExplicit
+public import FixedSlots
 
 @[expose] public section
 namespace PartialComposition.Secret.Linear
@@ -70,11 +70,12 @@ theorem thin_of_card {l : List ℕ} (S : Finset (Place N l))
 theorem projection_swap (large : 16 ≤ depth N) (v : Valid N) {l : List ℕ}
     {S : Finset (Place N l)} (thin : Thin N l S) :
     ∃ e : Equiv.Perm (Choices N l), ∀ c, colorAt N l (e c) = Bool.not (colorAt N l c) ∧
-      ∀ p ∈ S, keyAt v l (e c) p = keyAt v l c p := by
+      (∀ p ∈ S, keyAt v l (e c) p = keyAt v l c p) ∧
+      (Fixed N l (e c) ↔ Fixed N l c) := by
   induction thin with
   | seed =>
     refine ⟨(⟨Bool.not, Bool.not, Bool.not_not, Bool.not_not⟩ : Equiv.Perm Bool), ?_⟩
-    exact fun _ => ⟨rfl, fun _ hp => (notMem_empty _ hp).elim⟩
+    exact fun _ => ⟨rfl, fun _ hp => (notMem_empty _ hp).elim, Iff.rfl⟩
   | @step t l S H old light ih =>
     obtain ⟨e,he⟩ := ih
     have localMatch (c : Choices N l) (p : Place N l) :
@@ -82,7 +83,7 @@ theorem projection_swap (large : 16 ≤ depth N) (v : Valid N) {l : List ℕ}
           symbol v t (keyAt v l (e c) p) (f d) j = symbol v t (keyAt v l c p) d j := by
       by_cases h : p ∈ H
       · refine ⟨Equiv.refl _, fun d j _ => ?_⟩
-        rw [(he c).2 p h]; rfl
+        rw [(he c).2.1 p h]; rfl
       obtain ⟨J,hJ,cover⟩ := light p h
       obtain ⟨f,hf⟩ := digit_swap (t:=t) large v (keyAt v l c p) (keyAt v l (e c) p) J hJ
       exact ⟨f,fun d j hj => hf d j (cover j hj)⟩
@@ -91,7 +92,7 @@ theorem projection_swap (large : 16 ≤ depth N) (v : Valid N) {l : List ℕ}
       Equiv.prodCongr (Equiv.refl (Fin (weight (bits N) l))) (f c p)
     refine ⟨Equiv.prodShear e step, ?_⟩
     rintro ⟨c,a⟩
-    refine ⟨(he c).1, ?_⟩
+    refine ⟨(he c).1, ?_, and_congr (he c).2.2 Iff.rfl⟩
     rintro ⟨p,j⟩ hj
     change (flatten N t _ (((a p).1,()),j,symbol v t (keyAt v l (e c) p) (f c p (a p).2) j)).val = _
     rw [hf c p _ j hj]; rfl

@@ -38,5 +38,7 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "LinearPreprocess", "LinearMaterialize", "LinearNet", "LinearChoices", "LinearWiring",
   "QueryModel", "QueryLower", "QueryUpper", "QueryBounds", "LinearExplicit",
   "LinearDyadic", "ProjectionFibers", "LinearMarginals", "LinearProjection",
-  "LinearRecover", "LinearTranscript", "AddressDegree", "AddressProbes"]
+  "LinearRecover", "LinearTranscript", "AddressDegree", "AddressProbes",
+  "FixedSlots", "FixedRead", "FixedUnique", "PromiseDegree",
+  "FixedGuard", "CubeFailures", "PromiseFailures"]
 leanOptions = { warningAsError = true }
