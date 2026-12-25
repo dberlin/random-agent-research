@@ -380,6 +380,8 @@ The proof in [main.tex](main.tex) encodes each slot label by a binary syndrome u
 
 **Face coefficients.** The [triangular subset transform](SlotTriangle.lean) truncates two nested subset sums at $m$ and $\lfloor m/2\rfloor$. It recovers the weights $8^j/(j+1)$ exactly for $2j\le m$, never exceeds them in magnitude, and changing from $m$ to $\lfloor m/2\rfloor$ costs at most $4\cdot8^j/m$ for $m>0$. For an input degree below twice the number of slots, the [projected section](SlotProjection.lean) in any marked slot has degree at most $2m$.
 
+**Signed extrapolation.** For $a(2m)^2\le1/16$, if the sum of the absolute section changes from $a$ to any point of $[a,1]$, weighted by $8^{|T|}$, is at most $M$, the [projected change](SlotOscillation.lean) from $a$ to zero is at most $256amM$. The dyadic jumps cost only linearly in their degree scale.
+
 **When the allocation fails.** Let $\ell=\log_2 k$ and let $g$ be the budget above the maximum for one fewer stage. The first expansion has $t_1=\max(4,g-\ell)$. The [exact exceptional window](SlotWindow.lean) is $\ell\ge40$ and $1\le g\le\ell+\lfloor(\ell-28)/3\rfloor$. This is not an upper bound on sign degree.
 
 The [local gate](SlotSign.lean) distinguishes one complete word among broken slots from all slots broken. Its sign degree is exactly $k$ for sufficiently many slots. [Extrapolation from broken inputs](SlotGrowth.lean) and a [sensitivity bound](SlotSensitivity.lean) remove any margin requirement. Stage two uses [two syndrome fibers](SlotSecond.lean) for signs and [a single large-alphabet slot](SlotApprox.lean) for approximation. Every later stage [multiplies both bounds by $k$](SlotIteration.lean) within the [original slot budgets](SlotBudget.lean).
