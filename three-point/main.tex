@@ -1,0 +1,80 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ind}{\mathbf 1}
+\title{The exact binary circuit size of a three-point set}
+\author{}
+\date{\vspace{-3em}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $P$ be three vertices of the Boolean $n$-cube, varying in $S$ coordinates. With arbitrary binary gates, unrestricted sharing and free negations, the indicator of $P$ costs $n+S-3$ gates if one vertex lies on a shortest path between the other two, and $n+S-2$ otherwise. The one-gate distinction holds even inside a circuit: attaining the smaller bound prevents every intermediate signal from distinguishing the middle vertex from both endpoints. The proof tracks the columns of all signals on the three accepted inputs during gate elimination.
+\end{abstract}
+
+\section{The two prices}
+A circuit is a straight-line program. Each paid step applies any function of two bits to available signals. Inputs, constants, complements and fan-out are free. Let $C(P)$ be the least number of steps needed for the indicator of $P$ on the \emph{entire} cube. The three points describe the support, not a promise on the input to the circuit.
+
+Write $P=\{x,y,z\}$, with the points distinct. A column is the triple of values of a signal on $x,y,z$, considered up to complement. A nonconstant column has one of three types, named for the point it separates from the other two. Let $S$ count nonconstant primary columns, with multiplicity. Call $P$ a star if all three types occur among the primary columns. For example, $000,100,011$ have two types; $100,010,001$ have three. The first indicator costs three gates and the second four.
+
+\begin{theorem}\label{price}
+For every such triple,
+\[
+ C(P)=n+S-3+\ind_{\{P\text{ is a star}\}}.
+\]
+If a circuit uses $n+S-3$ gates, even its internal signals introduce no new nonconstant type.
+\end{theorem}
+
+The type of $x$ is absent from the primary columns exactly when $x_i=y_i$ whenever $y_i=z_i$. This is membership in the cube interval between $y$ and $z$: one can change the differing coordinates in an order passing through $x$, without changing any coordinate twice. Thus the formula can be read from the three pairwise distances: their sum is $2S$, and a triangle inequality is tight precisely in the cheaper case.
+
+\paragraph{Construction.}
+Select a representative of each primary type, signed to be one on its exceptional point. There must be at least two types, since the rows are distinct. With two representatives $a,b$ the desired patterns are $00,10,01$, tested by NAND. With three representatives $a,b,c$ use four gates for
+\[
+ ((a\oplus b)\oplus c)\land\neg(a\land b).
+\]
+This accepts exactly the three unit vectors. For each other varying coordinate, test agreement with its appropriately signed representative and conjoin the test, at cost two. Conjoin each common literal at cost one. With $t=2$ or $3$ types the totals are respectively $1+2(S-2)+n-S$ and $4+2(S-3)+n-S$. These comparisons enforce the whole input, not just the representative pattern.
+
+\section{The lower bound}
+The starting point is the gate-elimination method (see, for example, \cite[Chapter 9]{Savage}). Rather than seeking a restriction that preserves the shape of the three points, we allow that shape to change. In return we keep track of every available signal.
+
+\begin{lemma}\label{trace}
+Let $L$ be any circuit computing $\ind_P$, with $m$ gates. Write $e=1$ if all three types occur among the primary and gate columns together, and $e=0$ otherwise. Then
+\[
+ n+S+e\le m+3.
+\]
+\end{lemma}
+\begin{proof}
+Induct lexicographically on $(m,v)$, where $v$ is the number of gates nonconstant on $P$. All ambient dimensions and all triples are included. If a shorter circuit for the same indicator exists, induction on it suffices: the loss in $e$ is at most one. We can therefore assume minimum size.
+
+Every variable is essential: otherwise the support would consist of pairs differing just there, contrary to its odd cardinality. The output is not free: a constant does not have weight three and a signed input has weight $2^{n-1}$. If a coordinate is common, pin it to its common value and drop it. At least its first gate disappears because a unary Boolean function is free. Every old signal on the restricted cube remains available, possibly as a constant or literal of another signal. The rows remain distinct, $S$ is unchanged and no type is lost. Induction proves the inequality. Henceforth $S=n$.
+
+For $n=2$, at least one gate is needed. With just one gate it is the output up to sign and is constant on $P$, so $e=0$. For $n\ge3$ we need only treat $m\le2n-3$.
+
+\paragraph{A single safe use.}
+Each of the $m-1$ nonoutput gates must supply a port of a later gate, or it could be deleted. Thus at most $m+1\le2n-2$ ports take primary inputs. All $n$ inputs are essential, so at least two have just one use each. At most one coordinate joins two points of $P$ by an edge: two distinct edge directions on three points would put all three in a two-dimensional face, contrary to full span. Choose a single-use input $u$ in a direction without such an edge.
+
+Let its gate be $g(u,W)$, absorbing signs into the operation. The other parent $W$ is independent of $u$ by acyclicity and the single use. Say a value of $W$ enables the gate if the gate distinguishes zero from one there. All positive inputs enable it. Otherwise flipping $u$ at a positive input would leave the gate and therefore the output unchanged, giving a forbidden edge.
+
+\paragraph{One enabling value.}
+Bypass the gate with the signed literal of $u$ it transmits when enabled. Conjoin the resulting output with the enabling test on $W$, using just one new gate. On enabled inputs the old computation is unchanged; disabled inputs were all negative. On $P$ the removed gate has the type of $u$, every retained signal keeps its column and the new output is constant. Hence $m$ stays fixed, $e$ cannot decrease, and $v$ falls strictly. Apply induction. This operation allows arbitrary fan-out of the removed gate and of $W$.
+
+\paragraph{Two enabling values.}
+Now $g(u,W)=u\oplus h(W)$ for a unary Boolean function $h$. Change coordinate $u$ to $u'=u\oplus h(W)$ and leave the others alone. This is an involution since $W$ does not depend on $u$. Bypass the gate with $u'$; the remaining circuit computes the indicator of the transformed triple, at cost $m-1$. Every old gate column is represented on the transformed positives, including the deleted one, now a primary column.
+
+If $u'$ varies, $S$ does not change and the saved gate pays for any loss in $e$. If $u'$ is constant, $S$ falls by one, but the old column of $u$ is now represented by $h(W)$ up to sign. This signal is free from the surviving $W$, so no type is lost. In both cases induction gives the claimed inequality. In particular there is no need to assume any bound on the number of consumers of the deleted gate.
+\end{proof}
+
+Lemma~\ref{trace} and the construction prove Theorem~\ref{price}: every star already has $e=1$ from its inputs, and equality at the lower price forces $e=0$. As two primary types are necessary, the third cannot occur internally. The result decides the gate threshold on truth tables of weight three. It is not a reduction to the general circuit minimization problem or a lower bound for algorithms deciding that problem.
+
+\section{Formal verification}
+The Lean development uses a finite index type for the inputs. In \texttt{ThreeModel}, wires are Boolean functions and a gate records two such functions and a two-input operation. A parent must be free or agree up to sign on the whole cube with an earlier output. This is equivalent to the straight-line model: a program supplies a witness for each port, and conversely a circuit in topological order supplies the corresponding functions. Gates are counted as list entries, not as distinct functions. The proof uses no bound on depth or fan-out.
+
+In namespace \texttt{ThreePoint}, \texttt{upper} builds the circuit, \texttt{pin\_common} restricts a common coordinate, \texttt{single\_safe} finds the port, and \texttt{single\_surgery} performs the two transformations. The induction is \texttt{trace\_lower}. The theorems \texttt{equality\_rigid}, \texttt{interval\_iff} and \texttt{exact\_price} give the rigidity, coordinate criterion and the equivalence at every integer budget.
+
+\begin{thebibliography}{1}
+\bibitem{Savage} John E. Savage, \emph{Models of Computation: Exploring the Power of Computing}, Addison-Wesley, 1998. \href{https://cs.brown.edu/people/jsavage/book/pdfs/ModelsOfComputation_Chapter9.pdf}{Chapter 9: Circuit Complexity}.
+\end{thebibliography}
+\end{document}
