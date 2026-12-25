@@ -16,7 +16,7 @@ name = "Conjunctions"
 roots = [
   "Model", "Codes", "Dictionary", "Charge", "Synthesis", "Verifier", "Tableau",
   "Reduction", "Headline", "Clone", "Selector", "Counting", "OrderedFamily", "Capacity", "Recovery",
-  "OrderReversal", "Address", "Lexicode", "LabelOrder", "ParityEdges", "QueryTail", "TwistedLadder", "LadderConsequences", "UnorderedGap",
+  "OrderReversal", "Address", "Lexicode", "LabelOrder", "ParityEdges", "QueryTail", "TwistedLadder", "LadderConsequences", "UnorderedGap", "UnorderedGraphTest",
   "VertexTransport", "CopyFamily", "ShoreGraph", "CliqueGraph", "CubicReversal",
   "PrismModel", "PrismRecover", "PrismCover", "PrismDegree", "PrismConnect",
   "PrismMarks", "PrismPrice", "PrismFamilies", "PrismReversal",
