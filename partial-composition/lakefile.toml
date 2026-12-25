@@ -52,5 +52,7 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "PrefixCard", "PrefixReader", "PrefixBucket", "SweepCharacter", "SweepIndex",
   "SweepTie", "SweepMoment", "SweepRun", "SweepColumns", "PrefixGenerate",
   "SystemOrder", "SystemHigh", "SystemBank", "SystemInverse", "SystemSweep", "SystemGenerate",
-  "PadAverage", "PadDistance", "PadRead", "PadLayer", "PadTree", "PadFraction"]
+  "PadAverage", "PadDistance", "PadRead", "PadLayer", "PadTree", "PadFraction",
+  "SignalModel", "SignalCost", "SignalLive", "SignalShift", "SignalPrice",
+  "SignalSlot", "SignalCover", "SignalFixed", "SignalRatio", "SignalBound"]
 leanOptions = { warningAsError = true }

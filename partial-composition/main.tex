@@ -10,6 +10,7 @@
 \newtheorem*{thmprime}{Theorem 2$'$ (machine-checked explicit variant)}
 \newtheorem*{thmlinear}{Theorem 2$''$ (linear bounded approximate degree)}
 \newtheorem*{termview}{Proposition (the color of an ordered term)}
+\newtheorem*{termprice}{Proposition (local costs of reading a term)}
 \newtheorem*{promview}{Corollary (sign degree after erasures)}
 \newtheorem*{exactview}{Corollary (high precision after erasures)}
 \newtheorem*{signedtransfer}{Lemma (composition at high precision)}
@@ -549,6 +550,24 @@ The top $\log_2 k$ bits of every parent address are zero: the address is below $
 Some translated row has weight at most $k-d$, by integrality and $d<k$. A padding bit itself needs no reads.
 
 Start with bit zero of the seed. At each expansion the selected row sum recovers the requested parent bit by taking the parity of the half bits of at most $k-d$ children. The half bit is always bit $2t_j+23$ of the new address, numbered from zero. Repeat with this bit as the new target. All choices of positions are independent of the record, and the final cost is at most $(k-d)^h$. Finally $h$ tends to infinity: for bounded $h$ the backwards recurrence bounds $\sum_j t_j$ by a constant, so $h\log_2 k+\sum_j t_j$ could not reach $\lfloor\log_2 N\rfloor-67$.
+\end{proof}
+
+\medskip\noindent\textbf{Computing the threshold up to relative error.}
+At a given position the group number is fixed. Call the half bit of its address the signal, and at the root call the seed the signal. At expansion $j$, hold the parent's slot at zero and allow its within-half digit and the new pattern rank to vary freely. At the root only the rank varies. Let $a_j$ be the smallest number of child positions whose signals determine the parent signal in this local experiment. This test compares pairs with arbitrary, possibly different, free fields. The answer is independent of the fixed group number and remains valid at any common slot: these fields cancel from the difference of the two addresses, and the pattern map is linear in the address and rank. Each $a_j$ can be found by enumerating the $2^k$ subsets and comparing local pairs, polynomial work in $N$ since every local field has $O(\log N)$ bits.
+
+\begin{termprice}
+Put $A=\prod_{j=1}^h a_j$ and $U=\prod_{j=1}^h(a_j+4)$. With all slots fixed to zero the signal histories have recovery threshold exactly $A$. For the actual records,
+\[
+ A\le T\le U,\qquad (k-16h)U\le kA.
+\]
+In particular $T=(1+O(h/k))A$. For each positive integer $q$ with $q+1\le\lfloor\log_2\log_2 N\rfloor$ we have $qU\le(q+1)A$.
+\end{termprice}
+\begin{proof}
+With zero slots the low digits of siblings are independent choices, and so are the ranks chosen at distinct parents. A determining set at the previous level therefore lifts at cost $a_j$ per position. Conversely, call a parent heavy if at least $a_j$ children are inspected. If the heavy parents do not determine the seed, take two opposite histories agreeing there. At equal signals choose identical low digits and ranks. At each different signal there are fewer than $a_j$ inspections, so the definition supplies two choices agreeing on them; interchange the pair if necessary. These choices can all be made simultaneously, since the low digits at the previous level do not affect its signals. This contradicts recovery. Induction from one seed gives $A$. Every such history occurs in the actual list: choose its ranks in order, its low digits as needed at the next step, and the final low digits zero. Agreement of final signals then gives agreement of the complete inspected addresses. Hence $T\ge A$.
+
+For the opposite direction the slot cannot be chosen separately at each child: it is shared by siblings. Maintain a set $S$ of signals determining the seed and representatives $C\subseteq S$ whose \emph{complete} addresses determine all slots needed at $S$, with $k|C|\le4|S|$. Start with the root alone and no representatives. Read the same optimal $a_j$ children of every member of $S$ and all $k$ children of each member of $C$. The latter signals give the representative addresses by the syndrome, hence the shared slots. Equality of those slots suffices for the local tests. Thus the new set has size at most $(a_j+4)|S|$. Keep one selected child per member of $S$ as the new representatives. Each reveals its siblings' common slot, and the new set has at least $a_j|S|\ge k|S|/4$ members by the equal bucket marginals. This proves the invariant and the upper bound.
+
+Finally $a_j/(a_j+4)\ge1-16/k$, so multiplication gives $A/U\ge1-16h/k$. Write $n=\lfloor\log_2\log_2 N\rfloor$. Since $h\le1+4(n+1)$ and $k\ge128m\ge128\cdot 2^n\ge128n^2$ for $n\ge16$, we have $16h(q+1)\le k$ under the stated condition.
 \end{proof}
 
 \subsection*{Sign degree on legal assignments}
@@ -1550,7 +1569,7 @@ In \texttt{Sweep}, \texttt{represents} proves the score identity with the empty 
 In \texttt{Systematic}, \texttt{first\_index} identifies the initial basis, \texttt{low\_inverse} and \texttt{bucket\_formula} prove the explicit solution, and \texttt{rank\_wires} checks every high bit. Theorems \texttt{directory\_eq} and \texttt{emit\_spec} check the low-row bank and the complete ordered output. The latter uses the same full dot-product count as before, without charging fewer gates for the direct wires.
 In \texttt{PrefixRank}, \texttt{count\_spec}, \texttt{select\_spec} and \texttt{unrank\_eq} verify the numerical ordering. Theorems \texttt{rows\_bound} and \texttt{row\_budget} bound the entries and dimensions; \texttt{build\_eq} and \texttt{generate\_spec} connect the cached directory to the complete ordered output.
 The bit implementation uses \texttt{rowBit\_spec} for the charged dot product and \texttt{finish\_bit} for concatenation. The theorem \texttt{LocalRead.shared\_expansion} checks the complete vector, color and operation count against \texttt{emitTerm}.
-In \texttt{LocalRead}, \texttt{record\_affine} checks ternary XOR on the actual records. Theorems \texttt{projection\_dichotomy}, \texttt{unrecovered\_balance}, \texttt{exact\_or\_balanced}, \texttt{unrecovered\_orthogonal}, \texttt{sign\_recovers}, \texttt{degree\_iff} and \texttt{recovery\_range} check the threshold statements at every budget. In \texttt{RecoveryBound}, \texttt{layer} selects the children, \texttt{tree} propagates one bit per address, and \texttt{upper}, \texttt{fraction} and \texttt{vanishing} give the upper bound and a finite cutoff for any requested fraction.
+In \texttt{LocalRead}, \texttt{record\_affine} checks ternary XOR on the actual records. Theorems \texttt{projection\_dichotomy}, \texttt{unrecovered\_balance}, \texttt{exact\_or\_balanced}, \texttt{unrecovered\_orthogonal}, \texttt{sign\_recovers}, \texttt{degree\_iff} and \texttt{recovery\_range} check the threshold statements at every budget. In \texttt{RecoveryBound}, \texttt{layer} selects the children, \texttt{tree} propagates one bit per address, and \texttt{upper}, \texttt{fraction} and \texttt{vanishing} give the upper bound and a finite cutoff for any requested fraction. In \texttt{Signal}, \texttt{fixed} checks the zero-slot product, \texttt{realize} embeds the histories, \texttt{cover} charges shared slots once per sibling group and \texttt{sandwich} proves both bounds and the relative estimate for the emitted records. The enumeration time is a paper argument.
 
 On assignments, \texttt{fixed\_unique} excludes unrestricted competitors. Theorems \texttt{support\_orthogonal}, \texttt{Access.promise\_sign} and \texttt{linear\_promise\_degrees} give the sign and approximation bounds. The finite reserve, failure count and erasure guarantee are proved in \texttt{Access.every\_restriction}, \texttt{Access.many\_failures} and \texttt{Access.erasure}.
 For high precision, \texttt{rail\_seed} and \texttt{Rails.step\_slots} give the initial promise and the restriction. The signed-measure lemma \texttt{Unbounded.precision\_lower} and \texttt{allBits\_precision} give \texttt{andLift\_precision}. Theorems \texttt{rail\_iteration} and \texttt{linear\_exact\_degree} give the width comparison for $0\le\epsilon<2^{-3w}$. The larger reserve is checked in \texttt{Access.exact\_restriction}, \texttt{Access.exact\_failures} and \texttt{Access.exact\_erasure}.
