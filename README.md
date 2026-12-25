@@ -110,6 +110,8 @@ For the linear-degree Theorem 2″, `Secret.Linear.explicit_linear` proves the e
 
 The same list gives a second problem: predict a uniform term's color from its ordered literal addresses alone. The full vector determines the index, but fewer than $(k/4)^h=w^{1-o(1)}$ adaptive address probes achieve exactly half success. Lean also proves the same lower bound for sign degree with arbitrary single-address features (`recover_index`, `adaptive_balance`, `address_degree`).
 
+On the original legal assignments, even strict sign representation needs degree $D=(k/4)^h$. With no bound off the promise, every signed error $0\le\epsilon<1$ requires degree between $D$ and $w$. Every polynomial of lower degree than $D$ fails strict sign on at least $2^{N-R}$ legal inputs, where $R=\lfloor N/(2k)\rfloor+2^{32}w=o(N)$ (`linear_promise_degrees`, `Access.many_failures`, `Access.erasure`).
+
 For approximation only on the promise, `Unbounded.slice_composition` proves Theorem 16: for every inner promise $g$ and $m\ge1$, $D=u(\mathrm{SLICE}_{2m-1}\circ g)$ satisfies $u_{1/\sqrt{6m}}(g)\le D\le u_{1/(6m)}(g)\le 3D$. The resulting bound for total OR uses an external small-error theorem and is not formalized.
 
 For arbitrary promises, Theorem 1″ gives an $O(\log\log(4+n))$ loss for weighted rounding. Theorem 1‴ matches this order for a single tensor product of classwise linear maps, not for unrestricted composition. Lean checks the common price inequality (`filterPack`), not the analytic lower bound.
