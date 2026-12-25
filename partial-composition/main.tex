@@ -525,7 +525,7 @@ For the very list of Theorem~2$''$, the records are distinct. There are exactly 
 \[
  D_*=(k/4)^h=w/4^h=w^{1-o(1)}.
 \]
-In binary, the ordered record is an injective affine function of the $L$ index bits. Let $T$ be the least number of fixed positions determining the color. Then $D_*\le T\le w$. On a uniform record every deterministic adaptive predictor making fewer than $T$ probes is correct exactly half the time. The signed color is orthogonal to every polynomial of degree below $T$ in arbitrary real features of individual addresses. Its strict sign degree and exact degree in address indicators are both $T$.
+In binary, the ordered record is an injective affine function of the $L$ index bits. Let $T$ be the least number of fixed positions determining the color. Then $D_*\le T\le (7/11)^h w=o(w)$. One fixed bit per selected address suffices for the upper bound. On a uniform record every deterministic adaptive predictor making fewer than $T$ probes is correct exactly half the time. The signed color is orthogonal to every polynomial of degree below $T$ in arbitrary real features of individual addresses. Its strict sign degree and exact degree in address indicators are both $T$.
 \end{termview}
 
 \begin{proof}
@@ -538,6 +538,17 @@ Fix a set of positions. If it does not determine the color, two indices $x,y$ of
 Mark any inspected leaves of the expansion tree. Working upwards, mark a parent if at least $k/4$ children are marked. If the root stays unmarked there is a permutation of list indices reversing the color while preserving every inspected address. To see this, flip the seed and proceed downwards, keeping the addresses of marked nodes unchanged. At a marked parent copy its expansion digit. At any other parent keep its slot and within-half digits. Match patterns for the old and new parent labels bijectively, agreeing on the marked children. Such a matching exists: for each prescription on fewer than $k/4$ groups the two buckets have equal counts, by the character calculation above applied to binary patterns. Fix a matching for each label pair. Each step is invertible given the preceding choices, proving the permutation claim.
 
 Marking the root requires at least $(k/4)^h$ leaves. Thus no smaller set determines the color, giving $T\ge D_*$. Finally $D_*^r\ge w^{r-1}$ whenever $4^r\le k$, and $k$ tends to infinity.
+
+For the upper bound put $d=\lfloor4k/11\rfloor+1$. Every nonzero row combination of $H$ has weight at least $d$. Indeed if its weight were at most $4k/11$, its final greedy weight would be at least $3^{7k/11}>2^{k+m}$, since $k\ge128m$ and $3^{7\cdot128}>2^{129\cdot11}$. This exceeds the bound on the entire sum.
+
+The top $\log_2 k$ bits of every parent address are zero: the address is below $N^6$, whereas $2^m\ge N^8$ and $k\le N$. Let $P$ be these rows. To read any other bit $i$, we may add any subset of $P$ to row $i$ without changing that bit on the labels in use. Write $a(v)$ for the weight of the sum of the rows in $v$. Across all subsets of $P\cup\{i\}$, each column is either zero throughout or one exactly half the time. Thus
+\[
+ \sum_{v\subseteq P}\bigl(a(v)+a(v\cup\{i\})\bigr)\le k^2,
+ \qquad \sum_{v\subseteq P}a(v)\ge(k-1)d .
+\]
+Some translated row has weight at most $k-d$, by integrality and $d<k$. A padding bit itself needs no reads.
+
+Start with bit zero of the seed. At each expansion the selected row sum recovers the requested parent bit by taking the parity of the half bits of at most $k-d$ children. The half bit is always bit $2t_j+23$ of the new address, numbered from zero. Repeat with this bit as the new target. All choices of positions are independent of the record, and the final cost is at most $(k-d)^h$. Finally $h$ tends to infinity: for bounded $h$ the backwards recurrence bounds $\sum_j t_j$ by a constant, so $h\log_2 k+\sum_j t_j$ could not reach $\lfloor\log_2 N\rfloor-67$.
 \end{proof}
 
 \subsection*{Sign degree on legal assignments}
@@ -1539,7 +1550,7 @@ In \texttt{Sweep}, \texttt{represents} proves the score identity with the empty 
 In \texttt{Systematic}, \texttt{first\_index} identifies the initial basis, \texttt{low\_inverse} and \texttt{bucket\_formula} prove the explicit solution, and \texttt{rank\_wires} checks every high bit. Theorems \texttt{directory\_eq} and \texttt{emit\_spec} check the low-row bank and the complete ordered output. The latter uses the same full dot-product count as before, without charging fewer gates for the direct wires.
 In \texttt{PrefixRank}, \texttt{count\_spec}, \texttt{select\_spec} and \texttt{unrank\_eq} verify the numerical ordering. Theorems \texttt{rows\_bound} and \texttt{row\_budget} bound the entries and dimensions; \texttt{build\_eq} and \texttt{generate\_spec} connect the cached directory to the complete ordered output.
 The bit implementation uses \texttt{rowBit\_spec} for the charged dot product and \texttt{finish\_bit} for concatenation. The theorem \texttt{LocalRead.shared\_expansion} checks the complete vector, color and operation count against \texttt{emitTerm}.
-In \texttt{LocalRead}, \texttt{record\_affine} checks ternary XOR on the actual records. Theorems \texttt{projection\_dichotomy}, \texttt{unrecovered\_balance}, \texttt{exact\_or\_balanced}, \texttt{unrecovered\_orthogonal}, \texttt{sign\_recovers}, \texttt{degree\_iff} and \texttt{recovery\_range} check the threshold statements at every budget.
+In \texttt{LocalRead}, \texttt{record\_affine} checks ternary XOR on the actual records. Theorems \texttt{projection\_dichotomy}, \texttt{unrecovered\_balance}, \texttt{exact\_or\_balanced}, \texttt{unrecovered\_orthogonal}, \texttt{sign\_recovers}, \texttt{degree\_iff} and \texttt{recovery\_range} check the threshold statements at every budget. In \texttt{RecoveryBound}, \texttt{layer} selects the children, \texttt{tree} propagates one bit per address, and \texttt{upper}, \texttt{fraction} and \texttt{vanishing} give the upper bound and a finite cutoff for any requested fraction.
 
 On assignments, \texttt{fixed\_unique} excludes unrestricted competitors. Theorems \texttt{support\_orthogonal}, \texttt{Access.promise\_sign} and \texttt{linear\_promise\_degrees} give the sign and approximation bounds. The finite reserve, failure count and erasure guarantee are proved in \texttt{Access.every\_restriction}, \texttt{Access.many\_failures} and \texttt{Access.erasure}.
 For high precision, \texttt{rail\_seed} and \texttt{Rails.step\_slots} give the initial promise and the restriction. The signed-measure lemma \texttt{Unbounded.precision\_lower} and \texttt{allBits\_precision} give \texttt{andLift\_precision}. Theorems \texttt{rail\_iteration} and \texttt{linear\_exact\_degree} give the width comparison for $0\le\epsilon<2^{-3w}$. The larger reserve is checked in \texttt{Access.exact\_restriction}, \texttt{Access.exact\_failures} and \texttt{Access.exact\_erasure}.

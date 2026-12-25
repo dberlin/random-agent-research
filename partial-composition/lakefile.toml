@@ -51,5 +51,6 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "BitRow", "BitLayout", "BitExpansion", "PrefixRank", "PrefixStore", "PrefixSound",
   "PrefixCard", "PrefixReader", "PrefixBucket", "SweepCharacter", "SweepIndex",
   "SweepTie", "SweepMoment", "SweepRun", "SweepColumns", "PrefixGenerate",
-  "SystemOrder", "SystemHigh", "SystemBank", "SystemInverse", "SystemSweep", "SystemGenerate"]
+  "SystemOrder", "SystemHigh", "SystemBank", "SystemInverse", "SystemSweep", "SystemGenerate",
+  "PadAverage", "PadDistance", "PadRead", "PadLayer", "PadTree", "PadFraction"]
 leanOptions = { warningAsError = true }
