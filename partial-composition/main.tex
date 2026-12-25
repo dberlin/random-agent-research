@@ -700,7 +700,7 @@ In the last expansion reserve all bits of the $k^{h-1}$ designated slots, and gr
 \end{proof}
 
 \begin{exactview}
-For the same list and every $0\le\epsilon<2^{-w/2}$,
+Put $r=k/2$, $K=k^{h-1}$ and $M=(2^K-1)^r$. For the same list and every $0\le\epsilon<1/M$,
 \[
   w/2\le u_\epsilon(F_N)\le w.
 \]
@@ -738,10 +738,23 @@ Each original wire now reads an AND of $K=k^{h-1}$ bits. For each orientation $y
 \]
 If any $x_i$ is all ones, flipping $y_i$ leaves the input unchanged and negates the sign. Thus $Q$ vanishes there without an error hypothesis. Otherwise the assignment is legal and $|Q-1|\le\epsilon$. Hence $Q$ approximates $\prod_{i\in J}(1-\mathrm{AND}_K(x_i))$ everywhere, without increasing degree.
 
-The unnormalized top parity coefficient of this product has absolute value one: each block deletes just the all-ones point from a zero sum. Errors contribute at most $2^{K|J|}\epsilon<1$. Therefore $Q$ has degree at least $K|J|=w/2$. This argument does not give the same factor for strict signs or constant error.
+Write $G$ for this product and $\chi$ for full parity on the $rK$ free bits, normalized by $\chi(\mathbf1)=1$. Then $\sum_x\chi(x)G(x)=(-1)^r$: each block deletes just the all-ones point from a zero sum. Since $Q-G$ vanishes off the support of $G$, the error contributes at most $M\epsilon<1$. Therefore $Q$ has degree at least $rK=w/2$. This argument does not give the same factor for strict signs or constant error.
 
 Finally reserve every bit in the first $2k^{h-1}$ slots of the last stage (or the sole slot if $h=1$), and group zero everywhere else. This costs at most $2q_hw+q_h\theta_{h-1}\le R'$. In each outside fixing, set the reserved bits as in the embedding. The empty group prevents every other slot from contributing a match. Counting one error exceeding $\epsilon$ per fixing proves both remaining assertions.
 \end{proof}
+
+\medskip\noindent\textbf{Exact error on complementary pairs.}
+Consider just the $r$ pairs of $K$-bit blocks, with exactly one full block per pair and output $s(y)$, where $y$ names the full blocks. At every degree and error budget, approximation on this promise is equivalent to approximating one on the support of $G$ by a polynomial vanishing identically off it. The forward map is the average above. Conversely, for a paired input $z$ let $z_{\bar y}$ select the block opposite $y_i$ in each pair. Given such a polynomial $Q$, use
+\[
+  \sum_y s(y) Q(z_{\bar y}).
+\]
+Only the correct orientation survives: a wrong choice selects a full block. This preserves degree and error without any boundedness requirement elsewhere.
+
+In particular, the least error at degree at most $rK-1$ is exactly $1/M$. The lower bound was just proved. For equality take
+\[
+ Q(x)=G(x)\bigl(1-(-1)^r\chi(x)/M\bigr).
+\]
+Its top parity coefficient vanishes since $\chi^2=1$ and $\sum_xG(x)=M$. In the multilinear expansion this removes the only degree-$rK$ term. The inverse map attains the bound. This sharpness concerns the paired promise, not the full list.
 
 \subsection*{Logarithmic width for quantum queries alone}
 The following separate construction adapts the orthogonal-array adversary of Belovs and \v{S}palek~\cite{bs}. It is existential and uses literals of both signs.
@@ -1698,7 +1711,7 @@ The bit implementation uses \texttt{rowBit\_spec} for the charged dot product an
 In \texttt{LocalRead}, \texttt{record\_affine} checks ternary XOR on the actual records. Theorems \texttt{projection\_dichotomy}, \texttt{unrecovered\_balance}, \texttt{exact\_or\_balanced}, \texttt{unrecovered\_orthogonal}, \texttt{sign\_recovers}, \texttt{degree\_iff} and \texttt{recovery\_range} check the threshold statements at every budget. In \texttt{RecoveryBound}, \texttt{layer} selects the children, \texttt{tree} propagates one bit per address, and \texttt{upper}, \texttt{fraction} and \texttt{vanishing} give the upper bound and a finite cutoff for any requested fraction. In \texttt{Signal}, \texttt{fixed} checks the zero-slot product, \texttt{realize} embeds the histories, \texttt{cover} charges shared slots once per sibling group and \texttt{sandwich} proves both bounds and the relative estimate for the emitted records. In \texttt{ParityPrice}, \texttt{extend\_mask} gives a supported character witness, \texttt{reduce\_row} proves cancellation even at unreachable labels, \texttt{peel} checks both directions of one step, and \texttt{exact\_price} identifies the root test with recovery at every budget. Lean uses attainable costs rather than their minima. Theorem \texttt{compatible\_iff} identifies the field constraints; \texttt{sharp\_step} and \texttt{compressed\_price} give the common odd surcharge and its equivalence to recovery. Theorem \texttt{local\_exact} identifies the local minimum, \texttt{stage} propagates the strict price bound, and \texttt{exact\_product} checks the ratio and equality criterion, writing affine membership as odd cancellation. The running times, the implementation by running XORs and the two changes of matrix are paper arguments.
 
 On assignments, \texttt{fixed\_unique} excludes unrestricted competitors. In \texttt{Signal}, \texttt{translate\_live} and \texttt{routed\_swap} transfer zero-slot collisions to all routings. Theorems \texttt{product\_floor} and \texttt{routed\_degree} give the numerical floor and both exact degrees on routed supports. Theorems \texttt{support\_orthogonal}, \texttt{Access.promise\_sign} and \texttt{linear\_promise\_degrees} give the sign and approximation bounds. The finite reserve, failure count and erasure guarantee are proved in \texttt{Access.every\_restriction}, \texttt{Access.many\_failures} and \texttt{Access.erasure}.
-For high precision, \texttt{ParityPrice.half\_mask} finds the weight interval. Theorems \texttt{free\_flip}, \texttt{information\_set} and \texttt{parity\_seed} give the legal parity restriction. Theorems \texttt{packed\_rails}, \texttt{rail\_dual} and \texttt{orient\_degree} give the disjoint blocks and the parity certificate, including cancellation outside the promise. Theorems \texttt{half\_width} and \texttt{linear\_exact\_degree} give the width comparison for $0\le\epsilon<2^{-w/2}$. The larger reserve is checked in \texttt{Access.exact\_restriction}, \texttt{Access.exact\_failures} and \texttt{Access.exact\_erasure}.
+For high precision, \texttt{ParityPrice.half\_mask} finds the weight interval. Theorems \texttt{free\_flip}, \texttt{information\_set} and \texttt{parity\_seed} give the legal parity restriction. Theorems \texttt{packed\_rails}, \texttt{pin} and \texttt{orient\_degree} give the disjoint blocks and the parity certificate, including cancellation outside the promise. Theorems \texttt{half\_width} and \texttt{linear\_exact\_degree} give the width comparison for $0\le\epsilon<1/M$. The larger reserve is checked in \texttt{Access.exact\_restriction}, \texttt{Access.exact\_failures} and \texttt{Access.exact\_erasure}. On complementary pairs, \texttt{Pairs.paired\_iff} gives the equivalence and \texttt{Pairs.cutoff} proves both sides of the sharp threshold.
 
 The communication applications of Theorem~2$''$ and the separate logarithmic-width quantum query proposition are paper-only. Also not formalized are Proposition~\ref{pr:small}; Proposition~\ref{pr:transfer} beyond its three finite inequalities; Propositions~\ref{pr:lift} and~\ref{pr:upcc}, including the values of $M_{11}(1/8)$ and $M_{13}(1/8)$; Proposition~\ref{pr:unb}(3); the lower bound $\Omega(\min(k,1+\log m))$ of Proposition~\ref{pr:slice} together with its consequence $b(\mathrm{SLICE}_{2m-1})=\Omega(1+\log m)$; and the application of Theorem~\ref{th:slice} to total OR using the external small-error theorem.
 

@@ -1,6 +1,7 @@
 module
 public import ParityStage
 public import RailIteration
+public import PairModel
 
 @[expose] public section
 namespace PartialComposition.Secret.Linear.ParityPrice
@@ -76,77 +77,49 @@ private theorem legal_mass [Nonempty B] :
     rfl
   simp [factor,row_mass,abs_pow]
 
-private theorem full_degree [Nonempty B] {d : ℕ} {q : Cube (J × B) → ℝ}
-    (dq : Deg (ordinary (J × B)).coord d q) {ε : ℝ}
-    (hi : ε * 2^(Fintype.card J * Fintype.card B) < 1)
-    (approx : ∀ x, |q x - legal x| ≤ ε) : Fintype.card J * Fintype.card B ≤ d := by
-  by_contra! small
-  rw [← Fintype.card_prod] at small
-  have cancel := fullSign_cancel dq small
-  apply hi.not_ge
-  calc
-    1 = |∑ x : Cube (J × B), fullSign x * legal x| := legal_mass.symm
-    _ = |(∑ x, fullSign x * q x) - ∑ x, fullSign x * legal x| := by
-      rw [cancel,zero_sub,abs_neg]
-    _ ≤ ∑ _ : Cube (J × B), ε := by
-      rw [← sum_sub_distrib]
-      apply (abs_sum_le_sum_abs ..).trans
-      apply sum_le_sum
-      intro x _
-      rw [← mul_sub,abs_mul,show |fullSign x| = 1 by simp [fullSign,abs_prod,abs_sgn],one_mul]
-      exact approx x
-    _ = ε * 2^(Fintype.card J * Fintype.card B) := by
-      simp [Cube,nsmul_eq_mul,mul_comm]
-
-/-- A parity-weighted average over the labels vanishes whenever one block is
-    full, and approximates `1` elsewhere. Its top coefficient cannot vanish. -/
-theorem rail_dual [DecidableEq J] [Nonempty B] (c : Cube J → Bool)
+omit [Fintype B] in
+/-- Average over orientations, with exact cancellation on every full block. -/
+theorem pin [DecidableEq J] (c : Cube J → Bool)
     (flip : ∀ (y : Cube J) (i : J), c (fun j => if j = i then !(y j) else y j) = !(c y))
     {d : ℕ} (p : Cube J → Cube (J × B) → ℝ)
     (deg : ∀ y, Deg (ordinary (J × B)).coord d (p y))
     (blind : ∀ (x : Cube (J × B)) (i : J), (∀ b, x (i,b) = true) → ∀ y : Cube J,
       p (fun j => if j = i then !(y j) else y j) x = p y x)
-    {ε : ℝ} (lo : 0 ≤ ε) (hi : ε * 2^(Fintype.card J * Fintype.card B) < 1)
-    (err : ∀ x : Cube (J × B), (∀ i, ¬ ∀ b, x (i,b) = true) →
-      ∀ y, |p y x - sgn (c y)| ≤ ε) : Fintype.card J * Fintype.card B ≤ d := by
+    {ε : ℝ} (err : ∀ x : Cube (J × B), Pairs.broken x →
+      ∀ y, |p y x - sgn (c y)| ≤ ε) : Pairs.pinned J B d ε := by
   let f (y : Cube J) (x : Cube (J × B)) := sgn (c y) * p y x
   let n : ℝ := Fintype.card (Cube J)
   have pos : 0 < n := by unfold n; positivity
   let q (x : Cube (J × B)) := (∑ y, f y x) / n
   have dq : Deg (ordinary (J × B)).coord d q :=
     (Deg.sum univ f (fun y _ => (deg y).smul (sgn (c y)))).div n
-  have approx (x : Cube (J × B)) : |q x - legal x| ≤ ε := by
-    by_cases good : ∀ i, ¬ ∀ b, x (i,b) = true
-    · have one : legal x = 1 := by
-        apply prod_eq_one
-        intro i _
-        exact ite_eq_right (fun e => good i (congrFun e))
-      unfold q
-      rw [one, div_sub_one pos.ne', abs_div, abs_of_pos pos, div_le_iff₀ pos]
-      calc
-        _ = |∑ y, (f y x - 1)| := by simp [sum_sub_distrib,n]
-        _ ≤ ∑ _ : Cube J, ε := by
-          apply (abs_sum_le_sum_abs ..).trans
-          apply sum_le_sum
-          intro y _
-          rw [show f y x - 1 = sgn (c y) * (p y x - sgn (c y)) by
-            rw [mul_sub, ← sq, sgn_sq], abs_mul, abs_sgn, one_mul]
-          exact err x good y
-        _ = ε * n := by simp [n,nsmul_eq_mul,mul_comm]
-    · obtain ⟨i,h⟩ := not_forall.mp good
-      have full := not_not.mp h
-      have zero : legal x = 0 := prod_eq_zero (mem_univ i) (ite_eq_left (funext full))
-      have neg (y : Cube J) : f (toggle i y) x = -f y x := by
-        have a : c (toggle i y) = !(c y) := flip y i
-        have b : p (toggle i y) x = p y x := blind x i full y
-        unfold f; rw [a,b]; cases c y <;> simp [sgn]
-      have eq := Equiv.sum_comp (toggle i) (fun y => f y x)
-      simp only [neg,sum_neg_distrib] at eq
-      have z : ∑ y, f y x = 0 := by linarith only [eq]
-      simpa only [q,z,zero,zero_div,sub_zero,abs_zero] using lo
-  exact full_degree dq hi approx
+  refine ⟨q,dq,?_,?_⟩
+  · intro x good
+    unfold q
+    rw [div_sub_one pos.ne', abs_div, abs_of_pos pos, div_le_iff₀ pos]
+    calc
+      _ = |∑ y, (f y x - 1)| := by simp [sum_sub_distrib,n]
+      _ ≤ ∑ _ : Cube J, ε := by
+        apply (abs_sum_le_sum_abs ..).trans
+        apply sum_le_sum
+        intro y _
+        rw [show f y x - 1 = sgn (c y) * (p y x - sgn (c y)) by
+          rw [mul_sub, ← sq, sgn_sq], abs_mul, abs_sgn, one_mul]
+        exact err x good y
+      _ = ε * n := by simp [n,nsmul_eq_mul,mul_comm]
+  · intro x bad
+    obtain ⟨i,h⟩ := not_forall.mp bad
+    have full := not_not.mp h
+    have neg (y : Cube J) : f (toggle i y) x = -f y x := by
+      have a : c (toggle i y) = !(c y) := flip y i
+      have b : p (toggle i y) x = p y x := blind x i full y
+      unfold f; rw [a,b]; cases c y <;> simp [sgn]
+    have eq := Equiv.sum_comp (toggle i) (fun y => f y x)
+    simp only [neg,sum_neg_distrib] at eq
+    have z : ∑ y, f y x = 0 := by linarith only [eq]
+    simp only [q,z,zero_div]
 
-#check rail_dual
-#print axioms rail_dual
+#check pin
+#print axioms pin
 end
 end PartialComposition.Secret.Linear.ParityPrice

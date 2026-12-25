@@ -1,5 +1,5 @@
 module
-public import HalfDual
+public import TopEndpoint
 public import HalfSeed
 
 @[expose] public section
@@ -49,11 +49,14 @@ theorem orient_degree [Fintype A] [Fintype B] [Nonempty B]
     (g : Promise (Cube A)) (pack : ((Group N × Bool) → B → Bool) → Cube A)
     (wire : ∀ a, ∃ i b, ∀ x, pack x a = x i b)
     (value : ∀ x, g (pack x) = f (fun i => decide (∀ b, x i b = true)))
-    {ε : ℝ} (lo : 0 ≤ ε) (hi : ε * 2^(J.card * Fintype.card B) < 1) :
+    {ε : ℝ} (lo : 0 ≤ ε) (hi : ε * ((2:ℝ)^Fintype.card B - 1)^J.card < 1) :
     J.card * Fintype.card B ≤ udeg (ordinary A) g ε := by
   obtain ⟨p,deg,err⟩ := udeg_spec (ordinary A) g lo
   rw [← Fintype.card_coe] at hi ⊢
-  refine rail_dual c flip (fun y x => p (pack (orient D J y x))) ?_ ?_ lo hi ?_
+  by_contra! small
+  apply hi.not_ge
+  refine Pairs.necessary ?_ small
+  refine pin c flip (fun y x => p (pack (orient D J y x))) ?_ ?_ ?_
   · intro y
     let put := fun x : Cube (↥J × B) => pack (orient D J y x)
     have coord (a : A) : Deg (ordinary (↥J × B)).coord 1 (fun x => (ordinary A).coord a (put x)) := by

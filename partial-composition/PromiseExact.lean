@@ -21,7 +21,7 @@ variable {ε : ℝ}
     the iterated AND promise. Thus even the polynomial can vary with the fixing. -/
 theorem Access.exact_restriction (a : Access N (plan N) P) (large : 16 ≤ depth N) :
     ∃ S : Finset (Fin N), S.card ≤ exactReserve N ∧ ∀ y : Cube (Fin N),
-      ∀ ε : ℝ, 0 ≤ ε → ε * 2 ^ (P.width / 2) < 1 →
+      ∀ ε : ℝ, 0 ≤ ε → ε * railCount N (plan N).length < 1 →
       ∀ (d : ℕ) (p : Cube (Fin N) → ℝ), Deg (ordinary _).coord d p → 2*d < P.width →
       ∃ x, misses P ε p x ∧ ∀ i, i ∉ S → x i = y i := by
   let v := valid large
@@ -81,11 +81,11 @@ theorem Access.exact_restriction (a : Access N (plan N) P) (large : 16 ≤ depth
     exact bad ⟨put x,⟨b,legal x b hx,diff⟩,fun i h => ite_eq_right h⟩
   have width : P.width = groups N ^ (plan N).length :=
     (Fintype.card_congr ((position N (plan N)).trans a.place)).symm.trans (Fintype.card_fin _)
-  rw [width] at hi small
+  rw [width] at small
   exact small.not_ge ((low ε lo hi).trans (Nat.mul_le_mul_left 2 bound))
 
 theorem Access.exact_failures (a : Access N (plan N) P) (large : 16 ≤ depth N)
-    (lo : 0 ≤ ε) (hi : ε * 2 ^ (P.width / 2) < 1)
+    (lo : 0 ≤ ε) (hi : ε * railCount N (plan N).length < 1)
     {p : Cube (Fin N) → ℝ} (deg : Deg (ordinary _).coord d p) (small : 2*d < P.width) :
     2 ^ (N - exactReserve N) ≤ #{x | misses P ε p x} := by
   obtain ⟨S,size,cover⟩ := a.exact_restriction large
@@ -93,7 +93,7 @@ theorem Access.exact_failures (a : Access N (plan N) P) (large : 16 ≤ depth N)
     (cube_failures S (misses P ε p) (fun y => cover y ε lo hi d p deg small))
 
 theorem Access.exact_erasure (a : Access N (plan N) P) (large : 16 ≤ depth N)
-    (lo : 0 ≤ ε) (hi : ε * 2 ^ (P.width / 2) < 1)
+    (lo : 0 ≤ ε) (hi : ε * railCount N (plan N).length < 1)
     (E : Finset (Cube (Fin N))) (few : E.card < 2 ^ (N - exactReserve N))
     {p : Cube (Fin N) → ℝ} (deg : Deg (ordinary _).coord d p)
     (correct : ∀ x ∉ E, ∀ b, P.family.promise x = some b → |p x - sgn b| ≤ ε) : P.width ≤ 2*d := by
@@ -108,13 +108,13 @@ theorem Access.exact_erasure (a : Access N (plan N) P) (large : 16 ≤ depth N)
 /-- One witness for linear bounded degree and the full high-precision interval. -/
 theorem linear_exact_degree (large : 16 ≤ depth N) :
     ∃ P : Printed N, Nonempty (Access N (plan N) P) ∧ P.width = groups N ^ (plan N).length ∧
-      N < 2^68 * bdeg P.family.promise ∧ ∀ ε : ℝ, 0 ≤ ε → ε * 2 ^ (P.width / 2) < 1 →
+      N < 2^68 * bdeg P.family.promise ∧ ∀ ε : ℝ, 0 ≤ ε → ε * railCount N (plan N).length < 1 →
       P.width ≤ 2 * udeg (ordinary _) P.family.promise ε ∧
       udeg (ordinary _) P.family.promise ε ≤ P.width := by
   obtain ⟨P,⟨a⟩,width,hard,bounds⟩ := linear_promise_degrees large
   refine ⟨P,⟨a⟩,width,hard,fun ε lo hi => ?_⟩
   obtain ⟨p,deg,err⟩ := udeg_spec (ordinary _) P.family.promise lo
-  have lt : ε < 1 := lt_of_le_of_lt (le_mul_of_one_le_right lo (one_le_pow₀ (by norm_num))) hi
+  have lt : ε < 1 := lt_of_le_of_lt (le_mul_of_one_le_right lo (railCount_ge_one _ _)) hi
   exact ⟨a.exact_erasure large lo hi ∅ (by simp) deg (fun x _ => err x), (bounds ε lo lt).2⟩
 
 #check Access.exact_restriction

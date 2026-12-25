@@ -62,5 +62,6 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "ParityArithmetic", "ParityStage", "ParityProduct",
   "RouteDigit", "RouteShift", "RouteCover", "RouteInterpolate", "RouteDegree",
   "HalfStart", "HalfFlat", "HalfStep", "HalfMask", "HalfBasis", "HalfFree", "HalfSeed",
-  "HalfDual", "HalfOrient", "HalfPack", "HalfParity", "HalfWidth"]
+  "PairModel", "HalfDual", "TopCancel", "TopMass", "TopEndpoint", "PairCutoff",
+  "HalfOrient", "HalfPack", "HalfParity", "HalfWidth"]
 leanOptions = { warningAsError = true }
