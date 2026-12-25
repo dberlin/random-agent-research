@@ -82,7 +82,18 @@ roots = ["Model", "Support", "Antichain", "Covers", "GuardFrame", "GuardEdges",
   "ExactSeed", "ExactCost", "ExactPair", "ExactSchedule",
   "ExactOdd", "ExactBuild", "ExactVolume", "ExactLower",
   "BandDetect", "BandDetectAxis", "BandDetectBasis", "BandDetectCommon",
-  "ThreeStripsGeneric", "ThreeStripsSlices", "ThreeStrips"]
+  "ThreeStripsGeneric", "ThreeStripsSlices", "ThreeStrips",
+  "CornerLocate", "CornerLocateGeneric", "CornerLocateHeight", "CornerLocateOpen",
+  "CornerLocateOrder", "CornerLocateSystem", "CornerPair", "CornerPairGeneric", "CornerIndices",
+  "CrossBasis", "CrossCount", "CrossDensity", "CrossFibre", "CrossGeneric", "CrossHeight",
+  "CrossLift", "CrossMask", "CrossNormal", "CrossOpen", "CrossOrder", "CrossRotate",
+  "CrossTurnsHigh", "CrossTurns", "CrossArm", "CrossDetect",
+  "GridTest", "GridTestBox", "GridTestCosts", "GridTestIndependence", "GridTestPair",
+  "SlackInterior", "SlackInteriorBoundary", "SlackInteriorContract", "SlackInteriorGeneric",
+  "SlackInteriorSplit", "SlackWidths", "SlackPatch",
+  "CornerTwo", "CornerThreeCut", "CornerThreeTest", "CornerThree", "CornerFive",
+  "GridFinishFibre", "GridFinishWidths", "GridFinish", "GridFinishNormal", "GridFinishSix",
+  "OrderGrowth", "SlackGeneric", "SlackResidual", "SlackResidualGeneric"]
 
 [leanOptions]
 warningAsError = true

@@ -43,7 +43,8 @@ local instance : DecidableEq (Fin m) := fun _ _ => Classical.propDecidable _
 private abbrev Sys (m n : ℕ) (K : Type) [Field K] (t : ℕ) :=
   System (univ : Finset (Fin m)) (Fin n) K t
 
-private def singletonVector (G : Sys m n K t) (a : Fin m) (j : Fin t) (v : Fin n) :=
+def singletonVector (G : System (univ : Finset (Fin m)) (Fin n) K t)
+    (a : Fin m) (j : Fin t) (v : Fin n) :=
   if univ \ G.D j = {a} then G.g j (fun _ => v) else 0
 
 private def singles (G : Sys m n K t) (a : Fin m) :=

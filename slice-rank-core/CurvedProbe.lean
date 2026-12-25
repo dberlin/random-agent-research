@@ -78,7 +78,7 @@ theorem region_card (m n p q : ℕ) :
     rintro ⟨i,j,k⟩ ⟨u,v,w⟩ h
     simpa [index, Fin.val_inj] using h
   rw [← Finset.card_image_of_injective _ inj]
-  apply probe_count
+  refine (probe_count 8 q _ ?_).trans_eq (by norm_num)
   intro x y z h
   obtain ⟨i,hi,e⟩ := Finset.mem_image.mp h
   simp only [index,Prod.mk.injEq] at e

@@ -8,13 +8,13 @@ namespace SliceCore.Block.TensorBasis
 open Classical Module Band.Geometry BandAxis
 variable {F J : Type} [Field F] {m n p q : ℕ}
 
-private def ex : Grid m n p ≃ Fin m × Fin n × Fin p := Equiv.refl _
-private def ey : Grid m n p ≃ Fin n × Fin m × Fin p :=
+def ex : Grid m n p ≃ Fin m × Fin n × Fin p := Equiv.refl _
+def ey : Grid m n p ≃ Fin n × Fin m × Fin p :=
   ⟨fun i => (i.2.1,i.1,i.2.2),fun i => (i.2.1,i.1,i.2.2),fun _ => rfl,fun _ => rfl⟩
-private def ez : Grid m n p ≃ Fin p × Fin m × Fin n :=
+def ez : Grid m n p ≃ Fin p × Fin m × Fin n :=
   ⟨fun i => (i.2.2,i.1,i.2.1),fun i => (i.2.1,i.2.2,i.1),fun _ => rfl,fun _ => rfl⟩
 
-private theorem actions [Nonempty (Grid m n p)] {x : Params m n p → F}
+theorem actions [Nonempty (Grid m n p)] {x : Params m n p → F}
     (inj : Function.Injective (change x)) :
     Nonempty (Action x ex) ∧ Nonempty (Action x ey) ∧ Nonempty (Action x ez) := by
   let X : Matrix (Fin m) (Fin m) F := Matrix.of fun i j => x (.inl (i,j))
@@ -29,7 +29,7 @@ private theorem actions [Nonempty (Grid m n p)] {x : Params m n p → F}
   change X i.1 j.1 * Y i.2.1 j.2.1 * Z i.2.2 j.2.2 = Y i.2.1 j.2.1 * (X i.1 j.1 * Z i.2.2 j.2.2)
   ac_rfl
 
-private def moved {S U : Submodule F (Grid m n p → F)} (H : Presentation S U q)
+def moved {S U : Submodule F (Grid m n p → F)} (H : Presentation S U q)
     {x : Params m n p → F} (A : Action x ex) (B : Action x ey) (C : Action x ez) :
     Presentation (S.map (change x)) (U.map (change x)) q where
   X := H.X.map A.axis
@@ -70,7 +70,7 @@ private def moved {S U : Submodule F (Grid m n p → F)} (H : Presentation S U q
       · exact Finset.sum_congr rfl fun l _ => B.pair_map (Function.uncurry (H.Q l)) (v l)
       · exact Finset.sum_congr rfl fun l _ => A.pair_map (Function.uncurry (H.R l)) (w l)
 
-private theorem changed_down (x : Params m n p → F) (U : Submodule F (Grid m n p → F))
+theorem changed_down (x : Params m n p → F) (U : Submodule F (Grid m n p → F))
     (h : IsLowerSet {i : Grid m n p | key i ∈ probePivots (coordinates x) U}) :
     IsLowerSet (indices (U.map (change x))) := by
   have eq : indices (U.map (change x)) = {i | key i ∈ probePivots (coordinates x) U} := by

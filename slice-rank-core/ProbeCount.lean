@@ -49,29 +49,35 @@ theorem card_probeSimplex (n : ℕ) : (probeSimplex n).card = n.choose 3 := by
     simp only [Prod.mk.injEq] at eq
     omega
 
-private def height (q i j : ℕ) : ℕ :=
-  Nat.sqrt (8 * (q + 1 - (i + 1) - (j + 1)) ^ 3 / 27)
+def armBound (c q X Y Z : ℕ) : Prop :=
+  27 * (X + Y + Z - (2*q+1))^2 ≤ c * (q+1-X-Y)^3
 
-private theorem le_height {q i j h : ℕ} :
-    h ≤ height q i j ↔ 27 * h ^ 2 ≤ 8 * (q + 1 - (i + 1) - (j + 1)) ^ 3 := by
+def probeEnvelope (c q X Y Z : ℕ) : Prop :=
+  armBound c q X Y Z ∨ armBound c q Y Z X ∨ armBound c q Z X Y
+
+private def height (c q i j : ℕ) : ℕ :=
+  Nat.sqrt (c * (q + 1 - (i + 1) - (j + 1)) ^ 3 / 27)
+
+private theorem le_height {c q i j h : ℕ} :
+    h ≤ height c q i j ↔ 27 * h ^ 2 ≤ c * (q + 1 - (i + 1) - (j + 1)) ^ 3 := by
   rw [height, Nat.le_sqrt, Nat.le_div_iff_mul_le (by decide), pow_two, Nat.mul_comm _ 27]
 
 private def orient (a : Fin 3) (X Y Z : ℕ) : ℕ × ℕ × ℕ :=
   if a = 0 then (X, Y, Z) else if a = 1 then (Z, X, Y) else (Y, Z, X)
 
 /-- Index only the excess above the simplex, starting at excess one. -/
-private def extra (q : ℕ) (a : Fin 3) : Finset (ℕ × ℕ × ℕ) :=
+private def extra (c q : ℕ) (a : Fin 3) : Finset (ℕ × ℕ × ℕ) :=
   (range q).biUnion fun i => (range q).biUnion fun j =>
-    (range (height q i j)).image fun k =>
+    (range (height c q i j)).image fun k =>
       orient a (i + 1) (j + 1) (2 * q + 1 + (k + 1) - (i + 1) - (j + 1))
 
-private theorem mem_extra {q X Y Z : ℕ} (a : Fin 3) (hx : 0 < X) (hy : 0 < Y)
-    (high : 2 * q + 1 < X + Y + Z) (arm : inArm q X Y Z) :
-    orient a X Y Z ∈ extra q a := by
+private theorem mem_extra {c q X Y Z : ℕ} (a : Fin 3) (hx : 0 < X) (hy : 0 < Y)
+    (high : 2 * q + 1 < X + Y + Z) (arm : armBound c q X Y Z) :
+    orient a X Y Z ∈ extra c q a := by
   have span : X + Y < q + 1 := by
     by_contra! h
-    unfold inArm at arm
-    rw [show q + 1 - X - Y = 0 by omega] at arm
+    unfold armBound at arm
+    rw [show q + 1 - X - Y = 0 by omega,zero_pow (by decide : 3 ≠ 0),mul_zero] at arm
     have hp : 0 < 27 * (X + Y + Z - (2 * q + 1)) ^ 2 := by
       have : 0 < X + Y + Z - (2 * q + 1) := by omega
       positivity
@@ -84,12 +90,11 @@ private theorem mem_extra {q X Y Z : ℕ} (a : Fin 3) (hx : 0 < X) (hy : 0 < Y)
     exact arm
   · congr 1 <;> omega
 
-/-- Theorem 17's count, without any ordering or disjointness requirement. -/
-theorem probe_count (q : ℕ) (s : Finset (ℕ × ℕ × ℕ))
-    (support : ∀ X Y Z, (X, Y, Z) ∈ s → 0 < X ∧ 0 < Y ∧ 0 < Z ∧
-      (inArm q X Y Z ∨ inArm q Y Z X ∨ inArm q Z X Y)) :
-    (s.card : ℝ) ≤ Nat.choose (2 * q + 1) 3 + 12 / 35 * √(8 / 27) * (q : ℝ) ^ 3 * √q := by
-  have cover : s ⊆ probeSimplex (2 * q + 1) ∪ univ.biUnion (extra q) := by
+/-- The finite count for both height inequalities, without disjointness. -/
+theorem probe_count (c q : ℕ) (s : Finset (ℕ × ℕ × ℕ))
+    (support : ∀ X Y Z, (X, Y, Z) ∈ s → 0 < X ∧ 0 < Y ∧ 0 < Z ∧ probeEnvelope c q X Y Z) :
+    (s.card : ℝ) ≤ Nat.choose (2 * q + 1) 3 + 12 / 35 * √((c : ℝ) / 27) * (q : ℝ) ^ 3 * √q := by
+  have cover : s ⊆ probeSimplex (2 * q + 1) ∪ univ.biUnion (extra c q) := by
     rintro ⟨X, Y, Z⟩ h
     obtain ⟨hx, hy, hz, arm⟩ := support X Y Z h
     by_cases low : X + Y + Z ≤ 2 * q + 1
@@ -100,7 +105,7 @@ theorem probe_count (q : ℕ) (s : Finset (ℕ × ℕ × ℕ))
     · exact ⟨0, mem_univ _, mem_extra 0 hx hy (by omega) h⟩
     · exact ⟨1, mem_univ _, mem_extra 1 hy hz (by omega) h⟩
     · exact ⟨2, mem_univ _, mem_extra 2 hz hx (by omega) h⟩
-  refine le_trans ?_ (cubic_volume 8 q (fun _ => height q) (fun _ _ _ => le_height.mp le_rfl))
+  refine le_trans ?_ (cubic_volume c q (fun _ => height c q) (fun _ _ _ => le_height.mp le_rfl))
   apply Nat.cast_le.mpr
   refine (card_le_card cover).trans ((card_union_le _ _).trans ?_)
   rw [card_probeSimplex]

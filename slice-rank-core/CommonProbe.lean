@@ -15,23 +15,29 @@ namespace SliceCore.Block
 open Classical Module
 variable {I V F J : Type} [Field F] [Fintype J] {A : Finset I} {t : ℕ}
 
-/-- The finite bound of Theorem 17, before multiplying by the family size. -/
+/-- The finite bound of Theorem 21, before multiplying by the family size. -/
 def curvedCost (q : ℕ) : ℝ :=
-  Nat.choose (2*q+1) 3 + 12/35 * √(8/27) * (q : ℝ)^3 * √q
+  Nat.choose (2*q+1) 3 + 12/35 * √(4/27) * (q : ℝ)^3 * √q
 
 namespace TensorBasis
 variable {m n p : ℕ}
 
-private theorem changed_indices (x : Params m n p → F) (U : Submodule F (Grid m n p → F)) :
-    indices (U.map (change x)) = {i | key i ∈ probePivots (coordinates x) U} := by
-  ext i
-  change key i ∈ probePivots raw (U.map (change x)) ↔ key i ∈ probePivots (coordinates x) U
-  rw [mem_probePivots,mem_probePivots]
-  constructor
-  · rintro ⟨⟨_,u,hu,rfl⟩,ne,earlier⟩
-    exact ⟨⟨u,hu⟩,ne,earlier⟩
-  · rintro ⟨u,ne,earlier⟩
-    exact ⟨⟨change x u, u.val,u.property,rfl⟩,ne,earlier⟩
+def sharpRegion (m n p q : ℕ) : Finset (Grid m n p) := Finset.univ.filter fun i =>
+  probeEnvelope 4 q (i.1.val+1) (i.2.1.val+1) (i.2.2.val+1)
+
+theorem sharpRegion_card (m n p q : ℕ) :
+    ((sharpRegion m n p q).card : ℝ) ≤ curvedCost q := by
+  let index (i : Grid m n p) := (i.1.val+1,i.2.1.val+1,i.2.2.val+1)
+  have inj : Function.Injective index := by
+    rintro ⟨i,j,k⟩ ⟨u,v,w⟩ h
+    simpa [index, Fin.val_inj] using h
+  rw [← Finset.card_image_of_injective _ inj]
+  refine (probe_count 4 q _ ?_).trans_eq (by unfold curvedCost; norm_num)
+  intro x y z h
+  obtain ⟨i,hi,e⟩ := Finset.mem_image.mp h
+  simp only [index,Prod.mk.injEq] at e
+  obtain ⟨rfl,rfl,rfl⟩ := e
+  exact ⟨Nat.succ_pos _,Nat.succ_pos _,Nat.succ_pos _,(Finset.mem_filter.mp hi).2⟩
 
 /-- One product basis over the specified subfield works for all failures.
 The augmentation and the basis change take place before singleton elimination. -/
@@ -39,21 +45,21 @@ theorem common_region (B : Subfield F) [Infinite B]
     (s : J → Fin t → Slot m n p F) (T : J → Grid m n p → F)
     (bad : ∀ j, T j ∉ generated (s j)) :
     ∃ x : Params m n p → F, (∀ a, x a ∈ B) ∧ ∀ j, ∀ V ∈ generated (s j),
-      ∃ i ∈ region m n p (t+1), change x (T j) i ≠ change x V i := by
+      ∃ i ∈ sharpRegion m n p (t+1), change x (T j) i ≠ change x V i := by
+  let : Infinite F := Infinite.of_injective (fun x : B => (x : F)) Subtype.val_injective
   let U j := generated (s j) ⊔ Submodule.span F {T j}
-  obtain ⟨x,base,inj,down⟩ := common_pivots B U
+  obtain ⟨x,base,inj,all⟩ := Corner.Cross.common_best_spaces B U
   refine ⟨x,base,fun j V hV => ?_⟩
   obtain ⟨r,eq⟩ := transport_slots x inj (s j)
   obtain ⟨H⟩ := present_slots r (change x (T j))
-  have lower : IsLowerSet (indices (generated r ⊔ Submodule.span F {change x (T j)})) := by
-    have d : IsLowerSet (indices ((U j).map (change x))) := by
-      rw [changed_indices]; exact down j
-    simpa only [U,Submodule.map_sup,Submodule.map_span,Set.image_singleton,eq] using d
+  have best := (all j).1
+  simp only [U,Submodule.map_sup,Submodule.map_span,Set.image_singleton,eq] at best
   have fail : change x (T j) ∉ generated r := by
     rw [← eq]
     rintro ⟨v,hv,h⟩
     exact bad j (inj h ▸ hv)
-  exact H.detect lower fail rfl _ (eq ▸ Submodule.mem_map_of_mem hV)
+  obtain ⟨i,⟨hi,_⟩,ne⟩ := Corner.Cross.detect H best fail rfl _ (eq ▸ Submodule.mem_map_of_mem hV)
+  exact ⟨i,Finset.mem_filter.mpr ⟨Finset.mem_univ _,hi⟩,ne⟩
 
 end TensorBasis
 open TensorBasis
@@ -73,11 +79,11 @@ theorem curved_probe (three : A.card = 3) (t : ℕ) (B : Subfield F) [Infinite B
     rintro ⟨u,hu,h⟩
     exact bad j (readThree_inj e a b c base hab hac hbc ((G j).on_space hu) (dep j) h ▸ hu)
   obtain ⟨x,hx,detect⟩ := common_region B s (fun j => R (T j)) fail
-  let D := region m m m (t+1)
+  let D := sharpRegion m m m (t+1)
   let P := (LinearMap.funLeft F F (Subtype.val : ↥D → Grid m m m)).comp ((change x).comp R)
   refine ⟨↥D,inferInstance,P,?_,?_,fun U hu i => change_mem x B hx (R U) (fun _ => hu _) i⟩
   · rw [Fintype.card_coe]
-    exact Nat.le_floor (region_card m m m (t+1))
+    exact Nat.le_floor (sharpRegion_card m m m (t+1))
   · rintro j ⟨v,hv,h⟩
     obtain ⟨i,hi,ne⟩ := detect j (R v) (by rw [← eq]; exact ⟨v,hv,rfl⟩)
     exact ne (congrFun h.symm ⟨i,hi⟩)
@@ -175,11 +181,11 @@ theorem cost_three_strip (q : ℕ) (hq : 0 < q) :
     have h : 2*q < (b+1)^2 := by rw [pow_two]; exact Nat.lt_succ_sqrt (2*q)
     have le : q ≤ (2*b)^2 := by nlinarith [Nat.pow_le_pow_left (show b+1 ≤ 2*b by omega) 2]
     exact_mod_cast le
-  have k : √((8:ℝ)/27) ≤ 1 := Real.sqrt_le_iff.mpr ⟨by norm_num,by norm_num⟩
+  have k : √((4:ℝ)/27) ≤ 1 := Real.sqrt_le_iff.mpr ⟨by norm_num,by norm_num⟩
   have first : ((2*q+1).choose 3 : ℝ) ≤ 2 * (q:ℝ)^3 * b :=
     (show ((2*q+1).choose 3 : ℝ) ≤ 2 * (q:ℝ)^3 by exact_mod_cast triples).trans
       (le_mul_of_one_le_right (by positivity) bp)
-  have second : 12/35 * √((8:ℝ)/27) * (q:ℝ)^3 * √q ≤ (q:ℝ)^3 * b := by
+  have second : 12/35 * √((4:ℝ)/27) * (q:ℝ)^3 * √q ≤ (q:ℝ)^3 * b := by
     calc
       _ ≤ 12/35 * 1 * (q:ℝ)^3 * (2*b) := by gcongr
       _ ≤ _ := by nlinarith [show (0:ℝ) ≤ (q:ℝ)^3 * b by positivity]
