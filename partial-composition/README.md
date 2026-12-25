@@ -439,6 +439,8 @@ For the linear-degree construction, [`Secret.Family.linear_step`](LinearSparseWe
 
 [`Secret.Linear.certificates`](LinearIteration.lean) reduces the list bounds to the existence of the [one-slot laws](LinearExpansion.lean). It iterates from the two opposite literals, checks [all intermediate dimensions and label capacities](LinearCapacity.lean), and pads to exactly $N$ inputs. It gives width at most $2^{(n+11)(1+4(n+1))}$, at most $2^{80w}$ candidates **before filtering**, an exact signed sum of degree at most $w$, and bounded approximate degree strictly above $2^{-68}N$. This is conditional: the concrete decoder and its moment and discrepancy estimates remain paper proofs, as do indexed generation and the monotone circuit bounds.
 
+[`Secret.extension_transfer`](LinearExtension.lean) proves unconditionally that any total extension of either color indicator has ordinary error-$1/3$ degree at least $b(F)/3$. `Family.color_mono`, `color_extends` and `color_degree` apply this to both monotone ORs. `no_quadratic` rules out uniform quadratic scalar postprocessing. The factor three is also sharp for the general degree comparison: [five-bit majority](MajoritySharp.lean) admits a linear ordinary approximant (`Secret.Majority.ordinary_one`) but has bounded degree exactly three (`bounded_three`). This does not assert sharpness for the specific lists of Theorem 2″.
+
 `filterPack` in [FilterPack.lean](FilterPack.lean) proves the common price inequality in Theorem 1‴, including simultaneous ties. The signed-measure and sparse-test arguments and their application to rounding are paper proofs.
 
 The following are not formalized:
