@@ -34,6 +34,7 @@ theorem exists_encoder (M T A S : Type) [Fintype M] [Fintype T] [Fintype A] [Fin
     ∃ (decode : (T → A) → S) (w : Finset M → T → A → ℝ) (c : S → Finset M → ℝ),
       (∀ v i a, |w v i a| = 1) ∧ (∀ s v, |c s v| = 1) ∧
       (∀ v : Finset M, v.Nonempty → Fintype.card T / 4 ≤ #{i | ∑ a, w v i a = 0}) ∧
+      (∃ (β : A → Bool) (read : (T → Bool) → S), ∀ x, decode x = read (β ∘ x)) ∧
       ∀ s x, (if decode x = s then (Fintype.card S : ℝ) else 0) - 1 =
         ∑ v ∈ (univ : Finset M).powerset.erase ∅, c s v * ∏ i, w v i (x i) := by
   obtain ⟨H, hH⟩ := exists_columns M T hk hd hp
@@ -48,7 +49,7 @@ theorem exists_encoder (M T A S : Type) [Fintype M] [Fintype T] [Fintype A] [Fin
     have h : |∏ i, f j i (x i)| = |(1 : ℝ)| := by simp [abs_prod, hf]
     rcases eq_or_eq_neg_of_abs_eq h with h | h <;> norm_num [y, sgn, h]
   let w (v : Finset M) (i : T) (a : A) := ∏ j ∈ v, f j i a
-  refine ⟨fun x => l.symm (y x), w, fun s v => ∏ j ∈ v, sgn (l s j), ?_, ?_, ?_, ?_⟩
+  refine ⟨fun x => l.symm (y x), w, fun s v => ∏ j ∈ v, sgn (l s j), ?_, ?_, ?_, ?_, ?_⟩
   · intros; simp [w, abs_prod, hf]
   · intros; simp [abs_prod, abs_sgn]
   · intro v hv
@@ -58,6 +59,8 @@ theorem exists_encoder (M T A S : Type) [Fintype M] [Fintype T] [Fintype A] [Fin
     have h := (mem_filter.mp hi).2
     rw [← Equiv.sum_comp e.symm (w v i), Fintype.sum_prod_type]
     simp [w, f, h]
+  · exact ⟨fun a => (e a).1, fun b => l.symm fun j =>
+      decide ((∏ i, if b i then sgn (H i j) else 1) = 1), fun _ => rfl⟩
   · intro s x
     trans ∑ v ∈ (univ : Finset M).powerset.erase ∅,
       (∏ j ∈ v, sgn (l s j)) * ∏ j ∈ v, sgn (y x j)

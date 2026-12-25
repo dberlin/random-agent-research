@@ -43,11 +43,12 @@ private theorem split_eval (d : (T → A) → ℝ) (w : Finset M → T → A →
 private theorem make_slot [Nonempty A] (m : Fintype.card S = 2^Fintype.card M)
     (k : 128 * Fintype.card M ≤ Fintype.card T) (big : 128 ≤ Fintype.card T)
     (dv : 8 ∣ Fintype.card T) {t : ℕ} (q : Fintype.card A = alphabet t) :
-    Nonempty (SlotLaws T A S (3 * (Fintype.card T * 2^t))
-      (2^Fintype.card M * (16^(Fintype.card T/8))⁻¹ * Real.exp (36*Fintype.card T/4096))) := by
+    ∃ D : SlotLaws T A S (3 * (Fintype.card T * 2^t))
+      (2^Fintype.card M * (16^(Fintype.card T/8))⁻¹ * Real.exp (36*Fintype.card T/4096)),
+      Binary D.decode := by
   have even : Even (Fintype.card A) := by
     rw [q, alphabet, even_iff_two_dvd]; exact dvd_pow_self 2 (by omega)
-  obtain ⟨decode,w,c,hw,hc,hb,expansion⟩ := exists_encoder M T A S k (by omega) (by omega) even m
+  obtain ⟨decode,w,c,hw,hc,hb,binary,expansion⟩ := exists_encoder M T A S k (by omega) (by omega) even m
   let d := densityAt decode
   let V := (univ : Finset M).powerset.erase ∅
   have nonempty {v} (hv : v ∈ V) : v.Nonempty := nonempty_iff_ne_empty.mpr (mem_erase.mp hv).1
@@ -62,7 +63,7 @@ private theorem make_slot [Nonempty A] (m : Fintype.card S = 2^Fintype.card M)
     intro n small f deg
     refine Eq.trans ?_ (moments s n small f deg)
     exact sum_congr (by ext; simp) (fun _ _ => rfl)
-  refine ⟨⟨decode, fun s => plant (d s), plant (fun _ => 1), ?_, ?_, ?_, low, ?_⟩⟩
+  refine ⟨⟨decode, fun s => plant (d s), plant (fun _ => 1), ?_, ?_, ?_, low, ?_⟩, binary⟩
   · intro s z; apply sum_nonneg; intro x _
     rw [spread_zero]; unfold d densityAt uni; split_ifs <;> positivity
   · intro s
@@ -96,13 +97,15 @@ private theorem make_slot [Nonempty A] (m : Fintype.card S = 2^Fintype.card M)
       exact_mod_cast count
 
 /-- Local probability laws at the actual scheduled alphabet and cutoff. -/
-theorem slot_exists {N : ℕ} (large : 16 ≤ depth N) (t : ℕ) : Nonempty (Slot N t) := by
+theorem slot_exists {N : ℕ} (large : 16 ≤ depth N) (t : ℕ) :
+    ∃ D : Slot N t, Binary D.decode := by
   obtain ⟨k,big,dv⟩ := group_bound large
   have : Nonempty (Letter t) := Fin.pos_iff_nonempty.mp (by unfold alphabet; positivity)
-  simpa only [Slot, cutoff, error, Group, Letter, Label, Fintype.card_fin] using
-    (make_slot (M:=Fin (labels N)) (S:=Label N) (T:=Group N) (A:=Letter t) (t:=t)
-      (by simp [Label]) (by simpa [Group] using k) (by simpa [Group] using big)
-      (by simpa [Group] using dv) (by simp [Letter]))
+  have h := make_slot (M:=Fin (labels N)) (S:=Label N) (T:=Group N) (A:=Letter t) (t:=t)
+    (by simp [Label]) (by simpa [Group] using k) (by simpa [Group] using big)
+    (by simpa [Group] using dv) (by simp [Letter])
+  rw [show Fintype.card (Group N) = groups N from Fintype.card_fin _, Fintype.card_fin (labels N)] at h
+  exact h
 
 /-- The linear degree and list bounds, including both total monotone extensions.
     The size counts all candidates, not just the retained terms. -/
@@ -111,13 +114,14 @@ theorem linear_degree {N : ℕ} (large : 16 ≤ depth N) :
       P.size ≤ 2^(80 * P.width) ∧ N < 2^68 * bdeg P.family.promise ∧
       Deg (ordinary (Fin N)).coord P.width P.signedList ∧
       (∀ x b, P.family.promise x = some b → P.signedList x = sgn b) ∧
+      (∃ d ≤ 3*(1+4*(depth N+1))+1, Circuit (N^2054) d (Outputs P.family)) ∧
       ∀ b, Monotone (P.family.colorOr b) ∧
         (∀ x s, P.family.promise x = some s → (P.family.colorOr b x ↔ s = b)) ∧
         ∀ (d : ℕ) (p : Cube (Fin N) → ℝ), Deg (ordinary _).coord d p →
           (∀ x, |p x - (if P.family.colorOr b x then 1 else 0)| ≤ 1/3) →
           N < 2^68 * (3*d) := by
-  obtain ⟨P,width,size,hard,deg,sign⟩ := certificates large (fun t _ _ => slot_exists large t)
-  refine ⟨P,width,size,hard,deg,sign,fun b => ⟨P.family.color_mono b,
+  obtain ⟨P,width,size,hard,deg,sign,circuit⟩ := certificates large (fun t _ _ => slot_exists large t)
+  refine ⟨P,width,size,hard,deg,sign,circuit,fun b => ⟨P.family.color_mono b,
     fun _ _ h => P.family.color_extends b h,fun d p hp err => ?_⟩⟩
   exact hard.trans_le (Nat.mul_le_mul_left _ (P.family.color_degree b hp err))
 

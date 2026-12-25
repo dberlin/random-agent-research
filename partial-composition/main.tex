@@ -422,7 +422,10 @@ The width is $w=k^h=\exp(O((\log\log N)^2))$. Each literal at step $j$ has exact
  \log_2 M_h=1+\sum_{j=1}^h k^{j-1}
  (\log_2\theta_{j-1}+k\log_2 q_j-m)=O(w).
 \]
-Indeed $\log_2\theta_{j-1}=O(k)$ and $t_j\le4(3/2)^{h-j}$; after division by $k^h$ the sums are bounded by geometric series of ratios $1/k$ and $3/(2k)$. The last step alone contributes $\Omega(w)$. Index the choices in stage and literal order by mixed radices of the indicated sizes. For a given label solve $Hb=s_i$ by elimination, indexing the free bits and then the $q_j/2$ symbols of each specified bit. This gives polynomial-time indexed access since $w=N^{o(1)}$, $2^m=N^{O(1)}$ and the schedule uses only integer and power-of-two comparisons. This is not a polynomial total time bound for printing the list.
+Indeed $\log_2\theta_{j-1}=O(k)$ and $t_j\le4(3/2)^{h-j}$; after division by $k^h$ the sums are bounded by geometric series of ratios $1/k$ and $3/(2k)$. The last step alone contributes $\Omega(w)$.
+
+Read the index starting with one seed bit. At stage $j$ read one digit of radix
+$\theta_{j-1}2^{k-m}(q_j/2)^k$ for each of the $k^{j-1}$ current literal occurrences, in order. The digit selects a slot, the free bits in a solution of $Hb=s_i$ by elimination for the current literal $i$, and one of the $q_j/2$ symbols of each specified bit. Replace that occurrence by the resulting $k$ literals in group order. This indexes the retained terms directly, with multiplicity, without scanning rejected candidates. The index has $O(w)$ bits and the expansion tree has $O(w)$ nodes. This gives polynomial-time indexed access since $w=N^{o(1)}$, $2^m=N^{O(1)}$ and the schedule uses only integer and power-of-two comparisons. This is not a polynomial total time bound for printing the list.
 
 The signed sum is exact by uniqueness. For either sign $\sigma$, let $p$ approximate the total OR $F_{N,\sigma}$ to error $1/3$. Put $z=3\sigma(2p-1)/4$. Then $|z|\le5/4$ everywhere and $F_N z\ge1/4$ on the promise. One cubic suffices: $|V(z)|\le1$ by oddness and $1-V(z)=(1-z)^2(2+z)/2$, and on $[1/4,5/4]$ the minimum of $V$ is $V(1/4)=47/128>1/3$. Hence
 \[
@@ -1279,7 +1282,9 @@ For Theorem~1$'''$, \texttt{filterPack} in \texttt{FilterPack.lean} proves the c
 
 For Theorem~2$''$, \texttt{Secret.Linear.linear\_degree} proves the list and degree bounds, the signed identity and the degree lower bound for both total monotone ORs. The local laws are proved in \texttt{slot\_exists}: the column choice and character expansion give the low moments, and the planted row estimate, product bound and extrapolation from $16/q$ give the discrepancy. The proof iterates \texttt{Secret.Family.linear\_step} from the two literals, including the integer schedule, all weight and error budgets and padding to $N$ inputs.
 
-Even before filtering, the number of candidates is at most $2^{80w}$: if the previous exponent is at most $(6t+64)w_{\rm old}$, the new choices cost at most $(k+k(2t+24))w_{\rm old}$ further bits since $\theta_{\rm old}\le N^6\le 2^k$. The sum is at most $(4t+64)kw_{\rm old}$, and $t_h=4$. Lean proves existence; the efficient construction, indexed generation and circuit size and depth bounds remain paper proofs.
+Even before filtering, the number of candidates is at most $2^{80w}$: if the previous exponent is at most $(6t+64)w_{\rm old}$, the new choices cost at most $(k+k(2t+24))w_{\rm old}$ further bits since $\theta_{\rm old}\le N^6\le 2^k$. The sum is at most $(4t+64)kw_{\rm old}$, and $t_h=4$.
+
+The same Lean witness has a shared monotone circuit for both colors on the whole cube. With $n=\lfloor\log_2\lfloor\log_2 N\rfloor\rfloor$, the depth is at most $3(1+4(n+1))+1$ and each layer has at most $N^{2054}$ gates. The proof of \texttt{expand\_circuit} uses the three layers above, sharing each test of a bit pattern across labels. The bound $2^k\le N^{2048}$ suffices; the extra layer selects the unpadded inputs. This proves polynomial size even counting all possible wires between consecutive layers. Efficient construction and polynomial-time indexed generation remain paper proofs.
 
 Independently, \texttt{Secret.extension\_transfer} and \texttt{Secret.no\_quadratic} check the cubic transfer and its scalar obstruction. The monotone ORs are covered by \texttt{Secret.Family.color\_degree}. The five-bit sharpness example is checked by \texttt{Secret.Majority.ordinary\_one} and \texttt{bounded\_three}. The product-law estimates in Section~\ref{sec:law}, including the Gaussian limit and converse, are paper proofs.
 

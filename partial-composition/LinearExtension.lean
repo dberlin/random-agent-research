@@ -1,5 +1,6 @@
 module
-public import LinearIteration
+public import Colored
+public import Rounding
 
 @[expose] public section
 namespace PartialComposition.Secret
