@@ -321,7 +321,11 @@ Take positive integers $m,k$ with $4\mid k$ and $k\ge128m$. Choose an $m\times k
 \[
  |vH|\ge k/4\qquad(0\ne v\in\mathbb F_2^m),
 \]
-where bars count ones. For independent uniform columns the expected number of violations is at most $2^m e^{-k/8}<1$ by Hoeffding's inequality. Fix columns successively, choosing the first in binary order minimizing this conditional expectation. For each candidate and each nonzero $v$ the remaining contribution to $|vH|$ is binomial with parameter $1/2$, so the expectation is computed exactly by summing binomial tails, in time polynomial in $2^m,k$. It never increases, hence at the end there are no violations. In particular $H$ has full row rank.
+where bars count ones. Give each nonzero $v$ weight one. For a proposed column $x$, triple the weights with $v\cdot x=0$ and leave the others unchanged. Choose a column minimizing the resulting total, then apply its update. Break ties by the least binary index of the sign word (a positive sign is stored as one and encodes a zero matrix entry, with row zero least significant). Each parity is balanced over the candidate columns, so the average new total is twice the old one. After $k$ steps,
+\[
+ 3^{k-|vH|}\le \sum_{u\ne0}3^{k-|uH|}\le 2^k(2^m-1)<3^{3k/4},
+\]
+since $m\le k/128$ and $2^{129}<3^{96}$. This proves the distance bound and full row rank. Scoring all columns and updating once at each step takes $k(2^m+1)(2^m-1)$ parity evaluations, with integers of $O(m+k)$ bits.
 
 Let $q\ge32$ be even and $\beta:[q]\to\mathbb F_2$ mark the second half of $[q]$. A slot has $k$ groups of $q$ bits. For $a\in[q]^k$ put $s(a)=H(\beta(a_i))_{i=1}^k$, using a column vector. Under $\mu$ choose $a$ uniformly and in each group $i$ put a single one at $a_i$. The syndrome $s(a)$ is uniform; write $\mu_s$ for the conditional law given $s(a)=s$. These laws agree with $\mu$ on polynomials of degree below $k/4$. Indeed,
 \[
@@ -424,8 +428,10 @@ The width is $w=k^h=\exp(O((\log\log N)^2))$. Each literal at step $j$ has exact
 \]
 Indeed $\log_2\theta_{j-1}=O(k)$ and $t_j\le4(3/2)^{h-j}$; after division by $k^h$ the sums are bounded by geometric series of ratios $1/k$ and $3/(2k)$. The last step alone contributes $\Omega(w)$.
 
-Read the index starting with one seed bit. At stage $j$ read one digit of radix
-$\theta_{j-1}2^{k-m}(q_j/2)^k$ for each of the $k^{j-1}$ current literal occurrences, in order. The digit selects a slot, the free bits in a solution of $Hb=s_i$ by elimination for the current literal $i$, and one of the $q_j/2$ symbols of each specified bit. Replace that occurrence by the resulting $k$ literals in group order. This indexes the retained terms directly, with multiplicity, without scanning rejected candidates. The index has $O(w)$ bits and the expansion tree has $O(w)$ nodes. This gives polynomial-time indexed access since $w=N^{o(1)}$, $2^m=N^{O(1)}$ and the schedule uses only integer and power-of-two comparisons. This is not a polynomial total time bound for printing the list.
+Tabulate the $2^k$ binary patterns $b$ in increasing numerical order, appending each to the bucket for $Hb$. Every bucket has $2^{k-m}$ entries. Reuse these buckets at all stages. Start with the seed bit as the most significant part of the index. At stage $j$ append a block of $k^{j-1}$ digits of radix
+$\theta_{j-1}2^{k-m}(q_j/2)^k$, with the first old occurrence least significant within the block. Each digit selects a slot, a pattern in the bucket for the current literal's label $s_i$, and one of the $q_j/2$ symbols of each specified bit. Replace the occurrence by the resulting $k$ literals in group order. This indexes the retained terms bijectively, with multiplicity, without scanning rejected candidates.
+
+The last radix is at least $(q_h/2)^k=2^{31k}$, so $M_h\ge2^{31w}$. The index has $O(w)$ bits. Storing each intermediate vector once takes $\sum_{j=1}^h k^j\le2w$ literal writes after the seed. Integer division and remainders on the index take polynomial time in $w$ per digit. The schedule uses integer and power-of-two comparisons, and both the greedy construction and the bucket table take polynomial time in $N$ since $2^m,2^k=N^{O(1)}$. As $w=N^{o(1)}$, this gives polynomial time per indexed term, not for printing the whole list.
 
 The signed sum is exact by uniqueness. For either sign $\sigma$, let $p$ approximate the total OR $F_{N,\sigma}$ to error $1/3$. Put $z=3\sigma(2p-1)/4$. Then $|z|\le5/4$ everywhere and $F_N z\ge1/4$ on the promise. One cubic suffices: $|V(z)|\le1$ by oddness and $1-V(z)=(1-z)^2(2+z)/2$, and on $[1/4,5/4]$ the minimum of $V$ is $V(1/4)=47/128>1/3$. Hence
 \[
@@ -1284,7 +1290,9 @@ For Theorem~2$''$, \texttt{Secret.Linear.linear\_degree} proves the list and deg
 
 Even before filtering, the number of candidates is at most $2^{80w}$: if the previous exponent is at most $(6t+64)w_{\rm old}$, the new choices cost at most $(k+k(2t+24))w_{\rm old}$ further bits since $\theta_{\rm old}\le N^6\le 2^k$. The sum is at most $(4t+64)kw_{\rm old}$, and $t_h=4$.
 
-The same Lean witness has a shared monotone circuit for both colors on the whole cube. With $n=\lfloor\log_2\lfloor\log_2 N\rfloor\rfloor$, the depth is at most $3(1+4(n+1))+1$ and each layer has at most $N^{2054}$ gates. The proof of \texttt{expand\_circuit} uses the three layers above, sharing each test of a bit pattern across labels. The bound $2^k\le N^{2048}$ suffices; the extra layer selects the unpadded inputs. This proves polynomial size even counting all possible wires between consecutive layers. Efficient construction and polynomial-time indexed generation remain paper proofs.
+The same Lean witness has a shared monotone circuit for both colors on the whole cube. With $n=\lfloor\log_2\lfloor\log_2 N\rfloor\rfloor$, the depth is at most $3(1+4(n+1))+1$ and each layer has at most $N^{2054}$ gates. The proof of \texttt{expand\_circuit} uses the three layers above, sharing each test of a bit pattern across labels. The bound $2^k\le N^{2048}$ suffices; the extra layer selects the unpadded inputs. This proves polynomial size even counting all possible wires between consecutive layers.
+
+For this same list, \texttt{plan\_spec} verifies the numerical schedule and \texttt{Access.indexed} gives a bijection from integer indices to retained terms, preserving colors and all literal positions. The bounds $2^{31w}\le M_h\le2^{80w}$ and at most $2w$ new literal writes are checked in \texttt{Access.resources} and \texttt{materialize\_entry}. Lean bounds the greedy scans, integer sizes and dense syndrome scans. The conversion to polynomial bit time with shared tables and the uniform construction of the circuit are paper arguments.
 
 Independently, \texttt{Secret.extension\_transfer} and \texttt{Secret.no\_quadratic} check the cubic transfer and its scalar obstruction. The monotone ORs are covered by \texttt{Secret.Family.color\_degree}. The five-bit sharpness example is checked by \texttt{Secret.Majority.ordinary\_one} and \texttt{bounded\_three}. The product-law estimates in Section~\ref{sec:law}, including the Gaussian limit and converse, are paper proofs.
 

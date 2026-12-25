@@ -1,5 +1,6 @@
 module
-public import LinearCircuit
+public import LinearRadix
+public import LinearPlan
 
 @[expose] public section
 namespace PartialComposition.Secret.Linear
@@ -39,26 +40,28 @@ private theorem size_step (large : 16 ≤ depth N) (h : Fits N (t :: l))
     at the two opposite literals and uses one slot law for each actual stage. -/
 theorem iterate (large : 16 ≤ depth N) (h : Fits N l)
     (chain : l.IsChain (fun t u => 2*u+1 ≤ 3*t))
-    (laws : ∀ t ∈ l, ∃ S : Slot N t, Binary S.decode) :
+    (laws : ∀ t ∈ l, ∃ S : Slot N t, Ready S) :
     ∃ P : Printed (inputs N l), P.width = groups N ^ l.length ∧
       P.size ≤ 2^(rate l * P.width) ∧ P.family.Hard (weight (bits N) l) (degree (bits N) l) (1/3) ∧
-      Circuit (N^2054) (3*l.length) (Outputs P.family) := by
+      Circuit (N^2054) (3*l.length) (Outputs P.family) ∧ Nonempty (Access N l P) := by
   induction l with
   | nil =>
-    refine ⟨Printed.seed, ?_, ?_, ?_, seed_circuit _⟩
+    refine ⟨Printed.seed, ?_, ?_, ?_, seed_circuit _, ⟨Access.seed⟩⟩
     · rw [List.length_nil, pow_zero]; exact Fintype.card_unit
     · change Fintype.card Bool ≤ 2^(1 * Fintype.card Unit)
       simp
     · simp only [degree, List.length_nil, List.sum_nil, zero_mul, zero_add, pow_zero]
       exact Printed.seed_hard (n:=1) Nat.one_pos
   | cons t l ih =>
-    obtain ⟨S, binary⟩ := laws t List.mem_cons_self
-    obtain ⟨P, w, sz, hard, circuit⟩ := ih h.tail.1 chain.tail (fun u hu => laws u (List.mem_cons_of_mem _ hu))
+    obtain ⟨S, ready⟩ := laws t List.mem_cons_self
+    obtain ⟨P, w, sz, hard, circuit, ⟨access⟩⟩ := ih h.tail.1 chain.tail
+      (fun u hu => laws u (List.mem_cons_of_mem _ hu))
+    have le : labels N ≤ groups N := by have := (group_bound large).1; omega
     refine ⟨expand P S (weight (bits N) l), ?_, size_step large h chain P S sz,
-      expand_hard large h chain S P hard, ?_⟩
+      expand_hard large h chain S P hard, ?_, ⟨access.step S ready le⟩⟩
     · exact (width_expand P S (weight (bits N) l)).trans (by rw [w, List.length_cons, pow_succ])
     · rw [List.length_cons, Nat.mul_succ]
-      exact expand_circuit large h chain P S binary circuit
+      exact expand_circuit large h chain P S (directory ready).binary circuit
 
 private theorem padded {i d θ : ℕ} (P : Printed i) (le : i ≤ N)
     (hard : P.family.Hard θ d (1/3)) (low : N < 2^68 * d) :
@@ -86,18 +89,21 @@ private theorem terminal (large : 16 ≤ depth N) (head : l.head? = some 4)
 /-- Reduction of the list and degree assertions to one-slot estimates. The
     size estimate is for all candidates, before even applying the filter. -/
 theorem certificates (large : 16 ≤ depth N)
-    (laws : ∀ t, 4 ≤ t → t ≤ budget N → ∃ S : Slot N t, Binary S.decode) :
+    (laws : ∀ t, 4 ≤ t → t ≤ budget N → ∃ S : Slot N t, Ready S)
+    (len : l.length ≤ 1 + 4*(depth N+1)) (head : l.head? = some 4)
+    (lb : ∀ t ∈ l, 4 ≤ t) (chain : l.IsChain (fun t u => 2*u+1 ≤ 3*t))
+    (total : l.length * bits N + l.sum = budget N) :
     ∃ P : Printed N, P.width ≤ 2^((depth N + 11)*(1 + 4*(depth N+1))) ∧
       P.size ≤ 2^(80 * P.width) ∧ N < 2^68 * bdeg P.family.promise ∧
       Deg (ordinary (Fin N)).coord P.width P.signedList ∧
       (∀ x b, P.family.promise x = some b → P.signedList x = sgn b) ∧
-      ∃ d ≤ 3*(1+4*(depth N+1))+1, Circuit (N^2054) d (Outputs P.family) := by
-  obtain ⟨l, _, len, head, lb, chain, total, _⟩ := schedule large
-  have existsSlot : ∀ u ∈ l, ∃ S : Slot N u, Binary S.decode := by
+      (∃ d ≤ 3*(1+4*(depth N+1))+1, Circuit (N^2054) d (Outputs P.family)) ∧
+      Nonempty (Access N l P) := by
+  have existsSlot : ∀ u ∈ l, ∃ S : Slot N u, Ready S := by
     intro u hu
     have : u ≤ l.sum := List.le_sum_of_mem hu
     exact laws u (lb u hu) (this.trans ((Nat.le_add_left _ _).trans total.le))
-  obtain ⟨P, w, sz, hard, circuit⟩ := iterate large total.le chain existsSlot
+  obtain ⟨P, w, sz, hard, circuit, ⟨access⟩⟩ := iterate large total.le chain existsSlot
   obtain ⟨le, price, low⟩ := terminal large head chain total
   rw [price] at sz
   obtain ⟨deg, sign⟩ := Printed.exact_signed (P.pad le)
@@ -106,7 +112,9 @@ theorem certificates (large : 16 ≤ depth N)
     generalize 2054 = e at pos ⊢
     exact Nat.le_self_pow pos.ne' N
   refine ⟨P.pad le, ?_, sz, padded P le hard low, deg, sign,
-    3*l.length+1, by omega, pad_circuit P le (le.trans width) circuit⟩
+    ⟨3*l.length+1, Nat.add_le_add_right (Nat.mul_le_mul_left 3 len) 1,
+      pad_circuit P le (le.trans width) circuit⟩,
+    ⟨access.pad le⟩⟩
   change P.width ≤ _
   rw [w, groups, ← pow_mul]
   exact Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul (bits_bound N) len)
