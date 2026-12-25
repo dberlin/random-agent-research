@@ -7,20 +7,67 @@ open Finset Polynomial
 open scoped Classical
 noncomputable section
 
-/-- The rowwise cloud average extends continuously, with polynomial coordinate
-    restrictions. Below two degrees per slot its full mixed difference vanishes. -/
+/-- A nonconstant row factor of degree `j` costs at least `j+1` original bits.
+    Constants can use budget zero. -/
+inductive Weighted (S : Type) [Fintype S] (d : ℕ) : ((S → ℝ) → ℝ) → Prop where
+  | term (c : ℝ) (n : S → ℕ) (H : S → ℝ[X]) (size : ∑ i, n i ≤ d)
+      (bound : ∀ i, (H i).natDegree ≤ n i - 1) :
+      Weighted S d (fun x => c * ∏ i, (H i).eval (x i))
+  | add {U V} : Weighted S d U → Weighted S d V → Weighted S d (fun x => U x + V x)
+
+/-- Annihilation by a product of signed measures. Order zero imposes no
+    condition; order `j > 0` kills degrees below `j` and costs `j+1` bits. -/
+theorem Weighted.cancel {S I : Type} [Fintype S] [DecidableEq S] [Fintype I]
+    {d : ℕ} {Q : (S → ℝ) → ℝ} (h : Weighted S d Q)
+    (t μ : S → I → ℝ) (order : S → ℕ)
+    (kill : ∀ i, ∀ q : ℝ[X], q.natDegree < order i → ∑ j, μ i j * q.eval (t i j) = 0)
+    (over : d < ∑ i, if order i = 0 then 0 else order i + 1) :
+    ∑ z : S → I, (∏ i, μ i (z i)) * Q (fun i => t i (z i)) = 0 := by
+  induction h with
+  | add _ _ hu hv => simp only [mul_add, sum_add_distrib, hu, hv, zero_add]
+  | term c n H size bound =>
+    obtain ⟨i,hi⟩ : ∃ i, (H i).natDegree < order i := by
+      by_contra! ge
+      apply over.not_ge
+      refine le_trans (sum_le_sum fun i _ => ?_) size
+      have := bound i
+      split <;> grind
+    let g (i : S) (j : I) := μ i j * (H i).eval (t i j)
+    have zero : ∑ j, g i j = 0 := kill i _ hi
+    calc
+      _ = c * ∑ z : S → I, ∏ i, g i (z i) := by
+        rw [mul_sum]
+        apply sum_congr rfl
+        intro z _
+        unfold g
+        rw [prod_mul_distrib, mul_left_comm]
+      _ = c * ∏ i, ∑ j, g i j := congrArg (c * ·) (Fintype.prod_sum (κ := fun _ : S => I) g).symm
+      _ = 0 := by rw [prod_eq_zero (mem_univ i) zero, mul_zero]
+
+theorem Weighted.mixed_zero {S : Type} [Fintype S] [DecidableEq S]
+    {d : ℕ} {Q : (S → ℝ) → ℝ} (h : Weighted S d Q)
+    (small : d < 2 * Fintype.card S) (a : ℝ) (x : S → ℝ) :
+    (∑ z : Cube S, (∏ i, sgn (z i)) * Q (fun i => if z i then a else x i)) = 0 := by
+  refine h.cancel (fun i b => if b then a else x i) (fun _ => sgn) (fun _ => 1) ?_ ?_
+  · intro i q hq
+    rw [eq_C_of_natDegree_eq_zero (show q.natDegree = 0 by omega)]
+    simp [sgn]
+  · simpa [mul_comm] using small
+
+/-- The filtered average retains the joint row budget, not just separate
+    bounds on the coordinate restrictions. -/
 theorem cloud_polynomial {S G A : Type} [Fintype S] [DecidableEq S] [Fintype G] [Fintype A]
     {a : ℝ} (C : Cloud G A a) {d : ℕ} {p : Cube (S × G × A) → ℝ}
-    (low : d < Fintype.card G) (small : d < 2 * Fintype.card S)
+    (low : d < Fintype.card G)
     (deg : Deg (ordinary _).coord d p) :
     ∃ Q : (S → ℝ) → ℝ, Continuous Q ∧
       (∀ x, (∀ i, Across a (x i)) → Q x = mean (fun i => C.μ (x i)) (fun y => p (joint y))) ∧
       (∀ x i, ∃ q : Polynomial ℝ, q.natDegree ≤ d ∧ ∀ t, q.eval t = Q (Function.update x i t)) ∧
-      ∀ x : S → ℝ, (∑ z : Cube S, (∏ i, sgn (z i)) * Q (fun i => if z i then a else x i)) = 0 := by
+      Weighted S d Q := by
   apply factor p deg (fun F => ∃ Q : (S → ℝ) → ℝ, Continuous Q ∧
     (∀ x, (∀ i, Across a (x i)) → Q x = mean (fun i => C.μ (x i)) F) ∧
     (∀ x i, ∃ q : Polynomial ℝ, q.natDegree ≤ d ∧ ∀ t, q.eval t = Q (Function.update x i t)) ∧
-    ∀ x : S → ℝ, (∑ z : Cube S, (∏ i, sgn (z i)) * Q (fun i => if z i then a else x i)) = 0)
+    Weighted S d Q)
   · rintro u v ⟨U,cu,mu,pu,zu⟩ ⟨V,cv,mv,pv,zv⟩
     refine ⟨fun x => U x + V x, cu.add cv, ?_, ?_, ?_⟩
     · intro x hx
@@ -30,8 +77,7 @@ theorem cloud_polynomial {S G A : Type} [Fintype S] [DecidableEq S] [Fintype G] 
       obtain ⟨r,hr,er⟩ := pv x i
       exact ⟨q+r, (natDegree_add_le q r).trans (max_le hq hr), fun t => by
         rw [eval_add, eq, er]⟩
-    · intro x
-      simp only [mul_add, sum_add_distrib, zu x, zv x, zero_add]
+    · exact zu.add zv
   intro c n f size hf
   have cost (i : S) : n i ≤ d :=
     (single_le_sum (f := n) (fun _ _ => Nat.zero_le _) (mem_univ i)).trans size
@@ -56,26 +102,12 @@ theorem cloud_polynomial {S G A : Type} [Fintype S] [DecidableEq S] [Fintype G] 
       apply prod_congr rfl
       intro j hj
       rw [Function.update_of_ne (mem_erase.mp hj).1]
-  · intro x
-    obtain ⟨i,hi⟩ : ∃ i, n i < 2 := by
-      by_contra! h
-      have hsum : ∑ _ : S, 2 ≤ ∑ i, n i := sum_le_sum fun j _ => h j
-      exact small.not_ge (by simpa [mul_comm] using hsum.trans size)
-    have zero : (H i).natDegree = 0 := by have := bound i; omega
-    let g (j : S) (b : Bool) := sgn b * (H j).eval (if b then a else x j)
-    have cancel : ∑ b, g i b = 0 := by
-      unfold g
-      rw [eq_C_of_natDegree_eq_zero zero]
-      simp [sgn]
-    calc
-      _ = c * ∑ z : Cube S, ∏ j, g j (z j) := by
-        rw [mul_sum]
-        apply sum_congr rfl
-        intro z _
-        unfold g
-        rw [prod_mul_distrib, mul_left_comm]
-      _ = c * ∏ j, ∑ b, g j b := congrArg (c * ·) (Fintype.prod_sum (κ := fun _ => Bool) g).symm
-      _ = 0 := by rw [prod_eq_zero (mem_univ i) cancel, mul_zero]
+  · exact Weighted.term c n H size bound
+
+#check Weighted.cancel
+#print axioms Weighted.cancel
+#check Weighted.mixed_zero
+#print axioms Weighted.mixed_zero
 
 #check cloud_polynomial
 #print axioms cloud_polynomial

@@ -34,13 +34,13 @@ private theorem small_lower [Nonempty G] [Nonempty S] [Nonempty A]
   obtain ⟨C⟩ := cloud_exists (G:=G) (A:=A) ha (by
     unfold a; rw [← mul_div_assoc,mul_comm,mul_div_cancel_right₀ _ (by positivity)])
   obtain ⟨p,deg,sign⟩ := sign_spec (gate S G A)
-  obtain ⟨Q,hc,agree,sectionEq,zero⟩ := cloud_polynomial C low small deg.neg
+  obtain ⟨Q,hc,agree,sectionEq,weighted⟩ := cloud_polynomial C low deg.neg
   obtain ⟨positive,negative⟩ := cloud_signs C ha sign agree
   suffices pins : ∀ x : S → ℝ, (∀ i, a ≤ x i ∧ x i ≤ 1) → ∀ i : S, ∀ M : ℝ, 0 < M →
       (∀ t, a ≤ t → t ≤ 1 → Q (Function.update x i t) ≤ M) →
       Q (Function.update x i a) ≤ M / (4*k) by
     obtain ⟨x,_,ne⟩ := exists_mixed_ne_zero top hk few hc positive pins
-    exact ne (zero x)
+    exact ne (weighted.mixed_zero small a x)
   intro x hx i M hM bound
   obtain ⟨q,dq,line⟩ := sectionEq x i
   rw [← line]
