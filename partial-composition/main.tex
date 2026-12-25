@@ -12,6 +12,8 @@
 \newtheorem*{termview}{Proposition (the color of an ordered term)}
 \newtheorem*{termprice}{Proposition (local costs of reading a term)}
 \newtheorem*{termexact}{Proposition (exact price of the ordered record)}
+\newtheorem*{termcorrection}{Theorem (the odd-weight correction)}
+\newtheorem*{termbasis}{Proposition (dependence on the label basis)}
 \newtheorem*{promview}{Corollary (sign degree after erasures)}
 \newtheorem*{exactview}{Corollary (high precision after erasures)}
 \newtheorem*{signedtransfer}{Lemma (composition at high precision)}
@@ -604,7 +606,68 @@ Minimize $P_j$ by half coefficient $b$ and slot mask $s$, subject to the low zer
 \]
 Indeed $D_{b,n}$ prices a prescribed XOR among $n$ children of type $b$, and the two XORs must agree. This includes $r=0,k$ and the first expansion, where the slot has no bits.
 
-Compute all $|vH|$ once by traversing the masks in Gray order and toggling one row at a time. This takes $O(k^2 2^m)$ bit operations even charging $O(k)$ per indexed bit. At each level two scans of the masks suffice to form the $C$ tables and assign prices from the $k+1$ answers. With $S=\theta_{j-1}$ slot masks, the recurrences use $O(kS^2)$ pairs of entries in total. Addresses and finite costs (at most $w$) use $O(k)$ bits. Thus the additional cost per level is $O(k2^m+k^2S^2)$ bit operations. Since $S=O(N^3)$, $2^m<2N^8$, $k=\Theta(\log N)$ and $h=O(\log\log N)$, this fits within the bound for constructing $H$.
+Compute all $|vH|$ once by traversing the masks in Gray order and toggling one row at a time. This takes $O(k^2 2^m)$ bit operations even charging $O(k)$ per indexed bit. At each level two scans of the masks suffice to form the $C$ tables and assign prices from the $k+1$ answers. With $S=\theta_{j-1}$ slot masks, the recurrences use $O(kS^2)$ pairs of entries in total. Addresses and finite costs (at most $w$) use $O(k)$ bits. As above, we charge $O(k)$ to compute an address and transfer one contiguous padded cell. Thus the additional cost per level is $O(k2^m+k^2S^2)$ bit operations. Since $S=O(N^3)$, $2^m<2N^8$, $k=\Theta(\log N)$ and $h=O(\log\log N)$, this fits within the bound for constructing $H$.
+\end{proof}
+
+\medskip\noindent\textbf{When do the local prices multiply?}
+At expansion $j$ call a parent mask admissible if it has coefficient one on the signal and zero on the low digit. At the root only bit zero is prescribed, to one. Let $w_j(s)$ be the least $|vH|$ among admissible masks with slot coefficients $s$; take just $s=0$ at the root. Put $M_j=\arg\min_s w_j(s)$.
+
+In fact $a_j=\min_s w_j(s)$. An admissible mask reads the signal at a fixed slot by a parity on its $|vH|$ selected children, up to a fixed sign. Conversely, the allowed patterns for the local experiment form an affine space: the high bits of their syndrome are fixed, and the signal and low bits are free. If a projection determines the signal, it does so by a parity on those positions. This parity vanishes on $\ker H$ in the difference space, so equals $vH$ for some $v$. The free coordinates force exactly the stated coefficients. Thus the local prices need no enumeration of child subsets.
+
+\begin{termcorrection}
+Let $p$ count odd $a_j$ with $2\le j<h$. Then
+\[
+ 1\le T/A\le\left(1+\frac{33}{16k}\right)^p,\qquad
+ T=A\quad\Longleftrightarrow\quad
+ 0\in\operatorname{aff}_{\mathbb F_2} M_{j+1}
+ \quad\text{for every such odd }a_j.
+\]
+In particular the equality test uses only the unweighted local minimizers.
+\end{termcorrection}
+\begin{proof}
+Write $C_{j,b}$ for the two child tables above at expansion $j$. Put $c_j=\min_s C_{j,1}(s)$ and define the surcharge
+\[
+ e_j=\min\left\{\sum_{i=1}^n(C_{j,1}(s_i)-c_j):
+     n\ \text{odd},\quad s_1\oplus\cdots\oplus s_n=0\right\}.
+\]
+The singleton zero is feasible. For every parent mask $v$, with $r=|vH|$, we claim
+\[
+ P_{j-1}(v)=F_j(r),\qquad F_j(r)=r c_j+(r\bmod 2)e_j.
+\]
+Prices are subadditive under XOR: multiply two witnessing products, combining their masks at each leaf and paying at most the sum of their costs. For $r>0$ absorb the masks of all children with half coefficient zero into one child with coefficient one. This preserves the total slot XOR and the low zeros. The other $r-1$ active children are unchanged, and the inactive children now cost zero. Thus it suffices to pay for $r$ active children. For even $r$ take identical pairs of a cheapest mask, including the empty choice for $r=0$. For odd $r$ the displayed price is a lower bound. A shortest collection attaining $e_j$ has independent augmented vectors $(s_i,1)$: any dependence removes an even zero-XOR subcollection without increasing cost. Hence its length is at most $m+1$, which fits since $r\ge d>m$. Fill the remaining places with cheapest pairs. This proves the claim.
+
+At the leaves $c_h=1$ and $e_h=0$. Put $c_0=T$. If $e_j<c_j$ then $F_j$ is strictly increasing on the integers, so
+\[
+ c_{j-1}=F_j(a_j),\qquad
+ C_{j-1,1}(s)=F_j(w_j(s))\quad(j\ge2).
+\]
+The first identity holds also at $j=1$. To propagate the strict inequality, the padding-row argument gives $d\le a_j\le w_j(0)\le k-d$ since it changes no slot coefficient. For $j\ge2$ use the singleton zero and the equal parity of $d$ and $k-d$ to obtain
+\[
+ e_{j-1}\le F_j(k-d)-F_j(d)=(k-2d)c_j,\qquad
+ \frac{e_{j-1}}{c_{j-1}}\le\frac{k-2d}{d}<\frac34.
+\]
+This closes the induction. The first slot has no bits, so $e_1=0$. Each odd internal factor therefore increases the ratio by a multiplier at most $1+(k-2d)/d^2\le1+33/(16k)$, and the other factors leave it unchanged. Equality requires and suffices that each charged $e_j$ vanish. This means that some odd collection of minimizing slot masks has XOR zero. By strict monotonicity these masks comprise $M_{j+1}$, giving precisely the affine-span test.
+\end{proof}
+
+\begin{termbasis}
+Keeping the schedule and address layout, a change of row basis preserves every $a_j$ and can force $T=A$. On the other hand, among matrices satisfying the same distance bound the order $h/k$ of the relative error cannot be improved in general.
+\end{termbasis}
+\begin{proof}
+Number bits from least significant first. Admissibility means that the least set bit is the signal position $i$. Choose a minimizing mask in each such class for row $i$ of $R$, leaving other rows standard. Repeated positions use the same choice. The upper unitriangular map $v\mapsto vR$ permutes every class. With $H'=RH$ the pure signal mask now realizes every local minimum, so zero itself belongs to every minimizing slot set. The row space and distance are unchanged. Keep the address labels fixed: the new ordered directory is $B'(s,r)=B(R^{-1}s,r)$. The preprocessing bound still suffices by the row-weight scan and binary elimination. This changes the list and potentially the promise; it does not prove equality for the original greedy rule.
+
+For the reverse example, for each distinct nonroot parent signal position $i$ designate the mask
+\[
+ u_i=e_i^{\rm std}+e_{i+1+\log_2 k}^{\rm std},
+\]
+where $e_i^{\rm std}$ is a unit vector. The second coordinate is the first slot bit, or padding when the slot is empty; it fits by the address bound. Complete these masks by the remaining unit vectors to a triangular basis. Choose their images under $H$ independently, with independent Bernoulli entries of mean $.39$ for designated images and $1/2$ otherwise.
+
+With positive probability every designated weight is odd in $[.38k,.40k]$ and every other nonzero mask has weight at least $.42k$. Indeed each designated event has probability at least $(1-.22^k)/2-2\exp(-.0002k)\ge1/3$ eventually, by the parity identity and Hoeffding's inequality. Their intersection has probability at least $3^{-h}$. Every other nonzero combination has independent entries of mean at least $2(.39)(.61)=.4758$, so the probability of any failure there is at most $2^m\exp(-2(.0558)^2k)=\exp(-\Omega(k))$, since $k\ge128m$. This proves existence and gives the required distance.
+
+At each expansion $j\ge2$ only its own designated mask can be a designated admissible mask. Thus $a_j$ is odd, and for $j\ge3$ the unique minimizing slot mask is nonzero. For $2\le j<h$ an odd zero-XOR collection must therefore include a nonminimizer. By the formula for $F_{j+1}$,
+\[
+ e_j\ge(.02k-1)c_{j+1},\qquad c_j\le(.40k+1)c_{j+1}.
+\]
+Each internal factor increases the ratio by at least $1+1/(10k)$ for large $k$, giving $T/A\ge(1+1/(10k))^{h-2}$. These matrices need not arise from greedy tie-breaking.
 \end{proof}
 
 \subsection*{Sign degree on legal assignments}
@@ -1606,7 +1669,7 @@ In \texttt{Sweep}, \texttt{represents} proves the score identity with the empty 
 In \texttt{Systematic}, \texttt{first\_index} identifies the initial basis, \texttt{low\_inverse} and \texttt{bucket\_formula} prove the explicit solution, and \texttt{rank\_wires} checks every high bit. Theorems \texttt{directory\_eq} and \texttt{emit\_spec} check the low-row bank and the complete ordered output. The latter uses the same full dot-product count as before, without charging fewer gates for the direct wires.
 In \texttt{PrefixRank}, \texttt{count\_spec}, \texttt{select\_spec} and \texttt{unrank\_eq} verify the numerical ordering. Theorems \texttt{rows\_bound} and \texttt{row\_budget} bound the entries and dimensions; \texttt{build\_eq} and \texttt{generate\_spec} connect the cached directory to the complete ordered output.
 The bit implementation uses \texttt{rowBit\_spec} for the charged dot product and \texttt{finish\_bit} for concatenation. The theorem \texttt{LocalRead.shared\_expansion} checks the complete vector, color and operation count against \texttt{emitTerm}.
-In \texttt{LocalRead}, \texttt{record\_affine} checks ternary XOR on the actual records. Theorems \texttt{projection\_dichotomy}, \texttt{unrecovered\_balance}, \texttt{exact\_or\_balanced}, \texttt{unrecovered\_orthogonal}, \texttt{sign\_recovers}, \texttt{degree\_iff} and \texttt{recovery\_range} check the threshold statements at every budget. In \texttt{RecoveryBound}, \texttt{layer} selects the children, \texttt{tree} propagates one bit per address, and \texttt{upper}, \texttt{fraction} and \texttt{vanishing} give the upper bound and a finite cutoff for any requested fraction. In \texttt{Signal}, \texttt{fixed} checks the zero-slot product, \texttt{realize} embeds the histories, \texttt{cover} charges shared slots once per sibling group and \texttt{sandwich} proves both bounds and the relative estimate for the emitted records. In \texttt{ParityPrice}, \texttt{extend\_mask} gives a supported character witness, \texttt{reduce\_row} proves cancellation even at unreachable labels, \texttt{peel} checks both directions of one step, and \texttt{exact\_price} identifies the root test with recovery at every budget. Lean uses attainable costs rather than their minima. The running times and the implementation by running XORs are paper arguments.
+In \texttt{LocalRead}, \texttt{record\_affine} checks ternary XOR on the actual records. Theorems \texttt{projection\_dichotomy}, \texttt{unrecovered\_balance}, \texttt{exact\_or\_balanced}, \texttt{unrecovered\_orthogonal}, \texttt{sign\_recovers}, \texttt{degree\_iff} and \texttt{recovery\_range} check the threshold statements at every budget. In \texttt{RecoveryBound}, \texttt{layer} selects the children, \texttt{tree} propagates one bit per address, and \texttt{upper}, \texttt{fraction} and \texttt{vanishing} give the upper bound and a finite cutoff for any requested fraction. In \texttt{Signal}, \texttt{fixed} checks the zero-slot product, \texttt{realize} embeds the histories, \texttt{cover} charges shared slots once per sibling group and \texttt{sandwich} proves both bounds and the relative estimate for the emitted records. In \texttt{ParityPrice}, \texttt{extend\_mask} gives a supported character witness, \texttt{reduce\_row} proves cancellation even at unreachable labels, \texttt{peel} checks both directions of one step, and \texttt{exact\_price} identifies the root test with recovery at every budget. Lean uses attainable costs rather than their minima. Theorem \texttt{compatible\_iff} identifies the field constraints; \texttt{sharp\_step} and \texttt{compressed\_price} give the common odd surcharge and its equivalence to recovery. Theorem \texttt{local\_exact} identifies the local minimum, \texttt{stage} propagates the strict price bound, and \texttt{exact\_product} checks the ratio and equality criterion, writing affine membership as odd cancellation. The running times, the implementation by running XORs and the two changes of matrix are paper arguments.
 
 On assignments, \texttt{fixed\_unique} excludes unrestricted competitors. Theorems \texttt{support\_orthogonal}, \texttt{Access.promise\_sign} and \texttt{linear\_promise\_degrees} give the sign and approximation bounds. The finite reserve, failure count and erasure guarantee are proved in \texttt{Access.every\_restriction}, \texttt{Access.many\_failures} and \texttt{Access.erasure}.
 For high precision, \texttt{rail\_seed} and \texttt{Rails.step\_slots} give the initial promise and the restriction. The signed-measure lemma \texttt{Unbounded.precision\_lower} and \texttt{allBits\_precision} give \texttt{andLift\_precision}. Theorems \texttt{rail\_iteration} and \texttt{linear\_exact\_degree} give the width comparison for $0\le\epsilon<2^{-3w}$. The larger reserve is checked in \texttt{Access.exact\_restriction}, \texttt{Access.exact\_failures} and \texttt{Access.exact\_erasure}.

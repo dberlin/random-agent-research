@@ -55,5 +55,9 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "PadAverage", "PadDistance", "PadRead", "PadLayer", "PadTree", "PadFraction",
   "SignalModel", "SignalCost", "SignalLive", "SignalShift", "SignalPrice",
   "SignalSlot", "SignalCover", "SignalFixed", "SignalRatio", "SignalBound",
-  "ParityModel", "ParityRow", "ParitySplit", "ParityExtend", "ParityStep", "ParityExact"]
+  "ParityModel", "ParityRow", "ParitySplit", "ParityExtend", "ParityStep", "ParityExact",
+  "ParityFields", "ParityMerge", "ParityBill", "ParityAbsorb", "ParityShort", "ParityPlace",
+  "ParityDistance", "ParityCompatible", "ParityAttain", "ParityCompressed",
+  "ParityLocal", "ParitySignal", "ParityPadding", "ParityOptimum", "ParityNeutral",
+  "ParityArithmetic", "ParityStage", "ParityProduct"]
 leanOptions = { warningAsError = true }
