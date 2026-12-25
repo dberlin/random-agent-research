@@ -2,6 +2,7 @@ module
 public import FixedUnique
 public import AddressDegree
 public import ExactComposition
+public import RouteShift
 
 @[expose] public section
 namespace PartialComposition.Secret.Linear
@@ -53,19 +54,19 @@ def assignment (large : 16 ≤ depth N) (c : Routed N) := supportInput (valid la
 def output (c : Routed N) := colorAt N (plan N) c.val
 
 /-- Simultaneous color reversal on a set of actual Boolean input bits. -/
-theorem support_swap (large : 16 ≤ depth N) (S : Finset (Fin N)) (small : S.card < threshold N) :
+theorem support_swap (large : 16 ≤ depth N) (S : Finset (Fin N))
+    (small : S.card < Signal.cost (valid large) 0 (plan N)) :
     ∃ e : Equiv.Perm (Routed N), ∀ c, output (e c) = Bool.not (output c) ∧
       ∀ i ∈ S, assignment large (e c) i = assignment large c i := by
   choose loc read using fixed_read (valid large) (plan N)
-  obtain ⟨e,he⟩ := projection_swap large (valid large)
-    (thin_of_card (S.image loc) (card_image_le.trans_lt small))
+  obtain ⟨e,he⟩ := Signal.routed_swap large (S.image loc) (card_image_le.trans_lt small)
   let f : Equiv.Perm (Routed N) := Equiv.subtypeEquiv e (fun c => (he c).2.2.symm)
   refine ⟨f,fun c => ⟨(he c.val).1,fun i hi => ?_⟩⟩
   exact read i (f c).val c.val (f c).property c.property
     ((he c.val).2.1 _ (mem_image_of_mem loc hi))
 
 theorem support_orthogonal [Fintype (Routed N)] (large : 16 ≤ depth N)
-    {p : Cube (Fin N) → ℝ} (deg : Deg (ordinary _).coord d p) (small : d < threshold N) :
+    {p : Cube (Fin N) → ℝ} (deg : Deg (ordinary _).coord d p) (small : d < Signal.cost (valid large) 0 (plan N)) :
     ∑ c : Routed N, sgn (output c) * p (assignment large c) = 0 := by
   let x := fun i c => (ordinary (Fin N)).coord i (assignment large c)
   have pull := deg.subst (assignment large) (y:=x) (fun i => Deg.var i)
@@ -76,7 +77,7 @@ theorem support_orthogonal [Fintype (Routed N)] (large : 16 ≤ depth N)
   exact ⟨e,fun c => ⟨(he c).1,fun i hi => congrArg sgn ((he c).2 i hi)⟩⟩
 
 theorem support_failure (large : 16 ≤ depth N) {p : Cube (Fin N) → ℝ}
-    (deg : Deg (ordinary _).coord d p) (small : d < threshold N) :
+    (deg : Deg (ordinary _).coord d p) (small : d < Signal.cost (valid large) 0 (plan N)) :
     ∃ r : Routed N, sgn (output r) * p (assignment large r) ≤ 0 := by
   by_contra! positive
   let _ : Fintype (Choices N (plan N)) := Fintype.ofEquiv _ (unpack N (plan N))
@@ -87,14 +88,14 @@ theorem support_failure (large : 16 ≤ depth N) {p : Cube (Fin N) → ℝ}
 /-- No off-promise bound, and no uniform positive margin, is required. -/
 theorem Access.promise_sign (a : Access N (plan N) P) (large : 16 ≤ depth N)
     {p : Cube (Fin N) → ℝ} (deg : Deg (ordinary _).coord d p)
-    (sign : ∀ x b, P.family.promise x = some b → 0 < sgn b * p x) : threshold N ≤ d := by
+    (sign : ∀ x b, P.family.promise x = some b → 0 < sgn b * p x) : Signal.cost (valid large) 0 (plan N) ≤ d := by
   by_contra! small
   obtain ⟨r,bad⟩ := support_failure large deg small
   exact bad.not_gt (sign _ _ (a.support_legal large r.property))
 
 theorem Access.promise_degrees (a : Access N (plan N) P) (large : 16 ≤ depth N)
     {ε : ℝ} (lo : 0 ≤ ε) (hi : ε < 1) :
-    threshold N ≤ udeg (ordinary _) P.family.promise ε ∧
+    Signal.cost (valid large) 0 (plan N) ≤ udeg (ordinary _) P.family.promise ε ∧
     udeg (ordinary _) P.family.promise ε ≤ P.width := by
   obtain ⟨p,deg,err⟩ := udeg_spec (ordinary _) P.family.promise lo
   refine ⟨a.promise_sign large deg ?_, udeg_le ⟨P.family.exact_degree.1,?_⟩⟩
@@ -108,7 +109,7 @@ theorem Access.promise_degrees (a : Access N (plan N) P) (large : 16 ≤ depth N
 theorem linear_promise_degrees (large : 16 ≤ depth N) :
     ∃ P : Printed N, Nonempty (Access N (plan N) P) ∧ P.width = groups N ^ (plan N).length ∧
       N < 2^68 * bdeg P.family.promise ∧
-      ∀ ε : ℝ, 0 ≤ ε → ε < 1 → threshold N ≤ udeg (ordinary _) P.family.promise ε ∧
+      ∀ ε : ℝ, 0 ≤ ε → ε < 1 → Signal.cost (valid large) 0 (plan N) ≤ udeg (ordinary _) P.family.promise ε ∧
         udeg (ordinary _) P.family.promise ε ≤ P.width := by
   obtain ⟨P,_,_,hard,_,_,_,_,⟨a⟩,_⟩ := linear_degree large
   refine ⟨P,⟨a⟩,?_,hard,fun _ lo hi => a.promise_degrees large lo hi⟩
