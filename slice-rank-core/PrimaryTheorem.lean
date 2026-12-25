@@ -1,7 +1,6 @@
 module
 
-public import PrimaryRecursion
-public import AuxiliaryPencil
+public import RichPrefix
 
 @[expose] public section
 namespace SliceCore.Block.Joint.TwoList
@@ -25,10 +24,8 @@ theorem extension_lower (n : ℕ) (hn : 3 ≤ n) :
     ∃ K q₀ : ℕ, 0 < K ∧ ∀ q ≥ q₀, ∀ s : ℕ, 0 < s → Forcing n q s K := by
   have pos : 0 < 4^n := by positivity
   have systems (k : ℕ) (hk : 2 ≤ k) (d : Late n) :
-      Nonempty (Prefix (I := Axis n) Fin.val k (4^n) d.val.val) := by
-    have hi : d.val.val ≤ n := Nat.le_of_lt_succ d.val.isLt
-    obtain ⟨p⟩ := all_prefixes hk _ ((by decide : 2 ≤ 3).trans d.property) hi
-    exact p.enlarge (Nat.pow_le_pow_right (by decide) hi)
+      ∃ P : Prefix (I := Axis n) Fin.val k (4^n) d.val.val, Nonempty (Diagonal P) :=
+    rich_prefixes hk _ ((by decide : 2 ≤ 3).trans d.property) (Nat.le_of_lt_succ d.val.isLt)
   obtain ⟨q₀,h⟩ := forcing_of_prefixes hn pos systems
   exact ⟨_,q₀,listFactor_pos pos,h⟩
 

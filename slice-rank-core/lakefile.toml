@@ -68,7 +68,19 @@ roots = ["Model", "Support", "Antichain", "Covers", "GuardFrame", "GuardEdges",
   "PrimaryStepDetect", "PrimaryStepInduction", "PrimaryStep", "PrimaryRecursion", "MatchPrime",
   "AuxiliaryPencilMatrix", "AuxiliaryPencilFrame", "AuxiliaryPencilPack", "AuxiliaryPencilAxes",
   "AuxiliaryPencilPair", "AuxiliaryPencilSeed", "AuxiliaryPencilRun", "AuxiliaryPencilFinish",
-  "AuxiliaryPencilSize", "AuxiliaryPencil", "PrimaryTheorem"]
+  "AuxiliaryPencilSize", "AuxiliaryPencil", "PrimaryTheorem",
+  "PrimaryDiagonal", "RichLayout", "RichPrefix", "SmallBox",
+  "MatchScale", "MatchScaleLimit", "MatchDesign", "MatchLevel", "MatchLower", "MatchUpper",
+  "MatchTensor", "MatchSlices", "MatchTransform", "MatchCritical", "MatchTheorem",
+  "SlackNestGrid", "SlackNestProject", "SlackNestBox", "SlackNest",
+  "SlackProtectProfile", "SlackProtectPrice", "SlackProtectAbsorb", "SlackProtectAxis",
+  "SlackProtectDelete", "SlackProtectLift", "SlackProtectMove", "SlackProtect",
+  "BandLatticeBase", "BandLatticePortion", "BandLattice", "BandLatticeBudget",
+  "BoundedSlack", "GridRanks", "SlackDescent",
+  "BandGeometry", "BandGeometryPrice", "BandGeometryCount", "BandGeometryProbe",
+  "OrbitRows", "OrbitRowsTransport", "OrbitRowsList", "OrbitPad",
+  "ExactSeed", "ExactCost", "ExactPair", "ExactSchedule",
+  "ThreeStripsGeneric", "ThreeStripsSlices", "ThreeStrips"]
 
 [leanOptions]
 warningAsError = true
