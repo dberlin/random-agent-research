@@ -8,7 +8,7 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "AdaptiveMCSP"
-roots = ["BlockCode", "BoxBound", "BoxTheorem", "Carrier", "ChargedWitness", "CircuitCount",
+roots = ["BlockCode", "BoxAsymptotic", "BoxBound", "BoxTheorem", "Carrier", "ChargedWitness", "CircuitCount",
   "ColumnHits", "ColumnHitsSeed", "ColumnJoin", "Component",
   "ComponentCount", "CylinderCount", "DNNFBound", "Gates", "HistoryBound",
   "MaskList", "MaskProduct", "MaskRecover", "PathCut", "PayloadGates",
