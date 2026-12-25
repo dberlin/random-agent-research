@@ -49,5 +49,6 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "RankPairs", "RankOrder", "RankParity", "RankBucket", "RankMatrix", "RankCompact",
   "AffineFields", "AffinePack", "AffinePrivacy", "AffineRecord", "AffineThreshold",
   "BitRow", "BitLayout", "BitExpansion", "PrefixRank", "PrefixStore", "PrefixSound",
-  "PrefixCard", "PrefixReader", "PrefixBucket", "PrefixGenerate"]
+  "PrefixCard", "PrefixReader", "PrefixBucket", "SweepCharacter", "SweepIndex",
+  "SweepTie", "SweepMoment", "SweepRun", "SweepColumns", "PrefixGenerate"]
 leanOptions = { warningAsError = true }

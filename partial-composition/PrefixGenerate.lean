@@ -1,5 +1,5 @@
 module
-public import PrefixBucket
+public import SweepColumns
 public import BitExpansion
 
 @[expose] public section
@@ -10,7 +10,7 @@ variable {N : ℕ}
 /-- Generate the two banks of columns, sharing the same cache. The `ofNat`
     casts just keep the indicated bit widths, including when a bank is empty. -/
 def build (N : ℕ) : Table N :=
-  let d := columns N
+  let d := Sweep.columns N
   let v := rows 0 (next d) (groups N)
   let a := Vector.ofFn fun i : Fin (labels N) =>
     Fin.ofNat (2^groups N) (unrank d v (Fin.ofNat _ (2^i.val)) 0)
@@ -20,6 +20,7 @@ def build (N : ℕ) : Table N :=
 
 theorem build_eq (v : Valid N) : build N = table v := by
   dsimp only [build, table]
+  rw [Sweep.columns_eq]
   congr 1
   · funext i
     apply Fin.ext

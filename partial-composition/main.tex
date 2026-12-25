@@ -334,6 +334,15 @@ where bars count ones. Give each nonzero $v$ weight one. For a proposed column $
 \]
 since $m\le k/128$ and $2^{129}<3^{96}$. This proves the distance bound and full row rank. Scoring all columns and updating once at each step takes $k(2^m+1)(2^m-1)$ parity evaluations, with integers of $O(m+k)$ bits.
 
+\medskip\noindent\textbf{Choosing all columns in two passes per step.}
+We can avoid the quadratic scan over pairs of masks and candidates without changing a single tie. Write $W_t(v)$ for the weights after $t$ steps, including $W_t(0)=3^t$ for the moment, and put $\chi_v(y)=(-1)^{v\cdot y}$. Start a table $A_0(y)=[y=0]$. Choose $x$ minimizing $A_t(x)$ with the same sign-word tie rule, then write a fresh row
+\[
+ A_{t+1}(y)=2A_t(y)+A_t(y+x).
+\]
+Indeed $2^m A_t(y)=\sum_v W_t(v)\chi_v(y)$: this holds initially by character orthogonality, and multiplying each weight by $2+\chi_v(x)$ gives the update. The original score at $y$ differs from $2^m A_t(y)$ by $2\sum_{v\ne0} W_t(v)-3^t$, independent of $y$. In the stored sign indices the initial nonzero entry is the all-ones word and translation is the complement of XOR on exactly $m$ bits.
+
+Each entry lies between zero and $3^t$. Including the final update, there are $k2^m$ candidate visits and $k2^m$ updates, each using $O(k)$ bit operations with random access. Two rows suffice. This computes $H$ in $O(k^2 2^m)$ bit operations, with no transform or signed arithmetic in the implementation.
+
 Let $q\ge32$ be even and $\beta:[q]\to\mathbb F_2$ mark the second half of $[q]$. A slot has $k$ groups of $q$ bits. For $a\in[q]^k$ put $s(a)=H(\beta(a_i))_{i=1}^k$, using a column vector. Under $\mu$ choose $a$ uniformly and in each group $i$ put a single one at $a_i$. The syndrome $s(a)$ is uniform; write $\mu_s$ for the conditional law given $s(a)=s$. These laws agree with $\mu$ on polynomials of degree below $k/4$. Indeed,
 \[
  2^m\mathbf 1[s(a)=s]=\sum_{v\in\mathbb F_2^m}(-1)^{v\cdot s}
@@ -465,6 +474,8 @@ There is also an elementary implementation using just counts. Given the columns 
 The first term counts precisely the initial interval of ranks with high bit zero. To unrank, descend from $j+1$ to $j$: if $r<C_j(s)$, output a zero and continue unchanged. Otherwise output a one, subtract $C_j(s)$ and replace $s$ by $s\oplus H_j$. This also works when one of the two intervals is empty. Thus the algorithm returns the same numerical word, not just another representative of the syndrome.
 
 Store all $(k+1)2^m$ counts once, in at most $k+1$ bits each. This takes $k2^m$ additions. Unranking the $k$ unit columns takes $k^2$ descending steps in all. After the greedy choice of $H$, this amounts to $O(k^2 2^m+k^3)$ bit operations with random access to the rows: the addresses, additions, comparisons and subtractions use $O(k)$ bits each. Discard the counts once the directory is built. Unlike elimination this method is exponential in $m$, but it avoids the much larger $2^k$ scan and gives a direct check on the order.
+
+Together the two passes per greedy step and the prefix counts give $O(k^2 2^m+k^3)$ bit operations from the parameters to the directory. Pad each cell to a power-of-two stride so row and column indices concatenate without a multiplication. Since $2^m<2N^8$ and $128m\le k<256m$, the cost is $O(N^8\log^2 N)$. Only the $k^2$ directory bits are needed thereafter for the pattern lookups.
 
 \medskip\noindent\textbf{Shared bit expansion.}
 With the directory available, a fixed wiring for $N$ generates the \emph{whole} ordered term with at most $2wk$ two-input ANDs and $2wk$ two-input XORs. Keep each previous vector of addresses once. For each new occurrence take the dot product of the corresponding row of the directory with the parent's zero-padded address and the pattern rank. Starting at zero uses $k$ ANDs and $k$ XORs even counting zero coefficients. The low symbol bits come straight from the index, followed in increasing significance by the dot product, the fixed group number and the slot field. These are wires, as is the color. Thus the number of AND--XOR pairs is exactly $k\sum_{j=1}^h k^j$ for this implementation. This counts the data operations, not construction of the matrix or the wiring.
@@ -1515,6 +1526,7 @@ through the Chebyshev construction above.
 For the bit-query model, \texttt{Quantum.query\_bounds} proves $b(f)\le2Q(f)$ and $Q(f)\le N$ by the amplitude argument and a reversible readout. The theorem \texttt{Quantum.indicator\_extension} proves the comparison by relabeling. The joint theorem \texttt{explicit\_linear} includes the query bounds for the promise and both numerical output ports.
 
 For ordered terms, \texttt{index\_length}, \texttt{bitIndex\_seed} and \texttt{recover\_index} verify the binary indexing and recovery. The permutation \texttt{indexed\_swap} gives \texttt{transcript\_balance}. Theorems \texttt{address\_orthogonal}, \texttt{address\_degree}, \texttt{adaptive\_balance} and \texttt{threshold\_power} check the polynomial, probe and exponent bounds.
+In \texttt{Sweep}, \texttt{represents} proves the score identity with the empty mask restored, \texttt{history\_eq} preserves the tie rule, and \texttt{columns\_eq} checks the binary columns. Theorems \texttt{visits\_eq} and \texttt{sweep\_budget} count the two passes and bound the entries.
 In \texttt{PrefixRank}, \texttt{count\_spec}, \texttt{select\_spec} and \texttt{unrank\_eq} verify the numerical ordering. Theorems \texttt{rows\_bound} and \texttt{row\_budget} bound the entries and dimensions; \texttt{build\_eq} and \texttt{generate\_spec} connect the cached directory to the complete ordered output.
 The bit implementation uses \texttt{rowBit\_spec} for the charged dot product and \texttt{finish\_bit} for concatenation. The theorem \texttt{LocalRead.shared\_expansion} checks the complete vector, color and operation count against \texttt{emitTerm}.
 In \texttt{LocalRead}, \texttt{record\_affine} checks ternary XOR on the actual records. Theorems \texttt{projection\_dichotomy}, \texttt{unrecovered\_balance}, \texttt{exact\_or\_balanced}, \texttt{unrecovered\_orthogonal}, \texttt{sign\_recovers}, \texttt{degree\_iff} and \texttt{recovery\_range} check the threshold statements at every budget.
