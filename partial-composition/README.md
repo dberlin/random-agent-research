@@ -6,7 +6,7 @@
 
 For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)b(g))$, where $b$ is constant-error approximate degree with a bound on the entire Boolean cube. For the upper bound we approximate a coordinatewise smooth rounding of a degree-$d$ polynomial to constant error in degree $O(d)$, uniformly on the whole real cube. For the lower bound we compress the spectral construction of Pednekar and Podder to the two legal output sets. A signed extension of the low-degree moments permits this compression with constant loss. As an application, for each $\epsilon>0$ we obtain partial functions of bounded approximate degree $\Omega(n^{1-\epsilon})$ with a unique constant-width certificate on every legal input, for both outputs. Without the global bound these functions have constant exact degree on the promise. Lifted by Sherstov's pattern matrix method, they give communication problems with unambiguous nondeterministic complexity $O(\log n)$ for both outputs and bounded-error quantum communication complexity $\Omega(n^{1-\epsilon})$. Allowing width $w=\exp(O((\log\log n)^2))$, we obtain linear bounded approximate degree and linear quantum communication complexity, with unambiguous cost $O(w)$. Both output indicators extend to total functions of linear approximate degree computed by polynomial-size monotone circuits of depth $O(\log\log n)$.
 
-Without a global bound, exact degree on the promise composes multiplicatively. Constant-error degree $u$ need not even be bounded under composition by a function of the two degrees. Nevertheless, if $u(f)$ is linear in the outer input length, then $u(f\circ g)=\Theta(u(f)u(g))$ for arbitrary partial $g$. For the two central layers on $2m-1$ bits the composition degree is within a factor of three of the inner degree at error $1/(6m)$.
+Without a global bound, exact degree on the promise composes multiplicatively. Constant-error degree $u$ admits no composition upper bound in terms of the two degrees alone. We prove $u(f\circ g)=\Omega(u(f)^2u(g)/n)$ for every partial outer function on $n$ bits and every partial inner function, and a lower bound for unequal blocks that lets us omit any set of inner degrees at a cost of one outer degree each. Thus $u$ composes multiplicatively up to constants when $u(f)$ is linear in $n$. For the two central layers on $2m-1$ bits the composition degree is within a factor of three of the inner degree at error $1/(6m)$.
 
 ## 1. The composition theorem
 
@@ -372,6 +372,16 @@ Statements and proofs are in [main.tex](main.tex). Proposition 11 lifts bounded 
 
 **Lifting Theorem 2″ (paper-only).** The partial pattern matrix $[F_N]_2$ on $2N$ bits per party has unambiguous cost $O(w)$ for each output and a completion of rank $2^{O(w)}$. Every globally unit-bounded margin-$1/3$ approximant has $\gamma_2\ge(5/27)2^{b(F_N)/26}$ and rank at least $(5/27)^2 2^{b(F_N)/13}$. Entanglement-assisted bounded-error quantum communication costs $\Theta(N)$ for the partial lift and for both total lifts. The two-sided small covers are specific to the promise: the false inputs of each total lift require $2^{\Omega(N/w)}$ monochromatic rectangles.
 
+### Composition without a global bound
+
+Let $d_i=u(g_i)>0$ and $D=u(f\circ(g_i))$. For any set $E$ of blocks, [Lean proves](HarmonicLower.lean)
+
+$$
+\max(0,u(f)-|E|)^2\le848640\,D\sum_{i\notin E}1/d_i.
+$$
+
+An easy block need not dominate the reciprocal sum: dropping it costs just one outer degree. For example, with outer parity on $n$ bits, one identity block and $n-1$ parities of degree $n^2$, dropping the identity improves the lower bound from order $n^2$ to order $n^3$. The proof adapts [Sherstov's correction polynomial](https://web.cs.ucla.edu/~sherstov/pdf/qsdpt.pdf) to signed measures supported on the **actual** inner output fibres. It needs no bound on the approximant at an illegal outer input.
+
 ### Unequal costs on symmetric promises (Theorem 1′)
 
 Suppose the outer promise is a union of complete Hamming layers, each with its own label. Sort the nonconstant inner degrees $w_i=b(g_i)$ in decreasing order. For each pair of oppositely labeled layers $a<b$, set $r=\min(b,n-a)$. Its cost up to absolute factors is
@@ -436,7 +446,7 @@ The Lean 4 project in this folder, built on Mathlib, checks the results listed b
 | Proposition 13 | `Unbounded.exact_composition` (ExactComposition.lean) | $u_0(f\circ g)=u_0(f)\,u_0(g)$ for nonconstant $f,g$. The duality characterization is in `dual_of_lt` and `lt_of_dual`. |
 | Proposition 14(1) | `Unbounded.unbounded_upper` (UnboundedComposition.lean) | There is $C>0$ with $u(f\circ(g_i))\le C\,b(f)\max_i u(g_i)$, for arbitrary inner functions. |
 | Composition at high precision | `Unbounded.precision_lower` | For an $n$-bit outer function, $u_\epsilon(f\circ g)\ge u_\alpha(f)u_\delta(g)$ whenever $0<\delta\le1$ and $0\le\epsilon(2/\delta-1)^n\le\alpha$. |
-| Linear promise-only outer degree | [signed_truncation](SignedRepair.lean), [linear_outer](LinearOuter.lean) | For $n\le K u(f)$, both product inequalities hold with one constant depending only on $K$. Neither promise need be total. |
+| Composition without a global bound | [unequal_truncation](SignedRepair.lean), [dyadic_boost](DyadicBoost.lean), [harmonic_curve, trimmed_harmonic, quadratic_outer](HarmonicLower.lean), [linear_outer](LinearOuter.lean) | The capped sum, every deletion set, the quadratic lower bound and both product comparisons when $n\le K u(f)$. Neither promise need be total. |
 | Proposition 14(2) | `Unbounded.unbounded_lower`, with `outer_lower`, `inner_lower`, `sign_lower` and `inner_ninth` | For nonconstant $f,g$ and every $\epsilon\ge0$, $\max(u_\epsilon(f),u_{\sqrt\epsilon}(g),u_\epsilon(f)\deg_\pm(g))\le u_\epsilon(f\circ g)$, and $u(g)\le 9\,u(f\circ g)$. |
 | Proposition 15, values and upper bound | `Unbounded.slice_udeg`, `gapOr_udeg`, `gapOr_bdeg`, `slice_gap_upper` (SliceGap.lean) | $u(\mathrm{SLICE}_{2m-1})=1$ for $m\ge1$; $u(\mathrm{PromiseGapOR}_k)=b(\mathrm{PromiseGapOR}_k)=1$ for $k\ge1$; and, for $k\ge16$, $u(\mathrm{SLICE}_{2m-1}\circ\mathrm{PromiseGapOR}_k)\le\min(k,\lceil\log_{13}(24m)\rceil)$. |
 | Theorem 16 | [`Unbounded.slice_composition`](SliceComposition.lean) | For $D=u(\mathrm{SLICE}_{2m-1}\circ g)$, $u_{1/\sqrt{6m}}(g)\le D\le u_{1/(6m)}(g)\le 3D$ for every $m\ge1$ and every partial $g$. |

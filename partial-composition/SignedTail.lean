@@ -5,13 +5,13 @@ namespace PartialComposition.Unbounded
 open Finset Secret
 open scoped Classical
 noncomputable section
-variable {I Ω : Type} [Fintype I] [Fintype Ω] {η : ℝ} {r : ℕ}
+variable {I Ω : Type} [Fintype I] [Fintype Ω] {η : I → ℝ} {r : ℕ}
 
 /-- Truncate a product of signed rows, bounding the integrand only on their joint support. -/
-theorem signed_tail (φ ν : I → Ω → ℝ) (p : (I → Ω) → ℝ) (pos : 0 ≤ η)
-    (hφ : ∀ i, (∑ y, |φ i y|) ≤ 1+η) (hν : ∀ i, (∑ y, |ν i y|) ≤ η)
+theorem signed_tail (φ ν : I → Ω → ℝ) (p : (I → Ω) → ℝ) (pos : ∀ i, 0 ≤ η i)
+    (hφ : ∀ i, (∑ y, |φ i y|) ≤ 1+η i) (hν : ∀ i, (∑ y, |ν i y|) ≤ η i)
     (bound : ∀ x, (∀ i, φ i (x i) ≠ 0 ∨ ν i (x i) ≠ 0) → |p x| ≤ 4/3)
-    (charge : (1+17*η)^Fintype.card I ≤ (2:ℝ)^(r+1)) :
+    (charge : (∏ i, (1+17*η i)) ≤ (2:ℝ)^(r+1)) :
     |(∑ S ∈ (univ : Finset I).powerset.filter (fun S => S.card ≤ r), mean (chooseRows φ ν S) p) -
       mean (fun i y => φ i y + ν i y) p| ≤ 1/6 := by
   have full : mean (fun i y => φ i y + ν i y) p =
@@ -20,7 +20,7 @@ theorem signed_tail (φ ν : I → Ω → ℝ) (p : (I → Ω) → ℝ) (pos : 0
     rw [sum_erase_eq_sub (by simp), show chooseRows φ ν ∅ = φ by ext; simp [chooseRows]] at e
     linarith only [e]
   have term (S : Finset I) : |mean (chooseRows φ ν S) p| ≤
-      4/3 * ((∏ _ ∈ S, η) * ∏ _ ∈ univ \ S, (1+η)) := by
+      4/3 * ((∏ i ∈ S, η i) * ∏ i ∈ univ \ S, (1+η i)) := by
     let W := chooseRows φ ν S
     apply (abs_sum_le_sum_abs ..).trans
     calc
@@ -34,7 +34,7 @@ theorem signed_tail (φ ν : I → Ω → ℝ) (p : (I → Ω) → ℝ) (pos : 0
         by_cases h : i ∈ S
         · right; simpa only [W, chooseRows, ite_eq_left h] using hi
         · left; simpa only [W, chooseRows, ite_eq_right h] using hi
-      _ ≤ 4/3 * ∏ i, (if i ∈ S then η else 1+η) := by
+      _ ≤ 4/3 * ∏ i, (if i ∈ S then η i else 1+η i) := by
         rw [← mul_sum, ← Fintype.prod_sum (fun i y => |W i y|)]
         apply mul_le_mul_of_nonneg_left _ (by norm_num)
         apply prod_le_prod₀ (fun _ _ => by positivity); intro i _
@@ -46,19 +46,23 @@ theorem signed_tail (φ ν : I → Ω → ℝ) (p : (I → Ω) → ℝ) (pos : 0
   apply (abs_sum_le_sum_abs ..).trans
   rw [← mul_le_mul_iff_right₀ (show (0:ℝ) < 16^(r+1) by positivity), mul_sum]
   calc
-    _ ≤ ∑ S ∈ (univ : Finset I).powerset, 4/3 * ((∏ _ ∈ S, 16*η) * ∏ _ ∈ univ \ S, (1+η)) := by
+    _ ≤ ∑ S ∈ (univ : Finset I).powerset, 4/3 * ((∏ i ∈ S, 16*η i) * ∏ i ∈ univ \ S, (1+η i)) := by
       apply sum_le_sum; intro S _
       by_cases h : S.card ≤ r
-      · rw [ite_eq_left h, sub_self, abs_zero, mul_zero]; positivity
+      · rw [ite_eq_left h, sub_self, abs_zero, mul_zero]
+        exact mul_nonneg (by norm_num) (mul_nonneg
+          (prod_nonneg fun i _ => mul_nonneg (by norm_num) (pos i))
+          (prod_nonneg fun i _ => add_nonneg zero_le_one (pos i)))
       rw [ite_eq_right h, zero_sub, abs_neg]
       calc
-        _ ≤ 16^S.card * (4/3 * ((∏ _ ∈ S, η) * ∏ _ ∈ univ \ S, (1+η))) :=
+        _ ≤ 16^S.card * (4/3 * ((∏ i ∈ S, η i) * ∏ i ∈ univ \ S, (1+η i))) :=
           mul_le_mul (pow_le_pow_right₀ (by norm_num) (Nat.lt_of_not_ge h)) (term S)
             (abs_nonneg _) (by positivity)
-        _ = _ := by simp only [prod_const, mul_pow]; ring
-    _ = 4/3 * (1+17*η)^Fintype.card I := by
-      rw [← mul_sum, ← prod_add (fun _ : I => 16*η) (fun _ => 1+η), prod_const, card_univ,
-        show 16*η+(1+η) = 1+17*η by ring]
+        _ = _ := by rw [prod_mul_distrib, prod_const]; ring
+    _ = 4/3 * ∏ i, (1+17*η i) := by
+      rw [← mul_sum, ← prod_add (fun i => 16*η i) (fun i => 1+η i)]
+      congr 1
+      exact prod_congr rfl fun i _ => by ring
     _ ≤ 4/3 * (2:ℝ)^(r+1) := mul_le_mul_of_nonneg_left charge (by norm_num)
     _ ≤ _ := by
       rw [pow_succ, pow_succ]
