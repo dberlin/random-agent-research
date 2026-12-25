@@ -59,7 +59,16 @@ roots = ["Model", "Support", "Antichain", "Covers", "GuardFrame", "GuardEdges",
   "TwoListGuard", "TwoListGuardScale", "TwoListGuardRank", "TwoListGuardReserve",
   "TwoListGuardFeasible", "TwoListGuardTheorem", "BandVolume", "PrimarySector",
   "MultiAxisTestsRank", "MultiAxisTestsBox", "MultiAxisTestsFaces", "MultiAxisTestsCore",
-  "MultiAxisTestsJet", "MultiAxisTestsSharp", "MultiAxisTestsCurve", "MultiAxisTests"]
+  "MultiAxisTestsJet", "MultiAxisTestsSharp", "MultiAxisTestsCurve", "MultiAxisTests",
+  "SlackExampleBase", "SlackExampleRows", "SlackExampleRank", "SlackExampleTrace",
+  "SlackExampleMarkers", "SlackExample", "PrimaryLayout", "PrimaryCapacity", "PrimaryPacking",
+  "LevelMatchCount", "LevelMatchPower", "LevelMatchUnion", "LevelMatchFamily", "LevelMatchLevels",
+  "LevelMatchBudget", "LevelMatchIsolate", "LevelMatchMarks", "LevelMatch", "LevelMatchLimit",
+  "MatchRatio", "PrimaryForcing", "PrimaryStepTools", "PrimaryStepCopy", "PrimaryStepBatch",
+  "PrimaryStepDetect", "PrimaryStepInduction", "PrimaryStep", "PrimaryRecursion", "MatchPrime",
+  "AuxiliaryPencilMatrix", "AuxiliaryPencilFrame", "AuxiliaryPencilPack", "AuxiliaryPencilAxes",
+  "AuxiliaryPencilPair", "AuxiliaryPencilSeed", "AuxiliaryPencilRun", "AuxiliaryPencilFinish",
+  "AuxiliaryPencilSize", "AuxiliaryPencil", "PrimaryTheorem"]
 
 [leanOptions]
 warningAsError = true

@@ -91,7 +91,8 @@ theorem cover_of_admits (proper : ∀ p ∈ R, 1 < p.parts.card) (out : ∀ z, r
   | inl empty => exact ⟨∅, ⟨by simp, fun z => isEmptyElim z⟩, Nat.zero_le _⟩
   | inr nonempty =>
     obtain ⟨z₀⟩ := nonempty
-    obtain ⟨P, prime, mem, size⟩ := row_prime o (row z₀) proper h
+    obtain ⟨P, prime, mem, bound⟩ := row_prime_height o (row z₀) proper h
+    have size := card_le_of_height bound
     let S := univ.filter (fun v : Σ i, A i => v.1 ≠ o ∧ X v ∈ P)
     refine ⟨S, ⟨fun v hv => (mem_filter.mp hv).2.1, ?_⟩,
       size S fun v hv => (mem_filter.mp hv).2.2⟩

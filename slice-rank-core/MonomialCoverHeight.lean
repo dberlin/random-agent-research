@@ -30,12 +30,11 @@ private theorem variables_le_height (F : Type) [Field F] (s : Finset V) :
     rw [Finset.card_insert_of_notMem hv, Nat.cast_add, Nat.cast_one]
     exact (add_le_add_left ih 1).trans (Ideal.height_add_one_le_of_lt_of_isPrime strict)
 
-/-- A prime containing `m` polynomials vanishing at the origin can be
-chosen to contain at most `m` of the variables. -/
-theorem small_prime [Finite V] (g : Fin m → MvPolynomial V F)
+/-- Keep the height bound itself: a row can charge an equation even
+when it kills no individual variable. -/
+theorem small_prime_height [Finite V] (g : Fin m → MvPolynomial V F)
     (zero : ∀ j, constantCoeff (g j) = 0) :
-    ∃ P : Ideal (MvPolynomial V F), P.IsPrime ∧ (∀ j, g j ∈ P) ∧
-      ∀ s : Finset V, (∀ v ∈ s, X v ∈ P) → s.card ≤ m := by
+    ∃ P : Ideal (MvPolynomial V F), P.IsPrime ∧ (∀ j, g j ∈ P) ∧ P.height ≤ m := by
   let s := Finset.univ.image g
   have sub : Ideal.span (s : Set (MvPolynomial V F)) ≤ RingHom.ker constantCoeff := by
     apply Ideal.span_le.mpr
@@ -46,16 +45,19 @@ theorem small_prime [Finite V] (g : Fin m → MvPolynomial V F)
     (ne_top_of_le_ne_top (RingHom.ker_isPrime constantCoeff).ne_top sub)
   refine ⟨P, hp.isPrime, fun j => hp.le (Ideal.subset_span
     (Finset.mem_image_of_mem _ (Finset.mem_univ j))), ?_⟩
-  intro t ht
+  have card : s.card ≤ m := Finset.card_image_le.trans (by simp)
+  exact (Ideal.height_le_card_of_mem_minimalPrimes_span_finset hp).trans (by exact_mod_cast card)
+
+theorem card_le_of_height {P : Ideal (MvPolynomial V F)} (bound : P.height ≤ m)
+    (t : Finset V) (ht : ∀ v ∈ t, X v ∈ P) : t.card ≤ m := by
   have h : Ideal.span (X '' (t : Set V) : Set (MvPolynomial V F)) ≤ P := by
     apply Ideal.span_le.mpr
     rintro _ ⟨v, hv, rfl⟩
     exact ht v hv
-  have bound := (variables_le_height F t).trans ((Ideal.height_mono h).trans
-    (Ideal.height_le_card_of_mem_minimalPrimes_span_finset hp))
-  have c : t.card ≤ s.card := by exact_mod_cast bound
-  exact c.trans (Finset.card_image_le.trans (by simp))
+  exact_mod_cast (variables_le_height F t).trans ((Ideal.height_mono h).trans bound)
 
-#check small_prime
-#print axioms small_prime
+#check small_prime_height
+#print axioms small_prime_height
+#check card_le_of_height
+#print axioms card_le_of_height
 end SliceCore.Block.Rectangular.MonomialCover

@@ -91,15 +91,14 @@ private theorem term (o : I) (x₀ : ∀ i, A i) (p : Pattern I) (hp : 1 < p.par
 
 /-- A single prime of height at most the list length contains the polynomial
 of every row of a rectangular partition decomposition. -/
-theorem row_prime (o : I) (x₀ : ∀ i, A i) {R : Set (Pattern I)}
+theorem row_prime_height (o : I) (x₀ : ∀ i, A i) {R : Set (Pattern I)}
     (proper : ∀ p ∈ R, 1 < p.parts.card) {T : (∀ i, A i) → F} {m : ℕ}
     (h : Admits R T m) :
-    ∃ P : Ideal (Poly A F), P.IsPrime ∧ (∀ z, transform o z T ∈ P) ∧
-      ∀ s : Finset (Σ i, A i), (∀ v ∈ s, X v ∈ P) → s.card ≤ m := by
+    ∃ P : Ideal (Poly A F), P.IsPrime ∧ (∀ z, transform o z T ∈ P) ∧ P.height ≤ m := by
   obtain ⟨p, ok, f, dep, eq⟩ := h
   choose g zero div using fun j => term o x₀ (p j) (proper _ (ok j)) (f j) (dep j)
-  obtain ⟨P, prime, mem, card⟩ := small_prime g zero
-  refine ⟨P, prime, fun z => ?_, card⟩
+  obtain ⟨P, prime, mem, bound⟩ := small_prime_height g zero
+  refine ⟨P, prime, fun z => ?_, bound⟩
   have add : transform o z T =
       ∑ j, transform o z (fun x => ∏ D ∈ (p j).parts, f j D x) := by
     unfold transform
@@ -110,6 +109,6 @@ theorem row_prime (o : I) (x₀ : ∀ i, A i) {R : Set (Pattern I)}
   rw [add]
   exact P.sum_mem fun j _ => P.mem_of_dvd (div j z) (mem j)
 
-#check row_prime
-#print axioms row_prime
+#check row_prime_height
+#print axioms row_prime_height
 end SliceCore.Block.Rectangular.MonomialCover
