@@ -37,7 +37,12 @@ private theorem le_basicCost (q r : ℕ) (hr : 0 < r) : q ≤ basicCost q r := b
   have power := Nat.le_self_pow pos.ne' q
   unfold basicCost
   split
-  · refine le_min power (Nat.le_floor ?_)
+  · refine le_min power (le_min (Nat.le_floor ?_) (Nat.le_floor ?_))
+    swap
+    · unfold bandCost
+      have h : (q : ℝ) ≤ (q : ℝ)^3 := by exact_mod_cast Nat.le_self_pow (by decide : 3 ≠ 0) q
+      exact le_add_of_nonneg_of_le (by positivity) (h.trans (le_mul_of_one_le_left
+        (by positivity) (by norm_num)))
     have count : q ≤ (2*q+1).choose 3 := by
       rw [← card_probeSimplex]
       let f := fun i : ℕ => (i+1,1,1)

@@ -1,6 +1,7 @@
 module
 
 public import CurvedProbe
+public import BandDetectCommon
 public import SlotRead
 public import SlotPresent
 public import SlotTransport
@@ -111,7 +112,8 @@ theorem product_probe [Fintype I] (A : Finset I) (t : ℕ) (B : Subfield F) [Inf
     exact keep j (he ▸ P.map_mem (G j) hv)
 
 def basicCost (q r : ℕ) : ℕ :=
-  if r = 3 then min (q ^ (degree r * r)) ⌊curvedCost q⌋₊ else q ^ (degree r * r)
+  if r = 3 then min (q ^ (degree r * r)) (min ⌊curvedCost q⌋₊ ⌊bandCost q⌋₊)
+  else q ^ (degree r * r)
 
 /-- One budget for deletion, descent and extension: choose the smaller
 available probe before multiplying by the number of tensors. -/
@@ -138,8 +140,21 @@ theorem family_cost_square (s q r : ℕ) (hq : 0 < q) (hr : 2 ≤ r) :
 
 theorem cost_three (q : ℕ) : (cost q 3 : ℝ) ≤ curvedCost q := by
   have h : 0 ≤ curvedCost q := by unfold curvedCost; positivity
-  have le : basicCost q 3 ≤ ⌊curvedCost q⌋₊ := by simp [basicCost]
+  have le : basicCost q 3 ≤ ⌊curvedCost q⌋₊ := by
+    rw [basicCost,ite_eq_left rfl]
+    exact (min_le_right _ _).trans (min_le_left _ _)
   exact (Nat.cast_le.mpr ((cost_le_basic q 3).trans le)).trans (Nat.floor_le h)
+
+/-- The simultaneous box and extension budget of Theorem 18. -/
+theorem cost_band (q : ℕ) : (cost q 3 : ℝ) ≤ bandCost q := by
+  have le : basicCost q 3 ≤ ⌊bandCost q⌋₊ := by
+    rw [basicCost,ite_eq_left rfl]
+    exact (min_le_right _ _).trans (min_le_right _ _)
+  exact (Nat.cast_le.mpr ((cost_le_basic q 3).trans le)).trans
+    (Nat.floor_le (by unfold bandCost; positivity))
+
+#check cost_band
+#print axioms cost_band
 
 /-- In particular the same cost meets the integer estimate in Theorem 13. -/
 theorem cost_three_strip (q : ℕ) (hq : 0 < q) :
@@ -181,9 +196,13 @@ theorem common_probe [Fintype I] (A : Finset I) (t : ℕ) (B : Subfield F) [Infi
     unfold basicCost
     split
     · rename_i three
-      rcases le_total ((t+1) ^ (degree A.card * A.card)) ⌊curvedCost (t+1)⌋₊ with h | h
+      rcases le_total ((t+1) ^ (degree A.card * A.card))
+          (min ⌊curvedCost (t+1)⌋₊ ⌊bandCost (t+1)⌋₊) with h | h
       · rw [min_eq_left h]; exact product_probe A t B
-      · rw [min_eq_right h]; exact curved_probe three t B
+      rw [min_eq_right h]
+      rcases le_total ⌊curvedCost (t+1)⌋₊ ⌊bandCost (t+1)⌋₊ with hc | hc
+      · rw [min_eq_left hc]; exact curved_probe three t B
+      · rw [min_eq_right hc]; exact band_probe three t B
     · exact product_probe A t B
   intro J _ G T dep bad
   unfold cost

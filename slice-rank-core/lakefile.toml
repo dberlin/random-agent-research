@@ -80,6 +80,8 @@ roots = ["Model", "Support", "Antichain", "Covers", "GuardFrame", "GuardEdges",
   "BandGeometry", "BandGeometryPrice", "BandGeometryCount", "BandGeometryProbe",
   "OrbitRows", "OrbitRowsTransport", "OrbitRowsList", "OrbitPad",
   "ExactSeed", "ExactCost", "ExactPair", "ExactSchedule",
+  "ExactOdd", "ExactBuild", "ExactVolume", "ExactLower",
+  "BandDetect", "BandDetectAxis", "BandDetectBasis", "BandDetectCommon",
   "ThreeStripsGeneric", "ThreeStripsSlices", "ThreeStrips"]
 
 [leanOptions]
