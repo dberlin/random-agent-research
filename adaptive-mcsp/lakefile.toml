@@ -11,7 +11,7 @@ name = "AdaptiveMCSP"
 roots = ["BlockCode", "BoxAsymptotic", "BoxBound", "BoxTheorem", "Carrier", "ChargedWitness", "CircuitCount",
   "ColumnHits", "ColumnHitsSeed", "ColumnJoin", "Component",
   "ComponentCount", "CylinderCount", "DNNFBound", "ExpanderWalk", "Gates", "HistoryBound",
-  "Lemma3aCorrelation", "Lemma3aGates", "MaskList", "MaskProduct", "MaskRecover", "PartitionInversion", "PathCut", "PayloadGates",
+  "Lemma3aCorrelation", "Lemma3aGates", "MargulisExpander", "MaskList", "MaskProduct", "MaskRecover", "PartitionInversion", "PathCut", "PayloadGates",
   "PayloadGatesTable", "ReverseModel", "ScheduleExistence", "SelectorBudget", "SelectorLookup",
   "SolverModels", "SpliceBound", "SpliceModel", "SplicePower", "SplicePrune",
   "SpliceTree", "Theorem1FixedGap", "TreeCut", "TreeSeparator", "WalkBound", "WindowBias", "WindowFiber",
