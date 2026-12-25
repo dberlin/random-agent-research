@@ -1,5 +1,5 @@
 module
-public import RailIteration
+public import HalfWidth
 public import CubeFailures
 
 @[expose] public section
@@ -21,12 +21,12 @@ variable {ε : ℝ}
     the iterated AND promise. Thus even the polynomial can vary with the fixing. -/
 theorem Access.exact_restriction (a : Access N (plan N) P) (large : 16 ≤ depth N) :
     ∃ S : Finset (Fin N), S.card ≤ exactReserve N ∧ ∀ y : Cube (Fin N),
-      ∀ ε : ℝ, 0 ≤ ε → ε * 2 ^ (3 * P.width) < 1 →
-      ∀ (d : ℕ) (p : Cube (Fin N) → ℝ), Deg (ordinary _).coord d p → 4*d < P.width →
+      ∀ ε : ℝ, 0 ≤ ε → ε * 2 ^ (P.width / 2) < 1 →
+      ∀ (d : ℕ) (p : Cube (Fin N) → ℝ), Deg (ordinary _).coord d p → 2*d < P.width →
       ∃ x, misses P ε p x ∧ ∀ i, i ∉ S → x i = y i := by
   let v := valid large
   obtain ⟨len,_,head,_,chain,total,_⟩ := plan_spec large
-  obtain ⟨A,inst,f,r,_,_,low,packed⟩ := rail_iteration large v
+  obtain ⟨A,inst,f,r,low,packed⟩ := half_width large v
     (List.ne_nil_of_length_pos len) total.le chain
   obtain ⟨S,size,cover,capture⟩ := row_guard large v 2 head chain total
   refine ⟨S,size,fun y ε lo hi d p deg small => ?_⟩
@@ -82,21 +82,21 @@ theorem Access.exact_restriction (a : Access N (plan N) P) (large : 16 ≤ depth
   have width : P.width = groups N ^ (plan N).length :=
     (Fintype.card_congr ((position N (plan N)).trans a.place)).symm.trans (Fintype.card_fin _)
   rw [width] at hi small
-  exact small.not_ge ((low ε lo hi).trans (Nat.mul_le_mul_left 4 bound))
+  exact small.not_ge ((low ε lo hi).trans (Nat.mul_le_mul_left 2 bound))
 
 theorem Access.exact_failures (a : Access N (plan N) P) (large : 16 ≤ depth N)
-    (lo : 0 ≤ ε) (hi : ε * 2 ^ (3 * P.width) < 1)
-    {p : Cube (Fin N) → ℝ} (deg : Deg (ordinary _).coord d p) (small : 4*d < P.width) :
+    (lo : 0 ≤ ε) (hi : ε * 2 ^ (P.width / 2) < 1)
+    {p : Cube (Fin N) → ℝ} (deg : Deg (ordinary _).coord d p) (small : 2*d < P.width) :
     2 ^ (N - exactReserve N) ≤ #{x | misses P ε p x} := by
   obtain ⟨S,size,cover⟩ := a.exact_restriction large
   exact (Nat.pow_le_pow_right (by decide : 0 < 2) (Nat.sub_le_sub_left size N)).trans
     (cube_failures S (misses P ε p) (fun y => cover y ε lo hi d p deg small))
 
 theorem Access.exact_erasure (a : Access N (plan N) P) (large : 16 ≤ depth N)
-    (lo : 0 ≤ ε) (hi : ε * 2 ^ (3 * P.width) < 1)
+    (lo : 0 ≤ ε) (hi : ε * 2 ^ (P.width / 2) < 1)
     (E : Finset (Cube (Fin N))) (few : E.card < 2 ^ (N - exactReserve N))
     {p : Cube (Fin N) → ℝ} (deg : Deg (ordinary _).coord d p)
-    (correct : ∀ x ∉ E, ∀ b, P.family.promise x = some b → |p x - sgn b| ≤ ε) : P.width ≤ 4*d := by
+    (correct : ∀ x ∉ E, ∀ b, P.family.promise x = some b → |p x - sgn b| ≤ ε) : P.width ≤ 2*d := by
   by_contra! small
   apply (few.trans_le (a.exact_failures large lo hi deg small)).not_ge
   apply card_le_card
@@ -108,8 +108,8 @@ theorem Access.exact_erasure (a : Access N (plan N) P) (large : 16 ≤ depth N)
 /-- One witness for linear bounded degree and the full high-precision interval. -/
 theorem linear_exact_degree (large : 16 ≤ depth N) :
     ∃ P : Printed N, Nonempty (Access N (plan N) P) ∧ P.width = groups N ^ (plan N).length ∧
-      N < 2^68 * bdeg P.family.promise ∧ ∀ ε : ℝ, 0 ≤ ε → ε * 2 ^ (3 * P.width) < 1 →
-      P.width ≤ 4 * udeg (ordinary _) P.family.promise ε ∧
+      N < 2^68 * bdeg P.family.promise ∧ ∀ ε : ℝ, 0 ≤ ε → ε * 2 ^ (P.width / 2) < 1 →
+      P.width ≤ 2 * udeg (ordinary _) P.family.promise ε ∧
       udeg (ordinary _) P.family.promise ε ≤ P.width := by
   obtain ⟨P,⟨a⟩,width,hard,bounds⟩ := linear_promise_degrees large
   refine ⟨P,⟨a⟩,width,hard,fun ε lo hi => ?_⟩
