@@ -350,7 +350,7 @@ For fixed $h$, compose the fixed-list problem with itself in $h$ levels on $N=n^
 
 Put $\mathrm{growth}(h)=(h+13)\cdot2(h+12)$, $s_h=576+128\,\mathrm{growth}(h)^{h+1}$ and $N_h=s_h^{h+9}$. Let $0<\epsilon<1$ and let $h$ be an integer with $h>9/\epsilon$; put $w=(2(h+12)^2)^h$ and $\alpha=2^{-h}$. There is $c=c(h)$ such that for every $N\ge N_h$ an explicit list of at most $N^c$ colored conjunctions of exactly $w$ positive literals on exactly $N$ bits has $b(F_N)\ge\alpha N^{1-\epsilon}$, where $F_N$ returns the color of the unique true conjunction. The signed sum of the conjunctions has degree at most $w$ and equals $F_N$ on the promise. The proof does not use Sherstov's DNF theorem or Proposition 10. It starts from a two-bit seed and applies $h$ hardness-amplification steps. Each step writes the true variables of a low-weight legal input into slots, writes each slot label in base $n^4$ with $h+12$ digits, and shares each digit additively into $2(h+12)$ one-hot groups. A moment-matching correction of the share distributions, found by a Hahn–Banach argument, multiplies the degree by $n$ at each step; here $n$ is the largest integer with $n^{h+9}\le N$. The statement and proof sketch are in [main.tex](main.tex), and the Lean statement is `PartialComposition.Secret.Printed.certificates`.
 
-**Theorem 2″ (linear bounded approximate degree, partially formalized).** Lean proves the [list, degree and circuit bounds](LinearSlot.lean) and [direct indexed generation](LinearRadix.lean). The bit-time analysis, uniform circuit construction and quantum query complexity remain paper proofs.
+**Theorem 2″ (linear bounded approximate degree, partially formalized).** Lean proves the [list and degree bounds, circuit construction and direct indexed generation](LinearExplicit.lean). The bit-time analysis and quantum query complexity remain paper proofs.
 
 For every sufficiently large integer $N$, an explicit list on exactly $N$ bits has $2^{O(w)}$ colored conjunctions of $w=\exp(O((\log\log N)^2))$ positive literals each. The unique-match color function satisfies $b(F_N)>2^{-68}N$ and $Q(F_N)=\Theta(N)$, while the signed sum is exact on the promise in degree at most $w$. Each color's OR extends its output indicator to a total monotone function of ordinary approximate degree $\Omega(N)$ with polynomial-size monotone circuits of unbounded fan-in and depth $O(\log\log N)$. The circuits and any indexed term are constructible in time polynomial in $N$; printing the entire list is not.
 
@@ -443,6 +443,8 @@ The [iteration](LinearIteration.lean) starts with the two opposite literals, che
 
 The same list admits a [shared monotone circuit](LinearCircuit.lean) for both ORs on **all** inputs. [Distributivity](LinearSubstitution.lean) identifies the filtered expansion with three layers per stage, followed by one input-selection layer for padding. The depth is at most $3(1+4(n+1))+1$. Each layer has [at most $N^{2054}$ gates](LinearCircuitWidth.lean), so even counting every possible edge between adjacent layers gives polynomial size.
 
+[`Secret.Linear.explicit_linear`](LinearExplicit.lean) ties both generators to this list. `emitTerm` takes the size and one integer index. [`numericalCircuit`](LinearWiring.lean) takes only the size and emits [dense Boolean matrices](LinearNet.lean) and two output ports. Their evaluation agrees with both ORs on the whole cube by [factoring the retained choices](LinearChoices.lean). Counting even nonedges, the matrices have at most $(3(1+4(n+1))+1)N^{4108}$ entries.
+
 The [numerical schedule](LinearPlan.lean) and [greedy column selector](LinearGreedy.lean) fix the decoder. The [ordered pattern buckets](LinearDirectory.lean) use only binary patterns. [`Access.indexed`](LinearRadix.lean) gives a bijection from integer indices to retained occurrences, preserving every color and literal position even when conjunctions coincide. [`Access.resources` and `materialize_entry`](LinearMaterialize.lean) bound the retained count by $2^{31w}\le M_h\le2^{80w}$ and verify that shared expansion writes at most $2w$ literals after the seed.
 
 [Preprocessing](LinearPreprocess.lean) uses at most $N^{19}$ greedy parity evaluations, $N^{20}$ sign reads and $N^{2050}$ dense syndrome bit visits. Scores and partial sums are at most $N^{4106}$. These are counts for the specified scans, not a bound on evaluation time in Lean.
@@ -452,7 +454,7 @@ The [numerical schedule](LinearPlan.lean) and [greedy column selector](LinearGre
 `filterPack` in [FilterPack.lean](FilterPack.lean) proves the common price inequality in Theorem 1‴, including simultaneous ties. The signed-measure and sparse-test arguments and their application to rounding are paper proofs.
 
 The following are not formalized:
-- Theorem 1″, the conversion of the operation counts in Theorem 2″ to polynomial bit time, uniform circuit construction, its query and communication consequences, and the separate logarithmic-width quantum query proposition;
+- Theorem 1″, the conversion of the operation counts in Theorem 2″ to polynomial bit time, its query and communication consequences, and the separate logarithmic-width quantum query proposition;
 - Proposition 9;
 - Proposition 10, beyond its three finite inequalities;
 - Propositions 11 and 12, including the values $M_{11}(1/8)$ and $M_{13}(1/8)$;
