@@ -40,5 +40,6 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "LinearDyadic", "ProjectionFibers", "LinearMarginals", "LinearProjection",
   "LinearRecover", "LinearTranscript", "AddressDegree", "AddressProbes",
   "FixedSlots", "FixedRead", "FixedUnique", "PromiseDegree",
-  "FixedGuard", "CubeFailures", "PromiseFailures"]
+  "FixedGuard", "CubeFailures", "PromiseFailures",
+  "ExactRails", "ExactAnd", "RailSeed", "RailStep", "RailIteration", "PromiseExact"]
 leanOptions = { warningAsError = true }

@@ -11,6 +11,7 @@
 \newtheorem*{thmlinear}{Theorem 2$''$ (linear bounded approximate degree)}
 \newtheorem*{termview}{Proposition (the color of an ordered term)}
 \newtheorem*{promview}{Corollary (sign degree after erasures)}
+\newtheorem*{exactview}{Corollary (exact degree after erasures)}
 \newtheorem*{queryonly}{Proposition (linear quantum query complexity)}
 \newtheorem*{linearlift}{Corollary (lifting Theorem 2$''$)}
 \newtheorem*{thmweighted}{Theorem 1$'$ (unequal costs on symmetric promises)}
@@ -500,6 +501,24 @@ Set exactly the addresses of a routed term to one. We claim that it is the uniqu
 The color-reversing permutation above preserves all slots. On routed supports, each actual input bit is constant or depends on the address at just one fixed position, determined by its slot and group. Thus for any fewer than $D_*$ bits a permutation of these legal assignments preserves the bits and reverses the color. Summing against any monomial of degree below $D_*$ gives zero, excluding strict sign agreement. Error below one forces that agreement, and the signed list gives the exact upper bound.
 
 In the last expansion reserve all bits of the $k^{h-1}$ designated slots, and group zero of every other slot. This costs at most $q_hw+q_h\theta_{h-1}$ bits, at most $R$ since $q_h=2^{32}$ and $2kq_h\theta_{h-1}\le N$. Here $k\to\infty$ and $w=N^{o(1)}$. Keep the routed support values on the reserve. Whatever the other bits, no undesignated slot can contribute a match: its group zero is empty. The same cancellation therefore holds in every restriction. Distinct settings outside the reserve give distinct failures. This counts failures, including zeros; it does not assert a constant error fraction.
+\end{proof}
+
+\begin{exactview}
+For the same list,
+\[
+  w/4\le u_0(F_N)\le w.
+\]
+Put $R'=\lfloor N/(2k)\rfloor+2^{33}w=o(N)$. A fixed reserve of at most $R'$ bits suffices for the lower bound under every fixing of the other bits. Every polynomial of degree below $w/4$ therefore differs from the prescribed value on at least $2^{N-R'}$ legal inputs. The lower bound survives deletion of fewer inputs.
+\end{exactview}
+
+\begin{proof}
+The signed list gives the upper bound. For the lower bound we embed a different promise, starting just after the first expansion. In the sole slot keep one symbol from each half in each group, with all other bits zero. On these $2k$ bits require exactly one chosen symbol per group and require the resulting binary pattern to have one of the two seed syndromes. Its syndrome determines the output and there is exactly one matching term. Both outputs occur. The two uniform pattern laws agree on fewer than $k/4$ groups, so any polynomial of lower degree has the same mean on both classes and cannot be exact.
+
+At each subsequent expansion give every live \emph{variable}, not every occurrence, its own slot. After $j\ge1$ stages there are $2k^j$ live variables, within the next slot budget $\theta_j=8q_jd_j$. For each such variable fix one word of its syndrome in its slot. Leave the $k$ bits named by that word free and set all other bits to zero. The old variable now reads the AND of these $k$ bits. Indeed, any matching block must use a populated slot and its sole available word. The syndrome recovers the old variable, and the word fixes every choice for that occurrence. Thus matches correspond bijectively to old matches, even for repeated occurrences and unrestricted competing terms.
+
+The new promise is the old one composed with disjoint $\mathrm{AND}_k$ blocks. Exact degree multiplies by $k$ at each step by Proposition~\ref{pr:exact}: AND has exact degree $k$ by its nonzero full multilinear coefficient. After $h-1$ steps the bound is $(k/4)k^{h-1}=w/4$. A coordinate restriction cannot increase degree. This multiplication argument is for exact values, not strict signs.
+
+Finally reserve every bit in the first $2k^{h-1}$ slots of the last stage (or the sole slot if $h=1$), and group zero everywhere else. This costs at most $2q_hw+q_h\theta_{h-1}\le R'$. In each outside fixing, set the reserved bits as in the embedding. The empty group prevents every other slot from contributing a match. Counting one exact-value failure per fixing proves both remaining assertions.
 \end{proof}
 
 \subsection*{Logarithmic width for quantum queries alone}
@@ -1368,6 +1387,7 @@ For the bit-query model, \texttt{Quantum.query\_bounds} proves $b(f)\le2Q(f)$ an
 For ordered terms, \texttt{index\_length}, \texttt{bitIndex\_seed} and \texttt{recover\_index} verify the binary indexing and recovery. The permutation \texttt{indexed\_swap} gives \texttt{transcript\_balance}. Theorems \texttt{address\_orthogonal}, \texttt{address\_degree}, \texttt{adaptive\_balance} and \texttt{threshold\_power} check the polynomial, probe and exponent bounds.
 
 On assignments, \texttt{fixed\_unique} excludes unrestricted competitors. Theorems \texttt{support\_orthogonal}, \texttt{Access.promise\_sign} and \texttt{linear\_promise\_degrees} give the sign and approximation bounds. The finite reserve, failure count and erasure guarantee are proved in \texttt{Access.every\_restriction}, \texttt{Access.many\_failures} and \texttt{Access.erasure}.
+For exact values, \texttt{rail\_seed}, \texttt{Rails.step\_slots} and \texttt{andLift\_exact} give the initial promise, the restriction and the exact multiplier. Theorems \texttt{rail\_iteration} and \texttt{linear\_exact\_degree} give the width comparison. The larger reserve is checked in \texttt{Access.exact\_restriction}, \texttt{Access.exact\_failures} and \texttt{Access.exact\_erasure}.
 
 The communication applications of Theorem~2$''$ and the separate logarithmic-width quantum query proposition are paper-only. Also not formalized are Proposition~\ref{pr:small}; Proposition~\ref{pr:transfer} beyond its three finite inequalities; Propositions~\ref{pr:lift} and~\ref{pr:upcc}, including the values of $M_{11}(1/8)$ and $M_{13}(1/8)$; Proposition~\ref{pr:unb}(3); the lower bound $\Omega(\min(k,1+\log m))$ of Proposition~\ref{pr:slice} together with its consequence $b(\mathrm{SLICE}_{2m-1})=\Omega(1+\log m)$; and the application of Theorem~\ref{th:slice} to total OR using the external small-error theorem.
 
