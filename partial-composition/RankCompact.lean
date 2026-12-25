@@ -46,12 +46,12 @@ theorem table_lookup (v : Valid N) (s r : ℕ) (hs : s < 2^labels N)
 /-- This version of the lookup needs only the matrix, not the greedy construction
     or a stored list of patterns. -/
 def Table.half (T : Table N) (j : Group N) (old rank : ℕ) : Bool :=
-  (T.lookup ((old+1) % 2^labels N) (rank % 2^(groups N-labels N))).testBit j.val
+  (T.lookup (old % 2^labels N) (rank % 2^(groups N-labels N))).testBit j.val
 
 theorem compact_half (v : Valid N) : (table v).half = LocalRead.halfBit v := by
   funext j old rank
   rw [Table.half, table_lookup v _ _ (Nat.mod_lt _ (by positivity)) (Nat.mod_lt _ (by positivity))]
-  let s := Fin.ofNat (2^labels N) (old+1)
+  let s := Fin.ofNat (2^labels N) old
   let r := Fin.ofNat (2^(groups N-labels N)) rank
   change (bucket v s.val r.val).testBit j.val = _
   unfold bucket

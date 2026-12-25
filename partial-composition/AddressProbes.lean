@@ -34,18 +34,22 @@ theorem Probes.degree {large : 16 ≤ depth N} {f : Index N → Bool} (h : Probe
     rw [eq]
     exact Deg.sum S _ (fun a _ => (ih a).mul (Deg.var (j,a)))
 
-/-- Exactly half of all records are classified correctly, not just at most half. -/
-theorem adaptive_balance {large : 16 ≤ depth N} {f : Index N → Bool}
-    (h : Probes large d f) (small : d < threshold N) :
+theorem balance_of_orthogonal (large : 16 ≤ depth N) (f : Index N → Bool)
+    (ortho : ∑ i, sgn (emitTerm N large i).1 * sgn (f i) = 0) :
     2 * #{i | (emitTerm N large i).1 = f i} = termCount N (plan N) := by
-  have ortho := address_orthogonal large (Prod.fst : Position N × ℕ → Position N)
-    (fun r a => if a = r.2 then 1 else 0) h.degree small
   have pair (a b : Bool) : sgn a * sgn b = (if a = b then 2 else 0) - 1 := by
     cases a <;> cases b <;> norm_num [sgn]
   simp_rw [pair] at ortho
   rw [sum_sub_distrib, ← sum_filter, sum_const, sum_const, nsmul_eq_mul, nsmul_eq_mul,
     sub_eq_zero, card_univ, Fintype.card_fin, mul_one, mul_comm] at ortho
   exact_mod_cast ortho
+
+/-- Exactly half of all records are classified correctly, not just at most half. -/
+theorem adaptive_balance {large : 16 ≤ depth N} {f : Index N → Bool}
+    (h : Probes large d f) (small : d < threshold N) :
+    2 * #{i | (emitTerm N large i).1 = f i} = termCount N (plan N) :=
+  balance_of_orthogonal large f (address_orthogonal large (Prod.fst : Position N × ℕ → Position N)
+    (fun r a => if a = r.2 then 1 else 0) h.degree small)
 
 /-- With `w = k^h`, the bound is at least `w^(1-1/r)` as soon as `k ≥ 4^r`. -/
 theorem threshold_power (large : 16 ≤ depth N) {r : ℕ} (pos : 0 < r) (big : 4^r ≤ groups N) :

@@ -24,7 +24,7 @@ structure Valid (N : ℕ) : Prop where
   count : ∀ s, Fintype.card {b // reader N b = s} * 2^labels N = 2^groups N
 
 def symbol (v : Valid N) (t : ℕ) (i : ℕ) (d : Digit N t) (j : Group N) : Letter t :=
-  let s := Fin.ofNat (2^labels N) (i+1)
+  let s := Fin.ofNat (2^labels N) i
   let b := selectPattern (reader N) s (v.count s) v.le d.1
   (halves t).symm (b.val j, d.2 j)
 
@@ -65,9 +65,6 @@ def pad (old : Access N l P) (le : n ≤ N) : Access N l (P.pad le) :=
 private theorem picked {t : ℕ} {S : Slot N t} (ready : Ready S)
     (le : labels N ≤ groups N) (v : Valid N) (i : Fin n) (d : Digit N t) (j : Group N) :
     ((directory ready).pick le (name N (some i) ()) d).val j = symbol v t i.val d j := by
-  have h : name N (some i) () = Fin.ofNat (2^labels N) (i.val+1) := by
-    simp [name, Printed.digits, Printed.index]
-  rw [h]
   rfl
 
 def step {t : ℕ} {Q : Printed (inputs N l)} (old : Access N l Q)

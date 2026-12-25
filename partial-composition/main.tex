@@ -371,7 +371,7 @@ $2\operatorname{arctanh}\sqrt{a_0}\le2\sqrt{a_0}(1+a_0/(3(1-a_0)))\le3\sqrt{a_0}
 Thus the functional $\mu-\mu_s$ on degree-$D$ cube functions has sup-dual norm at most $\delta$. Extend it by Hahn--Banach with that bound and take its representing vector $u_s$. The last identity follows from the uncorrected low moments.
 
 \medskip\noindent\textbf{Transferring sparse hardness.}
-Use $(\theta,d)$-hardness as in Theorem~2$'$, with positive integer parameters; a weight bound above the dimension simply includes the whole cube. Suppose the old list uses $I$ bits with $I+1\le2^m$. Label the dummy symbol $\bot$ and the bits $1,\ldots,I$ by the binary expansions of $0,\ldots,I$, respectively, writing $s_i$ for a label. Use $\theta$ slots. Replace each occurrence of literal $x_i$ by a choice of a slot $r$ and $a\in[q]^k$ with $s(a)=s_i$, contributing
+Use $(\theta,d)$-hardness as in Theorem~2$'$, with positive integer parameters; a weight bound above the dimension simply includes the whole cube. Suppose the old list uses $I$ bits with $I+1\le2^m$. Give each bit its zero-based address as its $m$-bit label $s_i$, and assign the first unused label $I$ to the dummy $\bot$. The transfer needs only distinct labels. This choice matters for the affine structure below: reserving zero instead and adding one to each real address can introduce carries and changes the promise. Use $\theta$ slots. Replace each occurrence of literal $x_i$ by a choice of a slot $r$ and $a\in[q]^k$ with $s(a)=s_i$, contributing
 \[
  \bigwedge_{\ell=1}^k x_{r,\ell,a_\ell}.
 \]
@@ -385,7 +385,7 @@ Suppose a polynomial $P$ of degree $L<d'$ violates this. Shuffle the packed labe
 
 On the old inputs of weight at most $\theta$ this average agrees with a polynomial $A$ of degree at most $\lfloor L/D\rfloor$. Indeed, for a monomial only slots of individual degree greater than $D$ can retain label dependence. For the $r\le\lfloor L/D\rfloor$ such slots one averages a product of $r$ label functions over ordered draws of distinct \emph{positions} from the packed slots. For a single function $f$ the unrestricted sum is
 \[
- \theta f(\bot)+\sum_{i=1}^I x_i(f(i)-f(\bot)).
+ \theta f(s_{\bot})+\sum_{i=1}^I x_i(f(s_i)-f(s_{\bot})).
 \]
 Inclusion--exclusion on pairwise coincidences of positions gives products of at most $r$ such linear sums, multiplying the functions within each class forced equal. Divide by the number $(\theta)_r$ of ordered draws, nonzero since $r\le\theta$. This works with repeated dummies and also for $r=0$.
 
@@ -457,6 +457,9 @@ To see this, consider any equal-length lists of distinct $k$-bit words in increa
 
 Thus $B$ is a linear bijection on $k$ bits. Saving its values on the $m$ label and $k-m$ rank unit vectors takes $k^2$ bits for all stages together. The original scan can retain just these entries. Equivalently, eliminate the columns of $H$ from least to most significant, keeping each independent column. The remaining coordinates, in increasing significance, are the rank bits: at the highest coordinate where two solutions differ, the column must depend on lower ones. Hence the free bits determine order, and solving for the pivot bits gives this same directory.
 
+\medskip\noindent\textbf{Shared bit expansion.}
+With the directory available, a fixed wiring for $N$ generates the \emph{whole} ordered term with at most $2wk$ two-input ANDs and $2wk$ two-input XORs. Keep each previous vector of addresses once. For each new occurrence take the dot product of the corresponding row of the directory with the parent's zero-padded address and the pattern rank. Starting at zero uses $k$ ANDs and $k$ XORs even counting zero coefficients. The low symbol bits come straight from the index, followed in increasing significance by the dot product, the fixed group number and the slot field. These are wires, as is the color. Thus the number of AND--XOR pairs is exactly $k\sum_{j=1}^h k^j$ for this implementation. This counts the data operations, not construction of the matrix or the wiring.
+
 \medskip\noindent\textbf{Parallel decoding.}
 For each fixed position, any fixed Boolean predicate of its address has a polynomial-size depth-three formula on the index, with negations only at the inputs. The color is already the leading bit. The point is that the only part of the new address not given by its slot, group and within-half digit is \emph{one bit}: the half chosen by the lookup.
 
@@ -493,15 +496,19 @@ For the very list of Theorem~2$''$, the records are distinct. There are exactly 
 \[
  D_*=(k/4)^h=w/4^h=w^{1-o(1)}.
 \]
-On a uniform record, any deterministic adaptive predictor making fewer than $D_*$ probes is correct exactly half the time. More generally the signed color is orthogonal to every polynomial of degree below $D_*$ in arbitrary real features of individual addresses. Thus even strict sign representation on the records requires degree at least $D_*$.
+In binary, the ordered record is an injective affine function of the $L$ index bits. Let $T$ be the least number of fixed positions determining the color. Then $D_*\le T\le w$. On a uniform record every deterministic adaptive predictor making fewer than $T$ probes is correct exactly half the time. The signed color is orthogonal to every polynomial of degree below $T$ in arbitrary real features of individual addresses. Its strict sign degree and exact degree in address indicators are both $T$.
 \end{termview}
 
 \begin{proof}
 All slot counts and digit radices are powers of two. The indexing above therefore splits $L$ independent fair bits into the seed and fixed-length fields, with no rejection. The last stage contributes at least $31w$ bits, and the candidate bound gives the upper limit. In each consecutive block of $k$ addresses read the slot and the $k$ symbols. Their half bits determine the syndrome and thus the old address. They also determine the pattern number in that bucket; the symbols give the within-half digits. Repeating recovers the entire index. This does not assert distinctness after sorting the addresses or collapsing repetitions.
 
+At a fixed position, each new address concatenates the slot, a fixed group number, one bit of $B(s,r)$ and the within-half digit. All fields have dyadic ranges. The label $s$ is the preceding address padded with zeros. Starting from the seed, linearity of the directory therefore makes every address bit affine in the index.
+
+Fix a set of positions. If it does not determine the color, two indices $x,y$ of opposite colors agree there. Translation by $x\oplus y$ preserves those positions on \emph{every} record by affineness and reverses the leading bit. Otherwise the color is an affine function on the projected image, since any three projected records and their bitwise XOR have the same relation among their colors. In particular every transcript on fewer than $T$ positions is balanced. This includes each leaf of an adaptive tree of depth below $T$. Every monomial of degree below $T$ in single-address features also depends on fewer than $T$ positions, so its signed sum vanishes. Strict sign agreement would give a positive sum. Conversely take a determining set of size $T$ and sum the indicators of its realized transcripts weighted by their signs. Each indicator is a product of $T$ single-address indicators, giving the matching exact upper bound.
+
 Mark any inspected leaves of the expansion tree. Working upwards, mark a parent if at least $k/4$ children are marked. If the root stays unmarked there is a permutation of list indices reversing the color while preserving every inspected address. To see this, flip the seed and proceed downwards, keeping the addresses of marked nodes unchanged. At a marked parent copy its expansion digit. At any other parent keep its slot and within-half digits. Match patterns for the old and new parent labels bijectively, agreeing on the marked children. Such a matching exists: for each prescription on fewer than $k/4$ groups the two buckets have equal counts, by the character calculation above applied to binary patterns. Fix a matching for each label pair. Each step is invertible given the preceding choices, proving the permutation claim.
 
-Marking the root requires at least $(k/4)^h$ leaves. Thus each prescription on fewer positions has equal counts of the two colors. This applies to each leaf of an adaptive decision tree, since the path fixes just such a prescription. Each monomial of degree below $D_*$ also depends on fewer than $D_*$ positions, so its signed sum is zero. Strict sign agreement would make that sum for the polynomial positive. Finally $D_*^r\ge w^{r-1}$ whenever $4^r\le k$, and $k$ tends to infinity.
+Marking the root requires at least $(k/4)^h$ leaves. Thus no smaller set determines the color, giving $T\ge D_*$. Finally $D_*^r\ge w^{r-1}$ whenever $4^r\le k$, and $k$ tends to infinity.
 \end{proof}
 
 \subsection*{Sign degree on legal assignments}
@@ -1499,6 +1506,8 @@ through the Chebyshev construction above.
 For the bit-query model, \texttt{Quantum.query\_bounds} proves $b(f)\le2Q(f)$ and $Q(f)\le N$ by the amplitude argument and a reversible readout. The theorem \texttt{Quantum.indicator\_extension} proves the comparison by relabeling. The joint theorem \texttt{explicit\_linear} includes the query bounds for the promise and both numerical output ports.
 
 For ordered terms, \texttt{index\_length}, \texttt{bitIndex\_seed} and \texttt{recover\_index} verify the binary indexing and recovery. The permutation \texttt{indexed\_swap} gives \texttt{transcript\_balance}. Theorems \texttt{address\_orthogonal}, \texttt{address\_degree}, \texttt{adaptive\_balance} and \texttt{threshold\_power} check the polynomial, probe and exponent bounds.
+The bit implementation uses \texttt{rowBit\_spec} for the charged dot product and \texttt{finish\_bit} for concatenation. The theorem \texttt{LocalRead.shared\_expansion} checks the complete vector, color and operation count against \texttt{emitTerm}.
+In \texttt{LocalRead}, \texttt{record\_affine} checks ternary XOR on the actual records. Theorems \texttt{projection\_dichotomy}, \texttt{unrecovered\_balance}, \texttt{exact\_or\_balanced}, \texttt{unrecovered\_orthogonal}, \texttt{sign\_recovers}, \texttt{degree\_iff} and \texttt{recovery\_range} check the threshold statements at every budget.
 
 On assignments, \texttt{fixed\_unique} excludes unrestricted competitors. Theorems \texttt{support\_orthogonal}, \texttt{Access.promise\_sign} and \texttt{linear\_promise\_degrees} give the sign and approximation bounds. The finite reserve, failure count and erasure guarantee are proved in \texttt{Access.every\_restriction}, \texttt{Access.many\_failures} and \texttt{Access.erasure}.
 For high precision, \texttt{rail\_seed} and \texttt{Rails.step\_slots} give the initial promise and the restriction. The signed-measure lemma \texttt{Unbounded.precision\_lower} and \texttt{allBits\_precision} give \texttt{andLift\_precision}. Theorems \texttt{rail\_iteration} and \texttt{linear\_exact\_degree} give the width comparison for $0\le\epsilon<2^{-3w}$. The larger reserve is checked in \texttt{Access.exact\_restriction}, \texttt{Access.exact\_failures} and \texttt{Access.exact\_erasure}.

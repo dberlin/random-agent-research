@@ -45,8 +45,8 @@ theorem fixed_unique (large : 16 ≤ depth N) (v : Valid N) {l : List ℕ} (fit 
         have hr := slotAt_injective N l ((hs.trans (hc.2 r)).symm.trans slot)
         subst r
         exact hm
-      exact ⟨q, (recover_digit v (lt_of_le_of_lt (key_lt v l d.1 p) room)
-        (lt_of_le_of_lt (key_lt v l c.1 q) room) (d := (d.2 p).2) (d' := (c.2 q).2)
+      exact ⟨q, (recover_digit v ((key_lt v l d.1 p).trans room)
+        ((key_lt v l c.1 q).trans room) (d := (d.2 p).2) (d' := (c.2 q).2)
         (fun j => (project_match v (same j)).2.2)).1, same⟩
     have old : d.1 = c.1 := ih fit.tail.1 chain.tail hc.1 d.1 fun p => by
       obtain ⟨q,h,_⟩ := align p

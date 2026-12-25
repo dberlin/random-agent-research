@@ -46,5 +46,7 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "BlockPadding", "ProductCharge", "HarmonicLower", "LinearOuter",
   "PathWindow", "PathFields", "PathOffsets", "PathCharge", "PathDecode", "PathAccess",
   "PathTests", "PathBranch", "PathSizes", "PathCircuit", "PathHistory",
-  "RankPairs", "RankOrder", "RankParity", "RankBucket", "RankMatrix", "RankCompact"]
+  "RankPairs", "RankOrder", "RankParity", "RankBucket", "RankMatrix", "RankCompact",
+  "AffineFields", "AffinePack", "AffinePrivacy", "AffineRecord", "AffineThreshold",
+  "BitRow", "BitLayout", "BitExpansion"]
 leanOptions = { warningAsError = true }

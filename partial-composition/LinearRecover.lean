@@ -17,9 +17,9 @@ theorem key_lt (v : Valid N) (l : List ℕ) (c : Choices N l) (p : Place N l) :
 /-- The half bits reveal the parent label and the chosen pattern. The
     remaining bits of the letters reveal the within-half digits. -/
 theorem recover_digit (v : Valid N) {i i' : ℕ} {d d' : Digit N t}
-    (hi : i + 1 < 2^labels N) (hi' : i' + 1 < 2^labels N)
+    (hi : i < 2^labels N) (hi' : i' < 2^labels N)
     (eq : ∀ j, symbol v t i d j = symbol v t i' d' j) : i = i' ∧ d = d' := by
-  let s (n : ℕ) := Fin.ofNat (2^labels N) (n+1)
+  let s (n : ℕ) := Fin.ofNat (2^labels N) n
   let pat (n : ℕ) := selectPattern (reader N) (s n) (v.count _) v.le
   have both (j : Group N) : ((pat i d.1).val j, d.2 j) = ((pat i' d'.1).val j, d'.2 j) :=
     (halves t).symm.injective (eq j)
@@ -28,9 +28,8 @@ theorem recover_digit (v : Valid N) {i i' : ℕ} {d d' : Digit N t}
     ((congrArg (reader N) bits).trans (pat i' d'.1).property)
   have val : i = i' := by
     have h := congrArg Fin.val labelsEq
-    change (i+1) % 2^labels N = (i'+1) % 2^labels N at h
-    rw [Nat.mod_eq_of_lt hi, Nat.mod_eq_of_lt hi'] at h
-    exact Nat.succ.inj h
+    change i % 2^labels N = i' % 2^labels N at h
+    rwa [Nat.mod_eq_of_lt hi, Nat.mod_eq_of_lt hi'] at h
   subst i'
   exact ⟨rfl, Prod.ext ((pat i).injective (Subtype.ext bits))
     (funext fun j => congrArg Prod.snd (both j))⟩
@@ -53,7 +52,7 @@ theorem recover_choices (large : 16 ≤ depth N) (v : Valid N) (fit : Fits N l)
           (((b p).1,()),j,symbol v t (keyAt v l d p) (b p).2 j) :=
         (flatten N t (weight (bits N) l)).injective (Fin.ext (congrFun eq (p,j)))
       obtain ⟨old,digit⟩ := recover_digit v
-        (lt_of_le_of_lt (key_lt v l c p) room) (lt_of_le_of_lt (key_lt v l d p) room)
+        ((key_lt v l c p).trans room) ((key_lt v l d p).trans room)
         (d:=(a p).2) (d':=(b p).2) (fun j => congrArg (fun z => z.2.2) (parts j))
       let j : Group N := ⟨0,by unfold groups; positivity⟩
       exact ⟨old, Prod.ext (congrArg (fun z => z.1.1) (parts j)) digit⟩

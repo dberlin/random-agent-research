@@ -13,14 +13,14 @@ noncomputable def accepted (v : Valid N) (l : List ℕ) (x : ℕ → Bool) (b : 
     a letter in the prescribed half of each group. -/
 def project (N t : ℕ) (l : List ℕ) (x : ℕ → Bool) (i : ℕ) : Bool :=
   decide (∃ r : Fin (weight (bits N) l), ∃ b : Group N → Bool,
-    reader N b = Fin.ofNat (2^labels N) (i+1) ∧ ∀ j : Group N, ∃ a : Letter t,
+    reader N b = Fin.ofNat (2^labels N) i ∧ ∀ j : Group N, ∃ a : Letter t,
       (halves t a).1 = b j ∧ x (flatten N t (weight (bits N) l) ((r,()),j,a)).val = true)
 
 private theorem project_iff (v : Valid N) (t : ℕ) (l : List ℕ) (x : ℕ → Bool) (i : ℕ) :
     project N t l x i = true ↔ ∃ d : Fin (weight (bits N) l) × Digit N t,
       ∀ j : Group N, x (flatten N t (weight (bits N) l)
         ((d.1,()),j,symbol v t i d.2 j)).val = true := by
-  let s := Fin.ofNat (2^labels N) (i+1)
+  let s := Fin.ofNat (2^labels N) i
   let e := selectPattern (reader N) s (v.count s) v.le
   rw [project, decide_eq_true_eq]
   constructor

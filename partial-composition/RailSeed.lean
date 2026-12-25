@@ -12,7 +12,7 @@ variable {N t : ℕ}
 private abbrev SeedIndex (N : ℕ) := Bool × Fin (2^(groups N - labels N))
 
 private def seedPattern (v : Valid N) (r : SeedIndex N) : Group N → Bool :=
-  let s := Fin.ofNat (2^labels N) (r.1.toNat + 1)
+  let s := Fin.ofNat (2^labels N) r.1.toNat
   (selectPattern (reader N) s (v.count s) v.le r.2).val
 
 private def halfStart (t : ℕ) : Fin (Fintype.card (Letter t) / 2) :=
@@ -59,7 +59,7 @@ private theorem seed_unique (large : 16 ≤ depth N) (v : Valid N) (r : SeedInde
     exact congrArg (fun a => a.2.2) parts
   have room := label_room (l:=[]) large (by simp [Fits]) (by simp)
   obtain ⟨old,digit⟩ := recover_digit v
-    (lt_of_le_of_lt (key_lt v [] d.1 ()) room) (lt_of_le_of_lt (key_lt v [] c.1 ()) room)
+    ((key_lt v [] d.1 ()).trans room) ((key_lt v [] c.1 ()).trans room)
     (d := (d.2 ()).2) (d' := (c.2 ()).2) same
   refine Prod.ext (recover_choices large v (l:=[]) (by simp [Fits]) (by simp)
     (funext fun ⟨⟩ => old)) ?_

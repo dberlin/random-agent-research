@@ -37,15 +37,20 @@ abbrev Slot (N t : ℕ) :=
 
 variable {N t i r : ℕ}
 
+/-- Keep real addresses unchanged as binary vectors. The first unused label
+    denotes the dummy, so no carry is introduced on a real address. -/
 def name (N : ℕ) (i : Option (Fin r)) (_ : Unit) : Label N :=
-  Printed.digits (2^labels N) 1 i 0
+  Fin.ofNat (2^labels N) (i.elim r Fin.val)
 
 theorem name_injective (room : i < 2^labels N) : Function.Injective (name (r:=i) N) := by
   intro x y h
-  apply Printed.injective_digits (k:=1) (m:=2^labels N) (by simpa using room)
-  funext j
-  have hj : j = 0 := Subsingleton.elim _ _
-  rw [hj]; exact congrFun h ()
+  have bound (z : Option (Fin i)) : z.elim i Fin.val < 2^labels N := by
+    cases z with
+    | none => exact room
+    | some j => exact j.isLt.trans room
+  have e := congrArg Fin.val (congrFun h ())
+  simp only [name, Fin.val_ofNat, Nat.mod_eq_of_lt (bound _)] at e
+  cases x <;> cases y <;> simp [Option.elim, Fin.ext_iff] at e ⊢ <;> omega
 
 def flatten (N t r : ℕ) : Family.Bits (Fin r) Unit (Group N) (Letter t) ≃
     Fin (r * (groups N * alphabet t)) :=

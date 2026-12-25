@@ -58,8 +58,8 @@ theorem Rails.step_slots {N t : ℕ} {l : List ℕ} {A : Type} [Fintype A] {v : 
         symbol v t (r.wire i) digit j ∧ x (i,j) = true := by
       obtain ⟨k,sk,h⟩ := parts j
       exact slot.injective (sk.symm.trans si) ▸ h
-    obtain ⟨addr,dig⟩ := recover_digit v (lt_of_le_of_lt (key_lt v l d p) room)
-      (lt_of_le_of_lt (r.bound i) room) (d := (u p).2) (d' := digit) (fun j => (row j).1)
+    obtain ⟨addr,dig⟩ := recover_digit v ((key_lt v l d p).trans room)
+      ((r.bound i).trans room) (d := (u p).2) (d' := digit) (fun j => (row j).1)
     exact ⟨i, addr, (all_on i).mpr (fun j => (row j).2), Prod.ext si dig⟩
   have dc := uniq d fun p => by
     obtain ⟨i,e,h,_⟩ := read p

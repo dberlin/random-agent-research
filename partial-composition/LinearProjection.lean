@@ -25,8 +25,8 @@ private theorem restricted_count (s : Label N) (J : Finset (Group N)) (z : J →
 theorem digit_swap (large : 16 ≤ depth N) (v : Valid N) (i i' : ℕ)
     (J : Finset (Group N)) (small : J.card < groups N / 4) :
     ∃ e : Equiv.Perm (Digit N t), ∀ d j, j ∈ J → symbol v t i' (e d) j = symbol v t i d j := by
-  let s := Fin.ofNat (2^labels N) (i+1)
-  let u := Fin.ofNat (2^labels N) (i'+1)
+  let s := Fin.ofNat (2^labels N) i
+  let u := Fin.ofNat (2^labels N) i'
   let obs (a : Label N) (b : {b // reader N b = a}) (j : J) := b.val j.val
   have counts (z : J → Bool) : Nat.card {b // obs s b = z} = Nat.card {b // obs u b = z} := by
     unfold obs

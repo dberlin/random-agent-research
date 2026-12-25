@@ -10,7 +10,7 @@ variable {N t : ℕ} {l : List ℕ}
 
 /-- The only bit passed from a directory lookup to the new address. -/
 def halfBit (v : Valid N) (j : Group N) (old rank : ℕ) : Bool :=
-  let s := Fin.ofNat (2^labels N) (old+1)
+  let s := Fin.ofNat (2^labels N) old
   let pat := selectPattern (reader N) s (v.count s) v.le (Fin.ofNat _ rank)
   pat.val j
 

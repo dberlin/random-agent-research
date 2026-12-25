@@ -29,7 +29,7 @@ def middle (z : Pattern N r) (y : Row N r) : Bool :=
   decide ((z.1, y.2.1, z.2 y.2.1) = y)
 
 def last (j : Fin i) (z : Pattern N r) : Bool :=
-  decide (reader N z.2 = Fin.ofNat (2^labels N) (j.val + 1))
+  decide (reader N z.2 = Fin.ofNat (2^labels N) j.val)
 
 def stage (N t r : ℕ) (tail : Net (Fin i)) : Net (Fin (r * (groups N * alphabet t))) :=
   Net.layer false (rows N r) (first N t r)
