@@ -346,18 +346,15 @@ theorem sign_lower (f : Promise (Cube ι)) (g : Promise (Cube κ)) (e : 0≤ε) 
 
 /-- Signed inner halves need not be positive. Their combined variation is at
 most `2/δ`, and each already costs at least one. -/
-theorem precision_lower (f : Promise (Cube ι)) (g : Promise (Cube κ)) {α δ L : ℝ}
-    (outer : 0 ≤ α) (inner : 0 < δ) (price : 2 ≤ δ * (L+1))
-    (e : 0 ≤ ε) (cost : ε * L ^ Fintype.card ι ≤ α) :
-    udeg (ordinary ι) f α * udeg (ordinary κ) g δ ≤
-      udeg (blocks fun _ : ι => κ) (composition f fun _ => g) ε := by
-  set b := udeg (ordinary κ) g δ
-  rcases Nat.eq_zero_or_pos b with hb|hb
-  · rw [hb,mul_zero]; exact Nat.zero_le _
-  obtain ⟨χ,sχ,oχ,cχ⟩ := dual_of_lt (d:=b-1) (ordinary κ) g inner.le (by omega)
+theorem priced_halves (g : Promise (Cube κ)) {δ L : ℝ} {b : ℕ}
+    (inner : 0 < δ) (price : 2 ≤ δ * (L+1)) (hb : b < udeg (ordinary κ) g δ) :
+    ∃ φ : Bool → Cube κ → ℝ, (∀ β,∑ y,φ β y=1) ∧
+      (∀ m,Deg (ordinary κ).coord b m → ∑ y,φ true y*m y=∑ y,φ false y*m y) ∧
+      (∀ β y,φ β y≠0 → g y=some β) ∧ ∀ β, (∑ y,|φ β y|) ≤ L := by
+  obtain ⟨χ,sχ,oχ,cχ⟩ := dual_of_lt (ordinary κ) g inner.le hb
   have pos := lt_of_le_of_lt (by positivity) cχ
-  obtain ⟨φ,one,hφ,supp,_,mass⟩ := halves g χ (b-1) sχ oχ pos
-  apply transfer_lower f g e cost outer hb φ one hφ supp
+  obtain ⟨φ,one,hφ,supp,_,mass⟩ := halves g χ b sχ oχ pos
+  refine ⟨φ,one,hφ,supp,?_⟩
   have lower (β) : 1 ≤ ∑ y,|φ β y| := by
     simpa only [one,abs_one] using abs_sum_le_sum_abs (fun y => φ β y) univ
   have both : (∑ y,|φ true y|) + ∑ y,|φ false y| ≤ L+1 := by
@@ -370,6 +367,19 @@ theorem precision_lower (f : Promise (Cube ι)) (g : Promise (Cube κ)) {α δ L
   intro β
   cases β <;> linarith [lower true,lower false]
 
+theorem precision_lower (f : Promise (Cube ι)) (g : Promise (Cube κ)) {α δ L : ℝ}
+    (outer : 0 ≤ α) (inner : 0 < δ) (price : 2 ≤ δ * (L+1))
+    (e : 0 ≤ ε) (cost : ε * L ^ Fintype.card ι ≤ α) :
+    udeg (ordinary ι) f α * udeg (ordinary κ) g δ ≤
+      udeg (blocks fun _ : ι => κ) (composition f fun _ => g) ε := by
+  set b := udeg (ordinary κ) g δ
+  rcases Nat.eq_zero_or_pos b with hb|hb
+  · rw [hb,mul_zero]; exact Nat.zero_le _
+  obtain ⟨φ,one,hφ,supp,cap⟩ := priced_halves g (b:=b-1) inner price (by omega)
+  exact transfer_lower f g e cost outer hb φ one hφ supp cap
+
+#check priced_halves
+#print axioms priced_halves
 #check precision_lower
 #print axioms precision_lower
 

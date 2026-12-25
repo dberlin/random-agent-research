@@ -13,6 +13,7 @@
 \newtheorem*{promview}{Corollary (sign degree after erasures)}
 \newtheorem*{exactview}{Corollary (high precision after erasures)}
 \newtheorem*{signedtransfer}{Lemma (composition at high precision)}
+\newtheorem*{linearouter}{Theorem (linear promise-only outer degree)}
 \newtheorem*{queryonly}{Proposition (linear quantum query complexity)}
 \newtheorem*{linearlift}{Corollary (lifting Theorem 2$''$)}
 \newtheorem*{thmweighted}{Theorem 1$'$ (unequal costs on symmetric promises)}
@@ -28,7 +29,9 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)b(g))$, where $b$ is constant-error approximate degree with a bound on the entire Boolean cube. For the upper bound we approximate a coordinatewise smooth rounding of a degree-$d$ polynomial to constant error in degree $O(d)$, uniformly on the whole real cube. For the lower bound we compress the spectral construction of Pednekar and Podder to the two legal output sets. A signed extension of the low-degree moments permits this compression with constant loss. As an application, for each $\epsilon>0$ we obtain partial functions of bounded approximate degree $\Omega(n^{1-\epsilon})$ with a unique constant-width certificate on every legal input, for both outputs. Without the global bound these functions have constant exact degree on the promise. Lifted by Sherstov's pattern matrix method, they give communication problems with unambiguous nondeterministic complexity $O(\log n)$ for both outputs and bounded-error quantum communication complexity $\Omega(n^{1-\epsilon})$. Allowing width $w=\exp(O((\log\log n)^2))$, we obtain linear bounded approximate degree and linear quantum communication complexity, with unambiguous cost $O(w)$. Both output indicators extend to total functions of linear approximate degree computed by polynomial-size monotone circuits of depth $O(\log\log n)$. When the global bound is dropped, exact degree on the promise composes multiplicatively, but the approximate degree of a composition is not bounded by any function of the degrees of its factors. For the two central layers on $2m-1$ bits, however, the composition degree is within a factor of three of the inner degree at error $1/(6m)$.
+For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)b(g))$, where $b$ is constant-error approximate degree with a bound on the entire Boolean cube. For the upper bound we approximate a coordinatewise smooth rounding of a degree-$d$ polynomial to constant error in degree $O(d)$, uniformly on the whole real cube. For the lower bound we compress the spectral construction of Pednekar and Podder to the two legal output sets. A signed extension of the low-degree moments permits this compression with constant loss. As an application, for each $\epsilon>0$ we obtain partial functions of bounded approximate degree $\Omega(n^{1-\epsilon})$ with a unique constant-width certificate on every legal input, for both outputs. Without the global bound these functions have constant exact degree on the promise. Lifted by Sherstov's pattern matrix method, they give communication problems with unambiguous nondeterministic complexity $O(\log n)$ for both outputs and bounded-error quantum communication complexity $\Omega(n^{1-\epsilon})$. Allowing width $w=\exp(O((\log\log n)^2))$, we obtain linear bounded approximate degree and linear quantum communication complexity, with unambiguous cost $O(w)$. Both output indicators extend to total functions of linear approximate degree computed by polynomial-size monotone circuits of depth $O(\log\log n)$.
+
+Without a global bound, exact degree on the promise composes multiplicatively. Constant-error degree $u$ need not even be bounded under composition by a function of the two degrees. Nevertheless, if $u(f)$ is linear in the outer input length, then $u(f\circ g)=\Theta(u(f)u(g))$ for arbitrary partial $g$. For the two central layers on $2m-1$ bits the composition degree is within a factor of three of the inner degree at error $1/(6m)$.
 For unequal positive inner costs $w_i=b(g_i)$ and arbitrary partial $f$ on $n$ bits, we bound the composition degree by $O(b_w(f)\log\log(4+n))$, where $b_w$ charges each monomial the sum of its variable costs. The loss is constant for a bounded joint profile across cost scales. The doubly logarithmic loss is necessary for a common tensor product of linear rounding maps, not known to be necessary for composition. On complete Hamming layers with arbitrary labels the hardest pair of oppositely labeled layers determines the degree up to absolute factors. The same formula gives the sharp cost of robust approximation with a separate margin in each coordinate, even with square certificates for both bounds. Both composition bounds allow wildcards.
 For independent signs we also determine the critical weighted Fourier degree for approximation in $\ell_1$, and characterize the Gaussian transition under an infinitesimality hypothesis. Requiring mass one doubles the limiting error; requiring nonnegativity does not change it.
 \end{abstract}
@@ -703,7 +706,38 @@ For the last claim let $|p-g|\le1/\sqrt3$ on $\dom g$. Then $gp/(1+1/\sqrt3)\in[
 
 The constant in part~(2) cannot be raised to one. Let $f$ be the anti-diagonal function above and $g=\mathrm{OR}_2$, which is $-1$ only at the all-ones input. Write $|x|$ for the number of coordinates of $x$ equal to $-1$. The linear polynomial $\frac23(|x|-|y|)$ has error exactly $1/3$ on all six legal inputs, so $u(f\circ g)=1$. On the other hand $u(\mathrm{OR}_2)=2$: the levels $0,1,2$ with weights $-1,2,-1$, spread uniformly within each level, give a dual orthogonal to $\mathcal P_1$ with correlation $2$ and norm $4$. Thus $u(f\circ g)=1<2=u(g)$.
 
-The next proposition shows that part~(1) fails with $u(f)$ in place of $b(f)$: the upper bound needs the global bound on the outer function.
+The following proof adapts Sherstov's error correction \cite[Lemma 3.1 and Theorem 6.1]{direct}. We split the inner dual by the \emph{actual output}, not by its sign. The resulting rows are signed, but the correction never puts any mass on an illegal outer string. This distinction matters when the approximant can be arbitrarily large there.
+
+\begin{linearouter}
+For each fixed $K\ge1$, if $f$ has $n\le K u(f)$ inputs, then for arbitrary partial Boolean functions $f,g$,
+\[
+ u(f\circ g)=\Theta_K(u(f)u(g)).
+\]
+More generally, put $D=u(f\circ g)$, take $\eta>0$, $\delta=2/(2+\eta)$ and $b_*=u_\delta(g)>0$. For every integer $r\ge0$,
+\[
+ (1+17\eta)^n\le 2^{r+1}\quad\Longrightarrow\quad
+ u_{1/2}(f)\le\lfloor D/b_*\rfloor+r.
+\]
+\end{linearouter}
+\begin{proof}
+Take a degree-$D$ approximant $P$ of error $1/3$ on the composition promise. The high-precision lemma's normalized inner measures $\phi_\sigma$ have norm at most $1+\eta$ and agree through degree $b_*-1$. Let $\mu_\sigma$ be the normalized positive part of $\phi_\sigma$ and put $\nu_\sigma=\mu_\sigma-\phi_\sigma$. Removing the negative part and renormalizing costs twice its mass, so $\|\nu_\sigma\|_1\le\eta$. All three measures are supported on $g^{-1}(\sigma)$.
+
+For an outer string $z$, average $P$ against $\bigotimes_i\mu_{z_i}$. Expand each factor as $\phi_{z_i}+\nu_{z_i}$ and retain only the terms using $\nu$ on a set $S$ of size at most $r$. A monomial of $P$ has block degree at least $b_*$ in at most $\lfloor D/b_*\rfloor$ blocks. Outside these blocks and $S$, its average is independent of $z_i$. Thus the retained sum has degree at most $\lfloor D/b_*\rfloor+r$ in $z$.
+
+Indeed, on the support of the product of the signed rows put $y_i=-\nu_{z_i}(x_i)/\phi_{z_i}(x_i)$. The multiplier for the retained terms is $\sum_{j=0}^r(-1)^j e_j(y)$, with $e_j$ elementary symmetric. For $r\le n$ this is exactly the multilinear extension of Sherstov's $p_r(1-2y)/r!$: at a Boolean vector of weight $h$ both sides equal $\prod_{j=1}^r(j-h)/r!$.
+
+For legal $z$ the full average has error at most $1/3$, and $|P|\le4/3$ everywhere on the product of the indicated fibres. Weighting the omitted terms by $16^{|S|}$ bounds the truncation error by
+\[
+ \frac{4}{3}\,16^{-(r+1)}
+ \sum_{S\subseteq[n]}(16\eta)^{|S|}(1+\eta)^{n-|S|}
+ =\frac{4}{3}\frac{(1+17\eta)^n}{16^{r+1}}\le\frac16.
+\]
+This proves the quantitative assertion. No estimate at an illegal outer string was used.
+
+Let $a=u_{1/2}(f)$. Constant amplification gives $u(f)\le Ma$ for an absolute integer $M$. Take $r=\lfloor a/2\rfloor$ and choose $\eta>0$ with $(1+17\eta)^{2\lceil K\rceil M}\le2$. Then $n\le2\lceil K\rceil M(r+1)$, and $a b_*\le2D$. Since $\delta<1$ depends only on $K$, rescaling a $\delta$-approximant by $1/(1+\delta)$ gives margin $(1-\delta)/(1+\delta)$ on the promise. Constant amplification gives $u(g)=O_K(b_*)$, also covering $b_*=0$. The upper bound follows from Proposition~\ref{pr:unb}(1) and $b(f)\le n$; a constant or empty inner promise yields degree zero directly.
+\end{proof}
+
+The next proposition shows that Proposition~\ref{pr:unb}(1) fails with $u(f)$ in place of $b(f)$: the upper bound needs the global bound on the outer function.
 
 \begin{proposition}\label{pr:slice}
 Let $\mathrm{SLICE}_{2m-1}(z)=\sum_iz_i$ on the promise $\sum_iz_i=\pm1$ in $\mathcal C_{2m-1}$, with $m\ge1$. For $k\ge16$ let $\mathrm{PromiseGapOR}_k(x)$ be $-1$ if $|x|=0$ and $1$ if $|x|\ge\lceil3k/4\rceil$, undefined otherwise. Then $u(\mathrm{SLICE}_{2m-1})=u(\mathrm{PromiseGapOR}_k)=b(\mathrm{PromiseGapOR}_k)=1$, while
@@ -1394,6 +1428,7 @@ Independently, \texttt{Secret.extension\_transfer} and \texttt{Secret.no\_quadra
 \item \emph{Proposition~\ref{pr:transfer}.} Only the three finite inequalities are formalized: the masked Bessel bound \texttt{color\_energy}, the isolated coefficient bound \texttt{isolated\_color} and the factorial-moment estimate \texttt{isolate}. The proposition itself is not.
 \item \emph{Proposition~\ref{pr:exact}.} \texttt{Unbounded.exact\_composition} (\texttt{ExactComposition.lean}) proves $u_0(f\circ g)=u_0(f)\,u_0(g)$ for nonconstant $f,g$, with the same $g$ in every block, as stated. The duality characterization is \texttt{dual\_of\_lt} and \texttt{lt\_of\_dual}, and the product dual is \texttt{product\_orth}.
 \item \emph{Proposition~\ref{pr:unb}(1).} \texttt{Unbounded.unbounded\_upper} (\texttt{UnboundedComposition.lean}) gives one constant $C>0$ with $u(f\circ(g_i))\le C\,b(f)\max_iu(g_i)$, for arbitrary inner functions.
+\item \emph{Linear promise-only outer degree.} \texttt{Unbounded.signed\_truncation} proves the finite tradeoff using \texttt{signed\_degree} and \texttt{signed\_tail}. Theorems \texttt{promise\_boost} and \texttt{linear\_outer} give both product comparisons with a common constant depending only on the integer $K$.
 \item \emph{Proposition~\ref{pr:unb}(2).} \texttt{Unbounded.unbounded\_lower} proves, for nonconstant $f,g$ and every $\epsilon\ge0$, that $u_\epsilon(f)$, $u_{\sqrt\epsilon}(g)$ and $u_\epsilon(f)\deg_\pm(g)$ are each at most $u_\epsilon(f\circ g)$. The three parts are \texttt{outer\_lower}, \texttt{inner\_lower} and \texttt{sign\_lower}. \texttt{Unbounded.inner\_ninth} proves $u(g)\le9\,u(f\circ g)$.
 \item \emph{Proposition~\ref{pr:slice}, values and upper bound.} \texttt{Unbounded.slice\_udeg}, \texttt{gapOr\_udeg} and \texttt{gapOr\_bdeg} (\texttt{SliceGap.lean}) give $u(\mathrm{SLICE}_{2m-1})=1$ for $m\ge1$ and $u(\mathrm{PromiseGapOR}_k)=b(\mathrm{PromiseGapOR}_k)=1$ for $k\ge1$. \texttt{Unbounded.slice\_gap\_upper} gives, for $k\ge16$,
 \[
@@ -1426,5 +1461,6 @@ The communication applications of Theorem~2$''$ and the separate logarithmic-wid
 \bibitem{bs} A. Belovs and R. \v{S}palek. \href{https://arxiv.org/abs/1206.6528v2}{Adversary lower bound for the $k$-sum problem}. arXiv:1206.6528, version 2 (2012).
 \bibitem{hls} P. H{\o}yer, T. Lee and R. \v{S}palek. \href{https://arxiv.org/abs/quant-ph/0611054v2}{Negative weights make adversaries stronger}. arXiv:quant-ph/0611054, version 2 (2007).
 \bibitem{wolf} R. de Wolf. \href{https://arxiv.org/abs/0802.1816v2}{A note on quantum algorithms and the minimal degree of $\varepsilon$-error polynomials for symmetric functions}. Quantum Information and Computation 8 (2008), 943--950.
+\bibitem{direct} A. A. Sherstov. \href{https://web.cs.ucla.edu/~sherstov/pdf/qsdpt.pdf}{Strong direct product theorems for quantum communication and query complexity}. SIAM J. Comput. 41 (2012), 1122--1165.
 \end{thebibliography}
 \end{document}
