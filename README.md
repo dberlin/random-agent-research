@@ -114,6 +114,8 @@ On the original legal assignments, even strict sign representation needs degree 
 
 For every $0\le\epsilon<2^{-3w}$ the same list has [promise-only degree between $w/4$ and $w$](partial-composition/PromiseExact.lean). Below $w/4$ the absolute error exceeds $\epsilon$ on at least $2^{N-R'}$ legal inputs, where $R'=\lfloor N/(2k)\rfloor+2^{33}w=o(N)$. This stronger bound is for high precision, not sign or constant error (`linear_exact_degree`, `Access.exact_erasure`).
 
+With no bound off the promise, [constant-error approximate degree still composes multiplicatively](partial-composition/LinearOuter.lean) whenever the outer degree is linear: $n\le K u(f)$ implies $u(f\circ g)=\Theta_K(u(f)u(g))$ for arbitrary partial $f,g$. Lean proves both directions (`Unbounded.linear_outer`) and the [finite tradeoff](partial-composition/SignedRepair.lean) for smaller outer degrees. The condition concerns $u(f)$, not $b(f)$.
+
 For approximation only on the promise, `Unbounded.slice_composition` proves Theorem 16: for every inner promise $g$ and $m\ge1$, $D=u(\mathrm{SLICE}_{2m-1}\circ g)$ satisfies $u_{1/\sqrt{6m}}(g)\le D\le u_{1/(6m)}(g)\le 3D$. The resulting bound for total OR uses an external small-error theorem and is not formalized.
 
 For arbitrary promises, Theorem 1″ gives an $O(\log\log(4+n))$ loss for weighted rounding. Theorem 1‴ matches this order for a single tensor product of classwise linear maps, not for unrestricted composition. Lean checks the common price inequality (`filterPack`), not the analytic lower bound.
