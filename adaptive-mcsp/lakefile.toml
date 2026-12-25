@@ -14,6 +14,6 @@ roots = ["BlockCode", "BoxAsymptotic", "BoxBound", "BoxTheorem", "Carrier", "Cha
   "Lemma3aCorrelation", "Lemma3aGates", "MargulisExpander", "MaskList", "MaskProduct", "MaskRecover", "PartitionInversion", "PathCut", "PayloadGates",
   "PayloadGatesTable", "ReverseModel", "ScheduleExistence", "SelectorBudget", "SelectorLookup",
   "SolverModels", "SpliceBound", "SpliceModel", "SplicePower", "SplicePrune",
-  "SpliceTree", "Theorem1FixedGap", "TreeCut", "TreeSeparator", "WalkBound", "WindowBias", "WindowFiber",
+  "SpliceTree", "Theorem1FixedGap", "Theorem1GrowingGap", "TreeCut", "TreeSeparator", "WalkBound", "WindowBias", "WindowFiber",
   "WindowShift", "WindowTail", "Witness"]
 leanOptions = { warningAsError = true }
