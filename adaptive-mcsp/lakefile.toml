@@ -11,7 +11,7 @@ name = "AdaptiveMCSP"
 roots = ["BlockCode", "BoxBound", "BoxTheorem", "Carrier", "ChargedWitness",
   "ColumnHits", "ColumnHitsSeed", "ColumnJoin", "Component",
   "ComponentCount", "CylinderCount", "Gates", "HistoryBound",
-  "MaskList", "MaskProduct", "MaskRecover", "PayloadGates",
+  "MaskList", "MaskProduct", "MaskRecover", "PathCut", "PayloadGates",
   "PayloadGatesTable", "ReverseModel", "SelectorBudget", "SelectorLookup",
   "SolverModels", "SpliceBound", "SpliceModel", "SplicePower", "SplicePrune",
   "SpliceTree", "TreeSeparator", "WindowBias", "WindowFiber",
