@@ -813,20 +813,52 @@ Choose these replacements independently with probability $p$. The mean is a poly
 \end{proof}
 
 \medskip\noindent\textbf{Exact dependence on the number of slots.}
-For $b\ge1024k^3$ the strict sign degree is exactly $\min(k,2s)$. Besides the degree-$k$ interpolant we have the strict separator
+Put $D=\min(k,2s)$. For $b\ge1152D^2$ the strict sign degree is exactly $D$. Besides the degree-$k$ interpolant we have the strict separator
 \[
  \frac12-\prod_{i=1}^s\sum_{g=1}^k
  \left(\sum_{j=1}^b x_{igj}-1\right)^2 .
 \]
 Each factor is at least one on a broken slot and zero on a word. This second polynomial need not interpolate.
 
-For the lower bound retain at most $k$ slots, fixing any excess slots to zero. Negate a putative separator of degree below both $k$ and twice the remaining slot count. Apply the broken-slot laws above independently, with a separate parameter $p_i$ per slot and $a=2/b$. The resulting polynomial $Q$ is positive on $[a,1]^s$ and negative if exactly one parameter is zero and the others are in the interval. Here $s$ denotes the retained count. Each monomial depends on fewer than $s$ parameters: dependence on a parameter costs at least two input bits by the group moment formula. Its full mixed difference must vanish.
+Retain $r=\lceil D/2\rceil$ slots, fixing the rest to zero. Negate a putative separator of degree $d<D$ and apply the broken-slot laws independently with parameters $p_i$ and $a=2/b$. The mean $Q$ is positive on $[a,1]^r$ and negative with any one parameter zero and the rest in the interval: at zero use the uniform word moments. By the group moment formula, $Q$ is a sum of products of univariate factors in which each factor of positive degree $j$ costs at least $j+1$ input bits, with total cost at most $d$. In particular each product misses a coordinate. More generally a product of signed measures, the $i$th killing degrees below $j_i$, annihilates $Q$ if $\sum_{i:j_i>0}(j_i+1)>d$: every product has a factor killed by its measure.
 
-For a univariate section $q$ with $0<q\le M$ on $[a,1]$ put $c=1/(32k^2)$, $\rho=1+1/(2k)$. On $[c,1]$ the divided difference $(q(x)-q(a))/(x-a)$ has magnitude at most $2M/c$, since $2a\le c$. The ellipse estimate applies with $c$ in place of $a$, since $(\rho-1)^2=8c$ and $2c/(1-c)\le4c/\rho$. As $\rho^k\le2$, evaluation at zero gives
+Write $x^T$ for $x$ with the coordinates in $T$ set to $a$. Choose $x$ in the box maximizing
 \[
- q(a)<q(a)-q(0)\le 4Ma/c\le M/(4k).
+ M=\sum_{T\subseteq[r]}8^{|T|}Q(x^T).
 \]
-At a box maximizer of value $M$, replace any $j$ coordinates by $a$. Repeatedly applying this estimate on the successive faces bounds the new value by $M/(4k)^j$. Thus in the mixed difference between the maximizer and the all-$a$ point, all other corners together contribute at most $M((1+1/(4k))^s-1)<M$ in absolute value. This contradicts vanishing and proves the claim (\texttt{Slot.sharp\_gate}).
+The alternating face sum vanishes by the missing coordinate. Adding eight times this zero to $M$ gives $M\ge9Q(x)$, since all other coefficients remain nonnegative. Fix $i$, let $U=[r]\setminus\{i\}$, $N=r-1$, and write $f_T(u)=Q((x^T)_{i\leftarrow u})$ for $T\subseteq U$. By positivity and maximality,
+\[
+ \sum_{T\subseteq U}8^{|T|}|f_T(u)-f_T(a)|\le M\qquad(a\le u\le1):
+\]
+indeed, replacing the absolute value by $f_T(u)+8f_T(a)$ gives the face sum at $x_{i\leftarrow u}$.
+
+\medskip\noindent\textbf{Lowering the section degree.}
+Let $W_j=8^j/(j+1)$. For $0\le m<N$ put
+\[
+ c_m(T)=(-1)^{|T|}
+ \sum_{\substack{L\subseteq T\\|L|\le m}}(-1)^{|L|}
+ \sum_{\substack{V\subseteq L\\2|V|\le m}} W_{|V|},
+ \qquad c_N(T)=W_{|T|}.
+\]
+The projected section $P_m(u)=\sum_{T\subseteq U}c_m(T)f_T(u)$ has degree at most $2m$. Indeed a product with degree above $2m$ at $i$ spends at least $2m+2$ bits there, so more than $m$ other factors are constant since $d<2r$. This is impossible at $m=N$; otherwise for each $L$ toggle a constant coordinate outside $L$ in the alternating sum over $T\supseteq L$.
+
+For $j=|T|\le m<N$, subset inversion gives $c_m(T)=W_j$ if $2j\le m$, and zero otherwise. For $j>m$ use $W_v\le 2^{j+v}/(j+1)$ whenever $2v<j$, since $j+1\le(v+1)2^{j-2v}$. Summing absolute values gives at most $2^j4^j/(j+1)=W_j$, by assigning each element to $T\setminus L,L\setminus V,V$ with weights $1,1,2$. Thus for $m>0$,
+\[
+ |c_m(T)-c_{\lfloor m/2\rfloor}(T)|\le 4\cdot 8^j/m.
+\]
+For $j>m/2$ use twice the envelope; otherwise the change is at most $W_j$ and is zero unless $4j>m$.
+
+\medskip\noindent\textbf{Extrapolating the differences.}
+If $\deg q\le n$, $n\ge2$, $an^2\le1/16$ and $|q(u)-q(a)|\le B$ on $[a,1]$, then
+$|q(0)-q(a)|\le8an^2B$. Indeed the divided difference is bounded by $B/(n^{-2}-a)$ on $[n^{-2},1]$. The ellipse estimate above with $\rho=1+2/(n-1)$ reaches zero and costs at most $\rho^{n-1}\le e^2<15/2$.
+Apply this to $P_m-P_{\lfloor m/2\rfloor}$ with $n=2m$ and $B=4M/m$ by the face oscillation bound. Here $a(2N)^2\le1/16$. The cost is at most $128amM$; summing over successive halvings down to the constant $P_0$ gives $|P_N(0)-P_N(a)|\le256aNM$.
+
+Write $P_{N,i}$ to restore the marked coordinate. Each $P_{N,i}(0)<0$ by the signs and positive terminal weights. Counting each nonempty face once per pinned coordinate gives
+\[
+ \tfrac89 M\le M-Q(x)=8\sum_i P_{N,i}(a)
+ <2048ar(r-1)M\le\tfrac89 M,
+\]
+since $4r(r-1)\le D^2$. This contradiction includes $r=1$. The weighted estimate is formalized as \texttt{weighted\_impossible} and the gate theorem as \texttt{sharp\_gate} in the \texttt{Slot} development.
 
 \begin{proof}[Proof of the full-promise theorem]
 We use two elementary composition rules. An inner sign degree of at least $d>0$ multiplies both outer sign degree and outer $u_\epsilon$ by at least $d$, without changing the error. Indeed the two output classes admit probability laws matching all moments below $d$; otherwise strict separation of their finite moment hulls gives a lower-degree sign polynomial. Take independent conditional means over blocks. A monomial of degree $D$ depends after averaging on at most $\lfloor D/d\rfloor$ outer bits, and both strict signs and error bounds are preserved. The inner functions may differ. We also use the composition lemma at high precision proved below.

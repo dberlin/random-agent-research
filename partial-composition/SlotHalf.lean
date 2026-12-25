@@ -46,7 +46,9 @@ theorem half_second (large : 32 ≤ depth N) (v : Valid N) (fit : Fits N [t])
   have price : groups N ≤ sdeg (ordinary _) (gate S (Group N) A) := by
     rw [sharp_gate]
     · simp only [S,Fintype.card_fin,Nat.mul_div_cancel' even,le_refl,min_self]
-    · simp only [A,Fintype.card_fin,groups,← pow_mul,show 1024 = (2:ℕ)^10 by decide,← pow_add]
+    · refine le_trans (Nat.mul_le_mul (show 1152 ≤ (2:ℕ)^11 by decide)
+        (Nat.pow_le_pow_left (min_le_left _ _) 2)) ?_
+      simp only [A,Fintype.card_fin,groups,← pow_mul,← pow_add]
       exact Nat.pow_le_pow_right (by decide) (by omega)
   obtain ⟨next,_⟩ := step_slots (t:=u) (S:=S) (A:=A) r (label_room h fit (by simp))
     (by rw [Fintype.card_fin]; exact half_room space)
