@@ -1,0 +1,19 @@
+name = "adaptiveMcsp"
+defaultTargets = ["AdaptiveMCSP"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "AdaptiveMCSP"
+roots = ["BlockCode", "BoxBound", "BoxTheorem", "Carrier", "ChargedWitness",
+  "ColumnHits", "ColumnHitsSeed", "ColumnJoin", "Component",
+  "ComponentCount", "CylinderCount", "Gates", "HistoryBound",
+  "MaskList", "MaskProduct", "MaskRecover", "PayloadGates",
+  "PayloadGatesTable", "ReverseModel", "SelectorBudget", "SelectorLookup",
+  "SolverModels", "SpliceBound", "SpliceModel", "SplicePower", "SplicePrune",
+  "SpliceTree", "TreeSeparator", "WindowBias", "WindowFiber",
+  "WindowShift", "WindowTail", "Witness"]
+leanOptions = { warningAsError = true }
