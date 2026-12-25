@@ -10,7 +10,7 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 name = "AdaptiveMCSP"
 roots = ["BlockCode", "BoxBound", "BoxTheorem", "Carrier", "ChargedWitness", "CircuitCount",
   "ColumnHits", "ColumnHitsSeed", "ColumnJoin", "Component",
-  "ComponentCount", "CylinderCount", "Gates", "HistoryBound",
+  "ComponentCount", "CylinderCount", "DNNFBound", "Gates", "HistoryBound",
   "MaskList", "MaskProduct", "MaskRecover", "PathCut", "PayloadGates",
   "PayloadGatesTable", "ReverseModel", "SelectorBudget", "SelectorLookup",
   "SolverModels", "SpliceBound", "SpliceModel", "SplicePower", "SplicePrune",
