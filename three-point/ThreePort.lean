@@ -112,11 +112,28 @@ private theorem primaries_filter (D : List (Wire I)) (T : List (Gate I)) :
     · have none : ∀ i, ¬ Signed f (input i) := fun i s => h (Or.inr (Or.inl ⟨i, s⟩))
       simp [h, primaries, ih, hit, none]
 
--- Peel the latest gate, replacing all demands that require it by its two
--- arguments. Minimality ensures at least one demand disappears at each step.
+omit [Fintype I] in
+private theorem avail_cons_iff {g : Gate I} {f : Wire I} :
+    Avail (g :: L) f ↔ Avail L f ∨ Signed f g.val := by
+  constructor
+  · rintro (c | v | ⟨k, hk, s⟩)
+    · exact .inl (.inl c)
+    · exact .inl (.inr (.inl v))
+    rcases List.mem_cons.mp hk with rfl | hk
+    · exact .inr s
+    · exact .inl (.inr (.inr ⟨k, hk, s⟩))
+  · rintro ((c | v | ⟨k, hk, s⟩) | s)
+    · exact .inl c
+    · exact .inr (.inl v)
+    · exact .inr (.inr ⟨k, List.mem_cons_of_mem _ hk, s⟩)
+    · exact .inr (.inr ⟨g, List.mem_cons_self .., s⟩)
+
+-- If no gate can be dropped, replacing demands on the latest gate by
+-- its two arguments must remove at least one demand at every step.
 private theorem port_bound (pr : Program L) (D : List (Wire I))
     (out : ∀ f ∈ D, Avail L f)
-    (minimal : ∀ M : List (Gate I), Program M → (∀ f ∈ D, Avail M f) → L.length ≤ M.length) :
+    (keep : ∀ (M : List (Gate I)) (w : Wire I), Program M → (∀ f ∈ D, Avail M f) →
+      M.length + 1 = L.length → (∀ g, Avail L g → ¬ Signed g w → Avail M g) → False) :
     (∑ i, uses i L) + primaries D ≤ L.length + D.length := by
   induction pr generalizing D with
   | nil => simpa [uses] using primaries_bound D
@@ -125,7 +142,8 @@ private theorem port_bound (pr : Program L) (D : List (Wire I))
     have short : R.length < D.length := by
       apply List.length_filter_lt_length_iff_exists.mpr
       by_contra! hall
-      exact Nat.not_succ_le_self _ (minimal T pr (fun f hf => of_decide_eq_true (hall f hf)))
+      exact keep T g.val pr (fun f hf => of_decide_eq_true (hall f hf)) rfl
+        (fun _ h hn => (avail_cons_iff.mp h).resolve_right hn)
     have avail : ∀ f ∈ g.left :: g.right :: R, Avail T f := by
       intro f hf
       rcases List.mem_cons.mp hf with rfl | hf
@@ -134,27 +152,40 @@ private theorem port_bound (pr : Program L) (D : List (Wire I))
       · exact right
       exact of_decide_eq_true (List.mem_filter.mp hf).2
     have bound := ih _ avail (by
-      intro M pm hm
+      intro M w pm hm len save
       have p : Program (g :: M) := .cons pm (hm _ (by simp)) (hm _ (by simp))
-      apply Nat.le_of_succ_le_succ
-      apply minimal _ p
-      intro f hf
-      by_cases h : Avail T f
-      · have mem : f ∈ R := List.mem_filter.mpr ⟨hf, decide_eq_true h⟩
-        rcases hm f (by simp [mem]) with c | v | ⟨k, hk, s⟩
-        · exact Or.inl c
-        · exact Or.inr (Or.inl v)
-        · exact Or.inr (Or.inr ⟨k, List.mem_cons_of_mem _ hk, s⟩)
-      · rcases out f hf with c | v | ⟨k, hk, s⟩
-        · exact (h (Or.inl c)).elim
-        · exact (h (Or.inr (Or.inl v))).elim
-        rcases List.mem_cons.mp hk with rfl | hk
-        · exact Or.inr (Or.inr ⟨k, by simp, s⟩)
-        · exact (h (Or.inr (Or.inr ⟨k, hk, s⟩))).elim)
+      refine keep _ w p ?_ (congrArg Nat.succ len) ?_
+      · intro f hf
+        apply avail_cons_iff.mpr
+        refine (avail_cons_iff.mp (out f hf)).imp_left fun h => ?_
+        have mem : f ∈ R := List.mem_filter.mpr ⟨hf, decide_eq_true h⟩
+        exact hm f (by simp [mem])
+      · intro f h hn
+        exact avail_cons_iff.mpr ((avail_cons_iff.mp h).imp_left fun a => save f a hn))
     have eq : primaries R = primaries D := primaries_filter D T
     simp only [primaries, eq, List.length_cons] at bound
     simp only [uses, sum_add_distrib, List.length_cons]
     omega
+
+/-- A program either has at most one more primary port than gates, or
+admits a one-gate reduction losing at most one signed class of wires. -/
+theorem ports_or_drop {f : Wire I} (pr : Program L) (out : Avail L f) :
+    (∃ count : I → ℕ, (∑ i, count i) ≤ L.length + 1 ∧
+      (∀ i, count i = 0 → Avoids i L ∧ ¬ Signed f (input i)) ∧
+      (∀ i, count i = 1 → ¬ Signed f (input i) → Single L i)) ∨
+    ∃ (M : List (Gate I)) (w : Wire I), Program M ∧ Avail M f ∧ M.length + 1 = L.length ∧
+      ∀ g, Avail L g → ¬ Signed g w → Avail M g := by
+  apply or_iff_not_imp_right.mpr
+  intro keep
+  have bound := port_bound pr [f] (by simpa using out)
+    (fun M w pm hm len save => keep ⟨M, w, pm, hm _ (by simp), len, save⟩)
+  refine ⟨fun i => uses i L + hit f i, ?_, ?_, ?_⟩
+  · simpa only [sum_add_distrib, primaries, Nat.add_zero, List.length_singleton] using bound
+  · intro i h
+    obtain ⟨hu, hh⟩ := Nat.add_eq_zero_iff.mp h
+    exact ⟨avoids_zero hu, by simpa [hit] using hh⟩
+  · intro i h hn
+    exact single_one (by simpa [hit, hn] using h)
 
 omit [Fintype I] in
 private theorem small_count (f : I → ℕ) (s : Finset I)
@@ -175,19 +206,17 @@ theorem single_safe {x y z : Point I} {L : List (Gate I)} (xy : x ≠ y) (xz : x
     (minimal : ∀ M : List (Gate I), Program M → Avail M (triple x y z) → L.length ≤ M.length)
     (full : Full x y z) (big : 3 ≤ Fintype.card I) (cheap : L.length + 3 ≤ 2 * Fintype.card I) :
     ∃ i, Safe x y z i ∧ Single L i := by
-  have positive (i : I) : uses i L ≠ 0 := by
+  obtain ⟨f, bound, avoids, single⟩ := (ports_or_drop pr out).resolve_right (by
+    rintro ⟨M, _, pm, hm, len, _⟩
+    have := minimal M pm hm
+    omega)
+  have notInput (i : I) : ¬ Signed (triple x y z) (input i) :=
+    fun s => triple_not_avail_nil x y z xy xz yz (Or.inr (Or.inl ⟨i, s⟩))
+  have positive (i : I) : f i ≠ 0 := by
     intro h
     obtain ⟨a, b, same, diff⟩ := triple_essential x y z xy xz yz i
-    apply diff
-    apply avoids_agree same pr (avoids_zero h) _ out
-    exact fun s => triple_not_avail_nil x y z xy xz yz (Or.inr (Or.inl ⟨i, s⟩))
-  have bound := port_bound pr [triple x y z] (by simpa using out)
-    (fun M pm hm => minimal M pm (hm _ (by simp)))
-  rw [List.length_singleton] at bound
-  let f := fun i => uses i L
-  have small : ∑ i, f i + 2 ≤ 2 * Fintype.card I := by
-    dsimp [f]
-    omega
+    exact diff (avoids_agree same pr (avoids i h).1 _ out (avoids i h).2)
+  have small : ∑ i, f i + 2 ≤ 2 * Fintype.card I := by omega
   obtain ⟨i, hi, li⟩ := small_count f univ (by rw [card_univ]; omega)
   have one (k : I) (lt : f k < 2) : f k = 1 := by
     have nz : f k ≠ 0 := positive k
@@ -198,8 +227,8 @@ theorem single_safe {x y z : Point I} {L : List (Gate I)} (xy : x ≠ y) (xz : x
     have := one i li
     omega)
   rcases sensitive_pair x y z full big j i (mem_erase.mp hj).1 with sj | si
-  · exact ⟨j, sj, single_one (one j lj)⟩
-  · exact ⟨i, si, single_one (one i li)⟩
+  · exact ⟨j, sj, single j (one j lj) (notInput j)⟩
+  · exact ⟨i, si, single i (one i li) (notInput i)⟩
 
 #check single_safe
 #print axioms single_safe

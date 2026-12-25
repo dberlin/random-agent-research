@@ -6,13 +6,13 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newcommand{\ind}{\mathbf 1}
-\title{The exact binary circuit size of a three-point set}
+\title{The exact binary circuit size of three- and four-point sets}
 \author{}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
-Let $P$ be three vertices of the Boolean $n$-cube, varying in $S$ coordinates. With arbitrary binary gates, unrestricted sharing and free negations, the indicator of $P$ costs $n+S-3$ gates if one vertex lies on a shortest path between the other two, and $n+S-2$ otherwise. The one-gate distinction holds even inside a circuit: attaining the smaller bound prevents every intermediate signal from distinguishing the middle vertex from both endpoints. The proof tracks the columns of all signals on the three accepted inputs during gate elimination.
+We determine the exact cost of accepting any three or four vertices of the Boolean cube, with arbitrary binary gates, unrestricted sharing and free negations. For three vertices varying in $S$ coordinates the answer is $n+S-3$ if one lies on a shortest path between the other two, and $n+S-2$ otherwise. For four vertices it is $\max(0,n+S-5+f)$, where $f$ is an integer from zero to four determined by the distinct ways the coordinates split the vertices. The lower bounds track the types of intermediate signals as well as inputs. For four vertices we charge the savings from unused and single-use inputs to pairs of vertices that no other signal type distinguishes.
 \end{abstract}
 
 \section{The two prices}
@@ -69,10 +69,99 @@ If $u'$ varies, $S$ does not change and the saved gate pays for any loss in $e$.
 
 Lemma~\ref{trace} and the construction prove Theorem~\ref{price}: every star already has $e=1$ from its inputs, and equality at the lower price forces $e=0$. As two primary types are necessary, the third cannot occur internally. The result decides the gate threshold on truth tables of weight three. It is not a reduction to the general circuit minimization problem or a lower bound for algorithms deciding that problem.
 
+\section{Four vertices}
+
+Now let $P$ have four distinct points. Again $S$ counts varying coordinates with multiplicity. Up to complement, the nonconstant columns are the four singleton cuts and the three balanced cuts (two against two). For a set $T$ of such cuts let $\ell(T)$ count its singleton cuts and put
+\[
+ f(T)=\min\{4,\max\{\ell(T),|T|-2\}\}.
+\]
+Thus the fee is the number of singleton cuts, with one extra unit if all three balanced cuts occur, capped at four. Write $T_0$ for the types of the primary columns and $T$ for the types of all signals, including the primaries.
+
+\begin{theorem}\label{four}
+Every circuit of $m$ gates for $\ind_P$ satisfies
+\[
+ n+S+f(T)\le m+5.
+\]
+The exact cost is $C(P)=\max\{0,n+S+f(T_0)-5\}$.
+\end{theorem}
+
+The truncation matters: the four points can fill the two-dimensional cube. With one additional common coordinate the output is a literal, still free. With no common coordinates and all seven types, the cost is $2n-1$.
+
+\subsection{Constructions}
+Take one representative of each of the $t=|T_0|$ types. Count a check at its gate cost plus one for joining it to the other checks. The empty conjunction costs nothing; if there is any check, save one gate at the end. A common literal costs one unit and a repeated type costs two (signed equality with its representative). These use $n+S-2t$ units. It remains to recognize the four representative rows with $2t+f(T_0)-4$ units.
+
+\paragraph{At least two balanced cuts, but not all seven types.}
+Two balanced representatives give the four binary pairs, so need no check. Each further representative is a Boolean function of those two bits on the rows. Compute that function and check equality, using three units including the join. This fits since $t\le6$ and $f(T_0)\ge t-2$.
+
+\paragraph{One balanced cut.}
+Write its bit as $p$. Each side must have a singleton representative to distinguish its two rows. Choose one on each side, oriented as indicators $a,b$ with $a$ on side one. The two implications $a\Rightarrow p$ and $b\Rightarrow\neg p$ suffice on these three bits, for four units. Each additional singleton is predicted by $p$ and the chosen singleton on its side, costing another three units. This gives $4+3(t-3)=2t+f(T_0)-4$.
+
+\paragraph{Only singleton cuts.}
+There are at least three. Sign each representative to be one on its isolated row. On three bits test weight at most one by
+$\neg((a\land b)\lor((a\lor b)\land c))$, costing five units. On four bits test odd parity and forbid both $a\land b$ and $c\land d$, costing eight units. These are exactly the respective budgets.
+
+\paragraph{All seven cuts.}
+Orient $a,b,c,d$ as the singleton indicators and $p,q,r$ as the indicators of the pairs $ab,ac,bc$, respectively. Take the conjunction of
+\[
+ r=b\oplus c,\quad r=\neg d\land\neg a,\quad
+ c=(q\lor a)\land\neg p,\quad b=(\neg q\lor d)\land p.
+\]
+For $p=0$ we have $b=0$ and $c=r=\neg d\land\neg a=q\lor a$, forcing $a=0$ and $c=q=\neg d$. For $p=1$ we have $c=0$ and $b=r=\neg d\land\neg a=\neg q\lor d$, forcing $d=0$ and $b=\neg q=\neg a$. Thus exactly the four required rows survive. The four tests use $2+2+3+3$ gates and the joins use three: thirteen gates, or fourteen units. Predicting each of five missing bits separately would use one unit too many.
+
+\subsection{Paying for disabled gates}
+
+For a pair of rows $e$, say a type $t\in T$ is \emph{alone} on $e$ if it separates the pair and no other type in $T$ does. Let $B$ consist of types alone on two complementary pairs. Let $D$ contain $B$ and also each type alone on a pair $e$ for which the balanced cut $e\mid e^c$ belongs to $T$.
+\begin{lemma}\label{credits}
+For every subset of the seven types, $f(T)+|D|+|B|\le4$.
+\end{lemma}
+\begin{proof}
+With no balanced cut, $D$ is empty: a singleton cannot separate disjoint pairs. With one balanced cut, that cut qualifies only if there are no singleton cuts, in which case it belongs to both $B$ and $D$ and the sum is two. Otherwise a qualifying singleton is the only singleton on its side, so each uses a different missing singleton on that side.
+
+With two balanced cuts, every pair is separated by at least one of them. Only these two types can qualify. With no singleton each qualifies twice. With a singleton neither qualifies twice, and with at least three singletons neither can be alone on any pair. This gives the bound for all singleton counts. With three balanced cuts every pair is separated by two of them, so $D$ is empty.
+\end{proof}
+
+\begin{proof}[Lower bound in Theorem~\ref{four}]
+Use the same induction on $(m,v)$ as in Lemma~\ref{trace}, now with four accepted inputs. Removing one type lowers $f$ by at most one. If a gate can be dropped while leaving all other signals available, induction suffices. Otherwise count the two ports of each gate and one output port, charging a signed primary directly to its input. At least one port must use each gate, since otherwise that gate could be dropped. Hence the primary use counts $u_i$ sum to at most $m+1$. This includes a possible free output. We need not assume a minimum-size circuit: an arbitrary shorter circuit could lose several types.
+
+An unused input pairs the four positives under flipping it. On each such pair every other primary and every gate agrees. The input thus varies, its type occurs at no other primary, and that type belongs to $B$.
+
+Consider a varying primary with one use. It cannot supply the output directly since the output is constant on the four rows. If its gate is enabled on every positive, use the same two transformations as for three points. Moving a one-value enabling test to the output preserves all types and decreases $v$. The invertible change of variable for a two-value gate saves one gate and loses at most the old primary type. If the span falls, the sibling recovers that old type, so $S+f(T)$ drops by at most one in either case. Induction applies.
+
+It remains that a positive row disables the gate. Flipping the primary there changes no gate and gives a second positive row. Its type is alone on this pair and unique among primaries. The sibling $W$ agrees on the pair. If either remaining row has this same sibling value, it too is paired by the flip, necessarily with the last row. This gives a type in $B$. Otherwise $W$ realizes precisely the balanced cut separating the first pair from the other two. In both cases the primary type belongs to $D$.
+
+Thus, unless induction already applies, each varying input with at most one use takes a distinct credit from $D$, and each unused input takes a further distinct credit from $B$. Common inputs require just one port and cannot be unused. Summing and applying Lemma~\ref{credits} gives
+\[
+ n+S\le\sum_i u_i+|D|+|B|\le m+5-f(T).
+\]
+This proves the lower bound. Since $T_0\subseteq T$ and $f$ is monotone, the constructions give equality at the stated price.
+\end{proof}
+
+\section{How much do the distances miss?}
+
+\begin{theorem}\label{metric}
+For two four-point sets in the same $n$-cube with the same six labeled pairwise distances, the absolute difference of their costs is at most $\lfloor n/4\rfloor+3$. For every $n\ge4$ this bound is attained, even with all six distances equal.
+\end{theorem}
+\begin{proof}
+Write $a_i$ for the multiplicity of the singleton cut at row $i$, and $b_{ij|kl}$ for the multiplicity of the balanced cut with sides $ij$ and $kl$. If $d_{ij}$ are the distances and $D$ is their sum over unordered pairs, counting the contributions of each cut gives
+\[
+ a_i=S-\tfrac12(d_{jk}+d_{jl}+d_{kl}),\qquad
+ b_{ij|kl}=\tfrac12(D-d_{ij}-d_{kl})-S .
+\]
+Indeed, the triangle on the other three rows counts each varying coordinate twice except those isolating $i$. The four cross distances count the indicated balanced cut four times and every other varying coordinate twice.
+
+Order the two sets by increasing span. At equal span all multiplicities agree. If the span increases by $h>0$, every singleton multiplicity increases by $h$ and every balanced multiplicity decreases by $h$. Thus the larger span uses at least $4h$ coordinates and has fee four, whereas the smaller has all three balanced types and hence fee at least one. The cost increases by at most $h+3$, even after truncation at zero.
+
+Take $h=\lfloor n/4\rfloor>0$. In one set use $h$ copies of each singleton cut, in the other $h$ copies of each balanced cut. Fill the remaining coordinates of each with zeros. Both sets have every distance $2h$, while their costs are $n+4h-1$ and $n+3h-4$.
+\end{proof}
+
 \section{Formal verification}
 The Lean development uses a finite index type for the inputs. In \texttt{ThreeModel}, wires are Boolean functions and a gate records two such functions and a two-input operation. A parent must be free or agree up to sign on the whole cube with an earlier output. This is equivalent to the straight-line model: a program supplies a witness for each port, and conversely a circuit in topological order supplies the corresponding functions. Gates are counted as list entries, not as distinct functions. The proof uses no bound on depth or fan-out.
 
 In namespace \texttt{ThreePoint}, \texttt{upper} builds the circuit, \texttt{pin\_common} restricts a common coordinate, \texttt{single\_safe} finds the port, and \texttt{single\_surgery} performs the two transformations. The induction is \texttt{trace\_lower}. The theorems \texttt{equality\_rigid}, \texttt{interval\_iff} and \texttt{exact\_price} give the rigidity, coordinate criterion and the equivalence at every integer budget.
+
+In the subnamespace \texttt{Four}, the type of a signal is its last three values XOR its first. The fee and truncated price are in \texttt{FourModel}. The lemma \texttt{credits} checks Lemma~\ref{credits} in the kernel on all 128 sets, using the six unordered pairs. Theorems \texttt{ports}, \texttt{unused\_edges} and \texttt{sole} supply the induction in \texttt{trace\_lower}. The construction \texttt{upper} includes the seven-cut formula and accounts for the empty conjunction. The theorem \texttt{exact\_price} characterizes feasibility at every budget, for every injective family of four rows.
+
+The distance calculation is formalized by \texttt{Four.distance\_counts} and \texttt{Four.price\_counts}. Theorems \texttt{Four.distance\_gap} and \texttt{Four.distance\_attained} give the bound and its sharpness in each dimension $n\ge4$.
 
 \begin{thebibliography}{1}
 \bibitem{Savage} John E. Savage, \emph{Models of Computation: Exploring the Power of Computing}, Addison-Wesley, 1998. \href{https://cs.brown.edu/people/jsavage/book/pdfs/ModelsOfComputation_Chapter9.pdf}{Chapter 9: Circuit Complexity}.

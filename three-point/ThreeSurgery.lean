@@ -11,15 +11,15 @@ variable {I : Type} {x y z : Point I} {L M P Q : List (Gate I)} {g : Gate I} {i 
 
 variable {T : Point I → Point I} {f w : Wire I}
 
-private theorem surTail (pr : Program (P ++ Q)) : Program Q := by
+theorem surTail (pr : Program (P ++ Q)) : Program Q := by
   induction P with
   | nil => exact pr
   | cons h P ih => cases pr with | cons p _ _ => exact ih p
 
-private theorem surInput (L : List (Gate I)) (i : I) : Avail L (input i) :=
+theorem surInput (L : List (Gate I)) (i : I) : Avail L (input i) :=
   .inr (.inl ⟨i, Signed.refl _⟩)
 
-private theorem surKeep (a : Avail L f) (g : Gate I) : Avail (g :: L) f := by
+theorem surKeep (a : Avail L f) (g : Gate I) : Avail (g :: L) f := by
   rcases a with c | v | ⟨h, m, s⟩
   · exact .inl c
   · exact .inr (.inl v)
@@ -40,11 +40,11 @@ private theorem surSign (a : Avail L f) (b : Bool) : Avail L (fun u => f u ^^ b)
   · exact .inr (.inl ⟨j, s.trans h⟩)
   · exact .inr (.inr ⟨g, m, s.trans h⟩)
 
-private theorem surBool (p : Bool → Bool) (ne : p false ≠ p true) (a : Bool) :
+theorem surBool (p : Bool → Bool) (ne : p false ≠ p true) (a : Bool) :
     p a = (a ^^ p false) := by
   cases a <;> cases h : p false <;> cases k : p true <;> simp_all
 
-private theorem surUnary (a : Avail L f) (p : Bool → Bool) : Avail L (fun u => p (f u)) := by
+theorem surUnary (a : Avail L f) (p : Bool → Bool) : Avail L (fun u => p (f u)) := by
   by_cases e : p false = p true
   · have const (b) : p b = p true := by cases b; exact e; rfl
     exact .inl ⟨p true, fun u => const (f u)⟩
@@ -52,9 +52,9 @@ private theorem surUnary (a : Avail L f) (p : Bool → Bool) : Avail L (fun u =>
   rw [eq]
   exact surSign a _
 
-private def surOff (i : I) (u v : Point I) : Prop := ∀ j, j ≠ i → u j = v j
+def surOff (i : I) (u v : Point I) : Prop := ∀ j, j ≠ i → u j = v j
 
-private theorem surIndependent (pr : Program Q) (av : Avoids i Q)
+theorem surIndependent (pr : Program Q) (av : Avoids i Q)
     {u v : Point I} (e : surOff i u v) :
     ∀ f, Avail Q f → ¬ Signed f (input i) → f u = f v := by
   induction pr with
@@ -74,7 +74,7 @@ private theorem surIndependent (pr : Program Q) (av : Avoids i Q)
 
 -- The replacement input T(u) may collapse rows. The replay still agrees
 -- on its entire image, except for direct uses of the original literal.
-private def surSim (i : I) (T : Point I → Point I) (L M : List (Gate I)) : Prop :=
+def surSim (i : I) (T : Point I → Point I) (L M : List (Gate I)) : Prop :=
   ∀ f, Avail L f → ¬ Signed f (input i) → ∃ h, Avail M h ∧ ∀ u, h (T u) = f u
 
 private theorem surStep (sim : surSim i T L M) (a : Avail M f)
@@ -91,13 +91,14 @@ private theorem surVary (x y z : Point I) (g : Gate I) (L : List (Gate I)) :
   split <;> simp_all
 
 -- Rebuild only the consumers of g, leaving its entire input program Q intact.
-private theorem surReplay (pr : Program (P ++ g :: Q)) (ap : Avoids i P) (aq : Avoids i Q)
+theorem surReplay (pr : Program (P ++ g :: Q)) (ap : Avoids i P) (aq : Avoids i Q)
     (off : ∀ u, surOff i u (T u)) (s : Bool) (hit : ∀ u, (T u i ^^ s) = g.val u) :
     ∃ M, Program M ∧ M.length + 1 = (P ++ g :: Q).length ∧
       (∀ f, Avail Q f → Avail M f) ∧ surSim i T (P ++ g :: Q) M ∧
-      ∀ x y z, T x = x → T y = y → T z = z →
-        ¬ (g.val x = g.val y ∧ g.val y = g.val z) →
-        varying x y z M < varying x y z (P ++ g :: Q) := by
+      ∀ mark : Wire I → Bool, mark g.val = true →
+        (∀ f h : Wire I, (∀ u, h (T u) = f u) → mark h = mark f) →
+        (M.filter fun k => mark k.val).length <
+          ((P ++ g :: Q).filter fun k => mark k.val).length := by
   induction P with
   | nil =>
     cases pr with
@@ -106,8 +107,8 @@ private theorem surReplay (pr : Program (P ++ g :: Q)) (ap : Avoids i P) (aq : A
       · apply surStep (f := fun u => u i ^^ s) _ (surSign (surInput Q i) s) hit
         intro f a ns
         exact ⟨f, a, fun u => (surIndependent pq aq (off u) f a ns).symm⟩
-      · intro x y z _ _ _ ng
-        simp [surVary, ng]
+      · intro mark ng _
+        simp [ng]
   | cons h P ih =>
     cases pr with
     | cons p al ar =>
@@ -124,10 +125,10 @@ private theorem surReplay (pr : Program (P ++ g :: Q)) (ap : Avoids i P) (aq : A
         intro f a ns
         obtain ⟨w, mw, ew⟩ := sim f a ns
         exact ⟨w, surKeep mw k, ew⟩
-      · intro x y z ex ey ez ng
-        have same (u) (e : T u = u) : k.val u = h.val u := by simpa only [e] using ek u
-        rw [List.cons_append, surVary, surVary, same x ex, same y ey, same z ez]
-        exact Nat.add_lt_add_right (less x y z ex ey ez ng) _
+      · intro mark ng same
+        have bound := less mark ng same
+        simp only [List.cons_append, List.filter_cons, same _ _ ek]
+        split <;> simpa using bound
 
 private theorem surRich (sim : surSim i T L M) (a : Avail M w)
     (wx : w (T x) = x i) (wy : w (T y) = y i) (wz : w (T z) = z i)
@@ -140,7 +141,7 @@ private theorem surRich (sim : surSim i T L M) (a : Avail M w)
   obtain ⟨q, aq, eq⟩ := sim f af h
   exact ⟨q, aq, eq x, eq y, eq z⟩
 
-private theorem surGate (pr : Program (g :: Q)) (aq : Avoids i Q)
+theorem surGate (pr : Program (g :: Q)) (aq : Avoids i Q)
     (port : (Signed g.left (input i) ∧ ¬ Signed g.right (input i)) ∨
       (Signed g.right (input i) ∧ ¬ Signed g.left (input i))) :
     ∃ (w : Wire I) (op : Bool → Bool → Bool), Avail Q w ∧
@@ -153,7 +154,7 @@ private theorem surGate (pr : Program (g :: Q)) (aq : Avoids i Q)
     · exact ⟨g.left, fun a c => g.op c (a ^^ b), al,
         fun {_ _} h => surIndependent pq aq h _ al ns, fun u => by simp only [Gate.val, e, input]⟩
 
-private theorem surExt {u v : Point I} (h : surOff i u v) (e : u i = v i) : u = v := by
+theorem surExt {u v : Point I} (h : surOff i u v) (e : u i = v i) : u = v := by
   funext j
   by_cases ji : j = i
   · exact ji.symm ▸ e
@@ -316,8 +317,10 @@ theorem single_surgery {I : Type} [Fintype I] {x y z : Point I} {L : List (Gate 
       rw [← hit x, ← hit y, ← hit z, ex, ey, ez, Bool.xor_left_inj, Bool.xor_left_inj]
       exact full i
     obtain ⟨k, pk, output, count, rich⟩ := surMask sim pm (keep _ aw) af agrees enable pos fixed
+    have decrease := less (fun f => decide (¬ (f x = f y ∧ f y = f z))) (decide_eq_true ng)
+      (fun f h e => by simp only [← e x, ← e y, ← e z, ex, ey, ez])
     exact ⟨x, y, z, k :: M, xy, xz, yz, pk, output,
-      .inr ⟨len, count.trans_lt (less x y z ex ey ez ng), rfl, rich⟩⟩
+      .inr ⟨len, count.trans_lt decrease, rfl, rich⟩⟩
 
 #check single_surgery
 #print axioms single_surgery

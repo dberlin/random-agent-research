@@ -9,5 +9,7 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 [[lean_lib]]
 name = "ThreePoint"
 roots = ["ThreePoint", "ThreeModel", "ThreeGeometry", "ThreeTrace", "ThreeUpper",
-  "ThreePort", "ThreeCommon", "ThreeSurgery"]
+  "ThreePort", "ThreeCommon", "ThreeSurgery", "FourModel", "FourEdges", "FourFinite",
+  "FourPorts", "FourDescent", "FourLower", "FourUpperCore", "FourUpperBases",
+  "FourUpperTags", "FourUpper", "FourPoint", "FourMetric", "FourAttain"]
 leanOptions = { warningAsError = true }
