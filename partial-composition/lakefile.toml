@@ -31,5 +31,6 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "WeightedRealFormula", "WeightedConverse", "WeightedGrid", "WeightedTight", "WeightedOptimum",
   "SliceEdges", "SliceLaws", "SliceVariance", "SliceAmplify", "SliceComposition",
   "LinearSparseWeight", "LinearStageFill", "LinearStageBudget", "LinearStageError",
-  "LinearSchedule", "LinearCapacity", "LinearExpansion", "LinearIteration", "LinearExtension", "MajoritySharp"]
+  "LinearSchedule", "LinearCapacity", "LinearExpansion", "LinearIteration", "LinearExtension", "MajoritySharp",
+  "LinearColumns", "LinearNoise", "LinearRow", "LinearSyndrome", "LinearCharacter", "LinearSlot"]
 leanOptions = { warningAsError = true }

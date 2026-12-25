@@ -22,26 +22,32 @@ theorem real_line {I : Type} {F : Field Unit I}
 
 def bias (D : ℕ) : ℝ := 1/(64*D^2)
 
-theorem extrapolate (d : 0<D) (s : A) {f : Row T A → ℝ}
-    (h : Deg (ordinary _).coord D f) (v : 0<δ)
-    (b : ∀ p,bias D≤p → p≤1 → |gap s p f|≤δ) : |gap s 0 f|≤2*δ := by
+omit [AddCommGroup A] in
+/-- A signed mixture of planted words can be extrapolated through any
+    admissible ellipse, independently of the decoder. -/
+theorem planted_extrapolate (c : (T → A) → ℝ) {f : Row T A → ℝ}
+    (h : Deg (ordinary _).coord D f) (v : 0<δ) {a₀ r : ℝ}
+    (ha : 0 ≤ a₀) (hm : a₀ ≤ 1/2) (hr : 1 < r) (reach : 4*a₀ ≤ (r-1)^2/(2*r))
+    (b : ∀ p, a₀ ≤ p → p ≤ 1 → |∑ x, c x * ∑ z, spread p x z * f z| ≤ δ) :
+    |∑ x, c x * ∑ z, spread 0 x z * f z| ≤ r^D * δ := by
   obtain ⟨F,a,e⟩ := Interpolate.polynomial h (fun (_ : Unit) (_ : Unit) => (0:ℝ))
-  let u := fun t : ℝ => (t+1)/4+bias D
+  let u := fun t : ℝ => (t+1)/4+a₀
   let V := fun (x : T → A) (i : T × A) (_ : Unit) (w : Unit → ℂ) =>
-    if i.2=x i.1 then (1:ℂ) else w ()/2+(2*(bias D:ℂ)-1/2)
+    if i.2=x i.1 then (1:ℂ) else w ()/2+(2*(a₀:ℂ)-1/2)
   have l (x i) : Simple 1 (V x i) := by
     unfold V; split
     · unfold Simple; simpa only [Complex.ofReal_one] using (Form.scalar (Deg.const (1:ℝ))).mono (by decide : 0≤1) (le_refl 0) (I:=Unit)
         (x:=fun (_ : Unit) (_ : Unit) => (0:ℝ))
     · unfold Simple
       convert (Form.slot () (Form.scalar (Deg.const (1/2)))).add
-        ((Form.scalar (Deg.const (2*bias D-1/2))).mono (by decide : 0≤1) (le_refl 0)) using 1
+        ((Form.scalar (Deg.const (2*a₀-1/2))).mono (by decide : 0≤1) (le_refl 0)) using 1
       funext z w; push_cast; ring
-  let G : Scalar := fun z w => ∑ x : T → A, ((uni (T → A)*diff s x/δ:ℝ):ℂ)*F z (fun i => V x i z w)
+  let G : Scalar := fun z w => ∑ x : T → A, ((c x/δ:ℝ):ℂ)*F z (fun i => V x i z w)
   have t : Simple D G := by
     apply Form.sum; intro x _
-    simpa only [zero_add] using (Form.scalar (Deg.const (uni (T → A)*diff s x/δ))).mul (real_line a (V x) (l x))
-  have eval (w : Unit → ℝ) : G () (fun i => w i) = (gap s (u (w ())) f/δ:ℝ) := by
+    simpa only [zero_add] using (Form.scalar (Deg.const (c x/δ))).mul (real_line a (V x) (l x))
+  have eval (w : Unit → ℝ) : G () (fun i => w i) =
+      ((∑ x, c x * ∑ z, spread (u (w ())) x z * f z)/δ:ℝ) := by
     have y (x : T → A) : F () (fun i => V x i () (fun i => w i)) =
         ((∑ z,spread (u (w ())) x z*f z:ℝ):ℂ) := by
       let q := fun i => 2*seeded (u (w ())) x i-1
@@ -50,20 +56,26 @@ theorem extrapolate (d : 0<D) (s : A) {f : Row T A → ℝ}
       have q' : prob q=spread (u (w ())) x := by
         funext z; apply prod_congr rfl; intro i _; unfold q coin sgn; split <;> ring
       rw [k,e,value,q']; congr 2; ext; simp
-    unfold G gap; rw [sum_div,Complex.ofReal_sum]; apply sum_congr rfl; intro x _; rw [y]; push_cast; ring
-  have p : (1:ℝ)≤D := by exact_mod_cast d
-  have hq : 0<bias D := by unfold bias; positivity
-  have hm : bias D ≤ 1/4 := by unfold bias; field_simp; nlinarith
-  let r := 1+1/(2*(D:ℝ))
-  have hr : 1<r := by unfold r; simp [d]
-  let z := -1-4*bias D
+    unfold G; rw [sum_div,Complex.ofReal_sum]; apply sum_congr rfl; intro x _; rw [y]; push_cast; ring
+  let z := -1-4*a₀
   have m := Ellipse.growth t () (by
     intro w h; rw [eval,Complex.norm_real,Real.norm_eq_abs,abs_div,abs_of_pos v,div_le_one v]
     have x := abs_le.mp (h ()); apply b <;> unfold u <;> linarith) r hr (fun _ => (z:ℂ)) (fun _ => -1)
     (by simp) (by
       intro i; rw [← Complex.ofReal_sub,Complex.norm_real,Real.norm_eq_abs,abs_of_nonpos (by unfold z; linarith)]
-      unfold z r bias; field_simp; nlinarith)
+      unfold z; linarith)
   rw [eval (fun _ => z),show u z=0 by unfold u z; ring,Complex.norm_real,Real.norm_eq_abs,abs_div,abs_of_pos v] at m
+  exact (div_le_iff₀ v).mp m
+
+theorem extrapolate (d : 0<D) (s : A) {f : Row T A → ℝ}
+    (h : Deg (ordinary _).coord D f) (v : 0<δ)
+    (b : ∀ p,bias D≤p → p≤1 → |gap s p f|≤δ) : |gap s 0 f|≤2*δ := by
+  have p : (1:ℝ)≤D := by exact_mod_cast d
+  have hq : 0<bias D := by unfold bias; positivity
+  have hm : bias D ≤ 1/2 := by unfold bias; field_simp; nlinarith
+  let r := 1+1/(2*(D:ℝ))
+  have hr : 1<r := by unfold r; simp [d]
+  have reach : 4*bias D ≤ (r-1)^2/(2*r) := by unfold r bias; field_simp; nlinarith
   have e2 : r^D ≤ 2 := by
     calc
       _ ≤ (Real.exp (1/(2*D)))^D := by
@@ -71,7 +83,8 @@ theorem extrapolate (d : 0<D) (s : A) {f : Row T A → ℝ}
       _ = Real.exp (1/2) := by rw [← Real.exp_nat_mul]; congr 1; field_simp
       _ ≤ 2 := by
         have w := Real.add_one_le_exp (-(1/2)); rw [Real.exp_neg,← one_div,le_div_iff₀ (Real.exp_pos _)] at w; linarith
-  exact (div_le_iff₀ v).mp (m.trans e2)
+  exact (planted_extrapolate (fun x => uni (T → A)*diff s x) h v hq.le hm hr reach b).trans
+    (mul_le_mul_of_nonneg_right e2 v.le)
 
 def base (s : A) (x : Row T A) := ∑ a : T → A,uni (T → A)*forces s a*spread 0 a x
 
@@ -148,6 +161,9 @@ theorem correction (d : 0<D) (s : A) (v : 0<δ)
   have m := t f h
   simp only [Pi.neg_apply,sub_mul,add_mul,sum_sub_distrib,sum_add_distrib,neg_mul,sum_neg_distrib] at m ⊢; linarith
 
+#check planted_extrapolate
+#print axioms planted_extrapolate
+#print axioms extrapolate
 #print axioms correction
 end
 end PartialComposition.Secret
