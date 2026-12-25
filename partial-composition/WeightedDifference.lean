@@ -19,41 +19,45 @@ def Difference (t : Ω → Fin N → ℝ) (g : Promise Ω) (w : Fin N → ℝ) (
 
 private theorem charge {H : Room} {G : Fin N → Room} (s : Bool) (t : Fin N → ℝ)
     (U : Cube (Fin N) → Fin N → H.E) (P : ∀ i, (G i).E)
-    (pos : ∀ i, 0 ≤ w i) (size : ∀ i, ‖P i‖^2 ≤ 1134)
+    (pos : ∀ i, 0 ≤ w i) {C : ℝ} (nn : 0 ≤ C) (size : ∀ i, ‖P i‖^2 ≤ C)
     (cost : ∀ z, amp t z ≠ 0 → ∑ i, w i * ‖U z i‖^2 ≤ B) :
-    ∑ i, w i * ‖scatter (H:=H) (G:=G i) s t i U (P i)‖^2 ≤ 1134*B := by
+    ∑ i, w i * ‖scatter (H:=H) (G:=G i) s t i U (P i)‖^2 ≤ C*B := by
   simp_rw [scatter_norm, mul_sum]
   rw [sum_comm]
   calc
-    _ ≤ ∑ z, (amp t z)^2 * (1134*B) := by
+    _ ≤ ∑ z, (amp t z)^2 * (C*B) := by
       refine sum_le_sum fun z _ => ?_
       by_cases h : amp t z = 0
       · simp [h]
       refine le_trans ?_ (mul_le_mul_of_nonneg_left
-        (mul_le_mul_of_nonneg_left (cost z h) (by norm_num : (0:ℝ) ≤ 1134)) (sq_nonneg _))
+        (mul_le_mul_of_nonneg_left (cost z h) nn) (sq_nonneg _))
       rw [mul_sum, mul_sum]
       refine sum_le_sum fun i _ => ?_
       have hi := mul_le_mul_of_nonneg_left (size i)
         (mul_nonneg (pos i) (mul_nonneg (sq_nonneg (amp t z)) (sq_nonneg ‖U z i‖)))
-      linarith
+      linarith only [hi]
     _ = _ := by rw [← sum_mul, amp_norm, one_mul]
 
 /-- Every assignment in the support of the rotated product state is legal
 with the prescribed label. Outside these assignments the vectors are unrestricted. -/
-theorem HasWitness.difference [Fintype Ω]
+theorem HasWitness.difference
     (hw : HasWitness w {x | f x = some false} {y | f y = some true} B)
     (pos : ∀ i, 0 ≤ w i) (t : Ω → Fin N → ℝ) (g : Promise Ω)
-    (unit : ∀ x i, |t x i| ≤ 1)
+    {C : ℝ} (nn : 0 ≤ C)
+    (factor : ∀ i, ∃ G : Room, ∃ P Q : Ω → G.E,
+      (∀ x, ‖P x‖^2 ≤ C) ∧ (∀ y, ‖Q y‖^2 ≤ C) ∧
+      ∀ x y b, overlap (t x i) (t y i) b (!b) =
+        (t x i-t y i) * (-sgn b) * ⟪P x,Q y⟫_ℝ)
     (legal : ∀ x b, g x = some b → ∀ z, amp (t x) z ≠ 0 → f z = some b) :
-    Difference t g w (1134*B) := by
+    Difference t g w (C*B) := by
   obtain ⟨H,U,V,hu,hv,eq⟩ := hw
-  choose G P Q hp hq fac using fun i => factors (fun x => t x i) (fun x => unit x i)
+  choose G P Q hp hq fac using factor
   refine ⟨fun i => { E := Rotation.Space N H (G i) },
     fun x i => scatter (H:=H) (G:=G i) false (t x) i U (P i x),
     fun y i => scatter (H:=H) (G:=G i) true (t y) i V (Q i y), ?_, ?_, ?_⟩
-  · exact fun x hx => charge (H:=H) (G:=G) false (t x) U (fun i => P i x) pos (fun i => hp i x)
+  · exact fun x hx => charge (H:=H) (G:=G) false (t x) U (fun i => P i x) pos nn (fun i => hp i x)
       (fun z hz => hu z (legal x _ hx z hz))
-  · exact fun y hy => charge (H:=H) (G:=G) true (t y) V (fun i => Q i y) pos (fun i => hq i y)
+  · exact fun y hy => charge (H:=H) (G:=G) true (t y) V (fun i => Q i y) pos nn (fun i => hq i y)
       (fun z hz => hv z (legal y _ hy z hz))
   · intro x hx y hy
     refine (sum_congr rfl (fun i _ => scatter_cross (H:=H) (G:=G i) (t x) (t y) i U V
@@ -76,7 +80,8 @@ theorem HasWitness.wildcard_difference {J : Fin N → Type} [∀ i, Fintype (J i
     (t : Blocks J → Fin N → ℝ) (unit : ∀ x i, |t x i| ≤ 1)
     (margin : ∀ x i b, g i (x i) = some b → 1/3 ≤ sgn b * t x i) :
     Difference t (wildcard f g) w (1134*B) := by
-  apply hw.difference pos t _ unit
+  apply hw.difference pos t _ (by norm_num : (0:ℝ) ≤ 1134)
+    (fun i => factors (fun x => t x i) (fun x => unit x i))
   intro x b hx z hz
   unfold wildcard at hx
   split at hx

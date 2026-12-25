@@ -747,18 +747,22 @@ An empty inner promise makes ordinary composition empty. Otherwise fix nonempty 
 For $t\in[-1,1]^n$ read the sign of $t_i$ if $|t_i|\ge\gamma_i$, and allow either sign otherwise. Call $t$ forced if every completion is legal for $f$ with the same label. Charge $t^\beta$ the cost $\sum_i\mu_i\beta_i$, counting repetitions.
 
 \begin{thmmargin}
-Let $\mu_i>0$, $0<\gamma_i\le1$, and $w_i=\mu_i/\gamma_i$. For any partial $f$ admitting the disagreement vectors above at cost $W$ with weights $w$, there is a real polynomial $P$ of cost $O(W)$ with signed margin at least $3/5$ at every forced point and identities
+Let $\mu_i>0$, $0<\gamma_i\le1$, and $w_i=\mu_i/\gamma_i$. For any partial $f$ admitting the disagreement vectors above at cost $W\ge0$ with weights $w$, there is a real polynomial $P$ of cost $O(W)$ with signed margin at least $3/5$ at every forced point and identities
 \[
  \frac{1+P}{2}=m^2,\qquad
  \frac{1-P}{2}=\sum_l p_l^2+\sum_i(1-t_i^2)\sum_l q_{il}^2 .
 \]
 Every summand, including its displayed multiplier, has cost $O(W)$. In particular $|P|\le1$ on the entire real cube.
 
-For a union of complete layers with arbitrary layer labels, the least cost is within absolute factors of the formula of Theorem~1$'$ with the $w_i$ sorted in decreasing order. This remains true if we drop the certificates and require the margin only when all signs are known and legal, retaining the bound on the entire cube.
+For a union of complete layers with arbitrary layer labels, index the coordinates so that $w_i$ is nonincreasing, moving $\mu_i,\gamma_i$ together. Let $B$ be the formula of Theorem~1$'$ at these weights. Let $e$ be the least common budget for $P$ and the displayed summands at margin $3/5$ on forced points. Let $d$ be the least cost without certificates, testing margin $1/3$ only when all signs are known and legal, but retaining the bound on the entire cube. Both minima are attained and
+\[
+ B\lesssim d\le e\lesssim B.
+\]
+The same comparison holds for any intermediate accuracy requirement, including margin $3/5$ on fully known legal signs alone.
 \end{thmmargin}
 
 \begin{proof}
-A constant suffices if at most one label occurs. Otherwise $W\ge\min_i w_i$ by Cauchy--Schwarz. First require the margin on just a finite set of forced points. The certificates will be polynomial identities from the outset.
+A constant suffices if at most one label occurs. Otherwise $W\ge\min_i w_i$ by Cauchy--Schwarz. We may restrict the vectors to their finite-dimensional span. First require the margin on just a finite set of forced points. The certificates will be polynomial identities from the outset.
 
 \paragraph{From signs to differences.}
 For $z=t_i/\gamma_i$ let $(a(z),b(z))$ be the normalization of $(h(1-z),h(1+z))$, where $h(x)=x_+^2$; write $\rho(z)$ for the normalizing denominator. The rotation with rows $(a,-b),(b,a)$ has first column supported on allowed signs, in order $-,+$. We need
@@ -834,7 +838,20 @@ Substitute the energy identity to get the second certificate. Charging $t_i$ wei
 Compress each sum of squares separately by factoring its Gram matrix in the allowed root monomials, using at most their number of squares and padding by zeros. On a fixed product grid inside $(-1,1)^n$ with $T$ distinct nodes per axis, the identities bound $m$, every ordinary root and every generator root (for the last, divide by $\sqrt{1-t_i^2}$). Evaluation is injective there since the individual degrees are below $T$. All coefficients thus lie in one compact box independent of the finite set of tests. The identities and each margin constraint are closed. Finite intersection supplies a single certificate for all forced points.
 
 \paragraph{Matching lower bound on layers.}
-The vector construction for Theorem~1$'$ uses only positive real costs, giving the upper bound. For the converse take $\lambda\min_i\mu_i\ge2$, $k_i=\lfloor\lambda\mu_i\rfloor$ and the largest odd $m_i\le1/\gamma_i$. Substitute for $t_i$ the average of $m_i$ disjoint $k_i$-bit parities. Its magnitude is at least $1/m_i\ge\gamma_i$. Its sign has bounded degree $\Theta(k_i m_i)$ by parity-fibre averaging and the adjacent central layers of majority. These costs are comparable to $\lambda w_i$ even after sorting, since $m_i>1/(3\gamma_i)$. A polynomial of cost $D$ becomes one of degree at most $\lambda D$, bounded on every Boolean input, with the required margin for ordinary composition. Apply Theorem~1$'$ and use monotonicity and homogeneity of its formula. Boundedness outside the promise matters: at unit margins and costs, layers $0,1$ alone admit the exact affine fit $2\,\mathrm{wt}-1$, whereas the formula gives $\sqrt{n-1}+1$.
+The vector construction for Theorem~1$'$ uses only positive real costs, giving the upper bound. Minima exist: below any feasible budget there are only finitely many values of $\sum_i a_i\mu_i$ with $a_i$ nonnegative integers. Tighten the budget to the largest monomial cost used, counting squares twice and adding $2\mu_i$ for a nonzero generator multiplier. This also works without certificates.
+
+For the converse let $C$ be the lower-bound constant in $B\le C\,b(F)$ from Theorem~1$'$. Let $m_i=2p_i-1$ be the largest odd integer at most $1/\gamma_i$. Then $1\le4\gamma_i p_i$. On the two central layers $p_i-1,p_i$ of $m_i$ bits, use labels $-,+$ respectively. The bounded degree $d_i$ of this promise satisfies $p_i\le C d_i$ by the unit-weight adjacent-layer bound. Choose $\lambda>0$ with $\lambda w_i\ge1$ for all $i$, and put
+\[
+ M=\prod_i d_i,\qquad L=M\lambda,\qquad
+ k_i=(M/d_i)\lceil\lambda w_i\rceil .
+\]
+Replace each bit of the central promise by a disjoint $k_i$-bit parity. The resulting inner degrees are exactly $k_i d_i=M\lceil\lambda w_i\rceil$ by parity-fibre averaging. Thus they are already in the required order and dominate $Lw_i$. Also $k_i\le 2Lw_i/d_i\le8CL\mu_i$.
+
+Substitute for $t_i$ the average of these $m_i$ parities. It is bounded by one everywhere and on legal blocks equals the required sign times $1/m_i$, of magnitude at least $\gamma_i$. A weak approximant of cost $D$ therefore gives an ordinary composition approximant of degree at most $8CLD$. Monotonicity and homogeneity of the formula give
+\[
+ LB\le C\,b(F)\le 8C^2LD.
+\]
+Only the opposite complete layers used in $B$ are needed for this direction; other inputs can be arbitrary. Boundedness outside the promise matters: at unit margins and costs, layers $0,1$ alone admit the exact affine fit $2\,\mathrm{wt}-1$, whereas the formula gives $\sqrt{n-1}+1$.
 \end{proof}
 
 \subsection{Unequal costs on arbitrary promises}\label{sec:profile}
@@ -1221,7 +1238,7 @@ The theorem \texttt{Weighted.weighted\_composition} in \texttt{WeightedCompositi
 \]
 where $L=\texttt{lowerPrice}$ and $U=56700\cdot153600$. The lemma \texttt{parity\_degree\_iff} proves the exact parity-fibre equivalence at every degree budget.
 
-For Section~\ref{sec:margins}, \texttt{HasWitness.wildcard\_difference} proves the difference identity at margin $1/3$, with cost at most $1134$ times the original vector cost. The theorem \texttt{Difference.polynomial} constructs the delayed recurrence and proves the global bound and margin $3/5$ with a further factor $50$. Its degree proof charges each hidden component one delay and proves it vanishes before then. The full unequal-margin theorem with square certificates and Theorem~1$''$ remain paper proofs.
+For Section~\ref{sec:margins}, \texttt{HasWitness.margins} constructs a single polynomial and both certificates at cost at most $38600W$. It compresses each family of squares and uses compactness to impose all forced tests simultaneously. The identities hold on all of $\mathbb R^n$. With $C=\texttt{lowerPrice}$, \texttt{Known.lower} gives $B\le8C^2D$ from fully known tests. The theorem \texttt{weighted\_margins} proves attainment and $B\le8C^2d$, $d\le e\le38600\cdot307200B$; \texttt{intermediate\_margins} covers the intervening tests. Theorem~1$''$ remains a paper proof.
 
 For Theorem~1$'''$, \texttt{filterPack} in \texttt{FilterPack.lean} proves the common price inequality for finite option sets, including ties. The signed measure, sparse witness and application to rounding maps are paper proofs. For Theorem~2$''$, \texttt{Secret.Family.amplify\_slots} checks the transfer for a general slot decoder, charging each signed correction by its first possible degree. The new choice of decoder, moment estimates and schedule are not checked. The product-law estimates in Section~\ref{sec:law}, including the Gaussian limit and converse, are paper proofs.
 
