@@ -471,6 +471,8 @@ The [numerical schedule](LinearPlan.lean) and [greedy column selector](LinearGre
 
 **Reading one literal from the index.** The [local decoder](PathAccess.lean) recovers the color and any specified literal address from $O(\log N\log\log N)$ fixed index bits. At each stage it reads the slot, bucket rank and one within-half digit, not the digits of the siblings. The bound counts index probes, not table construction or lookup time.
 
+**Compact directory.** The binary word at numerical rank $r$ in syndrome bucket $s$ is linear in the pair $(s,r)$ under bitwise XOR. The [sorted-list proof](RankOrder.lean) preserves the original indexing. A [single matrix](RankCompact.lean) of $k^2=O(\log^2 N)$ bits therefore replaces the pattern lists at every stage. `OrderedFiber.compact_half` identifies the resulting bit with the lookup in the local decoder. This storage count is for the directory, not the workspace used to choose the columns of $H$.
+
 **Parallel decoding.** Each step passes just one unknown half bit to the next address. [Guessing these bits](PathHistory.lean) gives at most one accepting history for any fixed predicate of one address. [Compiling its checks](PathCircuit.lean) gives a nonuniform depth-three circuit on the index bits and their negations, of width at most $N^{2066}$ per predicate. `LocalRead.parallel_access` checks the answer against `emitTerm`. This circuit decodes an index; it does not compute the partial function on its $N$ input bits.
 
 [Preprocessing](LinearPreprocess.lean) uses at most $N^{19}$ greedy parity evaluations, $N^{20}$ sign reads and $N^{2050}$ dense syndrome bit visits. Scores and partial sums are at most $N^{4106}$. These are counts for the specified scans, not a bound on evaluation time in Lean.

@@ -448,6 +448,15 @@ The color and the address at any specified position require only
 \]
 nonadaptive probes of the binary \emph{index}. Indeed, the position fixes a path of group numbers from the seed. Read the seed and, on each edge, the parent's slot and pattern rank and just the chosen child's within-half digit. In the occurrence digit the within-half fields are least significant, in increasing group order, followed by the rank and then the slot. All field widths are fixed since the radices are powers of two. The previous address determines which syndrome bucket to use, not which index bits to read. One lookup in that bucket gives the required half bit and hence the next address. Each summand is $O(\log N)$ by the stage budget. This counts index probes, not preprocessing or table access.
 
+\medskip\noindent\textbf{A compact directory.}
+In fact the $2^k$ patterns need not be stored. Let $B(s,r)$ be the word of zero-based rank $r$ in bucket $s$, in the very same numerical order as above. Then
+\[
+ B(s\oplus s',r\oplus r')=B(s,r)\oplus B(s',r').
+\]
+To see this, consider any equal-length lists of distinct $k$-bit words in increasing order, indexed by binary labels, for which the XOR of words in lists $s,s'$ belongs to list $s\oplus s'$. Induct on $k$, with the zero-bit case immediate. If list zero contains the word $1$, every list consists of consecutive pairs $2u,2u+1$. Delete the low bit and keep one copy per pair. The resulting lists satisfy the same closure condition, and the deleted bit is the low bit of the rank. Otherwise deletion is injective within every list: a collision would give $1$ in list zero. Apply induction to the projected lists. Closure puts the original XOR in the required list, and injectivity there identifies it from its projection. This proves the identity whenever the three ranks are in range. For the syndrome lists, closure follows from linearity and the length is a power of two.
+
+Thus $B$ is a linear bijection on $k$ bits. Saving its values on the $m$ label and $k-m$ rank unit vectors takes $k^2$ bits for all stages together. The original scan can retain just these entries. Equivalently, eliminate the columns of $H$ from least to most significant, keeping each independent column. The remaining coordinates, in increasing significance, are the rank bits: at the highest coordinate where two solutions differ, the column must depend on lower ones. Hence the free bits determine order, and solving for the pivot bits gives this same directory.
+
 \medskip\noindent\textbf{Parallel decoding.}
 For each fixed position, any fixed Boolean predicate of its address has a polynomial-size depth-three formula on the index, with negations only at the inputs. The color is already the leading bit. The point is that the only part of the new address not given by its slot, group and within-half digit is \emph{one bit}: the half chosen by the lookup.
 
@@ -1467,6 +1476,7 @@ For this same list, \texttt{plan\_spec} verifies the numerical schedule and \tex
 The joint theorem \texttt{Secret.Linear.explicit\_linear} identifies the output of \texttt{emitTerm} and both ports of \texttt{numericalCircuit} with that list. The latter constructs Boolean matrices from $N$ alone, with the depth and width above and at most $(3(1+4(n+1))+1)N^{4108}$ entries including nonedges. Lean also bounds the greedy scans, integer sizes and dense syndrome scans. The conversion to polynomial bit time with shared tables is a paper argument.
 The theorem \texttt{LocalRead.local\_access} checks the fixed index probes for one literal against \texttt{emitTerm}, including the zero-width initial slot and the bound $1+(1+4(n+1))2064\lfloor\log_2 N\rfloor$.
 For any fixed address predicate, \texttt{LocalRead.address\_traces} verifies uniqueness of an accepting history and \texttt{LocalRead.parallel\_access} checks a depth-three circuit of width at most $N^{2066}$ on both polarities of the index bits, with the answer specified by \texttt{emitTerm}.
+The sorted-list identity is \texttt{OrderedFiber.ranked}; \texttt{OrderedFiber.table\_lookup} and \texttt{OrderedFiber.compact\_half} check the matrix evaluation and its agreement with the actual half bit. The alternative elimination algorithm is a paper argument.
 
 Independently, \texttt{Secret.extension\_transfer} and \texttt{Secret.no\_quadratic} check the cubic transfer and its scalar obstruction. The monotone ORs are covered by \texttt{Secret.Family.color\_degree}. The five-bit sharpness example is checked by \texttt{Secret.Majority.ordinary\_one} and \texttt{bounded\_three}. The product-law estimates in Section~\ref{sec:law}, including the Gaussian limit and converse, are paper proofs.
 
