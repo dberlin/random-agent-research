@@ -93,7 +93,12 @@ roots = ["Model", "Support", "Antichain", "Covers", "GuardFrame", "GuardEdges",
   "SlackInteriorSplit", "SlackWidths", "SlackPatch",
   "CornerTwo", "CornerThreeCut", "CornerThreeTest", "CornerThree", "CornerFive",
   "GridFinishFibre", "GridFinishWidths", "GridFinish", "GridFinishNormal", "GridFinishSix",
-  "OrderGrowth", "SlackGeneric", "SlackResidual", "SlackResidualGeneric"]
+  "OrderGrowth", "SlackGeneric", "SlackResidual", "SlackResidualGeneric",
+  "SlackAll", "SlackCertificate", "SlackCommon", "SlackDecode", "SlackEnd", "SlackEndSharp",
+  "SlackEndSlots", "SlackEndVolume", "SlackExtend", "SlackFinite", "SlackGlue", "SlackGrid",
+  "SlackHigh", "SlackImage", "SlackIndex", "SlackIndexGrid", "SlackLift", "SlackMeter",
+  "SlackOrientation", "SlackPair", "SlackPrices", "SlackQuot", "SlackRead", "SlackRecover",
+  "SlackSelect", "SlackTheorem"]
 
 [leanOptions]
 warningAsError = true
