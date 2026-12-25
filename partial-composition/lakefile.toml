@@ -36,5 +36,7 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "LinearSubstitution", "LinearCircuitWidth", "LinearCircuit", "LinearGreedy",
   "LinearDirectory", "LinearRetained", "LinearFiber", "LinearIndex", "LinearRadix", "LinearPlan",
   "LinearPreprocess", "LinearMaterialize", "LinearNet", "LinearChoices", "LinearWiring",
-  "QueryModel", "QueryLower", "QueryUpper", "QueryBounds", "LinearExplicit"]
+  "QueryModel", "QueryLower", "QueryUpper", "QueryBounds", "LinearExplicit",
+  "LinearDyadic", "ProjectionFibers", "LinearMarginals", "LinearProjection",
+  "LinearRecover", "LinearTranscript", "AddressDegree", "AddressProbes"]
 leanOptions = { warningAsError = true }

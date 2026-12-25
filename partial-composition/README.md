@@ -356,6 +356,8 @@ For every sufficiently large integer $N$, an explicit list on exactly $N$ bits h
 
 The proof in [main.tex](main.tex) encodes each slot label by a binary syndrome using $k=\Theta(\log N)$ groups of $q$ bits. A signed correction matches moments through degree $D$ and annihilates degrees below $k/4$. Thus a degree-$L$ polynomial gets no contribution from products with more than $4L/k$ corrected slots. This bounds the extra weight needed by $4Lq$, not $Lkq$. Varying $q$ across $O(\log\log N)$ stages gives linear degree for every large $N$.
 
+**The color of an ordered term (machine-checked).** Hide the color and index of a uniform list entry and show only its ordered literal addresses. The full vector [recovers the index](LinearRecover.lean), but fewer than $D=(k/4)^h=w^{1-o(1)}$ adaptive address probes give [exactly half success](AddressProbes.lean). The [two histograms agree](LinearTranscript.lean) on every such set of positions. Even with arbitrary real features of each individual address, a polynomial strictly representing the color by sign [needs degree at least $D$](AddressDegree.lean). This is a problem on records, not on assignments to the $N$ input variables.
+
 **Quantum queries alone (paper-only).** A separate existential list of polynomial length and width $O(\log N)$ uses both positive and negative literals. Its unique-match promise has constant density, and the color has $Q=\Theta(N)$ but $b=O(\sqrt{N\log N})$. The proof uses the negative-weight adversary theorem [10, Theorem 2; 9, Theorem 7] on two copies of a family of binary syndrome tests. A uniform bound on simultaneous matches gives the contrasting polynomial upper bound.
 
 ## 7. Communication and the role of the global bound
@@ -446,6 +448,8 @@ The same list admits a [shared monotone circuit](LinearCircuit.lean) for both OR
 [`Secret.Linear.explicit_linear`](LinearExplicit.lean) ties both generators to this list. `emitTerm` takes the size and one integer index. [`numericalCircuit`](LinearWiring.lean) takes only the size and emits [dense Boolean matrices](LinearNet.lean) and two output ports. Their evaluation agrees with both ORs on the whole cube by [factoring the retained choices](LinearChoices.lean). Counting even nonedges, the matrices have at most $(3(1+4(n+1))+1)N^{4108}$ entries.
 
 The [numerical schedule](LinearPlan.lean) and [greedy column selector](LinearGreedy.lean) fix the decoder. The [ordered pattern buckets](LinearDirectory.lean) use only binary patterns. [`Access.indexed`](LinearRadix.lean) gives a bijection from integer indices to retained occurrences, preserving every color and literal position even when conjunctions coincide. [`Access.resources` and `materialize_entry`](LinearMaterialize.lean) bound the retained count by $2^{31w}\le M_h\le2^{80w}$ and verify that shared expansion writes at most $2w$ literals after the seed.
+
+[Binary indexing](LinearDyadic.lean) uses exactly $\log_2 M_h$ fair bits, the leading bit giving the color. [Equal counts in restricted pattern buckets](LinearMarginals.lean) let us [permute the indices](LinearProjection.lean) while flipping the color and preserving the marked addresses whenever the bottom-up marking rule leaves the root unmarked. [Counting heavy parents](ProjectionFibers.lean) gives the uniform threshold.
 
 [Preprocessing](LinearPreprocess.lean) uses at most $N^{19}$ greedy parity evaluations, $N^{20}$ sign reads and $N^{2050}$ dense syndrome bit visits. Scores and partial sums are at most $N^{4106}$. These are counts for the specified scans, not a bound on evaluation time in Lean.
 

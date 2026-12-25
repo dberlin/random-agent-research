@@ -9,6 +9,7 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem*{thmprime}{Theorem 2$'$ (machine-checked explicit variant)}
 \newtheorem*{thmlinear}{Theorem 2$''$ (linear bounded approximate degree)}
+\newtheorem*{termview}{Proposition (the color of an ordered term)}
 \newtheorem*{queryonly}{Proposition (linear quantum query complexity)}
 \newtheorem*{linearlift}{Corollary (lifting Theorem 2$''$)}
 \newtheorem*{thmweighted}{Theorem 1$'$ (unequal costs on symmetric promises)}
@@ -455,6 +456,25 @@ Write $Q(f)$ for quantum query complexity at error $1/3$. We use a finite comple
   2^{-69}N<Q(F_N)\le Q(G)\le N.
 \]
 Indeed, after $T$ queries each amplitude has degree at most $T$: a query selects between two amplitudes by a single input bit. The difference of the two output probabilities has degree at most $2T$, absolute value at most one everywhere by normalization, and signed margin at least $1/3$ on legal inputs. Thus $b(F_N)\le2Q(F_N)$. Relabeling the measurement for $G$ recovers $F_N$ on legal inputs, and reading all bits into fresh cells suffices for the upper bound. In particular both total monotone ORs have linear query complexity, without the factor three from scalar polynomial conversion.
+
+\subsection*{What the addresses of a term reveal}
+Here the input is a record from the list, not an assignment to the $N$ variables. Erase the color and keep the $w$ literal addresses in expansion order, with repetitions. A probe returns one entire address. It does not reveal the list index.
+
+\begin{termview}
+For the very list of Theorem~2$''$, the records are distinct. There are exactly $2^L$ records for an integer $31w\le L\le80w$, and the most significant index bit is the color. Put
+\[
+ D_*=(k/4)^h=w/4^h=w^{1-o(1)}.
+\]
+On a uniform record, any deterministic adaptive predictor making fewer than $D_*$ probes is correct exactly half the time. More generally the signed color is orthogonal to every polynomial of degree below $D_*$ in arbitrary real features of individual addresses. Thus even strict sign representation on the records requires degree at least $D_*$.
+\end{termview}
+
+\begin{proof}
+All slot counts and digit radices are powers of two. The indexing above therefore splits $L$ independent fair bits into the seed and fixed-length fields, with no rejection. The last stage contributes at least $31w$ bits, and the candidate bound gives the upper limit. In each consecutive block of $k$ addresses read the slot and the $k$ symbols. Their half bits determine the syndrome and thus the old address. They also determine the pattern number in that bucket; the symbols give the within-half digits. Repeating recovers the entire index. This does not assert distinctness after sorting the addresses or collapsing repetitions.
+
+Mark any inspected leaves of the expansion tree. Working upwards, mark a parent if at least $k/4$ children are marked. If the root stays unmarked there is a permutation of list indices reversing the color while preserving every inspected address. To see this, flip the seed and proceed downwards, keeping the addresses of marked nodes unchanged. At a marked parent copy its expansion digit. At any other parent keep its slot and within-half digits. Match patterns for the old and new parent labels bijectively, agreeing on the marked children. Such a matching exists: for each prescription on fewer than $k/4$ groups the two buckets have equal counts, by the character calculation above applied to binary patterns. Fix a matching for each label pair. Each step is invertible given the preceding choices, proving the permutation claim.
+
+Marking the root requires at least $(k/4)^h$ leaves. Thus each prescription on fewer positions has equal counts of the two colors. This applies to each leaf of an adaptive decision tree, since the path fixes just such a prescription. Each monomial of degree below $D_*$ also depends on fewer than $D_*$ positions, so its signed sum is zero. Strict sign agreement would make that sum for the polynomial positive. Finally $D_*^r\ge w^{r-1}$ whenever $4^r\le k$, and $k$ tends to infinity.
+\end{proof}
 
 \subsection*{Logarithmic width for quantum queries alone}
 The following separate construction adapts the orthogonal-array adversary of Belovs and \v{S}palek~\cite{bs}. It is existential and uses literals of both signs.
@@ -1318,6 +1338,8 @@ through the Chebyshev construction above.
 \end{itemize}
 
 For the bit-query model, \texttt{Quantum.query\_bounds} proves $b(f)\le2Q(f)$ and $Q(f)\le N$ by the amplitude argument and a reversible readout. The theorem \texttt{Quantum.indicator\_extension} proves the comparison by relabeling. The joint theorem \texttt{explicit\_linear} includes the query bounds for the promise and both numerical output ports.
+
+For ordered terms, \texttt{index\_length}, \texttt{bitIndex\_seed} and \texttt{recover\_index} verify the binary indexing and recovery. The permutation \texttt{indexed\_swap} gives \texttt{transcript\_balance}. Theorems \texttt{address\_orthogonal}, \texttt{address\_degree}, \texttt{adaptive\_balance} and \texttt{threshold\_power} check the polynomial, probe and exponent bounds.
 
 The communication applications of Theorem~2$''$ and the separate logarithmic-width quantum query proposition are paper-only. Also not formalized are Proposition~\ref{pr:small}; Proposition~\ref{pr:transfer} beyond its three finite inequalities; Propositions~\ref{pr:lift} and~\ref{pr:upcc}, including the values of $M_{11}(1/8)$ and $M_{13}(1/8)$; Proposition~\ref{pr:unb}(3); the lower bound $\Omega(\min(k,1+\log m))$ of Proposition~\ref{pr:slice} together with its consequence $b(\mathrm{SLICE}_{2m-1})=\Omega(1+\log m)$; and the application of Theorem~\ref{th:slice} to total OR using the external small-error theorem.
 
