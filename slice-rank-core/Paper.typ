@@ -658,7 +658,7 @@ Thus the guard cannot realize the list. Losing any letter of $X$ or $Y$ leaves a
 $ Theta_n(s q^(p_n)). $
 The upper bound also applies to Theorems 7 and 10. In particular the exponent grows as $Theta(2^(n/2))$.
 
-The lower bound is Theorem 22. For the upper bound we return to the pivot order and the admissible normal relations of Section 9. The following argument replaces the volume estimate of Theorem 15. A cut of the first few axes admits two ways to take a rank: put all the remaining axes on one side or put them all on the other. We keep track of which choice is inexpensive on each of a bounded number of boxes.
+The lower bound is Theorem 22. For the upper bound we use a single pivot set. We will not need the pivot sets of smaller systems. A cut of the first few axes admits two ways to take a rank: put all the remaining axes on one side or put them all on the other. We keep track of which choice is inexpensive on each of a bounded number of boxes.
 
 == Two prefix bounds
 
@@ -668,9 +668,13 @@ $ T_j=4q M L_(j-1) quad (j>=2), quad
   L_j=2M T_(j-1) L_(j-2) quad (j>=3). $
 Thus $2q L_j=T_(j-1)^2$ for $j>=3$. The budgets are nondecreasing, and $T_j=O_n(q^(b_j))$, $L_j=O_n(q^(b_(j+1)-1))$ by induction.
 
-We use $B_j=T_j$ for $j>=3$, retaining $B_2=q$. On $m$ axes, $2<=m<=n$, the support assertion of Section 9 uses only earlier ranks. Once it holds, we will prove $R_m<=M L_m$, so $q R_m<=T_(m+1)$ licenses the next width. The two-axis support condition starts this outer induction.
+After removing singleton cylinders as in Section 9, adjoin the target as a generator fixed on all $m$ axes, $2<=m<=n$. The augmented space has at most $q$ generators, each fixed on at least two axes. Choose a functional on this space killing the old space and taking value one on the target. Write it in pivot evaluations, which form a basis of the dual. Call its coefficient table $f$. We use just two facts: its support consists of augmented pivots, and it annihilates every generator with nonempty free set, including all its multiples on that set. The target has no free axes.
 
-Split the indices on every axis into the same intervals ending at $T_1,...,T_m$, intersected with the actual range. The support of an admissible normal relation lies in their product by the preceding bounds. In each nonzero cell order the axes by interval, breaking ties by axis name. We never sort values within an interval. Consequently these are genuine product restrictions. The axis in position $i$ is bounded by $T_i$: this follows from the width bounds for $i>=3$ and from the product condition for the first two.
+In fact we may adjoin several targets within the same budget. The argument applies to every functional on the augmented space vanishing on the old one. Thus the same region preserves all linear relations modulo the old space, not just the nonmembership of a specified target. More generally, once the augmented space is fixed, we can choose the subspace to divide out _after_ choosing the region, provided it contains every generator with free axes and all its multiples. Indeed any nonzero class has a functional taking value one on it and vanishing on that subspace. If a representative agreed on the region with an element of the subspace, their difference would give this functional both values zero and one.
+
+We first prove the rank estimates for a prefix of length $k$ assuming that on the support of $f$ the $j$th smallest index is at most $T_j$ for $j<=k$. We then use these estimates to prove the next support bound. The first bound follows from the initial rectangle at each augmented pivot: its two smallest sides have product at most $q$, as in Section 9.
+
+Split every axis into intervals ending at the known thresholds, intersected with the actual range. If $k<m$, use one last interval for the entire remaining range. This gives at most $m^m$ cells. In each nonzero cell order the axes by interval, breaking ties by axis name. We never sort values within an interval. Consequently these are genuine product restrictions. For $i<=k$ the axis in position $i$ is bounded by $T_i$: any support point in this cell has at least $i$ indices at most $T_i$.
 
 For a set $S$ of axes let $P(S)$ be the flattening rank of the restricted relation with rows on $S$ and columns on _all_ remaining axes. This is the dimension of the joint span of its $S$-slices. Adding an axis of length $l$ to $S$ increases the bound by at most a factor $l$, by splitting the new row index into its $l$ values. For the prefix $I_k$ of the first $k$ axes we prove simultaneously
 $ min(P(S),P(I_k without S)) <= L_k, quad
@@ -683,17 +687,25 @@ Suppose $k>=3$ and call the last two axes of the prefix $D,E$ in that order. Put
 
 == The high slices
 
-It remains to treat $E>H$. Fix the set $I=I_(k-1)$ of low axes and let the other $h>=1$ axes be high. Take the _full_ slices on $I$ at every tuple of high indices all greater than $H$. Let $W$ be their span and $w=dim W$. By admissibility their support on every low axis is at most $H$: otherwise fewer than $k-1$ indices would be at most $H$. Every slice annihilates the system local to $I$, since the high multipliers of a local generator are arbitrary.
+It remains to treat $E>H$. Fix the set $I=I_(k-1)$ of low axes and let the other $h>=1$ axes be high. Take the _full_ slices on $I$ at every tuple of high indices all greater than $H$. Let $W$ be their span and $w=dim W$. Their support on every low axis is at most $H$: otherwise fewer than $k-1$ indices would be at most $H$. Every slice annihilates the system local to $I$, since the high multipliers of a local generator are arbitrary.
 
 For $S subset.eq I$ write $P_W(S)$ for the dimension of the span of all $S$-slices of members of $W$, and $U$ for the maximum of these dimensions. We claim
 $ U <= M L_(k-2) (H+w). $
 Split the low and high coordinates into the grid cells, at most $M$ in total. Within each relevant cell all the low axes precede all high axes. Its low slices span a space of dimension at most $w$: restricting low coordinates is a common linear map and restricting high tuples deletes columns. If $S$ omits the last low axis $D$ in this cell, the second bound for $k-2$ gives at most $H L_(k-2)$. Otherwise split the first $k-2$ axes into $S without {D}$ and $I without S$. If the former has joint rank at most $L_(k-2)$, adjoining $D$ costs a factor at most $H$. If the latter has joint rank at most $L_(k-2)$, each projected low tensor has rank at most $L_(k-2)$ across this cut of $I$, by transposing its flattening. Take at most $w$ basis tensors. Summing over cells by zero extension proves the claim.
 
-Omit the one high tuple of the designated nonpivot if present. At least $w-1$ independent slices remain. Tensor them with all coordinate evaluations on the initial high cube of side $H$. These tests are independent on the ambient system: each supported low index came from a pivot at a high tuple above $H$, so the entire support of the tests consists of pivots by downward closure. Local generators contribute nothing. For a generator meeting the high axes let $S$ be its free low axes. For each setting of its free high axes the multipliers on $S$ are tested only against the joint $S$-span: contracting the fixed low axes gives linear combinations of its defining slices. Thus this generator contributes at most $H^(h-1) P_W(S)$ dimensions. Cancelling $H^(h-1)$ gives
-$ H(w-1) <= q U <= q M L_(k-2)(H+w) = H(H+w)/4. $
-Since $H>=2$, we get $w<=H$, whence $U<=2M H L_(k-2)=L_k$.
+Tensor a basis of $W$ with all coordinate evaluations on the initial high cube of side $H$. If $w>0$, every high axis contains this cube's full side. These $w H^h$ tests are independent on the augmented system: each supported low index came from a pivot at a high tuple above $H$, so the entire support of the tests consists of pivots by downward closure. Local generators contribute nothing. For a generator meeting the high axes let $S$ be its free low axes. For each setting of its free high axes the multipliers on $S$ are tested only against the joint $S$-span: contracting the fixed low axes gives linear combinations of its defining slices. Thus this generator contributes at most $H^(h-1) P_W(S)$ dimensions. Cancelling $H^(h-1)$ gives
+$ H w <= q U <= q M L_(k-2)(H+w) = H(H+w)/4. $
+Hence $w<=H$, whence $U<=2M H L_(k-2)=L_k$.
 
-This last bound includes the exceptional slice, which was omitted only for independence. Thus _every_ subset of $I$ has joint rank at most $L_k$ in the original high cell. In the first prefix bound use the side avoiding $E$. For the second, adjoining $E$ costs at most $T_k$. This closes both inductions.
+Thus _every_ subset of $I$ has joint rank at most $L_k$ in the original high cell. In the first prefix bound use the side avoiding $E$. For the second, adjoining $E$ costs at most $T_k$. This proves both prefix estimates using only the widths through $k$.
+
+== Forcing the next width
+
+Suppose $k<m$ and a support point has its last $m-k$ indices above $H=T_(k+1)$. Let $I$ now be its first $k$ axes. Form $W,w,U$ as before using this new threshold. We have $w>0$ and the same test count gives $H w<=q U$. Every contributing cell has exactly $I$ as its first $k$ axes, since all these low indices are at most $T_k$ and all the others exceed $H$. The extra restriction on the high tuple only deletes columns in cuts on either low side.
+
+Fix $S subset.eq I$. In each cell the first prefix estimate bounds the rank on $S$ or on $I without S$ by $L_k$. In the latter case take a basis of at most $w$ low slices of the restricted table. Each has rank at most $L_k$ across this cut of $I$, so the joint rank on $S$ is at most $w L_k$. The same bound holds in the former case since $w>=1$. Summing gives
+$ H w <= q U <= q M L_k w = H w/4, $
+a contradiction. This proves the next width without any assumption on the remaining widths. At the end we also have the sharper pair condition from the pivot rectangle, so both smallest indices are at most $q$. Put $B_j=T_j$ for $j>=3$.
 
 Finally the common probe after restoring singleton quotients lies in the union of permuted boxes of widths $2q,2q,B_3+q,...,B_n+q$, of total size $O_n(q^(p_n))$. The finite-minor specialization and simultaneous transfer of Section 9 apply without change, giving the stated linear dependence on $s$. #h(1fr) $square$
 
@@ -982,7 +994,9 @@ For Theorem 24, `Rectangular.Supplied.quotient_tests` starts from the given part
 
 For Theorem 22, `Joint.diagonal_partition_lower` proves the diagonal lower bound for any list of nontrivial partitions, and `guard_rank` and `guard_forces` give the exact surviving rank and forced letters. The recursive construction and its attachment to the guard are paper proofs.
 
-For Theorem 23, `Joint.rank_le_mul_rank` and `rank_move` prove the projection inequalities. `pivot_charge` derives the high-slice test bound from interpolation, downward closure, local annihilation and the crossing multipliers. `high_split` combines this bound with the cell prices. `prefix_bounds` proves the simultaneous induction. `physical_cut_rank` partitions a table satisfying the ordered support bounds into product cells and sums their ranks under the local grid hypotheses. `box_square` bounds the squared probe volume with integer exponents. Deriving the local hypotheses from arbitrary normal relations and transferring the estimate to restrictions remain paper proofs.
+For Theorem 23, `Joint.family_probe` proves simultaneous membership detection on $m>=2$ axes for any finite family over one field with a prescribed infinite subfield. Each system has fewer than $q$ generators, each fixed on at least two axes. The common linear map respects the subfield and its output dimension $D$ satisfies
+$ D^2 <= (2M m!)^2 (8 M^2 q)^(2p_m) $
+for $M>=m^m$. `quotient_map` allows the quotient to be chosen afterwards as above. `common_down` supplies simultaneous downward closure, `system_tests` derives the local tests from the generators and `ambient_bound` proves the ordered support and cut estimates. `region_volume` and `box_square` give the count. The general restoration of singleton factors, transfer to coordinate restrictions and recursive lower construction remain paper proofs.
 
 The accompanying Lean files use coefficient tables, lists of labelled slices and zero extension of restrictions. `SliceCore.common_spaces` proves Theorem 1. In `SliceCore.Rect`, `family` proves Theorem 2, `exact_extensions` gives the single-tensor exact rank over every extension, and `high_family` gives the nonzero-combination corollary. The common alphabet used internally is removed by pulling back to the product alphabet and projecting selected letters to their original coordinates. The formal proof of Lemma 4's needed implication (`SliceCore.relation`) works over a polynomial ring: it clears the kernel equations by elimination and cancels a determinant specializing to one. It never assumes that the ground field has enough points for polynomial interpolation.
 

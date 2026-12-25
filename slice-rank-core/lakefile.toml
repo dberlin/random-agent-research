@@ -38,4 +38,10 @@ roots = ["Model", "Support", "Antichain", "Covers", "GuardFrame", "GuardEdges",
   "JointToggle", "JointEnvelope", "JointAverage", "JointCube", "JointTight",
   "JointAffine", "JointGround", "JointUniform", "JointRatio", "JointPencil",
   "JointGenericRank", "JointRows", "JointBinary", "JointTwoCuts", "JointRealize",
-  "JointAttain", "DiagonalStep"]
+  "JointAttain", "DiagonalStep", "JointFlat", "JointOrder", "JointTriple",
+  "JointMove", "JointPhysical", "JointTail", "JointHighRank", "JointHighCross",
+  "JointHighAxes", "JointLocal", "JointReorder", "JointTable", "JointKeys",
+  "JointInitial", "JointColumns", "JointCrossing", "JointKill", "JointChart",
+  "JointSystem", "JointOuterPrice", "JointExclude", "JointPacked", "JointAugment",
+  "JointRoot", "JointAmbient", "JointBasis", "JointTransport", "JointAllPivots",
+  "JointAllVolume", "JointAllSketch", "JointCommon"]

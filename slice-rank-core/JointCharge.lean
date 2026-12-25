@@ -211,34 +211,76 @@ theorem omission_charge (T : Matrix X Z F) (E : Set Z)
   refine Finset.sum_le_sum fun g _ => Nat.mul_le_mul_left _ ?_
   exact ((C g).joint T).rank_submatrix_le id (Prod.map id (Subtype.val : ↥Eᶜ → Z))
 
-/-- The high-slice charge, including the possible exceptional slice in both
-`T.rank` and every price. `p` is the common bound on free high settings
-(`H^(h-1)` on the high cube). No nonempty low alphabet or slice family is needed. -/
-theorem high_charge (T : Matrix X Z F) (E : Set Z) (omitOne : E.Subsingleton)
+/-- The high-slice charge, including all exceptional slices in both `T.rank`
+and every price. `p` is the common bound on free high settings (`H^(h-1)` on
+the high cube). No nonempty low alphabet or slice family is needed. -/
+theorem high_charge (T : Matrix X Z F) (E : Set Z) {loss : ℕ} (omitOne : Fintype.card ↥E ≤ loss)
     (P : Y → X → Prop) (A : Matrix X L F) (C : G → Crossing F X Y)
     (separate : Separates P A C) (normal : ∀ z ∉ E, ∀ y x, ¬P y x → T x z = 0)
     (kill : ∀ z ∉ E, A.transpose.mulVecLin (T.col z) = 0)
     {H p q U : ℕ} (pos : 0 < p) (size : Fintype.card Y = H * p)
     (count : Fintype.card G ≤ q) (free : ∀ g, Fintype.card (C g).B ≤ p)
-    (price : ∀ g, ((C g).joint T).rank ≤ U) : H * (T.rank - 1) ≤ q * U := by
-  have one : (T.submatrix id (Subtype.val : E → Z)).rank ≤ 1 := by
-    refine (Matrix.rank_le_card_width _).trans (Fintype.card_le_one_iff_subsingleton.mpr ?_)
-    exact ⟨fun i j => Subtype.ext (omitOne i.property j.property)⟩
+    (price : ∀ g, ((C g).joint T).rank ≤ U) : H * (T.rank - loss) ≤ q * U := by
+  have lost : (T.submatrix id (Subtype.val : E → Z)).rank ≤ loss :=
+    (Matrix.rank_le_card_width _).trans omitOne
   have bound := omission_charge T E P A C separate normal kill
   apply Nat.le_of_mul_le_mul_left _ pos
   calc
-    _ = Fintype.card Y * (T.rank - 1) := by rw [size, mul_comm H p, mul_assoc]
-    _ ≤ _ := (Nat.mul_le_mul_left _ (Nat.sub_le_sub_left one _)).trans bound
+    _ = Fintype.card Y * (T.rank - loss) := by rw [size, mul_comm H p, mul_assoc]
+    _ ≤ _ := (Nat.mul_le_mul_left _ (Nat.sub_le_sub_left lost _)).trans bound
     _ ≤ ∑ _g : G, p * U := Finset.sum_le_sum fun g _ => Nat.mul_le_mul (free g) (price g)
     _ = Fintype.card G * (p * U) := by simp
     _ ≤ q * (p * U) := Nat.mul_le_mul_right _ count
     _ = p * (q * U) := mul_left_comm _ _ _
 
-/-- Physical cube version with `h + 1` high axes. `lo` and `hi` locate the
-initial and upper boxes in the ordered high index set. The only restriction
-on each crossing multiplier is that it cannot see one specified high axis;
-even if `B` includes settings outside the cube, only `H^h` settings are
-needed. The exceptional *entry* need not belong to the upper box. -/
+/-- Interpolation is only needed on the surviving column supports. The
+setting of each crossing multiplier omits at least one high coordinate. -/
+theorem cube_charge {H h q U : ℕ} (pos : 0 < H)
+    (T : Matrix X Z F) (A : Matrix X L F) (C : G → Crossing F X (Fin (h+1) → Fin H))
+    (E : Set Z) {loss : ℕ} (omitOne : Fintype.card ↥E ≤ loss)
+    (interp : ∀ t : (Fin (h+1) → Fin H) → X → F, ∃ d m,
+      ∀ y x, (∃ z ∉ E, T x z ≠ 0) → generated A C d m y x = t y x)
+    (annihilate : ∀ (l : L) (d : Z → F), (∑ z, ∑ x, T x z * (A x l * d z)) = 0)
+    (cross : ∀ g, ∃ i : Fin (h+1), ∀ y a,
+      (C g).setting (Function.update y i a) = (C g).setting y)
+    (count : Fintype.card G ≤ q) (price : ∀ g, ((C g).joint T).rank ≤ U) :
+    H * (T.rank - loss) ≤ q * U := by
+  let P := fun x => ∃ z ∉ E, T x z ≠ 0
+  choose axis fixed using cross
+  let C' (g : G) : Crossing F X (Fin (h+1) → Fin H) :=
+    { R := (C g).R, S := (C g).S, B := Fin h → Fin H
+      join := (C g).join, weight := (C g).weight
+      setting := fun y => (axis g).removeNth y }
+  have sep : Separates (fun _ => P) A C' := by
+    apply separates_of_interpolation
+    intro t
+    obtain ⟨d, m, hm⟩ := interp t
+    let a : Fin H := ⟨0, pos⟩
+    let m' (g : G) (b : Fin h → Fin H) :=
+      m g ((C g).setting ((axis g).insertNth (α := fun _ => Fin H) a b))
+    refine ⟨d, m', fun y x hp => Eq.trans ?_ (hm y x hp)⟩
+    unfold generated
+    congr 1
+    refine Finset.sum_congr rfl fun g _ => ?_
+    simp only [Crossing.term, C', m', Fin.insertNth_removeNth, fixed]
+  refine high_charge T E omitOne (fun _ => P) A C' sep ?_ ?_
+    (p := H ^ h) (Nat.pow_pos pos) ?_ count ?_ price
+  · exact fun z hz _ x hp => not_ne_iff.mp fun ne => hp ⟨z,hz,ne⟩
+  · intro z _
+    funext l
+    have eq := annihilate l (fun w => if w = z then 1 else 0)
+    rw [Finset.sum_eq_single z] at eq
+    · change (∑ x, A x l * T x z) = 0
+      simpa only [ite_true, mul_one, mul_comm (T _ z)] using eq
+    · intro w _ ne
+      simp [ne]
+    · simp
+  · simp [pow_succ']
+  · intro g
+    simp [C']
+
+/-- Downward closure moves every nonexceptional support entry to every
+initial test tuple. The designated entry may be outside the upper box. -/
 theorem pivot_charge {D : Type*} [Preorder D] {H h q U : ℕ} (pos : 0 < H)
     (T : Matrix X Z F) (A : Matrix X L F) (C : G → Crossing F X (Fin (h+1) → Fin H))
     (lo : (Fin (h+1) → Fin H) → D) (hi : Z ↪ D) (below : ∀ y z, lo y ≤ hi z)
@@ -253,44 +295,19 @@ theorem pivot_charge {D : Type*} [Preorder D] {H h q U : ℕ} (pos : 0 < H)
     (count : Fintype.card G ≤ q) (price : ∀ g, ((C g).joint T).rank ≤ U) :
     H * (T.rank - 1) ≤ q * U := by
   let E := {z | hi z ∈ Prod.fst '' bad}
-  have one : E.Subsingleton := fun _ hz _ hw => hi.injective (single.image Prod.fst hz hw)
-  choose axis fixed using cross
-  let C' (g : G) : Crossing F X (Fin (h+1) → Fin H) :=
-    { R := (C g).R, S := (C g).S, B := Fin h → Fin H
-      join := (C g).join, weight := (C g).weight
-      setting := fun y => (axis g).removeNth y }
-  have sep : Separates (fun y => P (lo y)) A C' := by
-    apply separates_of_interpolation
-    intro t
-    obtain ⟨d, m, hm⟩ := interp t
-    let a : Fin H := ⟨0, pos⟩
-    let m' (g : G) (b : Fin h → Fin H) :=
-      m g ((C g).setting ((axis g).insertNth (α := fun _ => Fin H) a b))
-    refine ⟨d, m', fun y x hp => Eq.trans ?_ (hm y x hp)⟩
-    unfold generated
-    congr 1
-    refine Finset.sum_congr rfl fun g _ => ?_
-    simp only [Crossing.term, C', m', Fin.insertNth_removeNth, fixed]
-  refine high_charge T E one (fun y => P (lo y)) A C' sep ?_ ?_
-    (p := H ^ h) (Nat.pow_pos pos) ?_ count ?_ price
-  · intro z hz y x hp
-    by_contra ne
-    rcases support z x ne with pivot | exc
-    · exact hp (lower x (below y z) pivot)
-    · exact hz ⟨(hi z, x), exc, rfl⟩
-  · intro z _
-    funext l
-    have eq := annihilate l (fun w => if w = z then 1 else 0)
-    rw [Finset.sum_eq_single z] at eq
-    · change (∑ x, A x l * T x z) = 0
-      simpa only [ite_true, mul_one, mul_comm (T _ z)] using eq
-    · intro w _ ne
-      simp [ne]
-    · simp
-  · simp [pow_succ']
-  · intro g
-    simp [C']
+  refine cube_charge pos T A C E (Fintype.card_le_one_iff_subsingleton.mpr ?_) ?_
+    annihilate cross count price
+  · exact ⟨fun i j => Subtype.ext (hi.injective (single.image Prod.fst i.property j.property))⟩
+  intro t
+  obtain ⟨d,m,hm⟩ := interp t
+  refine ⟨d,m,?_⟩
+  rintro y x ⟨z,hz,ne⟩
+  rcases support z x ne with pivot | exc
+  · exact hm y x (lower x (below y z) pivot)
+  · exact False.elim (hz ⟨(hi z,x),exc,rfl⟩)
 
+#check cube_charge
+#print axioms cube_charge
 #check separates_of_interpolation
 #print axioms separates_of_interpolation
 #check test_charge
