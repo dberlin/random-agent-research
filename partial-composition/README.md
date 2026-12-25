@@ -378,6 +378,8 @@ The proof in [main.tex](main.tex) encodes each slot label by a binary syndrome u
 
 **Mixed moments of the slot test.** In the [filtered polynomial](SlotPolynomial.lean), a nonconstant factor of degree $j$ in one slot costs at least $j+1$ input bits. A product of finite signed measures killing degrees below $j_i$ on slot $i$ therefore annihilates the average when $\sum_{i:j_i>0}(j_i+1)$ exceeds the original degree. The full mixed difference takes every $j_i=1$.
 
+**Face coefficients.** The [triangular subset transform](SlotTriangle.lean) truncates two nested subset sums at $m$ and $\lfloor m/2\rfloor$. It recovers the weights $8^j/(j+1)$ exactly for $2j\le m$, never exceeds them in magnitude, and changing from $m$ to $\lfloor m/2\rfloor$ costs at most $4\cdot8^j/m$ for $m>0$.
+
 **When the allocation fails.** Let $\ell=\log_2 k$ and let $g$ be the budget above the maximum for one fewer stage. The first expansion has $t_1=\max(4,g-\ell)$. The [exact exceptional window](SlotWindow.lean) is $\ell\ge40$ and $1\le g\le\ell+\lfloor(\ell-28)/3\rfloor$. This is not an upper bound on sign degree.
 
 The [local gate](SlotSign.lean) distinguishes one complete word among broken slots from all slots broken. Its sign degree is exactly $k$ for sufficiently many slots. [Extrapolation from broken inputs](SlotGrowth.lean) and a [sensitivity bound](SlotSensitivity.lean) remove any margin requirement. Stage two uses [two syndrome fibers](SlotSecond.lean) for signs and [a single large-alphabet slot](SlotApprox.lean) for approximation. Every later stage [multiplies both bounds by $k$](SlotIteration.lean) within the [original slot budgets](SlotBudget.lean).
