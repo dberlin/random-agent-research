@@ -2,6 +2,7 @@ module
 public import LinearMaterialize
 public import LinearWiring
 public import LinearSlot
+public import QueryBounds
 
 @[expose] public section
 namespace PartialComposition.Secret.Linear
@@ -16,6 +17,7 @@ def emitTerm (N : ℕ) (large : 16 ≤ depth N) (i : Fin (termCount N (plan N)))
   (colorAt N (plan N) c, materialize (valid large) (plan N) c)
 
 open scoped Classical
+open Quantum
 
 /-- Both numerical generators implement the same list as the degree proof.
     The circuit computes both total ORs, without testing the promise. -/
@@ -38,7 +40,10 @@ theorem explicit_linear (large : 16 ≤ depth N) :
       (numericalCircuit N).width ≤ N^2054 ∧
       (numericalCircuit N).entries ≤ (3*(1+4*(depth N+1))+1) * (N^2054)^2 ∧
       (∀ x b, (numericalCircuit N).eval x b = true ↔ P.family.colorOr b x) ∧
+      (N < 2^69 * queries P.family.promise ∧ queries P.family.promise ≤ N) ∧
       ∀ b, Monotone (P.family.colorOr b) ∧
+        (let G := fun x => some ((numericalCircuit N).eval x b)
+         N < 2^69 * queries G ∧ queries G ≤ N) ∧
         (∀ x s, P.family.promise x = some s → (P.family.colorOr b x ↔ s = b)) ∧
         ∀ (d : ℕ) (p : Cube (Fin N) → ℝ), Deg (ordinary _).coord d p →
           (∀ x, |p x - (if P.family.colorOr b x then 1 else 0)| ≤ 1/3) →
@@ -50,11 +55,17 @@ theorem explicit_linear (large : 16 ≤ depth N) :
   obtain ⟨d,w⟩ := Wiring.padded_bounds large
   obtain ⟨eqd,eqw⟩ := (Wiring.padded N (plan N)).shape_emit (Equiv.refl _)
   refine ⟨P,width,size,count,lo,hi,hard,deg,sign,⟨terms,places,?_⟩,
-    eqd.le.trans d,eqw.le.trans w,entries,eval,colors⟩
-  intro i
-  refine ⟨(indexed i).1, writes i, fun j => ?_⟩
-  exact ((materialize_spec (valid large) (plan N) (unpack N (plan N) i)).2 j).trans
-    ((indexed i).2 j)
+    eqd.le.trans d,eqw.le.trans w,entries,eval,(linear_queries hard).1,?_⟩
+  · intro i
+    refine ⟨(indexed i).1, writes i, fun j => ?_⟩
+    exact ((materialize_spec (valid large) (plan N) (unpack N (plan N) i)).2 j).trans
+      ((indexed i).2 j)
+  · intro b
+    refine ⟨(colors b).1, (linear_queries hard).2 b _ ?_, (colors b).2⟩
+    intro x s legal
+    apply congrArg some
+    apply Bool.eq_iff_iff.mpr
+    exact (eval x b).trans (((colors b).2.1 x s legal).trans beq_iff_eq.symm)
 
 #check emitTerm
 #print axioms emitTerm

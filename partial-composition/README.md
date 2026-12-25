@@ -350,7 +350,7 @@ For fixed $h$, compose the fixed-list problem with itself in $h$ levels on $N=n^
 
 Put $\mathrm{growth}(h)=(h+13)\cdot2(h+12)$, $s_h=576+128\,\mathrm{growth}(h)^{h+1}$ and $N_h=s_h^{h+9}$. Let $0<\epsilon<1$ and let $h$ be an integer with $h>9/\epsilon$; put $w=(2(h+12)^2)^h$ and $\alpha=2^{-h}$. There is $c=c(h)$ such that for every $N\ge N_h$ an explicit list of at most $N^c$ colored conjunctions of exactly $w$ positive literals on exactly $N$ bits has $b(F_N)\ge\alpha N^{1-\epsilon}$, where $F_N$ returns the color of the unique true conjunction. The signed sum of the conjunctions has degree at most $w$ and equals $F_N$ on the promise. The proof does not use Sherstov's DNF theorem or Proposition 10. It starts from a two-bit seed and applies $h$ hardness-amplification steps. Each step writes the true variables of a low-weight legal input into slots, writes each slot label in base $n^4$ with $h+12$ digits, and shares each digit additively into $2(h+12)$ one-hot groups. A moment-matching correction of the share distributions, found by a Hahn–Banach argument, multiplies the degree by $n$ at each step; here $n$ is the largest integer with $n^{h+9}\le N$. The statement and proof sketch are in [main.tex](main.tex), and the Lean statement is `PartialComposition.Secret.Printed.certificates`.
 
-**Theorem 2″ (linear bounded approximate degree, partially formalized).** Lean proves the [list and degree bounds, circuit construction and direct indexed generation](LinearExplicit.lean). The bit-time analysis and quantum query complexity remain paper proofs.
+**Theorem 2″ (linear bounded approximate degree, partially formalized).** Lean proves the [list and degree bounds, circuit construction, direct indexed generation and linear query bounds](LinearExplicit.lean). The bit-time analysis remains a paper proof.
 
 For every sufficiently large integer $N$, an explicit list on exactly $N$ bits has $2^{O(w)}$ colored conjunctions of $w=\exp(O((\log\log N)^2))$ positive literals each. The unique-match color function satisfies $b(F_N)>2^{-68}N$ and $Q(F_N)=\Theta(N)$, while the signed sum is exact on the promise in degree at most $w$. Each color's OR extends its output indicator to a total monotone function of ordinary approximate degree $\Omega(N)$ with polynomial-size monotone circuits of unbounded fan-in and depth $O(\log\log N)$. The circuits and any indexed term are constructible in time polynomial in $N$; printing the entire list is not.
 
@@ -451,10 +451,12 @@ The [numerical schedule](LinearPlan.lean) and [greedy column selector](LinearGre
 
 [`Secret.extension_transfer`](LinearExtension.lean) proves unconditionally that any total extension of either color indicator has ordinary error-$1/3$ degree at least $b(F)/3$. `Family.color_mono`, `color_extends` and `color_degree` apply this to both monotone ORs. `no_quadratic` rules out uniform quadratic scalar postprocessing. The factor three is also sharp for the general degree comparison: [five-bit majority](MajoritySharp.lean) admits a linear ordinary approximant (`Secret.Majority.ordinary_one`) but has bounded degree exactly three (`bounded_three`). This does not assert sharpness for the specific lists of Theorem 2″.
 
+For [finite quantum bit queries](QueryModel.lean) at error $1/3$, [`Quantum.query_bounds`](QueryBounds.lean) combines the [signed probability bias](QueryLower.lean) with a [reversible readout](QueryUpper.lean). For every extension $G$ of either color indicator, $2^{-69}N<Q(F_N)\le Q(G)\le N$: the measurement labels can be exchanged for free. `explicit_linear` includes both total output ports of the numerical circuit.
+
 `filterPack` in [FilterPack.lean](FilterPack.lean) proves the common price inequality in Theorem 1‴, including simultaneous ties. The signed-measure and sparse-test arguments and their application to rounding are paper proofs.
 
 The following are not formalized:
-- Theorem 1″, the conversion of the operation counts in Theorem 2″ to polynomial bit time, its query and communication consequences, and the separate logarithmic-width quantum query proposition;
+- Theorem 1″, the conversion of the operation counts in Theorem 2″ to polynomial bit time, its communication consequences, and the separate logarithmic-width quantum query proposition;
 - Proposition 9;
 - Proposition 10, beyond its three finite inequalities;
 - Propositions 11 and 12, including the values $M_{11}(1/8)$ and $M_{13}(1/8)$;

@@ -450,7 +450,11 @@ To compute the two ORs, at each step substitute for each old input $i$ the monot
 Distributivity gives precisely the expanded ORs on the whole cube. Share the inner ORs and each old input's replacement across all occurrences. With $I_0=2$ this adds at most $O(I_j+I_{j-1}\theta_{j-1} k2^k)$ wires and three layers per step. To print even the dense adjacency matrices, number each layer by the displayed tuples, using the numerical order of the binary patterns. An input address determines its slot, group and half; a pattern specifies one half per group in its slot; its syndrome selects the old label. Thus each matrix entry needs only address arithmetic and a bit or syndrome lookup after preprocessing. Since $2^k=N^{O(1)}$, the circuits have the asserted size, construction time and depth.
 \end{proof}
 
-Write $Q(f)$ for quantum query complexity at error $1/3$. In particular $Q(F_N)=\Theta(N)$: after $T$ bit queries each amplitude is a polynomial of degree at most $T$, since a query selects between two amplitudes by a single input bit and the intervening unitaries are input-independent. The difference of the two output probabilities then witnesses $b(F_N)\le2T$, while reading the entire input suffices.
+Write $Q(f)$ for quantum query complexity at error $1/3$. We use a finite complex register with a fixed basis start, input-independent unitaries, bit queries (with an idle address allowed) and a final basis measurement with Boolean labels. For either color $\sigma$ and \emph{any} extension $G$ of its indicator,
+\[
+  2^{-69}N<Q(F_N)\le Q(G)\le N.
+\]
+Indeed, after $T$ queries each amplitude has degree at most $T$: a query selects between two amplitudes by a single input bit. The difference of the two output probabilities has degree at most $2T$, absolute value at most one everywhere by normalization, and signed margin at least $1/3$ on legal inputs. Thus $b(F_N)\le2Q(F_N)$. Relabeling the measurement for $G$ recovers $F_N$ on legal inputs, and reading all bits into fresh cells suffices for the upper bound. In particular both total monotone ORs have linear query complexity, without the factor three from scalar polynomial conversion.
 
 \subsection*{Logarithmic width for quantum queries alone}
 The following separate construction adapts the orthogonal-array adversary of Belovs and \v{S}palek~\cite{bs}. It is existential and uses literals of both signs.
@@ -1313,7 +1317,9 @@ through the Chebyshev construction above.
 \item \emph{Theorem~\ref{th:slice}.} \texttt{Unbounded.slice\_composition} in \texttt{SliceComposition.lean} proves all three inequalities, including the edge cancellation and cubic amplification, without assuming either sign occurs.
 \end{itemize}
 
-The query and communication applications of Theorem~2$''$ and the separate logarithmic-width quantum query proposition are paper-only. Also not formalized are Proposition~\ref{pr:small}; Proposition~\ref{pr:transfer} beyond its three finite inequalities; Propositions~\ref{pr:lift} and~\ref{pr:upcc}, including the values of $M_{11}(1/8)$ and $M_{13}(1/8)$; Proposition~\ref{pr:unb}(3); the lower bound $\Omega(\min(k,1+\log m))$ of Proposition~\ref{pr:slice} together with its consequence $b(\mathrm{SLICE}_{2m-1})=\Omega(1+\log m)$; and the application of Theorem~\ref{th:slice} to total OR using the external small-error theorem.
+For the bit-query model, \texttt{Quantum.query\_bounds} proves $b(f)\le2Q(f)$ and $Q(f)\le N$ by the amplitude argument and a reversible readout. The theorem \texttt{Quantum.indicator\_extension} proves the comparison by relabeling. The joint theorem \texttt{explicit\_linear} includes the query bounds for the promise and both numerical output ports.
+
+The communication applications of Theorem~2$''$ and the separate logarithmic-width quantum query proposition are paper-only. Also not formalized are Proposition~\ref{pr:small}; Proposition~\ref{pr:transfer} beyond its three finite inequalities; Propositions~\ref{pr:lift} and~\ref{pr:upcc}, including the values of $M_{11}(1/8)$ and $M_{13}(1/8)$; Proposition~\ref{pr:unb}(3); the lower bound $\Omega(\min(k,1+\log m))$ of Proposition~\ref{pr:slice} together with its consequence $b(\mathrm{SLICE}_{2m-1})=\Omega(1+\log m)$; and the application of Theorem~\ref{th:slice} to total OR using the external small-error theorem.
 
 \small
 \begin{thebibliography}{99}
