@@ -839,6 +839,12 @@ We cannot assume a large pool per variable here. There are at least $2k$ slots, 
 
 When $\ell\le3t_1+27$, the actual first-stage budget $\theta_1=k\,2^{3t_1+27}$ is at least $k^2$. Give each of the $2k$ seed wires $k/2$ slots, using $b=2^{23}k^8$ symbols per chosen half. The exact slot bound now gives sign degree at least $k^2/2$ after two stages (\texttt{Slot.half\_second}). This condition concerns the allocation, not a necessary condition for half-width on the full list.
 
+One can read off precisely when this allocation fails. Put $j=h-1$, let $S_j$ be the sum of the first $j$ entries of the sequence starting at four and iterating $x\mapsto\lfloor(3x-1)/2\rfloor$, and put $g=B-j\ell-S_j$. Minimality of $h$ gives $g\ge1$. The other $j$ stages sum to at most $S_j$, with equality if $t_1>4$: the filling rule raises $t_1$ above four only after saturating them. Hence $t_1=\max(4,g-\ell)$. Substitution gives exactly the exceptional window
+\[
+ \ell\ge40,\qquad 1\le g\le\ell+\lfloor(\ell-28)/3\rfloor
+ \qquad\text{(\texttt{Slot.exceptional\_window}).}
+\]
+
 For approximation use the one-slot gate instead, with $b=2^{23}k^8$. Put $x=k^4$, $a=1/(2^{22}x^2)$ and $\rho=1+1/(768x)$. These satisfy the lemma since $(\rho-1)^2=64a/9$. Take $L=\rho^{2k}$ and $\delta=2/(1+L)$. The lemma gives inner $u_\delta=k$, and
 \[
  L^{2k}=\rho^{4k^2}\le\exp(1/(192k^2))\le1+1/k^2 .
