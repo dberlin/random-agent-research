@@ -122,7 +122,7 @@ With no bound off the promise, let $D=u(f\circ(g_i))$ and $d_i=u(g_i)>0$. For ev
 
 For approximation only on the promise, `Unbounded.slice_composition` proves Theorem 16: for every inner promise $g$ and $m\ge1$, $D=u(\mathrm{SLICE}_{2m-1}\circ g)$ satisfies $u_{1/\sqrt{6m}}(g)\le D\le u_{1/(6m)}(g)\le 3D$. The resulting bound for total OR uses an external small-error theorem and is not formalized.
 
-For arbitrary promises, Theorem 1″ gives an $O(\log\log(4+n))$ loss for weighted rounding. Theorem 1‴ matches this order for a single tensor product of classwise linear maps, not for unrestricted composition. Lean checks the common price inequality (`filterPack`), not the analytic lower bound.
+For arbitrary promises, Theorem 1″ gives an $O(\log\log(4+n))$ loss for weighted rounding. Theorem 1‴ matches this order for a single tensor product of classwise linear maps, not for unrestricted composition. Lean verifies both the common price inequality (`filterPack`) and the full analytic lower bound (`FilterLower.lean`: `PartialComposition.filterLower`, `filterLower_dyadic`).
 
 An independent result in the same paper gives the sharp weighted Fourier degree window for approximating product laws in $\ell_1$. Under the stated variance condition, requiring mass one doubles the limiting Gaussian error, whereas requiring nonnegativity has no effect on the limit. The converse under infinitesimality and the moderate-deviation bounds are paper proofs.
 
