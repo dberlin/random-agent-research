@@ -112,7 +112,7 @@ The same list gives a second problem: predict a uniform term's color from its or
 
 On the original legal assignments, even strict sign representation needs degree $D=(k/4)^h$. With no bound off the promise, every signed error $0\le\epsilon<1$ requires degree between $D$ and $w$. Every polynomial of lower degree than $D$ fails strict sign on at least $2^{N-R}$ legal inputs, where $R=\lfloor N/(2k)\rfloor+2^{32}w=o(N)$ (`linear_promise_degrees`, `Access.many_failures`, `Access.erasure`).
 
-For exact values the same list has [promise degree between $w/4$ and $w$](partial-composition/PromiseExact.lean). Below $w/4$ there are at least $2^{N-R'}$ legal inputs with an incorrect value, where $R'=\lfloor N/(2k)\rfloor+2^{33}w=o(N)$. This stronger bound is for equality, not sign (`linear_exact_degree`, `Access.exact_erasure`).
+For every $0\le\epsilon<2^{-3w}$ the same list has [promise-only degree between $w/4$ and $w$](partial-composition/PromiseExact.lean). Below $w/4$ the absolute error exceeds $\epsilon$ on at least $2^{N-R'}$ legal inputs, where $R'=\lfloor N/(2k)\rfloor+2^{33}w=o(N)$. This stronger bound is for high precision, not sign or constant error (`linear_exact_degree`, `Access.exact_erasure`).
 
 For approximation only on the promise, `Unbounded.slice_composition` proves Theorem 16: for every inner promise $g$ and $m\ge1$, $D=u(\mathrm{SLICE}_{2m-1}\circ g)$ satisfies $u_{1/\sqrt{6m}}(g)\le D\le u_{1/(6m)}(g)\le 3D$. The resulting bound for total OR uses an external small-error theorem and is not formalized.
 
