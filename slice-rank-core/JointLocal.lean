@@ -22,10 +22,11 @@ structure SliceTests (idx : ∀ a, X a → ℕ) (f : (∀ a, X a) → K)
   [finL : Fintype L]
   [finG : Fintype G]
   A : Matrix (Low X I) L K
-  C : G → Crossing K (Low X I) (Fin (h+1) → Fin H)
+  -- Every upper index is strictly above H, so the prefix includes H+1.
+  C : G → Crossing K (Low X I) (Fin (h+1) → Fin (H+1))
   bad : Set (High idx I H)
   single : bad.Subsingleton
-  interp : ∀ t : (Fin (h+1) → Fin H) → Low X I → K, ∃ d b,
+  interp : ∀ t : (Fin (h+1) → Fin (H+1)) → Low X I → K, ∃ d b,
     ∀ y x, (∃ z ∉ bad, upperMatrix idx f I H x z ≠ 0) → generated A C d b y x = t y x
   annihilate : ∀ (l : L) (d : High idx I H → K),
     (∑ z, ∑ x, upperMatrix idx f I H x z * (A x l * d z)) = 0
@@ -41,7 +42,8 @@ theorem SliceTests.charge_loss (tests : SliceTests idx f I H q) (pos : 0 < H)
     (bound : ∀ S ⊆ I, (fullCut (upperPart idx f I H) S).rank ≤ U) :
     H * ((fullCut (upperPart idx f I H) I).rank - loss) ≤ q * U := by
   rw [← upper_rank]
-  refine cube_charge pos _ tests.A tests.C tests.bad boundLoss tests.interp
+  refine (Nat.mul_le_mul_right _ (Nat.le_succ H)).trans ?_
+  refine cube_charge (pos.trans (Nat.lt_succ_self H)) _ tests.A tests.C tests.bad boundLoss tests.interp
     tests.annihilate tests.cross tests.count ?_
   intro g
   obtain ⟨S,hs⟩ := tests.axes g

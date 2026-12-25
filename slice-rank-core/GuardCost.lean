@@ -73,6 +73,27 @@ lemma Costs.full (h : Costs D) (i : Fin r) (hx : ∀ j, Sum.inl (.x i j) ∈ D) 
     (fun j _ => by simp [owner, hx])
   simpa using hh
 
+/-- With two different holes every B is forced, including the two
+positions of the holes themselves. The X–A matching is disjoint from B. -/
+lemma Costs.two_holes (h : Costs D) (i : Fin r) {j k : Fin n} (ne : j ≠ k)
+    (hj : Sum.inl (.x i j) ∉ D) (hk : Sum.inl (.x i k) ∉ D) :
+    2*n ≤ (block D i).card := by
+  rw [two_mul]
+  have hh := count_rows (block D i) univ
+    (fun l => .inl (.x i l)) (fun l => .inl (.a i l)) (fun l => .inl (.b i l))
+    (by intro s t; simp) (by intro s t; simp) (by intro s t; simp)
+    (by simp) (by simp) (by simp)
+    (fun l => by simpa [owner] using h.pair (.xa i l))
+    (fun l _ => by
+      by_cases e : j = l
+      · subst l
+        simpa [owner] using (h.pair (.xb i k j ne.symm)).resolve_left hk
+      simpa [owner] using (h.pair (.xb i j l e)).resolve_left hj)
+  simpa using hh
+
+#check Costs.two_holes
+#print axioms Costs.two_holes
+
 lemma Costs.baseline (h : Costs D) (i : Fin r) : 2*n-1 ≤ (block D i).card := by
   by_cases hx : ∀ j, Sum.inl (.x i j) ∈ D
   · exact (Nat.sub_le _ _).trans (h.full i hx)

@@ -27,7 +27,7 @@ private def cross (f : Table (Fin 4) (Fin n) K) (q : ℕ) (c d : Fin 4) :
 
 private theorem cross_rank (hq : 0 < q) (size : t ≤ q) (fixed : ∀ j, (G.D j).card + 2 ≤ 4)
     (down : Down positionIndex (pivots G e)) (kill : KillsProper G f)
-    (supp : ∀ x, f x ≠ 0 → x ∈ pivots G e) (σ : Equiv.Perm (Fin 4)) :
+    (supp : Near (pivots G e) f q) (σ : Equiv.Perm (Fin 4)) :
     (fullCut (cross f q (σ 2) (σ 3)) {σ 0,σ 3}).rank ≤ 2 * (8*q*q + q) := by
   let τ := ((Equiv.swap (0 : Fin 4) 1).trans (Equiv.swap 2 3)).trans σ
   have t0 : τ 0 = σ 1 := by simp [τ,Equiv.swap_apply_def]
@@ -90,7 +90,7 @@ private theorem two_low (σ : Equiv.Perm (Fin 4)) (q : ℕ)
 
 private theorem ordered_pair (hq : 0 < q) (size : t ≤ q) (fixed : ∀ j, (G.D j).card + 2 ≤ 4)
     (down : Down positionIndex (pivots G e)) (kill : KillsProper G f)
-    (supp : ∀ x, f x ≠ 0 → x ∈ pivots G e) (σ : Equiv.Perm (Fin 4)) :
+    (supp : Near (pivots G e) f q) (σ : Equiv.Perm (Fin 4)) :
     (fullCut f {σ 0,σ 3}).rank ≤ 2*q*q + 8*(8*q*q + q) := by
   let S : Finset (Fin 4) := {σ 0,σ 3}
   let τ := (Equiv.swap (0 : Fin 4) 3).trans σ
@@ -118,7 +118,7 @@ private theorem ordered_pair (hq : 0 < q) (size : t ≤ q) (fixed : ∀ j, (G.D 
       exact ne (by simp [H,C,cross,z])
     have low (s : Equiv.Perm (Fin 4)) (a : q ≤ (p (s 2)).val) (b : q ≤ (p (s 3)).val) :
         (p (s 0)).val < q ∧ (p (s 1)).val < q :=
-      low_pair size fixed down a b (by rw [pt_read]; exact supp p nz)
+      supp.low p nz s a b
     have l1 := low σ
     have l2 := low τ
     have l3 := low ρ
@@ -136,7 +136,7 @@ private theorem ordered_pair (hq : 0 < q) (size : t ≤ q) (fixed : ∀ j, (G.D 
 and the eight ordered high regions incurs no alphabet-dependent factor. -/
 theorem pair_rank (hq : 0 < q) (size : t ≤ q) (fixed : ∀ j, (G.D j).card + 2 ≤ 4)
     (down : Down positionIndex (pivots G e)) (kill : KillsProper G f)
-    (supp : ∀ x, f x ≠ 0 → x ∈ pivots G e) (S : Finset (Fin 4)) (card : S.card = 2) :
+    (supp : Near (pivots G e) f q) (S : Finset (Fin 4)) (card : S.card = 2) :
     (fullCut f S).rank ≤ 74*q*q := by
   have co : Sᶜ.card = 2 := by rw [card_compl,card,Fintype.card_fin]
   obtain ⟨a,d,_,ad⟩ := card_eq_two.mp card

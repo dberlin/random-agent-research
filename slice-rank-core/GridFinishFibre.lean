@@ -26,10 +26,14 @@ theorem fibre_on (I : Finset (Fin m)) (x : Positions m n) (f : Table (Fin m) (Fi
   funext a
   by_cases h : a ∈ I <;> simp [fill,h,eq]
 
-theorem fibre_pivot (supp : ∀ x, f x ≠ 0 → x ∈ pivots G e)
-    {x y : Positions m n} (ne : fibre I x f y ≠ 0) :
+def Clean (P : Set (Positions m n)) (f : Table (Fin m) (Fin n) K)
+    (I : Finset (Fin m)) (x : Positions m n) : Prop :=
+  ∀ w, f w ≠ 0 → (∀ a ∉ I, w a = x a) → w ∈ P
+
+theorem fibre_pivot {x y : Positions m n} (supp : Clean (pivots G e) f I x)
+    (ne : fibre I x f y ≠ 0) :
     ∃ z ∈ pivots G e, (∀ a ∈ I, z a = y a) ∧ (∀ a ∉ I, z a = x a) :=
-  ⟨_,supp _ ne,fun _ h => ite_eq_left h,fun _ h => ite_eq_right h⟩
+  ⟨_,supp _ ne (fun _ h => ite_eq_right h),fun _ h => ite_eq_left h,fun _ h => ite_eq_right h⟩
 
 private theorem gap (a : Fin m) (v : Fin n) (i : ℕ) (hi : 0 < i)
     (le : i ≤ positionIndex a v) : ∃ w : Fin n, positionIndex a w = i := by
@@ -65,23 +69,29 @@ private theorem one_column {Y : Type} {C : Crossing K (Low (fun _ => Fin n) I) Y
 at least one test per point. Only cuts of this fibre, not joint cuts of
 all upper slices, are needed. -/
 theorem fibre_price (pos : 0 < H) (size : t ≤ q) (kill : KillsProper G f)
-    (down : Down positionIndex (pivots G e)) (supp : ∀ x, f x ≠ 0 → x ∈ pivots G e)
-    (out : ∃ a, a ∉ I) (x : Positions m n) (ne : f x ≠ 0)
+    (down : Down positionIndex (pivots G e)) (single : {w | f w ≠ 0 ∧ w ∉ pivots G e}.Subsingleton)
+    (out : ∃ a, a ∉ I) (x : Positions m n) (ne : f x ≠ 0) (clean : Clean (pivots G e) f I x)
     (high : ∀ a ∉ I, H < positionIndex a (x a))
-    (price : ∀ S ⊆ I, (fullCut (fibre I x f) S).rank ≤ r) : H ≤ q * r := by
+    (price : ∀ S ⊆ I, (fullCut (fibre I x f) S).rank ≤ r) : H < q * r := by
   let z : High positionIndex I H := ⟨fun a => x a,fun a => high _ a.property⟩
   obtain ⟨p⟩ := initial_exists gap out z
   obtain ⟨a,ha⟩ := out
   let b : Fin n := ⟨0,(x a).val.zero_le.trans_lt (x a).isLt⟩
-  obtain ⟨tests,bad⟩ := system_tests (z:=fun _ => b) p b size ⟨a,ha⟩ kill down
-    (fun y h => Or.inr (supp y h))
-  have good : z ∉ tests.bad := by
-    rw [bad]
-    intro h
-    have eq : x a = b := congrFun (show z.val = fun _ => b from h) ⟨a,ha⟩
+  have spot : ∃ u, (∀ y, f y ≠ 0 → y = u ∨ y ∈ pivots G e) ∧ z ∉ omitted positionIndex I H u := by
+    by_cases h : ∃ u, f u ≠ 0 ∧ u ∉ pivots G e
+    · obtain ⟨u,hu⟩ := h
+      refine ⟨u,fun y hy => or_iff_not_imp_right.mpr (fun miss => single ⟨hy,miss⟩ hu),?_⟩
+      exact fun eq => hu.2 (clean u hu.1 fun i hi =>
+        (congrFun (show z.val = fun j => u j.val from eq) ⟨i,hi⟩).symm)
+    push Not at h
+    refine ⟨fun _ => b,fun y hy => Or.inr (h y hy),fun eq => ?_⟩
+    have same : x a = b := congrFun (show z.val = fun _ => b from eq) ⟨a,ha⟩
     have lt := high a ha
-    rw [eq] at lt
+    rw [same] at lt
     exact (Nat.not_lt_of_ge pos) lt
+  obtain ⟨u,hu,ok⟩ := spot
+  obtain ⟨tests,bad⟩ := system_tests p b size ⟨a,ha⟩ kill down hu
+  have good : z ∉ tests.bad := by rwa [bad]
   let T := Matrix.of fun u (_ : Unit) => upperMatrix positionIndex f I H u z
   have hit : 0 < T.rank := by
     by_contra! h
@@ -94,8 +104,8 @@ theorem fibre_price (pos : 0 < H) (size : t ≤ q) (kill : KillsProper G f)
       funext a
       by_cases h : a ∈ I <;> simp [stitch,h]
     exact ne (recover ▸ eq)
-  refine (Nat.le_mul_of_pos_right H hit).trans ?_
-  refine cube_charge pos T tests.A tests.C ∅ (loss:=0) (by simp) ?_ ?_
+  refine (Nat.le_mul_of_pos_right (H+1) hit).trans ?_
+  refine cube_charge (Nat.succ_pos H) T tests.A tests.C ∅ (loss:=0) (by simp) ?_ ?_
     tests.cross tests.count ?_
   · intro u
     obtain ⟨d,h,eq⟩ := tests.interp u

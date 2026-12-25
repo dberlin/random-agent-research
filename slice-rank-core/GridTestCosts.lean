@@ -42,8 +42,9 @@ private theorem on_pt {D : Finset (Fin 4)} {g : Table (Fin 4) (Fin n) K} (dep : 
 The local generator is independent of both high indices. -/
 theorem slice_local (size : t ≤ q) (fixed : ∀ j, (G.D j).card + 2 ≤ 4)
     (down : Joint.Down positionIndex (pivots G e)) (kill : KillsProper G f)
-    (supp : ∀ x, f x ≠ 0 → x ∈ pivots G e) (σ : Equiv.Perm (Fin 4)) (h : q ≤ n)
-    {i j : Fin n} (hi : q ≤ i.val) (hj : q ≤ j.val) : localAt G σ h (slice σ h f i j) := by
+    (σ : Equiv.Perm (Fin 4)) (h : q ≤ n)
+    {i j : Fin n} (hi : q ≤ i.val) (hj : q ≤ j.val)
+    (supp : ∀ x, f x ≠ 0 → x (σ 3) = j → x ∈ pivots G e) : localAt G σ h (slice σ h f i j) := by
   intro l hc hd u v
   let w := fun p : Positions 4 n => if p (σ 2) = i ∧ p (σ 3) = j then (1 : K) else 0
   have dep : On (G.D l) w := by
@@ -64,7 +65,7 @@ theorem slice_local (size : t ≤ q) (fixed : ∀ j, (G.D j).card + 2 ≤ 4)
     · suffices f p = 0 by rw [this,zero_mul]
       by_contra ne
       have pEq : pt σ (p (σ 0)) (p (σ 1)) i j = p := by rw [← eq.1,← eq.2,pt_read]
-      obtain ⟨ha,hb⟩ := low_pair size fixed down hi hj (pEq.symm ▸ supp p ne :
+      obtain ⟨ha,hb⟩ := low_pair size fixed down hi hj (pEq.symm ▸ supp p ne eq.2 :
         pt σ (p (σ 0)) (p (σ 1)) i j ∈ pivots G e)
       exact hp ⟨(⟨_,ha⟩,⟨_,hb⟩),pEq⟩
     · simp [w,eq]

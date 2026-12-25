@@ -17,7 +17,7 @@ variable {m t H q : ℕ} {V K J : Type} [Fintype V] [Field K] [Fintype J] [Linea
 
 /-- The high test uses the original space, not a separate generator system
 for each cell or a separate choice of multipliers for each low position. -/
-theorem system_tests (p : Initial idx I H) (b : V) (size : t ≤ q)
+theorem system_tests (p : Initial idx I (H+1)) (b : V) (size : t ≤ q)
     (outside : ∃ a, a ∉ I) (kill : KillsProper G f) (down : Down idx (pivots G e))
     (supp : ∀ x, f x ≠ 0 → x = z ∨ x ∈ pivots G e) :
     ∃ tests : SliceTests idx f I H q, tests.bad = omitted idx I H z := by

@@ -47,9 +47,16 @@ private theorem high_letter (p : Upper q n) : q ≤ (letter p).val ∧ (letter p
   simp only [letter]
   omega
 
+/-- The exceptional nonpivot need not have a downward closed enlargement.
+Its high fibre costs a single row block, already allowed by `cut_rank`. -/
+structure Near (P : Set (Positions 4 n)) (f : Table (Fin 4) (Fin n) K) (q : ℕ) : Prop where
+  single : {x | f x ≠ 0 ∧ x ∉ P}.Subsingleton
+  low : ∀ p, f p ≠ 0 → ∀ σ : Equiv.Perm (Fin 4),
+    q ≤ (p (σ 2)).val → q ≤ (p (σ 3)).val → (p (σ 0)).val < q ∧ (p (σ 1)).val < q
+
 private theorem rank_mask (hq : 0 < q) (size : t ≤ q) (fixed : ∀ j, (G.D j).card + 2 ≤ 4)
     (down : Joint.Down positionIndex (pivots G e)) (kill : KillsProper G f)
-    (supp : ∀ x, f x ≠ 0 → x ∈ pivots G e) (σ : Equiv.Perm (Fin 4))
+    (supp : Near (pivots G e) f q) (σ : Equiv.Perm (Fin 4))
     (R : Fin n → Fin n → Prop) (ord : ∀ i j, R i j → i ≤ j) (h : q ≤ n) :
     (flatten σ (region σ q R f)).rank ≤ 8*q*q + q := by
   let W := space G e σ h
@@ -69,16 +76,25 @@ private theorem rank_mask (hq : 0 < q) (size : t ≤ q) (fixed : ∀ j, (G.D j).
     rw [eval] at ne
     split at ne
     · rename_i hi
-      obtain ⟨ha,hb⟩ := low_pair size fixed down hi.1 (hi.1.trans (ord i j hi.2)) (supp _ ne)
+      have low := supp.low _ ne σ
+      simp only [pt_at] at low
+      obtain ⟨ha,hb⟩ := low hi.1 (hi.1.trans (ord i j hi.2))
       let p : Upper q n := ⟨i.val+1,mem_filter.mpr ⟨mem_range.mpr (Nat.succ_lt_succ i.isLt),
         Nat.lt_succ_of_le hi.1⟩⟩
       exact ⟨⟨(⟨_,ha⟩,j),rfl⟩,⟨(⟨_,hb⟩,p),rfl⟩⟩
     · exact (ne rfl).elim
   rw [rank_on_support A u v support]
+  let special (d : Fin n) := ∃ x, (f x ≠ 0 ∧ x ∉ pivots G e) ∧ x (σ 3) = d
+  have one : ∀ d d', special d → special d' → d = d' := by
+    rintro _ _ ⟨x,hx,rfl⟩ ⟨y,hy,rfl⟩
+    rw [supp.single hx hy]
   refine cut_rank hq _ (grid_down down σ q) ((grid_size size fixed down σ).trans size) M
     (fun c hc => supported hc _ (mem c)) (fun c _ => tested size fixed down _ (mem c) (li c))
-    (n+1) _ (fun _ => False) (fun _ _ hf => hf.elim) ?_
-  intro d _ p
+    (n+1) _ special one ?_
+  intro d clean p
+  have good (x) (ne : f x ≠ 0) (eq : x (σ 3) = d) : x ∈ pivots G e := by
+    by_contra miss
+    exact clean ⟨x,⟨ne,miss⟩,eq⟩
   have high := high_letter p
   have span : ∀ m ∈ W p.val, m ∈ Submodule.span K (Set.range (M p.val)) := by
     intro m hm
@@ -97,10 +113,10 @@ private theorem rank_mask (hq : 0 < q) (size : t ≤ q) (fixed : ∀ j, (G.D j).
   · simp only [ite_eq_left rel]
     have hd := ord _ _ rel
     apply span
-    refine ⟨slice_local size fixed down kill supp σ h high.1 (high.1.trans hd),?_⟩
+    refine ⟨slice_local size fixed down kill σ h high.1 (high.1.trans hd) good,?_⟩
     intro x y nz
     exact ⟨letter p,d,high.2.ge,
-      high.2.ge.trans (Nat.succ_le_succ hd),supp _ nz⟩
+      high.2.ge.trans (Nat.succ_le_succ hd),good _ nz (by simp)⟩
   · simp only [ite_eq_right rel]
     exact Submodule.zero_mem _
 
@@ -109,7 +125,7 @@ Only terms with a free axis are annihilated, so the pivot space can already
 include a fully fixed target. The bound needs no width or local-pivot input. -/
 theorem oriented_rank (hq : 0 < q) (size : t ≤ q) (fixed : ∀ j, (G.D j).card + 2 ≤ 4)
     (down : Joint.Down positionIndex (pivots G e)) (kill : KillsProper G f)
-    (supp : ∀ x, f x ≠ 0 → x ∈ pivots G e) (σ : Equiv.Perm (Fin 4))
+    (supp : Near (pivots G e) f q) (σ : Equiv.Perm (Fin 4))
     (R : Fin n → Fin n → Prop) (ord : ∀ i j, R i j → i ≤ j) :
     (fullCut (region σ q R f) {σ 0,σ 3}).rank ≤ 8*q*q + q := by
   apply (full_le σ _).trans

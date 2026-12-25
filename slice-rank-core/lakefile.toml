@@ -98,7 +98,20 @@ roots = ["Model", "Support", "Antichain", "Covers", "GuardFrame", "GuardEdges",
   "SlackEndSlots", "SlackEndVolume", "SlackExtend", "SlackFinite", "SlackGlue", "SlackGrid",
   "SlackHigh", "SlackImage", "SlackIndex", "SlackIndexGrid", "SlackLift", "SlackMeter",
   "SlackOrientation", "SlackPair", "SlackPrices", "SlackQuot", "SlackRead", "SlackRecover",
-  "SlackSelect", "SlackTheorem"]
+  "SlackSelect", "SlackTheorem",
+  "HilbertSeries", "HilbertDimBase", "HilbertDimLoss", "HilbertDim", "HilbertUpper",
+  "HilbertCount", "HilbertFilter", "HilbertProduct", "HilbertLead", "HilbertMatching",
+  "HilbertTensor", "CornerGrowth", "CornerGroups", "CornerIdentity",
+  "CliqueLimit", "PencilBase", "PencilBaseSamples", "JointMeanPrice", "DualConsequences",
+  "RigidForceLift", "RigidForce", "JointBudgets", "JointClip", "AxisMaps", "AxisMapsWidth",
+  "FullHyperPair", "FullHyper", "MinCostVanishing", "MinCost", "RectProfile",
+ "GridAdmissible", "LinkedFirst", "LinkedFirstAxes", "LinkedFirstBase", "LinkedFirstGuard",
+ "LinkedFirstKernel", "LinkedFirstLower", "LinkedFirstMarks", "LinkedFirstOrbit",
+ "LinkedFirstSector", "LinkedFirstStep", "LinkedFirstSystem", "LinkedNext", "LinkedNextAxes",
+ "LinkedNextCycle", "LinkedNextData", "LinkedNextEmbed", "LinkedNextGuard", "LinkedNextLabels",
+ "LinkedNextMarks", "LinkedNextOld", "LinkedNextPencil", "LinkedNextRank", "LinkedNextTriple",
+ "RandomDenseExposure", "RandomDense", "SparsePower", "SparseBlock", "SparseUnion",
+ "TupleBudget", "RandomMatch", "SmallNormalCount", "SmallNormal"]
 
 [leanOptions]
 warningAsError = true

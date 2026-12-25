@@ -52,6 +52,119 @@ theorem point_pivots {G : System (univ : Finset (Fin m)) (Fin n) K t}
         by simp,fun y h => Pi.single_eq_of_ne (fun eq => h.ne (congrArg _ eq)) _⟩
     · exact ⟨v,Submodule.mem_sup_left hv,hx,first⟩
 
+section Normal
+variable {G : System (univ : Finset (Fin m)) (Fin n) K t} {e : Positions m n ≃ J}
+  {z : Positions m n}
+
+private theorem last_nonpivot (f : Table (Fin m) (Fin n) K)
+    (zero : ∀ v ∈ G.space, (∑ x, f x * v x) = 0) (x) (hx : f x ≠ 0) :
+    ∃ y, f y ≠ 0 ∧ e x ≤ e y ∧ y ∉ pivots G e := by
+  let L := univ.filter fun i => f i ≠ 0
+  obtain ⟨y,hy,last⟩ := exists_max_image L e ⟨x,mem_filter.mpr ⟨mem_univ _,hx⟩⟩
+  have ne := (mem_filter.mp hy).2
+  refine ⟨y,ne,last x (mem_filter.mpr ⟨mem_univ _,hx⟩),fun old => ?_⟩
+  obtain ⟨v,hv,hit,early⟩ := pivot_iff.mp old
+  have eq := zero v hv
+  rw [sum_eq_single_of_mem y (mem_univ _)] at eq
+  · exact mul_ne_zero ne hit eq
+  · intro a _ ha
+    by_cases h : f a = 0
+    · rw [h,zero_mul]
+    rw [early a (lt_of_le_of_ne (last _ (mem_filter.mpr ⟨mem_univ _,h⟩))
+      (fun e' => ha (e.injective e'))),mul_zero]
+
+/-- No minimality or downset assumption on the designated nonpivot. -/
+theorem normal_at (miss : z ∉ pivots G e) :
+    ∃! f : Table (Fin m) (Fin n) K, f z = 1 ∧
+      (∀ v ∈ G.space, (∑ x, f x * v x) = 0) ∧
+      ∀ x, f x ≠ 0 → x = z ∨ x ∈ pivots G e ∧ e x < e z := by
+  let w : Table (Fin m) (Fin n) K := Pi.single z 1
+  let A := G.pencil w (on_univ _)
+  have fail : w ∉ G.space := by
+    intro hw
+    exact miss (pivot_iff.mpr ⟨w,hw,by simp [w],fun x h =>
+      Pi.single_eq_of_ne (fun eq => h.ne (congrArg e eq)) _⟩)
+  obtain ⟨f,_,supp,zero,one⟩ := separator A e (W:=G.space)
+    (by unfold A; rw [pencil_space]; exact le_sup_left) (pencil_proper G w) w
+    (by unfold A; rw [pencil_space]; exact Submodule.mem_sup_right (Submodule.subset_span (Set.mem_singleton _))) fail
+  have piv : pivots A e = insert z (pivots G e) := point_pivots miss
+  rw [piv] at supp
+  have norm : f z = 1 := by simpa [w,Pi.single_apply] using one
+  refine ⟨f,⟨norm,zero,?_⟩,?_⟩
+  · intro x hx
+    by_cases eq : x = z
+    · exact Or.inl eq
+    obtain ⟨y,hy,le,ny⟩ := last_nonpivot (e:=e) f zero x hx
+    obtain rfl := (Set.mem_insert_iff.mp (supp y hy)).resolve_right ny
+    exact Or.inr ⟨(Set.mem_insert_iff.mp (supp x hx)).resolve_left eq,
+      lt_of_le_of_ne le (fun p => eq (e.injective p))⟩
+  · rintro g ⟨gz,vanish,support⟩
+    have ann (v) (hv : v ∈ G.space) : (∑ x, (g - f) x * v x) = 0 := by
+      simp only [Pi.sub_apply,sub_mul,sum_sub_distrib,vanish v hv,zero v hv,sub_self]
+    funext x
+    by_contra hx
+    obtain ⟨y,hy,_,ny⟩ := last_nonpivot (e:=e) (g-f) ann x (sub_ne_zero.mpr hx)
+    by_cases eq : y = z
+    · exact hy (by simp [eq,gz,norm])
+    have fy : f y = 0 := by
+      by_contra h
+      exact ny ((Set.mem_insert_iff.mp (supp y h)).resolve_left eq)
+    have gy : g y = 0 := by
+      by_contra h
+      exact ny ((support y h).resolve_left eq).1
+    exact hy (by simp [gy,fy])
+
+/-- An arbitrary failed target adds precisely one pivot. The separating
+functional on the enlarged pivot set must use this new coordinate. -/
+theorem fresh_separator (G : System (univ : Finset (Fin m)) (Fin n) K t)
+    (e : Positions m n ≃ J) (T : Table (Fin m) (Fin n) K) (fail : T ∉ G.space) :
+    let A := G.pencil T (on_univ T)
+    ∃ z, (∀ x, x ∈ pivots A e ∧ x ∉ pivots G e ↔ x = z) ∧
+      ∃ f, KillsProper A f ∧ (∀ x, f x ≠ 0 → x ∈ pivots A e) ∧
+        (∀ v ∈ G.space, (∑ x, f x * v x) = 0) ∧ (∑ x, f x * T x) = 1 ∧ f z ≠ 0 := by
+  intro A
+  obtain ⟨f,kill,supp,zero,one⟩ := separator A e (W:=G.space)
+    (by unfold A; rw [pencil_space]; exact le_sup_left) (pencil_proper G T) T
+    (by unfold A; rw [pencil_space]; exact Submodule.mem_sup_right (Submodule.subset_span (Set.mem_singleton _))) fail
+  have nonzero : ∃ x, f x ≠ 0 := by
+    by_contra! none
+    simp [none] at one
+  obtain ⟨x,hx⟩ := nonzero
+  obtain ⟨z,hz,_,miss⟩ := last_nonpivot (e:=e) f zero x hx
+  have first (a b) (ha : a ∈ pivots A e ∧ a ∉ pivots G e)
+      (hb : b ∈ pivots A e ∧ b ∉ pivots G e) (lt : e a < e b) : False := by
+    obtain ⟨u,hu,hit,early⟩ := pivot_iff.mp ha.1
+    obtain ⟨v,hv,other,before⟩ := pivot_iff.mp hb.1
+    unfold A at hu hv
+    rw [pencil_space] at hu hv
+    obtain ⟨r,hr,w,hw,rfl⟩ := Submodule.mem_sup.mp hu
+    obtain ⟨s,hs,y,hy,rfl⟩ := Submodule.mem_sup.mp hv
+    obtain ⟨c,rfl⟩ := Submodule.mem_span_singleton.mp hw
+    obtain ⟨d,rfl⟩ := Submodule.mem_span_singleton.mp hy
+    have hd : d ≠ 0 := by
+      rintro rfl
+      simp only [zero_smul,add_zero] at other before
+      exact hb.2 (pivot_iff.mpr ⟨s,hs,other,before⟩)
+    apply ha.2
+    apply pivot_iff.mpr
+    refine ⟨d • (r + c • T) - c • (s + d • T),?_,?_,?_⟩
+    · rw [smul_add,smul_add,smul_comm d c,add_sub_add_right_eq_sub]
+      exact G.space.sub_mem (G.space.smul_mem _ hr) (G.space.smul_mem _ hs)
+    · rw [Pi.sub_apply,Pi.smul_apply,Pi.smul_apply,before a lt,smul_zero,sub_zero]
+      exact mul_ne_zero hd hit
+    · intro i hi
+      rw [Pi.sub_apply,Pi.smul_apply,Pi.smul_apply,early i hi,before i (hi.trans lt),
+        smul_zero,smul_zero,sub_zero]
+  have fresh : z ∈ pivots A e ∧ z ∉ pivots G e := ⟨supp z hz,miss⟩
+  refine ⟨z,fun a => ⟨fun ha => ?_,fun eq => eq.symm ▸ fresh⟩,f,kill,supp,zero,one,hz⟩
+  exact e.injective (le_antisymm (not_lt.mp (first z a fresh ha)) (not_lt.mp (first a z ha fresh)))
+
+#check fresh_separator
+#print axioms fresh_separator
+#check normal_at
+#print axioms normal_at
+end Normal
+
 variable {G : System (univ : Finset (Fin 4)) (Fin n) K t} {e : Positions 4 n ≃ J}
 
 /-- A larger downward set of available readings contains a triangular
@@ -81,40 +194,17 @@ theorem boundary_normal (size : t < q) (fixed : ∀ j, (G.D j).card + 2 ≤ 4)
       have lt : y ≤ x := fun a => Nat.le_of_succ_le_succ (le a)
       exact Or.inl (le_antisymm lt (minimal mem lt))
     · exact Or.inr (down _ hx _ le)
-  have fail : w ∉ G.space := by
-    intro hw
-    exact miss (pivot_iff.mpr ⟨w,hw,by simp [w],fun x h =>
-      Pi.single_eq_of_ne (fun eq => h.ne (congrArg e eq)) _⟩)
-  obtain ⟨f,kill,supp,zero,one⟩ := separator A e (W:=G.space)
-    (by unfold A; rw [pencil_space]; exact le_sup_left) (pencil_proper G w) w
-    (by unfold A; rw [pencil_space]; exact Submodule.mem_sup_right (Submodule.subset_span (Set.mem_singleton _))) fail
+  obtain ⟨f,⟨one,zero,support⟩,_⟩ := normal_at miss
+  have supp (x) (hx : f x ≠ 0) : x ∈ pivots A e := by
+    rw [piv,Set.mem_insert_iff]
+    exact (support x hx).imp_right And.left
+  have kill : KillsProper A f := fun j hj u hu => zero _ (pencil_proper G w j hj u hu)
   obtain ⟨box,rank⟩ := finish_four (G:=A) (e:=e) (by omega : 0 < q) size
     (pencil_fixed (by decide) fixed w) smaller kill supp
-  rw [piv] at supp
-  have earlier (x) (hx : f x ≠ 0) : e x ≤ e z := by
-    by_contra! late
-    let L := univ.filter fun i => f i ≠ 0
-    obtain ⟨y,hy,last⟩ := exists_max_image L e ⟨x,mem_filter.mpr ⟨mem_univ _,hx⟩⟩
-    have yz := late.trans_le (last x (mem_filter.mpr ⟨mem_univ _,hx⟩))
-    have ne := (mem_filter.mp hy).2
-    have old := (Set.mem_insert_iff.mp (supp y ne)).resolve_left (fun h => yz.ne (congrArg e h.symm))
-    obtain ⟨v,hv,hit,early⟩ := pivot_iff.mp old
-    have eq := zero v hv
-    rw [sum_eq_single_of_mem y (mem_univ _)] at eq
-    · exact mul_ne_zero ne hit eq
-    · intro a _ ha
-      by_cases h : f a = 0
-      · rw [h,zero_mul]
-      rw [early a (lt_of_le_of_ne (last _ (mem_filter.mpr ⟨mem_univ _,h⟩)) (fun e' => ha (e.injective e'))),mul_zero]
-  refine ⟨z,inside,miss,f,?_,zero,?_,?_⟩
-  · simpa [w,Pi.single_apply] using one
+  refine ⟨z,inside,miss,f,one,zero,?_,?_⟩
   · intro x hx
-    have h := supp x hx
-    refine ⟨Set.insert_subset_iff.mpr ⟨inside,sub⟩ h,box x hx,?_⟩
-    by_cases eq : x = z
-    · exact Or.inl eq
-    exact Or.inr ⟨(Set.mem_insert_iff.mp h).resolve_left eq,
-      lt_of_le_of_ne (earlier x hx) (fun p => eq (e.injective p))⟩
+    refine ⟨?_,box x hx,support x hx⟩
+    exact Set.insert_subset_iff.mpr ⟨inside,sub⟩ (piv ▸ supp x hx)
   · intro S
     refine (rank S).trans ?_
     split

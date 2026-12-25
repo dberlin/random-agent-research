@@ -30,8 +30,8 @@ private theorem three_cuts (onI : On I f) (bound : I.card ≤ 3) (pos : 0 < r)
   exact short_cut pos one _ sdiff_subset (by rw [card_sdiff_of_subset sub]; omega)
 
 private theorem two_price (hq : 0 < q) (size : t ≤ q) (fixed : ∀ j, (G.D j).card + 2 ≤ 4)
-    (down : Down positionIndex (pivots G e)) (supp : ∀ x, f x ≠ 0 → x ∈ pivots G e)
-    (card : I.card = 2) (x : Positions 4 n) (far : ∀ a ∉ I, Nat.sqrt q ≤ (x a).val) :
+    (down : Down positionIndex (pivots G e)) (card : I.card = 2) (x : Positions 4 n)
+    (supp : Clean (pivots G e) f I x) (far : ∀ a ∉ I, Nat.sqrt q ≤ (x a).val) :
     ∀ S ⊆ I, (fullCut (fibre I x f) S).rank ≤ 2*Nat.sqrt q := by
   refine three_cuts (fibre_on _ _ _) (by omega) (Nat.mul_pos (by decide) (Nat.sqrt_pos.mpr hq)) ?_
   intro a ha
@@ -55,8 +55,8 @@ private theorem two_price (hq : 0 < q) (size : t ≤ q) (fixed : ∀ j, (G.D j).
   exact mem_range.mpr (cb ▸ hc)
 
 private theorem three_price (hq : 0 < q) (size : t ≤ q) (fixed : ∀ j, (G.D j).card + 2 ≤ 4)
-    (down : Down positionIndex (pivots G e)) (supp : ∀ x, f x ≠ 0 → x ∈ pivots G e)
-    (card : I.card = 3) (x : Positions 4 n) (far : ∀ a ∉ I, q ≤ (x a).val) :
+    (down : Down positionIndex (pivots G e)) (card : I.card = 3) (x : Positions 4 n)
+    (supp : Clean (pivots G e) f I x) (far : ∀ a ∉ I, q ≤ (x a).val) :
     ∀ S ⊆ I, (fullCut (fibre I x f) S).rank ≤ 2*q := by
   refine three_cuts (fibre_on _ _ _) card.le (Nat.mul_pos (by decide) hq) ?_
   intro a ha
@@ -88,6 +88,68 @@ private theorem three_price (hq : 0 < q) (size : t ≤ q) (fixed : ∀ j, (G.D j
       change pt σ (z (σ 0)) (z (σ 1)) (z (σ 2)) (z (σ 3)) ∈ _
       rwa [pt_read])
 
+/-- At most one index reaches `L`, and no index reaches `M`. -/
+def Tail (L M : ℕ) (x : Positions 4 n) : Prop :=
+  (∀ a b, a ≠ b → L ≤ (x a).val → (x b).val < L) ∧ ∀ a, (x a).val < M
+
+theorem support_tail {L M : ℕ} (hq : 0 < q) (size : t ≤ q)
+    (fixed : ∀ j, (G.D j).card + 2 ≤ 4) (down : Down positionIndex (pivots G e))
+    (kill : KillsProper G f) (near : Near (pivots G e) f q)
+    (lo : Nat.sqrt q ≤ L) (hi : q ≤ M) (budget : t*(2*Nat.sqrt q) ≤ L) (limit : t*(2*q) ≤ M)
+    (exception : ∀ x, f x ≠ 0 → x ∉ pivots G e → Tail L M x) :
+    (∀ x, f x ≠ 0 → Tail L M x) ∧ ∀ S : Finset (Fin 4),
+      (fullCut f S).rank ≤ if S.card = 2 then 74*q*q else M := by
+  have last (x : Positions 4 n) (hx : f x ≠ 0) (a : Fin 4) : (x a).val < M := by
+    by_contra! far
+    let I := ({a} : Finset (Fin 4))ᶜ
+    have out : a ∉ I := by simp [I]
+    have high (b) (hb : b ∉ I) : M ≤ (x b).val := by
+      have eq : b = a := by simpa [I] using hb
+      rwa [eq]
+    have clean : Clean (pivots G e) f I x := by
+      intro y hy same
+      by_contra miss
+      have bad := (exception y hy miss).2 a
+      rw [same a out] at bad
+      exact far.not_gt bad
+    exact limit.not_gt (fibre_price (H:=M) (by omega) le_rfl kill down near.single
+      (I:=I) ⟨a,out⟩ x hx clean (fun b hb => Nat.succ_le_succ (high b hb))
+      (three_price hq size fixed down (by simp [I,card_compl]) x clean
+        (fun j hj => hi.trans (high j hj))))
+  constructor
+  · intro x hx
+    refine ⟨?_,last x hx⟩
+    intro a b ne ha
+    by_contra! hb
+    let I := ({a,b} : Finset (Fin 4))ᶜ
+    have oa : a ∉ I := by simp [I]
+    have ob : b ∉ I := by simp [I]
+    have high (j) (hj : j ∉ I) : L ≤ (x j).val := by
+      simp only [I,mem_compl,not_not,mem_insert,mem_singleton] at hj
+      rcases hj with rfl | rfl <;> assumption
+    have clean : Clean (pivots G e) f I x := by
+      intro y hy same
+      by_contra miss
+      have bad := (exception y hy miss).1 a b ne
+      rw [same a oa,same b ob] at bad
+      exact hb.not_gt (bad ha)
+    exact budget.not_gt (fibre_price (H:=L) ((Nat.sqrt_pos.mpr hq).trans_le lo) le_rfl kill down near.single
+      (I:=I) ⟨a,oa⟩ x hx clean (fun j hj => Nat.succ_le_succ (high j hj))
+      (two_price hq size fixed down (by simp [I,card_compl,ne]) x clean
+        (fun j hj => lo.trans (high j hj))))
+  · intro S
+    split
+    · exact pair_rank hq size fixed down kill near S (by assumption)
+    have bound := short_cut (I:=univ) (f:=f) (hq.trans_le hi)
+      (fun a _ => small_axis a (fun x hx => last x hx a))
+    by_cases small : S.card ≤ 1
+    · exact bound S (subset_univ _) small
+    rw [← fullCut_compl]
+    exact bound _ (subset_univ _) (by rw [card_compl,Fintype.card_fin]; omega)
+
+#check support_tail
+#print axioms support_tail
+
 /-- Sorted, zero-based letters before undoing singleton quotients. -/
 def Box (q : ℕ) (x : Positions 4 n) : Prop :=
   let σ := Tuple.sort fun a => (x a).val
@@ -95,24 +157,23 @@ def Box (q : ℕ) (x : Positions 4 n) : Prop :=
     (x (σ 2)).val < 3*q*Nat.sqrt q ∧ (x (σ 3)).val < 3*q*q
 
 /-- All four support bounds and all cuts hold for the same relation. The
-extra unit in the cube test is absorbed in the factor three. -/
+rounded box here is used for the volume count. -/
 theorem finish_four (hq : 0 < q) (size : t ≤ q) (fixed : ∀ j, (G.D j).card + 2 ≤ 4)
     (down : Down positionIndex (pivots G e)) (kill : KillsProper G f)
     (supp : ∀ x, f x ≠ 0 → x ∈ pivots G e) :
     (∀ x, f x ≠ 0 → Box q x) ∧ ∀ S : Finset (Fin 4),
       (fullCut f S).rank ≤ if S.card = 2 then 74*q*q else 3*q*q := by
-  have last (x : Positions 4 n) (hx : f x ≠ 0) (a : Fin 4) : (x a).val < 3*q*q := by
-    by_contra! far
-    let I := ({a} : Finset (Fin 4))ᶜ
-    have high (b) (hb : b ∉ I) : 3*q*q ≤ (x b).val := by
-      have eq : b = a := by simpa [I] using hb
-      rwa [eq]
-    have h := fibre_price (H:=3*q*q) (by positivity) size kill down supp
-      (I:=I) ⟨a,by simp [I]⟩ x hx (fun b hb => Nat.succ_le_succ (high b hb))
-      (three_price hq size fixed down supp
-        (by simp [I,card_compl]) x (fun j hj => (Nat.le_mul_of_pos_left q (by positivity : 0 < 3*q)).trans (high j hj)))
-    nlinarith
-  constructor
+  have near : Near (pivots G e) f q :=
+    ⟨fun _ hx => (hx.2 (supp _ hx.1)).elim,fun x hx σ a b =>
+      low_pair (σ:=σ) (a:=x (σ 0)) (b:=x (σ 1)) size fixed down a b
+        (by rw [pt_read]; exact supp _ hx)⟩
+  have hs := Nat.sqrt_pos.mpr hq
+  obtain ⟨tail,ranks⟩ := support_tail hq size fixed down kill near
+    (Nat.le_mul_of_pos_left _ (by positivity : 0 < 3*q) : Nat.sqrt q ≤ 3*q*Nat.sqrt q)
+    (Nat.le_mul_of_pos_left _ (by positivity : 0 < 3*q) : q ≤ 3*q*q)
+    (by nlinarith [Nat.mul_pos hq hs]) (by nlinarith)
+    (fun x hx miss => (miss (supp x hx)).elim)
+  refine ⟨?_,ranks⟩
   · intro x hx
     let v := fun a => (x a).val
     let σ := Tuple.sort v
@@ -120,7 +181,7 @@ theorem finish_four (hq : 0 < q) (size : t ≤ q) (fixed : ∀ j, (G.D j).card +
     obtain ⟨a,ha⟩ := root_axis (q:=q) (by decide)
       (fun _ u i hi le => ⟨⟨i-1,by unfold positionIndex at le; omega⟩,Nat.sub_add_cancel hi⟩)
       size fixed down (supp x hx)
-    refine ⟨(mono (Fin.zero_le (σ.symm a))).trans_lt ?_,?_,?_,last x hx _⟩
+    refine ⟨(mono (Fin.zero_le (σ.symm a))).trans_lt ?_,?_,?_,(tail x hx).2 _⟩
     · simpa only [Function.comp_apply,Equiv.apply_symm_apply] using (show v a < Nat.sqrt q from ha)
     · by_contra! h
       have h2 := h.trans (mono (by decide : (1 : Fin 4) ≤ 2))
@@ -128,32 +189,8 @@ theorem finish_four (hq : 0 < q) (size : t ≤ q) (fixed : ∀ j, (G.D j).card +
       exact h.not_gt (low_pair (σ:=σ) (a:=x (σ 0)) (b:=x (σ 1)) (i:=x (σ 2)) (j:=x (σ 3))
         size fixed down h2 h3 (by rw [pt_read]; exact supp _ hx)).2
     · by_contra! h
-      let I := firstAxes σ 2
-      have high (b) (hb : b ∉ I) : 3*q*Nat.sqrt q ≤ (x b).val := by
-        have hr : (2 : Fin 4) ≤ σ.symm b := Nat.le_of_not_gt (mt mem_firstAxes.mpr hb)
-        simpa only [Function.comp_apply,Equiv.apply_symm_apply] using h.trans (mono hr)
-      have card : I.card = 2 := by
-        have eq : I = {σ 1,σ 0} := by
-          ext b
-          obtain ⟨i,rfl⟩ := σ.surjective b
-          simp only [I,mem_firstAxes,Equiv.symm_apply_apply,mem_insert,mem_singleton,Equiv.apply_eq_iff_eq]
-          fin_cases i <;> decide
-        simp [eq]
-      have hs := Nat.sqrt_pos.mpr hq
-      have bill := fibre_price (H:=3*q*Nat.sqrt q) (by positivity) size kill down supp
-        (I:=I) ⟨σ 2,notMem_firstAxes σ 2⟩ x hx (fun b hb => Nat.succ_le_succ (high b hb))
-        (two_price hq size fixed down supp card x
-          (fun j hj => (Nat.le_mul_of_pos_left _ (by positivity : 0 < 3*q)).trans (high j hj)))
-      nlinarith [Nat.mul_pos hq hs]
-  · intro S
-    split
-    · exact pair_rank hq size fixed down kill supp S (by assumption)
-    have bound := short_cut (I:=univ) (f:=f) (by positivity : 0 < 3*q*q)
-      (fun a _ => small_axis a (fun x hx => last x hx a))
-    by_cases small : S.card ≤ 1
-    · exact bound S (subset_univ _) small
-    rw [← fullCut_compl]
-    exact bound _ (subset_univ _) (by rw [card_compl,Fintype.card_fin]; omega)
+      exact ((tail x hx).1 (σ 2) (σ 3) (σ.injective.ne (by decide)) h).not_ge
+        (h.trans (mono (by decide : (2 : Fin 4) ≤ 3)))
 
 #check finish_four
 #print axioms finish_four

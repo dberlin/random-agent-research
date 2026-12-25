@@ -99,6 +99,82 @@ theorem rank_split {V W : Type} [AddCommGroup V] [Module k V] [AddCommGroup W] [
   rw [LinearMap.range_comp, range_subtype, map_comap_eq, range_subtype] at d
   rwa [d] at r
 
+/-- The map whose kernel consists of relations with entries in D. -/
+private def equations (y : T → J → σ) (D : Submodule k (MvPolynomial σ k)) :
+    (J → D) →ₗ[k] (T → MvPolynomial σ k) where
+  toFun f i := ∑ j, X (y i j) * (f j).val
+  map_add' f g := by funext i; simp [mul_add, Finset.sum_add_distrib]
+  map_smul' c f := by funext i; simp [Finset.smul_sum]
+
+private theorem equation_count (y : T → J → σ) (D : Submodule k (MvPolynomial σ k))
+    [FiniteDimensional k D] :
+    finrank k (LinearMap.range (equations y D)) + finrank k (relations y D) =
+      Fintype.card J * finrank k D := by
+  let A := LinearMap.ker (equations y D)
+  let f := D.subtype.compLeft J
+  have inj : Function.Injective f := fun _ _ h => funext fun j => Subtype.ext (congrFun h j)
+  have eq : A.map f = relations y D := by
+    ext g
+    constructor
+    · rintro ⟨v,hv,rfl⟩
+      exact ⟨fun j => (v j).property,fun i => congrFun (LinearMap.mem_ker.mp hv) i⟩
+    intro hg
+    exact ⟨fun j => ⟨g j,hg.1 j⟩, LinearMap.mem_ker.mpr (funext hg.2),rfl⟩
+  have r := (equations y D).finrank_range_add_finrank_ker
+  rw [← eq, ← (equivMapOfInjective f inj A).finrank_eq]
+  simpa only [finrank_pi_fintype,Finset.sum_const,Finset.card_univ,smul_eq_mul] using r
+
+/-- Independent *images* survive too. Rank-nullity therefore gives equality
+both for the extended polynomial space and for its relation space. -/
+theorem extend_space_exact (L : Type) [Field L] [Algebra k L] (y : T → J → σ)
+    (D : Submodule k (MvPolynomial σ k)) [FiniteDimensional k D] :
+    ∃ U : Submodule L (MvPolynomial σ L), FiniteDimensional L U ∧ finrank L U = finrank k D ∧
+      (∀ p ∈ D, MvPolynomial.map (algebraMap k L) p ∈ U) ∧
+      finrank L (relations y U) = finrank k (relations y D) := by
+  obtain ⟨U,fin,small,inc,low⟩ := extend_space L y D
+  let m := MvPolynomial.map (σ := σ) (algebraMap k L)
+  let R := LinearMap.range (equations y D)
+  let b := finBasis k R
+  have li := extend_li L (b.linearIndependent.map' R.subtype
+    (LinearMap.ker_eq_bot.mpr R.subtype_injective))
+  have sub : span L (Set.range (fun i a => m ((b i).val a))) ≤ LinearMap.range (equations y U) := by
+    apply span_le.mpr
+    rintro _ ⟨i,rfl⟩
+    obtain ⟨v,hv⟩ := (b i).property
+    refine ⟨fun j => ⟨m (v j),inc _ (v j).property⟩,?_⟩
+    funext a
+    change (∑ j, X (y a j) * m (v j)) = m ((b i).val a)
+    rw [← hv]
+    change _ = m (∑ j, X (y a j) * (v j).val)
+    simp only [m, map_sum, map_mul, map_X]
+  have high : finrank k R ≤ finrank L (LinearMap.range (equations y U)) :=
+    ((finrank_span_eq_card li).trans (Fintype.card_fin _)).ge.trans (finrank_mono sub)
+  have a := equation_count y D
+  have b' := equation_count y U
+  have sz := Nat.mul_le_mul_left (Fintype.card J) small
+  unfold R at high
+  refine ⟨U,fin,?_,inc,by omega⟩
+  let v := finBasis k D
+  have ind : LinearIndependent k (fun i (_ : Unit) => (v i).val) := by
+    rw [Fintype.linearIndependent_iff]
+    intro c hc
+    apply Fintype.linearIndependent_iff.mp (v.linearIndependent.map' D.subtype
+      (LinearMap.ker_eq_bot.mpr D.subtype_injective)) c
+    simpa only [Finset.sum_apply,Pi.smul_apply,Pi.zero_apply,Function.comp_apply,coe_subtype]
+      using congrFun hc ()
+  have pos : LinearIndependent L (fun i => m (v i).val) := by
+    rw [Fintype.linearIndependent_iff]
+    intro c hc
+    apply Fintype.linearIndependent_iff.mp (extend_li L ind) c
+    funext u
+    simpa only [Finset.sum_apply,Pi.smul_apply,Pi.zero_apply] using hc
+  have contained : span L (Set.range fun i => m (v i).val) ≤ U :=
+    span_le.mpr (by rintro _ ⟨i,rfl⟩; exact inc _ (v i).property)
+  exact le_antisymm small (((finrank_span_eq_card pos).trans (Fintype.card_fin _)).ge.trans
+    (finrank_mono contained))
+
+#check extend_space_exact
+#print axioms extend_space_exact
 #check extend_space
 #print axioms extend_space
 #check rank_split

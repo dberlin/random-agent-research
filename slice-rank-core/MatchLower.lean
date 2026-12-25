@@ -204,6 +204,65 @@ private abbrev Active (P : Design r t U G D) :=
 
 variable [Fintype U]
 
+def light (Z : Fin r × Input r t U D → Prop) (d : D) : Prop :=
+  (univ.filter (fun y : Fin r × Private r t => Z (y.1,.inr (d,y.2)))).card ≤ r * (2*t-1)
+
+/-- Common combinatorial step. Z records the initially killed variables;
+C also pays for the designated terms, by height or by leading monomials. -/
+theorem pay_rows (hr : 3 ≤ r) (ht : 1 ≤ t) (priced : P.Priced b)
+    (dead : Fin r × Input r t U D → Prop) (C : Finset (Fin r × Input r t U D))
+    (guard : ∀ d z, ∃ i, dead (i,P.left hr (.inr (d,.inl z)) i))
+    (killed : ∀ v, dead v → v ∈ C)
+    (point : ∀ z, P.right z = none → ∃ i, (i,P.left hr z i) ∈ C)
+    (hit : ∀ d e x, P.edge d e = some x → light dead d →
+      ∃ i, (i,.inr (d,.inl (.x i (e i)))) ∈ C)
+    (miss : ∀ d e x, P.edge d e = some x → (∀ i, (i,.inl (x i)) ∉ C) →
+      light dead d ∧ ∀ i, ¬ dead (i,.inr (d,.inl (.x i (e i))))) :
+    b + fee r t D ≤ C.card := by
+  let Z (d : D) := univ.filter (fun y : Slot r t => dead (room d y))
+  have protectedZ (d : D) : protects hr (Z d) := by
+    intro z
+    obtain ⟨i,hi⟩ := guard d z
+    exact ⟨i,mem_filter.mpr ⟨mem_univ _,hi⟩⟩
+  let cheap := light dead
+  let A := univ.filter (fun x : Fin r × U => core x ∈ C)
+  let B (d : D) := univ.filter (fun y : Slot r t => room d y ∈ C)
+  have unpaid (d : D) (e : Tuple r t) (h : P.Miss A d e) :
+      cheap d ∧ ∀ i, xslot i (e i) ∉ Z d := by
+    obtain ⟨x,hx,no⟩ := h
+    obtain ⟨low,live⟩ := miss d e x hx (fun i hi => no ⟨i,mem_filter.mpr ⟨mem_univ _,hi⟩⟩)
+    exact ⟨low,fun i hi => live i (mem_filter.mp hi).2⟩
+  have meets : P.Meets A := by
+    intro d e f he hf
+    obtain ⟨low,live⟩ := unpaid d e he
+    exact unique_miss ht (protectedZ d) low live (unpaid d f hf).2
+  have base : b ≤ A.card := by
+    apply priced.lower A meets
+    intro z
+    obtain ⟨i,hi⟩ := point (.inl z) rfl
+    exact ⟨i,mem_filter.mpr ⟨mem_univ _,hi⟩⟩
+  have privateCost (d) : r * (2*t-1) + 1 ≤ (B d).card := by
+    have sub : Z d ⊆ B d := by
+      intro x hx
+      exact mem_filter.mpr ⟨mem_univ _,killed _ (mem_filter.mp hx).2⟩
+    by_cases low : cheap d
+    · have prot : protects hr (B d) := by
+        intro z
+        obtain ⟨i,hi⟩ := protectedZ d z
+        exact ⟨i,sub hi⟩
+      apply pay_all ht prot
+      intro e
+      cases he : P.edge d e with
+      | none =>
+        obtain ⟨i,hi⟩ := point (.inr (d,.inr e)) (by simp [right, he])
+        exact ⟨i,mem_filter.mpr ⟨mem_univ _,hi⟩⟩
+      | some x =>
+        obtain ⟨i,hi⟩ := hit d e x he low
+        exact ⟨i,mem_filter.mpr ⟨mem_univ _,hi⟩⟩
+    exact le_trans (Nat.lt_of_not_ge low) (card_le_card sub)
+  exact count_paid C A B (fun _ h => (mem_filter.mp h).2)
+    (fun _ _ h => (mem_filter.mp h).2) base privateCost
+
 private theorem lower_inputs (hr : 3 ≤ r) (ht : 1 ≤ t) (priced : P.Priced b)
     {Q : Ideal (MvPolynomial (Coord r t U D) F)} (hp : Q.IsPrime) (height : Q.height ≤ m)
     (rows : ∀ z, P.rowPoly hr (Function.Embedding.refl _) z ∈ Q) :
@@ -213,12 +272,7 @@ private theorem lower_inputs (hr : 3 ≤ r) (ht : 1 ≤ t) (priced : P.Priced b)
       simpa [rowPoly,hz] using rows z
     obtain ⟨i,_,hi⟩ := Ideal.IsPrime.prod_mem_iff.mp row
     exact ⟨i,hi⟩
-  let Z (d : D) := univ.filter (fun y : Slot r t => X (room d y) ∈ Q)
-  have protectedZ (d : D) : protects hr (Z d) := by
-    intro z
-    obtain ⟨i,hi⟩ := point (.inr (d,.inl z)) rfl
-    exact ⟨i,mem_filter.mpr ⟨mem_univ _,hi⟩⟩
-  let cheap (d : D) := (Z d).card ≤ r * (2*t-1)
+  let cheap := light (fun v : Coord r t U D => X v ∈ Q)
   let E (a : P.Active) (i : Fin r) : Coord r t U D := core (i,a.val.2.2 i)
   let L (a : P.Active) (i : Fin r) : Coord r t U D := room a.val.1 (xslot i (a.val.2.1 i))
   have rel (a : P.Active) : (∏ i, X (E a i)) + (∏ i, X (L a i)) ∈ Q := by
@@ -234,45 +288,13 @@ private theorem lower_inputs (hr : 3 ≤ r) (ht : 1 ≤ t) (priced : P.Priced b)
   obtain ⟨C,bound,killed,hit,miss⟩ := price_matching hp height E L (fun a => cheap a.val.1)
     (fun _ _ _ h => congrArg Prod.fst h) (fun _ _ _ h => congrArg Prod.fst h)
     (by intros; simp [E,L,core,room]) splitL rel
-  let A := univ.filter (fun x : Fin r × U => core x ∈ C)
-  let B (d : D) := univ.filter (fun y : Slot r t => room d y ∈ C)
-  have unpaid (d : D) (e : Tuple r t) (h : P.Miss A d e) :
-      cheap d ∧ ∀ i, xslot i (e i) ∉ Z d := by
-    obtain ⟨x,hx,no⟩ := h
-    let a : P.Active := ⟨(d,e,x),hx⟩
-    have out : ∀ i, E a i ∉ C := fun i hi => no ⟨i,mem_filter.mpr ⟨mem_univ _,hi⟩⟩
-    obtain ⟨low,live⟩ := miss a out
-    exact ⟨low,fun i hi => live i (mem_filter.mp hi).2⟩
-  have meets : P.Meets A := by
-    intro d e f he hf
-    obtain ⟨low,live⟩ := unpaid d e he
-    exact unique_miss ht (protectedZ d) low live (unpaid d f hf).2
-  have base : b ≤ A.card := by
-    apply priced.lower A meets
-    intro z
-    obtain ⟨i,hi⟩ := point (.inl z) rfl
-    exact ⟨i,mem_filter.mpr ⟨mem_univ _,killed _ hi⟩⟩
-  have privateCost (d) : r * (2*t-1) + 1 ≤ (B d).card := by
-    have sub : Z d ⊆ B d := by
-      intro x hx
-      exact mem_filter.mpr ⟨mem_univ _,killed _ (mem_filter.mp hx).2⟩
-    by_cases low : cheap d
-    · have prot : protects hr (B d) := by
-        intro z
-        obtain ⟨i,hi⟩ := protectedZ d z
-        exact ⟨i,sub hi⟩
-      apply pay_all ht prot
-      intro e
-      cases he : P.edge d e with
-      | none =>
-        obtain ⟨i,hi⟩ := point (.inr (d,.inr e)) (by simp [right, he])
-        exact ⟨i,mem_filter.mpr ⟨mem_univ _,killed _ hi⟩⟩
-      | some x =>
-        obtain ⟨i,hi⟩ := hit ⟨(d,e,x),he⟩ low
-        exact ⟨i,mem_filter.mpr ⟨mem_univ _,hi⟩⟩
-    exact le_trans (Nat.lt_of_not_ge low) (card_le_card sub)
-  exact (count_paid C A B (fun _ h => (mem_filter.mp h).2)
-    (fun _ _ h => (mem_filter.mp h).2) base privateCost).trans bound
+  refine (P.pay_rows hr ht priced (fun v => X v ∈ Q) C
+    (fun d z => point (.inr (d,.inl z)) rfl) killed ?_ ?_ ?_).trans bound
+  · intro z hz
+    obtain ⟨i,hi⟩ := point z hz
+    exact ⟨i,killed _ hi⟩
+  · exact fun d e x h => hit ⟨(d,e,x),h⟩
+  · exact fun d e x h => miss ⟨(d,e,x),h⟩
 
 /-- A prime containing all rows pays the base price and one full fee for
 each private gadget, with no assumption on the other ambient variables. -/

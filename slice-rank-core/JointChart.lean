@@ -43,12 +43,12 @@ private theorem cube_inj (p : Initial idx I H) :
 omit [Fintype V] in
 /-- Interpolate simultaneously at every low position reached by a surviving
 upper column, using only a single member of the original generator space. -/
-theorem cube_interpolate (p : Initial idx I H) (down : Down idx (pivots G e))
+theorem cube_interpolate (p : Initial idx I (H+1)) (down : Down idx (pivots G e))
     (supp : ∀ x, f x ≠ 0 → x = z ∨ x ∈ pivots G e)
-    (v : (Fin (p.h+1) → Fin H) → Row I V → K) :
+    (v : (Fin (p.h+1) → Fin (H+1)) → Row I V → K) :
     ∃ g ∈ G.space, ∀ y x, (∃ w ∉ omitted idx I H z, upperMatrix idx f I H x w ≠ 0) →
       g (combine I x (p.place y)) = v y x := by
-  let emb := fun r : (Fin (p.h+1) → Fin H) × Row I V => combine I r.2 (p.place r.1)
+  let emb := fun r : (Fin (p.h+1) → Fin (H+1)) × Row I V => combine I r.2 (p.place r.1)
   let a := Function.extend emb (Function.uncurry v) (fun _ => 0)
   obtain ⟨g,hg⟩ := pivotRestriction_surjective (reading e) G.space (fun j => a (e.symm j.val))
   refine ⟨g.val,g.property,?_⟩
