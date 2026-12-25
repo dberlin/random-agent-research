@@ -8,11 +8,13 @@ namespace PartialComposition.Secret.Linear
 namespace LocalRead
 variable {N t : ℕ} {l : List ℕ}
 
-/-- Assemble a literal from one directory lookup, not a word of sibling letters. -/
-def assemble (v : Valid N) (t : ℕ) (l : List ℕ) (j : Group N)
-    (old slot rank low : ℕ) : ℕ :=
+/-- The only bit passed from a directory lookup to the new address. -/
+def halfBit (v : Valid N) (j : Group N) (old rank : ℕ) : Bool :=
   let s := Fin.ofNat (2^labels N) (old+1)
   let pat := selectPattern (reader N) s (v.count s) v.le (Fin.ofNat _ rank)
+  pat.val j
+
+def finish (t : ℕ) (l : List ℕ) (j : Group N) (slot low : ℕ) (bit : Bool) : ℕ :=
   let w := weight (bits N) l
   have hw : NeZero w := ⟨by unfold w; rw [weight_dyadic]; positivity⟩
   let m := Fintype.card (Letter t) / 2
@@ -20,14 +22,19 @@ def assemble (v : Valid N) (t : ℕ) (l : List ℕ) (j : Group N)
     unfold m
     rw [show Fintype.card (Letter t) = alphabet t from Fintype.card_fin _, alphabet]
     exact (Nat.div_pos (Nat.le_self_pow (by omega : 2*(t+12) ≠ 0) 2) (by decide)).ne'⟩
-  let a := (halves t).symm (pat.val j, Fin.ofNat m low)
+  let a := (halves t).symm (bit, Fin.ofNat m low)
   (flatten N t w ((Fin.ofNat w slot,()), j, a)).val
+
+/-- Assemble a literal from one directory lookup, not a word of sibling letters. -/
+def assemble (v : Valid N) (t : ℕ) (l : List ℕ) (j : Group N)
+    (old slot rank low : ℕ) : ℕ :=
+  finish t l j slot low (halfBit v j old rank)
 
 theorem assemble_eq (v : Valid N) (j : Group N) (old : ℕ)
     (a : Fin (weight (bits N) l) × Digit N t) :
     assemble v t l j old a.1.val a.2.1.val (a.2.2 j).val =
       (flatten N t (weight (bits N) l) ((a.1,()), j, symbol v t old a.2 j)).val := by
-  simp only [assemble, symbol, Fin.ofNat_val_eq_self]
+  simp only [assemble, finish, halfBit, symbol, Fin.ofNat_val_eq_self]
 
 /-- The parent stream starts just above this stage's block. -/
 def decode (v : Valid N) : (l : List ℕ) → Place N l → (ℕ → Bool) → Bool × ℕ
