@@ -216,7 +216,9 @@ theorem halves (g : Promise (Cube κ)) (χ : Cube κ → ℝ) (b : ℕ) (sχ : �
     (oχ : ∀ m,Deg (ordinary κ).coord b m → ∑ y,χ y*m y=0) (pos : 0<∑ y,χ y*label g y) :
     ∃ φ : Bool → Cube κ → ℝ,(∀ β,∑ y,φ β y=1) ∧
       (∀ m,Deg (ordinary κ).coord b m → ∑ y,φ true y*m y=∑ y,φ false y*m y) ∧
-      (∀ β y,φ β y≠0 → g y=some β) ∧ ((∀ y,0≤label g y*χ y) → ∀ β y,0≤φ β y) := by
+      (∀ β y,φ β y≠0 → g y=some β) ∧
+      ((∀ y,0≤label g y*χ y) → ∀ β y,0≤φ β y) ∧
+      ((∑ y,|φ true y|) + ∑ y,|φ false y|) * (∑ y,χ y*label g y) = 2 * ∑ y,|χ y| := by
   let c := ∑ y,if g y=some true then χ y else 0
   have split (y : Cube κ) : χ y=(if g y=some true then χ y else 0)+(if g y=some false then χ y else 0) := by
     cases e : g y with
@@ -233,7 +235,7 @@ theorem halves (g : Promise (Cube κ)) (χ : Cube κ → ℝ) (b : ℕ) (sχ : �
       | some w => cases w <;> simp [label,e,sgn]
     simp only [k,sum_sub_distrib,cf]; ring
   have cp : 0<c := by linarith
-  refine ⟨fun β y => if g y=some β then sgn β*χ y/c else 0,?_,?_,?_,?_⟩
+  refine ⟨fun β y => if g y=some β then sgn β*χ y/c else 0,?_,?_,?_,?_,?_⟩
   · intro β; dsimp only
     have k : (∑ y,if g y=some β then sgn β*χ y/c else 0)=sgn β*(∑ y,if g y=some β then χ y else 0)/c := by
       rw [mul_sum,sum_div]; apply sum_congr rfl; intro y _; split <;> simp
@@ -252,6 +254,14 @@ theorem halves (g : Promise (Cube κ)) (χ : Cube κ → ℝ) (b : ℕ) (sχ : �
   · intro sg β y; dsimp only; split
     · rename_i e; have k := sg y; rw [(label_ne e).1] at k; exact div_nonneg k cp.le
     · exact le_rfl
+  · rw [lab,← sum_add_distrib,sum_mul,mul_sum univ (fun y => |χ y|)]
+    apply sum_congr rfl
+    intro y _
+    dsimp only
+    cases e : g y with
+    | none => simp [sχ y (by simp [label,e])]
+    | some w =>
+      cases w <;> simp [sgn,abs_div,abs_of_pos cp] <;> field_simp
 
 omit [Fintype κ] in
 theorem label_composition (f : Promise (Cube ι)) (g : Promise (Cube κ)) {x : Blocks fun _ : ι => κ}
@@ -287,36 +297,81 @@ theorem product_supp (ψ : Cube ι → ℝ) (φ : Bool → Cube κ → ℝ) (f :
   · rw [t,mul_zero]
   rw [sψ z (by rw [← label_composition f g (prod_ne supp t)]; exact h),zero_mul]
 
-theorem product_norm (ψ : Cube ι → ℝ) (φ : Bool → Cube κ → ℝ) (one : ∀ β,∑ y,φ β y=1)
-    (nn : ∀ β y,0≤φ β y) : ∑ x,|productDual ψ φ x|≤∑ z,|ψ z| := by
+theorem product_norm (ψ : Cube ι → ℝ) (φ : Bool → Cube κ → ℝ) {L : ℝ}
+    (cap : ∀ β, (∑ y,|φ β y|) ≤ L) :
+    ∑ x,|productDual ψ φ x| ≤ L ^ Fintype.card ι * ∑ z,|ψ z| := by
   calc
-    _ ≤ ∑ x : Blocks fun _ : ι => κ,∑ z,abs (ψ z)*∏ i,φ (z i) (x i) := by
+    _ ≤ ∑ x : Blocks fun _ : ι => κ,∑ z,abs (ψ z)*∏ i,|φ (z i) (x i)| := by
       apply sum_le_sum; intro x _; apply (abs_sum_le_sum_abs ..).trans; apply le_of_eq
-      apply sum_congr rfl; intro z _; rw [abs_mul,abs_of_nonneg (prod_nonneg fun i _ => nn _ _)]
-    _ = _ := by
-      rw [sum_comm]; apply sum_congr rfl; intro z _
-      rw [← mul_sum,← Fintype.prod_sum (fun i y => φ (z i) y)]; simp [one]
+      simp only [abs_mul,Finset.abs_prod]
+    _ ≤ _ := by
+      rw [sum_comm,mul_sum]; apply sum_le_sum; intro z _
+      rw [← mul_sum,← Fintype.prod_sum (fun i y => |φ (z i) y|),mul_comm (L ^ _)]
+      apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
+      simpa using prod_le_prod₀ (s:=univ) (f:=fun i => ∑ y,|φ (z i) y|)
+        (g:=fun _ => L) (fun _ _ => by positivity) (fun i _ => cap (z i))
+
+private theorem transfer_lower (f : Promise (Cube ι)) (g : Promise (Cube κ)) {α L : ℝ}
+    (e : 0 ≤ ε) (cost : ε * L ^ Fintype.card ι ≤ α) (outer : 0 ≤ α)
+    {b : ℕ} (hb : 0 < b) (φ : Bool → Cube κ → ℝ) (one : ∀ β,∑ y,φ β y=1)
+    (hφ : ∀ m,Deg (ordinary κ).coord (b-1) m → ∑ y,φ true y*m y=∑ y,φ false y*m y)
+    (supp : ∀ β y,φ β y≠0 → g y=some β) (cap : ∀ β, (∑ y,|φ β y|) ≤ L) :
+    udeg (ordinary ι) f α * b ≤ udeg (blocks fun _ : ι => κ) (composition f fun _ => g) ε := by
+  set a := udeg (ordinary ι) f α
+  rcases Nat.eq_zero_or_pos a with ha|ha
+  · rw [ha,zero_mul]; exact Nat.zero_le _
+  obtain ⟨ψ,sψ,oψ,cψ⟩ := dual_of_lt (d:=a-1) (ordinary ι) f outer (by omega)
+  have l := lt_of_dual (d:=a*b-1) (blocks fun _ : ι => κ) (f:=composition f fun _ => g)
+    (ψ:=productDual ψ φ) e (product_supp ψ φ f g sψ supp)
+    (fun p hp => product_orth ψ φ (a:=a) (b:=b) hb oψ hφ _ (joint_deg hp)
+      (by have := Nat.mul_pos ha hb; omega)) (by
+      rw [product_corr ψ φ f g sψ one supp _ (fun x z h _ => label_composition f g h)]
+      apply lt_of_le_of_lt _ cψ
+      apply (mul_le_mul_of_nonneg_left (product_norm ψ φ cap) e).trans
+      rw [← mul_assoc]
+      exact mul_le_mul_of_nonneg_right cost (by positivity))
+  have := Nat.mul_pos ha hb; omega
 
 /-- Proposition 14(2), third term: `u_ε(f∘g) ≥ u_ε(f) · deg_±(g)`. -/
 theorem sign_lower (f : Promise (Cube ι)) (g : Promise (Cube κ)) (e : 0≤ε) :
     udeg (ordinary ι) f ε*sdeg (ordinary κ) g≤udeg (blocks fun _ : ι => κ) (composition f fun _ => g) ε := by
-  set a := udeg (ordinary ι) f ε
   set b := sdeg (ordinary κ) g
-  rcases Nat.eq_zero_or_pos a with ha|ha
-  · rw [ha,zero_mul]; exact Nat.zero_le _
   rcases Nat.eq_zero_or_pos b with hb|hb
   · rw [hb,mul_zero]; exact Nat.zero_le _
-  obtain ⟨ψ,sψ,oψ,cψ⟩ := dual_of_lt (d:=a-1) (ordinary ι) f e (by omega)
   obtain ⟨χ,sχ,gχ,oχ,cχ⟩ := sign_dual_of_lt (d:=b-1) (ordinary κ) g (by omega)
-  obtain ⟨φ,one,hφ,supp,nn⟩ := halves g χ (b-1) sχ oχ cχ
-  have nn' := nn gχ
-  have l := lt_of_dual (d:=a*b-1) (blocks fun _ : ι => κ) (f:=composition f fun _ => g)
-    (ψ:=productDual ψ φ) e (product_supp ψ φ f g sψ supp)
-    (fun p hp => product_orth ψ φ (a:=a) (b:=b) (by omega) oψ hφ _ (joint_deg hp)
-      (by have := Nat.mul_pos ha hb; omega)) (by
-      rw [product_corr ψ φ f g sψ one supp _ (fun x z h _ => label_composition f g h)]
-      exact lt_of_le_of_lt (mul_le_mul_of_nonneg_left (product_norm ψ φ one nn') e) cψ)
-  have := Nat.mul_pos ha hb; omega
+  obtain ⟨φ,one,hφ,supp,nn,_⟩ := halves g χ (b-1) sχ oχ cχ
+  apply transfer_lower f g (L:=1) e (by simp) e hb φ one hφ supp
+  intro β
+  simp only [abs_of_nonneg (nn gχ β _),one,le_refl]
+
+/-- Signed inner halves need not be positive. Their combined variation is at
+most `2/δ`, and each already costs at least one. -/
+theorem precision_lower (f : Promise (Cube ι)) (g : Promise (Cube κ)) {α δ L : ℝ}
+    (outer : 0 ≤ α) (inner : 0 < δ) (price : 2 ≤ δ * (L+1))
+    (e : 0 ≤ ε) (cost : ε * L ^ Fintype.card ι ≤ α) :
+    udeg (ordinary ι) f α * udeg (ordinary κ) g δ ≤
+      udeg (blocks fun _ : ι => κ) (composition f fun _ => g) ε := by
+  set b := udeg (ordinary κ) g δ
+  rcases Nat.eq_zero_or_pos b with hb|hb
+  · rw [hb,mul_zero]; exact Nat.zero_le _
+  obtain ⟨χ,sχ,oχ,cχ⟩ := dual_of_lt (d:=b-1) (ordinary κ) g inner.le (by omega)
+  have pos := lt_of_le_of_lt (by positivity) cχ
+  obtain ⟨φ,one,hφ,supp,_,mass⟩ := halves g χ (b-1) sχ oχ pos
+  apply transfer_lower f g e cost outer hb φ one hφ supp
+  have lower (β) : 1 ≤ ∑ y,|φ β y| := by
+    simpa only [one,abs_one] using abs_sum_le_sum_abs (fun y => φ β y) univ
+  have both : (∑ y,|φ true y|) + ∑ y,|φ false y| ≤ L+1 := by
+    apply le_of_mul_le_mul_right _ pos
+    rw [mass]
+    calc
+      _ ≤ δ * (L+1) * ∑ y,|χ y| := mul_le_mul_of_nonneg_right price (by positivity)
+      _ = (L+1) * (δ * ∑ y,|χ y|) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left cχ.le (nonneg_of_mul_nonneg_right (by linarith : 0 ≤ δ * (L+1)) inner)
+  intro β
+  cases β <;> linarith [lower true,lower false]
+
+#check precision_lower
+#print axioms precision_lower
 
 /-- Proposition 14(2), first term: `u_ε(f∘g) ≥ u_ε(f)`. -/
 theorem outer_lower (f : Promise (Cube ι)) (g : Promise (Cube κ)) (ng : Nonconstant g) (e : 0≤ε) :

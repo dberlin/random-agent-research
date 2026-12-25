@@ -69,9 +69,10 @@ private theorem seed_unique (large : 16 ≤ depth N) (v : Valid N) (r : SeedInde
 private theorem seed_degree (large : 16 ≤ depth N) (v : Valid N) (t : ℕ)
     (f : Promise (Cube (Group N × Bool)))
     (legal : ∀ r : SeedIndex N, f (single (seedPattern v r)) = some r.1) :
-    groups N / 4 ≤ udeg (ordinary _) f 0 := by
+    ∀ ε : ℝ, 0 ≤ ε → ε < 1 → groups N / 4 ≤ udeg (ordinary _) f ε := by
+  intro ε hε lt
   by_contra! small
-  obtain ⟨p,deg,err⟩ := udeg_spec (ordinary _) f (le_refl (0 : ℝ))
+  obtain ⟨p,deg,err⟩ := udeg_spec (ordinary _) f hε
   -- Ignore the within-half indices: the full digit permutation then
   -- witnesses indistinguishability of the projected binary patterns.
   let sample (s : Bool × Digit N t) := single (seedPattern v (s.1,s.2.1))
@@ -92,18 +93,19 @@ private theorem seed_degree (large : 16 ≤ depth N) (v : Valid N) (t : ℕ)
     exact congrArg (fun a => sgn (single (fun _ : Group N => a) i)) same
   have zero := local_orthogonal Prod.fst x swap pull small
   have pos (s : Bool × Digit N t) : 0 < sgn s.1 * p (sample s) := by
-    have exactVal : p (sample s) = sgn s.1 :=
-      sub_eq_zero.mp (abs_nonpos_iff.mp (err _ _ (legal (s.1,s.2.1))))
-    rw [exactVal, ← sq, sgn_sq]
-    exact zero_lt_one
+    have close : |p (sample s) - sgn s.1| < 1 :=
+      (err _ _ (legal (s.1,s.2.1))).trans_lt lt
+    obtain ⟨lo,hi⟩ := abs_lt.mp close
+    cases h : s.1 <;> simp [h, sgn] at lo hi ⊢ <;> linarith
   let _ : Nonempty (Bool × Digit N t) := ⟨(false,0,fun _ => halfStart t)⟩
   exact (sum_pos (fun s _ => pos s) univ_nonempty).ne' zero
 
 /-- Two physical wires per group suffice for a nonconstant seed promise
-    of exact degree at least one quarter of the number of groups. -/
+    of approximate degree at least one quarter of the number of groups
+    at every nonnegative error below one. -/
 theorem rail_seed (large : 16 ≤ depth N) (v : Valid N) (t : ℕ) :
     ∃ f : Promise (Cube (Group N × Bool)), Nonempty (Rails v [t] f) ∧
-      Nonconstant f ∧ groups N / 4 ≤ udeg (ordinary _) f 0 := by
+      Nonconstant f ∧ ∀ ε : ℝ, 0 ≤ ε → ε < 1 → groups N / 4 ≤ udeg (ordinary _) f ε := by
   let input (r : SeedIndex N) := single (seedPattern v r)
   let f : Promise (Cube (Group N × Bool)) := fun x =>
     if h : ∃ r, input r = x then some h.choose.1 else none
