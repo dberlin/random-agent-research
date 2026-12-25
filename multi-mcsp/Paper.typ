@@ -322,7 +322,7 @@ Separate circuits give the upper bound. For the reverse inequality set all fresh
 
 Thus budget $s+m_G+k$ still tests $tau(G)<=k$. For each fixed graph the appended sets are distinguishable by their dependence on the fresh variables. Uniformly for $0<=k<=n$, even on dense graphs, $m_G+k=O(n^2)=o(s/(ln s))$. Hence @scalar-count gives the same bound @unordered-tail at budget $s+m_G+k+(c s)/(ln s)$ for encodings with the stated input and fibre bounds on this family. In particular the obstruction holds even on joint yes instances. An encoding retaining only the graph can discard the entire appended set. A decision reduction need not recover even the graph, and may also vary its threshold. The count constrains recovery from the function, not single-output decision reductions.
 
-*Formal status.* Theorem 10 and its application to the graph test are paper proofs, not formalized in Lean.
+*Formal status.* `Multi.UnorderedGap` (`UnorderedGap.lean`) formalizes Theorem 10 end to end: `scalar_count_log` and `allGates_count_log` prove the counting upper bounds, `theorem10_lower_entropy` proves the monotone layered-DAG family lower bound, and `theorem10_unordered_tail`, `theorem10_lossless_gap` and `theorem10_fibre_lower` prove the encoding tail, lossless scalar gap and exponential collision-fibre bounds on $o(s)$ inputs. The application to the graph test remains a paper proof.
 
 #pagebreak()
 == Taking the OR of the edge columns
