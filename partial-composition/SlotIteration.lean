@@ -1,5 +1,5 @@
 module
-public import SlotApprox
+public import SlotHalf
 
 @[expose] public section
 namespace PartialComposition.Secret.Linear.Slot
@@ -8,23 +8,25 @@ open scoped Classical
 noncomputable section
 variable {N u v t : ℕ} {l p : List ℕ}
 
-/-- Both induction arguments use exactly the same physical budget, but
-    their initial restrictions and their degree measures are different. -/
+/-- All tests use the same physical budget with different initial restrictions. -/
 inductive Test (N : ℕ) where
   | sign
+  | half (space : Plenty N)
   | approx (ε : ℝ) (admissible : regime N ε)
 
 def Test.hard {I : Type} [Fintype I] (test : Test N) (w : ℕ) (f : Promise (Cube I)) : Prop :=
   match test with
   | .sign => 2*w ≤ 11*sdeg (ordinary _) f
+  | .half _ => w ≤ 2*sdeg (ordinary _) f
   | .approx ε _ => w ≤ 2*udeg (ordinary _) f ε
 
 private theorem base_case (large : 32 ≤ depth N) (a : Valid N) (fit : Fits N [v])
-    (base : budget N ≤ 32*u) (test : Test N) :
+    (base : budget N ≤ 32*u) (e : plan N = p ++ [u,v]) (test : Test N) :
     ∃ (I : Type) (_ : Fintype I) (f : Promise (Cube I)) (_ : Rails a [u,v] f),
       Fintype.card I ≤ 2^bill N [] ∧ test.hard (groups N ^ 2) f := by
   cases test with
   | approx ε he => exact approx_second large a fit base he
+  | half space => exact half_second large a fit base (space _ _ _ e)
   | sign =>
     obtain ⟨I,inst,f,r,size,low⟩ := second (by omega) a u v fit
     refine ⟨I,inst,f,r,?_,low⟩
@@ -44,6 +46,10 @@ private theorem keep {I : Type} [Fintype I] {w : ℕ} {test : Test N}
     simp only [Test.hard] at h ⊢
     rw [← mul_assoc]
     exact (Nat.mul_le_mul_right _ h).trans (by rw [mul_assoc]; exact Nat.mul_le_mul_left 11 step)
+  | half space =>
+    have step := lift_sign f _ (show 0 < groups N by unfold groups; positivity) price
+    exact (Nat.mul_le_mul_right _ (show w ≤ 2*sdeg (ordinary _) f from h)).trans
+      (by rw [mul_assoc]; exact Nat.mul_le_mul_left 2 step)
   | approx ε he =>
     have price' : Fintype.card (Group N) ≤ sdeg (ordinary _)
         (gate (Fin (pools N t)) (Group N) (Fin (symbols N t))) := by
@@ -64,7 +70,8 @@ private theorem iterate (large : 32 ≤ depth N) (a : Valid N) (test : Test N)
       (l ≠ [] → ∀ i, InRows N (2^bill N l) (l ++ [u,v]) (r.wire i)) := by
   induction l generalizing p with
   | nil =>
-    obtain ⟨I,inst,f,r,size,low⟩ := base_case large a (u:=u) (v:=v) (Fits.tail fit).1 base test
+    obtain ⟨I,inst,f,r,size,low⟩ := base_case large a (u:=u) (v:=v) (p:=p)
+      (Fits.tail fit).1 base (by simpa using e) test
     exact ⟨I,inst,f,r,size,low,fun h => (h rfl).elim⟩
   | cons t l ih =>
     have back : (p ++ [t]) ++ l = p ++ (t::l) := by simp

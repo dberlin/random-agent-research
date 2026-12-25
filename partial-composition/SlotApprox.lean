@@ -22,7 +22,7 @@ theorem sign_le {I : Type} [Fintype I] (f : Promise (Cube I)) (lo : 0 ≤ ε) (h
   have u := abs_le.mp (h x b hx)
   cases b <;> norm_num [sgn] at u ⊢ <;> linarith
 
-private theorem fine_space (large : 32 ≤ depth N) (base : budget N ≤ 32*u) :
+theorem fine_space (large : 32 ≤ depth N) (base : budget N ≤ 32*u) :
     2^(8*bits N+23) ≤ alphabet u / 2 := by
   have step := Nat.le_mul_of_pos_left (8*bits N+50) (show 0 < 1+4*(depth N+1) by omega)
   have := (scale_room large).2

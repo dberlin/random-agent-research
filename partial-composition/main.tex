@@ -496,6 +496,15 @@ Together the two passes per greedy step and the prefix counts give $O(k^2 2^m+k^
 \medskip\noindent\textbf{Shared bit expansion.}
 With the directory available, a fixed wiring for $N$ generates the \emph{whole} ordered term with at most $2wk$ two-input ANDs and $2wk$ two-input XORs. Keep each previous vector of addresses once. For each new occurrence take the dot product of the corresponding row of the directory with the parent's zero-padded address and the pattern rank. Starting at zero uses $k$ ANDs and $k$ XORs even counting zero coefficients. The low symbol bits come straight from the index, followed in increasing significance by the dot product, the fixed group number and the slot field. These are wires, as is the color. Thus the number of AND--XOR pairs is exactly $k\sum_{j=1}^h k^j$ for this implementation. This counts the data operations, not construction of the matrix or the wiring.
 
+\medskip\noindent\textbf{From a fresh sweep to one ordered term.}
+Charge a random-access word operation, including a transfer, $2k+1$ bit units and a binary AND or XOR one unit. Put $S=2^m$. Allow four word operations per initial cell, six per candidate, eight per updated cell, eight more per round and eight per directory column. In the scan, cache the incumbent value and replace it only on strict improvement. In the update, the shift and addition fit the word since their nonnegative result is at most $3^k$. The compact inverse adds $2k(m-1)$ XORs. Thus the combined charge is
+\[
+ (2k+1)[4S+k(14S+16)]+2k(m-1)+2k\sum_{j=1}^h k^j
+ \le 128k^2S+4wk
+ \le 2^{31}N^8(\lfloor\log_2 N\rfloor+1)^2 .
+\]
+Here $m\le k\le2048(\lfloor\log_2 N\rfloor+1)$ and $w\le N$. The schedule and wiring are fixed for $N$. Field extraction, packing, fan-out and the identity rows are wires. The charge does not include synthesizing the wiring or serializing the output.
+
 \medskip\noindent\textbf{Parallel decoding.}
 For each fixed position, any fixed Boolean predicate of its address has a polynomial-size depth-three formula on the index, with negations only at the inputs. The color is already the leading bit. The point is that the only part of the new address not given by its slot, group and within-half digit is \emph{one bit}: the half chosen by the lookup.
 
@@ -771,6 +780,7 @@ For the very same list of Theorem~2$''$, with no bound on illegal inputs,
  u_\epsilon(F_N)\ge\frac w2
  \quad(0\le\epsilon<k^2/(k^2+1)).
 \]
+If $\ell=\log_2 k\le3t_1+27$, the strict sign lower bound improves to $w/2$, hence so does the approximation lower bound at every error below one.
 Put $R_*=\lfloor N/(2k)\rfloor+2^{\lfloor3B/4\rfloor+32}w=o(N)$. One fixed set of at most $R_*$ bits gives both lower bounds under every fixing of the other bits. Below the respective degree thresholds there are at least $2^{N-R_*}$ legal failures: a wrong sign or zero in the first case, absolute error strictly above $\epsilon$ in the second. Both bounds survive fewer arbitrary deletions.
 \end{slotview}
 
@@ -802,6 +812,22 @@ Negate a putative strict sign polynomial of degree below $k$ and normalize its m
 Choose these replacements independently with probability $p$. The mean is a polynomial of degree below $k$ in $p$, since each input bit depends on only one choice. It lies in $[0,1]$ throughout $[0,1]$, and its derivative at zero is at most $-s\rho^{-k}$. Markov's polynomial inequality on this interval gives $s\rho^{-k}\le2k^2$, a contradiction. The stated looser constant also follows from the disk estimate used in the formal proof.
 \end{proof}
 
+\medskip\noindent\textbf{Exact dependence on the number of slots.}
+For $b\ge1024k^3$ the strict sign degree is exactly $\min(k,2s)$. Besides the degree-$k$ interpolant we have the strict separator
+\[
+ \frac12-\prod_{i=1}^s\sum_{g=1}^k
+ \left(\sum_{j=1}^b x_{igj}-1\right)^2 .
+\]
+Each factor is at least one on a broken slot and zero on a word. This second polynomial need not interpolate.
+
+For the lower bound retain at most $k$ slots, fixing any excess slots to zero. Negate a putative separator of degree below both $k$ and twice the remaining slot count. Apply the broken-slot laws above independently, with a separate parameter $p_i$ per slot and $a=2/b$. The resulting polynomial $Q$ is positive on $[a,1]^s$ and negative if exactly one parameter is zero and the others are in the interval. Here $s$ denotes the retained count. Each monomial depends on fewer than $s$ parameters: dependence on a parameter costs at least two input bits by the group moment formula. Its full mixed difference must vanish.
+
+For a univariate section $q$ with $0<q\le M$ on $[a,1]$ put $c=1/(32k^2)$, $\rho=1+1/(2k)$. On $[c,1]$ the divided difference $(q(x)-q(a))/(x-a)$ has magnitude at most $2M/c$, since $2a\le c$. The ellipse estimate applies with $c$ in place of $a$, since $(\rho-1)^2=8c$ and $2c/(1-c)\le4c/\rho$. As $\rho^k\le2$, evaluation at zero gives
+\[
+ q(a)<q(a)-q(0)\le 4Ma/c\le M/(4k).
+\]
+At a box maximizer of value $M$, replace any $j$ coordinates by $a$. Repeatedly applying this estimate on the successive faces bounds the new value by $M/(4k)^j$. Thus in the mixed difference between the maximizer and the all-$a$ point, all other corners together contribute at most $M((1+1/(4k))^s-1)<M$ in absolute value. This contradicts vanishing and proves the claim (\texttt{Slot.sharp\_gate}).
+
 \begin{proof}[Proof of the full-promise theorem]
 We use two elementary composition rules. An inner sign degree of at least $d>0$ multiplies both outer sign degree and outer $u_\epsilon$ by at least $d$, without changing the error. Indeed the two output classes admit probability laws matching all moments below $d$; otherwise strict separation of their finite moment hulls gives a lower-degree sign polynomial. Take independent conditional means over blocks. A monomial of degree $D$ depends after averaging on at most $\lfloor D/d\rfloor$ outer bits, and both strict signs and error bounds are preserved. The inner functions may differ. We also use the composition lemma at high precision proved below.
 
@@ -810,6 +836,8 @@ Start with the $2k$ wires of the first-stage parity construction above. Their si
 
 \medskip\noindent\textbf{The second stage.}
 We cannot assume a large pool per variable here. There are at least $2k$ slots, so give each variable just one. For signs, enable one symbol in each of the two halves in each group as possible wires. Select exactly one of the two by a fresh bit per group. Allow the resulting pattern to have either the old address syndrome (true) or the first unused address syndrome (false). A false word cannot serve any old occurrence. The two uniform syndrome fibers match moments below $d=\lfloor4k/11\rfloor+1$: in the character expansion of a fiber indicator every nonconstant character has weight at least $d$. The two wires read affine functions of the same bit. Hence the degree after two stages is at least $(k/2)d\ge2k^2/11$.
+
+When $\ell\le3t_1+27$, the actual first-stage budget $\theta_1=k\,2^{3t_1+27}$ is at least $k^2$. Give each of the $2k$ seed wires $k/2$ slots, using $b=2^{23}k^8$ symbols per chosen half. The exact slot bound now gives sign degree at least $k^2/2$ after two stages (\texttt{Slot.half\_second}). This condition concerns the allocation, not a necessary condition for half-width on the full list.
 
 For approximation use the one-slot gate instead, with $b=2^{23}k^8$. Put $x=k^4$, $a=1/(2^{22}x^2)$ and $\rho=1+1/(768x)$. These satisfy the lemma since $(\rho-1)^2=64a/9$. Take $L=\rho^{2k}$ and $\delta=2/(1+L)$. The lemma gives inner $u_\delta=k$, and
 \[
@@ -836,9 +864,9 @@ After stage $j\ge2$ the live bit count is at most $2^{C_j}$, where
 \[
  C_j=j(8\ell+50)+\sum_{i=3}^j\left\lfloor\frac{k}{384\cdot2^{t_i}}\right\rfloor .
 \]
-Indeed the second stage uses at most $\max(4k^2,2^{24}k^{10})$ bits and each later stage multiplies their count by $skb$. The sum is at most $k/3072$ by distinctness and $t_i\ge4$, so $C_j\le3B/4$. To allocate stage $j\ge3$ we need at most $2^{C_j}$ slots. If $t_j\ge\ell$ the sum vanishes, so $C_j\le B/128\le t_2$. Otherwise all parameters from $j$ onwards are below $\ell$, so $\log_2 d_{j-1}\ge B-2h\ell>3B/4$. In either case $\theta_{j-1}\ge d_{j-1}\ge2^{C_j}$.
+Indeed the second stage uses at most $\max(4k^2,2^{24}k^{10},2^{23}k^{11})$ bits and each later stage multiplies their count by $skb$. The sum is at most $k/3072$ by distinctness and $t_i\ge4$, so $C_j\le3B/4$. To allocate stage $j\ge3$ we need at most $2^{C_j}$ slots. If $t_j\ge\ell$ the sum vanishes, so $C_j\le B/128\le t_2$. Otherwise all parameters from $j$ onwards are below $\ell$, so $\log_2 d_{j-1}\ge B-2h\ell>3B/4$. In either case $\theta_{j-1}\ge d_{j-1}\ge2^{C_j}$.
 
-Finally reserve group zero in every last-stage slot and all groups in the first $2^{\lfloor3B/4\rfloor}k^{h-1}$ slots (or all if fewer). This costs at most $R_*$ since $I_h\le N/2$. Both embeddings fit there. Set the unused reserved bits to zero: outside slots are broken regardless of the exterior assignment. Each exterior setting therefore gives a distinct legal failure below the relevant degree. The signed sum gives the upper bound.
+Finally reserve group zero in every last-stage slot and all groups in the first $2^{\lfloor3B/4\rfloor}k^{h-1}$ slots (or all if fewer). This costs at most $R_*$ since $I_h\le N/2$. All three embeddings fit there. Set the unused reserved bits to zero: outside slots are broken regardless of the exterior assignment. Each exterior setting therefore gives a distinct legal failure below the relevant degree. The signed sum gives the upper bound.
 \end{proof}
 
 The formal proof uses \texttt{Slot.growth}, \texttt{Slot.sign\_gate} and \texttt{Slot.exact\_multiplier} for the local lemma. Instead of Markov's inequality it bounds the change of the mean using a disk around the all-broken endpoint (\texttt{Slot.sensitivity}). The two initial embeddings are \texttt{Slot.second} and \texttt{Slot.approx\_second}; \texttt{Slot.capacity} and \texttt{Slot.packed} check the actual schedule. The conclusion is \texttt{linear\_slot\_degree}, with the common reserve, failure count and deletion bounds in \texttt{Access.slot\_restriction}, \texttt{Access.slot\_failures} and \texttt{Access.slot\_erasure}.
@@ -1793,6 +1821,7 @@ For the bit-query model, \texttt{Quantum.query\_bounds} proves $b(f)\le2Q(f)$ an
 For ordered terms, \texttt{index\_length}, \texttt{bitIndex\_seed} and \texttt{recover\_index} verify the binary indexing and recovery. The permutation \texttt{indexed\_swap} gives \texttt{transcript\_balance}. Theorems \texttt{address\_orthogonal}, \texttt{address\_degree}, \texttt{adaptive\_balance} and \texttt{threshold\_power} check the polynomial, probe and exponent bounds.
 In \texttt{Sweep}, \texttt{represents} proves the score identity with the empty mask restored, \texttt{history\_eq} preserves the tie rule, and \texttt{columns\_eq} checks the binary columns. Theorems \texttt{visits\_eq} and \texttt{sweep\_budget} count the two passes and bound the entries.
 In \texttt{Systematic}, \texttt{first\_index} identifies the initial basis, \texttt{low\_inverse} and \texttt{bucket\_formula} prove the explicit solution, and \texttt{rank\_wires} checks every high bit. Theorems \texttt{directory\_eq} and \texttt{emit\_spec} check the low-row bank and the complete ordered output. The latter uses the same full dot-product count as before, without charging fewer gates for the direct wires.
+In \texttt{Sweep}, \texttt{scan\_spec} checks the ascending scan, \texttt{passes\_spec} proves that the bounded-word updates agree with the greedy sweep, and \texttt{toggle\_spec} counts the inverse XORs. Theorems \texttt{prepare\_spec} and \texttt{indexed\_spec} verify the combined charge and the complete ordered output. This is a bound for the specified operation counter, not a running-time theorem about Lean evaluation or uniform wiring synthesis.
 In \texttt{PrefixRank}, \texttt{count\_spec}, \texttt{select\_spec} and \texttt{unrank\_eq} verify the numerical ordering. Theorems \texttt{rows\_bound} and \texttt{row\_budget} bound the entries and dimensions; \texttt{build\_eq} and \texttt{generate\_spec} connect the cached directory to the complete ordered output.
 The bit implementation uses \texttt{rowBit\_spec} for the charged dot product and \texttt{finish\_bit} for concatenation. The theorem \texttt{LocalRead.shared\_expansion} checks the complete vector, color and operation count against \texttt{emitTerm}.
 In \texttt{LocalRead}, \texttt{record\_affine} checks ternary XOR on the actual records. Theorems \texttt{projection\_dichotomy}, \texttt{unrecovered\_balance}, \texttt{exact\_or\_balanced}, \texttt{unrecovered\_orthogonal}, \texttt{sign\_recovers}, \texttt{degree\_iff} and \texttt{recovery\_range} check the threshold statements at every budget. In \texttt{RecoveryBound}, \texttt{layer} selects the children, \texttt{tree} propagates one bit per address, and \texttt{upper}, \texttt{fraction} and \texttt{vanishing} give the upper bound and a finite cutoff for any requested fraction. In \texttt{Signal}, \texttt{fixed} checks the zero-slot product, \texttt{realize} embeds the histories, \texttt{cover} charges shared slots once per sibling group and \texttt{sandwich} proves both bounds and the relative estimate for the emitted records. In \texttt{ParityPrice}, \texttt{extend\_mask} gives a supported character witness, \texttt{reduce\_row} proves cancellation even at unreachable labels, \texttt{peel} checks both directions of one step, and \texttt{exact\_price} identifies the root test with recovery at every budget. Lean uses attainable costs rather than their minima. Theorem \texttt{compatible\_iff} identifies the field constraints; \texttt{sharp\_step} and \texttt{compressed\_price} give the common odd surcharge and its equivalence to recovery. Theorem \texttt{local\_exact} identifies the local minimum, \texttt{stage} propagates the strict price bound, and \texttt{exact\_product} checks the ratio and equality criterion, writing affine membership as odd cancellation. The running times, the implementation by running XORs and the two changes of matrix are paper arguments.

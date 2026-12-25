@@ -18,7 +18,8 @@ def slotReserve (N : ℕ) :=
 theorem Access.slot_restriction (a : Access N (plan N) P) (large : 32 ≤ depth N) :
     ∃ S : Finset (Fin N), S.card ≤ slotReserve N ∧ ∀ y : Cube (Fin N),
       ∀ (d : ℕ) (p : Cube (Fin N) → ℝ), Deg (ordinary _).coord d p →
-      (11*d < 2*P.width → ∃ x, fails P p x ∧ ∀ i, i ∉ S → x i = y i) ∧
+      (11*d < 2*P.width ∨ (Plenty N ∧ 2*d < P.width) →
+        ∃ x, fails P p x ∧ ∀ i, i ∉ S → x i = y i) ∧
       (2*d < P.width → ∀ ε, regime N ε → ∃ x, misses P ε p x ∧ ∀ i, i ∉ S → x i = y i) := by
   have h : 16 ≤ depth N := by omega
   have width : P.width = groups N ^ (plan N).length :=
@@ -26,7 +27,18 @@ theorem Access.slot_restriction (a : Access N (plan N) P) (large : 32 ≤ depth 
   obtain ⟨S,size,cover⟩ := embed a h (rows N)
   refine ⟨S,size,fun y d p deg => ⟨?_,?_⟩⟩
   · intro small
-    obtain ⟨I,inst,f,r,hard,pack⟩ := packed large (valid h) .sign
+    have witness : ∃ (I : Type) (_ : Fintype I) (f : Promise (Cube I))
+        (r : Rails (valid h) (plan N) f), d < sdeg (ordinary _) f ∧
+        ∀ i, InRows N (rows N) (plan N) (r.wire i) := by
+      rw [width] at small
+      rcases small with weak | ⟨space,strong⟩
+      · obtain ⟨I,inst,f,r,hard,pack⟩ := packed large (valid h) .sign
+        simp only [Test.hard] at hard
+        exact ⟨I,inst,f,r,by omega,pack⟩
+      obtain ⟨I,inst,f,r,hard,pack⟩ := packed large (valid h) (.half space)
+      simp only [Test.hard] at hard
+      exact ⟨I,inst,f,r,by omega,pack⟩
+    obtain ⟨I,inst,f,r,hard,pack⟩ := witness
     obtain ⟨put,coord,legal,outside⟩ := cover r pack y
     have pull := deg.subst put coord
     rw [mul_one] at pull
@@ -34,8 +46,7 @@ theorem Access.slot_restriction (a : Access N (plan N) P) (large : 32 ≤ depth 
     have cost : sdeg (ordinary I) f ≤ d := by
       refine sdeg_le pull fun x b hx => lt_of_not_ge fun err => ?_
       exact bad ⟨put x,⟨b,legal x b hx,err⟩,outside x⟩
-    rw [width] at small
-    exact small.not_ge (le_trans hard (Nat.mul_le_mul_left 11 cost))
+    exact hard.not_ge cost
   · intro small ε he
     obtain ⟨I,inst,f,r,hard,pack⟩ := packed large (valid h) (.approx ε he)
     obtain ⟨put,coord,legal,outside⟩ := cover r pack y
@@ -50,7 +61,7 @@ theorem Access.slot_restriction (a : Access N (plan N) P) (large : 32 ≤ depth 
 
 theorem Access.slot_failures (a : Access N (plan N) P) (large : 32 ≤ depth N)
     {p : Cube (Fin N) → ℝ} (deg : Deg (ordinary _).coord d p) :
-    (11*d < 2*P.width → 2^(N-slotReserve N) ≤ #{x | fails P p x}) ∧
+    (11*d < 2*P.width ∨ (Plenty N ∧ 2*d < P.width) → 2^(N-slotReserve N) ≤ #{x | fails P p x}) ∧
     (2*d < P.width → ∀ ε, regime N ε → 2^(N-slotReserve N) ≤ #{x | misses P ε p x}) := by
   obtain ⟨S,size,cover⟩ := a.slot_restriction large
   have many := Nat.pow_le_pow_right (by decide : 0 < 2) (Nat.sub_le_sub_left size N)
@@ -60,13 +71,17 @@ theorem Access.slot_failures (a : Access N (plan N) P) (large : 32 ≤ depth N)
 theorem Access.slot_erasure (a : Access N (plan N) P) (large : 32 ≤ depth N)
     (E : Finset (Cube (Fin N))) (few : E.card < 2^(N-slotReserve N))
     {p : Cube (Fin N) → ℝ} (deg : Deg (ordinary _).coord d p) :
-    ((∀ x ∉ E, ∀ b, P.family.promise x = some b → 0 < sgn b * p x) → 2*P.width ≤ 11*d) ∧
+    ((∀ x ∉ E, ∀ b, P.family.promise x = some b → 0 < sgn b * p x) →
+      2*P.width ≤ 11*d ∧ (Plenty N → P.width ≤ 2*d)) ∧
     (∀ ε, regime N ε → (∀ x ∉ E, ∀ b, P.family.promise x = some b → |p x - sgn b| ≤ ε) →
       P.width ≤ 2*d) := by
   obtain ⟨sign,approx⟩ := a.slot_failures large deg
   constructor
   · intro ok
-    by_contra! small
+    suffices bound : ¬ (11*d < 2*P.width ∨ (Plenty N ∧ 2*d < P.width)) by
+      exact ⟨le_of_not_gt fun h => bound (.inl h),fun space => le_of_not_gt fun h =>
+        bound (.inr ⟨space,h⟩)⟩
+    intro small
     apply (few.trans_le (sign small)).not_ge
     apply card_le_card
     intro x hx
@@ -87,7 +102,8 @@ theorem Access.slot_erasure (a : Access N (plan N) P) (large : 32 ≤ depth N)
 theorem linear_slot_degree (large : 32 ≤ depth N) :
     ∃ P : Printed N, Nonempty (Access N (plan N) P) ∧ P.width = groups N ^ (plan N).length ∧
       N < 2^68 * bdeg P.family.promise ∧
-      2*P.width ≤ 11*sdeg (ordinary _) P.family.promise ∧
+      (2*P.width ≤ 11*sdeg (ordinary _) P.family.promise ∧
+        (Plenty N → P.width ≤ 2*sdeg (ordinary _) P.family.promise)) ∧
       (∀ ε : ℝ, 0 ≤ ε → ε < 1 → sdeg (ordinary _) P.family.promise ≤
         udeg (ordinary _) P.family.promise ε ∧ udeg (ordinary _) P.family.promise ε ≤ P.width) ∧
       ∀ ε, 0 ≤ ε → ε * (1 + 1/(groups N : ℝ)^2) < 1 →

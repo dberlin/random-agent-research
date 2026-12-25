@@ -60,7 +60,7 @@ private theorem coin_mon (s : Finset A) (p : ℝ) :
       simp
 
 private def Line (d : ℕ) (f : Cube A → ℝ) : Prop :=
-  ∃ h : Polynomial ℝ, h.natDegree ≤ d ∧
+  ∃ h : Polynomial ℝ, h.natDegree ≤ d-1 ∧
     h.eval 0 = ∑ a : A, uni A * f (fun i => decide (i=a)) ∧
     ∀ p : ℝ, 0 < p → h.eval p = ∑ x, law p x * f x
 
@@ -93,7 +93,7 @@ private theorem mon_line (c : ℝ) (s : Finset A) :
       field_simp
 
 theorem law_line {d : ℕ} {f : Cube A → ℝ} (deg : Deg (ordinary A).coord d f) :
-    ∃ h : Polynomial ℝ, h.natDegree ≤ d ∧
+    ∃ h : Polynomial ℝ, h.natDegree ≤ d-1 ∧
       h.eval 0 = ∑ a : A, uni A * f (fun i => decide (i=a)) ∧
       ∀ p : ℝ, 0 < p → h.eval p = ∑ x, law p x * f x := by
   have base (i : A) : Deg ind 1 (fun x => (ordinary A).coord i (id x)) := by
@@ -118,7 +118,7 @@ theorem law_line {d : ℕ} {f : Cube A → ℝ} (deg : Deg (ordinary A).coord d 
       · intro p hp; simpa only [mon_insert,mul_assoc] using ea p hp
     · intro j n u hu le s
       obtain ⟨a,da,za,ea⟩ := hu s
-      exact ⟨a,da.trans (Nat.add_le_add_right le _),za,ea⟩
+      exact ⟨a,by omega,za,ea⟩
   simpa [Line,mon] using k ∅
 
 #check law_mass

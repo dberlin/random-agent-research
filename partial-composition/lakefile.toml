@@ -52,6 +52,7 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "PrefixCard", "PrefixReader", "PrefixBucket", "SweepCharacter", "SweepIndex",
   "SweepTie", "SweepMoment", "SweepRun", "SweepColumns", "PrefixGenerate",
   "SystemOrder", "SystemHigh", "SystemBank", "SystemInverse", "SystemSweep", "SystemGenerate",
+  "SweepScan", "SweepPass", "SweepToggle", "SweepScale", "SweepEmit",
   "PadAverage", "PadDistance", "PadRead", "PadLayer", "PadTree", "PadFraction",
   "SignalModel", "SignalCost", "SignalLive", "SignalShift", "SignalPrice",
   "SignalSlot", "SignalCover", "SignalFixed", "SignalRatio", "SignalBound",
@@ -66,7 +67,9 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "HalfOrient", "HalfPack", "HalfParity", "HalfWidth",
   "SlotModel", "SlotFilter", "SlotMoment", "SlotLine", "SlotGrowth",
   "SlotDrop", "SlotSensitivity", "SlotUpper", "SlotSign",
+  "SlotPin", "SlotFace", "SlotQuadratic", "SlotCloud", "SlotDistribution",
+  "SlotPolynomial", "SlotCloudSigns", "SlotSharp",
   "SlotTransfer", "SlotTransport", "SlotGhost", "SlotFiber",
   "SlotSeed", "SlotSecond", "SlotRadius", "SlotScale", "SlotShape", "SlotBudget",
-  "SlotFine", "SlotPrecision", "SlotEmbed", "SlotApprox", "SlotIteration", "SlotWidth"]
+  "SlotFine", "SlotPrecision", "SlotEmbed", "SlotApprox", "SlotHalf", "SlotIteration", "SlotWidth"]
 leanOptions = { warningAsError = true }

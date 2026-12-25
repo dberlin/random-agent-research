@@ -10,14 +10,14 @@ open scoped Classical
 noncomputable section
 variable {G A : Type} [Fintype G] [Fintype A] [Nonempty A]
 
-private def start (f : (G → Cube A) → ℝ) :=
+def start (f : (G → Cube A) → ℝ) :=
   mean (fun _ : G => fun _ : A => uni A) (fun a => f (fun i j => decide (j = a i)))
 
 /-- Groupwise extension costs only the sum of the group degrees. -/
-private theorem row_line {d : ℕ} {f : Row G A → ℝ} (deg : Deg (ordinary _).coord d f) :
-    ∃ h : ℝ[X], h.natDegree ≤ d ∧ h.eval 0 = start (fun x => f (joint x)) ∧
+theorem row_line {d : ℕ} {f : Row G A → ℝ} (deg : Deg (ordinary _).coord d f) :
+    ∃ h : ℝ[X], h.natDegree ≤ d-1 ∧ h.eval 0 = start (fun x => f (joint x)) ∧
       ∀ p : ℝ, 0 < p → h.eval p = mean (fun _ : G => law p) (fun x => f (joint x)) := by
-  apply factor f deg (fun F => ∃ h : ℝ[X], h.natDegree ≤ d ∧ h.eval 0 = start F ∧
+  apply factor f deg (fun F => ∃ h : ℝ[X], h.natDegree ≤ d-1 ∧ h.eval 0 = start F ∧
     ∀ p : ℝ, 0 < p → h.eval p = mean (fun _ : G => law p) F)
   · rintro u v ⟨h,d₁,z₁,h₁⟩ ⟨g,d₂,z₂,h₂⟩
     refine ⟨h+g,(natDegree_add_le h g).trans (max_le d₁ d₂),?_,?_⟩
@@ -27,14 +27,21 @@ private theorem row_line {d : ℕ} {f : Row G A → ℝ} (deg : Deg (ordinary _)
   choose H bound origin line using fun i => law_line (low i)
   refine ⟨C c * ∏ i, H i,natDegree_mul_le.trans ?_,?_,?_⟩
   · rw [natDegree_C,zero_add]
-    exact (natDegree_prod_le _ _).trans ((sum_le_sum fun i _ => bound i).trans size)
+    refine (natDegree_prod_le _ _).trans ((sum_le_sum fun i _ => bound i).trans ?_)
+    by_cases nz : ∃ i, 0 < n i
+    · obtain ⟨i,hi⟩ := nz
+      have strict : ∑ j, (n j-1) < ∑ j, n j :=
+        sum_lt_sum (fun _ _ => Nat.sub_le _ _) ⟨i,mem_univ _,by omega⟩
+      omega
+    · push Not at nz
+      simp [fun i => Nat.eq_zero_of_le_zero (nz i)]
   · rw [eval_mul,eval_C,eval_prod]; simp_rw [origin]
     exact (disjoint_mean (fun _ : G => fun _ : A => uni A) c
       (fun i a => q i (fun j => decide (j=a)))).symm
   · intro p hp; rw [eval_mul,eval_C,eval_prod,disjoint_mean]; simp_rw [fun i => line i p hp]
 
 omit [Nonempty A] in
-private theorem atom {p : ℝ} (hp : 0 < p) (one : p ≤ 1) (room : 2 ≤ (Fintype.card A:ℝ)*p) :
+theorem atom {p : ℝ} (hp : 0 < p) (one : p ≤ 1) (room : 2 ≤ (Fintype.card A:ℝ)*p) :
     (∀ x : Cube A, 0 ≤ law p x) ∧ 1/2 ≤ law p (fun _ : A => false) := by
   have den : 0 < (Fintype.card A:ℝ)*p := by linarith
   have half : 1 / ((Fintype.card A:ℝ)*p) ≤ 1/2 := (div_le_div_iff₀ den (by norm_num)).mpr (by linarith)
@@ -56,7 +63,7 @@ theorem growth [Nonempty G] {a r : ℝ} (ha : 0 < a) (hm : a ≤ 1/2)
   obtain ⟨h,size,origin,line⟩ := row_line deg
   have low : Fintype.card G - 1 < Fintype.card G := Nat.sub_lt Fintype.card_pos (by decide)
   have bound : |h.eval 0| ≤ r ^ Fintype.card G := by
-    apply line_bound (size.trans low.le) ha.le hm hr reach
+    apply line_bound (size.trans ((Nat.sub_le _ _).trans low.le)) ha.le hm hr reach
     intro p lo hi
     have hp := ha.trans_le lo
     obtain ⟨nn,mass⟩ := atom hp hi (room.trans (mul_le_mul_of_nonneg_left lo (by positivity)))
@@ -77,6 +84,8 @@ theorem growth [Nonempty G] {a r : ℝ} (ha : 0 < a) (hm : a ≤ 1/2)
       intro z _
       exact mul_lt_mul_of_pos_right (bad z) (prod_pos (fun _ _ => by unfold uni; positivity))
 
+#check row_line
+#print axioms row_line
 #check growth
 #print axioms growth
 end
