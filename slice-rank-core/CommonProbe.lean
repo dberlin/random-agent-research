@@ -5,6 +5,7 @@ public import SlotRead
 public import SlotPresent
 public import SlotTransport
 public import SeparateBlocks
+public import JointRestore
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 @[expose] public section
@@ -16,15 +17,6 @@ variable {I V F J : Type} [Field F] [Fintype J] {A : Finset I} {t : ℕ}
 /-- The finite bound of Theorem 17, before multiplying by the family size. -/
 def curvedCost (q : ℕ) : ℝ :=
   Nat.choose (2*q+1) 3 + 12/35 * √(8/27) * (q : ℝ)^3 * √q
-
-/-- The linear map may mix coordinates of different axes. Only the image of
-actual representations, not arbitrary multipliers after restriction, matters. -/
-def Probes (A : Finset I) (V : Type) (B : Subfield F) (t b : ℕ) : Prop :=
-  ∀ {J : Type} [Fintype J] (G : J → System A V F t) (T : J → Table I V F),
-    (∀ j, On A (T j)) → (∀ j, T j ∉ (G j).space) →
-    ∃ (D : Type) (_ : Fintype D) (P : Table I V F →ₗ[F] (D → F)), Fintype.card D ≤ b ∧
-      (∀ j, P (T j) ∉ (G j).space.map P) ∧
-      ∀ U : Table I V F, (∀ x, U x ∈ B) → ∀ i, P U i ∈ B
 
 namespace TensorBasis
 variable {m n p : ℕ}
@@ -118,13 +110,36 @@ theorem product_probe [Fintype I] (A : Finset I) (t : ℕ) (B : Subfield F) [Inf
         rw [zero v active,zero _ (dep j)]
     exact keep j (he ▸ P.map_mem (G j) hv)
 
-/-- Per-tensor cost, taking the better finite estimate on three input axes. -/
-def cost (q r : ℕ) : ℕ :=
+def basicCost (q r : ℕ) : ℕ :=
   if r = 3 then min (q ^ (degree r * r)) ⌊curvedCost q⌋₊ else q ^ (degree r * r)
+
+/-- One budget for deletion, descent and extension: choose the smaller
+available probe before multiplying by the number of tensors. -/
+def cost (q r : ℕ) : ℕ :=
+  if 2 ≤ r then min (basicCost q r) (Joint.restoredCost q r) else basicCost q r
+
+theorem cost_le_basic (q r : ℕ) : cost q r ≤ basicCost q r := by
+  unfold cost
+  split
+  · exact min_le_left _ _
+  · exact le_rfl
+
+/-- Theorem 23 in integer exponents, with the full family multiplier. -/
+theorem family_cost_square (s q r : ℕ) (hq : 0 < q) (hr : 2 ≤ r) :
+    (s * cost q r)^2 ≤ (s * r.factorial)^2 * (8 * (r^r)^2 * q)^Joint.twicePower r := by
+  have le : cost q r ≤ Joint.restoredCost q r := by
+    rw [cost, ite_eq_left hr]
+    exact min_le_right _ _
+  rw [mul_pow, mul_pow, mul_assoc]
+  exact Nat.mul_le_mul_left _ ((Nat.pow_le_pow_left le 2).trans (Joint.restoredCost_sharp hq hr))
+
+#check family_cost_square
+#print axioms family_cost_square
 
 theorem cost_three (q : ℕ) : (cost q 3 : ℝ) ≤ curvedCost q := by
   have h : 0 ≤ curvedCost q := by unfold curvedCost; positivity
-  exact (Nat.cast_le.mpr (show cost q 3 ≤ ⌊curvedCost q⌋₊ by simp [cost])).trans (Nat.floor_le h)
+  have le : basicCost q 3 ≤ ⌊curvedCost q⌋₊ := by simp [basicCost]
+  exact (Nat.cast_le.mpr ((cost_le_basic q 3).trans le)).trans (Nat.floor_le h)
 
 /-- In particular the same cost meets the integer estimate in Theorem 13. -/
 theorem cost_three_strip (q : ℕ) (hq : 0 < q) :
@@ -162,13 +177,22 @@ theorem cost_three_strip (q : ℕ) (hq : 0 < q) :
 #print axioms cost_three_strip
 theorem common_probe [Fintype I] (A : Finset I) (t : ℕ) (B : Subfield F) [Infinite B] :
     Probes A V B t (cost (t+1) A.card) := by
+  have base : Probes A V B t (basicCost (t+1) A.card) := by
+    unfold basicCost
+    split
+    · rename_i three
+      rcases le_total ((t+1) ^ (degree A.card * A.card)) ⌊curvedCost (t+1)⌋₊ with h | h
+      · rw [min_eq_left h]; exact product_probe A t B
+      · rw [min_eq_right h]; exact curved_probe three t B
+    · exact product_probe A t B
+  intro J _ G T dep bad
   unfold cost
   split
-  · rename_i three
-    rcases le_total ((t+1) ^ (degree A.card * A.card)) ⌊curvedCost (t+1)⌋₊ with h | h
-    · rw [min_eq_left h]; exact product_probe A t B
-    · rw [min_eq_right h]; exact curved_probe three t B
-  · exact product_probe A t B
+  · rename_i hm
+    rcases le_total (basicCost (t+1) A.card) (Joint.restoredCost (t+1) A.card) with h | h
+    · rw [min_eq_left h]; exact base G T dep bad
+    · rw [min_eq_right h]; exact Joint.restored_probe A hm t B G T dep bad
+  · exact base G T dep bad
 
 #check common_region
 #print axioms common_region

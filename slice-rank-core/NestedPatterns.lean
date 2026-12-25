@@ -29,13 +29,13 @@ private theorem descend (T : J → (∀ i, X i) → F) (q : ℕ)
   rw [eq, both] at step
   exact (ha E g c l (Nat.lt_succ_of_lt hl) p).trans step
 
-private theorem le_cost (q r : ℕ) (hr : 0 < r) : q ≤ cost q r := by
+private theorem le_basicCost (q r : ℕ) (hr : 0 < r) : q ≤ basicCost q r := by
   have pos : 0 < degree r * r := by
     obtain ⟨n,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hr.ne'
     rw [degree]
     positivity
   have power := Nat.le_self_pow pos.ne' q
-  unfold cost
+  unfold basicCost
   split
   · refine le_min power (Nat.le_floor ?_)
     have count : q ≤ (2*q+1).choose 3 := by
@@ -51,6 +51,19 @@ private theorem le_cost (q r : ℕ) (hr : 0 < r) : q ≤ cost q r := by
     unfold curvedCost
     exact (Nat.cast_le.mpr count).trans (le_add_of_nonneg_right (by positivity))
   · exact power
+
+private theorem le_cost (q r : ℕ) (hr : 0 < r) : q ≤ cost q r := by
+  have base := le_basicCost q r hr
+  unfold cost
+  split
+  · refine le_min base ?_
+    unfold Joint.restoredCost
+    apply le_trans (Nat.le_self_pow hr.ne' q)
+    apply le_trans _ (Nat.le_mul_of_pos_left _ (Nat.factorial_pos r))
+    calc
+      q ^ r = ∏ _i ∈ Finset.range r, q := by simp
+      _ ≤ _ := Finset.prod_le_prod (fun _ _ => Nat.le_add_left _ _)
+  · exact base
 
 /-- The same increasing boxes preserve all ordered patterns and all truncated ranks. -/
 theorem nested [Nonempty J] (T : J → (∀ i, X i) → F) (hi : 2 ≤ Fintype.card I) :
