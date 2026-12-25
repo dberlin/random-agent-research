@@ -433,10 +433,12 @@ The Lean 4 project in this folder, built on Mathlib, checks the results listed b
 
 `Secret.Family.amplify_slots` in [Amplify.lean](Amplify.lean) proves the general slot transfer used in Theorem 2″. It charges a signed correction only after its first possible degree, without assuming an additive decoder.
 
+For the linear-degree construction, [`Secret.Family.linear_step`](LinearSparseWeight.lean) proves the one-digit transfer from hardness at $(\theta,d)$ to hardness at $(\theta',dD/3)$ when $\theta'\ge k\theta+4(dD/3)q$. It constructs the corrections from low-moment agreement and a discrepancy bound on the decoded slot laws. [`Secret.stageFill`](LinearStageFill.lean) realizes every integer budget between the minimum and maximum at a fixed stage count, in reverse order starting at $4$. The concrete decoder, its discrepancy bound and the choice and iteration of the stages are still paper proofs.
+
 `filterPack` in [FilterPack.lean](FilterPack.lean) proves the common price inequality in Theorem 1‴, including simultaneous ties. The signed-measure and sparse-test arguments and their application to rounding are paper proofs.
 
 The following are not formalized:
-- Theorem 1″ and the full Theorem 2″ (including the new decoder, moment bounds and parameter schedule), its circuit, query and communication consequences, and the separate logarithmic-width quantum query proposition;
+- Theorem 1″ and the full Theorem 2″ beyond the components above, its circuit, query and communication consequences, and the separate logarithmic-width quantum query proposition;
 - Proposition 9;
 - Proposition 10, beyond its three finite inequalities;
 - Propositions 11 and 12, including the values $M_{11}(1/8)$ and $M_{13}(1/8)$;
