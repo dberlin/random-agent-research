@@ -149,7 +149,23 @@ Finally tabulate each monomial on its at most $d$ distinct grid coordinates usin
 $ (a+x)^k<=2^k(a^k+(k\/exp(1))^k exp(x)), $
 since $x^k exp(-x)$ is maximized at $k$. Thus $B$ is polynomial in $L+1\/epsilon$. The denominators of the grid probabilities are not score denominators. The replacement proof holds for every output event on the same grid, so one list again approximates the joint law in total variation.
 
+= Recovering an exact parity sketch under a rank promise
+
+*Theorem 4.* Let $f$ be the sign of one rational polynomial comparison on $n$ bits in the model of Theorem 1, and write $N=2^n$. Suppose some $X,Y subset.eq bb(F)_2^n$ have at least $delta N$ representations of each sum and the real matrix $(f(x+y))_(x in X,y in Y)$ has rank at most $r$. Given just the comparison and a rational $0<tau<=delta^2/(2r)$, one can deterministically find a minimum set of nonadaptive parity queries determining $f$, in bit time $(L+1\/tau)^(O(2^d))$. Here $L$ includes the encoding of $tau$. Neither set nor any matrix entries need be supplied. The output is a basis of query labels, not an enumerated answer table. The promise is not tested.
+
+*Finding large coefficients.* Write $hat(f)(u)=avg_x f(x)(-1)^⟨u,x⟩$. For a length-$j$ prefix $u$ of a frequency, the sum of squared coefficients extending it equals
+$ avg_(a,b,z) f(a,z) f(b,z) (-1)^⟨u,a+b⟩, $
+with independent uniform $j$-bit strings $a,b$ and one common uniform suffix $z$. This is Parseval on the suffix after taking the prefix coefficient. Write $H=sum_(i:u_i=1)(a_i+b_i)$ as an integer. For each $0<=l<=2j$ use Theorem 1 for the two original comparisons together with $H>=l$ and $H>=l+1$. Estimate the signed contribution on $H=l$ by differencing the probabilities of the two product signs there and multiplying by $(-1)^l$. Total variation error $tau^2/(16(2j+1))$ per call more than suffices for total error $tau^2/4$. Degrees are at most $max(1,d)$ and there are only four scores of polynomial bit width.
+
+Start from the empty prefix and keep each child estimated at least $3tau^2/4$. All coefficients of magnitude at least $tau$ survive. Every retained prefix has true mass at least $tau^2/2$, so there are at most $2/tau^2$ per level, and every final label is supported. This gives the claimed cost, including binary elimination. The zero-variable case needs no queries.
+
+*Why no direction is missed.* For a shift $v$ put $h(x)=f(x)-f(x+v)$. Independently choose two uniform offsets $a,b$. Restrict rows to $u+a,u+b in X$ and columns to $w+a,w+b+v in Y$. Both translated tables then have rank at most $r$, and every entry is retained with probability at least $delta^2$. The restricted difference has operator norm at most the full norm $N max_u abs(hat(h)(u))$. Comparing expected squared Frobenius norm with rank times squared operator norm gives
+$ delta^2 avg h^2 <= 2r max_u abs(hat(h)(u))^2. $
+If $v$ is not a period, put $b=max_u abs(hat(h)(u))>0$. Since $h$ takes values in ${0,plus.minus 2}$, we have $b<=avg abs(h)=(avg h^2)/2$. Hence $b>=delta^2/r$. Thus some label $u$ has $⟨u,v⟩=1$ and $abs(hat(f)(u))>=tau$. Consequently the common kernel of the retained labels is exactly the period space. Every nonadaptive parity sketch must have kernel inside that space. A basis of the retained span is therefore optimal. More precisely, let $C$ have these basis rows, choose pivot columns $I$ and replace the basis by $B=C_I^(-1) C$. Insert the bits $B x$ in positions $I$ and set other bits to zero; this preserves $C x$. Thus the decoder is the original comparison with nonpivot variables pinned to zero, of no higher degree, with no expansion in the number of possible answers. #h(1fr) $square$
+
 = Lean formalization
+
+Theorem 4 is a paper application. The formalization below concerns the counting machinery, not parity recovery.
 
 For sums of local integer tables, `integer_counting` in `FiniteCounting.lean` proves that one nonempty list of supported inputs approximates every event in the joint answer bits within $3 epsilon/4$. It allows zero-mass letters and accepts equality at the threshold. The result includes bounds on the number of sampled tests and on recursive calls. The signed digit expansions, coefficient estimates, sampler bias and rounding estimates are proved, not assumed. `progressionList_valid` proves the error bound for the rational sampler at every real frequency.
 
