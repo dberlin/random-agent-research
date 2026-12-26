@@ -19,7 +19,7 @@ and common factor spaces for slice rank]
 
 For extending every given decomposition in each fixed order $d>=4$ the sharp worst side length over every field is $Theta_d(s q^(p_(d-1)))$, where $p_n=sum_(j=1)^n b_j$, the first four $b_j$ are $1,1,3/2,2$ and $b_(j+2)=2b_j$ for $j>=3$. Two lists of bipartitions force every coordinate of a zero–one example to remain; one list suffices for $s>=2$. The proof bounds joint ranks of whole families of slices. Preserving just the feasibility of prescribed lists has the same sharp power in order four and still requires an exponent exponential in the order. These lower bounds do not concern minimum partition rank alone.
 
-For minimum ranks we save a factor $sqrt(q)$ in every order $d>=4$. In order four the sharp side length for preserving the ranks is $Theta(s q^3)$, even for ordinary partition rank alone. For extending decompositions at most $e$ terms above their family minimum the sharp order-four answer is $Theta(s q^3 sqrt(1+min(e,q)))$.
+For minimum ranks we save a factor $sqrt(q)$ in every order $d>=4$. In order four the sharp side length for preserving the ranks is $Theta(s q^3)$, even for ordinary partition rank alone. Over finite fields the same nested boxes give a constant-factor approximation to truncated analytic rank for all combinations over all finite extensions. For extending decompositions at most $e$ terms above their family minimum the sharp order-four answer is $Theta(s q^3 sqrt(1+min(e,q)))$.
 
 The local matrix problem in this proof has different sharp answers over the ground field and at a generic point. At zero slack the worst number of column tests is $floor(log_2(m+1))$ over arbitrary fields and $(1/2+o(1))log_2 m$ generically, for a space of dimension $m$. We characterize equality in Yang's mean-rank inequality and give a characteristic-free proof of the dimension-dependent rank comparison of Tyagi.
 
@@ -776,6 +776,35 @@ For joint nesting round $q$ and $u=1+min(e,q-1)$ up to powers of 16, using slack
 $ (q/16,min(u,q/16)), quad (q,u/16), $
 omitting invalid points. Never delete a protected coordinate and require the deleting functional to annihilate the protected images. This costs at most twice the sum of the preceding side bounds in additional dimensions. Each protected image remains fixed by every deletion. With $a=p_n-1/2>=3$, the inequality $2(16^(-a)+16^(-1/2))<1$ absorbs the additional cost by induction. Nested images and nested sets of retained letters imply that composing either way gives the smaller projection. Rounding costs only an order-dependent constant. #h(1fr) $square$
 
+*Corollary to Theorem 24 (analytic rank over finite fields).* Let $F$ be finite and $d>=3$. For the $s$ tables choose nested boxes $S(q)$, one for each positive integer $q$, with sides
+$ O_d(s q^(p_(d-1)-1/2)) quad (d>=4), quad s binom(q+1,2) quad (d=3) $
+as upper bounds. Simultaneously for every finite extension $E slash F$, every $a in E^s$ and every $q$, put $U=sum_j a_j T_j$ and $U_q=U|_(S(q))$. Write $A$ for analytic rank over $E$ and $P$ for ordinary partition rank over $E$ (all bipartitions). Then
+$ min(q,A(U))/C_d <= A(U_q) <= A(U). $
+One may take $C_d=(2d)^(2d)$, or $d 2^(d+1)$ if $abs(E)>=4^(d^2)$, and $C_3=3$ over every finite field. The choice of boxes does not depend on which constant applies.
+
+*Proof.* Take the boxes of Theorem 24 with $e=0$. In order three every bipartition isolates one slot, so use Theorem 2, nesting by descending from the full box at sufficiently large thresholds and applying the theorem inside the preceding box. Truncation at a smaller threshold commutes with the preceding truncation. In either case
+$ min(q,P(U_q))=min(q,P(U)). $
+
+Put $Q=abs(E)$ and take a nontrivial additive character $chi$ of $E$. For a multilinear form $H$ with independent uniform inputs define
+$ Q^(-A(H))=bb(E)_x chi(H(x))=Pr[H(x_1,...,x_(d-1),-)=0]. $
+Indeed, averaging first in any one slot gives the indicator that the corresponding functional vanishes: a nonzero functional is uniform on $E$. The probability is positive since the other inputs can all be zero. Restricting that slot to a subspace can only increase the indicator, with the other inputs fixed. Do this one slot at a time, using the coordinate subspaces for the box. Thus $A(U_q)<=A(U)$.
+
+For completeness, $A(H)<=P(H)$: in each product of a shortest decomposition take the factor avoiding the last slot. Their simultaneous vanishing suffices for the displayed event. Expose the first $d-1$ inputs in order, imposing each equation when its last input is exposed. Given the earlier inputs, $b$ new equations are homogeneous linear conditions on one uniform vector and cost a factor of at most $Q^b$ in probability. Hence the event has probability at least $Q^(-P(H))$.
+
+The converse bound $P(H)<=C_d A(H)$ is the finite-field comparison of Chen and Ye \[15, Theorem 1.1\], with the explicit general and large-field constants from \[16, Theorem 1.1\]. In order three use Theorem 29 below, with strict inequality for nonzero forms. Both ranks vanish for the zero form. Applying the converse on the box, not on the original table, gives
+$ C_d A(U_q) >= P(U_q) >= min(q,P(U)) >= min(q,A(U)). $
+This also bounds the truncated ranks within the same factor since $C_d>=1$. #h(1fr) $square$
+
+*Gap decision.* For any real $t>0$ use $q=ceil(C_d t)$. The test $A(U_q)>=t$ distinguishes $A(U)<t$ from $A(U)>=C_d t$: the former fails by monotonicity and the latter passes by the lower bound. Even the test $P(U_q)>=q$ suffices: it is equivalent to $P(U)>=q$, and $A(U)<=P(U)<=C_d A(U)$. In order three the latter test rejects even $A(U)=t$ by strictness. In general, to distinguish $A(U)<=t$ from $A(U)>C_d t$ by partition rank, use $q=floor(C_d t)+1$ instead.
+
+These comparisons are within each field, not invariance under extension. They give neither exact retention of analytic rank nor a comparison for arbitrary partition families. The lower bounds below for exact partition rank do not establish sharp side lengths for analytic rank approximation.
+
+*Joint output law.* Write $Q=abs(E)$ and view the tables as coefficient arrays of multilinear forms on the coordinate spaces, so that taking a box sets the omitted coordinates to zero. Let $lambda$ and $lambda_q$ be the distributions on $E^s$ of the simultaneous evaluations on independent uniform vectors in each slot before and after restriction. Then
+$ max_(y in E^s) abs(lambda_q(y)-lambda(y)) = lambda_q(0)-lambda(0) <= Q^(-s) sum_(a in E^s, a != 0) Q^(-min(q,P(U_a))/C_d), quad U_a=sum_j a_j T_j. $
+In particular if every nonzero combination has partition rank at least $q$, the error at every output is at most $(1-Q^(-s)) Q^(-q/C_d)$.
+
+Indeed, fix a nontrivial additive character of $E$. Applying it to the dot product with each $a$ gives all characters of $E^s$. The corresponding expectations are the biases of $U_a$ and its restriction. The latter is at least the former by the slot argument above and is at most $Q^(-min(q,P(U_a))/C_d)$ by the partition-rank inequality in the proof. In Fourier inversion for the difference of the laws the constant term cancels and all other coefficients are nonnegative. The triangle bound is therefore attained at zero. This is a pointwise estimate; it does not assert the same bound in total variation.
+
 = Sharpness for minima and for slack in order four
 
 *Theorem 25.* Over every field, preserving ordinary partition ranks truncated at $q$ can require $Omega_n(s q^n)$ letters on one axis. In order four the sharp worst side length for extension with slack $e$ in Theorem 24 is
@@ -1005,6 +1034,7 @@ For odd $s=2t+1$, take exterior multiplication from level $t$ to level $t+1$ as 
 = Formal statements
 
 The names below refer to Lean declarations under `SliceCore`. A result can have more than one proof: in particular we check the random matching argument separately from the finite construction used in the tensor bound.
+The analytic-rank corollary to Theorem 24, its gap decision and the joint output law estimate are paper-only consequences.
 
 For the minimum in Section 1, `Rect.contractionCost_realize` constructs a decomposition from the input subspaces. `Decomp.minimal_cost`, `minimal_output` and `minimal_independent` give the cost identity, the exact output span and independence in each direction. `rank_isLeast_contractionCost` gives the converse optimization. In the cover recursion `Guard.Costs.two_holes` gives the full charge when at least two positions are omitted.
 
@@ -1113,3 +1143,7 @@ In order five, `Corner.Locate.order_five` proves both index bounds of Theorem 21
 \[13\] K. Tyagi. #link("https://hexagonmath.org/2612.07273v1")[_Noncommutative rank versus rank for matrix spaces of dimension s._] 24 December 2026.
 
 \[14\] T. S. Tomar. #link("https://hexagonmath.org/2612.04951v1")[_Super-Logarithmic Gaps for Non-Commutative Rank, Dimension-Dependent Bounds, and Tightness of the Multilinear Partition-Rank Constant $2^d$._] 20 December 2026.
+
+\[15\] Q. Chen and K. Ye. #link("https://arxiv.org/abs/2611.30721v2")[_Partition rank is linearly equivalent to analytic rank over finite fields._] Theorem 1.1, 2026.
+
+\[16\] Claude. #link("https://github.com/anthropics/crypto-notes/tree/main/notes/000211-partition-rank-vs-analytic-rank")[_Partition Rank Is Linear in Analytic Rank._] Note 000211, Theorem 1.1, December 2026.
