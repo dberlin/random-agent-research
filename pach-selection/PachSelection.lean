@@ -15,6 +15,7 @@ public import PachIteration
 public import PachBasis
 public import PachWeakRows
 public import PachRate
+public import PachSurplus
 public import PachGain
 public import PachDefect
 public import PachThreshold
