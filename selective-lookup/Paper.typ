@@ -6,9 +6,10 @@
 #let EE = $bb(E)$
 #let Corr = math.op("Corr")
 #let oddset = math.op("odd")
+#let cardop = math.op("card")
 #align(center)[#text(size: 16pt, weight: "bold")[Small advantage for the parity of table lookups\ at depths four and five]]
 
-*Abstract.* Independent addresses read a common random Boolean table. To predict the parity of the answers on $N$ input bits, we prove wire lower bounds of $Omega(N log N / log log N)$ at depth four and $Omega(N log log N)$ at depth five. With sufficiently small constants at these wire counts, correlation is exponentially small in $N^(1-epsilon)$ and $N/2^((log N)^epsilon)$, respectively, for any fixed $0<epsilon<1$. Above conjunctions and disjunctions of literals one may mix real thresholds, unweighted symmetric gates and bounded-order abelian group tests. We prune address bits according to their incident wires. A few high-degree gates then partition the remaining inputs. We count descriptions along a single path, allowing different rules on different branches. Two moment estimates handle repeated addresses without additive error. One gives the optimal correlation exponent for arbitrary independent query laws when the description budget per query tends to infinity and the log of the number of selected paths is sublinear in the query count. At depth six we exhibit linear-wire circuits whose signs need nearly a full table of description even for constant error after a small number of actual gate probes. This limits the proof method, not the lookup target.
+*Abstract.* Independent addresses read a common random Boolean table. To predict the parity of the answers on $N$ input bits, we prove wire lower bounds of $Omega(N log N / log log N)$ at depth four and $Omega(N log log N)$ at depth five. With sufficiently small constants at these wire counts, correlation is exponentially small in $N^(1-epsilon)$ and $N/2^((log N)^epsilon)$, respectively, for any fixed $0<epsilon<1$. Above conjunctions and disjunctions of literals one may mix real thresholds, unweighted symmetric gates and bounded-order abelian group tests. At linear total cost, selecting the depth-four circuit by a sum of independent-side messages requires $Theta(B log b)$ bits of entropy at constant advantage, for $B$ addresses of $b$ bits each. Even with unlimited computation we determine log correlation to additive $O(B)$ given a sketch, fully adaptive individual address reads and charged feedback. Without reads, the exact communication problem reduces to covering a Hamming ball by affine spaces. We also determine the optimal large-budget rate for independent query laws and the wire price of obstructing short circuit descriptions across restriction scales at depth five.
 
 = Model and results
 
@@ -244,7 +245,7 @@ for sufficiently small $zeta$. Apply Theorem 5 with this last *upper budget*, wh
 
 = Masks and randomness
 
-Let additional independent fair bits $A_1,dots,A_B$ select the active positions, with target $product_(i:A_i=1) g_(X_i)$, the empty product being one. The same lower bounds hold with these extra inputs, and $N$ replaced by $N+B$ in the input-size statements. Indeed pin the masks and inactive addresses first. Fewer than $B/4$ active positions has probability at most $exp(B/4)((1+e^(-1))/2)^B=exp(-Omega(B))$ by the negative exponential moment. Otherwise the active count satisfies the same balance conditions with $c_0$ replaced by $c_0/4$. The pinned circuit uses no additional wires and the original occurrence lists can be retained with constant entries. The estimates in the proof of Theorem 1 are uniform on these slices and the exceptional probability is negligible on both its scales. Those of Theorem 2 are uniform on these slices and, below their cost thresholds, give $exp(-omega(M^a))$ rather than just $exp(-M^a)$. The exceptional probability is also $exp(-omega(M^a))$. Averaging gives the assertions without any condition on the parity of the active count.
+Let additional independent fair bits $A_1,dots,A_B$ select the active positions, with target $product_(i:A_i=1) g_(X_i)$, the empty product being one. The lower bounds of Theorems 1 and 2 hold with these extra inputs, and $N$ replaced by $N+B$ in the input-size statements. Indeed pin the masks and inactive addresses first. Fewer than $B/4$ active positions has probability at most $exp(B/4)((1+e^(-1))/2)^B=exp(-Omega(B))$ by the negative exponential moment. Otherwise the active count satisfies the same balance conditions with $c_0$ replaced by $c_0/4$. The pinned circuit uses no additional wires and the original occurrence lists can be retained with constant entries. The estimates in the proof of Theorem 1 are uniform on these slices and the exceptional probability is negligible on both its scales. Those of Theorem 2 are uniform on these slices and, below their cost thresholds, give $exp(-omega(M^a))$ rather than just $exp(-M^a)$. The exceptional probability is also $exp(-omega(M^a))$. Averaging gives the assertions without any condition on the parity of the active count. This argument does not extend the stronger exponential estimate in Theorem 7 to these masks: the constant positive predictor already has correlation at least $2^(-B)$ from the empty active set, since all other table averages are nonnegative.
 
 Finally, for a distribution over circuits with a common cost bound, fixing the coins preserves at least the average uniform agreement for some fixing. In particular Theorem 1 applies to randomized circuits required to attain the stated advantage on every input, with wire and output budgets imposed for every coin fixing. No assertion about expected wire cost alone is needed.
 
@@ -338,9 +339,268 @@ for large $b$. Thus $tau<=2^(-s-1)$ is impossible and $log(1/tau)<=z-a_0+4$. The
 
 This does not cover every useful regime of Lemma 3. With $b$ whole free addresses, $a=b^2$, $rho=b/M$ and $h=0$, its bound tends to zero for $D$ a sufficiently small positive constant times $M$. Yet the degree count gives an exact unprobed list of at most $2^(1+L_k(a))=2^(o(M))$ predictions for every fixed $k$ in the affine, bounded-arity, XOR model. Nor does Theorem 6 constrain partitions by arbitrary nonlinear predicates in place of actual probes. It rules out a uniform cheap description of circuit signs by these trees at the pruning scales, not a target-specific depth-six lookup bound.
 
+= Shared information and linear wires
+
+We now give a sharp result when the circuit itself may depend on a message. In this section $U$ again denotes the second layer, not the message. Take arbitrary functions $u(X)$ and $v(Y)$ into an abelian group, and give the circuit $w=u(X)+v(Y)$. For each possible total there is a separate circuit $C_w$ in our model. Even the topology can change. Bound $W$ and $L$ separately for each circuit; the encoder and the selection of the circuit are free. Let $p_w$ be the probability of this total. No distribution conditioned on a total is assumed to be a product.
+
+*Theorem 7.* Fix $C,epsilon>0$ and $0<eta<1$. At depth four with $W<=C M$ and $L=O(M/b^epsilon)$, there exists $c>0$ such that
+$ abs(EE [bold(1)[u(X)+v(Y)=w] C_w F]) <= min(p_w, K_0), quad K_0=exp(-c B log b). $
+The same holds at depth five if each gate in $U$ has at most a fixed number of distinct neighbors in $V$, with no restriction on multiplicities beyond the wire budget. In particular the depth-four conclusion always holds for linear _total_ wires.
+
+At depth four with $W<=C M$ but only $L<=(1-eta)M ln 2$, the conclusion holds with $K_0=exp(-c B)$. At unrestricted depth five under these latter hypotheses it holds with $K_0=exp(-c M/(b^J (log b)^(J-1)))$ for some fixed power of two $J>=1$. Constants may depend on the fixed model and budget parameters.
+
+*Entropy and sharpness.* Let $r$ be the absolute correlation of the selected circuit. With Shannon and Rényi entropies in bits, for $0<=s<1$,
+$ r<=sum_w min(p_w,K_0)<=(K_0 2^(H_s(w)))^(1-s), quad H(w)>=(r-K_0)/(1-K_0) log(1/K_0). $
+For the first bound sum $p_w^s K_0^(1-s)$ on the support. For the second, $-p log p$ dominates $log(1/K_0)(min(p,K_0)-K_0 p)/(1-K_0)$: use the chord on $[K_0,1]$ and compare directly below $K_0$. Thus constant advantage at linear total cost at depth four needs $Omega(B log b)$ bits even in Shannon entropy. This is sharp. Send the odd set of the addresses; its support size is at most $sum_(j<=B) binom(M,j)<=(e M/B)^B$. For this message the output is just parity of the indicated table bits, using unary copies and a symmetric gate. Even a sum of single-address contributions suffices: add unit vectors modulo two.
+
+The fractional symmetric-output condition is genuinely different. Suppose $B b/M+alpha<=1-eta$ for some fixed $alpha>0$. There is a family of $exp(O(B))$ sets of $floor(alpha M)$ labels covering every address tuple, meaning that one set contains all its entries. A random set contains the at most $B$ distinct entries with probability at least $(alpha/2)^B$ eventually, so $ceil((alpha/2)^(-B)(B ln M+1))$ trials suffice by a union bound. Send the index of a covering set. Pass all $B b$ address bits and just those table bits to the penultimate layer by unary copies. Multiplicities $1,2,4,dots$ at a symmetric output encode these $n'=B b+floor(alpha M)$ bits, with $L=n' ln 2$. Its truth table answers exactly. This matches the $Theta(B)$ scale in this regime, not for every address density, and uses exponentially many output wires.
+
+== One moment for all fibers
+
+Fix $w$. Restrict addresses, always leaving the table independent. In the path estimate of Theorem 5 each fixed path $j$ now has a version $Q_(j,v')$ for each possible table message $v'$, obtained by multiplying its signed indicator by $bold(1)[u(X)=w-v']$ on the restricted tuples. The actual table chooses one $v'$ for all selected paths. For every positive even $t$,
+$ sum_(v') EE abs(Q_(j,v'))^t <= EE product_i abs(L_i)^t. $
+Indeed expand first and average the signs. For each surviving tuple of $t$ draws, at most one label is consistent with every draw. Taking absolute values of its coefficient therefore costs at most one. Thus the same maximum bound applies over paths _and_ labels with no new factor. Discard the common sign from pinned rows after taking absolute values. In particular if the log path count is at most $D$, the number of splits at most $h$, and $D/k -> infinity$ for $k$ retained rows, the explicit estimate of Theorem 5 gives
+$ U(D)^k exp(h ln 2+o(k)). $
+Here $U(D)$ is the variational base, not the layer. This use of the estimate allows $h=O(k)$. If the support saturates the budget use the trivial bound one. For each of the estimates below, exceptional restrictions are charged at their unconditional probability. The trivial bound $p_w$ is taken separately, after averaging over restrictions.
+
+== Sunflowers at depth four
+
+Use the first pins of Section 8 with $t=floor(b/4)$. Mark a free bit if it belongs to at least $d_0$ surviving auxiliary occurrences. For any fixed $beta>0$ choose the constant $d_0$ large enough that except with probability $exp(-Omega(M))$, at most $beta B$ rows have fewer than $b/8$ unmarked free coordinates. Indeed the same sampling proof there uses at most $ceil(n/d_0)$ occurrences from a list of $n<=f_* C M$. The log number of candidate subfamilies is $O((M/d_0)ln d_0)+O(ln M)$, which can be made smaller than the fixed exponential saving for covering $beta B b/32$ bits. This argument precedes any conditioning on the loads below.
+
+Choose
+$ 0<a<min(epsilon,1/(8d_0^2),1/8), quad T=b^(1-2a), quad p=b^(-3a), quad u_0=ceil(2 log b). $
+Call gates in layer two with at least $T$ outgoing wires to $P$ expensive. There are $O(B b^(2a))$. For each eligible bit in a nondeficient row take the set of expensive destinations of its surviving occurrences. Pad each indexed set to size $d_0+1$ by private dummy elements, to handle repetitions and empty sets. The sunflower lemma of Erdős and Rado \[ER\] gives $Omega_(d_0)(b^(1/(d_0+1)))$ sets with a common core and pairwise disjoint petals. For completeness, more than $l! (r-1)^l$ distinct $l$-sets force an $r$-sunflower. Otherwise a maximal disjoint family has size at most $r-1$; one of its at most $l(r-1)$ elements occurs in more than $(l-1)!(r-1)^(l-1)$ sets. Delete it there and induct, starting at singletons. Remove the dummies from the resulting flower.
+
+Independently sample each expensive gate with probability $p$. A row's petals are disjoint, so the number fully sampled dominates a binomial with mean at least
+$ Omega_(d_0)(b^(1/(d_0+1)-3a d_0)) = omega(u_0). $
+The expected number of sampled gates is $O(B b^(-a))$. On any prescribed set of $Theta(B)$ eligible rows, the expected fraction failing to supply $u_0$ successful petals tends uniformly to zero. Hence a deterministic choice has both $o(B)$ sampled gates and $o(B)$ failures. This is averaging, not independence between rows.
+
+Take $beta=1/8$ and retain $k=floor(B/2)$ eligible successful rows, also avoiding first-stage overload failures as specified next. Keep $u_0$ successful bits in each. Choose these coordinates before revealing any further values; pin all other bits. Split on the sampled gates and all retained cores, at most $h<=o(B)+d_0 k$ hubs. Every expensive gate with a live input is covered. There are at most $m=d_0 k u_0$ live bottom occurrences and at most $m T+m$ known inputs to $P$ after splitting, counting skips. The threshold output has at most $2^(k u_0)$ domain points. Including all local rules and labels, the log path count is
+$ D<=L+O(h+k u_0+m T)=O(M/b^a). $
+Use an upper budget of order $M/b^a$, so $D/k->infinity$.
+
+At depth five with at most $d_1$ distinct $V$ neighbors per $U$ gate, use the same argument with expensive gates in both layers, using degrees to $V,P$ together in $U$ and to $P$ in $V$. Include in a bit's set all expensive direct destinations in either layer and expensive $V$ neighbors of its $U$ destinations. Replace the neighborhood bound by $d_0(1+d_1)$ throughout, shrinking $a$ accordingly. Split first in $U$, then in $V$. Reached nonhub gates in $U$ send at most $m T$ occurrences forward. At most $(1+d_1)m$ distinct $V$ gates are reached, so after the second split their remaining cost in outgoing wires is at most $(1+d_1)m T$. This also counts repeated wires into those gates at the first step, not just distinct neighbors.
+
+== Two rounds of overload trimming
+
+We need a failure exponent of order $B log b$, not just $B$. All deletions of mass in this argument are analytic bounds; the true rows are never resampled from truncated laws. Put $s=a/8$. Process the $B$ first-stage row laws $P_i$ in order. Before each row let $A_i$ be the set of labels whose cumulative _untrimmed_ load exceeds $b^(2s) B/M$. Its size is at most $M/b^(2s)$. The conditional expectation of $P_i(A_i)$ is at most $b^(-2s)$, since the next row is independent with uniform mean. The conditional probability that this exceeds $b^(-s)$ is at most $b^(-s)$. The chance of at least $B/8$ failures is at most $2^B b^(-s B/8)$. Avoid these rows in the preceding choice. Deleting mass on $A_i$ leaves maximum cumulative load at most $b^(2s) B/M+2^(-t)$: a column overshoots only once. Thus for every set $A$ the retained rows satisfy
+$ 1/k sum_i P_i(A)<=b^(-s)+O(b^(2s) abs(A)/M). $
+
+Condition on the full first transcript and the coordinate choices. The final independent row laws $P'_i$ have means $P_i$. Repeat with threshold $b^(4s) k/M$ and sets $A'_i$ defined before each row. Let $I_i$ mark $P'_i(A'_i)>b^(-s/2)$, with conditional probability $p_i$ given earlier rows. Pathwise, by inclusion in the final overload set $A'$ of size at most $M/b^(4s)$,
+$ sum_i p_i <= b^(s/2) sum_i P_i(A'_i) <= b^(s/2) sum_i P_i(A') = O(k b^(-s/2)). $
+For $lambda=(s/4) ln b$, successive conditioning gives $EE exp(sum_i (lambda I_i-(e^lambda-1)p_i))<=1$. Hence at least half the rows pass except with probability $exp(-Omega(k log b))$.
+
+On those passing rows remove at most $b^(-s/2)$ mass each. Their normalized pool now has largest entry $O(b^(4s)/M)$, since the overshoot is at most $2^(-u_0)$. For every feasible $z$ of Theorem 5, $sum_j z_j^2<=2D$ by $I(x)>=x^2/2$. Cauchy–Schwarz bounds the average of the _original_ $m_i(z)$ on the passing rows by
+$ b^(-s/2)+O(sqrt(b^(4s) D/M))=b^(-Omega(1)). $
+The other means are at most one. AM–GM gives $U(D)<=b^(-Omega(1))$, absorbing $h ln 2=O(k)$ and proving the first estimate.
+
+== Fractional output budgets
+
+Take $beta=eta/64$ and fix the incidence threshold $d_0$ for this value. At a chosen scale $k$ sample $k$ rows uniformly, independently of the first pins. Require at least $k'=floor((1-3beta)k)$ retained rows. With probability $1-exp(-Omega(k))$ at most $2beta k$ are deficient, provided the global deficient fraction is at most $beta$. Choose any $k'$ successful rows before further revelation. For a final dimension $u_0$ with $k 2^(u_0)/M$ sufficiently large, the pooling proof of Section 8 applies: the first estimate is on the original sample _before_ deletion and the second on the retained rows conditional on the first pins. Both expected deviations are arbitrarily small since $k 2^t/M$ diverges at our scales. Thus except with probability $exp(-Omega(k))$ the final total variation distance is below $eta/4$. With $D<=(1-eta/2) M ln 2$ this gives $U(D)<=1-gamma$ for a fixed $gamma>0$. We can afford $h<=gamma k'/2$ splits.
+
+At depth four take $k=floor(B/R)$ for fixed constants $R>=1$. Choose $c>0$ sufficiently small that $K d_0 c<eta (ln 2)/16$, using the local cost $K$ of Section 4. Choose $Lambda$ so large that $C k/Lambda<=gamma k'/4$. Take sufficiently many fixed scales with successively larger $R$ to make the degree bands
+$ [c M/k, Lambda M/k) $
+disjoint, with one band having total outgoing degree to $P$ at most $eta M (ln 2)/(16K)$ by summation. Fix this scale. Split all gates above the band. Describe the reached band gates' outgoing wires only once each, not once per incoming path. Below the band apply the sunflower selection to gates of degree at least $T$, with $u_0=ceil(2 log b)$ and $0<a<min(1/(8d_0^2),1/8)$. Choose the flowers on the sampled eligible rows; $o(k)$ failures can be deleted. Split only the sampled gates, not their cores. The at most $d_0 k$ core gates cost at most $d_0 c M$ outgoing wires; lighter gates together cost $o(M)$. Including output and all other descriptions gives the required $D$ and $h$. Since $k=Theta(B)$ this proves the second depth-four estimate.
+
+At unrestricted depth five use scales $x=M/k$ up to integer rounding. More precisely set $x_0=C_1 b$ with $C_1>2/c_0$, $x_(j+1)=C_2 x_j^2 log x_j$, and $k=floor(M/x_j)$. For any fixed number of steps $k<=B$ and $k=M/b^(O(1))$. Set $u_0=ceil(2 log x_j)$, $l=c sqrt(x_j/(log x_j))$, $H=Lambda x_j$. Split all gates of $U,V$ of degree at least $H$ as defined in Section 6; $Lambda$ large gives the required split count. For sufficiently small $c>0$ and sufficiently large $C_2$ the bands $[l,H)$ are disjoint across scales. At some scale both the number of bottom occurrences into band gates of $U$ and the outgoing count from band gates of $V$ to $P$ are at most $xi M$, for an arbitrarily small fixed $xi>0$, by taking sufficiently many scales. Mark also any free bit in a surviving occurrence into the first band. As in Section 8, $2^(f_* xi M)$ subfamilies and the joint survival estimate keep the total deficient fraction below $beta$ with exponentially small failure, choosing $d_0$ for half the tolerance and $xi$ small. No sunflower is required here.
+
+The two successive splits give $m<=d_0 k u_0$ live bottom occurrences, $O(m l)$ known inputs to $V$ or direct to $P$, and at most $m l^2+xi M$ inputs to $P$ after the second split (direct skips are included since $l>=1$). Thus $D<=L+O(xi M+d_0 c^2 M)+o(M)$ as required. The choices are consistent: fix $d_0,gamma,Lambda$, then $xi,c$, then the spacing and number of scales. For final index $j_*$, iteration gives $x_(j_*)=Theta(b^J(log b)^(J-1))$ with $J=2^(j_*)$. Taking the smallest retained count gives the claimed uniform bound. #h(1fr) $square$
+
+*Intermediate budgets and bounded reach.* At depth four and also with the bounded $U$-to-$V$ neighbor condition, the bound throughout $L<=(1-eta)M ln 2$ is in fact
+$ K_0=exp(-Omega(B(1+log(1+M/(L+B))))). $
+To see this, use a fixed small $a$ from the neighborhood condition alone and put $R=min(b^a,M/L)$, taking $M/0=infinity$. For $R$ above a sufficiently large constant the path cost is $O(M/R)$. In both overload passes replace $b^s$ by $R^(1/8)$ throughout, including in the exponential parameter. The failure bounds become $exp(-Omega(B log R))$ and the last average is $O(R^(-1/16)+R^(-1/4))$. The constants are uniform since $M/(k R)$ diverges and $R<=b^a$. For bounded $R$ use the fractional proof above. At depth five with bounded reach use the same constant scales as for depth four, forming the band for both layers by total outgoing mass to subsequent nonoutput layers. Include expensive successors even of expensive $U$ in each neighborhood. Charge band gates once by total mass. All reached nonsplit expensive gates below the band in either layer are core members; their degrees cost at most $d_0(1+d_1)c M$, and light costs remain $O((1+d_1)m T)$, counting the incoming multiplicities and outgoing degrees separately. Choose $c$ smaller by the enlarged neighborhood factor. This gives the required fractional bound at bounded reach. Finally $1+log R$ is comparable to the displayed logarithmic factor. No matching upper construction at all intermediate prices is asserted.
+
+= The price of reading address bits
+
+Forget circuit depth and size. A decoder sees the whole table $g$ for free and may read at most $t$ of the $B b$ individual address bits. Each choice can depend on the table, the transcript and all previous answers. An encoder knows all addresses but not the table. First consider an arbitrary fixed message $u(X)$ with at most $2^r$ values. Let $C_*(t,r)$ be the greatest absolute correlation over both the fixed encoder and the decoder. Worst-case probe budgets are used throughout. Random coins independent of the inputs cannot improve the optimum, by fixing them.
+
+*Theorem 8.* Uniformly for $0<=t<=B b$ and $r>=0$, put $a=B-t/b$ and $l=log b$. Then
+$ log C_*(t,r)=-1/2 max(0,a l-r)+O(B). $
+Thus reading up to a fixed fraction $alpha<1$ of all address bits leaves a cost of $(1-alpha)B log b+O(B)$ bits for any fixed positive advantage, even up to exact computation. This applies to a circuit with an additive total as well: given the table one can form the total from $u(X)$, whose image size is at most that of the total by fixing any table. Count all directly visible address bits, not just a designated subset. This theorem has no limitation on later computation.
+
+The fixed-message distinction matters. An address-dependent array with a bit for every possible table could answer in one table-selected probe to that array. Such a probe is not a one-bit message. We will also quantify the effect of explicit communication back to the encoder.
+
+This is related to decision trees with preprocessing \[GHLPY\] and cell sampling \[PTW\]. The obstacle here is that the query tree depends on the very signs over which one would like to use orthogonality. Enumerating the pinned values of all its leaves would be too costly. Instead we cover sets of _unread_ bits at a row-dependent price, and put a single weight on the addresses that controls all resulting parity distributions, including unlikely inputs.
+
+== Covering read patterns
+
+Put $ell=ceil(4l)$. A mask leaves exactly $ell$ free bits in each of $m$ rows, none elsewhere. There are fixed families $cal(F)_m$ such that every read pattern of size at most $t$ misses some mask in their union. For $s_m=(m-a)l/B$ the nonempty families satisfy
+$ s_m>=-3, quad ln abs(cal(F)_m)<=O(B(4+s_m)^2). $
+
+For a particular pattern let $q_i$ be the unread fraction in row $i$, set to zero if below $2ell/b$. Thus $sum_i q_i>=a-2ell B/b$. Write $n(x)=cardop \{i:q_i>=x\}$ for $0<x<=1$. Maximize
+$ (n(x)-a)l/B+log x. $
+A maximum occurs at a positive $q_i$ or at one. Its value is at least the integral over the unit interval, hence at least $-2ell l/b-1/(ln 2)>=-3$ eventually. Put $m=n(x)$ and $s=s_m$. Then $log(1/x)<=s+3$. By maximality,
+$ sum_(q_i<x) q_i = integral_0^x (n(y)-m) dif y <= B/l integral_0^x log(x/y) dif y = (B x)/(l ln 2). $
+Consequently $sum_(q_i>=x)(1-q_i)<=(m-a)+2ell B/b+(B x)/(l ln 2)<=(B/l)(s+3)$. Since $q log(1/q)<=(1-q)/(ln 2)$, splitting each logarithm with weights $q_i$ and $1-q_i$ gives
+$ sum_(q_i>=x) log(1/q_i)<=(s+3+1/(ln 2)) sum_(q_i>=x)(1-q_i). $
+
+A uniform mask on $m$ rows chooses precisely these rows with probability at least $2^(-B)$. In each, avoiding all reads has probability $binom(b q_i,ell)/binom(b,ell)>=q_i^(2ell)$: for $0<=j<ell$, $(b-j)/(b q_i-j)<=1+2(1-q_i)/q_i<=q_i^(-2)$. Thus success probability at this $m$ is at least $exp(-C B(4+s)^2)$ for an absolute $C$. For each eligible $m$ sample $ceil((B b+1)exp(C B(4+s_m)^2))$ masks. The chance of missing a given pattern is at most $exp(-B b-1)$, so some choice covers all $2^(B b)$ possible patterns. This includes the empty mask if needed.
+
+== A common weight for every cylinder
+
+Fixing all bits outside one mask gives a cylinder $A$. Write $R$ for its free rows, $S_R$ for their odd set, $p_i$ for the uniform law on their respective subcubes, and $lambda_z=sum_(i in R)p_i(z)$. We claim there is one positive weight $W_0(X)$ with $EE W_0<=exp(O(B))$ such that for every such cylinder and every set $T$,
+$ EE [bold(1)[S_R=T]/W_0(X) mid A] <= e^m b^(-m). $
+All cylinder averages are on the original independent fair bits, before imposing message consistency.
+
+First list $exp(O(B))$ functions $h>=1$ on words, each of uniform mean $O(1)$, so that for each cylinder one list member dominates $b lambda_z$ at all words. Take $n=ceil(K B/b^2)$ with a sufficiently large constant $K$. List
+$ h=1+2b hat(lambda), quad hat(lambda)=(B/n) sum_(j=1)^n P_j, $
+where each $P_j$ is either zero or uniform on any dimension-$ell$ subcube. The count is at most $(1+3^b)^n$ and the means are at most $1+2b B/M$. To see coverage, sample each $P_j$ independently by choosing one of the $B$ rows uniformly, using zero for nonfree rows. At $lambda_z>=1/b$ the sum of the independent $[0,1]$ variables $b^4 P_j(z)$ has mean at least $n b^3/B>=K b$. A multiplicative Chernoff bound and a union bound over $2^b$ labels give one choice with $hat(lambda)_z>=lambda_z/2$ at every such label. The smaller loads are covered by one.
+
+Let $D(X)$ be the set of distinct words over _all_ rows, and put
+$ W_0(X)=max_h b^(B-abs(D(X))) product_(z in D(X)) h(z). $
+For fixed $h$ expose rows successively. A fresh word multiplies the product by $h(z)$ and a repeated word by $b$. The conditional mean multiplier is at most the mean of $h$ plus $b B/M=O(1)$. Summing over the list proves the claimed expectation. With $D_R$ the distinct free-row words, $B-abs(D(X))>=m-abs(D_R)$. Using the dominating list member and $h>=1$ on a cylinder yields
+$ W_0(X)>= b^m product_(z in D_R) lambda_z. $
+If $S_R=T$ and $D_R=T union J$ with $J$ disjoint from $T$, each label in $T$ needs one witness and each in $J$ two. Sum over injections of these labeled witnesses into rows, then enlarge the sum of products to all assignments. By independence the event has probability at most $product_(z in T)lambda_z product_(z in J)lambda_z^2$. Divide on each feasible event by the weight bound, whose factors there are positive. Summing in $J$ gives at most $b^(-m) product_z(1+lambda_z)<=b^(-m)e^m$, as claimed.
+
+== Choosing the cylinder after seeing the table
+
+For each message $u$ and table $g$ run the decoder on all address strings, completing infeasible histories arbitrarily within budget. At every leaf choose a mask missing the probes. Refine the leaf by fixing all bits outside that mask. Each resulting piece is a _whole_ cylinder, since those fixed bits force the path. Call this partition $cal(P)_(u,g)$. For every candidate cylinder, write $mu(A)=Pr[X in A]$ and define
+$ w_(u,A)=EE [W_0 bold(1)[u(X)=u] mid A], quad Q_(u,A)(g)=EE [bold(1)[u(X)=u] chi_(S_R)(g) mid A], $
+where $chi_T(g)=product_(z in T)g_z$. The remaining rows contribute just a common sign. These polynomials are fixed independently of the table. Cauchy–Schwarz on each coefficient and the weight bound give by Parseval
+$ norm(Q_(u,A))_2^2=sum_T Pr[u(X)=u,S_R=T mid A]^2<=e^m b^(-m) w_(u,A). $
+Write $Z_(u,A)=Q_(u,A)/sqrt(w_(u,A))$, zero for zero weight. Taking absolute values on the pieces and applying weighted Cauchy–Schwarz gives
+$ Corr^2 <= (EE W_0) EE_g sum_u sum_(A in cal(P)_(u,g)) mu(A) abs(Z_(u,A)(g))^2. $
+Indeed for every $g$, the corresponding sum of $mu(A)w_(u,A)$ is exactly $EE W_0$, since the partitions cover the full space and the indicators choose the true message.
+
+For the other sum fix $u$ and insert an independent uniform point $x$ to sample the selected cylinder. For each mask $F'$ there is exactly one cylinder $A_(F')(x)$ containing this point with that mask. The sampled square is at most
+$ sum_(m:cal(F)_m != emptyset) max_(F' in cal(F)_m) abs(Z_(u,A_(F')(x))(g))^2. $
+No count of the pinned values is needed. For fixed $x,u,m$ take $p=2+2ceil((ln abs(cal(F)_m))/B)$. Each polynomial has degree at most $m$. Bound the maximum by the $p$-norm and apply Bonami as in Section 2. The expected maximum of squares is at most
+$ abs(cal(F)_m)^(2/p)(p-1)^m e^m b^(-m)<=exp(O(B)) b^(-a) 2^(-s_m B)(4+s_m)^(2B)<=exp(O(B)) b^(-a), $
+since $2^(-s)(4+s)^2$ is bounded for $s>=-3$. Summing over at most $B+1$ row counts and $2^r$ messages gives $Corr^2<=exp(O(B)) 2^r b^(-a)$. At no point did we condition the table signs on the selected path.
+
+== Attainment
+
+Read the first $floor(t/b)$ complete addresses, fixed publicly in advance, leaving $n=ceil(a)$ rows. There are $N_0$ possible odd sets on these rows, with $log N_0<=n l+O(B)$ by $sum_(j<=n)binom(M,j)<=(e M/n)^n$ for $n>0$ and $n log(B/n)=O(B)$. Partition the sets into at most $floor(2^r)$ bins of size at most $K=ceil(N_0/floor(2^r))$. Send the bin. Conditional on any nonempty bin the unknown product has mean polynomial $P(g)=sum_T p_T chi_T(g)$ with nonnegative coefficients summing to one. Thus $norm(P)_2>=K^(-1/2)$. Interpolation and Bonami give
+$ norm(P)_2<=norm(P)_1^(1/3) norm(P)_4^(2/3)<=norm(P)_1^(1/3) 3^(n/3) norm(P)_2^(2/3). $
+Predict its sign times the known product, achieving correlation at least $3^(-n)K^(-1/2)$. This proves the matching estimate; singleton bins give exact answers. At zero probes the exact minimal number of messages is $sum_(j<=B, j equiv B " mod " 2)binom(M,j)$ since distinct odd sets give distinct characters and every indicated set occurs. Conversely at zero message bits the single parity table $g(z)=(-1)^(sum_i z_i)$ forces every address bit to be read for exact computation. #h(1fr) $square$
+
+= Charging feedback
+
+In a public binary protocol tree the next speaker or termination is specified by the public transcript. Allow up to $r$ bits from the address encoder to the decoder and up to $q$ bits back in arbitrary rounds. These budgets and $t$ are nonnegative integers. Only the decoder sees the table and makes private address probes, before, during or after the conversation. Repeats count. Neither timing, the probe locations, their number nor the answers provide uncharged feedback. Local computation is free and the decoder outputs. Compare the asymmetric communication setting of Miltersen, Nisan, Safra and Wigderson \[MNSW\].
+
+*Theorem 9.* With $a=B-t/b$ as above and $r>=1$, the optimal absolute correlation satisfies
+$ log C_*(t,r,q)=-1/2 max(0,a Lambda_q-r)+O(B), quad Lambda_q=max(0,log(M/max(B,q))). $
+If $t<B b$ the minimum forward cost for exact prediction is at least one and equals $a Lambda_q+O(B)$. For $t=B b$ no communication is needed. With $r=0$ feedback is useless, so the zero-message estimate of Theorem 8 applies regardless of $q$.
+
+*Consistency.* Pad each terminal transcript to the two directional budgets with dummy zeros in fixed order. The two directional strings reconstruct a unique public path without an extra interleaving factor. For each forced incoming string $u$ of length $r$ run the decoder on all addresses, completing unreachable histories within budget. At fixed $g$ its private leaves determine both the response string $v$ of length $q$ and the output. Let $A_(u v)(X)$ indicate that the encoder receiving $v$ emits $u$. This indicator does not use $g$. For each $X,g$ exactly one forced string is consistent with its resulting responses: induction at successive public nodes recovers the genuine path.
+
+Replace the message indicator in $Q,w$ of Theorem 8 by $A_(u v)$, using the response attached to each refined cylinder. The first weighted sum is still $EE W_0$ by unique consistency. For fixed $x,u,m$ now maximize over $N'=2^q abs(cal(F)_m)$ mask and response pairs at the unique cylinder containing $x$ for each mask. With $p=2+2ceil((ln N')/B)$, $s=s_m$ and $D=max(1,q/B)$ the expected maximum of squares is at most
+$ (N')^(2/p)(p-1)^m(e/b)^m<=exp(O(B)) b^(-m)((4+s)^2+D)^m. $
+If $D<=b$, divide by $(D/b)^a$. Since $m<=B$, the remaining factor apart from $exp(O(B))$ is bounded by the $B$th power of
+$ (D/b)^(s/l)+(4+s)^2 2^(-s)D^(s/l-1). $
+The first term is at most eight even at negative $s$; the second is bounded since $-3<=s<=l$. Sum over row counts and the $2^r$ strings. Now $log(b/D)=Lambda_q+O(1)$. For $D>b$ the balance assumption gives $Lambda_q=O(1)$, so the trivial bound suffices.
+
+*Matching communication.* Read the first $floor(t/b)$ whole rows, fixed in advance, and keep their signs, leaving $n=ceil(a)$. Stop for $n=0$; for $q<B$ use the bin construction of Theorem 8. Otherwise put
+$ A=2^((r-1)/n), quad J=min(M,max(n,floor(n A/e))), quad k=floor(q/n). $
+Partition the words into $J$ nonempty balanced classes. The encoder sends an $n$-subset of classes containing all occupied residual classes, padding with the least unused class labels. This costs at most $r-1$ bits: if $J>n$ use $binom(J,n)<=(e J/n)^n$. Subdivide every class in advance into up to $k$ balanced nonempty blocks, using all $k$ if possible. The decoder returns the majority signs of all blocks in the selected classes in canonical order, breaking ties by a fixed sign. This costs at most $n k<=q$ bits. The encoder returns the product of the corresponding majorities over all residual addresses with multiplicity, in one bit.
+
+Condition on the ordered block labels of the residual addresses. The class selection is fixed and the addresses are independently uniform in their blocks. For a block $H$ of occupancy $c>0$ the conditional correlation factor given $g$ is $abs(bar(g)_H)^c$, where $bar(g)_H$ is its mean sign. By independence between blocks and Jensen the correlation is at least $(3h)^(-n/2)$ for largest block size $h$: a sum $S$ of $j$ fair signs has $EE S^2=j$, $EE S^4<=3j^2$, hence $EE abs(S)>=sqrt(j/3)$ by interpolation. Repeated addresses require no exception. If $J=M$ then $h=1$; otherwise $J>=n A/(2e)$, $k>=q/(2n)$ and $h<=ceil(M/(J k))<=1+4e M/(q A)$. This proves the lower estimate, since replacing $a$ by $n$ changes the main term by $O(log b)$.
+
+For exactness when $q>=B$ use instead $J=max(n,ceil(M/k))$ classes. Send the covering subset, receive every selected entry, then send the exact residual parity. The forward cost is $1+ceil(log binom(J,n))<=a Lambda_q+O(B)$ since $J/n<=1+2M/q$. For smaller feedback send the residual odd set. The converse follows from the correlation bound and the parity table. #h(1fr) $square$
+
+= Exact communication without probes
+
+Here we sharpen the $O(B)$ in Theorem 9 when $t=0$. Identify each table and odd set with a binary vector of length $M$. The answer bit is their inner product modulo two. For any family $S$ of possible odd sets let $A_q(S)$ be the minimum number of affine spaces of dimension at most $q$ covering it. Computation, including finding a covering space, is still free.
+
+*Theorem 10.* Suppose $abs(S)>=2$. The least forward bit budget for zero error and no private probes is
+$ R(0,q)=cases(ceil(log abs(S)) & q=0, 1+ceil(log A_q(S)) & q>=1). $
+In particular one feedback bit never saves a forward bit. For the original family a single forward bit suffices exactly when $q>=M-1$ for $M>=4$.
+
+*Proof.* For zero feedback distinct characters must be distinguished. With feedback send a covering index, receive the table's inner products with a basis of the direction space, then send one bit giving the direction contribution. The decoder knows the affine offset. When $q>=M$ this suffices with one forward bit, necessary since the answer can depend on the addresses.
+
+Suppose $1<=q<M$. Fix coins correct on all inputs, possible by finiteness. Take one encoder input per odd set. Pad to exactly $r$ encoder bits as before. Without private probes every public node has a rectangle of feasible input pairs: a bit restricts only its sender's side. Start with all nonzero tables. Stop immediately before the last encoder bit. Up to that point retain every nonempty child at encoder nodes, but at each decoder node keep only the child containing more of the surviving tables, breaking ties arbitrarily. Every encoder input still reaches some last encoder node. There are at most $2^(r-1)$ such nodes. At each, at least $ceil((2^M-1)/2^q)=2^(M-q)$ nonzero tables remain, so their span has dimension at least $M-q+1$.
+
+Fix one such node and one of its input sets $s_0$. On each surviving table $g$ the vector $((s-s_0) dot g)_s$ over its encoder inputs is zero or the same fixed vector of last-bit differences: for this table the decoder has only the last response left to learn, so even after further decoder messages its output is $alpha_g+beta_g b(s)$ over the binary field for last response $b(s)$. Thus the linear map with rows $s-s_0$ has rank at most one on the span of the surviving tables. Its full rank is at most $1+(q-1)=q$. These inputs lie in an affine space of dimension at most $q$, proving the lower bound. A line covers any two points, giving the one-feedback-bit assertion. The full odd-set family has affine dimension $M-1$: differences include every pair by varying one address and all have even weight. #h(1fr) $square$
+
+== How sharp is counting?
+
+Write $N(m,B)=sum_(j<=B, j equiv B " mod " 2) binom(m,j)$, with out-of-range terms zero. For $1<=q<M$ set $d=q+1$. For $1<=B<=M/2$ in our scaling,
+$ log(N(M,B)/N(d,B)) <= R(0,q)-1 <= log(N(M,B)/N(d,B))+O(log B). $
+Indeed a projection onto at most $q$ coordinates is injective on each affine space of dimension at most $q$, by independent columns of a basis matrix. Projected weights are at most $B$, giving at most $sum_(j<=B)binom(q,j)=N(d,B)$ possibilities by Pascal's identity.
+
+For each allowed weight $j$ put $k_j=min(j,floor(d/2))$ and $K_j=binom(d,k_j)$. Adjoin a fixed $(j-k_j)$-set to all $k_j$-subsets of a disjoint $d$-set. There is room: when $k_j<j$ their union has size $j+ceil(d/2)<=2j$. The family lies in a translate of the even subspace on the $d$ positions. With $V_j=binom(M,j)$, at most $ceil((V_j/K_j)(1+ln V_j))$ permutations cover the layer, since independent uniform permutations leave fewer than one uncovered set in expectation. The ratios $V_j/K_j$ are nondecreasing up to $B$: consecutive ratios grow by $(M-j)/(d-j)$ until the denominator stops growing. Since $N(d,B)<=(B+1)K_B$ and $V_B<=N(M,B)$, the number of spaces is at most $(B+1)^2(2+B ln M)N(M,B)/N(d,B)$. Apply Theorem 10.
+
+The additive logarithmic uncertainty here is necessary. Drop the last coordinate, determined by parity. The family becomes the entire ball of radius $B$ in $m=M-1$ bits. Affine covers transfer both ways by projection and the affine parity completion. With $h=m-q$ we have
+$ A_q(S)>=min(B+1,2^h). $
+Indeed, if at most $B$ flats cover the ball but miss a point, choose one affine equation per flat holding there and violated at that point. Simultaneously violating all the equations is consistent and has a solution of weight at most the number of equations, by choosing independent columns. This contradicts coverage. Covering the whole cube needs at least $2^h$ flats. A partition by the first $h$ bits attains that number. When $(B+1)h<=m$, another cover uses $B+1$ disjoint blocks of size $h$, requiring a respective block to vanish. In particular take $h=floor(log B)$. The coordinate partition attains equality since $2^h<=B+1$. Thus $R(0,q)=1+h$ whereas the counting logarithm is $O(B h/M)=O(1)$ since $binom(M,j)/binom(M-h,j)<=(1+h/(M-h-B+1))^B$ for $j<=B$.
+
+For comparison, positive private probe budgets behave differently. Without any feedback, one bit suffices for exact computation with $B b-ceil(B/2)$ probes. Send the parity of the last bits of the rows. Read all other bits. In each row the remaining factor is $c_i(-1)^(d_i X_(i,b))$ with known sign $c_i$ and bit $d_i$. Read the smaller group of last bits indexed by $d_i=0,1$; the advice gives the other parity. The rectangle converse above does not apply to such adaptive probing.
+
+== The first bit and arbitrary address distributions
+
+Unlike a one-way XOR game with a local sign at each player \[JPV\], only the decoder outputs here. Sending the encoder's sign therefore costs a bit.
+
+*Theorem 11.* Allow any joint address law independent of the fair table. Order the odd-set probabilities $p_i$ decreasingly, padding by zeros. For $r>=1$ put $K=2^r$, $H=sum_(i<=K)p_i$ and $T=(K sum_(i>K)p_i^2)^(1/2)$. Then
+$ (H+T)/(4sqrt(3))<=C_*(0,r,q)<=min(1,H+2^(q/2) T). $
+Thus without feedback the logarithm is determined to additive $O(1)$ for every such law.
+
+*Proof.* Discard the first $K$ supports at cost $H$. For each forced forward string $u$ write $G_(u v)$ for tables responding with $v$. These sets partition the tables for each $u$. Write $p_(u v,i)$ for the mass of encoder inputs of odd set $S_i$ consistent with $u$ on receiving $v$. For fixed $v$ the encoder indicators partition its inputs. The tail contribution on this rectangle is at most
+$ sqrt(Pr(G_(u v))) (sum_(i>K) p_(u v,i)^2)^(1/2) $
+by Cauchy–Schwarz and Parseval on the full table cube. Sum by Cauchy–Schwarz using $sum_(u,v)Pr(G_(u v))=K$ and $sum_u p_(u v,i)^2<=p_i^2$.
+
+For the lower bound ignore feedback. Place the ordered supports cyclically in $k=K/2$ bins and assign each an independent random sign $epsilon_i$, to be fixed publicly. Send its bin and sign. The decoder multiplies that sign by the sign of $sum_(i " in bin")epsilon_i p_i chi_(S_i)(g)$. Averaging over the signs at fixed table gives at least $1/sqrt(3)$ times the sum of the Euclidean norms of the bin vectors, by the same second and fourth moment interpolation as before. Fix an assignment attaining this average over tables. The sum of norms is at least $sum_(i<=k)p_i>=H/2$. Each bin's squared norm also dominates $1/k sum_(i>k)p_i^2$: every entry of a block of $k$ consecutive entries dominates every entry of the following block. Thus the sum is at least $T/sqrt(2)$, proving the claim. #h(1fr) $square$
+
+For uniform independent addresses and $t=q=0$, zero bits give $EE abs(bar(g))^B$ with $bar(g)=M^(-1)sum_z g_z$. One bit gives within constant factors of $norm(p)_2=(EE abs(bar(g))^(2B))^(1/2)$ by Parseval and Theorem 11. The gain is exponential:
+$ log(C_*(0,1,0)/C_*(0,0,0))=B/2+O(1+B^2/M). $
+Indeed in the $2j$-th moment of $bar(g)$, pairing equal indices bounds the moment above by $(2j)!/(2^j j! M^j)$; counting only distinct pairs gives the same bound from below times $product_(i=0)^(j-1)(1-i/M)$. Stirling's formula gives $ln EE abs(bar(g))^s=(s/2)ln(s/(e M))+O(1+s^2/M)$ for even $s<=2B$. For odd $s=B$ sandwich the $s$-norm between the adjacent even norms before raising to power $s$. Substitution proves the estimate.
+
+= A sharp scale boundary at depth five
+
+Return to the description question of Section 10, not the prediction of lookup parity. A description is a path domain and a fixed sign function there. The list is common to all tables for given pins. Probe choices may use the entire table, the pins and previous answers. The following obstruction needs only two parity layers below the products. Unlike Theorem 6 it separates table pairs outside small Hamming balls, not every distinct pair.
+
+*Theorem 12.* Fix $lambda,Delta>0$, $P_0>lambda/2$, and take
+$ lambda<=A<=b/(2 log b), quad H=floor(M/b^lambda), quad J=1+floor((log(A/lambda))/(log(5/4))). $
+There is one depth-five circuit of $O(M J)$ total wires with layers literal, XOR, XOR, three-input AND, XOR. Its bit $Q(x,Y)$ is linear in the table and of degree at most two in the addresses. For any pins leaving $a>=M/b^A$ address bits free let $m=min(a,H)$. Allow $h$ probes per path with
+$ p_*=m-2h>=max(m b^(-lambda/40),(sqrt(2)+Delta)sqrt(M)). $
+On every nonempty path domain $D$ for any realizing table, and for all tables $Y,Y'$ at distance at least $t_0=ceil(M/b^(P_0))$,
+$ abs(EE_(x in D) (-1)^(Q(x,Y)+Q(x,Y')))<=tau=2^(-Omega(p_*)). $
+The expectation is uniform; the two comparison tables need not realize this path. Thus if a fraction $alpha$ of all tables admit trees of agreement at least $1/2+delta$ with the circuit on the restricted cube, for $4delta^2>tau$ the list size is at least
+$ (alpha 2^M)/(sum_(i<t_0)binom(M,i)) (4delta^2-tau)/(1-tau). $
+For fixed $alpha,delta>0$ this is $2^(M-o(M))$. In particular for any fixed $A>lambda$ and $h<=m/4$, linear wires suffice to force nearly a full table of description throughout the stated range.
+
+== Two linear layers
+
+For each $sigma=lambda(5/4)^j$, $0<=j<J$, use width $v=ceil(M/b^(3sigma/4))$ at both parity layers. We will arrange that a uniform row of this map has absolute sign bias at most $b^(-lambda/16)$ on differences of weights
+$ M/b^(1.30sigma)<=w<=M/b^sigma. $
+Send each input to 64 independently uniform first positions, allowing repetition. For a fixed $w$-set of inputs, at least $16w$ draws repeat previous positions with probability at most $2^(64w)(64w/v)^(16w)$ by specifying their times. Summing over all sets up to the upper endpoint costs at most $sum_(1<=w<=M/b^sigma)(C M w^15/v^16)^w=o(1)$ since the base is at most $C b^(-3sigma)$. Fewer repeats leave at least $32w$ singleton positions. Fix such a first layer. Include each first position independently in each second gate with probability $z=b^(3sigma/2)/M<1/2$. The absolute expected sign is at most $exp(-2z w)<=exp(-2b^(0.20sigma))$. The expected number of wires is $v^2 z=O(M)$. Hoeffding's inequality for the $v$ rows beats the union bound over the indicated inputs: the ratio of $v b^(-lambda/8)$ to $(M/b^sigma)(1+sigma log b)$ tends uniformly to infinity, since it is at least $b^(sigma/4-lambda/8)/(1+sigma log b)$. Markov's inequality allows us to fix a successful map within twice the expected wire count at each scale.
+
+Put $mu=lambda/2$. Build the analogous maps on the table starting at $mu$, increasing by factors $5/4$ through the last scale at most $P_0$. A difference of weight in $[M/b^(P_0),M/b^mu]$ activates at least a third of the output rows of at least one map by the bias bound. Include the identity table literals and enough copies of each map's output list to give between $M$ and $2M$ entries per map. Repeat the combined list $R$ times for a large fixed integer $R$. For a table difference $y$ of weight $t>=t_0$, the count $g$ of active entries $L_i(y)=1$ satisfies
+$ g>=R t, quad g>=R M/3 " if " t<=M/b^mu, quad g=O(M). $
+For each address scale and entry independently sample two uniform address rows $a_(sigma i),b_(sigma i)$ of that scale with replacement. Form over the binary field
+$ Q(x,Y)=sum_(sigma,i) L_i(Y) a_(sigma i)(x)b_(sigma i)(x). $
+These are actual gates. Repeated table entries require only wires to the products; literals can skip layers. The total including the final XOR is $O(M J)$, and the output may be a group test with $L=0$.
+
+== Directions and polar kernels
+
+Before sampling products enumerate each choice of $m<=H$ address coordinates and each direction $T$ on them defined by at most $m$ homogeneous equations drawn from coordinate rows and the two address parity layers. There are at most
+$ 2^(O(H log(e M J/H)))=2^(O(H log b)) $
+possibilities by counting subsets, not ordered transcripts. Use only relevant $m$ and dimensions $p>=p_*$. Choose a scale with $M/b^(1.25sigma)<=m<=M/b^sigma$; for $m=H$ use the first scale. The excluded low weights are below $m b^(-lambda/20)$, so their number has logarithm $O(m b^(-lambda/20) log b)=o(p)$. Intersect $T$ with kernels of that many independent uniform linear equations, rounding the logarithm up and adding one. A union bound gives a choice excluding every nonzero bad vector. Fix such a subspace $E$ of dimension $d=(1-o(1))p$ before sampling products. The row law on its dual has bias at most $gamma=b^(-lambda/16)$ on every nonzero character.
+
+Fix $T,y$ and condition on products at all other scales. On $E$ the polar matrix $Z$ of the difference polynomial is a fixed alternating matrix plus $g$ independent matrices $a b^top+b a^top$ from the chosen scale. Translations change only affine terms. A character of the independent upper triangular entries, indexed by an alternating matrix $F$, takes value $(-1)^(a^top F b)$ on one summand. Its absolute mean is at most $2^(-"rank" F)+2gamma$: average in $b$, then bound the mass of the kernel in $a$ by averaging the characters of its annihilator.
+
+Put $kappa=lambda/64$. Except for at most $2^(O(d log b))$ characters, the bias is at most $2^(-kappa log b)$: factor the exceptional matrices of rank at most $ceil(2kappa log b)$ through that dimension. For a fixed $j$-space $S$ in $E$ the condition $Z S=0$ imposes $N'=d j-j(j+1)/2$ independent equations on alternating matrices, in a basis beginning with $S$. Expanding the zero indicator of just those equations as the average of their characters gives
+$ Pr[Z S=0]<=2^(-N'+O(d log b))+2^(-kappa g log b). $
+If the kernel has dimension at least $s>=j$, an independent uniform $j$-space lies inside it with probability at least $c 2^(-(d-s)j)$ by multiplying $(2^s-2^i)/(2^d-2^i)$ over $0<=i<j$ and using $product_(i>=1)(1-2^(-i))>0$. Choose
+$ s=ceil(max(d/2,(sqrt(2)+Delta/2)sqrt(M))), quad j=min(s,floor((kappa g log b)/(2d))). $
+Eventually $1<=j<=s<d$, since $g>=Omega(M/b^mu)$ and $d<=H$. As $d j<=kappa g log b/2$, we get
+$ Pr[dim ker Z>=s]<=O(1) 2^(-s j+j(j+1)/2+O(d log b)). $
+For $j=s$ the saving is at least $(sqrt(2)+Delta/2)^2 M/2-o(M)$ bits, beating all $2^M$ differences and all directions. Otherwise $j>=kappa g log b/(4d)$ and the saving is at least $kappa g log b/32$ even after counting directions since $H=o(g)$. Below weight $M/b^mu$ this beats $2^M$ choices. Above it use $binom(M,t)<=2^((mu log b+log e)t)$ and take $R>64(mu+1)/kappa$. The sum of failure probabilities tends to zero. Fix successful products.
+
+== All paths and the converse price
+
+The polar rank is now $Omega(p_*)$. On each translate of $E$ the squared sign bias equals the mean over directions of the mean derivative sign. The inner mean vanishes outside the polar kernel, so absolute bias is at most two to minus half the rank. No union over translation values is needed. Fix a realizing table and path. Slice by assigning all but any $m$ free bits. Pure table gates are constant. An address literal or parity costs one equation. Refine each product answer by _both_ address factors, including on a zero branch. Their values force the path by induction. Nonempty pieces are affine of directions $T$ as counted above. Partition each into translates of the chosen $E$ and average, using $Q(x,Y)+Q(x,Y')=Q(x,Y+Y')$.
+
+Every successful tree has a positive-mass leaf of conditional agreement at least $1/2+delta$. Among tables using a given such description greedily retain tables at distance at least $t_0$, deleting at most $sum_(i<t_0)binom(M,i)$ per choice. If $z$ remain, their sum of signs on this common domain has squared norm at most $z+tau z(z-1)$ and inner product at least $2delta z$ with the prediction. Cauchy–Schwarz proves the list bound. Counting only full prediction functions instead costs at most another $2^(o(M))$ factor: each gate below the output has at most two address functions as the realizing table varies, and the intersection of at most $h$ signed gate conditions ignores order. #h(1fr) $square$
+
+*Sharp wire price.* Under $L<=(1-eta)M ln 2$ the order $M J$ is necessary to force lists of size $2^(M-o(M))$ for every such restriction with a probe allowance of $floor(m/4)$, in the range $M/b^A$ above a sufficiently large constant times $sqrt(M)$. Indeed take $r=lambda log b dot 4^i<=A log b$ for $i>=0$, $a=ceil(M/2^r)$ and $l=2^(r/3)$. The $J'=1+floor(log(A/lambda)/2)$ bands $[l,l^4)$ are disjoint. If $W<=c M J'$, at some scale the bottom occurrences into medium $U$ plus outputs of medium $V$ to $P$ number at most $c M$. Split all gates in $U,V$ of degree at least $l^4$ as in Section 6. Their number is at most $c M J'/l^4=o(a)$, within the allowance since $m$ and $a$ differ by at most two here.
+
+Use the auxiliary bottom occurrences described in Section 8. For each surviving occurrence into medium $U$ touching a free bit, pin such a bit to kill it, using at most $f_* c M$ pins. While any remaining unpinned bit touches at least $D_b=b^(lambda/6)$ surviving occurrences, assign it to kill at least half of those. This takes at most $2 f_* W/D_b=o(M)$ more pins. The choices ignore the table. For sufficiently small $c$ there remain enough coordinates to leave exactly $a$ free. There are at most $a D_b$ live occurrences. The successive splits of Section 6 give an exact log list count at most
+$ L+O(a+a D_b l^2)+K c M, $
+where $K$ is the local cost of Section 4. Light gates cost a factor at most $l$ in each layer, including direct skips; medium $V$ is paid once in full. Since $a D_b l^2=O(M b^(-lambda/6))$, this is at most $(1-eta/2)M ln 2$ for small enough $c$. This converse uses arbitrary coordinate restrictions, not necessarily balanced free rows. For $a>=M^epsilon$ with fixed $1/2<epsilon<1$ the resulting sharp price is $Theta(M log b)$. With no probes, the necessity of the leading threshold $sqrt(2M)$ for quadratic signs also follows from counting: on $a$ bits there are at most $2^(1+a+binom(a,2))$ such signs. None of these obstructions rules out a target-specific proof for unrestricted depth-five lookup.
+
 #heading(numbering: none)[Formal proof coverage]
 
-Lean verification is partial. Import `SelectiveLookup`. In that namespace, `parityCollision_le` proves the doubled-draw bound for nonidentical row laws. `tableSign_sum` and `pathEvenMoment_le` prove the character cancellation and even-moment comparison. `partitionCorrelation_le` bounds the mean absolute correlation of an actual table-dependent partition by the row moment, the size of the fixed path list and the maximum selected count. `partitionCorrelation_le_budget` carries this through the exponential tangent and radial comparison for given positive row scales and tilt. `stationary_budget` computes the budget and bounds it by half the radial derivative under the stationarity equations. Existence of the optimizer, the matching code, exposure and pruning, gate descriptions, scale tradeoffs, asymptotic circuit theorems and the depth-six obstruction are not yet formalized.
+Lean verification is partial. Import `SelectiveLookup`. In that namespace, `parityCollision_le` proves the doubled-draw bound for nonidentical row laws. `tableSign_sum` and `pathEvenMoment_le` prove the character cancellation and even-moment comparison. `partitionCorrelation_le` bounds the mean absolute correlation of an actual table-dependent partition by the row moment, the size of the fixed path list and the maximum selected count. `partitionCorrelation_le_budget` carries this through the exponential tangent and radial comparison for given positive row scales and tilt. `stationary_budget` computes the budget and bounds it by half the radial derivative under the stationarity equations. `fiberEvenMoment_le`, `tableMean_selectedFibers_le` and `fiberPartitionCorrelation_le_budget` allow an additional table-selected fiber with no image-size cost. For Theorem 8, `fiberCharacter_odd` and `fiberCharacter_parseval` handle repetitions and orthogonality. `weightedFiber_normalized_le` assumes the inverse-weight atom bound. `selectedFiber_correlation_sq_le` proves the weighted correlation reduction for table-dependent partitions with fixed advice and pinned exterior rows. The optimizer, matching code, exposure, pruning, circuit descriptions, asymptotic implications, common weight construction, probe protocols, affine covering and description obstructions are not yet formalized.
 
 #heading(numbering: none)[References]
 #show link: underline
@@ -360,6 +620,16 @@ Lean verification is partial. Import `SelectiveLookup`. In that namespace, `pari
 \[CSS\] R. Chen, R. Santhanam and S. Srinivasan. #link("https://doi.org/10.4086/toc.2018.v014a009")[Average-case lower bounds and satisfiability algorithms for small threshold circuits]. Theory of Computing 14 (2018), article 9, 1–55.
 
 \[K\] H. Klauck. #link("https://arxiv.org/abs/cs/0111062")[One-way communication complexity and the Nečiporuk lower bound on formula size]. arXiv:cs/0111062, 2001.
+
+\[ER\] P. Erdős and R. Rado. #link("https://doi.org/10.1112/jlms/s1-35.1.85")[Intersection theorems for systems of sets]. Journal of the London Mathematical Society 35 (1960), 85–90.
+
+\[GHLPY\] S. Garg, S. He, Y. Li, P. A. Papakonstantinou and X. Yang. #link("https://doi.org/10.4230/LIPIcs.CCC.2026.41")[Systematic data structure lower bounds via the query-with-sketch model]. CCC 2026, article 41.
+
+\[JPV\] M. Junge, C. Palazuelos and I. Villanueva. #link("https://arxiv.org/abs/1706.02653")[Classical vs. quantum communication in XOR games]. See equation (2.7) and Lemma 2.1.
+
+\[MNSW\] P. B. Miltersen, N. Nisan, S. Safra and A. Wigderson. #link("https://www.brics.dk/RS/94/41/BRICS-RS-94-41.pdf")[On data structures and asymmetric communication complexity]. BRICS RS-94-41, 1994.
+
+\[PTW\] R. Panigrahy, K. Talwar and U. Wieder. #link("https://arxiv.org/abs/1005.0418")[Lower bounds on near neighbor search via metric expansion]. arXiv:1005.0418, 2010.
 
 \[PL\] _Sharp bottom-wire bounds for lookup sums in prime-power circuits._ Companion manuscript.
 ]

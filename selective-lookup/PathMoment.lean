@@ -101,6 +101,37 @@ theorem pathEvenMoment_le (p : I → A → ℝ) (hp : ∀ i a, 0 ≤ p i a)
   simp only [hq.pow_abs, prod_pow]
   simpa only [pathValue_one] using pathMoment_le_one p hp t ht q
 
+/-- Partitioning the coefficient support into fibers costs nothing in the
+sum of positive even moments, even when different draws repeat addresses. -/
+theorem fiberEvenMoment_le {V : Type*} [Fintype V] (p : I → A → ℝ)
+    (hp : ∀ i a, 0 ≤ p i a) (t : (I → A) → ℝ) (ht : ∀ x, |t x| ≤ 1)
+    (tag : (I → A) → V) {q : ℕ} (hq : 0 < q) (he : Even q) :
+    (∑ v, tableMean (fun g => |pathValue p (fun x => if tag x = v then t x else 0) g| ^ q)) ≤
+      tableMean (fun g => ∏ i, |rowForm (p i) g| ^ q) := by
+  simp only [he.pow_abs, prod_pow, ← pathValue_one]
+  unfold tableMean pathValue
+  rw [← sum_div]
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  simp only [expandTableMoment]
+  rw [sum_comm]
+  refine sum_le_sum fun X _ => ?_
+  let j₀ : Fin q := ⟨0, hq⟩
+  rw [sum_eq_single_of_mem (tag (X j₀)) (mem_univ _)]
+  · refine mul_le_mul_of_nonneg_right ?_ ?_
+    · refine (le_abs_self _).trans ?_
+      rw [abs_prod]
+      refine prod_le_prod₀ (fun _ _ => abs_nonneg _) fun j _ => ?_
+      have h : 0 ≤ ∏ i, p i (X j i) := prod_nonneg fun i _ => hp i _
+      rw [abs_mul, abs_of_nonneg h]
+      apply mul_le_mul_of_nonneg_left _ h
+      split
+      · exact ht _
+      · simp
+    · rw [tableSign_sum (fun z : Fin q × I => X z.1 z.2)]
+      split <;> positivity
+  · intro v _ hv
+    rw [prod_eq_zero (mem_univ j₀) (by simp [Ne.symm hv]), zero_mul]
+
 end
 
 end SelectiveLookup
