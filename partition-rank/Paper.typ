@@ -9,7 +9,7 @@
 
 Daniel Berlin \ 26 December 2026]
 
-*Abstract.* Let $T$ be an order-$d$ array over any field. Suppose its restriction to every product of pairwise disjoint coordinate sets has partition rank at most $r$. Then its entries on tuples of distinct labels agree with a single array of partition rank at most $C_d r$. The constant depends only on the order, not on the field or the side lengths. More generally, one can prescribe the pairs of slots on which equality is forbidden by an arbitrary graph. This proves the case of #link("https://arxiv.org/html/2207.08030v3#S11.Thmtheorem7")[Karam’s Conjecture 11.7] in which all bipartitions are allowed. For ordinary tensor rank the conjecture is false, already in order four over every field. For a fixed number $k$ of disjoint pairs of overlapping alphabets, suppose the two private sides give an invertible $r$-by-$r$ slice at the private labels of all pairs, and the disjoint tensor rank is $r$. The maximum essential tensor rank then has leading term $r (frac(log_2 r, 2k))^k$, also when replaced by projected border rank.#footnote[Expected sources: #link("https://github.com/dberlin/random-agent-research/tree/main/partition-rank")[github.com/dberlin/random-agent-research/partition-rank].]
+*Abstract.* Let $T$ be an order-$d$ array over any field, $d>=2$. Suppose its restriction to every product of pairwise disjoint coordinate sets has partition rank at most $r$. Then its entries on tuples of distinct labels agree with a single array of partition rank at most $C_d r$. The constant depends only on the order, not on the field or the side lengths. More generally, one can prescribe the pairs of slots on which equality is forbidden by an arbitrary graph. This proves the case of #link("https://arxiv.org/html/2207.08030v3#S11.Thmtheorem7")[Karam’s Conjecture 11.7] for the family of all bipartitions. For ordinary tensor rank the conjecture is false, already in order four over every field. In fact, for every sufficiently large integer $r$, one missing diagonal allows disjoint rank exactly $r$ and projected border rank at least $r^(1+1\/7000)$. In contrast, for a fixed number $k>=1$ of disjoint pairs of overlapping alphabets, suppose the two private sides give an invertible $r$-by-$r$ slice at the private labels of all pairs, and the disjoint tensor rank is $r$. The maximum essential tensor rank then has leading term $r (frac(log_2 r, 2k))^k$, also when replaced by projected border rank.#footnote[Expected sources: #link("https://github.com/dberlin/random-agent-research/tree/main/partition-rank")[github.com/dberlin/random-agent-research/partition-rank].]
 
 The main issue is that the decompositions seen on different boxes can use different cuts and factors. A selector records the inequality on one edge. We remove that edge, construct a completion in one higher order, and recover the target on a diagonal. The diagonal of a low partition-rank array need not have low partition rank. The vanishing forced by the selector is what makes recovery possible.
 
@@ -402,11 +402,147 @@ using $t=log(1/p_x)$. Some orientation meets that bound. Adding the three main c
 
 Finally $W_k (L)<=sum_(a=0)^k binom(k,a)3^(k-a)(L/(2a))^a$, with the last factor interpreted as one at $a=0$. Indeed the maximum of $t(L-t)^a$ occurs at $L/(a+1)$, so half the maximization sends the monomial $(L/(2a))^a$ to $(L/(2(a+1)))^(a+1)$. Bounding the maximum term by term and using Pascal’s identity proves the display and hence the theorem.
 
-*Acknowledgments.* PartitionCore and the focused partition-rank investigation independently found the graph argument. The latter also supplied the selector and finite-field proofs. The PureWords investigation suggested the commuting local operators. The focused investigation found the conflicting flattenings and the swap construction. Independent internal review supplied the two private labels for exact ranks and the entropy argument for one pair.
+= A polynomial gap with one missing diagonal
+
+Without the full-rank anchor, even a single pair of overlapping label sets gives a power loss. It combines the alternating matrix with a scalar filter on the number of matching letters, motivated by the #link("https://drops.dagstuhl.de/storage/00lipics/lipics-vol300-ccc2024/LIPIcs.CCC.2024.12/LIPIcs.CCC.2024.12.pdf#page=4")[parity argument of Hrubeš in §4, Lemmas 6–7 and Theorem 9]. The key for ordinary tensor rank is to decompose the filter on each disjoint box so that *each summand separately* permits a common eigenbasis.
+
+Write $D(U)$ for the maximum ordinary tensor rank over $F$ on disjoint boxes and $E(U)$ for the least ordinary tensor rank over $F$ of a completion. Write $B(U)$ for the least $b$ such that the specified entries lie in the Zariski closure, over an algebraic closure of $F$, of the projections of sums of $b$ pure words to those entries. Thus $B(U)<=E(U)$. A pure word is a product of one vector per slot. A disjoint box has pairwise disjoint label sets, and the specified entries are the tuples of distinct labels.
+
+*Theorem (one missing diagonal).* For every field $F$ and every integer $r>=2^(20000000)$ there is an order-four array $U$ over $F$ with
+$ D(U)=r, quad E(U)>=B(U)>=r^(1+1\/7000). $
+Only the first two slots share labels. The result holds in every order at least four. Thus even at fixed order four no fixed power of $1+log r$ repairs the linear bound of #link("https://arxiv.org/pdf/2207.08030v3#page=58")[Conjecture 11.7] for ordinary tensor rank, since $r^(1\/7000)$ grows faster than every such power.
+
+== Operators and the missing blocks
+
+Take $q=2^a$ for an integer $a>=1$, $h=q-1$ and $k=2q-1=2h+1$. Both first slots use words $S,T in G^k$. Put $n=abs(G)$ and choose the alphabet, a prime $p$, a phase offset $c$ and a counting constant $C$ as follows:
+$ (G,p,c,C) = cases(
+  (bb(F)_2^8, 2, 0, 2 sqrt(2)) & "in characteristic different from two,",
+  (bb(F)_3^6, 3, h, 2 sqrt(25\/6)) & "in characteristic two."
+) $
+Throughout this section logarithms have base two. The last two slots are separately tagged private matrix indices. Only equality of the *whole words* is forbidden. The letters are internal to the labels. Write $b_j=bb(1)_(S_j=T_j)$ and let $s=sum_j b_j$ as an integer. We will use a symmetric multilinear polynomial $f(b)$ over $F$ of degree at most $h$ such that
+$ f(1,dots,1)!=0, quad S!=T " and " f(b)!=0 quad ==> quad s-c in p bb(Z). $
+
+Let $omega$ be a primitive $p$th root of unity in an algebraic closure and $K=F(omega)$. Here $e=[K:F]<=2$: use $-1$ for $p=2$ and a root of $x^2+x+1$ for $p=3$ in characteristic two. On a basis indexed modulo $p$ put $Z e_x=omega^x e_x$ and $X e_x=e_(x+1)$. Thus $Z X=omega X Z$. Use one copy of this space at each site $(j,g) in [k] times G$, taking their tensor product of dimension $M=p^(k n)$. A subscript on an operator indicates its site; it acts by the identity elsewhere. Put
+$ A_S=(product_(g in G) Z_(1,g)^(-c)) product_(j=1)^k Z_(j,S_j), quad B_T=product_(j=1)^k X_(j,T_j). $
+Each family commutes internally. Every match contributes one factor of $omega$, and the fixed operators at position one contribute $omega^(-c)$ exactly once. Hence
+$ A_S B_T=omega^(s-c) B_T A_S. $
+In particular $k-c$ is not divisible by $p$: it is odd for $p=2$ and equals $q$ for $p=3$.
+
+For $S!=T$ form the private matrix $V_(S,T)=f(b) A_S B_T$ over $K$. Fix an $F$-basis of $K$ and write $rho(z)$ for the $e$-by-$e$ matrix of multiplication by $z$ in this basis. Replace each entry of $V_(S,T)$ by its multiplication matrix and take $m>=1$ diagonal copies of the result, with zeros between copies. This defines $U$ over $F$ with private sides of size $m e M$. Missing blocks can be filled arbitrarily; they are not prescribed zeros.
+
+*Lower bound.* Over $K$ form the matrix $H$ with rows $(S,u)$, columns $(T,v)$ and blocks $V_(S,T)-V_(T,S)$ for $S!=T$, zero otherwise. There is no transpose of the private indices. Abbreviate $f(b)$ by $f_(S,T)$ also on equal words. By symmetry and the commutation condition off the diagonal,
+$ H=[f_(S,T) A_S B_T]_(S,T)-[f_(S,T) B_S A_T]_(S,T)-Delta, $
+$ Delta=op("diag")_S ((1-omega^(-(k-c))) f_(S,S) A_S B_S). $
+Indeed the last matrix subtracts exactly the difference on equal words, and is invertible. The scalar matrix $[f_(S,T)]$ has rank at most $L_0=2^k n^h$: each monomial tests equality on at most $h$ letters, a sum of at most $n^h$ outer products obtained by fixing their common values. Each of the first two matrices therefore has rank at most $M L_0$, by tensoring the scalar matrix with $I_M$ and multiplying block rows and columns by the indicated operators. Consequently $H$ has rank at least $M(n^k-2 L_0)$.
+
+The same subtraction and flattening on $U$ gives, up to permutations, $m$ diagonal copies of $H$ with entries replaced by multiplication matrices. Replacement multiplies matrix rank by $e$: this is the same linear map viewed over $F$, and its image has $F$-dimension $e$ times its $K$-dimension. The resulting rank over $F$ is unchanged over the algebraic closure by the minor criterion.
+
+A pure word $a(S)b(T)c'(u)d(v)$ gives the difference of the outer products with factors $a(S)c'(u), b(T)d(v)$ and $b(S)c'(u), a(T)d(v)$, respectively. This has rank at most two and zero equal-word blocks, also in characteristic two. The map is linear on specified entries alone. Its minors of size $2l+1$ vanish on projections of sums of $l$ pure words over the algebraic closure and hence on their closure. We obtain
+$ B(U)>=frac(m e M,2)(n^k-2 L_0)>=frac(m e M n^k,4), $
+since $2 L_0\/n^k=(2\/sqrt(n))^(k+1)<=1\/2$.
+
+== Reducing a disjoint box to fewer letters
+
+Fix arbitrary disjoint $P,Q subset.eq G^k$. It suffices to bound the cost on $P times Q$ with both private sides full, since restriction of vectors cannot increase rank. Call an outer product $a(S)b(T)$ over $K$ a rectangle. We seek a sum of rectangles equal to $f_(S,T)$ on this box, each supported only where $s-c in p bb(Z)$.
+
+For one such rectangle all the $A_S$ on its row support and $B_T$ on its column support commute together. Each is killed by the split polynomial $x^p-1$ with distinct roots, since the characteristic does not divide $p$. Splitting into eigenspaces successively works because the other operators preserve each eigenspace. With joint basis columns $w_j$, dual rows $w_j^*$ and eigenvalues $alpha_j (S), beta_j (T)$ we get
+$ a(S)b(T)(A_S B_T)_(u v)=sum_(j=1)^M a(S)alpha_j (S)b(T)beta_j (T)w_j (u)w_j^* (v), $
+with the word factors extended by zero off their supports. Thus each rectangle costs at most $M$ pure words over $K$.
+
+For descent, expand just the first two factors of a pure word $a(S)b(T)y(u)z(v)$ in the chosen basis $eta_1,dots,eta_e$ of $K$ over $F$. For basis indices $i,j$ the two coefficient functions are over $F$ and the remaining private matrix has blocks
+$ rho(y(u)) rho(eta_i eta_j) rho(z(v)). $
+Stacking the first matrices vertically and the last horizontally factors this matrix through $F^e$. It costs at most $e$ private outer products. Thus each word costs at most $e^3$ words over $F$ before repetition, and $m e^3$ afterwards.
+
+*The hybrid identity.* Split each letter into first and last halves of equal length and put $W_j=(T_j^"first",S_j^"last")$. Extend $Phi=bb(1)_P$ multilinearly from tuples of letter point masses $e_g$. Write
+$ D_j=e_(S_j)-e_(W_j), quad J_j=e_(T_j)-e_(W_j). $
+Expanding $Phi(W)$ first using $e_(S_j)-D_j$ and then using $e_(T_j)-J_j$ gives on $P times Q$
+$ 1=Phi(S)-Phi(T)=sum_(emptyset!=I subset.eq [k]) (-1)^(abs(I)+1)
+  (Phi(D_I,e_(S_(I^c)))-Phi(J_I,e_(T_(I^c)))). $
+The arguments indicate which vector to insert at each original position. For $i=abs(I)$ the first evaluation is a sum of at most $n^(i\/2)$ rectangles: fix the first halves of $T$ on $I$ by a column indicator, leaving a function only of $S$. If any fixed half agrees with the corresponding half of $S$, its difference vector vanishes. The second evaluation uses instead a row indicator fixing the last halves of $S$ on $I$, at the same cost. Thus each rectangle forces all $i$ letters on $I$ to mismatch. Neither side of the box needs to be a product over letters.
+
+Multiply this identity by the filter. In each term substitute $b_j=0$ on $I$ and decompose the resulting function of the remaining $L=k-i$ bits. Products of rectangles are rectangles, by multiplying row factors and column factors separately. We now prove in both characteristics that the total number of rectangles, each with the required residue on its support, is at most
+$ 2 n^2 C^k n^(3k\/4). $
+
+== Characteristic different from two: matching pairs
+
+Here $n=256$. Set $z_j=1-2 b_j$ and take the formal coefficient
+$ f(b)=[x^h] frac(product_(j=1)^k (1+z_j x),1+x). $
+It is symmetric and multilinear of degree at most $h$. At all matches the coefficient is $(-1)^h sum_(j=0)^h binom(2h+1,j)=(-4)^h$, by pairing complementary subsets. With any one mismatch cancel its factor against the denominator. The remaining polynomial is $(1-x)^s(1+x)^(2h-s)$; reversing its coefficients by $x^(2h)$ times evaluation at $1\/x$ multiplies it by $(-1)^s$. Its middle coefficient therefore vanishes for odd $s$.
+
+After that cancellation the coefficient is the sum of all squarefree degree-$h$ monomials in the remaining $2h$ variables $z_j$. It lies in the span of products of $h$ pair sums $z_u+z_v$ over perfect matchings. Indeed, group the monomials in complementary pairs. Match the variables of one monomial bijectively with those of the other. Write the two variables of each pair as half their sum plus or minus half their difference. In the sum of the two monomials only terms with an even number of differences survive. Replace two differences at a time by
+$ (a-b)(c-d)=(a+d)(b+c)-(a+c)(b+d). $
+Each resulting product still pairs all the slots, and only powers of two were divided out. In particular no division by the number of matchings is needed.
+
+Further forced mismatches set the corresponding $z_j$ to one. Select a basis from the restricted matching products: at most $2^L$ suffice since they are functions on $L$ bits. For two free positions with row letters $a,b$ and column letters $x,y$ the pair sum is twice
+$ 1-bb(1)_(a=x)-bb(1)_(b=y)
+ = frac(1,n) sum_chi (1-chi(a)chi(x))(1-chi(b)chi(y))-bb(1)_(a+b=x+y). $
+Here $chi(g)=(-1)^(lambda dot g)$ runs over the $n$ sign characters. Their average at $g$ is one at zero and zero otherwise, by pairing frequencies differing in a coordinate where $g$ is nonzero. This proves the expansion, since $n$ is invertible. Each product uses at most four rectangles by fixing the two row signs, and forces two mismatches. Fixing the common sum in the last term costs $n$ rectangles, each forcing $a=x$ if and only if $b=y$. Thus the price is at most $5n$ with even support. With one free position the pair sum is twice a mismatch indicator, costing $n$ rectangles by fixing the row letter; with none it is constant.
+
+If $j$ pairs have two free positions, $L-2j$ have one, so $j>=max(0,L-h)$. A matching therefore costs at most $n^L (5\/n)^j$ rectangles, each of even total match count. Including the basis size and the hybrid half-letters, the cost for one orientation and one $I$ is at most
+$ n^(k\/2) (2 sqrt(n))^L (5\/n)^(max(0,L-h)). $
+This increases up to $L=h$ and then decreases, since the successive ratio after $h$ is $10\/sqrt(n)<1$. Summing over the two orientations and at most $2^k$ sets gives at most
+$ 2 dot 2^k n^(k\/2)(2 sqrt(n))^h <= 2 (2 sqrt(2))^k n^(3k\/4), $
+as $h<=k\/2$. This proves the claimed count in this case.
+
+== Characteristic two: grouping three exchanges
+
+Here $n=729$. Take the elementary symmetric polynomial
+$ f(b)=sum_(J subset.eq [k], abs(J)=h) product_(j in J) b_j=binom(s,h) quad "on bits". $
+In characteristic two $(1+x)^s$ is the product of $1+x^(2^j)$ over the set binary digits $j$ of $s$, by repeated squaring. Hence $binom(s,h)$ is one precisely when every set digit of $h$ occurs in $s$. As $h=q-1$ and $0<=s<=2q-1$, this gives exactly $s=h,k$. Thus the diagonal value is one and off the diagonal the required residue is $h$ modulo three. After the hybrid substitution the filter is zero for $i>q$ and otherwise is the indicator of weight $h$ on $L=h+t$ bits, where $t=q-i$ and $0<=t<=h$.
+
+*Three letters.* We first express the indicator of the two match patterns $000,111$ on three positions using at most $(29\/2)n^2$ rectangles, each supported on these patterns. Put $d_j=S_j-T_j$ on those positions and $chi_lambda(d)=omega^(lambda dot d)$ for $lambda in G$. Average over $lambda_1,lambda_2 in G$ with $lambda_3=-lambda_1-lambda_2$. Then
+$ frac(1,n^2) sum_(lambda_1,lambda_2) product_(j=1)^3 (1-chi_(lambda_j)(d_j))
+ =1-sum_j b_j+sum_(a<b) b_a b_b-bb(1)_(d_1=d_2=d_3). $
+Indeed $n$ is odd and the character average is the indicator of zero, by summing in a nonzero coordinate using $1+omega+omega^2=0$. Any two frequencies range freely, and the full character product tests the differences $d_1-d_3,d_2-d_3$ after averaging. Adding back the last indicator leaves the values $1,0,0,1$ at weights zero through three. This correction costs $n^2$ rectangles: fix the same pair of relative differences from the third letter on the row and column sides. They enforce equality of all three $d_j$, so either all or none match.
+
+The zero frequency tuple contributes zero. Pair every other tuple with its negative; they are distinct since the frequency group has exponent three. For one tuple fix the three row values $v_j=chi_(lambda_j)(S_j)$, giving at most $27$ row classes. The negative tuple uses exactly the same classes with values $v_j^(-1)$. On each class use a single column function, the sum of
+$ product_j (1-v_j chi_(lambda_j)(-T_j)) quad "and" quad product_j (1-v_j^(-1) chi_(lambda_j)(T_j)), $
+scaled by $1\/n^2$. Both products vanish if any letter matches. The total count including the correction is at most $27(n^2-1)\/2+n^2<=(29\/2)n^2$. The pairing is a count of classes, not division by two in the field.
+
+*Differences on a layer.* A marginal fixing some bits sums the function over all assignments to the others. For the weight-$h$ indicator, a marginal fixing $a$ ones and $b$ zeros with $a+b<t$ equals
+$ binom((q-1-a)+(t-b),q-1-a). $
+It vanishes in characteristic two. Indeed the binary criterion above says the two summands must add without a carry for the coefficient to be odd: if the digits of the lower argument are contained in the upper, subtraction needs no borrow, and conversely. In the low $log q$ digits the complement of $q-1-a$ is $a$, and $t-b<q$. Thus carry-free addition would imply $t-b<=a$, a contradiction.
+
+Write $[01]$ for the point mass at that bit pattern, and similarly for other patterns. We claim that a function supported on weight $w$ in length $L$ with all marginals fixing fewer than $t$ bits zero is a linear combination of products of $t$ disjoint factors $[01]-[10]$ and fixed single bits elsewhere, each product supported on weight $w$.
+
+Induct on the length. For $t=0$ use point masses. If $t>min(w,L-w)$, fixing all the ones or all the zeros of any pattern isolates it within the layer and gives zero. These cases include length zero. Otherwise the last-bit-one slice has weight $w-1$ on $L-1$ bits and the property for $t-1$, by fixing that last bit as well. In every product from induction there are $L-w$ zeros of which only $t-1$ are in pairs. Combine one fixed zero with the last bit to make $[01]-[10]$, recovering the old product on the last-one slice. Each lifted product has vanishing marginals fixing fewer than $t$ bits, since at least one pair is untouched and sums to zero. Subtract the lifts with their coefficients. Only the last-zero slice remains, and its shorter marginals inherit the property for $t$ by summing out the last bit. Induction on that slice and adjoining its fixed zero finish the proof.
+
+Apply this to our layer. The products are supported on that layer, so by selecting a basis from them we need at most $binom(L,h)$, the number of its points. Each has $t$ pairs and all other bits fixed to one, since each pair accounts for exactly one of the $t$ zeros.
+
+*Grouping.* In characteristic two three difference factors expand into eight patterns on six positions, each having three ones. Group them into four complementary pairs. For one pair apply the three-letter indicator to the one positions of a representative and independently to its zero positions. Their product gives the two desired patterns together with the all-zero and all-one patterns. The two extras occur four times each and cancel. Crucially, each individual rectangle used on these six positions already has match count divisible by three.
+
+Write $t=3u+v$ with $0<=v<=2$. Use $u$ groups and expand the remaining $v$ pairs in their $2^v$ orientations. A prescribed bit, either match or mismatch, costs at most $n$ rectangles by fixing the row letter. Outside the groups there are $L-6u$ prescribed bits with $h-3u$ matches. Thus every rectangle has total match count congruent to $h$ modulo three. The cost per product is at most
+$ (4(29\/2)^2)^u 2^v n^(L-2u) <= (19\/2)^t n^(L-2u), $
+since $4(29\/2)^2=841<(19\/2)^3$.
+
+Including the hybrid factor, the exponent of $n$ is
+$ i\/2+L-2u=h+q\/2-t\/6+2v\/3<=h+q\/2-t\/6+4\/3. $
+Also $binom(k,i)binom(L,h)=binom(k,h)binom(q,t)$ by choosing the $h$ positions first and then the $t$ other free positions. Summing and allowing also $t=q$ in the numerical upper bound gives at most
+$ 2 n^(4\/3+h+q\/2) binom(k,h) sum_(t=0)^q binom(q,t) ((19\/2)n^(-1\/6))^t
+ =2 n^(4\/3+h+q\/2) binom(k,h) (25\/6)^q $
+rectangles since $n^(1\/6)=3$. Now $h+q\/2=3k\/4-1\/4$, $q=(k+1)\/2$ and $binom(k,h)<=2^k$. Using $sqrt(25\/6)<=n^(11\/12)$ gives the claimed $2 n^2 (2 sqrt(25\/6))^k n^(3k\/4)$.
+
+== Every sufficiently large integer budget
+
+Set $A=C p^n n^(3\/4)$ and $R_k=64 n^2 A^k$, real numbers. The rectangle count and descent give $D(U)<=m R_k$, since $2e^3<=16$. The lower certificate gives
+$ frac(B(U),m R_k)>=frac(1,256 n^2) (frac(n^(1\/4),C))^k. $
+The square of the base on the right is $2$ or $81\/50$, respectively. Both exceed $2^(9\/13)$, since $(81\/50)^13>512$ (already $(81\/50)^3>17\/4$ and $(17\/4)^4(81\/50)>512$). Also $log A<1180$: in either case $C<8$, $n<2^10$ and $n log p<=729 log 3<729 dot 8\/5$ by $3^5<2^8$.
+
+For $r>=2^(20000000)$ take the largest allowed $k$ with $R_k<=r$ and set $m=floor(r\/R_k)$. Then $r\/2<m R_k<=r$, since $m>=1$ and $r<(m+1)R_k$. Since $k=16383$ is allowed and $26+1180 dot 16383<20000000$, we have $k>=16383$. The next allowed index is $2k+1$, so
+$ log r<log R_(2k+1)<6+20+(2k+1)1180<2400k $
+in this range. Thus
+$ frac(B(U),r)>frac(2^(9k\/26),512 n^2)>r^(1\/7000) $
+because $(9\/26-2400\/7000) k=3k\/910>29>log(512 n^2)$. This threshold works uniformly in the field.
+
+Finally adjoin scalar identity blocks one at a time to the two private sides, constant on word pairs and zero across blocks. The old array is a restriction. On each disjoint box the old presentation extends by zero and the new scalar block costs at most one pure word. Thus $D$ never decreases and increases by at most one per step. Fixing two distinct words and keeping the full private sides gives a matrix whose rank is at least the number of added blocks. This is a disjoint box, so the integer value $r$ is attained. Restriction on specified entries is linear and takes projected sums of a given length to projected sums of at most that length. By continuity it takes their closures into the corresponding closures. Hence the lower bound persists, without any tensor-rank additivity assumption.
+
+Extra slots with separate private singleton labels preserve the costs by restriction and extension by constant ones. Likewise, if a common label universe is required, extend by zero outside the original sides: restriction gives one inequality and zero extension of the factors gives the other, also on projected closures by linearity and continuity. The construction uses two private slots and gives no order-three conclusion. #h(1fr) $square$
+
+*Acknowledgments.* PartitionCore and the focused partition-rank investigation independently found the graph argument. The latter also supplied the selector and finite-field proofs. The PureWords investigation suggested the commuting local operators. The focused investigation found the conflicting flattenings and the swap construction. Independent internal review supplied the two private labels for exact ranks and the entropy argument for one pair. The focused log-rank investigation developed the polynomial separation with one missing diagonal. The cubic character filter, grouping of exchanges and quantitative refinements arose in joint work and independent internal review.
 
 = Formal coverage
 
-The negative theorem in order four is fully formalized. `PureWords.Sites.exists_cut_sites` constructs the operators and the pure presentations on each cut; `PureWords.lower` factors the invertible block diagonal through dimension $2t+2m$ from any length-$t$ off-diagonal presentation. `PureWords.disjointRank` minimizes the common length with separate factors on each box. `PureWords.essentialRank` minimizes one length with agreement at every $i!=j$. The two unrestricted private slots model disjointly tagged copies of `SiteWord n`; both sides can be left full by restriction. `PureWords.separation` proves the displayed finite inequalities, and `PureWords.counterexample` gives a violation for every field and every proposed positive real constant. The projected border extension, padding to other partitions, exact examples and anchored entropy theorem remain paper proofs.
+The order-four refutation of the linear comparison is fully formalized. `PureWords.Sites.exists_cut_sites` constructs the operators and the pure presentations on each cut; `PureWords.lower` factors the invertible block diagonal through dimension $2t+2m$ from any length-$t$ off-diagonal presentation. `PureWords.disjointRank` minimizes the common length with separate factors on each box. `PureWords.essentialRank` minimizes one length with agreement at every $i!=j$. The two unrestricted private slots model disjointly tagged copies of `SiteWord n`; both sides can be left full by restriction. `PureWords.separation` proves the displayed finite inequalities, and `PureWords.counterexample` gives a violation for every field and every proposed positive real constant. The projected border extension, padding to other partitions, exact examples, anchored entropy theorem and stronger polynomial separation remain paper proofs.
 
 The partition-rank proof in Lean is partial. `PartitionRank.GraphWitness.card_le` forces both endpoint bits on each edge to accept a witness. Saving the overwritten bits makes the encoding injective and gives the factor $4^m$, even with repeated labels on nonedges.
 
