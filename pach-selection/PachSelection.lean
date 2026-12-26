@@ -21,6 +21,7 @@ public import PachForcedRows
 public import PachOrderedGram
 public import PachHistory
 public import PachGramVolume
+public import PachRadii
 public import PachGain
 public import PachDefect
 public import PachThreshold
