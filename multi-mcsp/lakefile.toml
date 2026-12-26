@@ -18,6 +18,8 @@ roots = [
   "Reduction", "Headline", "Clone", "Selector", "Counting", "OrderedFamily", "Capacity", "Recovery",
   "OrderReversal", "Address", "Lexicode", "LabelOrder", "ParityEdges", "QueryTail", "BudgetPins",
   "TwistedLadder", "LadderConsequences", "BudgetFiber", "UnorderedGap", "UnorderedGraphTest",
+  "AdjacentReversal.Base", "AdjacentReversal.ExactGraph", "AdjacentReversal.Switching",
+  "AdjacentReversal.Counting", "AdjacentReversal.WHT", "AdjacentReversal.Assembly",
   "AdjacentReversal", "AdjacentReversalAsymptotic",
   "VertexTransport", "CopyFamily", "ShoreGraph", "CliqueGraph", "CubicReversal",
   "PrismModel", "PrismRecover", "PrismCover", "PrismDegree", "PrismConnect",
