@@ -11,7 +11,7 @@ import Mathlib.Tactic.NormNum
 @[expose] public section
 
 /-!
-# Formal Verification for Random Permutation Model Aaronson–Ambainis (`PEER33`)
+# Formal Verification for Random Permutation Model Aaronson–Ambainis
 
 This file formalizes the core algebraic, combinatorial, spectral, and analytic
 identities underlying the Aaronson–Ambainis simulation in the Random Permutation
@@ -224,7 +224,8 @@ theorem greedy_query_budget_eval {T c ε k : ℝ}
 /-! ### 8. Boolean Slice Hypergeometric Chernoff Floor -/
 
 /-- Splitting the hypergeometric Chernoff error budget evenly into two `τ / (8 * L)`
-halves yields a total error of at most `τ / 4` after multiplying by `L`. -/
+halves (where `C₀` is the truncation-threshold multiplier `a = 2 * C₀ * ξ`)
+yields a total error of at most `τ / 4` after multiplying by `L`. -/
 theorem slice_chernoff_split_le {p C₀ τ L e_tail : ℝ} (hL : 0 < L)
     (h_var : 3 / (p * (1 - p) * C₀) ≤ τ / (8 * L))
     (h_tail : e_tail ≤ τ / (8 * L)) :
