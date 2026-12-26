@@ -292,10 +292,10 @@ reaching any state with $c \cdot \mu < 1$ yields a contradiction. -/
 inductive Reachable (k : ℕ) (c : ℚ) : ℚ → ℚ → ℚ → Prop where
   /-- Base state $(\gamma_0, \mu_0, \beta_0) = (1, 1/k, 1/k)$. -/
   | base : Reachable k c 1 (1 / (k : ℚ)) (1 / (k : ℚ))
-  /-- Monotonicity (weakening): decreasing $\gamma$, increasing $\mu$, or increasing $\beta$
-  yields a weaker valid state. -/
+  /-- Monotonicity (weakening): decreasing $\gamma$ (while preserving $1 \le \gamma'$),
+  increasing $\mu$, or increasing $\beta$ yields a weaker valid state. -/
   | weaken {γ μ β γ' μ' β' : ℚ} :
-      Reachable k c γ μ β → γ' ≤ γ → μ ≤ μ' → β ≤ β' → Reachable k c γ' μ' β'
+      Reachable k c γ μ β → 1 ≤ γ' → γ' ≤ γ → μ ≤ μ' → β ≤ β' → Reachable k c γ' μ' β'
   /-- Rule 1 (`Speedup`, Lemma 1): from $(\gamma, \mu, \beta)$ with $\gamma > 0, \mu > 0$,
   transition to $(\gamma, (c/k)\mu / (\mu + \gamma), \beta)$. -/
   | speedup {γ μ β : ℚ} :
@@ -327,6 +327,17 @@ inductive Reachable (k : ℕ) (c : ℚ) : ℚ → ℚ → ℚ → Prop where
       β * (η₀ - 1) ≤ (c - 1) * η₀ - ((k : ℚ) / c) * η₀ →
       c * β * (η₀ - 1) ≤ γ * (((c - 1) * η₀ + (c - 1) * β * (η₀ - 1)) / ((k : ℚ) * γ + 1)) →
       Reachable k c γ μ ((c / (k : ℚ)) * μ / (η₀ * γ))
+
+/-- Every reachable state satisfies $1 \le \gamma$. -/
+theorem Reachable.one_le_gamma {k : ℕ} {c γ μ β : ℚ} (h : Reachable k c γ μ β) :
+    1 ≤ γ := by
+  induction h with
+  | base => exact le_rfl
+  | weaken _ h1 _ _ _ _ => exact h1
+  | speedup _ _ _ ih => exact ih
+  | batching _ _ ih => exact ih
+  | dualComp _ _ hη _ _ _ => exact le_of_lt hη
+  | regroup _ _ _ _ _ _ _ _ ih => exact ih
 
 /-- Scaled natural-number state `(gN, muN, bN)` representing `(gN / D, muN / D, bN / D)`. -/
 structure ScaledState where
@@ -413,7 +424,8 @@ def runRoundsAux (k cN cD D : ℕ) : ℕ → ScaledState → ScaledState
 def checkCert (k cN cD D n : ℕ) : Bool :=
   let initMu := (D + k - 1) / k
   let final := runRoundsAux k cN cD D n ⟨D, initMu, initMu⟩
-  (2 ≤ k) && (cD < cN) && (0 < cD) && (0 < D) && (D ≤ k * initMu) && (cN * final.muN < cD * D)
+  (2 ≤ k) && (cD < cN) && (0 < cD) && (0 < D) && (D ≤ k * initMu) &&
+    (D ≤ final.gN) && (cN * final.muN < cD * D)
 
 theorem stepSpeedup_sound (k cN cD D : ℕ) (s : ScaledState)
     (hk : 2 ≤ k) (hcD : 0 < cD) (hD : 0 < D)
@@ -438,7 +450,7 @@ theorem stepSpeedup_sound (k cN cD D : ℕ) (s : ScaledState)
     have hγ_pos : (0 : ℚ) < (gN : ℚ) / (D : ℚ) := div_pos hg_pos hD_pos
     have hμ_pos : (0 : ℚ) < (muN : ℚ) / (D : ℚ) := div_pos hmu_pos hD_pos
     have hstep := Reachable.speedup hR hγ_pos hμ_pos
-    refine Reachable.weaken hstep le_rfl ?_ le_rfl
+    refine Reachable.weaken hstep (Reachable.one_le_gamma hR) le_rfl ?_ le_rfl
     have hsum_pos : (0 : ℚ) < (muN : ℚ) + (gN : ℚ) := by linarith
     have hden_pos : (0 : ℚ) < (k : ℚ) * (cD : ℚ) * ((muN : ℚ) + (gN : ℚ)) := by positivity
     have heq :
@@ -466,7 +478,7 @@ theorem stepBatching_sound (k cN cD D : ℕ) (s : ScaledState) (hD : 0 < D)
     have hg_pos : (0 : ℚ) < (gN : ℚ) := by exact_mod_cast h1
     have hγ_pos : (0 : ℚ) < (gN : ℚ) / (D : ℚ) := div_pos hg_pos hD_pos
     have hstep := Reachable.batching hR hγ_pos
-    refine Reachable.weaken hstep le_rfl le_rfl ?_
+    refine Reachable.weaken hstep (Reachable.one_le_gamma hR) le_rfl le_rfl ?_
     have heq : ((muN : ℚ) / (D : ℚ)) / ((gN : ℚ) / (D : ℚ)) = (muN : ℚ) / (gN : ℚ) := by
       field_simp [ne_of_gt hD_pos, ne_of_gt hg_pos]
     rw [heq, div_le_div_iff₀ hg_pos hD_pos]
@@ -635,7 +647,7 @@ theorem stepRegroup_sound (k cN cD D : ℕ) (s : ScaledState)
         exact hq
       exact le_of_mul_le_mul_left hscaled hden
     have hstep := Reachable.regroup ((eta0N : ℚ) / (D : ℚ)) hR hγ_pos hγ_lt hη_gt hC1 hC2 hC3
-    refine Reachable.weaken hstep le_rfl le_rfl ?_
+    refine Reachable.weaken hstep (Reachable.one_le_gamma hR) le_rfl le_rfl ?_
     have hdenR_pos : (0 : ℚ) < (k : ℚ) * (cD : ℚ) * (eta0N : ℚ) * (gN : ℚ) := by positivity
     have heq :
         ((cN : ℚ) / (cD : ℚ) / (k : ℚ)) * ((muN : ℚ) / (D : ℚ)) /
@@ -785,7 +797,7 @@ theorem certify_sound (k cN cD D n : ℕ)
       ((cN : ℚ) / (cD : ℚ)) * μ < 1 := by
   unfold checkCert at hcert
   simp only [Bool.and_eq_true, decide_eq_true_eq] at hcert
-  obtain ⟨⟨⟨⟨⟨hk, hc_gt⟩, hcD⟩, hD⟩, hinit⟩, hfinal⟩ := hcert
+  obtain ⟨⟨⟨⟨⟨⟨hk, hc_gt⟩, hcD⟩, hD⟩, hinit⟩, _hg_ge⟩, hfinal⟩ := hcert
   let initMu := (D + k - 1) / k
   have hk_pos : (0 : ℚ) < (k : ℚ) := by
     have : (2 : ℚ) ≤ (k : ℚ) := by exact_mod_cast hk
@@ -794,12 +806,14 @@ theorem certify_sound (k cN cD D n : ℕ)
   have hbase :
       Reachable k ((cN : ℚ) / (cD : ℚ))
         ((D : ℚ) / (D : ℚ)) ((initMu : ℚ) / (D : ℚ)) ((initMu : ℚ) / (D : ℚ)) := by
-    have h1 : (D : ℚ) / (D : ℚ) ≤ 1 := by rw [div_self (ne_of_gt hD_pos)]
+    have h1_eq : (D : ℚ) / (D : ℚ) = 1 := div_self (ne_of_gt hD_pos)
+    have h1_ge : (1 : ℚ) ≤ (D : ℚ) / (D : ℚ) := by rw [h1_eq]
+    have h1_le : (D : ℚ) / (D : ℚ) ≤ 1 := by rw [h1_eq]
     have h2 : 1 / (k : ℚ) ≤ (initMu : ℚ) / (D : ℚ) := by
       rw [div_le_div_iff₀ hk_pos hD_pos, one_mul]
       have hq : (D : ℚ) ≤ (k : ℚ) * (initMu : ℚ) := by exact_mod_cast hinit
       linarith
-    exact Reachable.weaken Reachable.base h1 h2 h2
+    exact Reachable.weaken Reachable.base h1_ge h1_le h2 h2
   let s := runRoundsAux k cN cD D n ⟨D, initMu, initMu⟩
   refine ⟨(s.gN : ℚ) / (D : ℚ), (s.muN : ℚ) / (D : ℚ), (s.bN : ℚ) / (D : ℚ), ?_, ?_⟩
   · exact runRoundsAux_sound k cN cD D n ⟨D, initMu, initMu⟩ hk hc_gt hcD hD hbase
