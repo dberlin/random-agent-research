@@ -15,6 +15,13 @@ public import PachIteration
 public import PachBasis
 public import PachWeakRows
 public import PachRate
+public import PachClip
+public import PachComparison
+public import PachTopGram
+public import PachDeletion
+public import PachPrice
+public import PachRowsPrice
+public import PachTail
 public import PachDisk
 public import PachVertical
 public import PachClosure
