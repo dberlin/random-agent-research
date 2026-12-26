@@ -35,7 +35,7 @@
 
 #v(0.5em)
 
-*Abstract.* We prove unconditional deterministic time-space lower bounds for quantified Boolean satisfiability $Sigma_k SAT$ at every level $k >= 2$ of the polynomial-time hierarchy, strictly surpassing the classical alternation-trading barrier $c_0^((k))$ (the unique root in $(k, k+1)$ of the Buss–Williams cubic $C_k (c) = c^3 - k c^2 - 2 k c + k^2 = 0$) for every $k >= 2$. Lifting the OR-hiding, input-removal, and batching paradigm of `anthropics/crypto-notes` Note `000163` ($k=1$) to arbitrary alternation depth $k >= 2$, we first establish a closed-form all-$k$ quintic threshold (*Theorem 1*): letting $c_1^((k))$ be the unique real root in $(k, k+1)$ of
+*Abstract.* We prove unconditional deterministic time-space lower bounds for quantified Boolean satisfiability $Sigma_k SAT$ at every level $k >= 2$ of the polynomial-time hierarchy, strictly surpassing both previously published $Sigma_k SAT$ deterministic time-space bounds and the natural $k$-alternation generalization $c_0^((k))$ of the Buss–Williams cubic (the unique root in $(k, k+1)$ of $C_k (c) = c^3 - k c^2 - 2 k c + k^2 = 0$) for every $k >= 2$. Lifting the OR-hiding, input-removal, and batching paradigm of `anthropics/crypto-notes` Note `000163` ($k=1$) to arbitrary alternation depth $k >= 2$, we first establish a closed-form all-$k$ quintic threshold (*Theorem 1*): letting $c_1^((k))$ be the unique real root in $(k, k+1)$ of
 $ P_k (c) = c^5 - (k+1) c^4 - k c^3 + k(k+1) c^2 + k^2 c - k^3 = 0, $
 for every integer $k >= 2$ and every $c < c_1^((k))$, there exists $epsilon > 0$ such that no deterministic random-access machine decides $Sigma_k SAT$ ($3$-$CNF$ matrix for odd $k$, $3$-$DNF$ matrix for even $k$) in simultaneous time $n^c$ and space $n^epsilon$. We give a two-line proof that $c_1^((k)) > c_0^((k))$ for every $k >= 2$ and explain the structural dichotomy between $k = 1$ (where the stall quadratic attains its minimum at an interior vertex, giving $1.90321193 < 1.90516617$) and all $k >= 2$ (where the vertex lies past the right endpoint $c\/k - 1\/c$, so the quintic $P_k (c) = 0$ is exact). Second, by incorporating generalized regrouping with an explicit totality quantifier-flip and exact batching side conditions (*Theorem 2*), we lift the unconditional lower bounds strictly higher to $c < 2.94358320$ for $Sigma_2 SAT$ ($+0.04037$ over $c_0^((2)) = 2.90321193$), $c < 3.96200272$ for $Sigma_3 SAT$ ($+0.01918$), $c < 4.97185326$ for $Sigma_4 SAT$ ($+0.00946$), and $c < 5.97870491$ for $Sigma_5 SAT$ ($+0.00526$). All algebraic inequalities, the all-$k$ quintic comparison, the stall-quadratic analysis, and the finite-round regrouping certificates for $k in \{2, 3, 4, 5\}$ are formalized in Lean 4.36 (`SigmaKSat.lean`).
 
@@ -43,9 +43,9 @@ for every integer $k >= 2$ and every $c < c_1^((k))$, there exists $epsilon > 0$
 
 Proving unconditional time-space lower bounds for natural complete problems in the polynomial-time hierarchy is one of the few arenas in complexity theory where superlinear deterministic time lower bounds are known on general random-access machines (RAMs). Building on indirect diagonalization and alternation-trading proofs introduced by Fortnow and van Melkebeek \[FvM00\] and Fortnow, Lipton, van Melkebeek, and Viglas \[FLvMV05\], a sequence of works pushed deterministic subpolynomial-space lower bounds for $SAT$ ($k = 1$) from the golden ratio $phi approx 1.618$ up to Williams's constant $2 cos(pi\/7) approx 1.80193774$ \[Wil06, Wil08\], the largest root of $C_1 (c) = c^3 - c^2 - 2c + 1 = 0$.
 
-*Prior art and the Buss–Williams barrier.* In their landmark paper _Limits on Alternation-Trading Proofs for Time-Space Lower Bounds_ \[BW12, BW15\], Buss and Williams formally characterized the exact power of standard alternation-trading proof systems (speedup and slowdown rules applied to alternating time-space classes without modifying the input). For $SAT$ ($k=1$) in simultaneous deterministic time $n^c$ and subpolynomial space $n^epsilon$, they proved Williams's conjecture that $c_0^((1)) = 2 cos(pi\/7) approx 1.80193774$ is the absolute barrier for unmodified-input alternation-trading proofs. For higher levels $Sigma_k SAT$ ($k >= 2$), Fortnow, Lipton, van Melkebeek, and Viglas \[FLvMV05\] and Williams \[Wil06, Wil08\] extended alternation-trading arguments across $k$ quantifier blocks (while Diehl and van Melkebeek \[DvM06\] established $c < k$ even for bounded-error randomized RAMs). In the deterministic small-space regime, the natural $k$-alternation analogue of the Buss–Williams cubic is
+*Prior art and the Buss–Williams cubic.* In their landmark paper _Limits on Alternation-Trading Proofs for Time-Space Lower Bounds_ \[BW12, BW15\], Buss and Williams formally characterized the exact power of standard unmodified-input alternation-trading proof systems (speedup and slowdown rules applied to alternating time-space classes without modifying the input). For $SAT$ ($k=1$) in simultaneous deterministic time $n^c$ and subpolynomial space $n^epsilon$, they proved Williams's conjecture that $c_0^((1)) = 2 cos(pi\/7) approx 1.80193774$—the largest root of $C_1 (c) = c^3 - c^2 - 2c + 1 = 0$—is the exact limit of unmodified-input alternation-trading proofs. For higher levels $Sigma_k SAT$ ($k >= 2$), Fortnow, Lipton, van Melkebeek, and Viglas \[FLvMV05\], Williams \[Wil06, Wil08\], and van Melkebeek's survey \[vM07\] established deterministic time-space lower bounds via indirect diagonalization and alternation trading, while Diehl and van Melkebeek \[DvM06\] proved $c < k$ even for bounded-error randomized RAMs. Although Buss and Williams \[BW12, BW15\] proved their impossibility limit specifically for $k = 1$ (and did not establish a matching impossibility barrier for $k >= 2$), the natural $k$-alternation generalization of the $k = 1$ Buss–Williams cubic is
 $ C_k (c) = c^3 - k c^2 - 2 k c + k^2 = (c - k)(c^2 - k) - k c = 0, $
-whose unique root $c_0^((k)) in (k, k+1)$ yields the classical alternation-trading thresholds $c_0^((2)) approx 2.90321193$, $c_0^((3)) approx 3.94282006$, $c_0^((4)) approx 4.96238861$, and $c_0^((5)) approx 5.97344343$.
+whose unique root $c_0^((k)) in (k, k+1)$ yields the benchmark exponents $c_0^((2)) approx 2.90321193$, $c_0^((3)) approx 3.94282006$, $c_0^((4)) approx 4.96238861$, and $c_0^((5)) approx 5.97344343$. Our Theorems 1 and 2 strictly surpass both the previously published $Sigma_k SAT$ bounds and this generalized cubic benchmark $c_0^((k))$ for every $k >= 2$.
 
 Very recently, Note `000163` of `anthropics/crypto-notes` \[CN163\] broke the $k = 1$ Buss–Williams barrier for $SAT$, establishing unconditional deterministic time-space lower bounds up to $c_1^((1)) approx 1.90321193$ (via a basic OR-hiding and batching loop) and $c_*^((1)) approx 1.90879074$ (via regrouping).
 
@@ -71,7 +71,7 @@ Our second main theorem strengthens these bounds further by generalizing the reg
 - _$Sigma_5 SAT$: $c_*^((5)) = 5.97870491$ (improving $c_0^((5)) = 5.97344343$ by $+0.00526$ and $c_1^((5)) = 5.97774235$ by $+0.00096$)._
 ]
 
-Table 1 summarizes the comparison across $k = 1, dots, 5$, contrasting the classical alternation-trading cubic $c_0^((k))$, the basic OR-hiding/batching threshold $c_1^((k))$ (exact quintic for $k >= 2$; vertex root for $k = 1$), and the regrouped bound $c_*^((k))$.
+Table 1 summarizes the comparison across $k = 1, dots, 5$, contrasting the $k$-alternation cubic benchmark $c_0^((k))$ (the proved Buss–Williams limit at $k = 1$, and its natural $k$-cubic generalization for $k >= 2$), the basic OR-hiding/batching threshold $c_1^((k))$ (exact quintic for $k >= 2$; interior-vertex root for $k = 1$), and the regrouped bound $c_*^((k))$.
 
 #align(center)[
 #table(
@@ -79,7 +79,7 @@ Table 1 summarizes the comparison across $k = 1, dots, 5$, contrasting the class
   stroke: 0.4pt,
   inset: 5.5pt,
   align: (center, right, right, right, right),
-  [*Level $k$*], [*Classical $c_0^((k))$*], [*Theorem 1 $c_1^((k))$*], [*Theorem 2 $c_*^((k))$*], [*Gain $c_*^((k)) - c_0^((k))$*],
+  [*Level $k$*], [*$k$-Cubic $c_0^((k))$*], [*Theorem 1 $c_1^((k))$*], [*Theorem 2 $c_*^((k))$*], [*Gain $c_*^((k)) - c_0^((k))$*],
   [$k = 1$ \[BW15, CN163\]], [$1.80193774$], [$1.90321193^*$], [$1.90879074$], [$+0.10685$],
   [*$k = 2$ (this paper)*], [$2.90321193$], [*$2.93433708$*], [*$2.94358320$*], [*$+0.04037$*],
   [*$k = 3$ (this paper)*], [$3.94282006$], [*$3.95654102$*], [*$3.96200272$*], [*$+0.01918$*],
@@ -87,7 +87,7 @@ Table 1 summarizes the comparison across $k = 1, dots, 5$, contrasting the class
   [*$k = 5$ (this paper)*], [$5.97344343$], [*$5.97774235$*], [*$5.97870491$*], [*$+0.00526$*],
 )
 #v(-0.2em)
-#text(size: 9pt)[_Table 1: Deterministic small-space time lower-bound exponents for $Sigma_k SAT$. For $k=1$, $c_1^((1))$ is the interior-vertex root from \[CN163\] (distinct from the endpoint root $1.90516617$ of $P_1 (c)=0$); for all $k >= 2$, $c_1^((k))$ is the exact unique root of $P_k (c) = 0$ in $(k, k+1)$._]
+#text(size: 9pt)[_Table 1: Deterministic small-space time lower-bound exponents for $Sigma_k SAT$. At $k = 1$, $c_0^((1)) = 2 cos(pi\/7)$ is the proved Buss–Williams limit \[BW15\] and $c_1^((1))$ is the interior-vertex root from \[CN163\] (distinct from the endpoint root $1.90516617$ of $P_1 (c) = 0$); for $k >= 2$, $c_0^((k))$ is the root of the generalized cubic $C_k (c) = 0$ and $c_1^((k))$ is the exact unique root of $P_k (c) = 0$ in $(k, k+1)$. The coincidence $c_1^((1)) = c_0^((2)) - 1$ is an exact algebraic shift identity (see Remark 1), not double counting._]
 ]
 
 = Machine model, $Sigma_k$-slowdown, and formal predicates
@@ -210,8 +210,10 @@ $ gamma_min = frac(d (c\/k + 1), 2 k). $
 Comparing $gamma_min$ against the right endpoint $gamma_("goal") = c\/k - 1\/c$ gives the exact factorization
 $ gamma_min - gamma_("goal") = frac((c - 1)(c + k), 2 k^2) - frac(c^2 - k, k c) = frac((c - k)(c^2 - c - 2 k), 2 k^2 c). $
 This identity explains the sharp structural difference between $k = 1$ and $k >= 2$:
-- *At $k = 1$:* For $c in (1, 2)$, $c^2 - c - 2 = (c - 2)(c + 1) < 0$, so $gamma_min < c - 1\/c$ lies _strictly inside_ $(1, c - 1\/c)$. Consequently, $p_1 (gamma)$ attains its minimum on $[1, c - 1\/c]$ at the interior vertex $gamma_min$, where $p_1 (gamma_min) = 0$ corresponds to the vanishing of the discriminant $(c^2 - 1)^2 - 4 c (c - 1) = (c - 1)(c^3 + c^2 - 5 c - 1) = 0$, giving the root $c_1^((1)) approx 1.90321193$ of \[CN163\] (which happens to equal $c_0^((2)) - 1$). By contrast, the right-endpoint equation $P_1 (c) = 0$ gives the strictly larger root $1.90516617$, which is unattainable without regrouping because the loop stalls earlier at $gamma_min approx 1.3111 < 1.3778 = gamma_("goal")$.
+- *At $k = 1$:* For $c in (1, 2)$, $c^2 - c - 2 = (c - 2)(c + 1) < 0$, so $gamma_min < c - 1\/c$ lies _strictly inside_ $(1, c - 1\/c)$. Consequently, $p_1 (gamma)$ attains its minimum on $[1, c - 1\/c]$ at the interior vertex $gamma_min$, where $p_1 (gamma_min) = 0$ corresponds to the vanishing of the discriminant $(c^2 - 1)^2 - 4 c (c - 1) = (c - 1)(c^3 + c^2 - 5 c - 1) = 0$, giving the root $c_1^((1)) approx 1.90321193$ of \[CN163\]. By contrast, the right-endpoint equation $P_1 (c) = 0$ gives the strictly larger root $1.90516617$, which is unattainable without regrouping because the loop stalls earlier at $gamma_min approx 1.3111 < 1.3778 = gamma_("goal")$.
 - *For all $k >= 2$:* For $k >= 3$ and any $c > k$, we have $c^2 - c - 2 k > k^2 - 3 k >= 0$. For $k = 2$, $c^2 - c - 4 > 0$ holds whenever $c > (1 + sqrt(17))\/2 approx 2.5616$, which includes the entire interval $(c_0^((2)), 3)$ (and indeed we need only prove the lower bound for $c in (2.6, c_1^((2)))$, since $c <= 2.6$ is immediately implied by monotonicity). Therefore, for every $k >= 2$ and every $c in (c_0^((k)), k+1)$, we have $gamma_min > gamma_("goal")$, so $p_k (gamma)$ is *strictly decreasing* on $[1, gamma_("goal")]$ and attains its unique minimum at the right endpoint $gamma = gamma_("goal")$.
+
+*Remark 1 (Exact shift identity $c_1^((1)) = c_0^((2)) - 1$).* Substituting $c = x + 1$ into the $k = 2$ cubic $C_2 (c) = c^3 - 2 c^2 - 4 c + 4$ yields $C_2 (x + 1) = x^3 + x^2 - 5 x - 1$, which is identically the cubic factor of the $k = 1$ stall-quadratic discriminant (\[CN163, Section 7\]). Hence $c_1^((1)) = c_0^((2)) - 1 = 1.90321193 dots$ holds as an exact algebraic identity—explaining the matching fractional digits in Table 1 and confirming that the $k = 1$ and $k = 2$ entries represent genuinely distinct thresholds without double counting.
 
 *Exact endpoint identity and the quintic $P_k (c)$.* Evaluating $p_k$ at $gamma_("goal") = (c^2 - k)\/(k c)$ yields
 $ k^2 c^2 p_k (frac(c, k) - frac(1, c)) = k (c^2 - k)^2 - (c - 1)(c + k) c (c^2 - k) + (c - 1) k c^3 = -P_k (c), $
@@ -223,7 +225,7 @@ Thus $p_k (gamma) > 0$ on $[1, gamma_("goal")]$ if and only if $P_k (c) < 0$.
 $ P_k^(''') (x) = 6 (10 x^2 - 4(k+1) x - k) >= 6 (6 k^2 - 5 k) > 0, $
 so $P_k^('')$ is strictly increasing on $[k, infinity)$ with $P_k^('') (k) = 2 k (4 k^2 - 8 k + 1) > 0$. Hence $P_k$ is strictly convex on $[k, k+1]$. Since $P_k (k) = -k^3 (k - 1) < 0$ and $P_k (k+1) = k^2 > 0$, $P_k$ has a _unique_ real root $c_1^((k))$ in $(k, k+1)$, and $P_k (c) < 0$ for all $c in (k, c_1^((k)))$.
 
-Finally, to prove $c_1^((k)) > c_0^((k))$ for every $k >= 2$, let $x = c_0^((k)) in (k, k+1)$ be the unique root of the classical Buss–Williams cubic $C_k (x) = (x - k)(x^2 - k) - k x = 0$. Since $(x - k)(x^2 - k) = k x$ and $x^3 - k x^2 - k x = k(x - k)$, evaluating $P_k (x) = x^2(x - k - 1)(x^2 - k) + k^2(x - k)$ gives
+Finally, to prove $c_1^((k)) > c_0^((k))$ for every $k >= 2$, let $x = c_0^((k)) in (k, k+1)$ be the unique root of the generalized Buss–Williams cubic $C_k (x) = (x - k)(x^2 - k) - k x = 0$. Since $(x - k)(x^2 - k) = k x$ and $x^3 - k x^2 - k x = k(x - k)$, evaluating $P_k (x) = x^2(x - k - 1)(x^2 - k) + k^2(x - k)$ gives
 $ P_k (x) = k x^3 - x^2(x^2 - k) + k^2(x - k) = -x(x^3 - k x^2 - k x) + k^2(x - k) = -k(x - k)^2 = -frac(k^2 x (x - k), x^2 - k) < 0. $
 Since $P_k (c_0^((k))) < 0 < k^2 = P_k (k+1)$ and $P_k$ has a unique root in $(k, k+1)$, it follows immediately that $c_1^((k)) in (c_0^((k)), k+1)$ for every $k >= 2$.
 
@@ -327,6 +329,8 @@ To eliminate any possibility of algebraic or numerical error in the polynomial c
 \[Nep70\] V. A. Nepomnjaščiĭ. _Rudimentary predicates and Turing calculations._ Soviet Mathematics—Doklady, 11:1462–1465, 1970.
 
 \[Tou01\] I. Tourlakis. _Time-space tradeoffs for SAT on nonuniform machines._ Journal of Computer and System Sciences, 63(2):268–287, 2001.
+
+\[vM07\] D. van Melkebeek. _A survey of lower bounds for satisfiability and related problems._ Foundations and Trends in Theoretical Computer Science, 2(3):197–303, 2007.
 
 \[Wil06\] R. Williams. _Inductive time-space lower bounds for SAT and related problems._ Computational Complexity, 15(4):433–470, 2006.
 
