@@ -8,5 +8,5 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "Illumination"
-roots = ["LightCenter", "LightRounding", "LightTies", "LightBox", "Illumination"]
+roots = ["LightCenter", "LightRounding", "LightTies", "LightBox", "LightStrips", "LightExchange", "LightAffine", "Illumination"]
 leanOptions = { warningAsError = true }

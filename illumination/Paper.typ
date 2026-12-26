@@ -99,6 +99,10 @@ Finally suppose $a_j b_i!=0$. The two planar rows on coordinates $(i,j)$ are non
 
 If both dominance comparisons between the planar coefficients are equalities, the body is a product of this polygon and the remaining cube, proving the claim. Otherwise choose $t>0$ with $t a_i>abs(a_j)$ and $b_j>t abs(b_i)$. At each other base corner $w'$ use the four outward vectors $(plus.minus t,plus.minus 1,epsilon w')$. For sufficiently small $epsilon>0$ their $a$- and $b$-pairings have the signs of the first and second components respectively. At any point not above $w$, choose $w'!=w$ in the minimal face of its base projection. Choose the two signs to satisfy the active box and strip tests; these agree by dominance. We used $3+4(2^(d-2)-1)=2^d-1$ directions. #h(1fr) $square$
 
+*Sharpness within the two-extra-line class.* For $d>=3$ remove a neighborhood of just the all-positive corner of $Q$. In deficit coordinates $z_i=1-x_i$ impose
+$ sum_i z_i>=1, quad z_1+sum_i z_i>=3/2. $
+Both cuts give facets: take $(z_1,sum_i z_i)=(3/4,1)$ or $(1/4,5/4)$ and distribute the remaining sum equally. Every original cube facet persists, for example near its center. All other $2^d-1$ corners remain, pairwise antipodal, so the strict bound is attained with exactly $d+2$ lines. In particular these are not belt bodies: their illumination number exceeds the nonparallelotope belt bound $3 dot 2^(d-2)$ of \[BM, pp. 314–315\].
+
 == An exact formula with one missing line
 
 Suppose each vertex of a polytope with $m$ normal lines meets facets on at least $m-1$ lines, automatic for $m<=d+1$. Then $I(K)$ equals both the maximum size of a pairwise antipodal set and the fractional illumination number (minimum total mass of directions assigning mass at least one to the lights of each point).
@@ -193,7 +197,7 @@ Both sides are affine in $y$, so this convergence holds throughout $S'$. On $K i
 
 = Formal verification
 
-*Partial.* In Lean, `sparse_box_illumination` proves the normalized sparse-cut theorem. Signed half-spaces have a common center in the closed cube, unit coefficient and two-row minor bounds, and no triple contact. One family indexed by $d$ bits moves each point into the actual interior for some positive step. The proof uses `two_row_rounding`, `two_active_feasible`, `simultaneous_tie_repair` and `sparse_box_directions`. Separately, `commonReferencePoint` proves the common zero from convexity, affinity and contact with all four sides of the square. The affine reduction from general facet data, the strict improvement, the matching formula, the nonpolyhedral argument and the covering equivalence are not formalized here.
+*Partial.* In Lean, `facet_line_illumination` proves the $2^d$ bound of Theorem 1 for a compact full-dimensional intersection of half-spaces. Each normal is a scalar multiple of a member of a nonempty family of at most $d+2$ nonzero vectors. A single family indexed by $d$ bits gives a positive step into the actual interior at every point. The proof derives the two supporting levels on each line and full column rank. `tight_slab_illumination` selects a maximum-determinant basis, applies `max_det_exchange` to control the transformed coefficients and minors, and pulls the lights back through the affine map. `two_strip_illumination` constructs the common center and verifies signed sparsity. `sparse_box_illumination` proves the more general normalized Theorem 3, including simultaneous ties. The strict improvement, the matching formula, the nonpolyhedral argument and the covering equivalence are not formalized here.
 
 #heading(numbering: none)[References]
 #show link: underline
@@ -201,6 +205,8 @@ Both sides are affine in $y$, so this convergence holds throughout $S'$. On $K i
 \[AHŽ\] D. Aiger, S. Har-Peled and G. Žužić. #link("https://arxiv.org/abs/2611.32334")[Hadwiger’s covering conjecture in three dimensions]. 2026.
 
 \[B\] V. G. Boltyanski. A problem on the illumination of the boundary of a convex body. Izv. Mold. Fil. Akad. Nauk SSSR 10 (76) (1960), 77–84 (Russian).
+
+\[BM\] V. Boltyanski and H. Martini. #link("https://ftp.gwdg.de/pub/misc/EMIS/journals/BAG/vol.42/no.2/b42h2mar.pdf")[Covering belt bodies by smaller homothetical copies]. Beiträge Algebra Geom. 42 (2001), 313–324.
 
 \[G\] Y. Gorodzha. #link("https://arxiv.org/abs/2609.23913")[Fractional illumination and the optimal exponential rate in Hadwiger’s covering conjecture]. 2026.
 

@@ -1,4 +1,3 @@
 module
 
-public import LightCenter
-public import LightBox
+public import LightAffine
