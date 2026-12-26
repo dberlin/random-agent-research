@@ -443,7 +443,7 @@ In particular, if the function determines the graph, this class cannot preserve 
 
 *Formal status.* Lean verifies Theorem 11 through uniform reversal (`theorem_11_asymptotic`). On $2p$ bits, `Histogram.endpoint_inversion` counts $p 4^p$ updates; `edge_histogram_fits` charges $p 4^p (12k+2)$ gates. `ProbeCounts.lean` covers lists and masked XOR squares, including empty conjunctions. `joint_probe_histogram_fits` combines squares with signed corrections modulo $2^k$ before one inversion. For $D$ displacements, $X$ exceptions, $p <= k$, sides $2^(d_j)$ with $3d_j+1 <= k$ and fewer than $2^k$ records, `jointProbeCost_le` gives $100 dot 4^p (1+2D+X+sum_j 2^(d_j))(k+1)^2$ gates given arrays and at most two gates per direct probe bit.
 
-`ProbeAssembly.lean` constructs the cover. For $m >= 2$ and $4 dot 4^m <= r <= 4^(2m)-6$, `theorem_11_probe_graph` fixes cells before the level and the higher-cover graph before the arrays and colour convention. With $k >= 6m+4$, $p <= k$ and $a=1,2$ directions, exact bins cost at most $100 dot 4^p (1+6396 a dot 4^m)(k+1)^2$ gates plus generation and postprocessing. Unordered merging and asymptotic transfer remain paper proofs.
+`theorem_11_probe_graph` constructs the cover for $m>=2$, $4 dot 4^m<=r<=4^(2m)-6$. It fixes cells before the level and the graph before the arrays and colour convention. For $k>=6m+4$, $p<=k$ and $a=1,2$ directions, exact bins cost $<=100 dot 4^p(1+6396a dot 4^m)(k+1)^2$ gates plus generation and postprocessing. `theorem_11_unordered_probe_graph` uses one direction and adds at most $binom(2^p,2)(11k+2)$ gates, reusing equal-label bins. Asymptotic histogram transfer remains open in Lean.
 
 #pagebreak()
 == A decision test without recovery

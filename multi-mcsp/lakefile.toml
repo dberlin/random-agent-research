@@ -20,6 +20,7 @@ roots = [
   "TwistedLadder", "LadderConsequences", "BudgetFiber", "UnorderedGap", "UnorderedGraphTest",
   "AdjacentReversal.Base", "AdjacentReversal.ExactGraph", "AdjacentReversal.Switching",
   "AdjacentReversal.Counting", "AdjacentReversal.WHT", "AdjacentReversal.HistogramInversion", "AdjacentReversal.ProbeCounts", "AdjacentReversal.JointProbe", "AdjacentReversal.Assembly", "AdjacentReversal.ProbeAssembly",
+  "AdjacentReversal.UnorderedProbes",
   "AdjacentReversal", "AdjacentReversalAsymptotic",
   "VertexTransport", "CopyFamily", "ShoreGraph", "CliqueGraph", "CubicReversal",
   "PrismModel", "PrismRecover", "PrismCover", "PrismDegree", "PrismConnect",

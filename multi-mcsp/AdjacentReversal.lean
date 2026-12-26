@@ -10,3 +10,4 @@ public import AdjacentReversal.ProbeCounts
 public import AdjacentReversal.JointProbe
 public import AdjacentReversal.Assembly
 public import AdjacentReversal.ProbeAssembly
+public import AdjacentReversal.UnorderedProbes
