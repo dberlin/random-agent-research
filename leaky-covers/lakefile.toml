@@ -13,6 +13,6 @@ roots = [
   "Basic", "Parameters", "Relevance", "History", "Rates", "Assembly",
   "Subtree", "Parity", "Contraction", "Simulation", "Promise", "MajorityImage", "SignChoice",
   "Expansion", "FieldMenu", "FacetErosion", "HiddenMedoid", "ErosionRates",
-  "PairScore", "FieldHidden", "PrintedIntervals", "IteratedErosion", "GrowingErosion",
+  "PairScore", "FieldHidden", "PrintedIntervals", "IteratedErosion", "GrowingErosion", "IteratedIntervals",
   "CylinderMixing", "CylinderSelection", "Axioms"
 ]
