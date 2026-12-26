@@ -8,5 +8,5 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "WlHardPairs"
-roots = ["Defs", "FO4", "TransferGraph", "NOTransfer", "YESTransfer", "OrderDiameter", "OnePortDiff", "Headline"]
+roots = ["Defs", "FO4", "TransferGraph", "NOTransfer", "YESTransfer", "OrderDiameter", "OnePortDiff", "NonIsoTransfer", "PayloadTransfer", "Headline"]
 leanOptions = { warningAsError = true }

@@ -6,6 +6,8 @@ public import NOTransfer
 public import YESTransfer
 public import OrderDiameter
 public import OnePortDiff
+public import NonIsoTransfer
+public import PayloadTransfer
 
 /-!
 # Bounded-Degree Graph Transfer for Variable-Dimension Weisfeiler–Leman
