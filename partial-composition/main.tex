@@ -1575,6 +1575,33 @@ We have $0\le\Phi\le1$ on $[0,1]$ and $\Phi(1)=1$, but the vanishing order at ze
 \]
 by splitting at $2^j|1-z|=1$. This only obstructs an argument using these scalar bounds; it gives no lower bound on the loss in weighted rounding.
 
+\subsection{Fractional changes on arbitrary promises}\label{sec:packing}
+
+For a legal input $x$ of a partial Boolean function $f$, place masses $\lambda_z\ge0$ on legal inputs of opposite value. Put $c_i=\sum_{z:z_i\ne x_i}\lambda_z$. Write $B(f,x;a)$ for the maximum total mass subject to $c_i\le a_i$, for nonnegative capacities $a_i$. Empty opposite sets give zero. Each change touches a coordinate, so this finite maximum exists.
+
+\paragraph{A support-sensitive bound.}
+For any multilinear approximant $Q$ in the definition of $b(f)$,
+\[
+ \sum_z\lambda_z\le \frac{3\pi^2}{4}
+ \left(\max_{S\in\operatorname{supp} Q}\sum_{i\in S}\sqrt{c_i}\right)^2.
+\]
+Here the support consists of monomials. In particular $B(f,x;(w_i^2)_i)\le (3\pi^2/4)b_w(f)^2$. No adjacent pair need be legal.
+
+\begin{proof}
+We adapt the Chebyshev interpolation in \href{https://github.com/anthropics/crypto-notes/blob/main/notes/000140-aaronson-ambainis-proof/tex/certificates.tex}{the fractional-certificate argument} to unequal coordinate loads. Orient $p=(1\pm Q)/2$ so $p(z)-p(x)\ge1/3$ at every opposite input. Repeat each change $\lfloor M\lambda_z\rfloor$ times, giving each copy a selection bit. At coordinate $i$ touched by some copy put $D_i=\lceil\pi\sqrt{M c_i}/2\rceil$. If $u_i$ selected copies touch this coordinate, independently flip its bit from $x_i$ with probability
+\[
+ \frac{1-T_{D_i}(1-u_i(1-\cos(\pi/D_i)))}{2}.
+\]
+Indeed $u_i\le M c_i$ and $1-\cos v\le v^2/2$ put the argument in $[-1,1]$. The probabilities for zero and one are respectively zero and one. Untouched bits stay fixed and cost zero. The expected value of $p$ has degree at most $d_M=\max_S\sum_{i\in S}D_i$ in the selection bits, taking $D_i=0$ for untouched bits. Multilinearize and select each copy independently with probability $t$. The resulting polynomial of degree at most $d_M$ maps $[0,1]$ into $[0,1]$ by the global bound, even for illegal intermediate strings. Its derivative at zero is at least $\sum_z\lfloor M\lambda_z\rfloor/3$ by the singleton experiments, and at most $d_M^2$ by Markov's inequality after rescaling both axes. Divide by $M$ and let $M\to\infty$.
+\end{proof}
+
+\paragraph{Exact composition of the packing costs.}
+For a legal tuple $u=(u_i)_i$ with $x_i=g_i(u_i)$ and arbitrary physical capacities $a_{ij}$, set $B_i=B(g_i,u_i;a_{i\cdot})$. Under the ordinary composition convention,
+\[
+ B(f\circ(g_1,\ldots,g_n),u;a)= B(f,x;(B_i)_i).
+\]
+Indeed, push a physical packing to the outer output strings. Its marginal on block $i$ restricted to changed outputs is a legal inner packing of total mass $c_i$, so $c_i\le B_i$. Conversely distribute each outer mass independently over optimal inner packings normalized by $B_i$ in its changed blocks, fixing the other blocks at $u_i$. If $B_i=0$, no positive mass changes that block. Otherwise each physical load is at most $c_i a_{ij}/B_i\le a_{ij}$. This proves equality. With $a_{ij}=w_{ij}^2$ the outer optimum therefore lower bounds the squared weighted composition degree up to the factor $4/(3\pi^2)$, also for the wildcard convention by restriction. This does not substitute $b(g_i)^2$ for $B_i$: for parity on $m$ bits with unit capacities the two are $m^2$ and $m$.
+
 \subsection{The price of using independent linear maps}\label{sec:filter}
 
 For a fixed envelope of class degrees, the proof of Theorem~1$''$ can choose the same cutoffs and the same rounding map for all inputs. Its linear operations then act separately on each class. We show that the worst-case loss is optimal in this model, even for approximation only on the sign plateaus $P=[-1,-1/3]\cup[1/3,1]$.
@@ -1839,7 +1866,7 @@ For Theorem~1$''$, \texttt{RoundingProfile.smooth\_round} constructs smooth sign
 
 For Theorem~1$'''$, \texttt{filterPack} proves the common price inequality for finite option sets, including ties. In \texttt{FilterLower.lean}, \texttt{filterLower} proves $K\le 2^{27}(B+1)2^B$ for a single tensor product of classwise linear maps, including the signed measure and sparse witness arguments. The theorem \texttt{filterLower\_dyadic} specializes this to $K=G+1$.
 
-For Section~\ref{sec:law}, the file \texttt{ProductLawConverse.lean} covers all four conventions. Under infinitesimality, convergence to the Gaussian curve implies \eqref{eq:lawL} (\texttt{converse\_under\_infinitesimality}). The forward implication remains a paper proof. For moderate deviations the formal statement uses a common bound $h_i\le Hs_i$ with $xH\to0$ (\texttt{moderate\_deviations}).
+For Section~\ref{sec:law}, the file \texttt{ProductLawConverse.lean} covers all four conventions. Under infinitesimality, convergence to the Gaussian curve implies \eqref{eq:lawL} (\texttt{converse\_under\_infinitesimality}). The files \texttt{ProductLawForward.lean}, \texttt{TailFilters.lean} and \texttt{ShiftComparison.lean} prove the forward Gaussian limit for all four conventions (\texttt{LawL.forward}). For the shift comparison the formal proof uses a finite sign law, a Gram fixed point and discrete differences in place of the continuous construction. For moderate deviations the formal statement uses a common bound $h_i\le Hs_i$ with $xH\to0$ (\texttt{moderate\_deviations}). The support-sensitive inequality and exact composition of fractional packings in Section~\ref{sec:packing} are paper proofs.
 
 For Theorem~2$''$, \texttt{Secret.Linear.linear\_degree} proves the list and degree bounds, the signed identity and the degree lower bound for both total monotone ORs. The local laws are proved in \texttt{slot\_exists}: the column choice and character expansion give the low moments, and the planted row estimate, product bound and extrapolation from $16/q$ give the discrepancy. The proof iterates \texttt{Secret.Family.linear\_step} from the two literals, including the integer schedule, all weight and error budgets and padding to $N$ inputs.
 
