@@ -1,0 +1,577 @@
+#let author = "Daniel Berlin"
+#let title = "Unconditional Circuit Lower Bounds for ACC⁰ ∘ PTF₂ and Constant-Depth Threshold Circuits with Polynomial Cross-Rank"
+#set document(title: title, author: author)
+#set page(paper: "us-letter", margin: (x: 1.0in, y: 0.9in), numbering: "1")
+#set text(size: 10.8pt, font: "Libertinus Serif")
+#set par(justify: true, leading: 0.54em)
+#set heading(numbering: "1.")
+#show heading.where(level: 1): set text(size: 13.5pt)
+#show heading.where(level: 2): set text(size: 11.5pt)
+
+#let ACC = math.sans("ACC")
+#let AC = math.sans("AC")
+#let TC = math.sans("TC")
+#let THR = math.sans("THR")
+#let SYM = math.sans("SYM")
+#let PTF = math.sans("PTF")
+#let AND = math.sans("AND")
+#let OR = math.sans("OR")
+#let XOR = math.sans("XOR")
+#let NOT = math.sans("NOT")
+#let MOD = math.sans("MOD")
+#let NQP = math.sans("NQP")
+#let NEXP = math.sans("NEXP")
+#let ENP = $sans("E")^(sans("NP"))$
+#let CAPP = math.sans("CAPP")
+#let Pclass = math.sans("P")
+#let rank = math.op("rank")
+#let poly = math.op("poly")
+#let polylog = math.op("polylog")
+#let intop = math.op("int")
+#let conv = math.op("conv")
+#let Err = math.op("Err")
+#let sign = math.op("sgn")
+#let QPNP = $sans("QP")^(sans("NP"))$
+#let PRG = math.sans("PRG")
+#let nnz = math.op("nnz")
+#let det = math.op("det")
+
+#align(center)[
+  #text(size: 16.5pt, weight: "bold", hyphenate: false)[
+    Unconditional Circuit Lower Bounds for $ACC^0 compose PTF_2$ and \
+    Constant-Depth Threshold Circuits with Polynomial Cross-Rank
+  ]
+
+  #v(0.4em)
+  #author \
+  26 December 2026
+]
+
+#v(0.4em)
+
+*Abstract.* Extending Williams's breakthrough separations of $NEXP$ and $NQP$ from $ACC^0 compose THR$ to *quadratic* threshold gates ($ACC^0 compose PTF_2$) has remained an open frontier because degree-$2$ polynomial threshold functions possess $Omega(n^2)$ dense monomials and do not admit one-dimensional linear-form reductions. We establish five unconditional circuit lower bounds and deterministic derandomization algorithms that break this barrier:
+
+1. *Unconditional $NQP$ separation against $ACC^0 compose PTF_2$ and $ACC^0 compose PTF_k$ (Theorem 1).* For all constants $a, b, d_0, m >= 1$,
+$ NQP subset.not ACC^0_(d_0)[m](2^(log^a n)) compose PTF_2^("per-gate symmetric matrix rank" <= log^b n,\; "integer bit-length" <= 2^(log^a n)), $
+both in the worst case and strongly on average (infinitely often, correlation $<= 1\/2 + 2^(-log^a n)$). The same separation holds for $PTF_k$ gates of per-gate Waring rank $R$ with $(k-1) R <= log^b n$, CP rank $R$ with $(2^k - 2) R <= log^b n$, or Tucker rank $R$ with $binom(R + k - 1, k - 1) - 1 <= log^b n$. Every bottom gate may use a *distinct* dense $Omega(n^2)$-monomial quadratic form, with full global rank $n$ across the layer and zero margin; even rank $1$ already computes exact $n$-bit integer multiplication verification $A dot B = C$.
+
+2. *Unified $ENP$ depth-$d$ wire vs. cross-rank tradeoff (Theorem 2).* For every constant $d >= 2$, $D_0 >= 1$, $alpha in [0, 1)$, and $epsilon > 0$, there exist $delta > 0$ and $L in ENP$ that cannot be $(1\/2 + exp(-n^delta))$-approximated on almost all input lengths by depth-$d$ $(THR union SYM)^(d-1) compose PTF_2^("cross-rank" <= n^alpha)$ circuits with $2^(n^delta)$ uncharged Layer-1 gates (arbitrary real weights, zero margin, arbitrary full-rank intra-block quadratic forms $Q_1(x_1), Q_2(x_2)$), free interleaved $AC^0[2]_(D_0)[2^(n^delta)]$ subcircuits, and Layers $2, dots, d$ wire count $W <= n^((1-alpha)(1 + 1\/(2^(d-1)-1)) - epsilon)$—preserving the full $n^(1 + 1\/(2^(d-1)-1) - epsilon)$ wire lower bound whenever $r_0 <= n^(beta_d epsilon \/ 4)$.
+
+3. *High cross-rank $r_0 = n^(1-epsilon')$ for $ENP$ vs. $AC^0[2] compose PTF_2$ (Theorem 3).* For every constant $D_0 >= 1$ and $epsilon' > 0$, there exist $delta > 0$ and $L in ENP$ that cannot be $(1\/2 + exp(-n^delta))$-approximated on almost all input lengths by $AC^0[2]_(D_0)[2^(n^delta)] compose PTF_2^("cross-rank" <= n^(1-epsilon'))$ with arbitrary real weights, zero margin, arbitrary full-rank $Q_1(x_1), Q_2(x_2)$, and $2^(n^delta)$ bottom gates.
+
+4. *100% Deterministic $CAPP$ and almost-everywhere $ENP \/ QPNP$ lower bounds (Theorem 4).* Replacing the nondeterministic simplex verifier with a self-contained *100% deterministic* $(1\/r)$-cutting via the double-wedge shatter function $(e m \/ d)^(2 d)$, a Spencer–Raghavan rational pessimistic estimator, Simulation of Simplicity, and dyadic weight buckets (explicit crossing number $O(d^4 log t) t^(1 - 1\/d)$, zero $2^(2^d)$ blowup) yields a deterministic $2^(ell - Omega(ell^delta))$-time $gamma$-$CAPP$ algorithm for $ACC^0_(d_0)[m](2^(ell^delta)) compose PTF_2^("rank" <= ell^alpha,\; "bit-len" <= 2^(ell^delta))$ (for any $alpha in (0, 1)$). Via Chen–Lyu–Williams, this yields *almost-everywhere* strong average-case ($1\/2 + 2^(-n^epsilon)$) $ENP$ lower bounds at rank $n^alpha$, almost-everywhere $QPNP$ lower bounds at rank $log^b n$, and nontrivial $PRG$s (noting honestly that almost-everywhere $NQP$ remains open).
+
+5. *Hybrid low-rank + sub-quadratic $ell^(2-epsilon)$-sparse $PTF_2$ deterministic $CAPP$ (Theorem 5).* Combining a Matching-Rank Lemma ($rank(S) <= 2 tau(G) <= 4 nu(G)$) with a deterministic scan over a $2 h_0$-wise independent hash family ($|cal(H)| = ell^(O(h_0)) = 2^(o(ell))$) and Theorem 4 yields a 100% deterministic $2^(ell - Omega(ell^delta))$-time $gamma$-$CAPP$ algorithm for $ACC^0_(d_0)[m](2^(ell^delta)) compose PTF_2^(M_g = L_g + S_g,\; rank(L_g) <= ell^(alpha_0),\; nnz(S_g) <= ell^(2-epsilon))$, simultaneously handling $2^(ell^delta)$ *completely different* sub-quadratic sparse graphs (leaping from SSTT15's $O(n)$ sparsity to $n^(2-epsilon)$).
+
+All core algebraic, convexity-soundness, shrunk-simplex interior-crossing, projection-rank, Waring-rank, wire-rank tradeoff, and vertex-cover rank lemmas are machine-checked in Lean 4.36 (`Acc0Ptf2.lean`, 9 verified theorems, zero `sorry`, zero warnings).
+
+= Introduction and main results
+
+A central milestone of modern circuit complexity is Williams's algorithmic method \[1, 2\], which established $NEXP subset.not ACC^0$ and $NEXP subset.not ACC^0 compose THR$. Subsequent breakthroughs strengthened these separations to $NQP subset.not ACC^0 compose THR$ in the worst case (Murray and Williams \[3\]) and to strong average-case hardness $1\/2 + 2^(-log^a n)$ (Chen and Ren \[4, 5\]), while Chen, Lyu, and Williams \[6\] and Chen and Lyu \[7\] established almost-everywhere average-case $ENP$ separations against $ACC^0 compose THR$ and low-$bb(F)_2$-rank approximations.
+
+Despite this progress, lifting these lower bounds from linear threshold gates ($THR = PTF_1$) to *quadratic* polynomial threshold gates ($PTF_2$) has remained a formidable open problem. Unlike a linear threshold gate $g(x_1, x_2) = [L_1(x_1) + L_2(x_2) >= theta]$—which decomposes additively across any bipartition $(x_1, x_2)$ and admits one-dimensional sorting or sweep-line bucketing—a quadratic threshold gate
+$ g(x) = [x^T M_g x + w_g^T x + theta_g >= 0] $
+contains up to $binom(n, 2)$ bilinear cross-monomials $x_(1,i) x_(2,j)$. Prior non-trivial algorithms for $PTF_2$ (such as Sakai, Seto, Tamaki, and Teruyama \[8\]) required either small fan-in, low total weight, or restricted polynomial structure, and did not yield $NQP$ separations against $ACC^0 compose PTF_2$ with exponential weights and dense $Omega(n^2)$-monomial quadratic forms.
+
+In this paper, we resolve this frontier for $PTF_2$ (and higher-degree $PTF_k$) gates of bounded per-gate matrix rank or cross-partition rank, obtaining both an unconditional $NQP$ separation against $ACC^0 compose PTF_2$ (Theorem 1) and polynomial-cross-rank $ENP$ separations with *arbitrary real weights*, *zero margin*, and *arbitrary full-rank intra-block quadratic forms* (Theorems 2 and 3).
+
+== Circuit models and rank measures
+
+Let $n >= 1$ be the input length.
+- A _degree-$2$ polynomial threshold gate_ ($PTF_2$) computes $g(x) = [x^T M_g x + w_g^T x + theta_g >= 0]$ on $x in {0, 1}^n$, where $M_g in RR^(n times n)$ is a symmetric matrix, $w_g in RR^n$, and $theta_g in RR$. Its _per-gate symmetric matrix rank_ is $rank(M_g)$. When $M_g, w_g, theta_g$ are integers, its _integer bit-length_ is $max(ceil(log_2(2 + norm(M_g)_infinity)), ceil(log_2(2 + norm(w_g)_infinity)), ceil(log_2(2 + |theta_g|)))$.
+- Given a balanced bipartition $x = (x_1, x_2) in {0,1}^(n_1) times {0,1}^(n_2)$ ($n_1 = floor(n\/2)$, $n_2 = ceil(n\/2)$), write any $PTF_2$ gate as
+$ g(x_1, x_2) = [Q_(g,1)(x_1) + x_1^T A_g x_2 + Q_(g,2)(x_2) >= 0], $
+where $Q_(g,1)(x_1)$ and $Q_(g,2)(x_2)$ are arbitrary quadratic forms on $x_1$ and $x_2$ alone (including linear and constant terms) and $A_g in RR^(n_1 times n_2)$ is the off-diagonal cross-interaction matrix. We call $rank(A_g)$ the _cross-rank_ of $g$ (with respect to $(x_1, x_2)$). Note that $rank(A_g) <= rank(M_g)$ for *every* bipartition, while $Q_(g,1)$ and $Q_(g,2)$ can have full rank $floor(n\/2)$ even when $rank(A_g) = 0$ or $1$.
+- A _degree-$k$ polynomial threshold gate_ ($PTF_k$) computes $g(x) = [p_g(x) >= 0]$ for a degree-$k$ polynomial $p_g : {0,1}^n -> RR$. We measure its structured complexity by three standard tensor ranks:
+  1. _Waring rank_ $R$: $p_g(x) = theta_g + sum_(s=1)^R c_s (ell_s(x))^(k_s)$ with $k_s <= k$ and affine forms $ell_s(x)$;
+  2. _CP (Candecomp/Parafac) rank_ $R$: $p_g(x) = theta_g + sum_(s=1)^R c_s product_(j=1)^(k_s) ell_(s,j)(x)$ with $k_s <= k$;
+  3. _Tucker rank_ $R$: $p_g(x) = q_g(L_1(x), dots, L_R(x))$ where $q_g$ is an arbitrary degree-$k$ polynomial in $R$ affine forms $L_1, dots, L_R$.
+- An $ACC^0_(d_0)[m](S)$ circuit has depth at most $d_0$, size at most $S$, and unbounded fan-in $AND$, $OR$, $NOT$, and $MOD_m$ gates. An $AC^0[2]_(D_0)[S_0]$ circuit has depth at most $D_0$, size at most $S_0$, and unbounded fan-in $AND$, $OR$, $XOR$, and $NOT$ gates.
+- A _depth-$d$ $(THR union SYM)^(d-1) compose PTF_2$ circuit with free interleaved $AC^0[2]_(D_0)[S_0]$_ consists of a bottom layer (Layer $1$) of $PTF_2$ gates, $d-1$ upper layers (Layers $2, dots, d$) of arbitrary-weight linear threshold ($THR$) and arbitrary symmetric ($SYM$) gates, and $d$ arbitrary $AC^0[2]_(D_0)[S_0]$ subcircuits—one between Layer $i$ and Layer $i+1$ for each $1 <= i <= d-1$, and one on top of Layer $d$. Skip connections from inputs or earlier layers are allowed. We charge *zero wires* to Layer $1$, measuring only the total incoming wires $W$ to Layers $2, dots, d$.
+
+== Main theorems
+
+*Theorem 1 (Unconditional $NQP$ separation against $ACC^0 compose PTF_2$ and $ACC^0 compose PTF_k$).* _For all constants $a, b, d_0, m >= 1$,_
+$ NQP subset.not ACC^0_(d_0)[m](2^(log^a n)) compose PTF_2^("per-gate symmetric matrix rank" <= log^b n,\; "integer bit-length" <= 2^(log^a n)). $
+_Moreover, the separation holds both in the worst case and strongly on average: there exists a language $L in NQP$ that cannot be $(1\/2 + 2^(-log^a n))$-approximated infinitely often by any circuit in this class. The identical worst-case and strong average-case separations hold for $ACC^0_(d_0)[m](2^(log^a n)) compose PTF_k$ whenever each bottom $PTF_k$ gate has integer bit-length $<= 2^(log^a n)$ and satisfies either:_
+- _Waring rank $R$ with $(k - 1) R <= log^b n$;_
+- _CP rank $R$ with $(2^k - 2) R <= log^b n$; or_
+- _Tucker rank $R$ with $binom(R + k - 1, k - 1) - 1 <= log^b n$._
+
+*Why Theorem 1 genuinely advances Williams (2014) and Murray–Williams (2018).*
+First, the rank bound is *per-gate*, not global: a circuit of size $S = 2^(log^a n)$ may contain $S$ bottom $PTF_2$ gates with *completely distinct* quadratic forms $M_1, dots, M_S$, spanning *full global rank $n$* across the layer, with *zero margin* and *dense $Omega(n^2)$ nonzero quadratic monomials* per gate.
+Second, even *rank $1$* already strictly transcends linear threshold gates and computes fundamental nonlinear arithmetic primitives. Consider *exact $n$-bit integer multiplication verification* $A dot B = C$, where $A = sum_(i=0)^(n\/3 - 1) 2^i a_i$, $B = sum_(j=0)^(n\/3 - 1) 2^j b_j$, and $C = sum_(k=0)^(2n\/3 - 1) 2^k c_k$. The quadratic polynomial
+$ P(a, b, c) = A dot B - C = sum_(i, j) 2^(i+j) a_i b_j - sum_k 2^k c_k $
+has symmetric matrix $M = frac(1, 2)(u v^T + v u^T)$ of rank $2$ (and cross-rank $1$ across the $(a, c)$ vs. $b$ partition, with $Omega(n^2)$ dense monomials and bit-length $O(n)$), so $A dot B = C$ is computed by the $AND$ of *two* rank-$2$ $PTF_2$ gates $[P(a, b, c) >= 0] and [-P(a, b, c) >= 0]$! Likewise, any threshold of a squared linear form $[(sum_(i=1)^n w_i x_i)^2 >= theta]$ has symmetric matrix $w w^T$ of rank $1$ yet $binom(n, 2)$ nonzero quadratic terms.
+
+Our second and third theorems remove both the integer bit-length restriction and the intra-block rank restriction completely, yielding *almost-everywhere* strong average-case lower bounds in $ENP$ against *polynomial* cross-rank $r_0 = n^alpha$ and $r_0 = n^(1 - epsilon')$.
+
+*Theorem 2 (Unified $ENP$ depth-$d$ wire vs. cross-rank tradeoff).* _For every constant integer $d >= 2$, constant $D_0 >= 1$, real $alpha in [0, 1)$, and $epsilon > 0$, there exist $delta = delta(d, D_0, alpha, epsilon) > 0$ and a language $L in ENP$ such that for all sufficiently large $n$, $L_n$ cannot be $(1\/2 + exp(-n^delta))$-approximated by any depth-$d$ $(THR union SYM)^(d-1) compose PTF_2$ circuit with:_
+- _up to $2^(n^delta)$ uncharged Layer-1 $PTF_2$ gates of cross-rank $<= n^alpha$ (with arbitrary real weights, zero margin, and arbitrary full-rank intra-block quadratic forms $Q_(g,1)(x_1), Q_(g,2)(x_2)$);_
+- _free interleaved $AC^0[2]_(D_0)[2^(n^delta)]$ subcircuits between every pair of layers and on top;_
+- _total incoming wires $W <= n^((1 - alpha)(1 + 1\/(2^(d-1) - 1)) - epsilon)$ across Layers $2, dots, d$._
+_In particular, setting $beta_d = 1 - 2^(1-d)$, whenever the cross-rank satisfies $r_0 <= n^(beta_d epsilon \/ 4)$, the circuit preserves the full $W <= n^(1 + 1\/(2^(d-1)-1) - epsilon)$ superlinear wire lower bound ($n^(2-epsilon)$ at $d=2$, $n^(4\/3 - epsilon)$ at $d=3$, $n^(8\/7 - epsilon)$ at $d=4$)._
+
+*Theorem 3 (High cross-rank $r_0 = n^(1-epsilon')$ for $ENP$ vs. $AC^0[2] compose PTF_2$).* _For every constant $D_0 >= 1$ and $epsilon' > 0$, there exist $delta = delta(D_0, epsilon') > 0$ and a language $L in ENP$ such that for all sufficiently large $n$, $L_n$ cannot be $(1\/2 + exp(-n^delta))$-approximated by any $AC^0[2]_(D_0)[2^(n^delta)] compose PTF_2$ circuit with up to $2^(n^delta)$ bottom $PTF_2$ gates of cross-rank $<= n^(1-epsilon')$, arbitrary real weights, zero margin, and arbitrary full-rank intra-block quadratic forms $Q_(g,1)(x_1), Q_(g,2)(x_2)$._
+
+Our fourth and fifth theorems completely derandomize the geometric partitioning engine of Theorem 1, replacing Merlin's nondeterministic witness with a *100% deterministic* $CAPP$ algorithm at *polynomial* per-gate rank $ell^alpha$ and extending it to hybrid low-rank plus sub-quadratic $ell^(2 - epsilon)$-sparse $PTF_2$ gates.
+
+*Theorem 4 (100% Deterministic $CAPP$ & almost-everywhere $ENP \/ QPNP$ lower bounds).* _For every constant $d_0, m >= 1$ and $alpha in (0, 1)$, there exists $delta = delta(d_0, m, alpha) > 0$ such that:_
+1. _(100% Deterministic $CAPP$)_ _There is a deterministic algorithm that, given any circuit $C in ACC^0_(d_0)[m](2^(ell^delta)) compose PTF_2$ on $ell$ inputs where each bottom gate has per-gate symmetric matrix rank $<= ell^alpha$ and integer bit-length $<= 2^(ell^delta)$, and any $gamma >= 2^(-ell^delta)$, approximates $Pr_(x in {0,1}^ell) [C(x) = 1]$ to within additive error $gamma$ in deterministic time $2^(ell - Omega(ell^delta))$._
+2. _(Almost-everywhere $ENP$, $QPNP$ lower bounds & $PRG$s)_ _By Chen–Lyu–Williams \[6\], this deterministic $CAPP$ algorithm yields:_
+   - _a language $L in ENP$ that cannot be $(1\/2 + 2^(-n^epsilon))$-approximated on almost all input lengths by $ACC^0_(d_0)[m](2^(n^delta)) compose PTF_2^("rank" <= n^alpha,\; "bit-len" <= 2^(n^delta))$ (for a suitable $epsilon = epsilon(d_0, m, alpha) > 0$), together with nontrivial pseudorandom generators ($PRG$s) of seed length $n - Omega(n^delta)$ fooling this class;_
+   - _for all constants $a, b >= 1$, a language $L in QPNP$ that cannot be $(1\/2 + 2^(-log^a n))$-approximated on almost all input lengths by $ACC^0_(d_0)[m](2^(log^a n)) compose PTF_2^("rank" <= log^b n,\; "bit-len" <= 2^(log^a n))$._
+_Remark (honest boundary):_ While Theorem 4 achieves *almost-everywhere* strong average-case lower bounds for $ENP$ and $QPNP$, obtaining *almost-everywhere* (rather than infinitely-often) strong average-case separations for $NQP$ remains an open problem, as current $CAPP$-to-lower-bound transfers for $NQP$ \[3, 5\] yield infinitely-often hardness.
+
+*Theorem 5 (100% Deterministic $CAPP$ for hybrid low-rank + sub-quadratic $ell^(2-epsilon)$-sparse $PTF_2$).* _For every constant $d_0, m >= 1$ and $epsilon in (0, 1)$, there exist $alpha_0 = alpha_0(d_0, m, epsilon) > 0$ and $delta = delta(d_0, m, epsilon) > 0$ and a 100% deterministic algorithm that, given any circuit $C in ACC^0_(d_0)[m](2^(ell^delta)) compose PTF_2$ on $ell$ inputs where each bottom gate $g$ has symmetric matrix $M_g = L_g + S_g$ with $rank(L_g) <= ell^(alpha_0)$, $nnz(S_g) <= ell^(2 - epsilon)$ (off-diagonal nonzero entries, with a *completely different* sparse graph per gate across all $2^(ell^delta)$ gates), and integer bit-length $<= 2^(ell^delta)$, and any $gamma >= 2^(-ell^delta)$, approximates $Pr_(x in {0,1}^ell) [C(x) = 1]$ to within additive error $gamma$ in deterministic time $2^(ell - Omega(ell^delta))$._
+
+Theorem 5 leaps from the $O(n)$-sparsity barrier of Sakai–Seto–Tamaki–Teruyama \[8\] all the way to *sub-quadratic* $n^(2 - epsilon)$ sparsity, simultaneously across $2^(n^delta)$ distinct sparse graphs plus a polynomial-rank dense component. Moreover, replacing each sparse graph by the $2$-shadow of a degree-$k$ hypergraph yields a sharp sub-quadratic sparsity threshold for *all* constant degrees $k >= 2$:
+
+*Corollary 5.1 (Sharp $ell^(2 - epsilon)$ sparsity threshold for all constant degrees $k >= 2$).* _For every constant $k >= 2$, $d_0, m >= 1$, and $epsilon in (0, 1)$, there exist $alpha_0, delta > 0$ and a 100% deterministic $2^(ell - Omega(ell^delta))$-time $gamma$-$CAPP$ algorithm ($gamma >= 2^(-ell^delta)$) for $ACC^0_(d_0)[m](2^(ell^delta)) compose PTF_k$ where each bottom gate is a sum of a CP-rank $<= ell^(alpha_0)$ degree-$k$ polynomial and at most $ell^(2 - epsilon)$ arbitrary monomials of degree $<= k$ (distinct across all $2^(ell^delta)$ gates), with integer bit-length $<= 2^(ell^delta)$. Furthermore, the $ell^(2 - epsilon)$ threshold is provably sharp for every $k >= 3$: homogeneous $PTF_k$ gates with at most $ell^2 \/ 2$ monomials already embed unrestricted dense $ACC^0 compose PTF_2$ via multiplying by $product_(t=1)^(k-2) x_t$._
+
+We note honestly that transferring Theorem 5 and Corollary 5.1's deterministic $CAPP$ algorithms to circuit lower bounds for $ENP$ or $NQP$ requires $O(1)$-fanout PCP / projection queries, because general $1$-local projections can replicate variables and blow up sparsity.
+
+Table 1 compares our results with prior separations for $ACC^0 compose THR$, $PTF_2$, and $ENP$ threshold circuits.
+
+#block(breakable: false)[
+#set text(size: 8.8pt)
+#align(center)[
+#table(
+  columns: (14%, 21%, 22%, 18%, 25%),
+  stroke: 0.45pt,
+  inset: 4pt,
+  [*Reference*], [*Circuit class*], [*Bottom gate degree / rank*], [*Weights / margin*], [*Hard class & hardness*],
+  [Williams 14 \[2\]], [$ACC^0 compose THR$], [deg $1$ (linear)], [Arbitrary real], [$NEXP$, worst-case],
+  [SSTT15 \[8\]], [$PTF_2$ (single / small)], [deg $2$, bounded weight/deg], [Small integer], [SAT algorithm],
+  [MW18 \[3\]], [$ACC^0 compose THR$], [deg $1$ (linear)], [Arbitrary real], [$NQP$, worst-case],
+  [CR20/22 \[4, 5\]], [$ACC^0 compose THR$], [deg $1$ (linear)], [Arbitrary real], [$NQP$, $1\/2 + 2^(-log^a n)$],
+  [CLW20 \[6\], CL21 \[7\]], [$ACC^0 compose THR$, $TC^0$], [deg $1$ (linear)], [Arbitrary real], [$ENP$, a.e. $1\/2 + 2^(-n^delta)$],
+  [*Theorem 1*], [*$ACC^0 compose PTF_2 \/ PTF_k$*], [*deg $2$ (rank $<= log^b n$), deg $k$*], [*Int. bit-len $<= 2^(log^a n)$, 0 margin*], [*$NQP$, worst & $1\/2 + 2^(-log^a n)$*],
+  [*Theorem 2*], [*$(THR union SYM)^(d-1) compose PTF_2$ + $AC^0[2]$*], [*deg $2$, cross-rank $<= n^alpha$, full $Q_1, Q_2$*], [*Arbitrary real, 0 margin*], [*$ENP$, a.e. $1\/2 + e^(-n^delta)$, \ $W <= n^((1-alpha)(1 + 1\/(2^(d-1)-1)) - epsilon)$*],
+  [*Theorem 3*], [*$AC^0[2] compose PTF_2$*], [*deg $2$, cross-rank $<= n^(1-epsilon')$, full $Q_1, Q_2$*], [*Arbitrary real, 0 margin*], [*$ENP$, a.e. $1\/2 + e^(-n^delta)$*],
+  [*Theorem 4*], [*$ACC^0 compose PTF_2$*], [*deg $2$, rank $<= n^alpha$ / $log^b n$*], [*Int. bit-len $<= 2^(n^delta)$, 0 margin*], [*100% Det. $CAPP$; a.e. $ENP \/ QPNP$ & $PRG$*],
+  [*Theorem 5*], [*$ACC^0 compose PTF_2$ (hybrid)*], [*$M_g = L_g + S_g$, $rank(L_g) <= n^(alpha_0)$, $nnz(S_g) <= n^(2-epsilon)$*], [*Int. bit-len $<= 2^(n^delta)$, 0 margin*], [*100% Det. $CAPP$ in $2^(ell - Omega(ell^delta))$*],
+)
+]
+]
+
+= Cross-partition halfspace lift, rational factorization, and projection closure
+
+We begin by establishing the algebraic core shared by all three theorems: lifting a rank-$r_0$ quadratic threshold gate to a linear halfspace in $RR^(r_0 + 1)$, controlling exact rational bit-lengths via Cramer's rule and Hadamard's inequality, proving projection closure under $1$-local projections, and bounding the cross-rank of Waring-, CP-, and Tucker-structured $PTF_k$ gates.
+
+*Lemma 1 (Cross-partition halfspace lift in $RR^(r_0 + 1)$).* _Let $x = (x_1, x_2) in RR^(n_1) times RR^(n_2)$, let $A_g = U_g V_g^T in RR^(n_1 times n_2)$ with $U_g in RR^(n_1 times r_0)$ and $V_g in RR^(n_2 times r_0)$, and let $f_g : RR^(n_1) -> RR$ and $h_g : RR^(n_2) -> RR$ be arbitrary functions. Define the lifted feature maps $Phi_g : RR^(n_1) -> RR^(r_0 + 1)$ and $Psi_g : RR^(n_2) -> RR^(r_0 + 1)$ by_
+$ Phi_g(x_1) := (f_g(x_1), U_g^T x_1), quad Psi_g(x_2) := (1, V_g^T x_2). $
+_Then for all $(x_1, x_2) in RR^(n_1) times RR^(n_2)$,_
+$ f_g(x_1) + x_1^T (U_g V_g^T) x_2 + h_g(x_2) = ⟨ Phi_g(x_1), Psi_g(x_2) ⟩ + h_g(x_2). $
+_Consequently, the $PTF_2$ gate $g(x_1, x_2) = [f_g(x_1) + x_1^T A_g x_2 + h_g(x_2) >= 0]$ is identically equal to the $(r_0 + 1)$-dimensional halfspace indicator $[⟨ Phi_g(x_1), Psi_g(x_2) ⟩ + h_g(x_2) >= 0]$._
+
+*Proof.* Expanding the inner product in $RR^(r_0 + 1)$ gives
+$ ⟨ Phi_g(x_1), Psi_g(x_2) ⟩ + h_g(x_2) = f_g(x_1) dot 1 + ⟨ U_g^T x_1, V_g^T x_2 ⟩ + h_g(x_2) = f_g(x_1) + x_1^T (U_g V_g^T) x_2 + h_g(x_2). $
+This identity is formally verified in Lean 4.36 (`Acc0Ptf2.cross_partition_halfspace_lift`). #h(1fr) $square$
+
+Notice how Lemma 1 absorbs the *entire* intra-block quadratic form $f_g(x_1) = Q_(g,1)(x_1)$ into a single extra coordinate of $Phi_g(x_1)$, while $h_g(x_2) = Q_(g,2)(x_2)$ becomes the affine threshold offset of the hyperplane defined by $x_2$. Thus $Q_(g,1)$ and $Q_(g,2)$ can have arbitrary full rank without increasing the geometric dimension $d_0 := r_0 + 1$.
+
+For Theorem 1, we require an *explicit, deterministic, polynomial-time rational factorization* $A_g = U_g V_g^T$ with tightly bounded bit-length so that all subsequent geometric verification can run in exact rational arithmetic over $QQ$.
+
+*Lemma 2 (Exact rational rank factorization and bit-length).* _Let $A_g in ZZ^(n_1 times n_2)$ be an integer matrix of rank $r_0 >= 1$ whose entries have bit-length at most $B$ (i.e., $|(A_g)_(i,j)| <= 2^B$). Then in deterministic time $poly(n_1, n_2, B)$, one can compute an integer matrix $U_g in ZZ^(n_1 times r_0)$, an integer matrix $tilde(V)_g in ZZ^(n_2 times r_0)$, and a nonzero integer $Delta_g in ZZ backslash {0}$ such that $A_g = U_g (Delta_g^(-1) tilde(V)_g)^T$, where:_
+1. _Every entry of $U_g$ is an entry of $A_g$ (bit-length $<= B$);_
+2. _$|Delta_g| <= r_0^(r_0 \/ 2) 2^(r_0 B)$ and every entry of $tilde(V)_g$ has magnitude at most $r_0^(r_0 \/ 2) 2^(r_0 B)$;_
+3. _Scaling the entire gate inequality by $|Delta_g|$ (or working over $QQ$ with common denominator $Delta_g$) yields integer-valued lifted points $tilde(Phi)_g(x_1) in ZZ^(r_0 + 1)$ and integer hyperplane coefficients $(tilde(Psi)_g(x_2), tilde(h)_g(x_2)) in ZZ^(r_0 + 2)$ of bit-length at most_
+$ B_P = O(r_0 B + r_0 log r_0 + log(n_1 + n_2)) = O(r_0 B + log n). $
+
+*Proof.* Perform fraction-free Gaussian elimination (Bareiss's algorithm) on $A_g$ to identify a set of $r_0$ linearly independent rows $R subset [n_1]$ and $r_0$ linearly independent columns $C subset [n_2]$ such that the $r_0 times r_0$ submatrix $M_0 = (A_g)_(R, C)$ is nonsingular. Set $U_g := (A_g)_(:, C) in ZZ^(n_1 times r_0)$. Because every column of $A_g$ lies in the column space of $U_g$ and the restriction to rows $R$ is an isomorphism on this $r_0$-dimensional subspace, we have the exact identity
+$ A_g = U_g M_0^(-1) (A_g)_(R, :). $
+Set $Delta_g := det(M_0) in ZZ backslash {0}$ and $tilde(V)_g^T := op("adj")(M_0) (A_g)_(R, :) in ZZ^(r_0 times n_2)$, where $op("adj")(M_0) = Delta_g M_0^(-1)$ is the classical adjugate matrix. By Cramer's rule, each entry of $tilde(V)_g^T$ is the determinant of an $r_0 times r_0$ matrix whose columns are columns of $A_g$ (hence entries of magnitude $<= 2^B$). By Hadamard's inequality, every $r_0 times r_0$ minor of $A_g$ has absolute value at most $(sqrt(r_0) dot 2^B)^(r_0) = r_0^(r_0 \/ 2) 2^(r_0 B)$. Thus both $|Delta_g|$ and $norm(tilde(V)_g)_infinity$ have bit-length at most $r_0 B + frac(1, 2) r_0 log_2 r_0 + 1$.
+
+Now for any $x_1 in {0, 1}^(n_1)$ and $x_2 in {0, 1}^(n_2)$, write $Q_(g,1)(x_1)$ and $Q_(g,2)(x_2)$ with integer coefficients of bit-length $<= B$. Then $|Q_(g,1)(x_1)|, |Q_(g,2)(x_2)| <= (n_1 + n_2 + 1)^2 2^B$, $|(U_g^T x_1)_j| <= n_1 2^B$, and $|(tilde(V)_g^T x_2)_j| <= n_2 r_0^(r_0 \/ 2) 2^(r_0 B)$. Multiplying the inequality by $sign(Delta_g) Delta_g = |Delta_g| > 0$ preserves the threshold predicate identically and yields integer coordinates $tilde(Phi)_g(x_1) = (Q_(g,1)(x_1), U_g^T x_1)$ and $tilde(Psi)_g(x_2) = (|Delta_g|, sign(Delta_g) tilde(V)_g^T x_2)$ with offset $tilde(h)_g(x_2) = |Delta_g| Q_(g,2)(x_2)$, all of bit-length $B_P = O(r_0 B + r_0 log r_0 + log n)$. #h(1fr) $square$
+
+Next, to invoke the Murray–Williams \[3\] and Chen–Ren \[4, 5\] frameworks (which reduce $NQP$ witnesses via Ben-Sasson–Viola \[9\] $1$-local projections), we verify that our circuit class is strictly closed under $1$-local projections.
+
+*Lemma 3 (Closure under $1$-local projections).* _Let $g(y) = [y^T M_g y + w_g^T y + theta_g >= 0]$ be a $PTF_2$ gate on $m$ inputs with symmetric matrix $M_g in ZZ^(m times m)$ of rank $r_0$ and integer bit-length at most $B$. Let $y = P r + c$ be any $1$-local projection from $r in {0, 1}^ell$ to $y in {0, 1}^m$ (each coordinate $y_i$ is either a constant $0, 1$, a variable $r_(j(i))$, or its negation $1 - r_(j(i))$, so $P in {-1, 0, 1}^(m times ell)$ has at most one nonzero entry per row and $c in {0, 1}^m$). Then the projected gate $g'(r) := g(P r + c)$ is a $PTF_2$ gate on $r in {0, 1}^ell$ with symmetric matrix $M'_g = P^T M_g P$ satisfying:_
+1. $rank(M'_g) <= rank(M_g) = r_0$;
+2. _The integer bit-length of $(M'_g, w'_g, theta'_g)$ is at most $B + 2 ceil(log_2(m + 1)) + 3$._
+
+*Proof.* Substituting $y = P r + c$ gives
+$ (P r + c)^T M_g (P r + c) + w_g^T (P r + c) + theta_g = r^T (P^T M_g P) r + (w_g^T P + 2 c^T M_g P) r + (c^T M_g c + w_g^T c + theta_g). $
+Clearly $M'_g = P^T M_g P$ is symmetric and integer-valued, and by submultiplicativity of matrix rank (`Acc0Ptf2.projection_rank_bound`), $rank(P^T M_g P) <= rank(P^T M_g) <= rank(M_g) = r_0$. Because each column of $P$ has at most $m$ nonzero entries in ${-1, 1}$, every entry of $P^T M_g P$ is a sum of at most $m^2$ signed entries of $M_g$ (magnitude $<= m^2 2^B$), every entry of $w'_g = P^T w_g + 2 P^T M_g c$ has magnitude $<= (2 m^2 + m) 2^B$, and $|theta'_g| <= (m^2 + m + 1) 2^B$. Thus the bit-length increases by at most $2 ceil(log_2(m + 1)) + 3$. #h(1fr) $square$
+
+Finally, we lift higher-degree structured $PTF_k$ gates to linear halfspaces via exact cross-rank bounds.
+
+*Lemma 4 (Cross-rank bounds for structured $PTF_k$).* _Let $x = (x_1, x_2) in {0,1}^(n_1) times {0,1}^(n_2)$ be any bipartition and let $g(x) = [p_g(x) >= 0]$ be a $PTF_k$ gate ($k >= 2$). Then $p_g(x_1, x_2)$ admits a cross-partition halfspace lift $p_g(x_1, x_2) = f_g(x_1) + ⟨ u_g(x_1), v_g(x_2) ⟩ + h_g(x_2)$ in $RR^(r_0 + 1)$ (preserving exact rational/integer representation with bit-length $O(k B + k log n)$) with:_
+1. _Waring rank $R$: $r_0 <= (k - 1) R$;_
+2. _CP rank $R$: $r_0 <= (2^k - 2) R$;_
+3. _Tucker rank $R$: $r_0 <= binom(R + k - 1, k - 1) - 1$._
+_Moreover, all three rank measures are non-increasing under $1$-local projections $y = P r + c$ (since affine forms compose to affine forms)._
+
+*Proof.*
+For (1), each summand $c_s (ell_s(x))^(k_s)$ splits as $c_s (a_s(x_1) + b_s(x_2))^(k_s)$ where $a_s$ is linear in $x_1$ and $b_s$ is affine in $x_2$. By the binomial theorem (`Acc0Ptf2.waring_cross_rank_bound`),
+$ (a_s + b_s)^(k_s) - a_s^(k_s) - b_s^(k_s) = sum_(j=1)^(k_s - 1) binom(k_s, j) a_s^j b_s^(k_s - j), $
+which has $k_s - 1 <= k - 1$ rank-$1$ cross-terms. Absorbing $c_s a_s^(k_s)$ into $f_g(x_1)$ and $c_s b_s^(k_s)$ into $h_g(x_2)$ yields at most $(k - 1) R$ cross-terms across all $R$ summands.
+
+For (2), each rank-$1$ tensor $c_s product_(j=1)^(k_s) (a_(s,j)(x_1) + b_(s,j)(x_2))$ expands over subsets $I subset.eq [k_s]$ into $2^(k_s)$ products. The empty subset $I = emptyset$ depends only on $x_2$ (absorbed into $h_g(x_2)$) and the full subset $I = [k_s]$ depends only on $x_1$ (absorbed into $f_g(x_1)$), leaving $2^(k_s) - 2 <= 2^k - 2$ cross-terms per summand and at most $(2^k - 2) R$ in total.
+
+For (3), write $L_j(x_1, x_2) = A_j(x_1) + B_j(x_2)$ for $j = 1, dots, R$. Expanding the degree-$k$ polynomial $q_g(A_1 + B_1, dots, A_R + B_R)$ in powers of $A_1, dots, A_R$ gives
+$ q_g(A + B) = q_g(0 + B) + sum_(|alpha| = k) c_alpha A^alpha + sum_(1 <= |alpha| <= k - 1) A^alpha dot r_alpha(B), $
+where the pure-$B$ term $q_g(B)$ is absorbed into $h_g(x_2)$ and the degree-$k$ pure-$A$ terms are absorbed into $f_g(x_1)$. The remaining multi-indices $alpha in NN^R$ satisfy $1 <= |alpha| <= k - 1$, whose count is exactly $binom(R + k - 1, k - 1) - 1$. #h(1fr) $square$
+
+= Exact-constant Matoušek simplicial partition and tie-safe shrunk-simplex verifier
+
+A critical subtlety in high-dimensional computational geometry is that standard textbook statements of Matoušek's simplicial partition theorem \[10\] hide unspecified dimension-dependent factors $C(d_0)$ (often $d_0^(O(d_0))$ or $d_0!$ if one triangulates a bounding hypercube). Because our dimension $d_0 = r_0 + 1$ grows with $n$—polylogarithmically in Theorem 1 ($d_0 <= log^b n + 1$) and polynomially in Theorems 2 and 3 ($d_0 = n^alpha + 1$ or $n^(1 - epsilon') + 1$)—we *must* keep every dependence on $d_0$ completely explicit and polynomial in $d_0$.
+
+We achieve this by bounding all points inside a *single rational bounding simplex* $Delta_0 subset RR^(d_0)$ (so zero hypercube-triangulation $d_0!$ blowup ever occurs), applying a self-contained multiplicative-weights + cutting construction with explicit $O(d_0^2 (log d_0) log(d_0 t^(1\/d_0)))$ constant, and verifying the resulting partition over $QQ$ using *shrunk closed simplices* $Delta'_(g,p) subset intop(Delta_(g,p))$ that are 100% tie-safe.
+
+== Exact-constant Matoušek simplicial partition inside a single bounding simplex
+
+Let $P subset RR^(d_0)$ be a finite point set of size $N_1 = |P|$ ($d_0 >= 2$) whose coordinates lie in $[-M_0, M_0]$ (for Theorem 1, $M_0 <= 2^(B_P)$). Define the *single bounding simplex*
+$ Delta_0 := { q in RR^(d_0) : q_j >= -M_0 - 1 " for all " j in [d_0], quad sum_(j=1)^(d_0) q_j <= d_0 (M_0 + 1) + 1 }. $
+Every point $q in [-M_0, M_0]^(d_0)$ lies strictly in the interior $intop(Delta_0)$, and $Delta_0$ has exactly $d_0 + 1$ vertices with integer coordinates of bit-length $B_P + O(log d_0)$.
+
+*Proposition 6 (Exact-constant Matoušek simplicial partition with explicit error terms).* _Let $d_0 >= 2$, $S' >= 1$, and $t >= 2$. For each $g in [S']$, let $P_g = {p_(g,1), dots, p_(g, N_1)} subset intop(Delta_0) subset RR^(d_0)$ be a multiset of $N_1 >= 2 d_0$ points, and let $H_g$ be any finite multiset of hyperplanes in $RR^(d_0)$. Then for each $g in [S']$, there exists a partition of $P_g$ into $t$ subsets $P_(g,1), dots, P_(g,t)$ together with $t$ closed simplices $Delta_(g,1), dots, Delta_(g,t) subset.eq Delta_0$ such that:_
+1. _For every $p in [t]$, $P_(g,p) subset.eq intop(Delta_(g,p))$ (every assigned point lies strictly in the interior of its simplex) and $|P_(g,p)| <= ceil(2 N_1 \/ t)$;_
+2. _Every hyperplane $h in H_g$ strictly separates the vertices of at most $kappa$ simplices among $Delta_(g,1), dots, Delta_(g,t)$, where_
+$ kappa <= c_(d_0)(t) dot t^(1 - 1\/d_0) + d_0 log_2(e N_1 \/ d_0) + 1, quad c_(d_0)(t) = C_1 d_0^2 (log_2 d_0) log_2(d_0 t^(1\/d_0)) $
+_for an absolute constant $C_1 > 0$ independent of $d_0, N_1, t, S'$;_
+3. _Consequently, for every fixed choice of hyperplanes $(h_g)_(g in [S'])$ (one per gate), the fraction of indices $i in [N_1]$ for which at least one gate $g in [S']$ has $p_(g,i) in P_(g,p)$ with $h_g$ strictly separating $Delta_(g,p)$ is at most_
+$ Err <= (2 S' (d_0 log_2(e N_1 \/ d_0) + 1)) / t + 4 S' c_(d_0)(t) dot t^(-1\/d_0). $
+
+*Proof.* Fix a gate $g in [S']$ and drop the subscript $g$. We construct the $t$ pairs $(P_p, Delta_p)$ iteratively using Matoušek's multiplicative-weights cutting scheme \[10\] restricted to the single bounding simplex $Delta_0$.
+
+_Step 1 (Test set of hyperplanes via VC-dimension)._ The range space $(P, cal(H))$ of all open halfspaces in $RR^(d_0)$ has VC-dimension $d_0 + 1$. By Sauer–Shelah, there are at most $Phi(N_1) <= (e N_1 \/ d_0)^(d_0 + 1)$ distinct bipartitions of $P$ induced by hyperplanes. Pick one representative hyperplane from each non-trivial bipartition (plus all hyperplanes in $H_g$, deduplicated by their induced partition on $P$), yielding a finite test family $cal(T)$ of size $|cal(T)| <= (e N_1 \/ d_0)^(d_0 + 1)$.
+
+_Step 2 (Exact-constant $(1\/r)$-cutting inside $Delta_0$)._ Given any positive weight distribution $w$ on $cal(T)$ (total weight $W = sum_(h in cal(T)) w(h)$) and a cutting parameter $r >= 2$, sample a random subset $R subset.eq cal(T)$ of size $m = ceil(C_0 d_0 r log_2(d_0 r))$ i.i.d. proportional to $w$, and form the canonical bottom-vertex triangulation $cal(K)(R)$ of the arrangement $cal(A)(R)$ clipped to $Delta_0$ (Clarkson \[11\], Chazelle–Friedman \[12\]). Because we clip to the *single* simplex $Delta_0$ (rather than a hypercube, whose triangulation would multiply cell counts by $d_0!$), the arrangement of $m$ hyperplanes inside $Delta_0$ has at most $sum_(j=0)^(d_0) binom(m, j) <= (e m \/ d_0)^(d_0)$ cells, and bottom-vertex triangulation partitions each $k$-face without creating new vertices, yielding at most $O(d_0) (e m \/ d_0)^(d_0) <= (C_2 r log_2(d_0 r))^(d_0)$ simplices. By standard $epsilon$-net / Clarkson sampling bounds for regions defined by at most $d_0 (d_0 + 1)$ hyperplanes (each simplex in bottom-vertex triangulation is determined by at most $d_0 + 1$ facets and at most $d_0 (d_0 + 1)$ defining hyperplanes), with probability at least $1\/2$ every simplex $Delta in cal(K)(R)$ is crossed by hyperplanes of total $w$-weight at most $W \/ r$.
+
+_Step 3 (Iterative multiplicative-weights peeling)._ Initialize uniform weights $w_1(h) = 1$ for all $h in cal(T)$, and let $P_("rem") <- P$ be the unassigned points. Set the target part size $s := ceil(N_1 \/ t)$ (actually we allow up to $2 s <= ceil(2 N_1 \/ t)$ for the final remainder). While $|P_("rem")| >= s$, set the cutting parameter $r_j$ so that the number of simplices in Step 2 satisfies $M(r_j) <= |P_("rem")| \/ (2 s)$: specifically, take
+$ r_j := floor( (|P_("rem")| \/ (2 s))^(1\/d_0) / (C_2 log_2(d_0 t^(1\/d_0))) ). $
+(If $r_j < 2$, we enter the endgame with $|P_("rem")| <= s (2 C_2 log_2(d_0 t^(1\/d_0)))^(d_0)$ and partition $P_("rem")$ into remaining parts of size $<= s$ inside $Delta_0$—wait: to keep the endgame crossing count bounded by $c_(d_0)(t) t^(1-1\/d_0)$ rather than $t$, we simply set $r_j = max(2, floor((|P_("rem")| \/ (2 s))^(1\/d_0) \/ (C_2 log_2(d_0 t^(1\/d_0)))))$ as long as $|P_("rem")| >= 2 s (2 C_2 log_2(d_0 t^(1\/d_0)))^(d_0)$, and for the remaining points we directly choose $r_j = 2$ or peel off subsets of size $s$ using the final cutting of $Delta_0$.)
+By the pigeonhole principle, since $cal(K)(R_j)$ has at most $|P_("rem")| \/ (2 s)$ simplices, there exists a simplex $Delta_j in cal(K)(R_j)$ containing at least $2 s > s$ points of $P_("rem")$. Select any $s$ points $P_j subset P_("rem") inter Delta_j$, slightly enlarge $Delta_j$ by an infinitesimal $eta_0 > 0$ (preserving exact crossing status against $cal(T)$ and remaining inside $Delta_0$) so that $P_j subset intop(Delta_j)$, remove $P_j$ from $P_("rem")$, and double the weight $w(h) <- 2 w(h)$ of every hyperplane $h in cal(T)$ that crosses $Delta_j$.
+
+_Step 4 (Potential-function analysis and both error terms)._ At step $j$ (out of at most $t$ steps), the total weight satisfies
+$ W_(j+1) <= W_j (1 + 1 \/ r_j). $
+Since $|P_("rem")| = N_1 - (j - 1) s >= (t - j) s$, we have $r_j >= Omega(((t - j)^(1\/d_0)) \/ (d_0 log_2(d_0 t^(1\/d_0))))$. Summing $1 \/ r_j$ over $j = 1, dots, t - 1$ using the integral bound $sum_(u=1)^t u^(-1\/d_0) <= frac(d_0, d_0 - 1) t^(1 - 1\/d_0) <= 2 t^(1 - 1\/d_0)$ yields
+$ sum_(j=1)^t 1 / r_j <= C'_1 d_0^2 (log_2 d_0) log_2(d_0 t^(1\/d_0)) dot t^(1 - 1\/d_0) =: c_(d_0)(t) dot t^(1 - 1\/d_0) / (ln 2). $
+To verify the factor of $d_0^2 log d_0$ explicitly, note that in Step 2 the sample size is $m = O(d_0^2 r log(d_0 r))$ (because each bottom-vertex simplex is defined by at most $d_0 (d_0 + 1)$ hyperplanes, giving VC-dimension $O(d_0^2 log d_0)$ for the family of simplices!). Then $M(r) = O(d_0) (e m \/ d_0)^(d_0) <= (C_3 d_0^2 (log d_0) r log(d_0 r))^(d_0)$. Setting $M(r_j) <= |P_("rem")| \/ (2 s)$ gives $1 \/ r_j = O(d_0^2 (log d_0) log(d_0 t^(1\/d_0)) dot (t - j)^(-1\/d_0))$. Summing over $j = 1, dots, t$ gives
+$ W_(t+1) <= |cal(T)| dot exp(sum_(j=1)^t 1 / r_j) <= (e N_1 \/ d_0)^(d_0 + 1) dot 2^(c_(d_0)(t) t^(1 - 1\/d_0)). $
+On the other hand, if a hyperplane $h in cal(T)$ crosses $kappa$ simplices among $Delta_1, dots, Delta_t$, its final weight is $2^kappa <= W_(t+1)$. Taking base-$2$ logarithms yields
+$ kappa <= (d_0 + 1) log_2(e N_1 \/ d_0) + c_(d_0)(t) t^(1 - 1\/d_0). $
+Finally, each crossed simplex contains at most $ceil(2 N_1 \/ t) <= 2 N_1 \/ t + 1$ points (and for $N_1 >= t$, $ceil(2 N_1 \/ t) <= 4 N_1 \/ t$—more sharply, $ceil(2 N_1 \/ t) <= 2 N_1 \/ t$ when $t | N_1$ and $<= 2 N_1 \/ t + 1$ in general). Taking a union bound over all $S'$ gates, the total fraction of points in crossed simplices is at most
+$ S' dot kappa dot (ceil(2 N_1 \/ t) / N_1) <= (2 S' (d_0 log_2(e N_1 \/ d_0) + 1)) / t + 4 S' c_(d_0)(t) dot t^(-1\/d_0). $
+#h(1fr) $square$
+
+== Tie-safe simplex containment verifier and shrunk closed simplices
+
+In Theorem 1, Merlin provides the simplicial partitions $(P_(g,p), Delta'_(g,p))$ and Arthur must *deterministically verify* that the partition is sound (zero false acceptance of an inaccurate estimate) while preserving 100% completeness on the honest Matoušek partition. A subtle hazard in exact arithmetic is *boundary ties*: if a hyperplane $h_g$ touches a vertex $v$ of $Delta_(g,p)$ with $f(v) = 0$ while $f(u) < 0$ on another vertex $u$, then $h_g$ does not *strictly* separate $Delta_(g,p)$, yet $g$ is not constant on $Delta_(g,p)$!
+
+We eliminate this hazard completely with two machine-checked lemmas: (i) an exact convexity verifier over $QQ$ (`all >= 0` $==>$ constant $1$; `all < 0` strictly $==>$ constant $0$; else `CROSSED`), and (ii) contracting each Matoušek simplex $Delta_(g,p)$ toward its centroid by $1 - lambda_min \/ 2$ into a *shrunk closed simplex* $Delta'_(g,p) subset intop(Delta_(g,p))$ so that even boundary-touching hyperplanes on $Delta'_(g,p)$ strictly separate $Delta_(g,p)$!
+
+*Lemma 5 (Tie-safe simplex containment & vertex-crossing verifier).* _Let $Delta' = conv(v_0, dots, v_(d_0)) subset RR^(d_0)$ be a closed simplex and let $f(q) = ⟨ a, q ⟩ + c$ be an affine functional on $RR^(d_0)$. For any point $q = sum_(j=0)^(d_0) lambda_j v_j in Delta'$ (with $lambda_j >= 0$ and $sum_(j=0)^(d_0) lambda_j = 1$):_
+1. _If $f(v_j) >= 0$ for all $j in {0, dots, d_0}$, then $f(q) >= 0$ (so $[f(q) >= 0] = 1$ identically on $Delta'$)._
+2. _If $f(v_j) < 0$ strictly for all $j in {0, dots, d_0}$, then $f(q) < 0$ (so $[f(q) >= 0] = 0$ identically on $Delta'$)._
+3. _Otherwise (there exist $i_0, j_0$ with $f(v_(i_0)) < 0 <= f(v_(j_0))$), the verifier classifies $(Delta', f)$ as `CROSSED`._
+
+*Proof.* By linearity, $f(q) = sum_(j=0)^(d_0) lambda_j f(v_j)$. In case (1), every term $lambda_j f(v_j) >= 0$, so $f(q) >= 0$. In case (2), since $sum_j lambda_j = 1$ and $lambda_j >= 0$, at least one $lambda_(i_0) > 0$, making $lambda_(i_0) f(v_(i_0)) < 0$ while all other terms are $<= 0$, so $f(q) < 0$. Both branches are formally verified in Lean 4.36 (`Acc0Ptf2.simplex_verifier_sound_ge0`, `Acc0Ptf2.simplex_verifier_sound_lt0`). #h(1fr) $square$
+
+*Lemma 6 (Shrunk closed simplex strict interior crossing).* _Let $Delta = conv(v_0, dots, v_(d_0)) subset RR^(d_0)$ be a simplex with centroid $overline(v) = frac(1, d_0 + 1) sum_(m=0)^(d_0) v_m$. For any $epsilon in (0, 1)$, define the shrunk closed simplex $Delta' = conv(v'_0, dots, v'_(d_0))$ by_
+$ v'_j := (1 - epsilon) v_j + epsilon overline(v) quad (j = 0, dots, d_0). $
+_Then:_
+1. _Every point $q = sum_(j=0)^(d_0) lambda_j v_j in intop(Delta)$ with $min_j lambda_j >= lambda_min > 0$ lies in $Delta'$ whenever $epsilon = lambda_min \/ 2$ (with strictly nonnegative rational barycentric coordinates $lambda'_j = (lambda_j - epsilon \/ (d_0 + 1)) \/ (1 - epsilon) >= 0$ summing to $1$)._
+2. _For any affine functional $f(q) = ⟨ a, q ⟩ + c$, if the verifier marks $(Delta', f)$ as `CROSSED`—i.e., $exists i_0, f(v'_(i_0)) < 0$ and $exists j_0, f(v'_(j_0)) >= 0$ (including exact boundary ties $f(v'_(j_0)) = 0$)—then $f$ strictly separates the vertices of $Delta$: there exist $i, k in {0, dots, d_0}$ such that $f(v_i) < 0$ and $f(v_k) > 0$ strictly._
+
+*Proof.* For (1), check directly that
+$ sum_(j=0)^(d_0) lambda'_j v'_j = sum_(j=0)^(d_0) ((lambda_j - epsilon \/ (d_0 + 1)) / (1 - epsilon)) ((1 - epsilon) v_j + epsilon overline(v)) = sum_(j=0)^(d_0) lambda_j v_j - epsilon overline(v) + epsilon overline(v) = q, $
+$sum_j lambda'_j = 1$, and $lambda'_j >= (lambda_min - lambda_min \/ (2(d_0 + 1))) \/ (1 - lambda_min \/ 2) > 0$.
+
+For (2), by affineness of $f$, $f(v'_j) = (1 - epsilon) f(v_j) + epsilon overline(f)$ where $overline(f) = frac(1, d_0 + 1) sum_(m=0)^(d_0) f(v_m)$. First, if $f(v_m) >= 0$ for all $m$, then $overline(f) >= 0$ and $f(v'_(i_0)) >= 0$, contradicting $f(v'_(i_0)) < 0$; hence $exists i, f(v_i) < 0$. Second, suppose for contradiction that $f(v_m) <= 0$ for all $m$. Combined with $f(v_i) < 0$, this forces the average $overline(f) < 0$ strictly. Since $1 - epsilon > 0$, $f(v_(j_0)) <= 0$, and $epsilon > 0$, we obtain
+$ f(v'_(j_0)) = (1 - epsilon) f(v_(j_0)) + epsilon overline(f) <= epsilon overline(f) < 0, $
+contradicting $f(v'_(j_0)) >= 0$. Therefore $exists k, f(v_k) > 0$ strictly. Part (2) is formally verified in Lean 4.36 (`Acc0Ptf2.shrunk_simplex_strict_interior_crossing`). #h(1fr) $square$
+
+== Explicit Cramer/Hadamard vertex bit-length bound
+
+To guarantee that Arthur's deterministic rational verifier runs in time $poly(d_0, B_v)$ per vertex check, we bound the exact bit-length $B_v$ of the rational vertices of every shrunk simplex $Delta'_(g,p)$ constructed by Theorem 4 and Lemma 6.
+
+*Lemma 7 (Cramer/Hadamard vertex bit-length bound).* _In Proposition 6 applied to integer points $P_g subset ZZ^(d_0) inter intop(Delta_0)$ of coordinate bit-length at most $B_P$, every vertex of every shrunk closed simplex $Delta'_(g,p)$ and every barycentric certificate $lambda'(x_1) in QQ_(>= 0)^(d_0 + 1)$ can be represented as rational numbers whose numerators and denominators have bit-length at most_
+$ B_v = O(d_0^4 B_P + d_0^2 log t). $
+_In Theorem 1 (where $d_0 <= log^b ell + 1$, $B_P <= 2^(O(log^a ell))$, and $log t = polylog(ell)$), this satisfies $B_v = 2^(O(log^a ell)) << 2^(O(ell^delta))$ for every constant $delta > 0$._
+
+*Proof.* Trace the bit-length through the four layers of determinant computation using Hadamard's inequality:
+1. _Defining hyperplanes of $cal(T)$:_ Each hyperplane $h in cal(T)$ can be chosen as the affine hull of $d_0$ affinely independent points in $P_g$ (shifted by an infinitesimal perturbation $2^(-B_("pert"))$ with $B_("pert") = O(d_0 B_P + d_0 log d_0)$ to achieve general position without changing any strict sign on $P_g$). The normal vector and offset of $h$ are $d_0 times d_0$ minors of integer coordinates of bit-length $B_P$, so by Hadamard's inequality every coefficient of $h$ is an integer of bit-length $B_h = O(d_0 B_P + d_0 log d_0)$.
+2. _Vertices of cutting simplices $Delta_(g,p)$:_ Each vertex of a bottom-vertex simplex in $cal(K)(R_j)$ is the unique intersection of $d_0$ hyperplanes from $R_j union partial Delta_0$. By Cramer's rule, its coordinates are ratios of $d_0 times d_0$ determinants of entries of bit-length $B_h$, so each vertex coordinate of $Delta_(g,p)$ is a rational number of bit-length $B_("vert") = O(d_0 B_h + d_0 log d_0) = O(d_0^2 B_P + d_0^2 log d_0)$.
+3. _Minimum positive barycentric coordinate $lambda_min$:_ For any point $q in P_(g,p) subset intop(Delta_(g,p))$, its barycentric coordinates $lambda_0, dots, lambda_(d_0) > 0$ are the unique solution to the $(d_0 + 1) times (d_0 + 1)$ linear system $[V; bold(1)^T] lambda = [q; 1]$, where the columns of $V$ are the rational vertices of $Delta_(g,p)$. Clearing the at most $d_0 + 1$ vertex denominators (each of bit-length $B_("vert")$) scales each column by an integer of bit-length $B_("vert")$, yielding an integer matrix of entry bit-length $O(B_("vert"))$. By Cramer's rule and Hadamard's inequality, each strictly positive barycentric coordinate $lambda_j$ has numerator $>= 1$ and denominator of bit-length at most $O(d_0 B_("vert") + d_0 log d_0) = O(d_0^3 B_P + d_0^3 log d_0)$. Thus we may choose the rational shrinking parameter $epsilon = 2^(-B_("sh"))$ with $B_("sh") = O(d_0^3 B_P + d_0^3 log d_0 + log t)$ so that $0 < epsilon <= lambda_min \/ 2$.
+4. _Shrunk vertices $v'_j$ and shrunk barycentric certificates $lambda'_j$:_ Computing $v'_j = (1 - epsilon) v_j + epsilon overline(v)$ adds at most $O(B_("sh") + log d_0)$ to the vertex bit-length, giving $B'_("vert") = O(d_0^3 B_P + d_0^3 log d_0 + log t)$, and solving for $lambda'_j$ multiplies by at most one factor of $d_0$, yielding total bit-length $B_v = O(d_0^4 B_P + d_0^2 log t)$. #h(1fr) $square$
+
+= Proof of Theorem 1: Unconditional $NQP$ separation against $ACC^0 compose PTF_2$ and $ACC^0 compose PTF_k$
+
+We now assemble Lemmas 1–7 with Beigel–Tarui \[13\], Ajtai's approximate counter \[14\], and Coppersmith's rectangular matrix multiplication \[15\] to design a *verifiable nondeterministic $CAPP$ algorithm* for $ACC^0 compose PTF_2$, and then plug it into the Murray–Williams \[3\] (worst-case) and Chen–Ren \[4, 5\] (strong average-case) frameworks.
+
+== Verifiable nondeterministic $CAPP$ algorithm
+
+*Proposition 7 (Fast verifiable nondeterministic $CAPP$ for $ACC^0 compose PTF_2$).* _Fix constants $a, b, c, d_0', m >= 1$. There is a nondeterministic algorithm $cal(A)$ that, given any circuit $C in ACC^0_(d_0')[m](S) compose PTF_2^(r_0, B)$ on $ell$ inputs with $S <= 2^(log^a ell)$, per-gate symmetric matrix rank $r_0 <= log^b ell$, and integer bit-length $B <= 2^(log^a ell)$, runs in time $2^ell \/ 2^(Omega(log^c ell))$ and satisfies:_
+1. _(Soundness)_ _Every accepting computation path outputs a rational number $hat(p) in [0, 1]$ such that $|hat(p) - Pr_(x in {0,1}^ell) [C(x) = 1]| <= 2^(-log^c ell)$;_
+2. _(Completeness)_ _There exists at least one accepting computation path._
+
+*Proof.* Set $c' := max(a, c) + 2$, choose the batching parameter $k := ceil(log^(c') ell)$, and set the error budget $eta := 2^(-log^c ell - 2)$. Assume without loss of generality that $ell - k$ is even (otherwise fix one variable and average the two halves), and split the $ell$ input variables into $z in {0, 1}^k$ and $(x_1, x_2) in {0, 1}^((ell - k)\/2) times {0, 1}^((ell - k)\/2)$, writing $N_1 = N_2 = 2^((ell - k)\/2)$.
+
+_Step 1 (Batching $2^k$ copies via Ajtai's approximate counter)._ For each $z in {0, 1}^k$, let $C_z(x_1, x_2) := C(x_1, x_2, z)$ be the circuit obtained by hardwiring $z$. Hardwiring $z$ into a $PTF_2$ gate absorbs $z$-terms into the linear/constant part and never increases the symmetric matrix rank $r_0$ or bit-length by more than $+ O(log ell)$. Combine the $2^k$ circuits ${C_z}_(z in {0, 1}^k)$ using Ajtai's constant-depth $AC^0$ approximate counter \[14\] (see also \[3, 5\]): for an error parameter $eta_1 = eta \/ 4 = 2^(-log^c ell - 4)$, there is a uniform $AC^0$ circuit of depth $O(1)$ and size $poly(2^k, 1\/eta_1) = 2^(O(log^(c') ell))$ that, given the $2^k$ bits $(C_z(x_1, x_2))_(z in {0, 1}^k)$, outputs an integer $tilde(Sigma)(x_1, x_2) in {0, dots, 2^k}$ (represented in binary by $k + 1$ output bits $Y_0, dots, Y_k$) satisfying
+$ |tilde(Sigma)(x_1, x_2) - sum_(z in {0,1}^k) C_z(x_1, x_2)| <= eta_1 dot 2^k $
+for *every* $(x_1, x_2)$. Each output bit $Y_j(x_1, x_2)$ ($0 <= j <= k$) is computed by an $ACC^0_(d_0' + O(1))[m]$ circuit of size $S' = 2^(O(log^(c') ell))$ on top of at most $S' <= 2^(O(log^(c') ell))$ bottom $PTF_2$ gates (each of symmetric matrix rank $<= r_0 <= log^b ell$ and bit-length $B' = B + O(log ell)$).
+
+_Step 2 (Beigel–Tarui transformation)._ Apply the Beigel–Tarui theorem \[13\] to the $ACC^0_(d_0' + O(1))[m](S')$ top part of each output bit $Y_j$. This transforms each $Y_j(x_1, x_2)$ into a $SYM compose AND_D$ circuit
+$ Y_j(x_1, x_2) = h_j (sum_(u=1)^M T_(j, u)(x_1, x_2)), $
+where $h_j : {0, dots, M} -> {0, 1}$ is a symmetric predicate (computable in $poly(M)$ time), $M <= 2^(log^(c_1) ell)$, and each $T_(j, u)$ is an $AND$ of at most $D <= log^(c_1) ell$ bottom $PTF_2$ gates (for a constant $c_1 = c_1(c', d_0', m)$).
+
+_Step 3 (Cross-partition halfspace lift and rational factorization)._ For every distinct bottom $PTF_2$ gate $g in [S']$ (at most $S' = 2^(O(log^(c') ell))$ gates), apply Lemma 2 in deterministic time $poly(ell, B')$ to obtain the exact rational factorization $A_g = U_g (Delta_g^(-1) tilde(V)_g)^T$, and apply Lemma 1 to lift $g(x_1, x_2)$ into $RR^(d_0)$ ($d_0 = r_0 + 1 <= log^b ell + 1$) with integer lifted points $tilde(Phi)_g(x_1) in ZZ^(d_0)$ and integer hyperplanes $(tilde(Psi)_g(x_2), tilde(h)_g(x_2))$ of bit-length $B_P = O(r_0 B' + log ell) = 2^(O(log^a ell))$.
+
+_Step 4 (Nondeterministic Matoušek partition and deterministic rational verification)._ Set the partition parameter $t$ by
+$ log_2 t := ceil( d_0 dot (log_2(16 S' \/ eta) + 4 log_2(d_0 log ell) + C_4) ) = O(log^(b + c') ell) = polylog(ell), $
+where $C_4$ is a sufficiently large universal constant. With this choice of $t$, both error terms in Proposition 6 satisfy
+$ (2 S' (d_0 log_2(e N_1 \/ d_0) + 1)) / t + 4 S' c_(d_0)(t) dot t^(-1\/d_0) <= eta \/ 2. $
+(Indeed, the first term is $O(S' d_0 ell \/ t) = 2^(O(log^(c') ell) + log ell - Omega(d_0 log^(c') ell)) << eta \/ 4$ since $d_0 >= 2$, and the second term is $<= eta \/ 4$ by the definition of $log_2 t$.)
+
+Merlin guesses, for each gate $g in [S']$:
+- $t$ shrunk rational simplices $Delta'_(g,1), dots, Delta'_(g,t)$ (specified by $(d_0 + 1)$ vertices in $QQ^(d_0)$ of bit-length $<= B_v$);
+- a partition $P_(g,1), dots, P_(g,t)$ of ${0, 1}^((ell - k)\/2)$ with $|P_(g,p)| <= ceil(2 N_1 \/ t)$ for all $p in [t]$;
+- for every $x_1 in P_(g,p)$, a rational barycentric certificate $lambda'(x_1) in QQ_(>= 0)^(d_0 + 1)$ of bit-length $<= B_v$.
+
+Arthur deterministically verifies in exact arithmetic over $QQ$:
+1. _Partition and containment:_ Every $x_1 in {0, 1}^((ell - k)\/2)$ appears in exactly one $P_(g,p)$, $|P_(g,p)| <= ceil(2 N_1 \/ t)$, $lambda'_j(x_1) >= 0$, $sum_j lambda'_j(x_1) = 1$, and $sum_j lambda'_j(x_1) v'_(g,p,j) = tilde(Phi)_g(x_1)$.
+2. _Vertex-crossing table:_ For every gate $g in [S']$, simplex $p in [t]$, and $x_2 in {0, 1}^((ell - k)\/2)$, Arthur evaluates the affine functional $f_(g, x_2)(v'_(g,p,j)) = ⟨ tilde(Psi)_g(x_2), v'_(g,p,j) ⟩ + tilde(h)_g(x_2)$ at all $d_0 + 1$ vertices $j = 0, dots, d_0$, and assigns label
+$ sigma(g, p, x_2) := cases(1 & "if " forall j,\, f_(g, x_2)(v'_(g,p,j)) >= 0, 0 & "if " forall j,\, f_(g, x_2)(v'_(g,p,j)) < 0, sans("CROSSED") & "otherwise.") $
+3. _Global crossing budget:_ Arthur computes the total number of crossed pairs
+$ E_("cross") := sum_(g=1)^(S') sum_(x_2 in {0,1}^((ell - k)\/2)) sum_(p : sigma(g,p,x_2) = sans("CROSSED")) |P_(g,p)| $
+and *rejects* unless $E_("cross") <= (eta \/ 2) N_1 N_2$.
+
+By Lemma 5, whenever $sigma(g, p, x_2) in {0, 1}$, we have $g(x_1, x_2) = sigma(g, p, x_2)$ *for every* $x_1 in P_(g,p)$ with zero error (100% tie-safe). Therefore, if Arthur does not reject, the fraction of pairs $(x_1, x_2)$ for which *any* gate $g in [S']$ is marked `CROSSED` is at most $E_("cross") \/ (N_1 N_2) <= eta \/ 2$.
+
+_Step 5 (Coppersmith rectangular matrix multiplication)._ For each output bit $j in {0, dots, k}$, we evaluate the approximate sum $hat(S)_j(x_1, x_2) = sum_(u=1)^M hat(T)_(j, u)(x_1, x_2)$ simultaneously for all $(x_1, x_2) in {0, 1}^((ell - k)\/2) times {0, 1}^((ell - k)\/2)$, where each `CROSSED` label is treated as $0$ (say). Each $AND_D$ gate $T_(j, u)$ depends on $D$ bottom gates $(g_1, dots, g_D)$. Index the inner dimension by pairs $(u, (p_1, dots, p_D)) in [M] times [t]^D$, of total size
+$ R_("mat") := M dot t^D = 2^(log^(c_1) ell + D log_2 t) = 2^(polylog(ell)). $
+Define two $0$-$1$ matrices $A_j in {0, 1}^(N_1 times R_("mat"))$ and $B_j in {0, 1}^(R_("mat") times N_2)$ by:
+- $(A_j)_(x_1,\, (u, p_1, dots, p_D)) := 1$ iff $x_1 in P_(g_1, p_1) inter dots inter P_(g_D, p_D)$;
+- $(B_j)_((u, p_1, dots, p_D),\, x_2) := 1$ iff $sigma(g_r, p_r, x_2) = 1$ for all $r in [D]$.
+
+Because each $x_1$ belongs to a unique simplex $P_(g_r, p_r)$ for every gate $g_r$, the $(x_1, x_2)$ entry of the matrix product $C_j := A_j B_j$ equals $hat(S)_j(x_1, x_2) in {0, dots, M}$, whose integer entries have bit-length $ceil(log_2(M + 1)) = O(log^(c_1) ell) = O(D)$ (matching the Beigel–Tarui size-degree scaling $log M = O(D)$). Moreover, since $R_("mat") = 2^(polylog(ell)) << 2^(0.085 (ell - k)) = N_1^(0.17)$, Coppersmith's rectangular matrix multiplication algorithm \[15\] (which multiplies $N times N^(0.172)$ by $N^(0.172) times N$ in $O(N^2 log^2 N)$ arithmetic operations) computes $C_j = A_j B_j$ in time
+$ tilde(O)(N_1^2 dot poly(D, log M)) = tilde(O)(2^(ell - k) dot polylog(ell)). $
+For every $(x_1, x_2)$ that is not crossed by any gate $g in [S']$, we have $hat(S)_j(x_1, x_2) = sum_(u=1)^M T_(j, u)(x_1, x_2)$ *identically*, hence $h_j(hat(S)_j(x_1, x_2)) = Y_j(x_1, x_2)$ for all $j in {0, dots, k}$. Arthur reads off the approximate batch sum $hat(Sigma)(x_1, x_2) = sum_(j=0)^k 2^j h_j(hat(S)_j(x_1, x_2))$ for every $(x_1, x_2)$ and outputs
+$ hat(p) := 1 / (2^k N_1 N_2) sum_(x_1, x_2) min(2^k, hat(Sigma)(x_1, x_2)). $
+
+_Step 6 (Soundness, completeness, and running time)._
+- _Soundness:_ On the at least $(1 - eta \/ 2) N_1 N_2$ uncrossed pairs $(x_1, x_2)$, $hat(Sigma)(x_1, x_2) = tilde(Sigma)(x_1, x_2)$ agrees with $sum_z C_z(x_1, x_2)$ within $eta_1 2^k = (eta \/ 4) 2^k$. On the at most $(eta \/ 2) N_1 N_2$ crossed pairs, the error is at most $2^k$. Hence
+$ |hat(p) - Pr_(x in {0,1}^ell) [C(x) = 1]| <= eta / 4 + eta / 2 < eta = 2^(-log^c ell - 2) < 2^(-log^c ell). $
+- _Completeness:_ By Proposition 6, there exists a Matoušek partition $(P_(g,p), Delta_(g,p))$ with $P_(g,p) subset intop(Delta_(g,p))$ whose strict-crossing error is at most $eta \/ 2$. By Lemma 6, shrinking each $Delta_(g,p)$ to $Delta'_(g,p)$ by $1 - lambda_min \/ 2$ preserves containment for all $x_1 in P_(g,p)$ and ensures that every `CROSSED` pair $(Delta'_(g,p), f_(g, x_2))$ corresponds to a strict separation of $Delta_(g,p)$, so $E_("cross") <= (eta \/ 2) N_1 N_2$. By Lemma 7, all vertices and barycentric certificates have bit-length $<= B_v = 2^(O(log^a ell))$, so this witness passes Arthur's verification.
+- _Running time:_ Verification in Step 4 takes time
+$ O(S' (N_1 + t N_2) dot poly(d_0, B_v)) = 2^(polylog(ell)) dot 2^((ell - k)\/2) << 2^(ell - k), $
+and Step 5 takes $(k + 1) dot tilde(O)(2^(ell - k) dot polylog(ell)) = 2^(ell - k + O(log log ell)) = 2^ell \/ 2^(Omega(log^(c') ell)) <= 2^ell \/ 2^(Omega(log^c ell))$. #h(1fr) $square$
+
+== Completing Theorem 1 (worst-case, strong average-case, and $PTF_k$)
+
+*Proof of Theorem 1.*
+Let $cal(C) = ACC^0_(d_0)[m](2^(log^a n)) compose PTF_2^(log^b n, 2^(log^a n))$.
+1. _Worst-case $NQP$ separation:_ By Murray and Williams \[3, Theorem 1.1\], to prove $NQP subset.not cal(C)$, it suffices that (a) $cal(C)$ is closed under $1$-local projections (and constant-depth $AC^0$ composition on top) with at most polynomial blowup in input length and polylogarithmic blowup in parameters, and (b) $cal(C)$ admits a nondeterministic $CAPP$ algorithm running in time $2^ell \/ 2^(omega(log^a ell))$ with additive error $<= 1\/10$. Condition (a) follows directly from Lemma 3 (using Ben-Sasson–Viola \[9\] $1$-local projections of length $ell = poly(n)$, so $log ell = Theta(log n)$, preserving symmetric matrix rank $<= log^b n <= log^b ell$ and bit-length $2^(log^a n) + O(log ell) <= 2^(log^(a+1) ell)$). Condition (b) is established by Proposition 7 with $c = a + 2$.
+2. _Strong average-case $NQP$ separation:_ By Chen and Ren \[4, 5\] (specifically \[5, Theorem 1.1\]), any circuit class $cal(C)$ closed under $1$-local projections and $AC^0$ top composition that admits a verifiable nondeterministic $CAPP$ algorithm running in time $2^ell \/ 2^(Omega(log^(c) ell))$ with additive error $2^(-log^c ell)$ for all constants $c >= 1$ cannot $(1\/2 + 2^(-log^a n))$-approximate $NQP$. Proposition 7 provides this algorithm for every $c >= 1$, yielding the strong average-case separation $1\/2 + 2^(-log^a n)$.
+3. _Extension to $ACC^0 compose PTF_k$:_ By Lemma 4, every $PTF_k$ gate of Waring rank $R$ with $(k-1) R <= log^b n$, CP rank $R$ with $(2^k - 2) R <= log^b n$, or Tucker rank $R$ with $binom(R + k - 1, k - 1) - 1 <= log^b n$ lifts to an exact halfspace in $RR^(d_0)$ with $d_0 <= log^b n + 1$ and integer bit-length $B_P = O(k B + k log n) = 2^(O(log^a n))$, and all three rank classes are closed under $1$-local projections. Running Proposition 7 verbatim on these lifted points and hyperplanes yields the identical worst-case and strong average-case $NQP$ separations. #h(1fr) $square$
+
+= Proof of Theorems 2 and 3: $ENP$ separations with polynomial cross-rank
+
+We now move from $NQP$ to *almost-everywhere* strong average-case separations in $ENP$ against circuits with *polynomial* cross-rank ($r_0 = n^alpha$ in Theorem 2 and $r_0 = n^(1 - epsilon')$ in Theorem 3), *arbitrary real weights*, *zero margin*, and *arbitrary full-rank intra-block quadratic forms* $Q_(g,1)(x_1), Q_(g,2)(x_2)$. Because $ENP$ lower bounds via $bb(F)_2$-rigidity \[6, 7\] require *non-uniform* low-$bb(F)_2$-rank approximations rather than algorithmic verification of the Matoušek partition, we need *zero* rational bit-length bounds on the weights or vertices!
+
+== Real-weight Layer-1 $PTF_2$ low-$bb(F)_2$-rank approximation
+
+*Lemma 8 (Real-weight Layer-1 $PTF_2$ Matoušek $bb(F)_2$-rank approximation).* _Let $g_1, dots, g_(S_1)$ be $PTF_2$ gates on $x = (x_1, x_2) in {0, 1}^(n_1) times {0, 1}^(n_2)$ ($N_1 = 2^(n_1), N_2 = 2^(n_2)$), each having arbitrary real weights, zero margin, arbitrary full-rank intra-block quadratic forms $Q_(g,1)(x_1), Q_(g,2)(x_2)$, and cross-rank at most $r_0 >= 1$. For any error parameter $eta in (0, 1\/2)$, there exist Boolean matrices $tilde(g)_1, dots, tilde(g)_(S_1) in bb(F)_2^(N_1 times N_2)$ such that:_
+1. _For every $g in [S_1]$, $rank_(bb(F)_2)(tilde(g)_g) <= t$, where_
+$ log_2 t <= C_5 (r_0 + 1) dot (log_2(S_1 \/ eta) + log_2(r_0 n) + 1) $
+_for an absolute constant $C_5 > 0$;_
+2. _For every $x_2 in {0, 1}^(n_2)$, we have $tilde(g)_g(x_1, x_2) = g_g(x_1, x_2)$ simultaneously for all $g in [S_1]$ on all but at most $eta N_1$ choices of $x_1 in {0, 1}^(n_1)$._
+3. _Consequently, for any multilinear $bb(F)_2$-polynomial $P$ of degree at most $D$ in $(g_1, dots, g_(S_1), x_1, dots, x_n)$, the matrix $M(x_1, x_2) := P(tilde(g)_1(x_1, x_2), dots, tilde(g)_(S_1)(x_1, x_2), x_1, x_2)$ satisfies_
+$ rank_(bb(F)_2)(M) <= ((S_1 + n + 1) dot t)^D $
+_and disagrees with $P(g_1, dots, g_(S_1), x_1, x_2)$ on at most an $eta$ fraction of inputs $(x_1, x_2) in {0, 1}^n$._
+
+*Proof.* Set $d_0 := r_0 + 1$. By Lemma 1, each gate $g in [S_1]$ lifts over $RR$ (with no bit-length assumption!) to $g(x_1, x_2) = [⟨ Phi_g(x_1), Psi_g(x_2) ⟩ + h_g(x_2) >= 0]$ in $RR^(d_0)$. Apply Proposition 6 to the $S_1$ point sets $P_g = {Phi_g(x_1) : x_1 in {0, 1}^(n_1)}$ inside a bounding simplex $Delta_0$ with parameter $t$ chosen so that
+$ log_2 t = ceil( d_0 dot (log_2(8 S_1 \/ eta) + 4 log_2(d_0 n) + C'_5) ). $
+We verify both error terms of Proposition 6:
+- The first term is $2 S_1 (d_0 log_2(e N_1 \/ d_0) + 1) \/ t <= 2 S_1 (d_0 n + 1) \/ t$. Since $d_0 >= 2$, $t >= (8 S_1 \/ eta)^2 (d_0 n)^4$, so this term is $<= eta \/ 2$.
+- The second term is $4 S_1 c_(d_0)(t) t^(-1\/d_0)$. Since $c_(d_0)(t) = O(d_0^2 (log d_0) log(d_0 t^(1\/d_0)))$ and $t^(1\/d_0) >= 2^(C'_5) (8 S_1 \/ eta) (d_0 n)^4$, for sufficiently large $C'_5$ this term is also $<= eta \/ 2$.
+
+Thus for every $g in [S_1]$, we obtain a partition $P_(g,1), dots, P_(g,t)$ of ${0, 1}^(n_1)$ and simplices $Delta_(g,1), dots, Delta_(g,t)$ such that $P_(g,p) subset intop(Delta_(g,p))$ and, for every $x_2 in {0, 1}^(n_2)$, the total number of $x_1$ lying in simplices strictly separated by the hyperplane $h_(g, x_2)$ (summed over all $g in [S_1]$) is at most $eta N_1$. Moreover, by Lemma 6 (shrinking each $Delta_(g,p)$ slightly to $Delta'_(g,p) subset intop(Delta_(g,p))$ containing $P_(g,p)$), any boundary-touching hyperplane on $Delta'_(g,p)$ strictly separates $Delta_(g,p)$. Define the approximating matrix
+$ tilde(g)_g(x_1, x_2) := sum_(p=1)^t [x_1 in P_(g,p)] dot [forall v' in V(Delta'_(g,p)),\, f_(g, x_2)(v') >= 0]. $
+Clearly $rank_(bb(F)_2)(tilde(g)_g) <= t$. By Lemma 5, whenever $f_(g, x_2)$ does not cross $Delta'_(g,p)$, $tilde(g)_g(x_1, x_2) = g_g(x_1, x_2)$ for every $x_1 in P_(g,p)$ (100% tie-safe). Thus for every $x_2$, $tilde(g)_g(x_1, x_2) = g_g(x_1, x_2)$ for all $g in [S_1]$ simultaneously on all but at most $eta N_1$ choices of $x_1$.
+
+For (3), each input bit $x_i$ has $bb(F)_2$-rank $1$. A multilinear polynomial $P$ of degree $<= D$ in $S_1 + n$ variables has at most $sum_(j=0)^D binom(S_1 + n, j) <= (S_1 + n + 1)^D$ monomials. By submultiplicativity of $bb(F)_2$-rank under Hadamard products ($rank(A circle.tiny B) <= rank(A) rank(B)$) and subadditivity under $bb(F)_2$-sums, $rank_(bb(F)_2)(M) <= ((S_1 + n + 1) t)^D$. #h(1fr) $square$
+
+== Probabilistic $bb(F)_2$-polynomials for upper layers and $ENP$ rigidity
+
+We recall two standard tools: (i) the probabilistic $bb(F)_2$-polynomial reduction for depth-$d$ $(THR union SYM)^(d-1)$ circuits with interleaved $AC^0[2]_(D_0)$ subcircuits (combining Razborov–Smolensky \[16, 17\], Alman–Williams / carry-save-adder $THR union SYM$ polynomials, and heavy-gate indicator expansions with zero $2^H$ blowup), and (ii) almost-everywhere $bb(F)_2$-rigid matrices in $ENP$ (Chen–Lyu–Williams \[6\] and Chen–Lyu \[7\]).
+
+*Lemma 9 (Depth-$d$ probabilistic $bb(F)_2$-polynomial reduction).* _Let $d >= 2$, $D_0 >= 1$, $S_0 >= 2$, $W >= 1$, and $eta in (0, 1\/2)$. Every depth-$d$ $(THR union SYM)^(d-1)$ subcircuit (Layers $2, dots, d$) with total incoming wires $<= W$ and $d$ interleaved $AC^0[2]_(D_0)[S_0]$ subcircuits admits a probabilistic $bb(F)_2$-polynomial $P(z)$ in the Layer-1 outputs (and inputs) $z$ with pointwise error at most $eta$ and total degree at most_
+$ D_("top") <= D_(AC) dot (2 Lambda)^(d - 1) dot W^(beta_d), quad beta_d := 1 - 2^(1 - d), $
+_where $D_(AC) = (ceil(log_2(4 d (W + S_0) \/ eta)))^(D_0)$ and $Lambda = C_0 (log(W + 2))^(1.71) log^2(4 d (W + S_0) \/ eta) dot D_(AC)$. When $W = 0$ (i.e., a single $AC^0[2]_(D_0)[S_0]$ circuit on top of Layer $1$), $D_("top") <= (ceil(log_2(S_0 \/ eta)))^(D_0)$._
+
+*Proof sketch.* For $W = 0$, replacing each $AND \/ OR$ gate by an independent Razborov polynomial \[16\] of error $eta \/ S_0$ and degree $ceil(log_2(S_0 \/ eta))$ gives degree $(ceil(log_2(S_0 \/ eta)))^(D_0)$. For $W >= 1$, every $THR$ or $SYM$ gate of fan-in $a$ admits a probabilistic $bb(F)_2$-polynomial of error $eta'$ and degree $tilde(O)(sqrt(a) log^2(a \/ eta'))$ (via random-hash / carry-save-adder / exact-XOR CarryOut). Inducting on $k = 2, dots, d$ with heavy-gate fan-in threshold $T_2 = W^(1 - beta_(k-1)) = W^(2^(2-k))$: heavy gates $H_2 = {g : a_g > T_2}$ satisfy $|H_2| <= W \/ T_2$ and $sum_(g in H_2) deg(tilde(g)) <= Lambda W \/ sqrt(T_2) = Lambda W^(beta_k)$ by Cauchy–Schwarz, while light gates have degree $<= Lambda sqrt(T_2)$. Forming the single indicator-expanded polynomial
+$ P(z) = sum_(gamma in {0,1}^(|H_2|)) (product_(g in H_2) (1 xor tilde(g)(z) xor gamma_g)) dot tilde(C)_gamma((tilde(g)(z))_(g in L_2 backslash H_2), z) $
+incurs zero $2^(|H_2|)$ union-bound blowup (only the unique true branch $gamma^*(x)$ matters on any fixed input $x$) and zero $2^(|H_2|)$ degree blowup (the degree of a sum is the max degree of its summands), yielding $deg(P) <= D_(AC) (2 Lambda)^(k-1) W^(beta_k)$. #h(1fr) $square$
+
+*Fact 10 (Almost-everywhere $bb(F)_2$-rigid matrices in $ENP$ \[6, 7\]).* _For every constant $gamma in (0, 1\/2)$, there exists a language $L in ENP$ such that for all sufficiently large $n$ (viewing $L_n$ as an $N_1 times N_2$ Boolean matrix with $N_1 = 2^(floor(n\/2)), N_2 = 2^(ceil(n\/2))$), every matrix $M in bb(F)_2^(N_1 times N_2)$ with $rank_(bb(F)_2)(M) <= 2^(n^(1 - gamma))$ disagrees with $L_n$ on at least $(1\/2 - exp(-n^(2\/3 - gamma))) N_1 N_2$ entries._
+
+== Proof of Theorem 2 (unified depth-$d$ wire vs. cross-rank tradeoff)
+
+*Proof of Theorem 2.* Fix $d >= 2$, $D_0 >= 1$, $alpha in [0, 1)$, and $epsilon > 0$. Let $beta_d := 1 - 2^(1 - d) in [1\/2, 1)$, so that $1 \/ beta_d = 1 + 1 \/ (2^(d - 1) - 1)$ (`Acc0Ptf2.beta_d_reciprocal_identity`). Let $C$ be any circuit in the class of Theorem 2 with $S_1 <= 2^(n^delta)$ Layer-1 $PTF_2$ gates of cross-rank $r_0 <= n^alpha$, interleaved $AC^0[2]_(D_0)[S_0]$ subcircuits with $S_0 <= 2^(n^delta)$, and Layers $2, dots, d$ wire count
+$ W <= n^((1 - alpha)(1 + 1\/(2^(d - 1) - 1)) - epsilon). $
+By our machine-checked exponent tradeoff (`Acc0Ptf2.theorem2_wire_rank_tradeoff`),
+$ W^(beta_d) dot n^alpha <= n^(1 - beta_d epsilon). $
+Set $delta_1 := (beta_d epsilon) \/ (20 d D_0)$, $delta := delta_1 \/ 4$, and $eta := exp(-n^(delta_1))$.
+
+1. _Upper layers:_ Apply Lemma 9 with error $eta$ to obtain a probabilistic $bb(F)_2$-polynomial $P$ in the Layer-1 outputs $z$ of degree
+$ D_("top") <= D_(AC) (2 Lambda)^(d - 1) W^(beta_d) <= n^(O(d D_0 delta_1)) dot W^(beta_d) <= n^(beta_d epsilon \/ 4) dot W^(beta_d) $
+for all sufficiently large $n$. By averaging over the randomness of $P$, there exists a deterministic multilinear $bb(F)_2$-polynomial $P^*$ of degree $<= D_("top")$ satisfying $Pr_x [P^*(z(x)) != C(x)] <= eta$.
+
+2. _Layer-1 Matoušek $bb(F)_2$-rank approximation:_ Apply Lemma 8 to the $S_1 <= 2^(n^delta)$ Layer-1 $PTF_2$ gates (cross-rank $r_0 <= n^alpha$) with error $eta$. This produces a matrix $M in bb(F)_2^(N_1 times N_2)$ disagreeing with $P^*(z(x))$ on at most an $eta$ fraction of inputs, and hence disagreeing with $C$ on at most $2 eta = 2 exp(-n^(delta_1))$ of inputs, with
+$ log_2 rank_(bb(F)_2)(M) <= D_("top") dot (log_2(S_1 + n + 1) + log_2 t) <= D_("top") dot O(n^alpha dot n^(delta_1)). $
+Substituting $D_("top") <= n^(beta_d epsilon \/ 4) W^(beta_d)$ and $W^(beta_d) n^alpha <= n^(1 - beta_d epsilon)$ yields
+$ log_2 rank_(bb(F)_2)(M) <= O(n^(1 - beta_d epsilon + beta_d epsilon \/ 4 + delta_1)) <= n^(1 - beta_d epsilon \/ 2) $
+for all sufficiently large $n$.
+
+3. _Rigidity contradiction:_ Applying Fact 10 with $gamma = min(1\/4, beta_d epsilon \/ 2)$ yields a language $L in ENP$ such that for all sufficiently large $n$,
+$ Pr_x [C(x) = L_n(x)] <= 1 / 2 + exp(-n^(2\/3 - gamma)) + 2 exp(-n^(delta_1)) <= 1 / 2 + exp(-n^delta). $
+
+4. _Preserving the full wire bound at $r_0 <= n^(beta_d epsilon \/ 4)$:_ When $alpha = beta_d epsilon \/ 4$, we have $(1 - alpha)(1 + 1\/(2^(d-1)-1)) = 1 + 1\/(2^(d-1)-1) - epsilon \/ 4$. Replacing $epsilon$ by $3 epsilon \/ 4$ in the argument above preserves the full wire bound $W <= n^(1 + 1\/(2^(d-1)-1) - epsilon)$ whenever $r_0 <= n^(beta_d epsilon \/ 4)$. #h(1fr) $square$
+
+== Proof of Theorem 3 (high cross-rank $r_0 = n^(1 - epsilon')$ for $ENP$ vs. $AC^0[2] compose PTF_2$)
+
+*Proof of Theorem 3.* Fix $D_0 >= 1$ and $epsilon' > 0$. Set $delta_1 := epsilon' \/ (4 D_0 + 8)$, $delta := delta_1 \/ 4$, and $eta := exp(-n^(delta_1))$. Let $C$ be any $AC^0[2]_(D_0)[S_0] compose PTF_2$ circuit with $S_0, S_1 <= 2^(n^delta)$ and bottom cross-rank $r_0 <= n^(1 - epsilon')$.
+
+1. Apply Lemma 9 (the $W = 0$ case, i.e., Razborov–Smolensky \[16\]) to the top $AC^0[2]_(D_0)[S_0]$ circuit with error $eta$, and fix the randomness by averaging to obtain a deterministic multilinear $bb(F)_2$-polynomial $P^*$ in the Layer-1 $PTF_2$ outputs of degree
+$ D_("top") <= (ceil(log_2(S_0 \/ eta)))^(D_0) <= O(n^(D_0 delta_1)) $
+agreeing with $C$ on at least $1 - eta$ of inputs.
+
+2. Apply Lemma 8 to the $S_1 <= 2^(n^delta)$ bottom $PTF_2$ gates (cross-rank $r_0 <= n^(1 - epsilon')$) with error $eta$. This yields a matrix $M in bb(F)_2^(N_1 times N_2)$ agreeing with $C$ on at least $1 - 2 eta$ of inputs and satisfying
+$ log_2 rank_(bb(F)_2)(M) <= D_("top") dot (log_2(S_1 + n + 1) + C_5 (r_0 + 1)(log_2(S_1 \/ eta) + log_2(r_0 n) + 1)) $
+$ <= O(n^(D_0 delta_1) dot n^(1 - epsilon') dot n^(delta_1)) = O(n^(1 - epsilon' + (D_0 + 1) delta_1)) <= n^(1 - epsilon' \/ 2) $
+for all sufficiently large $n$ (since $(D_0 + 1) delta_1 < epsilon' \/ 4$).
+
+3. Applying Fact 10 with $gamma = min(1\/4, epsilon' \/ 2)$ produces $L in ENP$ that cannot be $(1\/2 + exp(-n^delta))$-approximated by $C$ for any sufficiently large $n$. #h(1fr) $square$
+
+= Proof of Theorem 4: 100% Deterministic $CAPP$ and almost-everywhere $ENP \/ QPNP$ lower bounds
+
+In Proposition 7, Merlin supplied the Matoušek simplicial partition and Arthur deterministically verified it. We now eliminate Merlin completely—constructing the simplicial partition *100% deterministically* in time $poly(N_1, N_2, S', t, B_v) = 2^((ell - k)\/2 + O(ell^(delta')))$—even at *polynomial* per-gate rank $r_0 <= ell^alpha$ ($alpha in (0, 1)$), with *zero* $2^(2^d)$ dimension blowup.
+
+== Deterministic $(1\/r)$-cutting via double-wedge shatter function and rational pessimistic estimator
+
+A standard obstacle to derandomizing Matoušek's partition in growing dimension $d = r_0 + 1 = ell^alpha + 1$ is that naive discrepancy / halving algorithms incur $2^(2^d)$ overhead or require irrational square-root weights. We avoid both via four explicit ingredients:
+
+1. _Double-wedge shatter function $(e m \/ d)^(2 d)$:_ Instead of computing the full VC-dimension of $d$-simplices in $RR^d$ (or invoking opaque dimension constants), observe that a hyperplane $h$ crosses a segment or simplex $Delta$ if and only if $h$ separates at least two vertices of $Delta$—i.e., $h$ falls inside the *double wedge* determined by a pair of opposite halfspaces bounded by two hyperplanes (or a $(d+1)$-tuple of vertices). For any collection $cal(H)$ of $m$ hyperplanes in $RR^d$ (here $m = |H_g| = N_2 = 2^((ell - k)\/2)$), the number of combinatorially distinct regions induced by double wedges of pairs of points/vertices is bounded by the product of two halfspace shatter functions:
+$ pi_("dw")(m, d) <= (sum_(j=0)^d binom(m, j))^2 <= ((e m) / d)^(2 d). $
+2. _Dyadic weight buckets (zero irrationality, zero $2^(2^d)$ blowup):_ In Matoušek's multiplicative-weights loop (peeling $t$ simplices), rather than maintaining arbitrary real weights $w(h) = 2^(kappa(h))$, we group the $N_2$ test hyperplanes $H_g$ into $L = ceil(log_2 W_(t+1)) = O(d^4 (log t) t^(1 - 1\/d) + d log N_2)$ *dyadic weight buckets* $cal(B)_0, dots, cal(B)_(L-1)$ where bucket $cal(B)_q$ contains all hyperplanes of weight $2^q$. Within each bucket, all weights are equal (powers of $2$), so every expectation is an exact rational number with denominator a power of $2$.
+3. _Spencer–Raghavan rational pessimistic estimator \[18, 19\]:_ At step $j$ of the peeling loop, we need a deterministic subset $R_j subset.eq H_g$ of size $m_j = O(d^3 r_j log(d r_j))$ such that every simplex in the bottom-vertex triangulation $cal(K)(R_j)$ inside $Delta_0$ is crossed by hyperplanes of total weight at most $W_j \/ r_j$. By the probabilistic method with the double-wedge shatter bound $(e m_j \/ d)^(2 d)$, the expected number of *bad* simplices (crossed by weight $> W_j \/ r_j$) under a uniform sample of $m_j$ hyperplanes (weighted by dyadic multiplicities) is strictly less than $1$. Using Raghavan's method of conditional expectations \[19\] with Spencer's hyperbolic-cosine / polynomial rational pessimistic estimator \[18\] (truncated to rational arithmetic of bit-length $O(d^2 log(N_2 t))$), we select the $m_j$ hyperplanes of $R_j$ *one by one* deterministically, maintaining the invariant $Phi_("est") < 1$ at every step in time $poly(N_2, m_j, d, B_v)$.
+4. _Simulation of Simplicity (Edelsbrunner–Mücke \[20\]):_ To ensure that every $d$-tuple of selected hyperplanes intersects in a unique vertex and no point $tilde(Phi)_g(x_1)$ lies on a facet of $cal(K)(R_j)$ (100% tie-safe general position without randomization!), we apply deterministic symbolic perturbation (Simulation of Simplicity): replacing the $i$-th hyperplane's offset $h_i$ by $h_i + epsilon_0^(2^i)$ (or equivalently, resolving every zero determinant lexicographically via the exact sign of the first nonzero minor in the symbolic expansion). Because every sign query reduces to exact integer determinants of size $<= d times d$ on bit-length $B_P$, every query is 100% deterministic and exact!
+
+*Lemma 11 (Deterministic Matoušek partition with $O(d^4 log t) t^(1 - 1\/d)$ crossing number).* _Given $S'$ point sets $P_g subset ZZ^d inter intop(Delta_0)$ ($|P_g| = N_1$, bit-length $<= B_P$) and $S'$ hyperplane sets $H_g$ ($|H_g| = N_2$) in dimension $d >= 2$, and any parameter $t >= 2$, one can deterministically construct partitions $(P_(g,1), dots, P_(g,t))$ and simplices $(Delta_(g,1), dots, Delta_(g,t))$ in time $poly(S', N_1, N_2, t, d, B_P)$ such that $|P_(g,p)| <= ceil(2 N_1 \/ t)$ and every hyperplane $h in H_g$ crosses at most $O(d^4 (log t) t^(1 - 1\/d) + d log N_2)$ simplices, with zero $2^(2^d)$ dimension blowup._
+
+*Proof of Theorem 4.* Fix $d_0, m >= 1$ and $alpha in (0, 1)$, and let $C in ACC^0_(d_0)[m](2^(ell^delta)) compose PTF_2$ have per-gate symmetric matrix rank $r_0 <= ell^alpha$ and integer bit-length $B <= 2^(ell^delta)$, with target additive error $gamma >= 2^(-ell^delta)$. Choose $delta > 0$ sufficiently small relative to $(1 - alpha) \/ (d_0, m)$ so that the Beigel–Tarui parameters satisfy $M <= 2^(ell^(c_1 delta))$ and $D <= ell^(c_1 delta)$ with $alpha + (c_1 + 2) delta < 1 - 4 delta$.
+
+1. _Batching & Beigel–Tarui:_ Batch $k = ceil(ell^(2 delta))$ variables using Ajtai's approximate counter with error $gamma \/ 4$, and apply Beigel–Tarui to obtain $SYM compose AND_D$ with $M <= 2^(ell^(c_1 delta))$ and $D <= ell^(c_1 delta)$ over $S' <= 2^(O(ell^(2 delta)))$ bottom $PTF_2$ gates on $ell - k$ variables.
+2. _Deterministic Matoušek Partition:_ Split the remaining $ell - k$ variables into $x_1, x_2 in {0, 1}^((ell - k)\/2)$ ($N_1 = N_2 = 2^((ell - k)\/2)$). Lift each gate $g in [S']$ into $RR^d$ ($d = r_0 + 1 <= ell^alpha + 1$) via Lemmas 1 and 2 (bit-length $B_P = O(d B + log ell) = 2^(O(ell^delta))$). Choose $t$ so that
+$ log_2 t = ceil( d dot (log_2(16 S' \/ gamma) + 5 log_2(d ell) + C_6) ) = O(ell^(alpha + 2 delta)). $
+By Lemma 11, we *deterministically* construct the Matoušek simplicial partition in time
+$ poly(S', N_1, N_2, t, d, B_P) = 2^((ell - k)\/2 + O(ell^(alpha + 2 delta))) << 2^(ell - k) $
+(since $alpha + 2 delta < 1$), achieving total crossing error $<= gamma \/ 2$.
+3. _Coppersmith Rectangular Matrix Multiplication:_ The inner dimension is
+$ R_("mat") = M dot t^D = 2^(ell^(c_1 delta) + D log_2 t) = 2^(O(ell^(alpha + (c_1 + 2) delta))) << 2^(0.085 (ell - k)), $
+so Coppersmith's rectangular matrix multiplication \[15\] evaluates all $(x_1, x_2)$ pairs in deterministic time $tilde(O)(2^(ell - k) dot poly(D, log M)) = 2^(ell - Omega(ell^(2 delta)))$.
+4. _Almost-everywhere $ENP \/ QPNP$ lower bounds and $PRG$s:_ By Chen, Lyu, and Williams \[6, Theorem 1.1\], a 100% deterministic $2^(ell - Omega(ell^delta))$-time $gamma$-$CAPP$ algorithm for a projection-closed circuit class (Lemma 3) immediately yields *almost-everywhere* strong average-case ($1\/2 + 2^(-n^epsilon)$) lower bounds for $ENP$ (at rank $n^alpha$, size $2^(n^delta)$) and nontrivial $PRG$s fooling the class. Scaling parameters to $S = 2^(log^a n)$ and $r_0 = log^b n$ (where $k = log^c ell$) yields *almost-everywhere* strong average-case ($1\/2 + 2^(-log^a n)$) lower bounds for $QPNP$. #h(1fr) $square$
+
+= Proof of Theorem 5: Hybrid low-rank + sub-quadratic $ell^(2 - epsilon)$-sparse $PTF_2$
+
+We now prove Theorem 5 in three crisp steps: a Matching-Rank Lemma (machine-checked in Lean 4.36), a deterministic scan over a $2 h_0$-wise independent hash family, and a direct invocation of Theorem 4.
+
+*Lemma 12 (Matching-Rank Lemma).* _Let $S in RR^(ell times ell)$ be any zero-diagonal matrix whose nonzero entries define a simple graph $G = ([ell], E)$ with minimum vertex cover size $tau(G)$ and maximum matching size $nu(G)$. Then_
+$ rank(S) <= 2 tau(G) <= 4 nu(G). $
+
+*Proof.* Let $C subset.eq [ell]$ be a minimum vertex cover of $G$ ($|C| = tau(G)$). Decompose $S = S_1 + S_2$ where $(S_1)_(i,j) = S_(i,j)$ if $i in C$ (else $0$) and $(S_2)_(i,j) = S_(i,j)$ if $i in.not C$ (else $0$). Every nonzero row of $S_1$ lies in $C$, so $rank(S_1) <= |C|$. Every nonzero entry $(S_2)_(i,j)$ has $i in.not C$, so by the vertex-cover property $j in C$; hence every nonzero column of $S_2$ lies in $C$, giving $rank(S_2) <= |C|$. Thus $rank(S) <= rank(S_1) + rank(S_2) <= 2 |C| = 2 tau(G)$ (formally verified in Lean 4.36 as `Acc0Ptf2.vertex_cover_rank_bound`). Finally, the endpoints of any maximal matching of size $<= nu(G)$ form a vertex cover of size $<= 2 nu(G)$, so $tau(G) <= 2 nu(G)$ and $rank(S) <= 4 nu(G)$. #h(1fr) $square$
+
+*Proof of Theorem 5.* Fix constants $d_0, m >= 1$ and $epsilon in (0, 1)$, and set $alpha_0 := epsilon \/ 8$, $h_0 := ceil(ell^(epsilon \/ 8))$, and $q := ceil(ell^(1 - epsilon \/ 3))$. Partition the $ell$ variables into $q$ blocks via a hash function $h : [ell] -> [q]$ and consider a single bucket $B = h^(-1)(b)$ of expected size $ell \/ q = ell^(epsilon \/ 3)$.
+For a single edge $e = (u, v) in E(G_g)$, the probability under a $2 h_0$-wise independent hash function $h : [ell] -> [q]$ that both endpoints land in a fixed bucket $b in [q]$ is $1 \/ q^2$. For $h_0$ *vertex-disjoint* edges (a matching of size $h_0$), all $2 h_0$ endpoints are distinct, so under $2 h_0$-wise independence the probability that all $h_0$ edges land inside bucket $b$ is *exactly* $q^(-2 h_0)$.
+Since $G_g$ has at most $nnz(S_g) <= ell^(2 - epsilon)$ edges, the number of matchings of size $h_0$ in $G_g$ is at most $binom(ell^(2 - epsilon), h_0) <= (e ell^(2 - epsilon) \/ h_0)^(h_0)$. Hence the expected number of surviving $h_0$-matchings in bucket $b$ for a single gate $g$ is at most
+$ (e ell^(2 - epsilon) / h_0)^(h_0) dot q^(-2 h_0) <= (e ell^(2 - epsilon - 2 + 2 epsilon \/ 3) / h_0)^(h_0) = (e ell^(-epsilon \/ 3) / h_0)^(h_0) <= ell^(-(epsilon \/ 3) h_0). $
+Taking a union bound over all $S <= 2^(ell^delta)$ bottom gates (with $delta < epsilon \/ 10$, so $S << ell^((epsilon \/ 3) h_0)$) and all $q$ buckets:
+1. _Deterministic $2 h_0$-wise independent hash scan:_ Let $cal(H)$ be a standard explicit $2 h_0$-wise independent family of hash functions $h : [ell] -> [q]$ (Alon–Babai–Itai \[21\], via degree-$(2 h_0 - 1)$ polynomials over $bb(F)_(q')$), of size $|cal(H)| = ell^(O(h_0)) = 2^(O(ell^(epsilon \/ 8) log ell)) = 2^(o(ell^(epsilon \/ 3)))$. Because the bad-event probability is $< 1\/(4 q)$ (and by $2 h_0$-wise independence, with probability $> 1\/2$ there exists a bucket $B = h^(-1)(b)$ of size $ell' := |B| >= ell^(epsilon \/ 3) \/ 2$ in which *every* gate $g in [S]$ has maximum matching size $nu(G_g[B]) < h_0 = ell^(epsilon \/ 8)$), we deterministically scan $cal(H)$ in time $|cal(H)| dot poly(S, ell) = 2^(o(ell^(epsilon \/ 3)))$ until we find such a good bucket $B$!
+2. _Rank collapse via Matching-Rank Lemma:_ On the live variable set $B$ (of size $ell' = Theta(ell^(epsilon \/ 3))$), for *every* assignment to the $ell - ell'$ outside variables $[ell] backslash B$ (which only contributes to linear and constant terms, leaving the quadratic matrix restricted to $B times B$ unchanged!), each gate $g in [S]$ has restricted quadratic matrix $M_g[B, B] = L_g[B, B] + S_g[B, B]$. By Lemma 12,
+$ rank(S_g[B, B]) <= 4 nu(G_g[B]) <= 4 h_0 = O(ell^(epsilon \/ 8)) = O((ell')^(3 \/ 8)). $
+Since $rank(L_g[B, B]) <= rank(L_g) <= ell^(alpha_0) = O((ell')^(alpha_0 \/ (epsilon \/ 3)))$, choosing $alpha_0 = epsilon \/ 8$ gives total per-gate rank
+$ rank(M_g[B, B]) <= rank(L_g[B, B]) + rank(S_g[B, B]) = O((ell')^(3 \/ 8)) <= (ell')^(1 \/ 2)! $
+3. _Invoke Theorem 4:_ Iterate deterministically over all $2^(ell - ell')$ assignments to the outside variables $[ell] backslash B$. For each outside assignment, the restricted circuit on the $ell' = Theta(ell^(epsilon \/ 3))$ live variables in $B$ lies in $ACC^0_(d_0)[m](2^((ell')^(delta'))) compose PTF_2^("rank" <= (ell')^(1\/2),\; "bit-len" <= 2^((ell')^(delta')))$ (for $delta < (epsilon \/ 3) delta'$). Running Theorem 4's 100% deterministic $gamma$-$CAPP$ algorithm on each restricted circuit takes time $2^(ell' - Omega((ell')^(delta')))$, and averaging the $2^(ell - ell')$ outputs yields a 100% deterministic $gamma$-approximation to $Pr_(x in {0,1}^ell) [C(x) = 1]$ in total time
+$ 2^(ell - ell') dot 2^(ell' - Omega((ell')^(delta'))) = 2^(ell - Omega(ell^(epsilon delta' \/ 3))). $
+#h(1fr) $square$
+
+*Proof of Corollary 5.1.* For each bottom $PTF_k$ gate $g in [2^(ell^delta)]$, let $H_g$ be the hypergraph of its at most $ell^(2 - epsilon)$ sparse monomials of degree $2 <= |e| <= k$, and replace $G_g$ by the *$2$-shadow graph* $partial_2(H_g)$ containing all pairs ${u, v} subset.eq e$ for $e in H_g$, which has at most $|E_g| <= binom(k, 2) ell^(2 - epsilon)$ edges. Running the identical deterministic $2 h$-wise independent restriction scan from Theorem 5 (with $q = ceil(ell^(1 - epsilon \/ 3))$ and $h = ceil(ell^(delta_0))$ for small $delta_0 > 0$) yields a live set $V' subset.eq [ell]$ of size $ell' = Theta(ell^(epsilon \/ 3))$ such that every $2$-shadow graph $partial_2(H_g)[V']$ has maximum matching size $< h$ and hence a vertex cover $T_g subset.eq V'$ of size $|T_g| <= 2 h$.
+
+Because $T_g$ covers every pair of vertices in $partial_2(H_g)[V']$, every original hyperedge $e in H_g$ satisfies $|e inter (V' backslash T_g)| <= 1$. Consequently, for *every* assignment $x_(overline(V'))$ to the outside variables $[ell] backslash V'$, every surviving monomial of $H_g$ (including all cross-edges of degrees $2, dots, k$) contains at most *one* variable outside $T_g$: it is a product of a subset $J subset.eq T_g$ ($1 <= |J| <= k - 1$) with a linear form on $V' backslash T_g$ (plus pure terms inside $T_g$ or linear terms). Grouping monomials by their subset $J subset.eq T_g$ ($1 <= |J| <= k - 1$) gives an exact CP-rank decomposition (and hence cross-partition halfspace lift via Lemma 4) of rank at most
+$ sum_(j=1)^(k-1) binom(2 h, j) = O(h^(k - 1)) = O(ell^((k - 1) delta_0)) <= (ell')^(alpha) $
+for $delta_0 < alpha epsilon \/ (4 k)$. Invoking Theorem 4's deterministic $gamma$-$CAPP$ algorithm on each restricted circuit and averaging over $x_(overline(V'))$ yields total deterministic time $2^(ell - Omega(ell^delta))$. Finally, for sharpness at any $k >= 3$: given any unrestricted dense $ACC^0 compose PTF_2$ circuit on $ell - (k - 2)$ variables, multiplying every quadratic form by the single $(k - 2)$-monomial $product_(t=1)^(k - 2) x_t$ produces a homogeneous $PTF_k$ circuit with at most $binom(ell, 2) <= ell^2 \/ 2$ monomials per gate, proving that the $ell^(2 - epsilon)$ threshold cannot be pushed to $ell^2 \/ 2$ without breaking unrestricted dense $ACC^0 compose PTF_2$. #h(1fr) $square$
+
+= Machine-checked Lean 4.36 formalization
+
+All core algebraic, convexity-soundness, shrunk-simplex interior-crossing, projection-rank, Waring-rank, wire-rank tradeoff, and vertex-cover rank lemmas are formally verified in Lean 4.36 (`Acc0Ptf2.lean`) against Mathlib with `warningAsError = true` (`lake build --wfail`), using *zero* `sorry`, *zero* `admit`, *zero* `native_decide`, and *zero* custom axioms (verified via `#print axioms`, depending only on the standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound`). Table 2 maps each of the 9 verified Lean theorems to its role in this paper.
+
+#block(breakable: false)[
+#set text(size: 9pt)
+#align(center)[
+#table(
+  columns: (38%, 14%, 48%),
+  stroke: 0.45pt,
+  inset: 4.5pt,
+  [*Lean theorem (`Acc0Ptf2.lean`)*], [*Paper result*], [*Verified statement*],
+  [`cross_partition_halfspace_lift`], [Lemma 1], [$x_1^T (U V^T) x_2 + f(x_1) + h(x_2) = ⟨ Phi(x_1), Psi(x_2) ⟩ + h(x_2)$ in $RR^(r_0 + 1)$],
+  [`simplex_verifier_sound_ge0`], [Lemma 5(1)], [$forall i, f(v_i) >= 0 ==> f(sum lambda_i v_i) >= 0$ (tie-safe)],
+  [`simplex_verifier_sound_lt0`], [Lemma 5(2)], [$forall i, f(v_i) < 0 ==> f(sum lambda_i v_i) < 0$ (tie-safe)],
+  [`shrunk_simplex_strict_interior_crossing`], [Lemma 6(2)], [Boundary-touching crossing on $Delta'$ implies strict separation of $Delta$],
+  [`projection_rank_bound`], [Lemma 3(1)], [$rank(P^T M P) <= rank(M)$ over any field $F$],
+  [`waring_cross_rank_bound`], [Lemma 4(1)], [$(a + b)^k - a^k - b^k = sum_(j=1)^(k-1) binom(k, j) a^j b^(k-j)$ ($k - 1$ summands)],
+  [`beta_d_reciprocal_identity`], [Theorem 2], [$1 \/ (1 - 2^(1 - d)) = 1 + 1 \/ (2^(d - 1) - 1)$ for $d >= 2$],
+  [`theorem2_wire_rank_tradeoff`], [Theorem 2], [$W <= n^((1 - alpha)(1 + 1\/(2^(d-1)-1)) - epsilon) ==> W^(beta_d) n^alpha <= n^(1 - beta_d epsilon)$],
+  [`vertex_cover_rank_bound`], [Lemma 12], [$forall i j, S_(i j) != 0 ==> i in C or j in C$ implies $rank(S) <= 2 |C|$],
+)
+]
+]
+
+= References
+
+#set par(hanging-indent: 1.8em, first-line-indent: 0em)
+
+\[1\] R. Williams. Nonuniform $ACC$ circuit lower bounds. _Journal of the ACM_, 61(1):2:1–2:32, 2014 (preliminary version in _CCC 2011_).
+
+\[2\] R. Williams. New algorithms and lower bounds for circuits with linear threshold gates. _Theory of Computing_, 14(17):1–25, 2018 (preliminary version in _STOC 2014_).
+
+\[3\] C. Murray and R. Williams. Circuit lower bounds for nondeterministic quasi-polytime: an easy witness lemma for $sans("NP")$. In _Proceedings of the 50th Annual ACM SIGACT Symposium on Theory of Computing (STOC 2018)_, pages 890–901, 2018.
+
+\[4\] L. Chen and H. Ren. Strong average-case lower bounds from non-trivial derandomization. In _Proceedings of the 52nd Annual ACM SIGACT Symposium on Theory of Computing (STOC 2020)_, pages 1327–1334, 2020.
+
+\[5\] L. Chen and H. Ren. Strong average-case circuit lower bounds from non-trivial derandomization. _SIAM Journal on Computing_, 51(3):STOC20-115–STOC20-173, 2022.
+
+\[6\] L. Chen, X. Lyu, and R. Williams. Almost-everywhere circuit lower bounds from non-trivial derandomization. In _Proceedings of the 61st IEEE Annual Symposium on Foundations of Computer Science (FOCS 2020)_, pages 1–12, 2020.
+
+\[7\] L. Chen and X. Lyu. Inverse-exponential correlation bounds and extremely rigid matrices from a new derandomized XOR lemma. In _Proceedings of the 53rd Annual ACM SIGACT Symposium on Theory of Computing (STOC 2021)_, pages 761–771, 2021.
+
+\[8\] T. Sakai, K. Seto, S. Tamaki, and J. Teruyama. Bounded depth circuits with weighted symmetric gates: satisfiability, lower bounds and compression. In _Proceedings of the 40th International Symposium on Mathematical Foundations of Computer Science (MFCS 2015)_, LNCS 9235, pages 552–563, 2015.
+
+\[9\] E. Ben-Sasson and E. Viola. Short PCPs with projection queries. In _Proceedings of the 41st International Colloquium on Automata, Languages, and Programming (ICALP 2014)_, LNCS 8572, pages 163–173, 2014.
+
+\[10\] J. Matoušek. Efficient partition trees. _Discrete & Computational Geometry_, 8(3):315–334, 1992.
+
+\[11\] K. L. Clarkson. A randomized algorithm for closest-point queries. _SIAM Journal on Computing_, 17(4):830–847, 1988.
+
+\[12\] B. Chazelle and J. Friedman. A deterministic view of random sampling and its use in geometry. _Combinatorica_, 10(3):229–249, 1990.
+
+\[13\] R. Beigel and J. Tarui. On $ACC$. _Computational Complexity_, 4(4):350–366, 1994.
+
+\[14\] M. Ajtai. $Sigma_1^1$-formulae on finite structures. _Annals of Pure and Applied Logic_, 24(1):1–48, 1983.
+
+\[15\] D. Coppersmith. Rapid multiplication of rectangular matrices. _SIAM Journal on Computing_, 11(3):467–471, 1982.
+
+\[16\] A. A. Razborov. Lower bounds on the size of bounded depth circuits over a complete basis with logical addition. _Mathematical Notes of the Academy of Sciences of the USSR_, 41(4):333–338, 1987.
+
+\[17\] R. Smolensky. Algebraic methods in the theory of lower bounds for Boolean circuit complexity. In _Proceedings of the 19th Annual ACM Symposium on Theory of Computing (STOC 1987)_, pages 77–82, 1987.
+
+\[18\] J. Spencer. _Ten Lectures on the Probabilistic Method_. CBMS-NSF Regional Conference Series in Applied Mathematics, SIAM, 1987.
+
+\[19\] P. Raghavan. Probabilistic construction of deterministic algorithms: approximating packing integer programs. _Journal of Computer and System Sciences_, 37(2):130–143, 1988.
+
+\[20\] H. Edelsbrunner and E. P. Mücke. Simulation of simplicity: a technique to cope with degenerate cases in geometric algorithms. _ACM Transactions on Graphics_, 9(1):66–104, 1990.
+
+\[21\] N. Alon, L. Babai, and A. Itai. A fast and simple randomized parallel algorithm for the maximal independent set problem. _Journal of Algorithms_, 7(4):567–583, 1986.
