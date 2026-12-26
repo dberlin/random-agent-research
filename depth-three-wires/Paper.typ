@@ -406,6 +406,8 @@ We have not checked whether the label classes of Proposition 16 admit a switch o
 
 The Lean 4 development, built on Mathlib, checks Theorems 1, 2, 4, 5, 13, 15 and 20, Corollaries 3, 14 and 21, Propositions 10 and 18, Lemmas 6 to 9 and Lemma 19. Each headline depends only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
+The deeper-circuit argument has a separate, partial formalization. `Sender.Output.released_modular` in `SenderOutput.lean` proves the ordinary modular output obstruction from a released table with its final priority cut. An equality table on $2^a$ addresses would encode all subsets in $1+m W$ residues, forcing $2^(2^a) <= m^(1+m W)$ even for composite $m$. `Sender.Output.eventual_obstruction` proves the reverse strict inequality for fixed modulus, $W <= n^2$ and $n^49 < (a+1)^100$ for sufficiently large $n$. The construction of the entire chronological transcript and its paid cut from an arbitrary circuit remains separate.
+
 *Formal statements.* All names are in the namespace `DepthThree`.
 
 #table(
