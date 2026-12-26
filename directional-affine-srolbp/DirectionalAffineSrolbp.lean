@@ -9,11 +9,11 @@ import Mathlib.Tactic
 @[expose] public section
 
 /-!
-# Directional Affine Dispersers, SROLBPs, and Sign-Rank Lower Bounds (`PEER32`)
+# Directional Affine Extractors, SROLBPs, and Hereditary Sign-Rank Lower Bounds
 
 Formal verification of the core algebraic, combinatorial, degree-separation,
-dimension-survival, parameter-hierarchy, and Grothendieck-free cut-norm to
-spectral-norm theorems used in the Directional Affine SROLBP proof.
+dimension-survival, root-counting, parameter-hierarchy, and Grothendieck-free
+cut-norm to spectral-norm theorems used in the paper.
 -/
 
 namespace DirectionalAffineSrolbp
@@ -76,6 +76,32 @@ theorem cover_free_size_ge_one {q' m : ℕ} (hq' : m ≤ q') (hm : 4 ≤ m) :
     1 ≤ q' - m / 4 ∧ 3 * m / 4 ≤ q' - m / 4 := by
   omega
 
+/-- Guardrail 3 bad-point root-counting bound:
+if `W ≠ 0` has degree `< e * n` (the folded Wronskian) and `fd ≠ 0` has degree `< n`
+(the shift polynomial `f_d`), then strictly fewer than `e * n + n` field elements are roots
+of `W` or `fd` (in particular at most `e * n + n`). -/
+theorem guardrail3_bad_points_bound {K : Type*} [Field K] [Fintype K] [DecidableEq K]
+    {W fd : Polynomial K} {e n : ℕ}
+    (hW_ne : W ≠ 0) (hfd_ne : fd ≠ 0)
+    (hW_deg : W.natDegree < e * n) (hfd_deg : fd.natDegree < n) :
+    (Finset.univ.filter (fun z : K => W.eval z = 0 ∨ fd.eval z = 0)).card ≤ e * n + n := by
+  have hsub : Finset.univ.filter (fun z : K => W.eval z = 0 ∨ fd.eval z = 0) ⊆
+      W.roots.toFinset ∪ fd.roots.toFinset := by
+    intro z hz
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hz
+    rw [Finset.mem_union, Multiset.mem_toFinset, Multiset.mem_toFinset,
+      Polynomial.mem_roots hW_ne, Polynomial.mem_roots hfd_ne,
+      Polynomial.IsRoot.def, Polynomial.IsRoot.def]
+    exact hz
+  calc (Finset.univ.filter (fun z : K => W.eval z = 0 ∨ fd.eval z = 0)).card
+      ≤ (W.roots.toFinset ∪ fd.roots.toFinset).card := Finset.card_le_card hsub
+    _ ≤ W.roots.toFinset.card + fd.roots.toFinset.card := Finset.card_union_le _ _
+    _ ≤ W.roots.card + fd.roots.card :=
+        Nat.add_le_add (Multiset.toFinset_card_le _) (Multiset.toFinset_card_le _)
+    _ ≤ W.natDegree + fd.natDegree :=
+        Nat.add_le_add (Polynomial.card_roots' W) (Polynomial.card_roots' fd)
+    _ ≤ e * n + n := by omega
+
 /-! ## 2. Reversed-Degree Ladder Strict Separation -/
 
 /-- Strict separation between the maximum Round-3 seed degree and the minimum Round-4 degree
@@ -101,27 +127,28 @@ theorem caseB_degree_separation (m p_min : ℕ) :
 /-! ## 3. Subspace Codimension & Dimension Survival -/
 
 /-- Case A subspace dimension survival: with `e = m^27`, `dimU ≥ m^31`, and `m ≥ 4`,
-subtracting `4 * m * (e * m)` leaves dimension at least `e`. -/
+subtracting `4 * m * (2 * e * m)` (at most `2 * q' ≤ 4 * m` maps of rank `≤ N ≤ 2 * e * m`)
+leaves dimension at least `e`. -/
 theorem caseA_subspace_dim_ge_e {m dimU : ℕ} (hm : 4 ≤ m) (hdim : m ^ 31 ≤ dimU) :
-    m ^ 27 ≤ dimU - 4 * m * (m ^ 27 * m) := by
-  have h1 : 4 * m * (m ^ 27 * m) + m ^ 27 = (4 * m ^ 2 + 1) * m ^ 27 := by ring
+    m ^ 27 ≤ dimU - 4 * m * (2 * m ^ 27 * m) := by
+  have h1 : 4 * m * (2 * m ^ 27 * m) + m ^ 27 = (8 * m ^ 2 + 1) * m ^ 27 := by ring
   have h2 : m ^ 31 = m ^ 4 * m ^ 27 := by ring
-  have h3 : 4 * m ^ 2 + 1 ≤ m ^ 4 := by
+  have h3 : 8 * m ^ 2 + 1 ≤ m ^ 4 := by
     have hm2 : 16 ≤ m ^ 2 := by nlinarith
     nlinarith
-  have h4 : (4 * m ^ 2 + 1) * m ^ 27 ≤ m ^ 4 * m ^ 27 := Nat.mul_le_mul_right _ h3
+  have h4 : (8 * m ^ 2 + 1) * m ^ 27 ≤ m ^ 4 * m ^ 27 := Nat.mul_le_mul_right _ h3
   omega
 
 /-- Case B subspace dimension survival: with `e = m^27`, `dimU ≥ m^31`, and `m ≥ 4`,
-subtracting `e * m` leaves dimension at least `e`. -/
+subtracting `2 * e * m` (one map of rank `≤ N ≤ 2 * e * m`) leaves dimension at least `e`. -/
 theorem caseB_subspace_dim_ge_e {m dimU : ℕ} (hm : 4 ≤ m) (hdim : m ^ 31 ≤ dimU) :
-    m ^ 27 ≤ dimU - m ^ 27 * m := by
-  have h1 : m ^ 27 * m + m ^ 27 = (m + 1) * m ^ 27 := by ring
+    m ^ 27 ≤ dimU - 2 * m ^ 27 * m := by
+  have h1 : 2 * m ^ 27 * m + m ^ 27 = (2 * m + 1) * m ^ 27 := by ring
   have h2 : m ^ 31 = m ^ 4 * m ^ 27 := by ring
-  have h3 : m + 1 ≤ m ^ 4 := by
+  have h3 : 2 * m + 1 ≤ m ^ 4 := by
     have hm2 : 16 ≤ m ^ 2 := by nlinarith
     nlinarith
-  have h4 : (m + 1) * m ^ 27 ≤ m ^ 4 * m ^ 27 := Nat.mul_le_mul_right _ h3
+  have h4 : (2 * m + 1) * m ^ 27 ≤ m ^ 4 * m ^ 27 := Nat.mul_le_mul_right _ h3
   omega
 
 /-- Threshold verification `e ≥ 3 * N / T` with `T = 6 * m`:
@@ -195,21 +222,164 @@ private lemma sum_abs_big_le_inv_tau {K : ℕ} (v : Fin K → ℝ) (τ : ℝ)
     _ = (∑ i : Fin K, (v i) ^ 2) / τ := (Finset.sum_div _ _ _).symm
     _ ≤ 1 / τ := div_le_div_of_nonneg_right hv hτ.le
 
+/-- Helper: any `[0, 1]`-weighted linear combination is bounded in absolute value by a
+`{0, 1}`-subset sum. -/
+private lemma abs_sum_unit_interval_le_finset {K : ℕ} (a c : Fin K → ℝ)
+    (ha0 : ∀ i, 0 ≤ a i) (ha1 : ∀ i, a i ≤ 1) :
+    ∃ A : Finset (Fin K), |∑ i : Fin K, a i * c i| ≤ |∑ i ∈ A, c i| := by
+  let Apos : Finset (Fin K) := Finset.univ.filter (fun i => 0 ≤ c i)
+  let Aneg : Finset (Fin K) := Finset.univ.filter (fun i => c i < 0)
+  have hle_pos : ∑ i : Fin K, a i * c i ≤ ∑ i ∈ Apos, c i := by
+    have hsplit : ∑ i : Fin K, a i * c i =
+        (∑ i ∈ Apos, a i * c i) + (∑ i ∈ Aneg, a i * c i) := by
+      rw [← Finset.sum_union]
+      · congr 1; ext i
+        simp only [Apos, Aneg, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and,
+          true_iff]
+        exact le_or_gt 0 (c i)
+      · rw [Finset.disjoint_left]
+        intro i hi1 hi2
+        have h1 : 0 ≤ c i := (Finset.mem_filter.mp hi1).2
+        have h2 : c i < 0 := (Finset.mem_filter.mp hi2).2
+        linarith
+    have h1 : ∑ i ∈ Apos, a i * c i ≤ ∑ i ∈ Apos, c i := by
+      refine Finset.sum_le_sum fun i hi => ?_
+      have hc : 0 ≤ c i := (Finset.mem_filter.mp hi).2
+      nlinarith [ha1 i]
+    have h2 : ∑ i ∈ Aneg, a i * c i ≤ 0 := by
+      refine Finset.sum_nonpos fun i hi => ?_
+      have hc : c i < 0 := (Finset.mem_filter.mp hi).2
+      nlinarith [ha0 i]
+    linarith
+  have hge_neg : ∑ i ∈ Aneg, c i ≤ ∑ i : Fin K, a i * c i := by
+    have hsplit : ∑ i : Fin K, a i * c i =
+        (∑ i ∈ Apos, a i * c i) + (∑ i ∈ Aneg, a i * c i) := by
+      rw [← Finset.sum_union]
+      · congr 1; ext i
+        simp only [Apos, Aneg, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and,
+          true_iff]
+        exact le_or_gt 0 (c i)
+      · rw [Finset.disjoint_left]
+        intro i hi1 hi2
+        have h1 : 0 ≤ c i := (Finset.mem_filter.mp hi1).2
+        have h2 : c i < 0 := (Finset.mem_filter.mp hi2).2
+        linarith
+    have h1 : 0 ≤ ∑ i ∈ Apos, a i * c i := by
+      refine Finset.sum_nonneg fun i hi => ?_
+      have hc : 0 ≤ c i := (Finset.mem_filter.mp hi).2
+      nlinarith [ha0 i]
+    have h2 : ∑ i ∈ Aneg, c i ≤ ∑ i ∈ Aneg, a i * c i := by
+      refine Finset.sum_le_sum fun i hi => ?_
+      have hc : c i < 0 := (Finset.mem_filter.mp hi).2
+      nlinarith [ha1 i]
+    linarith
+  by_cases hsign : 0 ≤ ∑ i : Fin K, a i * c i
+  · refine ⟨Apos, ?_⟩
+    rw [abs_of_nonneg hsign]
+    exact hle_pos.trans (le_abs_self _)
+  · refine ⟨Aneg, ?_⟩
+    rw [abs_of_neg (lt_of_not_ge hsign)]
+    have hneg_le : -(∑ i : Fin K, a i * c i) ≤ -(∑ i ∈ Aneg, c i) := neg_le_neg hge_neg
+    exact hneg_le.trans (neg_le_abs _)
+
+/-- Cut-norm to `∞ → 1` norm conversion:
+if `|∑_{i ∈ A, j ∈ B} M_{ij}| ≤ η * K^2` for all subsets `A, B ⊆ Fin K`, then
+`|uᵀ M v| ≤ 4 * η * K^2` for all `u, v ∈ [-1, 1]^K`. -/
+theorem cut_norm_to_infty_one_norm {K : ℕ} (M : Matrix (Fin K) (Fin K) ℝ) (η : ℝ)
+    (hM_cut : ∀ A B : Finset (Fin K), |∑ i ∈ A, ∑ j ∈ B, M i j| ≤ η * (K : ℝ) ^ 2)
+    (u v : Fin K → ℝ) (hu : ∀ i, |u i| ≤ 1) (hv : ∀ j, |v j| ≤ 1) :
+    |∑ i : Fin K, ∑ j : Fin K, u i * M i j * v j| ≤ 4 * η * (K : ℝ) ^ 2 := by
+  let aPos : Fin K → ℝ := fun i => max (u i) 0
+  let aNeg : Fin K → ℝ := fun i => max (-u i) 0
+  let bPos : Fin K → ℝ := fun j => max (v j) 0
+  let bNeg : Fin K → ℝ := fun j => max (-v j) 0
+  have haPos0 : ∀ i, 0 ≤ aPos i := fun i => le_max_right _ _
+  have haPos1 : ∀ i, aPos i ≤ 1 := fun i => max_le ((le_abs_self _).trans (hu i)) zero_le_one
+  have haNeg0 : ∀ i, 0 ≤ aNeg i := fun i => le_max_right _ _
+  have haNeg1 : ∀ i, aNeg i ≤ 1 := fun i => max_le ((neg_le_abs _).trans (hu i)) zero_le_one
+  have hbPos0 : ∀ j, 0 ≤ bPos j := fun j => le_max_right _ _
+  have hbPos1 : ∀ j, bPos j ≤ 1 := fun j => max_le ((le_abs_self _).trans (hv j)) zero_le_one
+  have hbNeg0 : ∀ j, 0 ≤ bNeg j := fun j => le_max_right _ _
+  have hbNeg1 : ∀ j, bNeg j ≤ 1 := fun j => max_le ((neg_le_abs _).trans (hv j)) zero_le_one
+  have hquad : ∀ (a b : Fin K → ℝ),
+      (∀ i, 0 ≤ a i) → (∀ i, a i ≤ 1) → (∀ j, 0 ≤ b j) → (∀ j, b j ≤ 1) →
+      |∑ i : Fin K, ∑ j : Fin K, a i * M i j * b j| ≤ η * (K : ℝ) ^ 2 := by
+    intro a b ha0 ha1 hb0 hb1
+    have hrew1 : (∑ i : Fin K, ∑ j : Fin K, a i * M i j * b j) =
+        ∑ i : Fin K, a i * (∑ j : Fin K, M i j * b j) := by
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ => by ring
+    rw [hrew1]
+    obtain ⟨A, hA⟩ := abs_sum_unit_interval_le_finset a (fun i => ∑ j : Fin K, M i j * b j) ha0 ha1
+    have hrew2 : (∑ i ∈ A, ∑ j : Fin K, M i j * b j) =
+        ∑ j : Fin K, b j * (∑ i ∈ A, M i j) := by
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ => by ring
+    rw [hrew2] at hA
+    obtain ⟨B, hB⟩ := abs_sum_unit_interval_le_finset b (fun j => ∑ i ∈ A, M i j) hb0 hb1
+    have hrew3 : (∑ j ∈ B, ∑ i ∈ A, M i j) = ∑ i ∈ A, ∑ j ∈ B, M i j := Finset.sum_comm
+    rw [hrew3] at hB
+    exact hA.trans (hB.trans (hM_cut A B))
+  have hdecomp :
+      (∑ i : Fin K, ∑ j : Fin K, u i * M i j * v j) =
+      (∑ i : Fin K, ∑ j : Fin K, aPos i * M i j * bPos j) -
+      (∑ i : Fin K, ∑ j : Fin K, aPos i * M i j * bNeg j) -
+      (∑ i : Fin K, ∑ j : Fin K, aNeg i * M i j * bPos j) +
+      (∑ i : Fin K, ∑ j : Fin K, aNeg i * M i j * bNeg j) := by
+    simp only [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+    have hui : u i = aPos i - aNeg i := by
+      dsimp only [aPos, aNeg]
+      by_cases h : 0 ≤ u i
+      · rw [max_eq_left h, max_eq_right (by linarith)]; ring
+      · rw [max_eq_right (le_of_not_ge h), max_eq_left (by linarith)]; ring
+    have hvj : v j = bPos j - bNeg j := by
+      dsimp only [bPos, bNeg]
+      by_cases h : 0 ≤ v j
+      · rw [max_eq_left h, max_eq_right (by linarith)]; ring
+      · rw [max_eq_right (le_of_not_ge h), max_eq_left (by linarith)]; ring
+    rw [hui, hvj]; ring
+  rw [hdecomp]
+  have h1 := hquad aPos bPos haPos0 haPos1 hbPos0 hbPos1
+  have h2 := hquad aPos bNeg haPos0 haPos1 hbNeg0 hbNeg1
+  have h3 := hquad aNeg bPos haNeg0 haNeg1 hbPos0 hbPos1
+  have h4 := hquad aNeg bNeg haNeg0 haNeg1 hbNeg0 hbNeg1
+  have htri : ∀ x1 x2 x3 x4 : ℝ,
+      |x1 - x2 - x3 + x4| ≤ |x1| + |x2| + |x3| + |x4| := by
+    intro x1 x2 x3 x4
+    calc |x1 - x2 - x3 + x4|
+        ≤ |x1 - x2 - x3| + |x4| := abs_add_le _ _
+      _ ≤ (|x1 - x2| + |x3|) + |x4| := by gcongr; exact abs_sub _ _
+      _ ≤ ((|x1| + |x2|) + |x3|) + |x4| := by gcongr; exact abs_sub _ _
+      _ = |x1| + |x2| + |x3| + |x4| := by ring
+  calc |(∑ i : Fin K, ∑ j : Fin K, aPos i * M i j * bPos j) -
+        (∑ i : Fin K, ∑ j : Fin K, aPos i * M i j * bNeg j) -
+        (∑ i : Fin K, ∑ j : Fin K, aNeg i * M i j * bPos j) +
+        (∑ i : Fin K, ∑ j : Fin K, aNeg i * M i j * bNeg j)|
+      ≤ |∑ i : Fin K, ∑ j : Fin K, aPos i * M i j * bPos j| +
+        |∑ i : Fin K, ∑ j : Fin K, aPos i * M i j * bNeg j| +
+        |∑ i : Fin K, ∑ j : Fin K, aNeg i * M i j * bPos j| +
+        |∑ i : Fin K, ∑ j : Fin K, aNeg i * M i j * bNeg j| := htri _ _ _ _
+    _ ≤ 4 * η * (K : ℝ) ^ 2 := by linarith
+
 /-- Grothendieck-free truncation splitting bound:
-for any `K × K` matrix `M` with entries `|M i j| ≤ 1` and `∞ → 1` norm at most `4 * δ * K^2`,
+for any `K × K` matrix `M` with entries `|M i j| ≤ 1` and `∞ → 1` norm at most `4 * η * K^2`,
 and any unit-ball vectors `x, y` (`‖x‖₂ ≤ 1`, `‖y‖₂ ≤ 1`) and threshold `τ > 0`,
 splitting `x = x_big + x_small` and `y = y_big + y_small` at threshold `τ` gives
-`|xᵀ M y| ≤ 2 * √K / τ + 4 * τ^2 * δ * K^2`. -/
-theorem cut_norm_truncation_split {K : ℕ} (M : Matrix (Fin K) (Fin K) ℝ) (δ τ : ℝ)
+`|xᵀ M y| ≤ 2 * √K / τ + 4 * τ^2 * η * K^2`. -/
+theorem cut_norm_truncation_split {K : ℕ} (M : Matrix (Fin K) (Fin K) ℝ) (η τ : ℝ)
     (hτ : 0 < τ)
     (hM_entry : ∀ i j, |M i j| ≤ 1)
-    (hM_cut : ∀ u v : Fin K → ℝ, (∀ i, |u i| ≤ 1) → (∀ j, |v j| ≤ 1) →
-      |∑ i : Fin K, ∑ j : Fin K, u i * M i j * v j| ≤ 4 * δ * (K : ℝ) ^ 2)
+    (hM_inf_one : ∀ u v : Fin K → ℝ, (∀ i, |u i| ≤ 1) → (∀ j, |v j| ≤ 1) →
+      |∑ i : Fin K, ∑ j : Fin K, u i * M i j * v j| ≤ 4 * η * (K : ℝ) ^ 2)
     (x y : Fin K → ℝ)
     (hx : ∑ i : Fin K, (x i) ^ 2 ≤ 1)
     (hy : ∑ j : Fin K, (y j) ^ 2 ≤ 1) :
     |∑ i : Fin K, ∑ j : Fin K, x i * M i j * y j| ≤
-      2 * Real.sqrt (K : ℝ) / τ + 4 * τ ^ 2 * δ * (K : ℝ) ^ 2 := by
+      2 * Real.sqrt (K : ℝ) / τ + 4 * τ ^ 2 * η * (K : ℝ) ^ 2 := by
   let x_big : Fin K → ℝ := fun i => if |x i| > τ then x i else 0
   let x_small : Fin K → ℝ := fun i => if |x i| > τ then 0 else x i
   let y_big : Fin K → ℝ := fun j => if |y j| > τ then y j else 0
@@ -276,9 +446,9 @@ theorem cut_norm_truncation_split {K : ℕ} (M : Matrix (Fin K) (Fin K) ℝ) (δ
         ≤ (∑ i : Fin K, |x_small i|) * (∑ j : Fin K, |y_big j|) := h1
       _ ≤ Real.sqrt (K : ℝ) * (1 / τ) := by gcongr
       _ = Real.sqrt (K : ℝ) / τ := by ring
-  -- Term 3: |x_smallᵀ M y_small| ≤ 4 * τ^2 * δ * K^2
+  -- Term 3: |x_smallᵀ M y_small| ≤ 4 * τ^2 * η * K^2
   have hT3 : |∑ i : Fin K, ∑ j : Fin K, x_small i * M i j * y_small j| ≤
-      4 * τ ^ 2 * δ * (K : ℝ) ^ 2 := by
+      4 * τ ^ 2 * η * (K : ℝ) ^ 2 := by
     let u : Fin K → ℝ := fun i => x_small i / τ
     let v : Fin K → ℝ := fun j => y_small j / τ
     have hu : ∀ i, |u i| ≤ 1 := by
@@ -305,10 +475,10 @@ theorem cut_norm_truncation_split {K : ℕ} (M : Matrix (Fin K) (Fin K) ℝ) (δ
       dsimp only [u, v]
       field_simp [hτ.ne']
     rw [hscale, abs_mul, abs_of_nonneg (sq_nonneg τ)]
-    have hcut := hM_cut u v hu hv
+    have hcut := hM_inf_one u v hu hv
     calc τ ^ 2 * |∑ i : Fin K, ∑ j : Fin K, u i * M i j * v j|
-        ≤ τ ^ 2 * (4 * δ * (K : ℝ) ^ 2) := by gcongr
-      _ = 4 * τ ^ 2 * δ * (K : ℝ) ^ 2 := by ring
+        ≤ τ ^ 2 * (4 * η * (K : ℝ) ^ 2) := by gcongr
+      _ = 4 * τ ^ 2 * η * (K : ℝ) ^ 2 := by ring
   -- Combine the three bounds
   rw [hsplit]
   calc |(∑ i : Fin K, ∑ j : Fin K, x_big i * M i j * y j) +
@@ -321,18 +491,18 @@ theorem cut_norm_truncation_split {K : ℕ} (M : Matrix (Fin K) (Fin K) ℝ) (δ
         |∑ i : Fin K, ∑ j : Fin K, x_small i * M i j * y_big j| +
         |∑ i : Fin K, ∑ j : Fin K, x_small i * M i j * y_small j| := by
         gcongr; exact abs_add_le _ _
-    _ ≤ Real.sqrt (K : ℝ) / τ + Real.sqrt (K : ℝ) / τ + 4 * τ ^ 2 * δ * (K : ℝ) ^ 2 := by
+    _ ≤ Real.sqrt (K : ℝ) / τ + Real.sqrt (K : ℝ) / τ + 4 * τ ^ 2 * η * (K : ℝ) ^ 2 := by
         linarith
-    _ = 2 * Real.sqrt (K : ℝ) / τ + 4 * τ ^ 2 * δ * (K : ℝ) ^ 2 := by ring
+    _ = 2 * Real.sqrt (K : ℝ) / τ + 4 * τ ^ 2 * η * (K : ℝ) ^ 2 := by ring
 
-/-- Grothendieck-free cut-norm to spectral-norm bound:
-plugging `τ = (2 * δ) ^ (-(1/3 : ℝ)) / √K` yields
-`|xᵀ M y| ≤ 6 * (2 * δ) ^ (1/3 : ℝ) * K` (in fact `≤ 4 * (2 * δ) ^ (1/3 : ℝ) * K`). -/
+/-- Grothendieck-free cut-norm to spectral-norm bound (Lemma 6.1):
+from the exact cut-norm bound `|∑_{i ∈ A, j ∈ B} M_{ij}| ≤ 2 * δ * K^2` for all subsets
+`A, B ⊆ Fin K` (which gives `∞ → 1` norm `≤ 8 * δ * K^2`), plugging
+`τ = (2 * δ) ^ (-(1/3 : ℝ)) / √K` yields `|xᵀ M y| ≤ 6 * (2 * δ) ^ (1/3 : ℝ) * K`. -/
 theorem cut_norm_to_spectral_norm {K : ℕ} (M : Matrix (Fin K) (Fin K) ℝ) (δ : ℝ)
     (hK : 0 < K) (hδ : 0 < δ)
     (hM_entry : ∀ i j, |M i j| ≤ 1)
-    (hM_cut : ∀ u v : Fin K → ℝ, (∀ i, |u i| ≤ 1) → (∀ j, |v j| ≤ 1) →
-      |∑ i : Fin K, ∑ j : Fin K, u i * M i j * v j| ≤ 4 * δ * (K : ℝ) ^ 2)
+    (hM_cut : ∀ A B : Finset (Fin K), |∑ i ∈ A, ∑ j ∈ B, M i j| ≤ 2 * δ * (K : ℝ) ^ 2)
     (x y : Fin K → ℝ)
     (hx : ∑ i : Fin K, (x i) ^ 2 ≤ 1)
     (hy : ∑ j : Fin K, (y j) ^ 2 ≤ 1) :
@@ -341,15 +511,18 @@ theorem cut_norm_to_spectral_norm {K : ℕ} (M : Matrix (Fin K) (Fin K) ℝ) (δ
   have hK_pos : (0 : ℝ) < (K : ℝ) := Nat.cast_pos.mpr hK
   have h2δ_pos : (0 : ℝ) < 2 * δ := by positivity
   have hsqrtK_pos : 0 < Real.sqrt (K : ℝ) := Real.sqrt_pos.mpr hK_pos
+  have hM_inf_one : ∀ u v : Fin K → ℝ, (∀ i, |u i| ≤ 1) → (∀ j, |v j| ≤ 1) →
+      |∑ i : Fin K, ∑ j : Fin K, u i * M i j * v j| ≤ 4 * (2 * δ) * (K : ℝ) ^ 2 :=
+    cut_norm_to_infty_one_norm M (2 * δ) hM_cut
   let τ : ℝ := (2 * δ) ^ (-(1 / 3 : ℝ)) / Real.sqrt (K : ℝ)
   have hτ_pos : 0 < τ := div_pos (Real.rpow_pos_of_pos h2δ_pos _) hsqrtK_pos
-  have hsplit := cut_norm_truncation_split M δ τ hτ_pos hM_entry hM_cut x y hx hy
+  have hsplit := cut_norm_truncation_split M (2 * δ) τ hτ_pos hM_entry hM_inf_one x y hx hy
   have hterm1 : 2 * Real.sqrt (K : ℝ) / τ = 2 * (2 * δ) ^ ((1 : ℝ) / 3) * (K : ℝ) := by
     dsimp only [τ]
     rw [div_div_eq_mul_div, mul_assoc, Real.mul_self_sqrt hK_pos.le,
       Real.rpow_neg h2δ_pos.le, div_inv_eq_mul]
     ring
-  have hterm2 : 4 * τ ^ 2 * δ * (K : ℝ) ^ 2 = 2 * (2 * δ) ^ ((1 : ℝ) / 3) * (K : ℝ) := by
+  have hterm2 : 4 * τ ^ 2 * (2 * δ) * (K : ℝ) ^ 2 = 4 * (2 * δ) ^ ((1 : ℝ) / 3) * (K : ℝ) := by
     dsimp only [τ]
     rw [div_pow, Real.sq_sqrt hK_pos.le]
     have hrpow : ((2 * δ) ^ (-(1 / 3 : ℝ))) ^ 2 * (2 * δ) = (2 * δ) ^ ((1 : ℝ) / 3) := by
@@ -359,16 +532,13 @@ theorem cut_norm_to_spectral_norm {K : ℕ} (M : Matrix (Fin K) (Fin K) ℝ) (δ
       rw [← Real.rpow_add h2δ_pos]
       norm_num
     have hK_ne : (K : ℝ) ≠ 0 := hK_pos.ne'
-    calc 4 * (((2 * δ) ^ (-(1 / 3 : ℝ))) ^ 2 / (K : ℝ)) * δ * (K : ℝ) ^ 2
-        = 2 * (((2 * δ) ^ (-(1 / 3 : ℝ))) ^ 2 * (2 * δ)) * (K : ℝ) := by
-          field_simp [hK_ne]; ring
-      _ = 2 * (2 * δ) ^ ((1 : ℝ) / 3) * (K : ℝ) := by rw [hrpow]
-  have hpow_nonneg : 0 ≤ (2 * δ) ^ ((1 : ℝ) / 3) * (K : ℝ) := by positivity
+    calc 4 * (((2 * δ) ^ (-(1 / 3 : ℝ))) ^ 2 / (K : ℝ)) * (2 * δ) * (K : ℝ) ^ 2
+        = 4 * (((2 * δ) ^ (-(1 / 3 : ℝ))) ^ 2 * (2 * δ)) * (K : ℝ) := by
+          field_simp [hK_ne]
+      _ = 4 * (2 * δ) ^ ((1 : ℝ) / 3) * (K : ℝ) := by rw [hrpow]
   calc |∑ i : Fin K, ∑ j : Fin K, x i * M i j * y j|
-      ≤ 2 * Real.sqrt (K : ℝ) / τ + 4 * τ ^ 2 * δ * (K : ℝ) ^ 2 := hsplit
-    _ = 4 * ((2 * δ) ^ ((1 : ℝ) / 3) * (K : ℝ)) := by rw [hterm1, hterm2]; ring
-    _ ≤ 6 * ((2 * δ) ^ ((1 : ℝ) / 3) * (K : ℝ)) := by linarith
-    _ = 6 * (2 * δ) ^ ((1 : ℝ) / 3) * (K : ℝ) := by ring
+      ≤ 2 * Real.sqrt (K : ℝ) / τ + 4 * τ ^ 2 * (2 * δ) * (K : ℝ) ^ 2 := hsplit
+    _ = 6 * (2 * δ) ^ ((1 : ℝ) / 3) * (K : ℝ) := by rw [hterm1, hterm2]; ring
 
 /-- Forster's sign-rank lower bound arithmetic step:
 combining `sign_rank ≥ K / ‖M‖_op` with `‖M‖_op ≤ 6 * (2 * δ)^(1/3) * K` gives
