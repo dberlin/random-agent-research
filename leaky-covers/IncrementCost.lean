@@ -118,7 +118,7 @@ private theorem product_eq (xs ys : List Bool) :
     cases y <;> simp only [productEvents, BinaryProduct.rows, ih, xor_eq, List.replicate_succ]
     rw [List.replicate_add]
 
-private theorem cancel_eq (bs xs : List Bool) (k : ℕ) :
+theorem cancel_eq (bs xs : List Bool) (k : ℕ) :
     cancelEvents bs k xs = List.replicate (cancel bs k xs).2 Reg.data := by
   induction k generalizing xs with
   | zero => rfl
