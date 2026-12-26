@@ -15,6 +15,11 @@ public import PachIteration
 public import PachBasis
 public import PachWeakRows
 public import PachRate
+public import PachRecovery
+public import PachMoments
+public import PachPencilStable
+public import PachRatio
+public import PachFactors
 
 @[expose] public section
 
