@@ -6,6 +6,7 @@ public import PachAffine
 public import PachOptimizer
 public import PachPolar
 public import PachShear
+public import PachShift
 
 @[expose] public section
 
