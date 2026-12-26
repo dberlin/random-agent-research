@@ -80,9 +80,9 @@ _In particular, for every fixed $d >= 3$, the bound is nontrivial in the explici
 
 *Corollary 2.1 (Near-Tight Depth-3 Gate Lower Bound).* _For $d = 3$, any arbitrary-real-weight $THR^3$ circuit computing $IP_n$ requires $S > n \/ (10^6 K(n)) - 1 = Omega(n \/ log^12 n)$ gates (nontrivial for $n > 10^6 K(n)$). This matches the $(2n + 1)$-gate $MAJ^3$ upper bound of \[1\] up to a $log^12 n$ factor and achieves a quadratic improvement over `000147`'s $tilde(Omega)(n^(1\/2))$ lower bound for $PARITY_n$._
 
-*Corollary 2.2 (Sub-Threshold Exponential Layer-$(d-1)$ Blowup).* _Let $d >= 3$ and $epsilon in (0, 1)$. Suppose a $THR^d$ circuit computing $IP_n$ has bottom $d - 2$ layers satisfying $product_(j=1)^(d-2) max(m_j, 1) <= n^(1 - epsilon)$, and $n$ satisfies $10^(6(d-2)) log_2^2 (32n) <= n^(epsilon\/2)$. Then layer $d - 1$ requires_
-$ m_(d-1) >= 2^(c'_0 dot 10^(-(d-2)\/2) dot n^(epsilon\/12)) - 1 = 2^(Omega_d (n^(epsilon\/12))) $
-_gates, where $c'_0 := 2^(-1\/12) c_0 > 0$ and $c_0 > 0$ is the universal exponent constant from `000146` Theorem 1.1._
+*Corollary 2.2 (Sub-Threshold Exponential Layer-$(d-1)$ Blowup).* _Let $d >= 3$ and $epsilon in (0, 1)$, and let $k_0 >= 1$ and $c_0 > 0$ be the minimum-$k$ threshold and universal exponent constant from `000146` Theorem 1.1. Suppose a $THR^d$ circuit computing $IP_n$ has bottom $d - 2$ layers satisfying $product_(j=1)^(d-2) max(m_j, 1) <= n^(1 - epsilon)$, and $n$ satisfies $10^(6(d-2)) max(log_2^2 (32n), k_0) <= n^(epsilon\/2)$. Then layer $d - 1$ requires_
+$ m_(d-1) >= 2^(c'_0 dot 10^(-(d-2)\/2) dot n^(epsilon\/12)) - 2n - 1 = 2^(Omega_d (n^(epsilon\/12))) $
+_gates, where $c'_0 := 2^(-1\/12) c_0 > 0$._
 
 #block(breakable: false)[
 *Theorem 3 ($AC^0_h [p] compose PP_("sep") compose THR^d$ on $IP_n$ for Odd Prime $p$).* _Let $p >= 3$ be an odd prime and let $d, h >= 1$ be integers. Consider any circuit consisting of a bottom $THR^d$ subcircuit of $S_("bot") = sum_(j=1)^d m_j$ arbitrary-real-weight gates (reading all $(x, y)$ with arbitrary skip connections), followed by arbitrary (possibly uncomputable) separated preprocessing functions $f_1 (x, u(x,y)) in {0,1}^(s_1)$ and $f_2 (y, u(x,y)) in {0,1}^(s_2)$ (where $u(x,y) in {0,1}^(S_("bot"))$ is the vector of bottom $THR^d$ outputs), followed by a depth-$h$ $AC^0_h [p]$ circuit of size $s_("top") >= max(s_1, s_2)$. If this circuit computes $IP_n$, then there exists an explicit threshold $n_0 (d, h, p)$ such that for all $n >= n_0 (d, h, p)$, its total size $S = S_("bot") + s_("top")$ satisfies_
@@ -187,18 +187,19 @@ leaving $> n\/2$ intact $r$-tuples. Partitioning them into $k$ parts of size $fl
 1. _*Literal inner product with pure constant shift:* On $cal(S)_(I, a, b)$, each pinned pair contributes only the constant $a_j b_j in {0,1}$, so_
    $ IP_n (x, y) = sum_(i in I) x_i y_i + sum_(j in.not I) a_j b_j = IP_k (x_I, y_I) oplus c quad (mod 2), $
    _where $c := sum_(j in.not I) a_j b_j mod 2 in {0,1}$ is a pure constant (zero cross-terms, zero affine terms)._
-2. _*Closure of layers $2, dots, d$ and skip connections:* Every arbitrary-real-weight $THR$ gate in layers $2, dots, d$—including arbitrary skip connections from inputs $(x, y)$ and from layer $1$—restricts to an arbitrary-real-weight $THR$ gate on $(x_I, y_I)$ and the remaining gates of layers $2, dots, d$, with all pinned inputs and constant layer-$1$ gate outputs absorbed into the threshold bias $theta'_g = theta_g - sum_("pinned " u) w_(g,u) c_u$._
+2. _*Closure of layers $2, dots, d$ and skip connections:* Every arbitrary-real-weight $THR$ gate in layers $2, dots, d$—including arbitrary skip connections from inputs $(x, y)$ and from layer $1$—restricts to an arbitrary-real-weight $THR$ gate on $(x_I, y_I)$ and the remaining gates of layers $2, dots, d$, with all pinned inputs and constant layer-$1$ gate outputs absorbed into the threshold bias $theta'_g = theta_g + sum_("pinned " u) w_(g,u) c_u$ (equivalently, $theta'_g = theta_g - sum_("pinned " u) w_(g,u) c_u$ under the $sum w_i z_i >= theta$ convention used in Lean's `ltf_restriction_is_ltf`)._
 3. _*Constant-shift elimination:* If $c = 1$, negating the top output gate (replacing $ell_("out") (z) >= 0$ after nonvanishing perturbation by $-ell_("out") (z) >= 0$, which preserves arbitrary-real-weight $THR$) yields a depth-$(d-1)$ arbitrary-real-weight $THR^(d-1)$ circuit computing literal $IP_k (x_I, y_I)$ with layer sizes $m_2, m_3, dots, m_(d-1), m_d = 1$._
 
 _Proof._ Item (1) is immediate from the coordinatewise additivity of $IP_n$ over matched pairs: fixing both $x_j$ and $y_j$ turns $x_j y_j$ into the constant $a_j b_j$. Item (2) follows by splitting each gate's affine form into its free terms and pinned/constant terms. Item (3) follows because after the nonvanishing perturbation of Section 2.1, $ell_("out") (z) != 0$ everywhere, so $1 - bold(1)[ell_("out") (z) >= 0] = bold(1)[-ell_("out") (z) >= 0]$. $qed$
 
 == Proof of Theorem 2 and Corollaries 2.1–2.2
 
-By `000146` Theorem 1.1 (`thm:main`, \[4\]) specialized to worst-case computation ($alpha = 1\/2$), there exists a universal constant $c_0 > 0$ such that any arbitrary-real-weight $THR^2$ circuit computing $IP_k$ on $2k$ inputs has size $s >= 2^(c_0 k^(1\/12))$. Fix a universal constant $C_2 >= max(36, c_0^(-12) + 1)$, and set
+By `000146` Theorem 1.1 (`thm:main`, \[4\]) specialized to worst-case computation ($alpha = 1\/2$), there exist universal constants $c_0 > 0$ and $k_0 >= 1$ such that any layered arbitrary-real-weight $THR^2$ circuit computing $IP_k$ on $2k$ inputs ($k >= k_0$) has size $s >= 2^(c_0 k^(1\/12))$. Fix a universal constant $C_2 >= max(36, k_0)$ large enough that $c_0 C_2^(1\/12) >= 13 + log_2 (1 + 4 C_2)$, and set
 $ K(n) := ceil(C_2 (log_2 n)^12). $
-For every $n >= 2$, we have $log_2 (32n) = 5 + log_2 n <= 6 log_2 n$, hence
-$ log_2^2 (32n) <= 36 (log_2 n)^2 <= C_2 (log_2 n)^12 <= K(n), $
-and moreover $c_0 K(n)^(1\/12) >= c_0 C_2^(1\/12) log_2 n > log_2 n$, so $2^(c_0 K(n)^(1\/12)) > n$.
+For every $n >= 2$, we have $log_2 n >= 1$ and $log_2 (32n) = 5 + log_2 n <= 6 log_2 n$, hence
+$ K(n) >= max(k_0, 36 (log_2 n)^2) >= max(k_0, log_2^2 (32n)), $
+and moreover $2 K(n) <= 4 C_2 (log_2 n)^12 <= 4 C_2 n^12$, so
+$ 2^(c_0 K(n)^(1\/12)) >= n^(c_0 C_2^(1\/12)) >= (1 + 4 C_2) n^13 > (1 + 4 C_2) n^12 >= n + 2 K(n). $
 
 _Proof of Theorem 2._ Let $C$ be a $THR^d$ circuit ($d >= 3$) computing $IP_n$ ($n >= 2$) with layer sizes $m_1, dots, m_(d-1), m_d = 1$ and total size $S = sum_(j=1)^d m_j$. To handle possibly empty intermediate layers ($m_j = 0$) uniformly, define $M_j := max(m_j, 1)$ for $j = 1, dots, d - 2$, so $m_j <= M_j <= m_j + 1$.
 
@@ -217,19 +218,20 @@ First fix $n - k_0$ arbitrary pairs to $(0, 0)$ to obtain a $THR^d$ circuit comp
 - If $m_j = 0$, layer $j$ is empty; trivially fix $k_(j-1) - k_j$ pairs to $(0, 0)$ and drop the empty layer.
 - If $m_j >= 1$, then $M_j = m_j$, $k_(j-1) = 10^6 m_j k_j$, and $k_j >= log_2^2 (32 m_j)$. Applying Theorem 1 and Lemma 1 collapses layer $j$ and produces a depth-$(d - j)$ $THR$ circuit computing literal $IP_(k_j)$ with remaining layer sizes $m_(j+1), dots, m_(d-1), 1$.
 
-After $d - 2$ steps, we obtain a $THR^2$ circuit of size $m_(d-1) + 1$ computing literal $IP_(K(n))$. By `000146` Theorem 1.1 and our choice of $C_2$,
-$ S >= m_(d-1) + 1 >= 2^(c_0 K(n)^(1\/12)) > n. $
+After $d - 2$ steps, we obtain a depth-$2$ $THR^2$ circuit computing literal $IP_(K(n)) (x_I, y_I)$ with $m_(d-1)$ gates in layer $d - 1$, one output gate in layer $d$, and possibly direct input skip wires from the $2 K(n)$ free inputs $(x_I, y_I)$ into the top gate. Eliminating every such skip wire by adding at most $2 K(n)$ identity $THR$ gates ($x_i = bold(1)[x_i - 1\/2 >= 0]$, $y_i = bold(1)[y_i - 1\/2 >= 0]$) to layer $d - 1$ yields a strictly layered $THR^2$ circuit of size at most $m_(d-1) + 2 K(n) + 1$ computing literal $IP_(K(n))$. By `000146` Theorem 1.1 (applicable since $K(n) >= k_0$) and our choice of $C_2$,
+$ m_(d-1) + 2 K(n) + 1 >= 2^(c_0 K(n)^(1\/12)) > n + 2 K(n), $
+whence $S >= m_(d-1) + 1 > n$.
 Finally, we verify that $n >= (d - 2)\/10^6 dot (n \/ K(n))^(1\/(d-2)) - (d - 2)$ for all $d >= 3$ and $n >= 2$: let $x := (n \/ K(n))^(1\/(d-2))$. If $x <= 10^6$, the right-hand side is $<= 0 < n$. If $x > 10^6$, then since $K(n) >= 36$, $n >= 36 x^(d-2) > (d - 2) x \/ 10^6$ (as $36 dot 10^(6(d-3)) > d - 2$ for every $d >= 3$). Thus $S > (d - 2)\/10^6 dot (n \/ K(n))^(1\/(d-2)) - (d - 2)$ holds in both cases.
 
 The bound is strictly positive (nontrivial) whenever $(n \/ K(n))^(1\/(d-2)) > 10^6$, i.e., $n > 10^(6(d-2)) K(n)$. $qed$
 
 _Proof of Corollary 2.1._ Setting $d = 3$ in Theorem 2 directly yields $S > n \/ (10^6 K(n)) - 1 = Omega(n \/ log^12 n)$ for $n > 10^6 K(n)$ (Lean: `thr3_gate_lb_explicit`). $qed$
 
-_Proof of Corollary 2.2._ Put $P := product_(j=1)^(d-2) max(m_j, 1) <= n^(1 - epsilon)$ and set $k_(d-2) := floor(n \/ (10^(6(d-2)) P))$. By `subthreshold_layer_exp` in Lean, $n \/ (10^(6(d-2)) P) >= n^epsilon \/ 10^(6(d-2))$. Using $10^(6(d-2)) log_2^2 (32n) <= n^(epsilon\/2)$ (which also implies $n^epsilon \/ 10^(6(d-2)) >= 2 log_2^2 (32n) >= 2$), we have
-$ k_(d-2) >= frac(n^epsilon, 2 dot 10^(6(d-2))) >= log_2^2 (32n). $
-Running the exact backward induction of Case 2 with this $k_(d-2)$ yields $k_0 = 10^(6(d-2)) P k_(d-2) <= n$, collapses the bottom $d - 2$ layers, and leaves a $THR^2$ circuit of size $m_(d-1) + 1$ computing literal $IP_(k_(d-2))$. Invoking `000146` Theorem 1.1 yields
-$ m_(d-1) + 1 >= 2^(c_0 k_(d-2)^(1\/12)) >= 2^(c_0 (2 dot 10^(6(d-2)))^(-1\/12) n^(epsilon\/12)) = 2^(c'_0 dot 10^(-(d-2)\/2) dot n^(epsilon\/12)) = 2^(Omega_d (n^(epsilon\/12))), $
-where $c'_0 := 2^(-1\/12) c_0$. Subtracting $1$ gives the claimed bound. $qed$
+_Proof of Corollary 2.2._ Put $P := product_(j=1)^(d-2) max(m_j, 1) <= n^(1 - epsilon)$ and set $k_(d-2) := floor(n \/ (10^(6(d-2)) P)) <= n$. By `subthreshold_layer_exp` in Lean, $n \/ (10^(6(d-2)) P) >= n^epsilon \/ 10^(6(d-2))$. Using $10^(6(d-2)) max(log_2^2 (32n), k_0) <= n^(epsilon\/2)$ (which also implies $n^(epsilon\/2) >= 25 > 2$ and hence $n^epsilon \/ 10^(6(d-2)) >= 2 max(log_2^2 (32n), k_0) >= 2$), we have
+$ k_(d-2) >= frac(n^epsilon, 2 dot 10^(6(d-2))) >= max(log_2^2 (32n), k_0). $
+Running the exact backward induction of Case 2 with this $k_(d-2)$ yields $k_0' := 10^(6(d-2)) P k_(d-2) <= n$, collapses the bottom $d - 2$ layers, and leaves a depth-$2$ $THR^2$ circuit computing literal $IP_(k_(d-2))$ with $m_(d-1)$ gates in layer $d - 1$, one output gate, and at most $2 k_(d-2)$ direct input skip wires into the top gate. Eliminating those skip wires via at most $2 k_(d-2)$ identity $THR$ gates ($x_i = bold(1)[x_i - 1\/2 >= 0]$, $y_i = bold(1)[y_i - 1\/2 >= 0]$) in layer $d - 1$ and invoking `000146` Theorem 1.1 (since $k_(d-2) >= k_0$) yields
+$ m_(d-1) + 2 k_(d-2) + 1 >= 2^(c_0 k_(d-2)^(1\/12)) >= 2^(c_0 (2 dot 10^(6(d-2)))^(-1\/12) n^(epsilon\/12)) = 2^(c'_0 dot 10^(-(d-2)\/2) dot n^(epsilon\/12)), $
+where $c'_0 := 2^(-1\/12) c_0$. Since $k_(d-2) <= n$, subtracting $2 k_(d-2) + 1$ yields $m_(d-1) >= 2^(c'_0 dot 10^(-(d-2)\/2) dot n^(epsilon\/12)) - 2 k_(d-2) - 1 >= 2^(c'_0 dot 10^(-(d-2)\/2) dot n^(epsilon\/12)) - 2n - 1 = 2^(Omega_d (n^(epsilon\/12)))$. $qed$
 
 = Proof of Theorem 3: $AC^0_h [p] compose PP_("sep") compose THR^d$ for Odd Prime $p$
 
@@ -246,14 +248,14 @@ The total size is $S := S_("bot") + s_("top")$. Crucially, once a paired restric
 
 _Proof of Theorem 3._ Fix an odd prime $p >= 3$ and integers $d, h >= 1$. Suppose first that an $AC^0_h [p]$ circuit $C_("top")$ of size $s_("top")$ computes $IP_k (x_I, y_I) oplus c$ on ${0,1}^(2k)$ from separated inputs $tilde(f)_1 (x_I) in {0,1}^(s_1)$ and $tilde(f)_2 (y_I) in {0,1}^(s_2)$ ($s_1, s_2 <= s_("top")$). Let $k' := 2 floor(k \/ 2)$ be the largest even integer $<= k$ (fixing at most one pair to $(0, 0)$ if $k$ is odd), and suppose $k' >= 4000$.
 
-Set $delta := 2^(-256) \/ 3$. By the Razborov–Smolensky probabilistic polynomial theorem \[5, 6\] over $FF_p$, each $AND, OR, MOD_p$ gate in $C_("top")$ can be replaced by a random $FF_p$-polynomial of degree $O_p (log(s_("top") \/ delta))$ with pointwise error at most $delta \/ s_("top")$. Composing across all $h$ layers yields a distribution over $FF_p$-polynomials $P$ of degree
-$ D_("RS") <= (C_p log_2 (s_("top") \/ delta))^h = O_(h, p) ((log_2 s_("top"))^h) $
+Set $delta := 2^(-256) \/ 3$. By the Razborov–Smolensky probabilistic polynomial theorem \[5, 6\] over $FF_p$, each $AND, OR, MOD_p$ gate in $C_("top")$ can be replaced by a random $FF_p$-polynomial of degree $O_p (log((s_("top") + 2) \/ delta))$ with pointwise error at most $delta \/ s_("top")$. Composing across all $h$ layers yields a distribution over $FF_p$-polynomials $P$ of degree
+$ D_("RS") <= (C_p log_2 ((s_("top") + 2) \/ delta))^h = O_(h, p) ((log_2 (s_("top") + 2))^h) $
 in the $s_1 + s_2 <= 2 s_("top")$ input wires of $C_("top")$, such that $Pr_P [P(tilde(f)_1 (x), tilde(f)_2 (y)) != C_("top")(tilde(f)_1 (x), tilde(f)_2 (y))] <= delta$ for every $(x, y) in {0,1}^(2k')$. By averaging over $(x, y)$, there exists a deterministic polynomial $P$ of degree $<= D_("RS")$ agreeing with $IP_(k') oplus c$ on at least a $1 - delta$ fraction of ${0,1}^(2k')$.
 
 Each monomial of $P(tilde(f)_1 (x), tilde(f)_2 (y))$ factors as a product of a function of $x$ alone and a function of $y$ alone, and hence defines a rank-$1$ matrix over $FF_p$. The number of monomials of degree $<= D_("RS")$ in at most $2 s_("top")$ variables is at most $(2 s_("top") + 1)^(D_("RS"))$. Because $p >= 3$ is odd, the affine map $v |-> (-1)^c (1 - 2 v)$ over $FF_p$ sends $IP_(k') (x, y) oplus c$ to the Walsh–Hadamard entry $(-1)^(IP_(k')(x, y)) = (H_(k'))_(x, y) in FF_p$ and increases matrix rank by at most $1$. Thus $L := (-1)^c (1 - 2 P(tilde(f)_1 (x), tilde(f)_2 (y)))$ is a $2^(k') times 2^(k')$ matrix over $FF_p$ differing from $H_(k')$ in at most a $delta = 2^(-256)\/3$ fraction of entries, with
 $ rank_(FF_p)(L) <= (2 s_("top") + 1)^(D_("RS")) + 1. $
 By `000146` Theorem 1.2 (`thm:rigid`(b), \[4\]), we must have $rank_(FF_p)(L) > 2^(sqrt(k')\/45) - 1$, whence
-$ D_("RS") log_2 (2 s_("top") + 1) = Omega(sqrt(k)) ==> (log_2 s_("top"))^(h+1) = Omega_(h, p)(sqrt(k)) ==> s_("top") >= 2^(c_(h,p) k^(1\/(2h+2))) $
+$ D_("RS") log_2 (2 s_("top") + 1) = Omega(sqrt(k)) ==> (log_2 (s_("top") + 2))^(h+1) = Omega_(h, p)(sqrt(k)) ==> s_("top") >= 2^(c_(h,p) k^(1\/(2h+2))) $
 for an explicit constant $c_(h,p) > 0$ depending only on $h$ and $p$.
 
 Now choose $C_(h,p)$ large enough that $K_(h,p)(n) := ceil(C_(h,p) (log_2 n)^(2h+2))$ satisfies $K_(h,p)(n) >= max(4001, log_2^2 (32n))$ and $2^(c_(h,p) K_(h,p)(n)^(1\/(2h+2))) > n$ for all $n >= 2$. Applying the backward peeling of Theorem 2 to all *$d$* bottom $THR$ layers (with $M_j := max(m_j, 1)$ for $j = 1, dots, d$):
@@ -264,13 +266,13 @@ Now choose $C_(h,p)$ large enough that $K_(h,p)(n) := ceil(C_(h,p) (log_2 n)^(2h
 
 *Proposition 3.1 (Plain $AC^0_h [p] compose THR^d$ for Every Prime $p$, Including $p = 2$).* _Without separated preprocessing, for every prime $p$ (including $p = 2$) and integers $d, h >= 1$, any $AC^0_h [p] compose THR^d$ circuit computing $PARITY_n$ (when $p >= 3$) or $MOD_(3, n)$ (when $p = 2$) has total size $S = Omega_(d,h,p)((n \/ (log n)^(2h))^(1\/d))$ for all $n >= n'_0 (d, h, p)$._
 
-_Proof._ Peeling all $d$ bottom $THR$ layers via `000147`'s unpaired subcube theorem leaves an $AC^0_h [p]$ circuit computing $PARITY_k oplus c$ (or $MOD_(3,k) + c$), which by Smolensky's theorem \[6\] requires $FF_p$-polynomial degree $Omega(sqrt(k))$ and hence size $s_("top") >= 2^(Omega_(h,p)(k^(1\/(2h))))$. Setting $K'_(h,p)(n) = Theta_(h,p)((log n)^(2h))$ and applying AM–GM across the $d$ bottom layers yields the stated bound. $qed$
+_Proof._ Peeling all $d$ bottom $THR$ layers via `000147`'s unpaired subcube theorem leaves an $AC^0_h [p]$ circuit computing $PARITY_k oplus c$ (when $p >= 3$) or $bold(1)[sum_(i in I) x_i equiv r (mod 3)]$ (when $p = 2$, where fixing at most $2$ variables to $1$ reduces any residue $r$ to $r = 0$ on $k - 2$ variables), which by Smolensky's theorem \[6\] requires $FF_p$-polynomial degree $Omega(sqrt(k))$ and hence size $s_("top") >= 2^(Omega_(h,p)(k^(1\/(2h))))$. Setting $K'_(h,p)(n) = Theta_(h,p)((log n)^(2h))$ and applying AM–GM across the $d$ bottom layers yields the stated bound. $qed$
 
 = Structural Barriers and Honest Limitations
 
 We highlight three natural structural boundaries clarifying the exact scope of our results:
 
-1. *Why hereditary $FF_2$-rank hits the explicit Ramsey barrier (Lean: `clique_offdiag_rank_le_one`):* A natural attempt to combine `000147`'s *unpaired* subcube theorem with a depth-two lower bound is to replace $IP_n$ by a quadratic form $q_M (x) = x^top M x mod 2$ on $N$ variables, where $M in FF_2^(N times N)$ is the adjacency matrix of a graph $G$. Under an arbitrary unpaired restriction to a subset $S subset.eq [N]$ of size $k$, the quadratic part restricts to $M[S, S]$. For $q_M|_S$ to remain hard, *every* $k$-subset $S$ would need large $FF_2$-rank. However, by Ramsey's theorem, every graph on $N$ vertices contains a clique or independent set $S$ of size $Omega(log N)$—and on a clique, the off-diagonal all-ones matrix $J_k$ over $FF_2$ has rank at most $1$ (machine-verified in `clique_offdiag_rank_le_one`), collapsing $q_M|_S$ to a symmetric function of Hamming weight! Even bypassing cliques requires explicit Ramsey graphs avoiding $k$-cliques and $k$-independent sets, a notorious open problem beyond $k = 2^((log log N)^(O(1)))$. Theorem 1 completely bypasses this barrier by preserving *matched* pairs $(x_i, y_i)$ of $IP_n$, keeping the restricted bipartite matrix literally equal to the identity $I_k$ of full rank $k$.
+1. *Why hereditary $FF_2$-rank hits the explicit Ramsey barrier (Lean: `clique_offdiag_rank_le_one`):* A natural attempt to combine `000147`'s *unpaired* subcube theorem with a depth-two lower bound is to replace $IP_n$ by a quadratic form $q_M (x) = x^top M x mod 2$ on $N$ variables, where $M in FF_2^(N times N)$ is the adjacency matrix of a graph $G$. Under an arbitrary unpaired restriction to a subset $S subset.eq [N]$ of size $k$, the quadratic part restricts to $M[S, S]$. For $q_M|_S$ to remain hard, *every* $k$-subset $S$ would need a bipartition $S = A union.sq B'$ whose *off-diagonal bipartite block* $M[A, B']$ has large $FF_2$-rank. However, by Ramsey's theorem, every graph on $N$ vertices contains a clique or independent set $S$ of size $Omega(log N)$—and on a $k$-clique, although the full adjacency submatrix $M[S, S] = J_k - I_k$ has $FF_2$-rank $k$ (even $k$) or $k - 1$ (odd $k$), for *every* bipartition $S = A union.sq B'$ the off-diagonal bipartite block $M[A, B'] = J_(|A|, |B'|)$ has $FF_2$-rank at most $1$ (machine-verified in `clique_offdiag_rank_le_one`), collapsing $q_M|_S$ to the symmetric function $binom(|x_S|_1, 2) mod 2$! Even bypassing cliques requires explicit Ramsey graphs avoiding $k$-cliques and $k$-independent sets, a notorious open problem beyond $k = 2^((log log N)^(O(1)))$. Theorem 1 completely bypasses this barrier by preserving *matched* pairs $(x_i, y_i)$ of $IP_n$, keeping the restricted bipartite matrix literally equal to the identity $I_k$ of full rank $k$.
 
 2. *Why $IP_n$ itself cannot yield $omega(n)$ gates at depth $d = 3$:* By Hajnal et al. \[1\], $IP_n in MAJ^3$ with only $2n + 1$ gates (layer $1$ computes the $n$ conjunctions $x_i y_i = bold(1)[x_i + y_i >= 2]$; layer $2$ computes the $n$ prefix thresholds $bold(1)[sum_(i=1)^n x_i y_i >= t]$ for $t = 1, dots, n$; layer $3$ computes their parity via alternating weights $plus.minus 1$). Therefore Corollary 2.1's $Omega(n \/ log^12 n)$ bound for $THR^3$ is tight up to $log^12 n$, and proving superlinear $omega(n)$ gate lower bounds for $THR^3$ requires a strictly harder target function than $IP_n$.
 
@@ -278,7 +280,7 @@ We highlight three natural structural boundaries clarifying the exact scope of o
 
 = Formal Verification in Lean 4.36
 
-Eighteen core algebraic, combinatorial, Chernoff-budget, iterated depth-shift, AM–GM, and Ramsey-barrier theorems underlying Theorems 1–2 and Section 5 are formally verified in Lean 4.36 (with Mathlib) in `E:/sources/papersandlean/thr-depth-shift-ip/ThrDepthShiftIp.lean` (`namespace ThrDepthShiftIp`). The file builds cleanly in 11 seconds under `lake build --wfail` with *zero warnings*, *zero `sorry`*, and only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Eighteen core algebraic, combinatorial, Chernoff-budget, iterated depth-shift, AM–GM, and Ramsey-barrier theorems underlying Theorems 1–2 and Section 5 are formally verified in Lean 4.36 (with Mathlib) in `ThrDepthShiftIp.lean` (`namespace ThrDepthShiftIp`). The file builds cleanly in 11 seconds under `lake build --wfail` with *zero warnings*, *zero `sorry`*, and only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 *Scope of formalization (partial).* Table 2 lists the exact 18 formally verified theorems. We emphasize that this is a *partial formalization*: the dial–profit margin lemma of `000147` (Lemma A), the depth-two lower bound and odd-characteristic rigidity of `000146` (`thm:main`, `thm:rigid`), and the end-to-end circuit lower bounds (Theorems 1–3) remain paper proofs here (while `000146` and `000147` carry their own standalone Lean formalizations in `anthropics/crypto-notes`).
 
@@ -292,7 +294,7 @@ Eighteen core algebraic, combinatorial, Chernoff-budget, iterated depth-shift, A
   [*\#*], [*Lean Theorem (`ThrDepthShiftIp.*`)*], [*Role in Paper*],
   [1], [`ip_paired_restriction`], [Lemma 1(1): paired restriction splits $IP_n$ into $IP_k + sum_(j in.not I) a_j b_j$],
   [2], [`ip_paired_restriction_const_shift`], [Lemma 1(1): $IP_n$ reduces literally to $IP_k$ or $IP_k + 1$ over $FF_2$],
-  [3], [`ltf_restriction_is_ltf`], [Lemma 1(2): restricted arbitrary-real-weight $THR$ gate remains $THR$],
+  [3], [`ltf_restriction_is_ltf`], [Lemma 1(2): restricted $THR$ gate remains $THR$ (in $sum w_i z_i >= theta$ form)],
   [4], [`ltf_const_of_margin_bound`], [Thm. 1: $|ell(z') - ell(z)| <= |ell(z)| Y$ ($Y < 1$) preserves strict sign],
   [5], [`ltf_margin_lower_bound`], [Thm. 1: perturbed linear form keeps margin $>= |ell(z)|(1 - Y) > 0$],
   [6], [`good_pairs_card_ge`], [Thm. 1: $|G| + |B| >= n$ for good pairs avoiding non-candidate set $B$],
@@ -300,14 +302,14 @@ Eighteen core algebraic, combinatorial, Chernoff-budget, iterated depth-shift, A
   [8], [`non_candidate_budget`], [Thm. 1: $18 D + m r_0 < N\/4$ under $N = 2n >= 2 dot 10^6 m k$],
   [9], [`part_size_lower_bound`], [Thm. 1: balanced part size $floor(n\/(2k)) >= n\/(4k)$],
   [10], [`margin_share_sum_bound`], [Thm. 1: $(8k\/N) sum y_(g,b) < 1\/2$ from geometric sum $< 3.5$],
-  [11], [`exp_two_pow_le`], [Thm. 1: elementary MGF step $2^s <= e^s$ for $s >= 0$],
+  [11], [`exp_two_pow_le`], [Thm. 1: MGF steps $2^u <= 1 + u$ ($u in [0, 1]$) and $1 + x <= e^x$],
   [12], [`chernoff_base_lt_half`], [Thm. 1: Chernoff base inequality $e^2 \/ 16 < 1\/2$],
   [13], [`union_bound_lt_one`], [Thm. 1: union bound $m (1\/2)^(log_2 (32m)) = 1\/32 < 1$],
   [14], [`iterated_paired_bound`], [Thm. 2: $10^(6r) (product M_j) K > n ==> product M_j > n \/ (10^(6r) K)$],
   [15], [`am_gm_gate_lower_bound`], [Thm. 2: weighted AM–GM $product M_j > X ==> sum M_j > r X^(1\/r)$],
   [16], [`thr3_gate_lb_explicit`], [Cor. 2.1: explicit $d = 3$ gate lower bound $M_1 > n \/ (10^6 K)$],
-  [17], [`subthreshold_layer_exp`], [Cor. 2.2: $10^(6r) P <= n^(1-epsilon) ==> n \/ (10^(6r) P) >= n^epsilon$],
-  [18], [`clique_offdiag_rank_le_one`], [§5: all-ones matrix $J_k$ over $FF_2$ has rank $<= 1$ (Ramsey barrier)],
+  [17], [`subthreshold_layer_exp`], [Cor. 2.2: $P <= n^(1-epsilon) ==> n^epsilon \/ 10^(6r) <= n \/ (10^(6r) P)$],
+  [18], [`clique_offdiag_rank_le_one`], [§5: clique off-diagonal block $J_(a, b)$ over $FF_2$ has rank $<= 1$ (Ramsey barrier)],
 )
 #v(0.2em)
 #text(size: 9pt)[*Table 2:* All 18 machine-verified theorems in `ThrDepthShiftIp.lean` (`lake build --wfail`, 11s, 0 warnings, 0 `sorry`).]

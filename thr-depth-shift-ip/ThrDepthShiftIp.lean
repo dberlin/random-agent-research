@@ -14,7 +14,7 @@ import Mathlib.Tactic.Positivity
 # Depth-Shift Lower Bounds for Bounded-Depth Threshold Circuits Computing Inner Product
 
 Formalization of the algebraic, combinatorial, probabilistic-budget, iterated depth-shift,
-AM-GM gate-count, and Ramsey-barrier components of `PEER39`.
+AM-GM gate-count, and Ramsey-barrier components of the paired subcube depth-shift paper.
 -/
 
 namespace ThrDepthShiftIp
@@ -54,7 +54,8 @@ theorem ip_paired_restriction_const_shift {n : ℕ} (I : Finset (Fin n)) (a b x 
   rcases hc with hc | hc <;> simp [hc]
 
 /-- Fixing coordinates outside `S` of an arbitrary-real-weight linear threshold function yields
-a linear threshold function on `S` with shifted threshold `θ - ∑ j ∈ Sᶜ, w j * c j`. -/
+a linear threshold function on `S` with shifted threshold `θ - ∑ j ∈ Sᶜ, w j * c j`
+(equivalently `θ + ∑ j ∈ Sᶜ, w j * c j` in the `θ + ∑ w_i z_i ≥ 0` bias convention). -/
 theorem ltf_restriction_is_ltf {ι : Type*} [Fintype ι] [DecidableEq ι]
     (S : Finset ι) (w c z : ι → ℝ) (θ : ℝ)
     (hz : ∀ j, j ∉ S → z j = c j) :
@@ -194,14 +195,19 @@ theorem margin_share_sum_bound {ι : Type*} [Fintype ι] (y : ι → ℝ) (N k :
     norm_num
   linarith
 
-/-- Elementary exponential bound: `2 ^ s ≤ exp(s)` for all `s ≥ 0`. -/
-theorem exp_two_pow_le (s : ℝ) (hs : 0 ≤ s) : (2 : ℝ) ^ s ≤ Real.exp s := by
-  rw [Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 2)]
-  apply Real.exp_le_exp.mpr
-  have hlog2 : Real.log 2 ≤ 1 := by
-    rw [Real.log_le_iff_le_exp (by norm_num : (0 : ℝ) < 2)]
-    linarith [Real.add_one_le_exp (1 : ℝ)]
-  nlinarith
+/-- Elementary MGF inequalities used in the Chernoff bound:
+(1) `2^u ≤ 1 + u` for all `u ∈ [0, 1]` (by convexity of `u ↦ 2^u`), and
+(2) `1 + x ≤ exp(x)` for all `x : ℝ`. -/
+theorem exp_two_pow_le :
+    (∀ u : ℝ, 0 ≤ u → u ≤ 1 → (2 : ℝ) ^ u ≤ 1 + u) ∧
+    (∀ x : ℝ, 1 + x ≤ Real.exp x) := by
+  refine ⟨fun u hu0 hu1 => ?_, fun x => by linarith [Real.add_one_le_exp x]⟩
+  have hconv := convexOn_exp.2 (Set.mem_univ (0 : ℝ)) (Set.mem_univ (Real.log 2))
+    (by linarith : 0 ≤ 1 - u) hu0 (by ring : (1 - u) + u = 1)
+  simp only [smul_eq_mul, mul_zero, zero_add, Real.exp_zero, mul_one,
+    Real.exp_log (by norm_num : (0 : ℝ) < 2)] at hconv
+  rw [Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 2), mul_comm]
+  linarith
 
 /-- Chernoff base bound: `e^2 / 16 < 1 / 2`. -/
 theorem chernoff_base_lt_half : Real.exp 2 / 16 < 1 / 2 := by
@@ -283,19 +289,22 @@ theorem thr3_gate_lb_explicit (M₁ K n : ℝ) (hK : 0 < K)
   rw [div_lt_iff₀ hden]
   linarith
 
-/-- Subthreshold layer exponent bound: if `(10^6)^r * P ≤ n^(1 - ε)`, then
-`n / ((10^6)^r * P) ≥ n^ε`, guaranteeing at least `n^ε` surviving paired coordinates. -/
+/-- Subthreshold layer exponent bound: if `P ≤ n^(1 - ε)`, then
+`n^ε / (10^6)^r ≤ n / ((10^6)^r * P)`. -/
 theorem subthreshold_layer_exp (r : ℕ) (P n ε : ℝ) (hn : 0 < n) (hP : 0 < P)
-    (hle : (10 ^ 6 : ℝ) ^ r * P ≤ n ^ (1 - ε)) :
-    n ^ ε ≤ n / ((10 ^ 6 : ℝ) ^ r * P) := by
+    (hle : P ≤ n ^ (1 - ε)) :
+    n ^ ε / (10 ^ 6 : ℝ) ^ r ≤ n / ((10 ^ 6 : ℝ) ^ r * P) := by
+  have hc : (0 : ℝ) < (10 ^ 6 : ℝ) ^ r := by positivity
   have hden : 0 < (10 ^ 6 : ℝ) ^ r * P := by positivity
-  rw [le_div_iff₀ hden]
-  have hmul : n ^ ε * ((10 ^ 6 : ℝ) ^ r * P) ≤ n ^ ε * n ^ (1 - ε) :=
+  rw [div_le_div_iff₀ hc hden]
+  have hmul : n ^ ε * P ≤ n ^ ε * n ^ (1 - ε) :=
     mul_le_mul_of_nonneg_left hle (Real.rpow_pos_of_pos hn ε).le
   have hpow : n ^ ε * n ^ (1 - ε) = n := by
     rw [← Real.rpow_add hn]
     have hexp : ε + (1 - ε) = 1 := by ring
     rw [hexp, Real.rpow_one]
+  have hle' : n ^ ε * P ≤ n := by linarith
+  have hmul2 := mul_le_mul_of_nonneg_right hle' hc.le
   linarith
 
 /-! ## Section 4: Ramsey Barrier Sanity Check (Clique Off-Diagonal Rank ≤ 1) -/
