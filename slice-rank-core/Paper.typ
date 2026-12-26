@@ -1034,7 +1034,7 @@ For odd $s=2t+1$, take exterior multiplication from level $t$ to level $t+1$ as 
 = Formal statements
 
 The names below refer to Lean declarations under `SliceCore`. A result can have more than one proof: in particular we check the random matching argument separately from the finite construction used in the tensor bound.
-The analytic-rank corollary to Theorem 24, its gap decision and the joint output law estimate are paper-only consequences.
+`Rect.Phase.bias_probability` and `bias_restrict` prove the slot average and its monotonicity for coordinate masks. `Rect.Phase.joint_peak` proves the pointwise maximum occurs at zero for every box, using `JointLaw.inversion` on the simultaneous output law. `Rect.Phase.joint_bound` and `JointLaw.uniform` give the quantitative estimates given the scalar bias bounds. The analytic-rank comparison with partition rank and the gap decision remain paper arguments.
 
 For the minimum in Section 1, `Rect.contractionCost_realize` constructs a decomposition from the input subspaces. `Decomp.minimal_cost`, `minimal_output` and `minimal_independent` give the cost identity, the exact output span and independence in each direction. `rank_isLeast_contractionCost` gives the converse optimization. In the cover recursion `Guard.Costs.two_holes` gives the full charge when at least two positions are omitted.
 

@@ -111,7 +111,8 @@ roots = ["Model", "Support", "Antichain", "Covers", "GuardFrame", "GuardEdges",
  "LinkedNextCycle", "LinkedNextData", "LinkedNextEmbed", "LinkedNextGuard", "LinkedNextLabels",
  "LinkedNextMarks", "LinkedNextOld", "LinkedNextPencil", "LinkedNextRank", "LinkedNextTriple",
  "RandomDenseExposure", "RandomDense", "SparsePower", "SparseBlock", "SparseUnion",
- "TupleBudget", "RandomMatch", "SmallNormalCount", "SmallNormal"]
+ "TupleBudget", "RandomMatch", "SmallNormalCount", "SmallNormal",
+ "JointLawPeak", "BoxPhase"]
 
 [leanOptions]
 warningAsError = true
