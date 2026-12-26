@@ -19,7 +19,7 @@ roots = [
   "OriginBoard", "OriginArea", "OriginChart", "OriginFamily", "OriginLift",
   "OriginLanes", "OriginCheck", "OriginPatterns", "OriginConflict", "OriginSymmetry",
   "OriginTransfer", "SevenOrigins", "OriginSharp", "FiveOrigins", "Junctions", "EightOrigins",
-  "OriginPayment", "CyclicPricing", "DisjointPricing", "PhysicalMenu", "DictionaryQuota",
+  "OriginPayment", "CyclicPricing", "DisjointPricing", "PhysicalMenu", "DictionaryQuota", "EffectivePrice",
   "OriginSplice", "OriginExact", "OriginPlacement", "OriginHistory",
   "OriginErasures", "OriginFrozen", "SplitBoundary", "SplitAtoms", "SplitMoments", "SplitTail",
   "SplitMixture", "Reference", "ReferencePrice", "MarkedSites", "BinaryMatching",
