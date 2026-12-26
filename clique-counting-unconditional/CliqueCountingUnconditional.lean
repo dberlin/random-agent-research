@@ -9,9 +9,9 @@ import Mathlib.Tactic
 # Unconditional Improvements for k-Clique Counting via Rectangular Matrix Multiplication
 # and the AMS13 Midpoint-Batch Parallelogram Identity
 
-This file formalizes the core exponent-saving inequalities for Theorem 1 (`k = 3K + 2 ≥ 8`),
-Theorem 2 (`k = 3K + 1 ≥ 7`), and the Euclidean parallelogram-law cross-pair identity
-underlying the AMS13 batch-membership step.
+This file formalizes the core exponent-saving inequalities for Theorem 1 (`k = 3K + 2 ≥ 5`,
+including the `k = 5` matching-splitting refinement), Theorem 2 (`k = 3K + 1 ≥ 7`), and the
+Euclidean parallelogram-law cross-pair identity underlying the AMS13 batch-membership step.
 -/
 
 namespace CliqueCountingUnconditional
@@ -157,6 +157,65 @@ theorem thm1_overall_unconditional_saving (K : ℕ) (hK : 2 ≤ K) (η ω ωRect
   · linarith
   · linarith [hstep2.1]
   · linarith [hstep2.2]
+  · linarith
+
+/-! ## Section 1b: Theorem 1 Extension to `k = 5` (`K = 1`) via Matching-Splitting -/
+
+/-- **Five-Clique Main-Term Unconditional Saving.**
+After splitting every induced matching into pieces of at most `⌈n^(9/20)⌉` edges,
+the main term has exponent `31 / 20 + ω`. Since `τ = ω(2, 2, 1)` satisfies `4 ≤ τ`
+and `5 * ω ≤ 3 * τ`, this saves at least `1 / 20` unconditionally for every `ω`. -/
+theorem k5_main_term_saving (ω τ : ℝ) (hTriv : 4 ≤ τ) (hCyc : 5 * ω ≤ 3 * τ) :
+    31 / 20 + ω ≤ τ - 1 / 20 := by
+  linarith
+
+/-- **Five-Clique Step-1 Unconditional Saving.**
+Chunking each Step-1 correction product's inner dimension into blocks of size `⌈√n⌉`
+gives `O(n^(2 - η))` blocks, each costing `n^(τ / 2 + o(1))` by homogeneity.
+Since `4 ≤ τ`, the total Step-1 exponent `(2 - η) + τ / 2` is at most `τ - η`. -/
+theorem k5_step1_saving (η τ : ℝ) (_hη : 0 < η) (hTriv : 4 ≤ τ) :
+    (2 - η) + τ / 2 ≤ τ - η := by
+  linarith
+
+/-- **Five-Clique Step-1 Block-Count Exponent.**
+Since `∑ t_uv ≤ n^(49/20)` and each chunk has size `⌈√n⌉`, the excess blocks contribute
+at most `n^(39/20) ≤ n^(2 - η)` whenever `0 < η ≤ 1 / 20`. -/
+theorem k5_block_count_exponent (η : ℝ) (_hη : 0 < η) (hη_le : η ≤ 1 / 20) :
+    39 / 20 ≤ 2 - η := by
+  linarith
+
+/-- **Five-Clique Overall Unconditional Saving Summary.**
+All stages of the matching-splitting `k = 5` (`K = 1`) algorithm (block-count bound,
+main term, Step 1, Step 2 multiplication & addition, and Step 3) save at least
+`min (1 / 20) (η / 4) > 0` below `τ = ω(2, 2, 1)`. -/
+theorem k5_overall_saving (η ω τ : ℝ) (hη : 0 < η) (hη_le : η ≤ 1 / 20)
+    (hTriv : 4 ≤ τ) (hCyc : 5 * ω ≤ 3 * τ) :
+    let ε := min (1 / 20) (η / 4)
+    let τAlg := τ + η / 4
+    0 < ε ∧
+      39 / 20 ≤ 2 - η ∧
+      31 / 20 + ω ≤ τ - ε ∧
+      (2 - η) + τ / 2 ≤ τ - ε ∧
+      3 + (1 - η / 2) * (τAlg - 3) ≤ τ - ε ∧
+      3 + (1 - η / 2) ≤ τ - ε ∧
+      4 - η ≤ τ - ε := by
+  intro ε τAlg
+  have hε_pos : 0 < ε := lt_min (by norm_num) (by linarith)
+  have hε_le_main : ε ≤ 1 / 20 := min_le_left _ _
+  have hε_le_q : ε ≤ η / 4 := min_le_right _ _
+  have hblock := k5_block_count_exponent η hη hη_le
+  have hmain := k5_main_term_saving ω τ hTriv hCyc
+  have hstep1 := k5_step1_saving η τ hη hTriv
+  have hstep2_mult : 3 + (1 - η / 2) * (τAlg - 3) ≤ τ - η / 4 := by
+    dsimp only [τAlg]
+    have hgt : 1 ≤ τ - 3 + η / 4 := by linarith
+    have hprod : (η / 2) * 1 ≤ (η / 2) * (τ - 3 + η / 4) := by nlinarith
+    nlinarith
+  refine ⟨hε_pos, hblock, ?_, ?_, ?_, ?_, ?_⟩
+  · linarith
+  · linarith
+  · linarith
+  · linarith
   · linarith
 
 /-! ## Section 2: Theorem 2 (`k = 3K + 1 ≥ 7`) Kronecker Inequality & All-Step Savings -/
