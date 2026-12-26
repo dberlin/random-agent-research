@@ -1,16 +1,15 @@
-#set document(title: "Disjoint boxes and essential partition rank over every field", author: "Daniel Berlin")
+#set document(title: "Disjoint boxes, partition rank and tensor rank", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.54em)
 #set heading(numbering: "1.")
 #show heading.where(level: 1): set text(size: 14pt)
 
-#align(center)[#text(size: 19pt, weight: "bold", hyphenate: false)[Disjoint boxes and essential partition rank \
-over every field]
+#align(center)[#text(size: 19pt, weight: "bold", hyphenate: false)[Disjoint boxes, partition rank and tensor rank]
 
 Daniel Berlin \ 26 December 2026]
 
-*Abstract.* Let $T$ be an order-$d$ array over any field. Suppose its restriction to every product of pairwise disjoint coordinate sets has partition rank at most $r$. Then its entries on tuples of distinct labels agree with a single array of partition rank at most $C_d r$. The constant depends only on the order, not on the field or the side lengths. More generally, one can prescribe the pairs of slots on which equality is forbidden by an arbitrary graph. This proves the case of #link("https://arxiv.org/html/2207.08030v3#S11.Thmtheorem7")[Karam’s Conjecture 11.7] in which all bipartitions are allowed. We neither treat all families of partitions nor obtain a nearly linear dependence of $C_d$ on $d$.#footnote[Expected sources: #link("https://github.com/dberlin/random-agent-research/tree/main/partition-rank")[github.com/dberlin/random-agent-research/partition-rank].]
+*Abstract.* Let $T$ be an order-$d$ array over any field. Suppose its restriction to every product of pairwise disjoint coordinate sets has partition rank at most $r$. Then its entries on tuples of distinct labels agree with a single array of partition rank at most $C_d r$. The constant depends only on the order, not on the field or the side lengths. More generally, one can prescribe the pairs of slots on which equality is forbidden by an arbitrary graph. This proves the case of #link("https://arxiv.org/html/2207.08030v3#S11.Thmtheorem7")[Karam’s Conjecture 11.7] in which all bipartitions are allowed. For ordinary tensor rank the conjecture is false, already in order four over every field. For a fixed number $k$ of disjoint pairs of overlapping alphabets, suppose the two private sides give an invertible $r$-by-$r$ slice at the private labels of all pairs, and the disjoint tensor rank is $r$. The maximum essential tensor rank then has leading term $r (frac(log_2 r, 2k))^k$, also when replaced by projected border rank.#footnote[Expected sources: #link("https://github.com/dberlin/random-agent-research/tree/main/partition-rank")[github.com/dberlin/random-agent-research/partition-rank].]
 
 The main issue is that the decompositions seen on different boxes can use different cuts and factors. A selector records the inequality on one edge. We remove that edge, construct a completion in one higher order, and recover the target on a diagonal. The diagonal of a low partition-rank array need not have low partition rank. The vanishing forced by the selector is what makes recovery possible.
 
@@ -328,11 +327,88 @@ Here geometric rank is unchanged by field extension: extending the coefficients 
 
 Use threshold $H/D_d$ over $F(z)$, increasing the required lower bound on $H$ by $D_d$. On its simultaneous event the sampled rank over $K(z)$ is at least the infinite-field fraction times $E_(G,K)(S)/D_d$. The sampled rank over $K$ can only be larger. Dividing the infinite-field constant $c$ by $D_d$ accounts for both the fraction and the failure exponent. No union bound over fields or values is needed. The argument for independent coordinates is unchanged after tagging labels by slot. #h(1fr) $square$
 
-*Acknowledgments.* PartitionCore and the focused partition-rank investigation independently found the graph argument. The latter also supplied the selector and finite-field proofs.
+= Ordinary tensor rank: a counterexample in order four
+
+The answer changes if every summand must be a product of individual vectors. Write $D(T)$ for the maximum of this ordinary tensor rank on products of pairwise disjoint sets of labels, and $E(T)$ for the minimum ordinary tensor rank among completions of the distinct-label entries. Equivalently $E(T)$ is the fewest pure words whose sum agrees with those entries. Labels in different private sets are distinct even when denoted by the same integer. Padding all sides by zeros to one universe changes neither value: restrict a completion in one direction and extend each vector by zero in the other.
+
+*Theorem (failure of the general conjecture).* For each field and each $n>=2$, there is an array on sides of sizes $n,n,m,m$, with $m=4^n$, such that
+$ 0<D(T)<=m, quad E(T)>=(n/2-1)m. $
+Thus #link("https://arxiv.org/pdf/2207.08030v3#page=58")[Karam’s Conjecture 11.7] is false for the family whose only member is the partition of four slots into singletons. The order and field are fixed while the ratio grows. In any single partition with at least four blocks one can put the four slots in different blocks and give every remaining slot a private singleton side. Restriction to those fixed labels and extension by constants preserve the two costs.
+
+_Proof._ In two-by-two blocks put
+$ C=mat(0,-1;1,1), quad P=mat(I,0;0,0), quad Q=mat(C,I;I,I-C). $
+Since $C-C^2=I$, these last two matrices are idempotent, and their commutator $P Q-Q P=mat(0,I;-I,0)$ squares to $-I$. All identities hold in characteristic two as well. On the tensor product of $n$ copies of $F^4$ let $A_i,B_i$ act by $P,Q$, respectively, on site $i$, and by the identity elsewhere. Define
+$ T(i,j,u,v)=(A_i B_j)_(u v). $
+The first two label sets are both $[n]$. The last two are private copies of a basis index set of size $m$. Thus only $i=j$ is unspecified.
+
+For disjoint first sides $X,Y$, the operators $A_i$ for $i in X$ and $B_j$ for $j in Y$ commute. Successive splitting into image and kernel gives a common eigenbasis over $F$. With basis columns $w_l$, dual rows $w_l^*$ and corresponding eigenvalues $a_l (i),b_l (j)$, one has
+$ T(i,j,u,v)=sum_(l=1)^m a_l (i)b_l (j) w_l (u)w_l^* (v). $
+This works with both private sides full. The product on two different sites is nonzero, proving positivity on a singleton box.
+
+Subtract the tensor with the first two indices exchanged, and flatten into rows $(i,u)$ and columns $(j,v)$. The resulting matrix $H$ depends only on specified entries. Its blocks are $A_i B_j-A_j B_i$, including zero on the diagonal. Write $A_*$ for the vertical stack of the $A_i$ and $A^*$ for their horizontal concatenation (no transposes), and similarly for $B$. Commutation at distinct sites gives
+$ H=A_* B^* - B_* A^* - Delta, quad Delta=op("diag")_i (A_i B_i-B_i A_i). $
+The first two products have rank at most $m$ each. The last matrix is invertible. Thus $rk H >= (n-2)m$. A pure word $a(i)b(j)c(u)d(v)$ produces at most two outer products after subtraction. This proves the lower bound, with no assumption on how the missing blocks are chosen. #h(1fr) $square$
+
+The same obstruction works for _projected border rank_: first project the sums of at most $s$ pure words to the specified coordinates, then take Zariski closure over the algebraic closure. All minors of size $2s+1$ of this linear image vanish on that locus. The argument does not require a limiting value at any unspecified entry.
+
+= Sharp growth with a full matrix slice
+
+Fix $k>=1$. Use $k$ pairs of indices $i_t,j_t$ and two private indices $u,v$ ranging over separate copies of $[r]$. Within pair $t$ both sides use an ordinary alphabet of size $n_t$, and have one additional private label each, $x_t$ on the first and $y_t$ on the second. Alphabets of different pairs are disjoint. Call the array _anchored_ if the matrix at all private labels is invertible and $D(T)<=r$. Thus $D(T)=r$. Here and below logarithms in rank estimates are binary.
+
+*Theorem (anchored extremum).* Over each field, the largest essential tensor rank in this class, allowing arbitrary finite alphabet sizes, is
+$ r (frac(log r, 2k))^k + O_k (r (1+log r)^(k-1)). $
+The same holds with projected border rank in place of essential rank, keeping the ordinary disjoint rank $r$. We give exact examples for every integer $r>=1$. This is not an upper bound without the anchor. Even the examples alone rule out a bound $E(T)<=C_d D(T)(1+log D(T))^b$ valid for ordinary tensor rank with an exponent $b$ independent of the order $d$.
+
+== Examples with exact prices
+
+Let $N=sum_t n_t$, $m=2^(N+1)$. Use $N$ binary sites in the indicated lists and one shared two-dimensional auxiliary space. Work first over the commutative ring $R=F[C]$ with $C$ as above. The two-by-two matrices $P,Q$ over $R$ act at each binary site; a coefficient acts on the shared auxiliary space. In particular different sites commute. This does not require $C$ to be diagonalizable. Use $A_(t,i),B_(t,j)$ for the resulting operators, with $A_(t,x_t)=B_(t,y_t)=I$. On specified entries take the private matrix to be
+$ product_(t=1)^k A_(t,i_t) B_(t,j_t). $
+The private indices here have size $m$. On every admissible box all used operators are commuting idempotents. The eigenbasis expansion gives at most $m$ pure words and the all-private slice gives equality.
+
+For the upper completion bound fix the entire tuple of first labels, keeping every compatible second label. If $h$ first labels are ordinary, only $m/2^h$ common eigenvectors can contribute: their joint image fixes $h$ distinct bits. Extend each word by zero outside that box and sum over first tuples. This costs
+$ m product_t (1+n_t/2). $
+
+For the reverse inequality first extend each side of a pair by zero to the union of its two alphabets. In particular a first label $y_t$ or second label $x_t$ gives zero, not another unknown. Apply $product_t (1-sigma_t)$, where $sigma_t$ swaps the two indices of pair $t$. At a collision the summands cancel in pairs, also in characteristic two. Elsewhere only specified entries or forced zeros are read. Flatten with the first indices and $u$ on the row side and the second indices and $v$ on the column side. Each pure word gives at most $2^k$ outer products, even if its $u$-vector and $v$-vector do not split across sites.
+
+For one list, with stacks and $Delta$ formed from its ordinary sites, the matrix over $R$ in the order ordinary, $x_t,y_t$ is
+$ mat(A_* B^* - B_* A^* - Delta, -B_*, A_*; B^*, 0, I; -A^*, -I, 0). $
+The inverse of the bottom right two-by-two block is its negative. The Schur complement is $-Delta$, hence invertible. This includes an empty list by retaining just the dummy block. After reordering rows and columns the full matrix is the Kronecker product of these matrices over $R$, represented on the shared auxiliary space. Indeed expanding the independent differences multiplies the corresponding entries in $R$, with each group of bits indexed separately. The product inverse over $R$ still gives an inverse after applying the representation. Its field rank is therefore $m product_t (n_t+2)$. Dividing by $2^k$ matches the upper bound, even after projected closure by the same minor test.
+
+For general $r=sum_(a in S) 2^a$ in binary, use separate private matrix blocks for the set bits. For $a>=1$ distribute $a-1$ sites as equally as possible among $k$ lists, with sizes $n_(a,t)$. Use common label sets, setting unused ordinary operators in each block to zero and retaining identity at the private labels. The unused ordinary rows and columns of the alternating matrix vanish. For $a=0$ take a constant scalar one. Its alternating matrix has rank $2^k$: each pair contributes the difference of two outer products of the domain indicators, with an invertible two-by-two minor on the private labels. The all-private slice is now $I_r$. Sum the upper presentations and, for the lower bound, add the ranks of the matrix blocks after taking differences. Thus the exact cost is
+$ bold(1)_(0 in S) + sum_(a in S, a>=1) 2^a product_t (1+n_(a,t)/2). $
+No additivity of tensor rank is used. The balanced product is $(a/(2k))^k+O_k ((1+a)^(k-1))$. Since $sum_(a in S) 2^a(log r-a)=O(r)$ by a geometric sum, replacing $a$ by $log r$ in the leading term costs only the stated error.
+
+For the same examples each of the $2^k$ separate flattenings that keep $u$ on the row side, $v$ on the column side and one endpoint of each pair on each side has minimum completion rank $r$. In each pair place the row operator first, reversing the order if necessary. The products agree on specified entries and factor through dimension $r$; the anchor forces equality. In contrast, in every _common_ completion at least one of these ranks is at least the exact cost above: the alternating matrix is their signed sum after zero extension and reindexing, with rank $2^k$ times that cost. The upper presentation attains the matching maximum. The minor obstruction again persists after projecting the simultaneous rank locus and taking closure.
+
+== A weighted entropy upper bound
+
+Normalize the anchor to $I_r$ by an invertible change of private basis. For each ordinary label let its operator be the matrix obtained by changing just that label from the anchor. Any admissible box can be enlarged to include all the private labels of the pairs. In a pure presentation of length $r$ on this larger box the anchor has rank $r$, so every term contributes to it. Normalize each one-coordinate factor to take value one on the private label, moving the scalars to the private vectors. The $r$ private columns and rows are then inverse bases. Consequently all used operators are simultaneously diagonal in that basis and every specified matrix equals their product. In particular all operators split over the ground field and commute except possibly at the same ordinary site of the same pair.
+
+Put $L=log r$ and define
+$ W_0 (L)=1, quad W_k (L)=3W_(k-1)(L)+frac(1,2) max_(0<=t<=L) t W_(k-1)(L-t). $
+These functions are positive, nondecreasing and continuous: substitute $t=s L$ and maximize over $0<=s<=1$ at each step. We prove cost at most $r W_k (L)$ by induction, starting with matrix rank for $k=0$. Eliminate the first pair. A term in this elimination consists of a scalar function of each of its two indices times a projector of rank $d$ commuting with every remaining operator. It costs at most $d W_(k-1)(log d)$ for $d>0$: restrict the remaining products to its image and absorb inclusion and projection into the private vectors. The restricted operators still split and commute on admissible boxes, and the remaining anchor is the identity there. Zero projectors cost nothing.
+
+At each ordinary site $j$ of the first pair designate either $A_j$ or $B_j$ by $M_j$, the other by $N_j$. Put the two private identities on the $M$ sides. This divides the first pair into four rectangles. The $N,N$ rectangle is disjoint, so a common eigenbasis gives joint spectral projectors of total rank $r$. On the other three rectangles use the joint eigenspaces of the $M$ family. In a joint eigenspace of all $M_i$ with $i!=j$, replace $N_j$ by its most frequent eigenvalue there, counting dimensions and breaking ties by a fixed ordering of each operator’s eigenvalues. This replacement acts by a scalar on each full $M$ pattern. Thus the main terms use projectors of total rank at most $2r$: use one rectangle for first-side $M$ against both second sides and one for first-side $N$ against second-side $M$. All these projectors commute with the remaining operators because they are joint spectral projectors of commuting split operators.
+
+For the error at $N_j$, use each nonmodal eigenspace inside the indicated space of the other $M_i$. Its projector is multiplied by the eigenvalue difference at $j$ and by the eigenvalue of the opposite $M_i$, which is constant there. This is a pure two-index coefficient: support the $N$ side at $j$, and the opposite side on its $M$ labels other than $j$. The excluded case is a collision. These projectors also commute with all later lists. We now bound their total inductive price.
+
+Choose the orientations independently and uniformly. Flipping the choice at $j$ identifies the error eigenspaces with the nonmodal full $M$ patterns in the fiber fixing every other $M_i$. For each $j$ this flip is a bijection on orientations. Summing the expectations over $j$ therefore preserves the mean of the upper charges, though not necessarily their total at a fixed orientation. For a fixed orientation let $d_x$ be the dimension of pattern $x$, $p_x=d_x/r$, $w_x=W_(k-1)(log d_x)$, and $q_x=p_x w_x/Z$ with $Z=sum_x p_x w_x$. Omit zero spaces. Since $d w(d)$ increases strictly for $w(d)=W_(k-1)(log d)$, every fiber has the same mode under $p$ and $q$.
+
+For any finite distribution with largest mass $b$, its base-two entropy is at least $2(1-b)$. For $b>=1/2$ merge all other atoms and use concavity; for $b<=1/2$ use $-log b >= 2(1-b)$. Hence for $X$ of law $q$,
+$ 2 bb(E)_q ("number of nonmodal coordinates") <= sum_j H_q (X_j | X_(-j)) <= H(q) <= sum_x q_x log(1/p_x). $
+The middle inequality conditions each coordinate on at least its predecessors. The last is nonnegativity of relative entropy. Multiplication by $r Z/2$ bounds the mean error price by
+$ frac(r,2) max_(0<=t<=L) t W_(k-1)(L-t), $
+using $t=log(1/p_x)$. Some orientation meets that bound. Adding the three main costs proves the recurrence.
+
+Finally $W_k (L)<=sum_(a=0)^k binom(k,a)3^(k-a)(L/(2a))^a$, with the last factor interpreted as one at $a=0$. Indeed the maximum of $t(L-t)^a$ occurs at $L/(a+1)$, so half the maximization sends the monomial $(L/(2a))^a$ to $(L/(2(a+1)))^(a+1)$. Bounding the maximum term by term and using Pascal’s identity proves the display and hence the theorem.
+
+*Acknowledgments.* PartitionCore and the focused partition-rank investigation independently found the graph argument. The latter also supplied the selector and finite-field proofs. The PureWords investigation suggested the commuting local operators. The focused investigation found the conflicting flattenings and the swap construction. Independent internal review supplied the two private labels for exact ranks and the entropy argument for one pair.
 
 = Formal coverage
 
-The Lean proof is partial. `PartitionRank.GraphWitness.card_le` forces both endpoint bits on each edge to accept a witness. Saving the overwritten bits makes the encoding injective and gives the factor $4^m$, even with repeated labels on nonedges.
+The negative theorem in order four is fully formalized. `PureWords.Sites.exists_cut_sites` constructs the operators and the pure presentations on each cut; `PureWords.lower` factors the invertible block diagonal through dimension $2t+2m$ from any length-$t$ off-diagonal presentation. `PureWords.disjointRank` minimizes the common length with separate factors on each box. `PureWords.essentialRank` minimizes one length with agreement at every $i!=j$. The two unrestricted private slots model disjointly tagged copies of `SiteWord n`; both sides can be left full by restriction. `PureWords.separation` proves the displayed finite inequalities, and `PureWords.counterexample` gives a violation for every field and every proposed positive real constant. The projected border extension, padding to other partitions, exact examples and anchored entropy theorem remain paper proofs.
+
+The partition-rank proof in Lean is partial. `PartitionRank.GraphWitness.card_le` forces both endpoint bits on each edge to accept a witness. Saving the overwritten bits makes the encoding injective and gives the factor $4^m$, even with repeated labels on nonedges.
 
 `PartitionRank.Cost` counts products on proper bipartitions. `PartitionRank.restore` charges one slice per exceptional role-label pair. In `PartitionRank.completion`, let an array of cost $c$ leave discrepancies in at most $p$ rows on each admissible box avoiding $L_0$. The theorem gives a completion of cost at most $c+d abs(L_0)+4^m p$. The rows may vary by box. In the diagonal argument use the zero extension of $T-S$ as the initial array.
 

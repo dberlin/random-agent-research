@@ -9,7 +9,7 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "PartitionRank"
-roots = ["PartitionRank"]
+roots = ["PartitionRank", "PureSites", "PureLower", "PureWords"]
 
 [leanOptions]
 warningAsError = true
