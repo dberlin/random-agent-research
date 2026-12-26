@@ -10,7 +10,7 @@ public import Mathlib.Analysis.Complex.ExponentialBounds
 @[expose] public section
 
 /-!
-# Cutting Planes vs. Bounded-Weight `R(d)-CP*` Separation (`PEER35`)
+# Cutting Planes vs. Bounded-Weight `R(d)-CP*` Separation
 
 Formal verification of the combinatorial domain counts, exact-fiber row/shift and
 dense-column exception budgets, generalized fan-in `F` spread parameter bound,
@@ -459,16 +459,16 @@ theorem poset_monotone_circuit_lb {C m R : ℝ} {w : ℕ}
 
 /-- Exact-fiber membership: fixing Alice's summary `a x = r` and restricting Bob to
 `(r, b y) ∈ E` guarantees `(a x, b y) ∈ E`. -/
-theorem exact_fiber_membership {α β ρ : Type*}
-    (a : α → ρ) (b : β → ρ) (E : Set (ρ × ρ)) (r : ρ) (x : α) (y : β)
+theorem exact_fiber_membership {α β ρ σ : Type*}
+    (a : α → ρ) (b : β → σ) (E : Set (ρ × σ)) (r : ρ) (x : α) (y : β)
     (hx : a x = r) (hy : (r, b y) ∈ E) :
     (a x, b y) ∈ E := by
   rwa [hx]
 
 /-- Exact-fiber product rectangle `X' ×ˢ Y'` is contained in the relation
 `{(x, y) | (a x, b y) ∈ E}`. -/
-theorem exact_fiber_rectangle_subset {α β ρ : Type*}
-    (a : α → ρ) (b : β → ρ) (E : Set (ρ × ρ)) (r : ρ) :
+theorem exact_fiber_rectangle_subset {α β ρ σ : Type*}
+    (a : α → ρ) (b : β → σ) (E : Set (ρ × σ)) (r : ρ) :
     {x : α | a x = r} ×ˢ {y : β | (r, b y) ∈ E} ⊆
       {p : α × β | (a p.1, b p.2) ∈ E} := by
   intro p hp
