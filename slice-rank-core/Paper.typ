@@ -1,4 +1,4 @@
-#set document(title: "Exact coordinate restrictions for partition families and common factor spaces for slice rank")
+#set document(title: "Exact coordinate restrictions for partition families and common factor spaces for slice rank", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.54em)
@@ -13,7 +13,7 @@
 #align(center)[#text(size: 19pt, weight: "bold", hyphenate: false)[Exact coordinate restrictions for partition families \
 and common factor spaces for slice rank]
 
-24 December 2026]
+Daniel Berlin \ 26 December 2026]
 
 *Abstract.* For $s$ tensors of fixed order, one box of original coordinates preserves every rank defined by a family of partitions, truncated at $q$, for all linear combinations over all field extensions. Its sides are linear in $s$ and polynomial in $q$. Every decomposition on the box with fewer than $q$ terms extends to the original tensor without changing any observed factor value. Fixed linear maps extend all singleton factors. A single ground-field space on each axis captures the essential singleton factors over all extensions. The proof separates tensors from sums of subspaces generated on overlapping sets of axes. It gives the exact restriction bounds asked for in Karam's Conjectures 11.2, 11.4 and 11.5.
 
@@ -23,7 +23,7 @@ For minimum ranks we save a factor $sqrt(q)$ in every order $d>=4$. In order fou
 
 The local matrix problem in this proof has different sharp answers over the ground field and at a generic point. At zero slack the worst number of column tests is $floor(log_2(m+1))$ over arbitrary fields and $(1/2+o(1))log_2 m$ generically, for a space of dimension $m$. We characterize equality in Yang's mean-rank inequality and give a characteristic-free proof of the dimension-dependent rank comparison of Tyagi.
 
-For slice rank we obtain the sharp order. Write $r=d-1$ for order $d>=3$. The one-variable factors in all minimum decompositions of a tensor of slice rank $k$ span at most $binom(k+r-1,r)$ dimensions per axis. For simultaneous restriction the side bound is $s binom(q+r-1,r)$. Fixed linear maps decode the box to tables admitting exactly the original lists of prescribed one-variable factors of length below $q$. Examples from minimum covers of antichains show that the exponents and the linear dependence on $s$ are necessary over every field.
+For slice rank we obtain the sharp order. Write $r=d-1$ for order $d>=3$. The one-variable factors in all minimum decompositions of a tensor of slice rank $k$ span at most $binom(k+r-1,r)$ dimensions per axis. For simultaneous restriction the side bound is $s binom(q+r-1,r)$. Fixed linear maps decode the box to tables admitting exactly the original lists of prescribed one-variable factors of length below $q$. Examples from minimum covers of antichains show that the exponents and the linear dependence on $s$ are necessary over every field. We also prove Karam’s Conjecture 11.7 for slice rank: one completion agreeing on all tuples of distinct labels has rank at most $O(d^4 log^2 d)$ times the largest rank on pairwise disjoint boxes. If $t>=1$ singleton directions are forbidden and at least one remains, the loss is at most $t^t$ times a polynomial in $d$, and examples approach $t^t$. Lean coverage of these last results is partial.#footnote[Expected sources: #link("https://github.com/dberlin/random-agent-research/tree/main/slice-rank-core")[github.com/dberlin/random-agent-research/slice-rank-core].]
 
 = Two problems with the same exponent
 
@@ -1031,6 +1031,184 @@ Suppose $s>1$. Equality of integrals forces the two optimizing dimensions to agr
 
 For odd $s=2t+1$, take exterior multiplication from level $t$ to level $t+1$ as in Theorem 28. The generators are independent: for any index, a matrix entry adjoining that index to a set missing it singles out the corresponding generator. The middle-level shadow inequality gives full compression rank $binom(s,t)$. Fix an index $j$. For every $t$-set containing $j$, replace the row $e_j$ of its coordinate matrix by the generic vector $x$. The vector of maximal minors belongs to the kernel of exterior multiplication by $x$, by Laplace expansion. At $x=e_j$ these vectors specialize to distinct coordinate vectors, so they are independent over the rational function field. Thus the generic rank is at most $binom(2t,t)$, exactly the lower bound above. This also covers $t=0$, when the family of kernel vectors is empty. #h(1fr) $square$
 
+= Disjoint boxes and essential slice rank
+
+We now change the question. Rather than preserving the rank of a given tensor exactly, we compare local ranks with the least rank of an extension of all the local data. The proof uses Methawisal's support optimization \[3, §§2–3.2, December 2026\]. His small boxes need not have disjoint sides. The new step is to compare optimal covers on overlapping extensions of one small box, then eliminate the common high-weight directions by interpolation.
+
+The finite sets $X_i$ may share labels. Fix a simple graph $G$ on the $d>=2$ axes. A tuple is _valid_ if $x_i!=x_j$ on every edge $i j$. A box is _admissible_ if all its tuples are valid, equivalently for nonempty boxes if $S_i inter S_j=emptyset$ on every edge. Put
+$ r=max_S sr_F(T|_S), quad k=min_U sr_F(U), $
+where $S$ runs over admissible boxes and $U$ over tables agreeing with $T$ on every valid tuple. Empty boxes have rank zero. Restriction gives $r<=k$. The reverse comparison requires a _single_ completion for all the boxes.
+
+*Theorem 32.* Let $G$ have $m$ edges, maximum degree $Delta$ and chromatic number $chi$. Over every field, for every real $a>=1$ and $s=1+1/a$,
+$ k <= (32 a^2 (2d)^s m + 2(Delta+1)(4d)^s) chi r. $
+For the quadratic objective one can take
+$ k <= (128 d^2 m chi + 4(Delta+1)d^2) r. $
+In particular $k<=O(d^4 log^2 d) r$ by taking $a=max(1,ln d)$. For the complete graph $r,k$ are the disjoint and essential slice ranks of Karam \[2, Definition 1.5\]. This proves the slice rank case of \[2, Conjecture 11.7\]. All singleton directions are allowed. In order two the stronger $k<=3r$ follows from \[2, Proposition 4.1\] for an edge and is immediate without one.
+
+For $d=3$ every bipartition has a singleton side, so this includes ordinary partition rank. We do not obtain the general partition-rank statement in higher orders. We include the support calculation from #link("https://arxiv.org/html/2612.35562v1#S3.SS2")[the proof of Theorem 3.8 of \[3\]] before rounding to slice rank, using unnormalized masses for deletion.
+
+== Covers and coordinate deletion
+
+Regard a table as a tensor in the tensor product of the function spaces $F^(X_i)$, with the coordinate indicators as the original bases. In any product basis give its vectors nonnegative real weights $w_(i j)$. A cover requires weight sum at least one on each tuple with nonzero coefficient. Write $Phi(T)$ for the minimum of $sum_(i,j) w_(i j)^s$ over bases and covers. It is attained: there are finitely many support patterns and weights can be clipped at one. We have $Phi(0)=0$ and, for $T!=0$,
+$ d^(1-s) <= Phi(T) <= sr_F(T). $
+Use convexity on one supported tuple for the first bound. For the second, give weight one to bases of the singleton spans of a minimum decomposition and zero to the other vectors completing those bases.
+
+*Lemma (transport).* Apply linear maps separately to the axes. A cover induces a cover of the image, of cost at most the sum of the old costs of the basis vectors not killed. Two covers transported to the same table can be expressed in the same product basis.
+
+*Proof.* On each axis take the flag of spans of vectors of weight at least $t$, for $t>0$. At zero take the full space. Map the positive spans forward and choose a basis adapted to the resulting flag, giving each vector its highest level, or zero if there is none. A vector of weight $w$ maps into the span of vectors of weight at least $w$. Every nonzero new coefficient has a nonzero contribution from some old supported tuple. Thus the new weights cover. At every positive level the dimension of the image span is bounded by the number of surviving generators at or above that level, giving the cost bound. For the identity map this change of basis preserves the multiset of weights.
+
+Two flags admit a common adapted basis. Write them in increasing order as $U_i,W_j$, including zero and the full space. In each $U_i inter W_j$ take a complement to $(U_(i-1) inter W_j)+(U_i inter W_(j-1))$. The complements in each initial rectangle span its last intersection by induction, and their dimensions sum to its dimension by telescoping. Combine their bases. #h(1fr) $square$
+
+*Lemma (small box).* Put $L=(a+1)d^(1/a)/2$. If $A=Phi(T)>0$ and the integer $b>=L A$, some box $C$ with sides at most $b$ satisfies
+$ 1/Phi(T|_C) <= 1/A + L d/b. $
+
+*Proof.* In a fixed basis put arbitrary nonnegative masses $mu_e$ on the supported tuples. Let $p_j$ be their marginals, with $j$ ranging over the basis vectors of all axes. The minimum cover cost in that basis equals
+$ max_mu (s sum_e mu_e - (s-1) sum_j p_j^(a+1)). $
+Indeed, sum $s p_j w_j-(s-1)p_j^(a+1)<=w_j^s$ and use the cover inequalities. A maximum exists since the expression tends to minus infinity with the total mass. The derivatives give $sum_(j in e) p_j^a>=1$, with equality on every tuple of positive mass. Hence $w_j=p_j^a$ attains equality and the cost equals the total mass. Strict convexity makes the optimal weights unique in that basis. Thus in _any_ basis adapted to optimal flags the relabelled $w_j^(1/a)$ are realized as marginals: transport preserves optimality and the fixed-basis argument applies again.
+
+Suppose the current cost is $M$ and a side has length $n>b$. In optimal flags use levels $p_j=w_j^(1/a)$. The levels of the original coordinate vectors on this side sum to at most $M$: at each threshold their number is bounded by the flag dimension. Choose one, $x$, of level $t<=M/n$. Delete it by quotienting by $F x$.
+
+Choose bases downstairs adapted both to the projected flags and to optimal flags of the quotient tensor. Lift each quotient basis vector at its highest projected level and adjoin $x$ on the shortened axis. These bases are adapted upstairs: at each level the lifts span modulo the kernel, which contributes $x$ exactly at levels at most $t$. The support downstairs is now precisely the tuples not using $x$. Remove from the upstairs maximizing masses the tuples using $x$, and denote the removed marginals by $z_j$. Each block of $z$ sums to $t$, $0<=z_j<=p_j$, and $sum_j p_j^a z_j=t$ by tightness.
+
+Use the remaining masses in the downstairs formula. Taylor's inequality for $u^(a+1)$ on $[p_j-z_j,p_j]$ cancels the linear loss $s t$, giving for the new cost $M'$
+$ M-M' <= (a+1)/2 sum_j p_j^(a-1) z_j^2 <= L t^2. $
+Indeed for $a>1$ Hölder bounds the sum by $(sum_j p_j^a z_j)^((a-1)/a)(sum_j z_j^(a+1))^(1/a)<=d^(1/a)t^2$. For $a=1$ use $sum_j z_j^2<=d t^2$ directly.
+
+By transport $M<=A$, so $L M<=b<=n-1$. Thus $M'>=M(1-L M/n^2)>0$ and
+$ 1/M'-1/M <= L/(n^2-L M) <= L/(n(n-1)). $
+Reoptimize after every deletion. The sum on each shortened side is at most $L/b$, proving the lemma. #h(1fr) $square$
+
+== Interpolation on colour classes
+
+*Proof of Theorem 32.* On the current axes let $A$ now denote the maximum of $Phi(T|_S)$ over admissible boxes. Initially $A<=r$. If $A=0$, singleton boxes show that zero agrees on every valid tuple. Otherwise put
+$ epsilon = s(s-1)/(16 dot.op 2^s chi), quad b=floor(L d A/epsilon)=floor(8a^2(2d)^s chi A), quad h=1/(4d). $
+Apply the small box lemma inside a maximizing box. Since $L d A>=1$, we have $b>=L d A(1/epsilon-1)>=L A$, so the resulting admissible box $C$ satisfies $Phi(T|_C)>=(1-epsilon)A$.
+
+For each axis $i$ let $S_i$ consist of the labels in $X_i$ outside every $C_j$ with $j$ adjacent to $i$. In particular $C_i subset.eq S_i$. Fix a proper colouring with $chi$ classes. For each class $I$ enlarge $C_i$ to $S_i$ on all axes $i in I$, leaving the others unchanged. The resulting box $D^I$ is admissible since the axes in $I$ are pairwise nonadjacent. Choose an optimal cover there. On $i in I$ let $V_i subset.eq F^(S_i)$ be its space of _weight_ at least $h$, not marginal level.
+
+Choose pivots in axis order. On axis $i$ use the labels of $S_i$ except pivots already chosen on adjacent axes. From their evaluations on $V_i$ choose a basis of the span of these evaluations and let $P_i$ be the chosen labels. The total number satisfies
+$ p=sum_i abs(P_i)<=chi h^(-s) A, $
+since each class used just one cover. Let $N_i$ be $S_i$ with all neighbouring pivot sets removed. Every evaluation at $y in N_i$ on $V_i$ is a fixed linear combination of the pivot evaluations, since later choices only reduced the available set. Use its coefficients to define
+$ (L_i f)(y)=f(y)-sum_(z in P_i)c_(i y z) f(z), quad y in N_i. $
+Apply these maps to $T$ on their respective axes to get $R$ on the box $N$. On that box $T|_N-R$ costs at most $p$ slices: replace ordinary restriction by $L_i$ one axis at a time. The difference map has rank at most $abs(P_i)$, so that term uses at most this many slices in direction $i$.
+
+*Contraction.* Take a nonempty admissible box $Y$ inside $N$. The box with sides
+$ Z_i=C_i union P_i union Y_i $
+is admissible. Indeed the core and the test box are each admissible, neighbouring pivots were chosen disjointly, and the definitions of $S_i,N_i$ exclude all cross conflicts. The maps to $Y_i$ use only labels of $Z_i$, so applied to $T|_Z$ they give exactly $R|_Y$.
+
+Choose one optimal cover on $Z$. For each class $I$ compare this cover with the one on $D^I$ by restricting both to the box with sides $Z_i$ for $i in I$ and $C_i$ elsewhere. It contains $C$. Express the transported covers in a common basis with arrays $u,v$ respectively. Both cost at most $A$ and their average covers the same support, so
+$ sum_j J_s(u_j,v_j)<=epsilon A, quad J_s(x,y)=(x^s+y^s)/2-((x+y)/2)^s. $
+Here $j$ runs over all basis vectors in this comparison. Keep just the bases on $i in I$, where the $Z$ flags were not projected. Assembled across classes these are adapted to the fixed cover on $Z$, so the assembled $u$ still covers $T|_Z$. No such assertion is needed for $v$. Each retained vector with $v_j>=h$ is killed by interpolation to $Y_i$, since it lies in the restriction of $V_i$ to $Z_i$.
+
+Trim the weights on $Z$ to $2 max(u_j-2h,0)$. They still cover, since a tuple loses at most $2d h=1/2$ before doubling. Only $u_j>2h$, $v_j<h$ can contribute after transport to $Y$. For $x>2h$ and $0<=y<h$,
+$ J_s(x,y) >= (s(s-1))/8 x^(s-2)(x-y)^2 >= (s(s-1))/8 (x-2h)^s. $
+The first bound uses the minimum second derivative on the interval, by continuity at zero. For the second use $(1-h/x)^2>=1-2h/x>=(1-2h/x)^s$. By transport and the sum of the gaps over the $chi$ comparisons,
+$ Phi(R|_Y) <= (8 dot.op 2^s)/(s(s-1)) chi epsilon A = A/2. $
+
+*Completion.* Recurse on the single table $R$. Add back the telescoping terms on $N$ and extend by zero. To restore $T$ outside $N$, assign each tuple there to the first axis $i$ with $x_i in.not N_i$ and group by that axis and label. This costs one slice per missing position. Counting core labels and pivots on the neighbours of their own axes, the total charge including interpolation is at most
+$ p+sum_i abs(X_i without N_i) <= 2m b+(Delta+1)p. $
+Every positive maximum is at least $d^(1-s)$, so halving terminates. The successive maxima sum to at most $2r$, giving the first bound.
+
+For $a=1$ take $h=1/(2d)$ and trim to $2 max(u_j-h,0)$. On surviving vectors $(max(u_j-h,0))^2<=(u_j-v_j)^2=4J_s(u_j,v_j)$, so the same $epsilon=1/(32 chi)$ suffices. The marginal formula gives weight sum at most $A$ on each axis of its extension, whence $p<=2d^2 A$. With $b=floor(32d^2 chi A)$ the same charge gives the quadratic bound. #h(1fr) $square$
+
+= Prescribing the singleton directions
+
+Let $J$ be a nonempty set of _active_ axes. Each slice must have its singleton in $J$; its other factor is arbitrary. Write $sr_J$ for this rank. As in Theorem 32, take a simple graph $G$ of forbidden equalities on the $d>=2$ axes, with arbitrary finite sets of labels. Put
+$ r_J=max_S sr_J(T|_S), quad K_J=min_U sr_J(U), $
+where $S$ ranges over admissible boxes and $U$ agrees with $T$ at every valid tuple. In this section $k=abs(J)$ and $t=d-k$ is the number of _passive_ axes.
+
+Call a passive tuple eligible if it satisfies every edge between passive axes. Let $tau$ be the minimum total weight of a fractional cover of the eligible tuples by passive boxes disjoint along those edges. That is, weights are nonnegative and the weights of boxes containing each eligible tuple sum to at least one. For $t=0$ there is one empty tuple and $tau=1$.
+
+*Theorem 33.* Over every field,
+$ r_J <= K_J <= O(d^6 (1+ln d)^2) tau r_J, quad tau <= product_(j in.not J) (1+delta_j), $
+where $delta_j$ is the number of passive neighbours of $j$. In particular the factor is polynomial when the passive axes are independent. In general $tau<=t^t$ for $t>=1$, and the ratio $K_J/r_J$ can approach $t^t$ for the complete graph, even with just one active axis.
+
+For the complete graph this gives \[2, Conjecture 11.7\] for every nonempty family of bipartitions splitting off a singleton. Here is an explicit quadratic-objective bound. Set $R=tau r_J$ and $g=t+1$. Then
+$ K_J <= 2g (k d (64 k g (k+1)^2 + k+1) + 4(k+1)k^2) R. $
+We prove this first and then save a power of the order by varying the objective.
+
+The point of using $g$ trials is that a passive tuple sees at most $t$ labels. Each trial sets aside some fresh active labels for interpolation, so the tuple can use at least one trial. The choice goes in the unrestricted factor of each slice. No passive position is discarded.
+
+== The cost of passive edges
+
+For each label independently give the passive axes independent uniform priorities in $[0,1]$. Retain the label on a side containing it if that axis precedes all its passive neighbours for the label. The resulting passive box is admissible. In a fixed eligible tuple the axes requiring one particular label are pairwise nonadjacent. Conditional on their priorities $u_j$, each neighbour must have priority greater than the maximum of the $u_j$ it sees. Its probability of doing so is at least the product of the corresponding $1-u_j$. Multiply over neighbours, then integrate over the $u_j$. The inclusion probability for these occurrences is at least the product of $1/(1+delta_j)$ over the requiring axes. Multiply across labels and scale the finite distribution of boxes to get the asserted bound on $tau$. This allows repeated labels at nonadjacent passive axes.
+
+For the lower bound let all $t>=1$ passive sides be $[n]$ with $n>=t$ and all pairs adjacent. Give each active side a separate fresh label for every injective passive tuple $p$, disjoint from all other sides. At $p$ put a single one on the corresponding active tuple, and put zero elsewhere. In any completion, quotient the active spaces by the singleton spans of a decomposition. Each prescribed nonzero pure tensor at $p$ must vanish under the product of these maps, so at least one span contains its corresponding coordinate vector. This costs at least one dimension per $p$, and this many slices suffice. Thus $K_J=n(n-1) dots.c (n-t+1)$, whereas a passive box sees at most $(n/t)^t$ tuples by disjointness. Equality in this last bound is attained for $r_J$ when $t$ divides $n$, by taking a balanced partition and all active labels. All mixed and active edges may be present. For multiples of $t$ the ratio tends to $t^t$ as $n$ tends to infinity. In fact it equals $tau$: counting tuples gives the lower bound, and a uniformly random ordered balanced partition covers every injective tuple with the same probability.
+
+== One list axis
+
+Index a list of active tensors by the eligible passive tuples. A _test_ consists of actively admissible sides $Y_i$, $i in J$, together with any sublist $P$ compatible with them: no $p in P$ uses on a passive axis a label in a neighbouring $Y_i$. The list need not be a passive box. In particular we never test an equality between labels of _different_ list members. Invalid passive tuples can be set to zero throughout. If there are no eligible tuples there is nothing to prove.
+
+Regard the list index as a single extra axis. In product bases use the support covers of Theorem 32 with cost
+$ sum_"active" w^2 + alpha^(-1) sum_"list" v^2, quad alpha=1/(16(1+R)). $
+Here the sums run over the basis vectors of the indicated axes. Denote the minimum by $Phi$. It is attained by clipping at one and minimizing over finitely many supports. Every nonzero tensor costs at least $1/(k+1)$, by one supported coefficient. In a cover of cost at most $R$ all list weights are strictly below $1/4$.
+
+Initially every test has cost at most $R$. Indeed, for each box of the fractional cover restrict its passive sides to the labels used by the members of $P$ in that box. Its product with $Y$ is admissible, even if these labels form additional tuples: compatibility with $Y$ is checked one label at a time. The allowed slice decomposition gives active zero-one weights totalling at most $r_J$ and covering each of those list members at level one. Multiply the active weights by the box coefficient and add these flag systems, two at a time in common adapted bases. Coverage levels add for each individual member, and total weights add. Both statements persist in any basis adapted to the resulting flags, by the transport lemma of Theorem 32. Every member is now covered at level at least one, so with the coordinate basis and zero weights on the list axis we have a cover. Clip the active weights at one: the sum of squares is at most the previous sum of weights, hence at most $R$.
+
+We adapt the small box calculation of Methawisal \[3, §§2–3.2\] to weighted axes to justify shortening the list by selecting actual members. In a fixed basis put $c_j=1$ on active vectors and $c_j=alpha$ on list vectors. For nonnegative masses $mu_e$ on supported tuples, let $p_j$ be the marginals. The fixed-basis optimum is
+$ max_mu (2 sum_e mu_e - sum_j c_j p_j^2). $
+Indeed $2p_j w_j-c_j p_j^2<=w_j^2/c_j$ gives weak duality. The maximum exists by quadratic decay; the derivatives give $sum_(j in e)c_j p_j>=1$, with equality on tuples of positive mass. Thus $w_j=c_j p_j$ gives equality and the cost equals the total mass. By strict convexity these weights are unique in that basis. Consequently in every basis adapted to optimal flags the same levels $p_j=w_j/c_j$ are realized by maximizing masses, since transport in adapted bases preserves the cost.
+
+On a side of length $n$ at current cost $E$, some original coordinate vector has marginal level $u<=E/n$: at each positive level the number of coordinate vectors in the flag space is bounded by its dimension, and the basis levels on that side sum to $E$. Quotient by this vector. As in Theorem 32, choose common adapted bases downstairs for the projected and new optimal flags, lift at the highest projected levels and adjoin the deleted vector. In these old adapted bases drop the masses using that vector. The other supported tuples survive unchanged. The lost mass is $u$, and the removed marginals $z_j$ sum to $u$ per axis and satisfy $sum_j c_j p_j z_j=u$ by tightness. Inserting the remaining masses in the new optimal bases bounds the loss by
+$ 2u-2 sum_j c_j p_j z_j+sum_j c_j z_j^2 <= (k+1) E^2/n^2. $
+Transport is nonincreasing, also with these constant per-axis multipliers. Starting at cost $A>0$, shorten all $k+1$ sides to at most
+$ b(A)=ceil((k+1)^2 A/epsilon), quad epsilon=1/(64 k g). $
+Since $sum_(n>b) n^(-2)<=1/b$, the resulting core costs at least $(1-epsilon)A$.
+
+== Several trials on one table
+
+Work at a given stage on the current active sides and the whole list. Let $A$ be the maximum cost on tests. Initially $A<=R$; the construction below halves it. If zero, the table vanishes on all valid tuples by the singleton tests.
+
+Keep the table unchanged while doing $g$ trials, shortening only the available active sides. In each trial take the maximum $A_j$ on tests inside the then available sides, so $A_j<=A$. If it is zero we can stop and restore only the rows already removed. Otherwise apply the small box estimate inside a maximizing test, obtaining active core sides $C_i$ and a core list $Q$, each of size at most $b(A_j)$, together costing at least $(1-epsilon)A_j$.
+
+In the notation of this trial, let $S_i$ consist of the available labels on active axis $i$ excluding the labels on its neighbouring active core sides and those used by $Q$ on its neighbouring passive axes. It contains $C_i$. Enlarge just $C_i$ to $S_i$, keeping the rest of the core, including $Q$. This is a test. In an optimal cover there take the level-$h$ space $V_i$ on this axis, where $h=1/(4k)$. The marginal identity gives $dim V_i<=4k A_j$, since the active weights on that axis sum to the cost.
+
+In axis order select pivot labels $P_i$ from $S_i$, avoiding earlier pivots on neighbouring active axes. Use a basis of the span of the evaluations on $V_i$ from the available choices. Thus $p_j=sum_i abs(P_i)<=4k^2 A_j$. At the end of this trial remove from every available active side all labels in the $C_i$ or $P_i$ and every label occurring anywhere in $Q$. The number of removed active positions, counting a label again for each side on which it is removed, is at most
+$ k(d b(A_j)+p_j). $
+In particular the sets of active core and pivot labels of the different trials are pairwise disjoint. All passive tuples remain available, including those whose labels have been removed from active sides.
+
+Let $N_i$ be the final surviving sides after these trials. In every trial each $y in N_i$ was available at the pivot selection, so its evaluation on $V_i$ is a fixed linear combination of the pivot evaluations. Use those coefficients in the trial's maps to $N_i$:
+$ (L_i f)(y)=f(y)-sum_(w in P_i) a_(i y w) f(w). $
+For each eligible passive tuple choose the first trial whose active core and pivot labels avoid _all_ its labels. Such a trial exists by disjointness and $g=t+1$. On that member apply the maps of the chosen trial on all active axes. Call the resulting single table on $N$ and the whole list $T'$.
+
+On $N$ the difference from ordinary restriction costs at most $sum_j p_j$ allowed slices. For each trial telescope its maps against restriction one axis at a time. The difference map on axis $i$ has rank at most $abs(P_i)$. Its singleton factors are fixed for this trial; put the indicator of choosing the trial in the other factors, since they see the whole passive tuple. This step does not require any common interpolation coefficients between trials.
+
+== Contraction
+
+Take a test on $N$ with active sides $Y_i$ and list $P$. Split $P$ by chosen trial. Fix one nonempty class $P'$ and use that trial's notation. Inside its then available sides form
+$ Z_i=C_i union P_i union Y_i, quad Z_0=Q union P'. $
+This is a test. Active edges are respected by the core and test sides, the exclusions in $S_i$, the pivot choices and the removal of all core and pivot labels from the surviving sides. The list $Q$ is compatible with the core and pivots by construction and with $Y$ by the removals. The list $P'$ is compatible with $Y$ by hypothesis and with the core and pivots by trial choice. There is no condition between different list members. In particular the cost on $Z$ is at most $A_j$, not just $A$: each trial can use its own maximum even if these maxima fell sharply.
+
+Take one optimal cover on $Z$. For each active axis $i$ compare it with the reference cover giving $V_i$, by restricting both to the box with side $Z_i$ there and the core on all other axes, including $Q$ on the list axis. This common box contains the core. In common adapted bases let the transported weights be $u,v$ respectively. The two costs are at most $A_j$, and their midpoint covers, so
+$ sum_"active" (u-v)^2 + alpha^(-1) sum_"list" (u-v)^2 <=4 epsilon A_j. $
+Retain from this comparison just the basis on axis $i$, where the flags from $Z$ were not projected. The assembled bases, together with the original list basis on $Z$, are still adapted to the one optimal cover on $Z$. Thus its weights still cover. Each retained vector with $v>=h$ is killed by the map to $Y_i$: it is the restriction of a vector of $V_i$, and the map uses only pivots and output rows present on $Z_i$.
+
+Set the list weights to zero and replace the active weights by $2 max(u-h,0)$. They still cover: a supported tuple loses less than $1/4$ from the list and at most $k h=1/4$ from the active weights before doubling. Transport to $Y$ by interpolation and restrict the list to $P'$. This gives exactly the chosen class of $T'$. A surviving positive trimmed weight has $v<h$, so its square is at most $4(u-v)^2$. Summing the $k$ comparisons gives an active cover of cost at most $16k epsilon A_j$ and zero list weights.
+
+Such a cover works separately for each member in the class, by changing the list basis to coordinate vectors. Combine the classes two at a time by taking the _maximum_ of their weights in common adapted active bases. This covers the union, with cost at most the sum. After each merge keep only the new flags; no basis has to split three flags. Thus the test on $T'$ costs at most $16 k g epsilon A<=A/2$.
+
+Recurse on $T'$, add back the telescoping slices and extend by zero. Restore the removed rows by assigning every tuple outside $N$ to its first discarded active position, at one slice per position. The per-trial charge including interpolation is at most $k d b(A_j)+(k+1)p_j$. Since $1<=(k+1)A_j$ for a positive trial, the ceiling in $b(A_j)$ adds at most $(k+1)A_j$. The positive floor also guarantees termination. Summing over at most $g$ trials per stage and stage maxima summing to at most $2R$ gives the displayed explicit bound. Restriction proves $r_J<=K_J$.
+
+== Saving a power of the order
+
+Use $a>=1$, $s=1+1/a$ and replace squares in the objective by $s$-th powers, leaving the multiplier $alpha^(-1)$ unchanged. The same initial bound holds by clipping, and each list weight is at most $(alpha R)^(1/s)<1/4$. Put
+$ L=(a+1)(k+1)^(1/a)/2, quad D=(8 dot.op 2^s)/(s(s-1)), quad h=1/(8k). $
+Take a proper colouring of the graph induced on the active axes with $chi$ classes. Now use
+$ epsilon=1/(2D chi g), quad b(A)=ceil(L(k+1)A/epsilon). $
+We detail the changes, with $A$ in the cap formula denoting the individual trial maximum.
+
+In the small box calculation take $c_j=alpha^a$ on list vectors and one elsewhere. As in Theorem 32 the dual objective is $s sum_e mu_e-(s-1)sum_j c_j p_j^(a+1)$, with optimum weights $c_j p_j^a$ and cost equal to the total mass. This follows by maximizing $s p w-(s-1)c p^(a+1)$ over $p>=0$, which gives $c^(-1/a)w^s$, and using the derivatives in the masses as before. The marginal levels still give the flags on each axis. For deletion the linear terms cancel by $sum_j c_j p_j^a z_j=u$. The Taylor remainder is at most
+$ (a+1)/2 sum_j c_j p_j^(a-1) z_j^2 <= L u^2, $
+by weighted Hölder as in Theorem 32, using $sum_j c_j z_j^(a+1)<=(k+1)u^(a+1)$; use the square estimate directly at $a=1$. Thus telescoping gives the stated cap, and the positive cost floor is now $(k+1)^(1-s)$.
+
+Enlarge the core simultaneously on every axis of one colour, since no two of them are adjacent. Use a single reference cover for that class. Then $p_j<=chi h^(-s) A_j$. In the comparison keep all corresponding sides $Z_i$ simultaneously, with the core elsewhere. The sum of the active midpoint gaps $J_s(u,v)=(u^s+v^s)/2-((u+v)/2)^s$ is at most $epsilon A_j$ per colour, since the list gap is nonnegative. Trim to $2 max(u-2h,0)$ on active axes and zero on the list, losing at most $2k h=1/4$ on active axes before doubling. On survivors with $u>2h$ and $v<h$ the inequality of Theorem 32 gives $2^s(u-2h)^s<=D J_s(u,v)$. Hence the combined test cost is at most $g chi D epsilon A=A/2$, here using the stage maximum $A$.
+
+The same accounting now gives
+$ K_J <= 2g (k d (2L D (k+1) chi g + (k+1)^(s-1)) + (k+1) chi h^(-s)) R. $
+Taking $a=max(1,ln(k+1))$ makes $L,D=O(1+ln(k+1))$ and $h^(-s)=O(k)$, proving Theorem 33. #h(1fr) $square$
+
+*Lean status of the disjoint-box results.* For Theorems 32–33 the formalization is partial. `TwoFlags.exists_common_transport` gives one basis adapted to both projected flags. `Transport.le_of_repr_ne_zero` controls each nonzero contribution, `Transport.sum_le` bounds the cost by the surviving generators, and `Transport.multiplicity_eq` preserves all levels on an unchanged axis. On a fixed support `CoverEnergy.exists_duality` proves quadratic duality with attainment and tightness, `Optimal.unique_cover` proves uniqueness of the weights and `Optimal.deletion_vertex` bounds the loss on deleting a vertex. The passage from tensors to these supports, change of basis and coordinate deletion for tensors, general powers, comparison on overlapping boxes, interpolation, recursion, passive cover and lower example are not yet formalized.
+
 = Formal statements
 
 The names below refer to Lean declarations under `SliceCore`. A result can have more than one proof: in particular we check the random matching argument separately from the finite construction used in the tensor bound.
@@ -1118,7 +1296,7 @@ In order five, `Corner.Locate.order_five` proves both index bounds of Theorem 21
 
 \[1\] T. Karam. #link("https://doi.org/10.4230/LIPIcs.ITCS.2024.67")[_Small Sunflowers and the Structure of Slice Rank Decompositions._] ITCS 2024, LIPIcs 287, article 67, especially pp. 18–19.
 
-\[2\] T. Karam. #link("https://doi.org/10.19086/aic/2026.10")[_High-Rank Subtensors of High-Rank Tensors._] Advances in Combinatorics, 2026:10, §§2, 3, 7, 11.
+\[2\] T. Karam. #link("https://doi.org/10.19086/aic/2026.10")[_High-Rank Subtensors of High-Rank Tensors._] Advances in Combinatorics, 2026:10, §§1–4, 7, 11.
 
 \[3\] P. Methawisal. #link("https://arxiv.org/abs/2612.35562")[_Linear-size coordinate subtensors for slice rank and partition rank._] Preprint, 2026.
 
