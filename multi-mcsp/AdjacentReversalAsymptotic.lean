@@ -263,7 +263,8 @@ private theorem nat_pow_le_four_pow (m : ℕ) : m + 1 ≤ 4 ^ m := by
     1. `ValidCells cell`, `Sep2 (label cell)`, `Dictionary (label cell) (auxGrid cell)`, and
        `2 * n ≤ (auxGrid cell).card ≤ 2 * n + 6144 * 4 ^ m`.
     2. Both `edgeOr (label cell)` and `maskedEdgeOr (label cell)` recover any simple properly
-       4-coloured graph, and `maskedEdgeOr` has all `2 ^ |GridBit m|` bit-mask cofactors.
+       4-coloured graph, and every edge column is a bit-mask cofactor of `maskedEdgeOr` obtained
+       by fixing just the mask bits `Y`.
     3. *(Joint identity and both general upper lemmas)*: for every simple properly 4-coloured
        graph `G`, its joint cost equals `(auxGrid cell).card + G.card + τ(G)`; and for EVERY
        simple graph `G` (including `G = ∅`, discharged via `auxGrid_card_ge`) and cover `C` of `G`:

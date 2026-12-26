@@ -2573,7 +2573,7 @@ theorem counting_single_log_le {D : Type} [Fintype D] (A : Finset (Table D))
   linarith
 
 /-- Lower tail for `F_G` and `F_G^*` on `familyY r η d`:
-at threshold `s ≤ B(n, d) - 60082 * n / log₂ n`, the fraction of graphs in `familyY r η d`
+at threshold `s ≤ B(n, d) - 80082 * n / log₂ n`, the fraction of graphs in `familyY r η d`
 for which either `edgeOr (label cell) G` or `maskedEdgeOr (label cell) G` has circuit size `≤ s`
 is at most `2 ^ (-n)`. -/
 theorem adjacent_lower_tail {r : ℕ} {η : Bool} {m d : ℕ}

@@ -341,7 +341,7 @@ There is a connected simple cubic graph of cover size exactly $k+1$ on which bot
 $ B(n,d)-O(n/(log n)). $ <latin-tail>
 All these graphs respect the same colouring. The bounds are uniform in $d$. Thus the joint answers at $m+k$ are opposite, but no common single-output threshold gives those answers for either function.
 
-*Proof: labels.* Write $n=4r+6 eta$ with $eta in {0,1}$. Use $r$ vertices of each colour A, B, C, D, plus, if $eta=1$, six more of colours A, B, C, B, C, D. Let $q$ be the least power of four with $q^2>=r+2$. In the $q$-by-$q$ grid indexed from zero choose $r$ cells common to all colours. Include the first two rows and columns, possible for large $r$; we specify the remaining choice below. Give the extra vertices distinct unused cells within each colour.
+*Proof: labels.* Write $n=4r+6 eta$ with $eta in {0,1}$. Use $r$ vertices of each colour A, B, C, D, plus, if $eta=1$, six more of colours A, B, C, B, C, D. Let $q$ be the least power of four with $q^2>=r+6$. In the $q$-by-$q$ grid indexed from zero choose $r$ cells common to all colours. Include the first two rows and columns, possible for large $r$; we specify the remaining choice below. Give the extra vertices six globally distinct unused cells.
 
 For each colour $c$ use three separate copies of the Section 2 data dictionary on $q$ names, with full labels $P_c(a),Q_c(b),W_c(z)$. All twelve copies have disjoint inputs. For a selected cell use
 $ U_(c,a,b)=P_c(a) Q_c(b) W_c(a ⊕ b), $
@@ -441,7 +441,7 @@ For each subset of the $2p$ endpoint bits count the edges on which all selected 
 
 In particular, if the function determines the graph, this class cannot preserve the joint decision by a common threshold, even allowing thresholds with range $o(n)$ for fixed $n,d$. Indeed any successful thresholds must accept an expensive yes graph and reject the cheap no graph, so their range is at least $B(n,d)-rho n-o(n)$ under the stated fibre bound. This says nothing against unrestricted graph-dependent thresholds or encodings outside the class.
 
-*Formal status.* Theorem 11, including its new label construction, counting and circuit bounds, and the histogram consequence are paper proofs, not formalized in Lean.
+*Formal status.* Theorem 11 — including its XOR-grid label construction, joint-cost identity, both single-output upper bounds, the cheap-graph construction at $k+1$, the counting lower tail at $k$, and the uniform asymptotic reversal (`theorem_11_asymptotic`) — is formalized in Lean 4 (`AdjacentReversal.lean`, `AdjacentReversal/{Base,WHT,Switching,ExactGraph,Counting,Assembly}.lean`, and `AdjacentReversalAsymptotic.lean`). The "Other edge statistics" / histogram consequence remains a paper proof.
 
 #pagebreak()
 == A decision test without recovery
