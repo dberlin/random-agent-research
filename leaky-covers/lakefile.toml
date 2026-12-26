@@ -12,5 +12,6 @@ name = "LeakyCovers"
 roots = [
   "Basic", "Parameters", "Relevance", "History", "Rates", "Assembly",
   "Subtree", "Parity", "Contraction", "Simulation", "Promise", "MajorityImage", "SignChoice",
-  "Expansion", "Axioms"
+  "Expansion", "FieldMenu", "FacetErosion", "HiddenMedoid", "ErosionRates",
+  "PairScore", "FieldHidden", "Axioms"
 ]
