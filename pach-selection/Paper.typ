@@ -23,7 +23,7 @@ Equivalently $c_k=(e/(2 pi k))^(k/2) exp(o(k))$.
 For every $k>=1$ we also have the explicit bounds
 $ alpha_* := frac(e^(-1/96) d!, 2 d^(d+1) kappa_k (2d)^k), quad alpha_0:=max(alpha_*, alpha_+) <= c_k <= rho_k, $
 where $alpha_+$ is given explicitly in Theorem 2′.
-For nonempty finite sets of arbitrary sizes one can retain at least $alpha_0 abs(X_i)$ points of each color. If every original transversal is affinely independent, the common point can be taken in the interior of every retained simplex. For arbitrary Borel probability measures $mu_1,dots,mu_d$ on $RR^k$ there are closed sets $Y_i$ with $mu_i(Y_i)>=alpha_0$ and a point in every closed rainbow simplex of the $Y_i$. In all these lower bounds one may also use $exp(-O(d (ln ln d)/sqrt(ln d)))/(k! kappa_d)$ uniformly as $k$ grows.
+For nonempty finite sets of arbitrary sizes one can retain at least $alpha_0 abs(X_i)$ points of each color. If every original transversal is affinely independent, the common point can be taken in the interior of every retained simplex. For arbitrary Borel probability measures $mu_1,dots,mu_d$ on $RR^k$ there are closed sets $Y_i$ with $mu_i(Y_i)>=alpha_0$ and a point in every closed rainbow simplex of the $Y_i$. In all these lower bounds one may also use $exp(-O(d^(1-nu)))/(k! kappa_d)$ uniformly as $k$ grows, with $nu=10^(-9)/16$.
 ]
 
 Stirling gives $kappa_k^(1/k) tilde.eq sqrt(2 pi e/k)$ and $(k!)^(1/k) tilde.eq k/e$ with ratios tending to one. Thus $sqrt(k) alpha_*^(1/k) -> 1/(2e sqrt(2pi e))$. Theorem 2′ improves this limit by a factor $2e^(3/2)$: $sqrt(k) alpha_+^(1/k) -> 1/sqrt(2pi)$ since $(d!/d^d)^(1/k)->1/e$. Theorem 2″ further gives $c_k>=(2 pi k)^(-k/2) k^(-O(1))$. Theorem 7 gives $sqrt(k) rho_k^(1/k)->sqrt(e/(2pi))$, and Theorem 10 gives the exact upper comparison. The sharp form of Theorem 2 below removes the remaining factor $sqrt(e)$ in the exponential base: $sqrt(k)(k! kappa_d)^(-1/k)->sqrt(e/(2pi))$.
@@ -309,15 +309,17 @@ For an explicit common law, condition a uniform sphere point on last coordinate 
 
 *Theorem 2 (sharp form).* Under just the hypotheses of Proposition 2, there are sublists of original weight at least
 $ e^(-o(d))/(k! kappa_d) $
-in each color whose transversal cones contain a common open ray. The loss is uniform over the lists and their probability weights. More precisely the numerator may be taken to be $exp(-O(d (ln ln d)/sqrt(ln d)))$.
+in each color whose transversal cones contain a common open ray. The loss is uniform over the lists and their probability weights. Put $nu=10^(-9)/16$. More precisely the numerator may be taken to be $exp(-O(d^(1-nu)))$.
 
-The volume hypothesis of Theorem 2‴ is not needed. There are two issues. A thin hull makes the shift law more expensive, but it also reduces the radial integral. After canceling these volumes we need a determinant comparison with *slightly enlarged* hulls. The second issue is completing a nearly full determinant without the exponential loss of a general mixed-discriminant bound. We use aggregate isotropy to control the missing directions and a coefficient estimate sensitive to the number of rows that must be changed.
+The volume hypothesis of Theorem 2‴ is not needed. The logarithmic error above is smaller than $d/(ln d)^A$ for every fixed $A>0$. There are two issues. A thin hull makes the shift law more expensive, but it also reduces the radial integral. After canceling these volumes we need a determinant comparison with *slightly enlarged* hulls. The second issue is completing a nearly full determinant without the exponential loss of a general mixed-discriminant bound. We use aggregate isotropy to control the missing directions and a coefficient estimate sensitive to the number of rows that must be changed.
 
 == Paying for a thin hull
 
-We first prove an estimate for arbitrary nonzero input rows of norm at most one, with nonsingular transversals. Write $B_2$ for the ambient unit ball. Fix $0<a<1/4$, $delta=d^(-a)$ and $d^4<=C=e^(o(d))$. Use the cap minimization of Theorem 2‴ with this $C$ and the same even $m=d(ln d)^2+O(1)$. Now *absorb* the cap by replacing each row $x$ by $e^(-a_i (x)/m)x$ and using its original probability. This preserves each determinant-weighted summand. Recomputing the seminorms with the new rows and original laws, we have $F_i (x)^m<=C$ on every new row, since its tilted marginal is $p_i (x) F_i (x)^m$.
+We first prove an estimate for arbitrary nonzero input rows of norm at most one, with nonsingular transversals. Write $B_2$ for the ambient unit ball. Fix $a=1/8$, $delta=d^(-a)$ and $C=d^4$. Use the cap minimization of Theorem 2‴ with this $C$ and an even moment order $m$ chosen as follows:
+$ D=ln(1/delta)=a ln d, quad u_0=10^(-9) D, quad m=d e^(u_0)+O(1), quad h=e^(-2u_0). $
+Only evenness and positivity of the order are needed in the cap calculation. Now *absorb* the cap by replacing each row $x$ by $e^(-a_i (x)/m)x$ and using its original probability. This preserves each determinant-weighted summand. Recomputing the seminorms with the new rows and original laws, we have $F_i (x)^m<=C$ on every new row, since its tilted marginal is $p_i (x) F_i (x)^m$.
 
-Compute tensor leverage on these scaled rows under the original probabilities. Declare a row bad if leverage exceeds $C^2 N$ in the notation of the preceding proof. Original bad mass is at most $C^(-2)$ per color, tilted bad mass at most $1/C$. Write $K_i$ for the symmetric convex hull of all nonbad scaled rows, including cap-active ones. Thus $K_i$ contains the unchanged original rows except on mass at most $2/C$. Put
+Compute tensor leverage on these scaled rows under the original probabilities. Declare a row bad if leverage exceeds $C^2 N$ where $N=binom(d+m/2-1,m/2)$ uses the new moment order. Original bad mass is at most $C^(-2)$ per color, tilted bad mass at most $1/C$. Write $K_i$ for the symmetric convex hull of all nonbad scaled rows, including cap-active ones. Thus $K_i$ contains the unchanged original rows except on mass at most $2/C$. Put
 $ r_i=(abs(K_i+delta B_2)/kappa_d)^(1/d), quad M=max_(x_i in K_i) abs(det(x_1,dots,x_d)). $
 Here and below volume is in the indicated ambient dimension. As in the diffuse proof, the tensor estimate uses the degree $m/2$ monomials: their outer product acquires the factor $e^(-a_i (x))$, so the Gram matrix is unchanged by absorption. We claim retention at least
 $ frac(e^(-o(d)),k! kappa_d) frac(M,product_i r_i). $
@@ -326,9 +328,9 @@ Indeed rescale all rows in each color by $1/r_i$. The new normalizer to the powe
 $ U=Z^(1/m)/(product_i r_i) >= frac(M,(C^2 N)^(d/m) product_i r_i) $
 by the same successive leverage estimate, where $Z$ precedes this last rescaling. Write $A_i=K_i/r_i$, and again use $F_i$ for the recomputed seminorms. Their values on corresponding rows are unchanged. We have $delta<=r_i<=1+delta$, so every row now has norm at most $1/delta$. Thicken $A_i$ to $A_i^+=A_i+epsilon_i B_2$, choosing $epsilon_i>0$ so small that $r_i epsilon_i<=delta/2$ and $epsilon_i max_(norm(v)=1)F_i (v)<=C^(1/m)/m$. Thus $F_i<=(1+1/m)C^(1/m)$ on $A_i^+$, even when $K_i$ is singular.
 
-Use the same centered shift body $Q$, volume $V$, $h=(ln d)^(-3)$ and $t=d^(-3)$ as before. For fixed other rows $B$, write $E_B$ for the image under $B$ of the coefficient ball of radius $L/sqrt(d)$. The centered convolution and separating-mean argument of Theorem 2‴ with $h A_i^+$ gives a shift law with $z B in h A_i^+$, $norm(EE z)<=t$ and density relative to uniform at most
+Use the same centered shift body $Q$, volume $V$ and $t=d^(-3)$ as before, but with the new $h$. For fixed other rows $B$, write $E_B$ for the image under $B$ of the coefficient ball of radius $L/sqrt(d)$. The centered convolution and separating-mean argument of Theorem 2‴ with $h A_i^+$ gives a shift law with $z B in h A_i^+$, $norm(EE z)<=t$ and density relative to uniform at most
 $ (1+L/(t sqrt(d))) frac(abs(A_i^+ + h^(-1) E_B),abs(A_i^+)) <= H frac(kappa_d,abs(A_i^+)), quad H=e^(o(d)). $
-For the last inequality, the squared semiaxes of $(r_i/h)E_B$ sum to at most $4 L^2 h^(-2)delta^(-2)$ by the row norm bound. Drop axes below $delta/4$ and take a $delta/4$-net on the remaining ellipsoid. There are $O(L^2 h^(-2)delta^(-4))$ retained axes, each polynomially bounded, so the logarithm of the net size is $O(d^(4a)(ln d)^9)=o(d)$ by a ball covering. This is a $delta/2$-net in the original space. After multiplying by $r_i$ the numerator body is covered by that many translates of $K_i+delta B_2$, proving the bound. Nothing depends on a lower bound on $epsilon_i$.
+For the last inequality, the squared semiaxes of $(r_i/h)E_B$ sum to at most $4 L^2 h^(-2)delta^(-2)$ by the row norm bound. Drop axes below $delta/4$ and take a $delta/4$-net on the remaining ellipsoid. There are $O(L^2 h^(-2)delta^(-4))$ retained axes, each polynomially bounded, so the logarithm of the net size is $O(d^(4a)e^(4u_0)(ln d)^3)=o(d)$ by a ball covering. This is a $delta/2$-net in the original space. After multiplying by $r_i$ the numerator body is covered by that many translates of $K_i+delta B_2$, proving the bound. Nothing depends on a lower bound on $epsilon_i$.
 
 Draw the full determinant-tilted basis and the conditionally independent shifts. Charge bad basis rows separately, at cost at most $d/C$ in all. Do not exclude a row just because its cap is active. Count lightness before trimming. The projective formulas still hold with $x=t_x (n+w_x B)$, $u_x=1/abs(t_x)$, without using unit length. The own shift gives $v=w_x-z/t_x$ and the direction $theta=(x-z B)/norm(x-z B)$ determines the sign and $v$. The largest-cutoff argument bounds the original mass of contributing light rows by $alpha$ at each direction. Other shifts have integrated out before varying this row.
 
@@ -356,13 +358,13 @@ using $q+b/S<=1+q-c/S<=exp(q-c/S)$. Let $tau$ decrease to zero. Thus the coeffic
 
 *Relation to capacity inequalities.* The same test also gives a split version. Let $alpha_i+beta_i=1$ with both nonnegative. Replace the infimum by $inf_(u,v>0) p(u,v)/(product_i u_i^(alpha_i) v_i^(beta_i))$ and the factor by $exp(-sum_i beta_i (1-ln beta_i))$, with $0 ln 0=0$. Indeed along the ray $v=q u$ the pair monomial is $q^beta u$. At each elimination separately take $q=beta_i$ for $beta_i>0$, or let $q$ decrease to zero for $beta_i=0$.
 
-This split inequality is also a specialization of the stronger bounded-degree pairing bound of Gurvits and Leake \[GL, Definition 4.1 and Theorem 4.4\]. Use degree caps $(1,n_i)$ with $n_i>=max(1,op("rank") G_i)$ and pair with $product_i (u_i+n_i v_i)$. The inverse-binomial weights cancel the $n_i$ on the selected terms, giving exactly our coefficient. The test polynomial has split capacity $product_i n_i^(beta_i)/(alpha_i^(alpha_i) beta_i^(beta_i))$ by weighted arithmetic-geometric mean. Their bound replaces $e^(-beta_i)$ in each factor by $(1-beta_i/n_i)^(n_i-beta_i)$, with endpoint values by continuity. We included the direct argument to apply the estimate at two different perturbation sizes without choosing optimizing exponents.
+This split inequality is also a specialization of the stronger bounded-degree pairing bound of Gurvits and Leake \[GL, Definition 4.1 and Theorem 4.4\]. Use integer degree caps $(1,n_i)$ with $n_i>=max(1,op("rank") G_i)$ and pair with $product_i (u_i+n_i v_i)$. The inverse-binomial weights cancel the $n_i$ on the selected terms, giving exactly our coefficient. The test polynomial has split capacity $product_i n_i^(beta_i)/(alpha_i^(alpha_i) beta_i^(beta_i))$ by weighted arithmetic-geometric mean. Their bound replaces $e^(-beta_i)$ in each factor by $(1-beta_i/n_i)^(n_i-beta_i)$, with endpoint values by continuity. We included the direct argument to apply the estimate without optimizing exponents: we use $q=1$ for the fallback and $q=sqrt(gamma)$ for the determinant comparison below.
 
 == Completing a partial determinant
 
 Suppose the original unit rows have aggregate second moment $I_d$, as in Proposition 2. Each symmetric convex hull $K_i subset.eq B_2$ contains unchanged original rows of mass at least $1-2/C$, with $C>=d^4$. Write $B_i$ for the second moments of these rows with their original subprobabilities. Thus $sum_i B_i<=I_d$, $tr B_i<=1$ and $epsilon=d-sum_i tr B_i<=2d/C$. Put
 $ R=product_i r_i, quad D=ln(1/delta)=a ln d. $
-We will prove $M >= R exp(-O(d (ln D)/sqrt(D)))$.
+We will prove $M >= R exp(-O(d^(1-nu)))$.
 
 *Weighted comparison.* For positive weights $z$, let $xi_j$ be the eigenvalues of $B(z)=sum_i z_i B_i$ in *increasing* order. In an orthonormal eigenbasis $v_j$ the entries $W_(j i)=v_j^top B_i v_j$ have row and column sums at most one, with total deficit $epsilon$. Write $z'_i$ for the increasingly ordered weights, relabeling columns accordingly. For the first $l$ rows, their column totals $p_i$ lie in $[0,1]$ and sum to at least $l-epsilon$. Hence, with $c=1-epsilon$,
 $ sum_(j<=l) xi_j=sum_i p_i z'_i>=sum_(i<l) z'_i+c z'_l>=c sum_(i<=l) z'_i. $
@@ -370,42 +372,84 @@ Indeed one minimizes by filling the cheapest columns first. Thus for concave inc
 $ sum_j (f_j (xi_j)-f_j (c z'_j))>=sum_j f'_j (xi_j)(xi_j-c z'_j)>=0 $
 by summation by parts. All eigenvalues are positive by the first partial sum.
 
-Taking $f_j (x)=ln x$ gives $det B(z)>=c^d product_i z_i$. The coefficient estimate with $y_i=0$, $G_i=B_i$ and $q=1$ gives $M^2>=e^(-d)c^d$: the coefficient is the integral of the squared determinant against the row subprobabilities. Indeed it is multilinear in the matrices, and for a row matrix $X$ we have $det(X^top op("diag")(z) X)=(det X)^2 product_i z_i$. Hence we may assume $R>=e^(-d)$. Since $r_i<=1+delta$, this implies $sum_i (-ln r_i)_+=O(d)$.
+Taking $f_j (x)=ln x$ gives $det B(z)>=c^d product_i z_i$. The coefficient estimate with $y_i=0$, $G_i=B_i$ and $q=1$ gives $M^2>=e^(-d)c^d$: the coefficient is the integral of the squared determinant against the row subprobabilities. Indeed it is multilinear in the matrices, and for a row matrix $X$ we have $det(X^top op("diag")(z) X)=(det X)^2 product_i z_i$.
 
-*A partial determinant with a bonus for missing rows.* By the simultaneous Steiner argument for the normalizer of Theorem 2‴, applied after dividing all bodies by $1+delta$, the maximum absolute determinant on $K_i+delta B_2$ is at least $R$. Expand a maximizing determinant multilinearly. For a term with $t$ ball rows let $Delta$ denote the parallelotope volume of the remaining rows. The term has magnitude at most $delta^t Delta$ by Hadamard applied after projection. Summing the weights $delta^(t/2)$ over all subsets gives $(1+sqrt(delta))^d$. Consequently some set $I$ of $d-t$ retained rows $y_i in K_i$ satisfies
-$ Delta=sqrt(det((y_i dot y_j)_(i,j in I)))>=R delta^(-t/2)(1+sqrt(delta))^(-d). $
-Since $Delta<=1$, we have $t=O(d/D)$. Put $y_i=0$ elsewhere.
+Write $F=ln R$ and assume $F>=-d$ by the fallback. We will first choose a small number of rows whose removal or projection gives a gain in volume radius. This gain will pay for the exceptional directions in the capacity argument.
 
-*Clipping the weights.* Put $T=sqrt(D)$, $eta=sqrt(delta)$. For each color maximize $ln det(H_i+eta I_d/d)$ over the convex hull of $x^top x$ for $x in K_i$. Differentiating toward any such point gives
-$ x(H_i+eta I_d/d)^(-1)x^top <= tr(H_i(H_i+eta I_d/d)^(-1)) <= d. $
-Thus the ellipsoid with shape matrix $d H_i+eta I_d$ contains $K_i$ and also $sqrt(eta) B_2$. Comparing enlarged volumes gives
-$ ln det(d H_i+eta I_d)>=2d ln r_i-2d ln(1+delta/sqrt(eta)). $
+*Thin directions.* Put $x=D$, $eta=e^(-x/8)$ and $D_i=K_i+e^(-x) B_2$. For each color maximize $ln det(H_i+eta I_d/d)$ over the convex hull of $y^top y$ for $y in K_i$. Differentiating toward any such point gives
+$ y(H_i+eta I_d/d)^(-1)y^top <= tr(H_i(H_i+eta I_d/d)^(-1)) <= d. $
+Write $E_i$ for the spectral subspace of $d H_i$ below $eta$ and $P_E$ for orthogonal projection onto a subspace $E$. The projection of $D_i$ onto $E_i$ has radius at most $sqrt(2eta)+e^(-x)<=3 e^(-x/16)$. With $l_i=dim E_i$, slicing gives
+$ d ln r_i<=ln frac(kappa_(l_i) kappa_(d-l_i),kappa_d) + l_i ln(3e^(-x/16)) + (d-l_i)ln(1+e^(-x))<=-l_i x/16 +O(d). $
+Here the product of two unit balls is in the ball of radius $sqrt(2)$. Thus $sum_i l_i=O(d^2/x)$. Call a color narrow if $l_i>d/16$, and let $m_0$ count these colors. Let $L_0$ be the spectral subspace of $frac(1,d) sum_i P_(E_i)$ for eigenvalues at least $1/8$, with $ell=dim L_0$. Set
+$ p=max(m_0,ell)=O(d/x), quad s=10^(-9)x, quad gamma=e^(-s). $
 
-For arbitrary positive weights $z$ use common scaling to arrange $sum_i w_i=d$, where $w_i=min(z_i,T)$. This is possible by continuity for $T>1$. At most $d/T$ weights are clipped. Write $H(w)=sum_i w_i H_i$. Concavity of log determinant gives
-$ ln det(H(w)+eta I_d)>=sum_i frac(w_i,d) ln det(d H_i+eta I_d)>=-O(d T), $
-using $w_i<=T$ and the bound on the negative logarithms of the radii from $R>=e^(-d)$. On the other hand $tr H(w)<=d$. If $r$ eigenvalues of $H(w)$ are below $eta$, the same log determinant is at most $r ln(2eta)+d(1+eta)$ by bounding the remaining logarithms by their arguments. Thus $r=O(d/T)$, uniformly over the weights.
+*Forcing rows before symmetrization.* We claim that we can fix rows from distinct colors, with span $V_*$ of dimension $q_0$ equal to their number and parallelotope volume $Delta_0$, so that
+$ ln Delta_0 + F_perp >= F+g, quad F_perp= frac(1,d-q_0) sum_(i " remaining") ln frac(abs(P_(V_*^perp) D_i),kappa_(d-q_0)), $
+where $g=10^(-7)p x$ if $p>=d gamma$ and $g=0$ otherwise. For $p<d gamma$ the claim is immediate with no rows, $q_0=0$ and $Delta_0=1$. For the rest of the forcing argument suppose $p>=d gamma$ and take $q_0=ceil(p/64)$. We have $q_0=o(d)$ and $ln(d/q_0)<=s+ln 64$.
 
-*The capacity bound.* Put $lambda=1/D$, $Y(z)=sum_i z_i y_i^top y_i$ and
-$ P(z)=det (Y(z)+lambda H(z)+lambda B(z)). $
-We lower-bound $P(z)/(product_i z_i)$, unchanged by our common scaling. Use $Y(w)+lambda H(w)+lambda B(z)$ as a positive semidefinite lower bound on the matrix, keeping the *unclipped* weights in the last term.
+For any such choice, a fiber parallel to $V_*$ has volume at most $kappa_(q_0)(1+e^(-x))^(q_0)$. Also
+$ frac(kappa_(q_0) kappa_(d-q_0),kappa_d)<=(e d/q_0)^(q_0/2) $
+by fitting the product of balls of radii $sqrt(q_0/d)$ and $sqrt(1-q_0/d)$ in the unit ball. Hence slicing gives
+$ F_perp >= F - frac(d,d-q_0) sum_(i " fixed") ln r_i - frac(q_0,2) ln(d/q_0)-O(q_0). $
+Indeed replacing $F$ by $d F/(d-q_0)$ loses at most $O(q_0)$ since $F>=-d$.
 
-For this paragraph index eigenvalues in decreasing order, writing $mu_j$ for those of $Y(w)$ and $xi_j$ for those of $B(z)$. Set $a_j=mu_j$ through $d-t-r$, then $a_j=lambda eta$ for the next $t$ positions through $d-r$. By eigenvalue monotonicity the corresponding eigenvalues of the sum are at least $max(a_j,lambda xi_j)$; the last $r$ are at least $lambda xi_j$. Since $sum a_j<=2d$ and $max(a,b)>=a(1+lambda b)/(1+lambda a)$,
-$ P(z)>=e^(-2lambda d) (product_(j<=d-r) a_j) (product_(j<=d-r)(1+lambda^2 xi_j)) (product_(j>d-r) lambda xi_j). $
-For the last two products apply the weighted comparison in increasing order, using $ln(lambda x)$ for the smallest $r$ entries and $ln(1+lambda^2 x)$ thereafter. The slopes are nonincreasing even across the break since $1/x>=lambda^2/(1+lambda^2 x)$. We may therefore replace the eigenvalues in these products by the ordered weights multiplied by $c$.
+If $p=m_0$, choose the fixed colors among the narrow ones. After $j<q_0$ choices, the remaining narrow colors have total second-moment trace outside the span of the chosen rows at least $c(p-j)-j$, since each trace is at least $c$ and their sum of matrices is at most $I_d$. Thus a remaining unchanged original row has residual length at least $1/2$. Choose it and continue. We have $Delta_0>=2^(-q_0)$, while each removed $ln r_i<=-x/256+O(1)$. The gain is at least $q_0(x/256-s/2-O(1))>=g$ for large $x$.
 
-Let $R_0$ index the smallest $r$ weights, breaking ties arbitrarily. Since $abs(I without R_0)>=d-t-r$, choose $J subset.eq I without R_0$ of size $d-t-r$. Keeping just its terms in $Y(w)$ gives
-$ product_(j<=d-t-r) mu_j>=Delta^2 product_(i in J) w_i $
-by the Gram determinant, since deleting rows of norm at most one cannot reduce volume. After division by $product_i z_i$, the indices in $R_0$ contribute $(lambda c)^r$. Each $i in J$ contributes at least $w_i (1+lambda^2 c z_i)/z_i$, which is at least one for unclipped weights and at least $lambda^2 c$ otherwise. The $t$ remaining indices each contribute at least $lambda^2 c$ from the spectral factors. Including the $t$ auxiliary eigenvalue bounds gives
-$ frac(P(z),product_i z_i)>=e^(-2lambda d) Delta^2 (lambda c)^r (lambda^2 c)^(d/T) (lambda^3 c eta)^t. $
-Now $lambda^3 c eta/delta>=1$ for all large $d$. The bonus $delta^(-t)$ in $Delta^2$ therefore pays for all missing rows. This proves a uniform capacity bound of $R^2 exp(-O(d (ln D)/sqrt(D)))$.
+*Simultaneous projections.* Suppose instead $p=ell$. Put $beta=ell/d$. At step $j<q_0$, with current span $V_j$, form
+$ E'_i=E_i inter V_j^perp, quad T_i=P_(E'_i)(L_0), quad P=frac(1,d) sum_i P_(T_i). $
+Since $dim T_i<=ell$ we have $tr P<=ell$. Moreover $tr(P_(L_0)P)>=ell/8-j$: on $L_0$ the projections onto $T_i$ and $E'_i$ agree, and passing from $E_i$ to $E'_i$ loses at most $j$ dimensions.
 
-*Recovering a determinant.* In the coefficient estimate take $q=sqrt(lambda)$ and $G_i=q(H_i+B_i)$. Then $p(z,q z)=P(z)$. The coefficient of $product_i z_i$ in $p(z,z)$ is at most $(1+2q)^d M^2$: it is an integral of the squared determinant, now with each row drawn from a measure on $K_i$ of mass at most $1+2q$. Use a unit mass at $y_i$, plus $q$ times each measure representing $H_i$ and $B_i$. Since $q=1/sqrt(D)$, the coefficient loss $e^(-q d)$ and this mass cost are both absorbed in the claimed bound. #h(1fr) $square$
+Use the sum of the remaining unchanged-row subprobabilities divided by $d$ as a subprobability law for a column $X$. Its second moment is $frac(B_*,d)$, where $0<=B_*<=I_d$ and $tr(I_d-B_*)<=j+epsilon$. Since $P_(L_0) P$ has operator norm at most one, $abs(tr(P_(L_0) P (I_d-B_*)))<=tr(I_d-B_*)$ by diagonalizing the deficit. Thus
+$ EE (X^top P_(L_0) P X)=frac(tr(P_(L_0) P B_*),d)>=(ell/8-2j-epsilon)/d>=beta/16. $
+Call $i$ good for $X$ when $norm(P_(T_i) X)>=sqrt(beta)/32$. In the average over colors the absolute contribution from bad pairs is at most $beta/32$ by $EE norm(P_(L_0) X)^2<=beta$. If every available row were good for at most a fraction $u$ of the colors, Cauchy–Schwarz would bound the good contribution by
+$ sqrt(u EE norm(P_(L_0) X)^2) sqrt(EE frac(1,d) sum_i norm(P_(T_i) X)^2)<=sqrt(u) beta. $
+Thus some row is good for at least a fraction $1/1024$ of all colors. Choose it and repeat. Since $T_i subset.eq V_j^perp$, this gives $Delta_0>=(sqrt(beta)/32)^(q_0)$.
+
+Let $a_i$ count the steps at which color $i$ was good. Then $sum_(i " remaining") a_i>=q_0 d/2048$ eventually, since at most $q_0^2$ incidences were removed. Let $u_j$ be the unit vectors from Gram–Schmidt on the chosen rows. At a good step the distance of $P_(E_i)u_j$ from the span of the earlier projected vectors is at least $sqrt(beta)/32$: the subspace $T_i$ annihilates those earlier projections and projection onto it is only increased in norm by the normalization. Consequently the volume of any fiber of $D_i$ parallel to $V_*$ is at most
+$ kappa_(q_0-a_i) (1+e^(-x))^(q_0-a_i) kappa_(a_i) (frac(96e^(-x/16),sqrt(beta)))^(a_i). $
+Indeed fix the coordinates at nongood steps. The projection of the remaining coordinates into $E_i$ has volume factor at least $(sqrt(beta)/32)^(a_i)$, and the allowed image lies in a ball of radius $3e^(-x/16)$. Integrate over the other coordinates. Since $kappa_(q_0-a_i) kappa_(a_i)<=2^(q_0/2) kappa_(q_0)$, this improves the preceding slicing estimate to
+$ ln Delta_0+F_perp-F >= frac(q_0,2048)(x/16-frac(1,2)ln(d/ell)-O(1)) - frac(q_0,2)(ln(d/q_0)+ln(d/ell))-O(q_0). $
+Here $ln r_i<=ln(1+e^(-x))$ on removed colors. Since $ln(d/ell)<=s$ and $q_0>=p/64$, the lower bound is at least $q_0 (x/32768-(1+1/4096)s-O(1))>=g$ for large $x$. This proves the claim.
+
+*An almost complete determinant.* Apply the simultaneous Steiner argument for the normalizer of Theorem 2‴ in dimension $d-q_0$ to the remaining projected bodies, scaling them first into the unit ball. Lift these projected choices to the original enlarged bodies $D_i$. Adding components in $V_*$ does not change the determinant because the fixed rows span $V_*$. By orthogonal decomposition the full determinant gains the factor $Delta_0$ from the fixed rows, giving absolute determinant at least $exp(F+g)$ after undoing that scaling. Expand the remaining rows multilinearly. For a term with $t$ ball rows let $Delta$ be the volume of the retained rows including the fixed ones. The term has magnitude at most $e^(-t x) Delta$ by Hadamard after projection. Summing the weights $e^(-t x/2)$ over subsets gives at most $(1+e^(-x/2))^d$. Hence some set $I$ of $d-t$ retained rows $y_i in K_i$ satisfies
+$ Delta^2=det((y_i dot y_j)_(i,j in I))>=exp(2F+2g+t x)(1+e^(-x/2))^(-2d). $
+Set $y_i=0$ elsewhere.
+
+*Clipped capacity.* Set $Y(z)=sum_i z_i y_i^top y_i$, $H(z)=sum_i z_i H_i$ and
+$ A=Y(z)+gamma H(z)+gamma B(z). $
+We will lower-bound $frac(det A,product_i z_i)$ for arbitrary positive weights. By common scaling arrange that $w_i=min(z_i,1/gamma)$ sums to $d$ over the non-narrow colors. This is possible by continuity since their number is $d-O(d/x)$. On narrow colors take $w_i=min(z_i,1)$ instead. Thus $sum_i w_i<=2d$, and at most $m_0+gamma d$ weights were clipped.
+
+Fix $0<tau<1$. Let $n$ count the eigenvalues of $A$ below $tau$ and $R_0$ index the $n$ smallest weights $z_i$, breaking ties arbitrarily. For any $J subset.eq I without R_0$ we claim
+$ frac(det A,product_i z_i) >= e^(-3gamma d) Delta^2 (gamma c)^n
+  (product_(i in J) frac(w_i (1+gamma^2 c z_i),z_i))
+  (product_(i in.not (J union R_0)) frac(tau(1+gamma^2 c z_i),z_i)). $
+
+Indeed order eigenvalues decreasingly for this calculation. Use as $a_j$ the eigenvalues of $Y(w)$ through position $abs(J)$ and $tau$ thereafter through $d-n$. Since $A>=Y(w)$, the corresponding eigenvalues of $A$ are at least $max(a_j,gamma xi_j)$, with $xi_j$ the eigenvalues of $B(z)$; the last $n$ are at least $gamma xi_j$. We have $sum a_j<=3d$ and $max(a,b)>=a(1+gamma b)/(1+gamma a)$. Hence
+$ det A>=e^(-3gamma d) (product_(j<=d-n) a_j) (product_(j<=d-n)(1+gamma^2 xi_j)) (product_(j>d-n) gamma xi_j). $
+For the last two products apply the weighted comparison in increasing order, using $ln(gamma u)$ for the smallest $n$ entries and $ln(1+gamma^2 u)$ thereafter. The slopes are nonincreasing even across the break since $1/u>=gamma^2/(1+gamma^2 u)$. Thus replace the eigenvalues in these products by the ordered weights multiplied by $c$. Keeping only the terms from $J$ in $Y(w)$ bounds the product of its largest $abs(J)$ eigenvalues below by $Delta^2 product_(i in J) w_i$, by the Gram determinant and the fact that deleting rows of norm at most one cannot reduce volume. This proves the claim.
+
+The deletion argument does not require the forced colors to remain in $J$. Each factor indexed by $J$ is at least one for an unclipped weight and at least $gamma^2 c$ otherwise. Their total logarithmic loss is at most $(2s-ln c)(m_0+gamma d)$. We control the other factors by two choices of threshold.
+
+- If at least half the weights are below $e^(-x/4)$, take $tau=e^(-x/5)$. Since $d H_i>=eta(I_d-P_(E_i))$, averaging over non-narrow colors with weights $w_i/d$ gives $A>=gamma eta(I_d-E)$ with $0<=E<=I_d$ and $tr E<=d/16$. As $tau/(gamma eta)$ tends to zero, $n<=d/8$ eventually. Take $J$ to consist of the indices in $I without R_0$ with $z_i>=e^(-x/4)$. At least $d/2-n$ small weights in the final product give a logarithmic gain of at least $x/20$ each, paying for $(gamma c)^n$ since $s=10^(-9)x$.
+- Otherwise $U=\{i:z_i>=e^(-x/4)\}$ has at least $d/2$ elements. Take $tau=e^(-x/2)$. Summing the bounds on $H_i$ over $U$ gives
+  $ A>=gamma eta e^(-x/4) (I_d/2-frac(1,d) sum_(i in U) P_(E_i)). $
+  Thus every unit vector in the spectral subspace of $A$ below $tau$ has quadratic form at least $1/4$ in $frac(1,d)sum_i P_(E_i)$ for large $x$. Its projection onto $L_0$ is nonzero, so $n<=ell$ by injectivity. The factor $(gamma c)^n$ costs at most $(s-ln c)ell$ in the logarithm. Take $J=I without R_0$.
+
+In both cases the remaining unpaid factors in the final product number at most $t$ and are at least $tau gamma^2 c>=e^(-x)$, so the bonus $exp(t x)$ in $Delta^2$ covers them. The remaining losses from clipping and the last $n$ eigenvalues total at most
+$ (2s-ln c)(m_0+gamma d)+(s-ln c)ell <= 3s p+O(d e^(-s/2)). $
+Here $-ln c=O(d^(-3))$. If $p>=d gamma$, the bonus $2g$ exceeds $3s p$; otherwise $s p<=s d gamma=O(d e^(-s/2))$. Therefore
+$ ln frac(det A,product_i z_i)>=2 F-O(d e^(-s/2)). $
+Here we used $s gamma+e^(-x/2)=O(e^(-s/2))$.
+
+*Recovering a determinant.* Take $q=sqrt(gamma)$ and $G_i=q(H_i+B_i)$ in the grouped coefficient estimate. The matrix in the capacity is precisely $A$. The coefficient on the left is an integral of a squared determinant: for each row use unit mass at $y_i$, plus $q$ times each measure representing $H_i$ and $B_i$. The resulting measure on $K_i$ has mass at most $1+2q$. Consequently
+$ (1+2q)^d M^2>=e^(-q d) exp(2 F-O(d e^(-s/2))). $
+Since $q=e^(-s/2)=d^(-nu)$, this proves the claim. #h(1fr) $square$
 
 == Conclusion of the sharp lower bound
 
-Use the compact normalization of Proposition 2. All transversals at the maximizing configuration remain nonsingular, and the aggregate second moment is the identity for the original laws. Take, for instance, $a=1/8$ and $C=d^4$. The retained hulls constructed in the first step satisfy precisely the deletion hypothesis of the determinant comparison. For clarity, the radial argument gives the fraction
+Use the compact normalization of Proposition 2. All transversals at the maximizing configuration remain nonsingular, and the aggregate second moment is the identity for the original laws. Recall that $a=1/8$ and $C=d^4$. The retained hulls constructed in the first step satisfy precisely the deletion hypothesis of the determinant comparison. For clarity, the radial argument gives the fraction
 $ frac(M,k! kappa_d product_i r_i) frac(b^k,8e^2 d^2 C H (1+h)^(k+m) (C^2 N)^(d/m)), $
-using $V>=b^k/(2e k!)$. Here $-k ln b=O(sqrt(d)(ln d)^4)$ by Theorem 2′, $ln H=O(sqrt(d)(ln d)^9)$ by the covering estimate, $(k+m)h=O(d/(ln d))$, and $ln N=O(d ln ln d)$ by the binomial bound. Thus all these losses fit within the one in the determinant comparison. The common open ray persists under sufficiently close approximation by a realized normalization, and we undo the invertible map and the positive row rescalings. This proves the sharp form. #h(1fr) $square$
+using $V>=b^k/(2e k!)$. Here $-k ln b=O(sqrt(d)(ln d)^4)$ by Theorem 2′, $ln H=O(sqrt(d)e^(4u_0)(ln d)^3)$ and hence $ln H<=d^(0.51)$ by the covering estimate, and $(k+m)h=O(d e^(-u_0))$. The binomial estimate $ln N=O(d(1+u_0))$ gives $(d/m)ln(C^2 N)=O(d(1+u_0)e^(-u_0))$. Thus all logarithmic losses fit within $O(d^(1-nu))$ since $u_0=2nu ln d$. The common open ray persists under sufficiently close approximation by a realized normalization, and we undo the invertible map and the positive row rescalings. This proves the sharp form. #h(1fr) $square$
 
 = From cones to closed simplices
 
@@ -538,7 +582,7 @@ Choose a single transversal $y_1,dots,y_d$ in the translated coordinates, with $
 Consequently $x mapsto (a_i(x))_i$ is a linear isomorphism onto the coordinate-sum-zero space. Each class $i$ maps into the cone of vectors with nonnegative coordinates outside $i$. These are exactly the tangent cones generated by $e_j-e_i$ for $j!=i$. Pull back the centered coordinate simplex under this isomorphism and restore the translation. Each selected class therefore lies in $p+T_i$ for a single simplex. These cones are intersections of $k$ halfspaces. Their normalized volumes in the original ball are at least $c-k/n-epsilon$. Lemma 6 and the same ball estimate bound their geometric mean by $U_k$. Let $n$ tend to infinity and $epsilon$ to zero. #h(1fr) $square$
 
 By Stirling, $sqrt(k) U_k^(1/k)->sqrt(e/(2pi))$. Together with the sharp lower bound this proves the limit in Theorem 1. In fact $1/(k! kappa_d)$ and $U_k$ differ by a bounded factor, so
-$ ln c_k=frac(k,2) ln frac(e,2pi k) + O(k (ln ln k)/sqrt(ln k)). $
+$ ln c_k=frac(k,2) ln frac(e,2pi k) + O(k^(1-nu)), quad nu=10^(-9)/16. $
 The same rate holds for the worst case over arbitrary Borel probability laws: equal-weight finite lists are a special case. The exact upper comparison with $rho_k$ is proved in Theorem 10.
 
 *A formulation for arbitrary color laws.* In fact, with $T_i$ the labeled tangent cones of a single nondegenerate auxiliary simplex as in Lemma 6,
