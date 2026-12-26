@@ -1,4 +1,4 @@
-#set document(title: "The sharp exponential rate in Pach’s selection theorem")
+#set document(title: "The sharp exponential rate in Pach’s selection theorem", author: "Daniel Berlin")
 #set page(margin: (x: 27mm, y: 23mm), numbering: "1")
 #set text(size: 10.8pt)
 #set par(justify: true, leading: 0.62em)
@@ -6,9 +6,11 @@
 #let EE = $bb(E)$
 #let tr = math.op("tr")
 #let conv = math.op("conv")
-#align(center)[#text(size: 16pt, weight: "bold")[The sharp exponential rate in Pach’s selection theorem]]
+#align(center)[#text(size: 16pt, weight: "bold")[The sharp exponential rate in Pach’s selection theorem]
 
-*Abstract.* For $k+1$ finite point sets in $RR^k$, Pach’s selection constant is the largest universal fraction of each color one can retain so that all rainbow simplices have a point in common. We prove $c_k=(e/(2 pi k))^(k/2) exp(o(k))$. The lower bound holds also for arbitrary Borel probability measures. A capped power of the determinant selects a basis. We translate simplex-shaped replacement sets and compensate the cost of concentrating the translations by a radial volume integral. To handle arbitrary colors we complete a large partial determinant using aggregate isotropy and a rank-sensitive coefficient estimate. For the upper bound we prove that, among simplices, the regular simplex uniquely maximizes both the smallest solid angle and the geometric mean of all vertex solid angles. The product bound persists when all vertex cones are moved to a common apex anywhere in the unit ball, giving $c_k<=rho_k$, the regular vertex angle. We also prove that a spherical simplex of prescribed polar volume has greatest volume when regular. We obtain the minimum-angle comparison in codimension three, in codimension four for $k>=192$, and in every codimension for orthocentric simplices.
+Daniel Berlin]
+
+*Abstract.* For $k+1$ finite point sets in $RR^k$, Pach’s selection constant is the largest universal fraction of each color one can retain so that all rainbow simplices have a point in common. We prove $c_k=(e/(2 pi k))^(k/2) exp(o(k))$. The lower bound holds also for arbitrary Borel probability measures. A capped power of the determinant selects a basis. We translate simplex-shaped replacement sets and compensate the cost of concentrating the translations by a radial volume integral. To handle arbitrary colors we complete a large partial determinant using aggregate isotropy and a rank-sensitive coefficient estimate. For the upper bound we prove that, among simplices, the regular simplex uniquely maximizes both the smallest solid angle and the geometric mean of all vertex solid angles. The product bound persists when all vertex cones are moved to a common apex anywhere in the unit ball, giving $c_k<=rho_k$, the regular vertex angle. We also prove that a spherical simplex of prescribed polar volume has greatest volume when regular. We obtain the minimum-angle comparison in codimension three, in codimension four for $k>=192$, and in every codimension for orthocentric simplices. The proofs are partly formalized in Lean.#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/pach-selection")]
 
 = The selection constant
 
