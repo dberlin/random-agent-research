@@ -21,7 +21,7 @@ roots = [
   "PrismModel", "PrismRecover", "PrismCover", "PrismDegree", "PrismConnect",
   "PrismMarks", "PrismPrice", "PrismFamilies", "PrismReversal",
   "BatchMasks", "TableAssembly", "BinaryTable", "LookupBudget", "PermuteSelector",
-  "IntervalTable", "MonotoneLookup", "ReferenceSelector", "TypicalOrder",
+  "IntervalTable", "MonotoneLookup", "ReferenceSelector", "TypicalOrder", "ReferenceLists",
   "MachineLang", "Steps", "MaskProg", "LabelProg", "AuxProg", "GraphProg",
   "VerifyProg", "OrderedProg", "Enumerate", "EdgeProg", "OutputProg", "Execution",
   "Tape", "Ports", "TapeVerifier", "BitCost", "TMBase", "TMSweep", "TMSigned",
