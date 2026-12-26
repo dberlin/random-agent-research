@@ -11,6 +11,7 @@ public import PachFiber
 public import PachGrouped
 public import PachMajorization
 public import PachSlope
+public import PachIteration
 public import PachBasis
 public import PachWeakRows
 public import PachRate
