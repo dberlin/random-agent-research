@@ -75,5 +75,5 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "SlotSeed", "SlotSecond", "SlotRadius", "SlotScale", "SlotShape", "SlotBudget",
   "SlotFine", "SlotPrecision", "SlotEmbed", "SlotApprox", "SlotHalf", "SlotIteration", "SlotWidth",
   "SlotWindow", "SharedPool", "SharedPoolGeneral", "FilterLower", "ProductLawConverse",
-  "ProductLawForward"]
+  "ProductLawForward", "TailFilters"]
 leanOptions = { warningAsError = true }
