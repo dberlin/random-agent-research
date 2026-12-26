@@ -47,17 +47,17 @@
    (and $1$ for $k = 1$). The upper bound is realized by an explicit five-line integer polynomial with exact sign margin at least $1$ on all of ${0,1}^k$; the matching lower bound is witnessed by middle-layer parity on $t = floor(k\/2)$ paired coordinates.
 2. *Universal Even-$k$ Weak-$PTF$ + $F2$-Tie Theorem (Theorem 2).* For every even $k = 2t >= 4$, every monotone or unate function $f : {0,1}^(2t) -> {0,1}$ admits a degree-$(t-1)$ real weak-$PTF$ $Q^*$ whose tie set $T = {y : Q^*(y) = 0}$ is contained in the middle layer $S_t = {y : |y| = t}$, together with an $F2$-polynomial $R$ of degree at most $t-1$ such that $R(y) equiv f(y) space (mod 2)$ for all $y in T$. The proof combines Goldman–Tucker LP strict complementarity with a one-line *Antipodal-Pair Cancellation Identity* valid over every commutative ring, which simultaneously forces antipodal symmetry of $T$ over $RR$ and degree-$(t-1)$ representability of $f|_T$ over $F2$.
 3. *Deterministic All-$k$ Unate $NC^0_k$-Avoid (Theorem 3).* Let $D(r, d) = sum_(j=0)^d binom(r, j)$. For every constant $k >= 3$, deterministic $poly(M)$-time Range Avoidance succeeds on *all* unate $NC^0_k$ maps $F : {0,1}^r -> {0,1}^M$ whenever $k = 2t + 1 >= 3$ is odd and $M >= D(r, t) + 1 = O(r^((k-1)\/2))$, or $k = 2t >= 4$ is even and $M >= 2 D(r, t-1) + 1 = O(r^(k\/2 - 1))$ (with a sharp bound $M = r + 1$ at $k = 4$).
-4. *Log-Free Pure-Gaussian-Elimination General $NC^0_4$-Avoid (Theorem 4).* Dropping *all* unateness assumptions, across all 222 NPN equivalence classes of 4-ary Boolean functions (all 65,536 functions), 215/222 classes ($B_1$) admit an exact real degree-$<= 2$ zero-set polynomial and all 7/222 remaining classes ($B_2$) admit a strict degree-$<= 2$ $PTF$. A single unified kernel-avoidance pass over $QQ$ solves *general* $NC^0_4$-Avoid deterministically at $M = D(r, 2) + 1 = 1/2 r^2 + 1/2 r + 2$, removing *all* polylogarithmic factors from KPI25/GLY26's $tilde(O)(r^2)$ using pure Gaussian elimination alone (no SDP or spectral refutation).
+4. *Pure-Gaussian-Elimination General $NC^0_4$-Avoid (Theorem 4).* Dropping *all* unateness assumptions, across all 222 NPN equivalence classes of 4-ary Boolean functions (all 65,536 functions), 215/222 classes ($B_1$) admit an exact real degree-$<= 2$ zero-set polynomial and all 7/222 remaining classes ($B_2$) admit a strict degree-$<= 2$ $PTF$. A single unified kernel-avoidance pass over $QQ$ solves *general* $NC^0_4$-Avoid deterministically at $M = D(r, 2) + 1 = 1/2 r^2 + 1/2 r + 2$. While this quadratic stretch does not improve on Guruswami–Lyu–Yuan's $O(r^(3\/2) log r)$ bound (Theorem 5 of `arXiv:2507.22265`), it replaces spectral refutation with a 10-line pure Gaussian elimination algorithm without $log$ factors.
 5. *All-Mixed Symmetric $NC^0_k$-Avoid (Theorem 5).* Every symmetric $k$-ary Boolean function admits an exact integer zero-set polynomial of degree at most $ceil(k\/2)$ via its minority-weight product. Pure Gaussian elimination solves *all-mixed* symmetric $NC^0_k$-Avoid deterministically at $M = D(r, ceil(k\/2)) + 1$ (log-free at $O(r^(k\/2))$ for every even $k$).
-6. *Exact Almost-Unate $PTF$ Degree and Avoid (Theorem 6).* For all $k >= 2$ and $0 <= b <= k$, $max_(f in AlmostUnate(k, b)) deg_PTF (f) = floor((k+b)\/2)$, and for $0 <= b <= k - 1$, deterministic $poly(M)$-time $(k, b)$-Almost-Unate $NC^0_k$-Avoid succeeds at $M = O(r^(ceil((k+b)\/2) - 1))$ — in particular, $b = 1$ still beats $r^(k\/2)$ for every odd $k >= 3$.
+6. *Exact Almost-Unate $PTF$ Degree and Avoid (Theorem 6).* For all $k >= 2$ and $0 <= b <= k$, let $AlmostUnate(k, b)$ denote $k$-ary Boolean functions that are unate (with consistent polarity across all slices) in at least $k - b$ coordinates; then $max_(f in AlmostUnate(k, b)) deg_PTF (f) = floor((k+b)\/2)$. Moreover, for all $k >= 3$ and $0 <= b <= k - 1$, deterministic $poly(M)$-time $(k, b)$-Almost-Unate $NC^0_k$-Avoid succeeds at $M = O(r^(ceil((k+b)\/2) - 1))$ — in particular, $b = 1$ still achieves $O(r^((k-1)\/2))$ (saving a $log r$ factor over GLY25 without spectral refutation) for every odd $k >= 3$.
 
-The core algebraic and algorithmic theorems — including the explicit integer $PTF$ construction for all $k >= 2$, the Antipodal-Pair Cancellation Identity over arbitrary commutative rings, the full $F2$-degree-$(t-1)$ representation theorem on $S_t$ for all $t >= 2$, the soundness of both odd-$k$ and even-$k$ unate kernel-avoidance algorithms, the Unified Zero-Set + Strict-$PTF$ Kernel Avoid soundness theorem covering Theorems 4 and 5, and the symmetric minority-weight zero-set polynomial theorem — are machine-checked in Lean 4.36 with zero `sorry` and zero custom axioms.
+A partial Lean 4.36 formalization (`UnateAvoid.lean`, 13 theorems, zero `sorry` and zero custom axioms) machine-checks the core algebraic identities and soundness kernels — including the explicit integer $PTF$ construction for all $k >= 2$, the Antipodal-Pair Cancellation Identity over arbitrary commutative rings, the $F2$-degree-$(t-1)$ representation theorem on $S_t$ for all $t >= 2$, the symmetric minority-weight zero-set polynomial, and the soundness lemmas for odd-$k$, even-$k$, and unified zero-set/$PTF$ kernel avoidance (taking kernel/tie data as hypotheses; it does not formalize LP/Gaussian-elimination existence, the sharp $k = 4$ proof, the $215 + 7$ NPN classification, or Theorem 6).
 
 = Introduction and Main Results
 
 In the _Range Avoidance_ problem ($Avoid$), we are given a circuit $F : {0,1}^r -> {0,1}^M$ with stretch $M > r$ and asked to output a string $z in {0,1}^M$ outside the image of $F$. Introduced by Kleinberg, Korten, Mitropolsky, and Papadimitriou \[1\] and Korten \[2\], $Avoid$ captures explicit constructions in complexity theory, combinatorics, and proof complexity. A central benchmark is $NC^0_k$-$Avoid$, where each output bit $F_j : {0,1}^r -> {0,1}$ is a $k$-junta depending on at most $k$ input variables.
 
-A line of work by Ren, Santhanam, and Wang \[3\], Guruswami, Lyu, and Wang \[4\], Korten, Pitassi, and Impagliazzo \[5\], and Guruswami, Lyu, and Yuan \[6\] has progressively lowered the stretch $M$ required for deterministic polynomial-time $NC^0_k$-$Avoid$. In particular, Korten–Pitassi–Impagliazzo (FOCS 2025) \[5\] and Guruswami–Lyu–Yuan (SODA 2026) \[6\] achieve deterministic polynomial-time avoidance for *general* (non-unate) $NC^0_k$ maps at stretch $M = tilde(O)(r^(k\/2))$ (matching the natural algebraic barrier of degree-$ceil(k\/2)$ polynomials, or degree-$k\/2$ for even $k$). For restricted local predicates — such as monotone, unate, or symmetric $NC^0_k$ maps — a natural question is how much further the stretch exponent can be reduced by exploiting monotonicity and unateness (cf. \[7, 8\]).
+A line of work by Ren, Santhanam, and Wang \[3\], Guruswami, Lyu, and Wang \[4\], Korten, Pitassi, and Impagliazzo \[5\], and Guruswami, Lyu, and Yuan \[6\] has progressively lowered the stretch $M$ required for deterministic polynomial-time $NC^0_k$-$Avoid$. In particular, Korten–Pitassi–Impagliazzo (FOCS 2025) \[5\] achieve deterministic polynomial-time avoidance for *general* (non-unate) $NC^0_k$ maps at stretch $M = tilde(O)(r^(k\/2))$, and Guruswami–Lyu–Yuan (Theorem 5 of `arXiv:2507.22265`, hereafter GLY25) \[6\] improve this via spectral refutation to $M = O_k(r^((k-1)\/2) log r)$ for all $k >= 3$. For restricted local predicates — such as monotone, unate, or symmetric $NC^0_k$ maps — a natural question is how much further the stretch exponent and algorithmic complexity can be improved by exploiting monotonicity and unateness (cf. \[7, 8\]).
 
 In this paper we resolve this question across *all* constant arities $k >= 3$ for the entire class of *unate* $NC^0_k$ maps (where each output gate $F_j$ is monotone in each of its $k$ inputs after an arbitrary gate-specific polarity flip). Our approach rests on two exact algebraic characterizations of monotone and unate $k$-juntas — one for strict polynomial threshold functions ($PTF$s) and a deeper one for weak $PTF$s paired with $F2$-tie polynomials at even arities — coupled with a kernel-sign / RREF-$F2$ avoidance algorithm.
 
@@ -98,25 +98,29 @@ _Moreover, at $k = 4$, a refined rank-$(D+1)$ analysis sharpens the threshold to
 
 Beyond unateness, our kernel-avoidance framework extends to three broad *non-unate* circuit classes, yielding log-free pure-Gaussian-elimination algorithms for general $NC^0_4$ and all-mixed symmetric $NC^0_k$, as well as an exact smooth trade-off for almost-unate $NC^0_k$.
 
-*Theorem 4 (Log-Free Pure-Gaussian-Elimination General $NC^0_4$-Avoid).*
+*Theorem 4 (Pure-Gaussian-Elimination General $NC^0_4$-Avoid).*
 _Across all 222 NPN equivalence classes of 4-ary Boolean functions (all $2^16 = 65,536$ functions, with zero unateness assumption):_
 - _215/222 classes ($B_1$) admit an exact real degree-$<= 2$ zero-set polynomial $P_j in V_(<= 2)(QQ)$ satisfying $f_j(y) = b_j <=> P_j(y) = 0$ for some $b_j in {0,1}$;_
 - _all 7/222 remaining classes ($B_2$: `0x017f`, `0x01bf`, `0x01ef`, `0x01fe`, `0x07f1`, `0x07f2`, `0x07f8`) admit a strict degree-$<= 2$ $PTF$ $Q_j in V_(<= 2)(QQ)$._
 _Consequently, given any general $NC^0_4$ circuit $C : {0,1}^r -> {0,1}^M$ with_
 $ M >= D(r, 2) + 1 = 1/2 r^2 + 1/2 r + 2, $
-_a single deterministic pure-Gaussian-elimination pass over $QQ$ solves $Avoid$ in $poly(M)$ time, removing all polylogarithmic factors from KPI25/GLY26's $tilde(O)(r^2)$ without SDP or spectral refutation._
+_a single deterministic pure-Gaussian-elimination pass over $QQ$ solves $Avoid$ in $poly(M)$ time without $log$ factors, SDP, or spectral refutation (matching KPI25's $r^2$ exponent without polylogarithmic factors, though not improving on GLY25's $O(r^(3\/2) log r)$ stretch)._
 
 *Theorem 5 (All-Mixed Symmetric $NC^0_k$-Avoid at $M = D(r, ceil(k\/2)) + 1$).*
 _Every symmetric $k$-ary Boolean function $f(y) = g(|y|)$ has a minority output set $W_b = {w in {0, dots, k} : g(w) = b}$ of size $|W_b| <= ceil(k\/2)$, so $P(y) = product_(w in W_b) (sum_(i=1)^k y_i - w)$ (reduced via $y_i^2 = y_i$) is an exact real zero-set polynomial of degree at most $ceil(k\/2)$. Pure Gaussian elimination solves all-mixed symmetric $NC^0_k$-$Avoid$ deterministically in $poly(M)$ time at $M = D(r, ceil(k\/2)) + 1$ (log-free at $O(r^(k\/2))$ for all even $k$)._
 
 *Theorem 6 (Exact Almost-Unate $PTF$ Degree and Avoid).*
-_Let $AlmostUnate(k, b)$ denote the class of $k$-ary Boolean functions that are unate in at least $k - b$ coordinates (allowing up to $b$ non-unate coordinates). Then:_
+_Let $AlmostUnate(k, b)$ denote the class of $k$-ary Boolean functions that are unate (with consistent polarity across all assignments to the remaining $b$ coordinates) in at least $k - b$ coordinates. Then:_
 1. _For all $k >= 2$ and $0 <= b <= k$, $max_(f in AlmostUnate(k, b)) deg_PTF (f) = floor((k + b)\/2)$._
-2. _For all $k >= 3$ and $0 <= b <= k - 1$, deterministic $poly(M)$-time $(k, b)$-Almost-Unate $NC^0_k$-$Avoid$ holds at $M = O(r^(ceil((k + b)\/2) - 1))$. In particular, $b = 1$ still beats $r^(k\/2)$ for all odd $k >= 3$._
+2. _For all $k >= 3$ and $0 <= b <= k - 1$, deterministic $poly(M)$-time $(k, b)$-Almost-Unate $NC^0_k$-$Avoid$ holds at $M = O(r^(ceil((k + b)\/2) - 1))$. In particular, $b = 1$ achieves $O(r^((k-1)\/2))$ (saving a $log r$ factor over GLY25 via pure Gaussian elimination) for all odd $k >= 3$._
 
 == Comparison with Prior Work
 
-Table 1 places Theorems 3–6 in context alongside prior deterministic $NC^0_k$-$Avoid$ algorithms. Note both the unate improvements (Theorem 3, beating $r^(k\/2)$ by $r^(1\/2)$ for odd $k$ and by a full factor of $r$ for even $k$) and the non-unate breakthroughs: Theorem 4 matches the $r^2$ exponent of KPI25/GLY26 on *general* $NC^0_4$ while eliminating all polylogarithmic factors and replacing SDP/spectral machinery with pure Gaussian elimination; Theorem 5 gives log-free $O(r^(k\/2))$ avoidance for all even-$k$ all-mixed symmetric $NC^0_k$; and Theorem 6 interpolates smoothly between unate ($b=0$) and general ($b=k$) circuits.
+Table 1 places Theorems 3–6 in context alongside prior deterministic $NC^0_k$-$Avoid$ algorithms, including Guruswami–Lyu–Yuan Theorem 5 (`arXiv:2507.22265`, GLY25) \[6\], which achieves $M = O_k(r^((k-1)\/2) log r)$ for general $NC^0_k$ via spectral refutation. Compared directly against GLY25's $O_k(r^((k-1)\/2) log r)$:
+- For *odd $k$*, Theorem 3 ($M = D(r, (k-1)\/2) + 1 = O(r^((k-1)\/2))$) saves a $log r$ factor and replaces spectral refutation with pure Gaussian elimination.
+- For *even $k$*, Theorem 3 ($M = 2 D(r, k\/2 - 1) + 1 = O(r^(k\/2 - 1))$, sharpened to $M = r + 1$ at $k = 4$) saves a full half power $r^(1\/2)$ as well as the $log r$ factor.
+- For *general $k = 4$*, Theorem 4's quadratic bound ($M = 1/2 r^2 + 1/2 r + 2$) is *not* a stretch improvement over GLY25's $O(r^(3\/2) log r)$; its value is replacing spectral refutation with a 10-line pure Gaussian elimination algorithm without $log$ factors.
+- Theorem 5 gives a log-free pure-Gaussian-elimination algorithm for all-mixed symmetric $NC^0_k$ at $M = D(r, ceil(k\/2)) + 1$, and Theorem 6 interpolates smoothly between unate ($b = 0$) and general ($b = k$) circuits.
 
 #align(center)[
 #table(
@@ -126,23 +130,23 @@ Table 1 places Theorems 3–6 in context alongside prior deterministic $NC^0_k$-
   [*Reference*], [*Circuit class*], [*Arity $k$*], [*Stretch $M(r)$*], [*Method*],
   [GLW22 \[4\]], [General $NC^0_k$], [$k >= 3$], [$tilde(O)(r^(k - 1))$], [Linear/polynomial systems],
   [KPI25 \[5\]], [General $NC^0_k$], [$k >= 3$], [$tilde(O)(r^(k\/2))$], [Algebraic / bilinear Avoid],
-  [GLY26 \[6\]], [General $NC^0_k$], [$k >= 3$], [$tilde(O)(r^(k\/2))$], [Sum-of-squares / spectral],
+  [GLY25 \[6\]], [General $NC^0_k$], [$k >= 3$], [$O_k(r^((k-1)\/2) log r)$], [Spectral refutation (Thm. 5)],
   [GS26 / KS25 \[7, 8\]], [Monotone / structured $NC^0_k$], [Small / special $k$], [Case-specific bounds], [Combinatorial / hypergraph],
   [*Theorem 3 (odd $k$)*], [*All Unate $NC^0_k$*], [*Odd $k = 2t+1 >= 3$*], [*$D(r, t) + 1 = O(r^((k-1)\/2))$*], [*Explicit deg-$t$ strict $PTF$ kernel*],
   [*Theorem 3 (even $k$)*], [*All Unate $NC^0_k$*], [*Even $k = 2t >= 4$*], [*$2 D(r, t-1) + 1 = O(r^(k\/2 - 1))$*], [*Weak-$PTF$ + $F2$-tie RREF kernel*],
-  [*Theorem 3 ($k = 4$)*], [*All Unate $NC^0_4$*], [*$k = 4$*], [*$r + 1$ (sharp)*], [*Linear weak-$PTF$ + rank-$(r+1)$ tie*],
+  [*Theorem 3 ($k = 4$)*], [*All Unate $NC^0_4$*], [*$k = 4$*], [*$r + 1$ (sharp)*], [*Linear weak-$PTF$ + affine-hull cuts*],
   [*Theorem 4*], [*General $NC^0_4$ (no unateness)*], [*$k = 4$*], [*$1/2 r^2 + 1/2 r + 2$ (log-free)*], [*Unified zero-set + $PTF$ kernel*],
   [*Theorem 5*], [*All-Mixed Symmetric $NC^0_k$*], [*All $k >= 2$*], [*$D(r, ceil(k\/2)) + 1$*], [*Minority zero-set kernel*],
   [*Theorem 6*], [*$(k, b)$-Almost-Unate $NC^0_k$*], [*$k >= 3, 0 <= b < k$*], [*$O(r^(ceil((k+b)\/2) - 1))$*], [*Restricted strict/weak $PTF$*],
 )
 ]
 
-For concrete small arities, Theorem 3 gives deterministic polynomial-time avoidance for all unate $NC^0_k$ maps at:
-- $k = 3$: $M = r + 2$ ($O(r)$ vs. $tilde(O)(r^(3\/2))$);
-- $k = 4$: $M = 2r + 3$ (and sharp $M = r + 1$) ($O(r)$ vs. $tilde(O)(r^2)$);
-- $k = 5$: $M = binom(r, 2) + r + 2 = O(r^2)$ (vs. $tilde(O)(r^(5\/2))$);
-- $k = 6$: $M = 2(binom(r, 2) + r + 1) + 1 = O(r^2)$ (vs. $tilde(O)(r^3)$);
-- $k = 7$: $M = binom(r, 3) + binom(r, 2) + r + 2 = O(r^3)$ (vs. $tilde(O)(r^(7\/2))$).
+For concrete small arities, Theorem 3 gives deterministic polynomial-time avoidance for all unate $NC^0_k$ maps (compared against GLY25's $O_k(r^((k-1)\/2) log r)$) at:
+- $k = 3$: $M = r + 2$ ($O(r)$ vs. $O(r log r)$);
+- $k = 4$: $M = 2r + 3$ and sharp $M = r + 1$ ($O(r)$ vs. $O(r^(3\/2) log r)$);
+- $k = 5$: $M = binom(r, 2) + r + 2 = O(r^2)$ (vs. $O(r^2 log r)$);
+- $k = 6$: $M = 2(binom(r, 2) + r + 1) + 1 = O(r^2)$ (vs. $O(r^(5\/2) log r)$);
+- $k = 7$: $M = binom(r, 3) + binom(r, 2) + r + 2 = O(r^3)$ (vs. $O(r^3 log r)$).
 
 = Preliminaries
 
@@ -361,24 +365,68 @@ Now suppose for contradiction that $F(x) = z$ for some $x in {0,1}^r$.
 
 For runtime: computing $(Q_j, R_j)$ takes $O_k(1)$ time per coordinate (total $O_k(M)$), with $Q_j$ having rational entries of $O_k(1)$ bit-length. Exact $RREF$ of $A_Q$ over $QQ$ and Gaussian elimination on $A_R$ over $F2$ both run in deterministic $poly(M)$ time (since $D < M$ and $q <= M$). $qed$
 
-== Remark: The Sharp $k = 4$ Threshold $M = r + 1$
+== Sharp $k = 4$ Threshold $M = r + 1$ via Iterative Affine-Hull Cuts
 
-At $k = 4$ ($t = 2$), $D(r, 1) = r + 1$, so the general bound of Theorem 3 gives $M = 2(r + 1) + 1 = 2r + 3$. However, at $k = 4$ the degree-$(t-1) = 1$ polynomials $Q_j$ and $R_j$ are *affine linear* functions of $x_1, dots, x_r$. By inspection of the 168 monotone 4-juntas (all of which have either a strict linear $PTF$ or a weak linear $PTF$ whose tie set is a single antipodal pair or a 2-cube on which $R_j$ is a single variable or constant), one can tighten the stretch all the way to the information-theoretic minimum $M = r + 1$: either $A_Q$ has a kernel vector supported on strict-$PTF$ coordinates (where Algorithm 1 succeeds immediately at $M = r + 1$), or the linear parts of $Q_j$ and $R_j$ share a rank-$(r+1)$ structure permitting direct $F2$-tie elimination without losing a factor of $2$ in $M$. For all higher even arities $k = 2t >= 6$, the universal bound $M = 2 D(r, t-1) + 1 = O(r^(t-1))$ already achieves the full-power-of-$r$ improvement over $r^(k\/2) = r^t$.
+At $k = 4$ ($t = 2$), $D(r, 1) = r + 1$, so Algorithm 2 gives $M = 2(r + 1) + 1 = 2r + 3$. Notice that a naive kernel argument at $M = r + 1 = D(r, 1)$ does not suffice (for instance, $x_1 x_2 or x_3 x_4$ forces all six weight-2 ties, and $M = r + 1$ columns in $V_(<= 1)$ need not have a nontrivial affine kernel). Nevertheless, we can tighten the threshold all the way to the information-theoretic minimum $M = r + 1$ by maintaining a rational affine subspace of surviving inputs and buying one extra dimension cut from the tie geometry at every step.
 
-= Proof of Theorem 4: Log-Free General $NC^0_4$-Avoid via Pure Gaussian Elimination
+*Proof of the Sharp $M = r + 1$ Bound at $k = 4$.*
+For each gate $i in [M]$, apply Theorem 2 (with $t = 2$) to obtain an affine linear weak-$PTF$ $Q_i(x) = ell_i(x) + alpha_i in V_(<= 1)(QQ)$ whose tie set $T_i = {y in {0,1}^4 : Q_i(y) = 0}$ is contained in the middle layer $S_2$ (after $i$'s unate polarity flip). We maintain a rational affine subspace $H subset.eq QQ^r$ containing all surviving inputs $x in {0,1}^r$ consistent with the outputs assigned so far, together with the set $U subset.eq [M]$ of unassigned output coordinates, preserving the strict invariant
+$ |U| > dim H. $
+Initially $H = QQ^r$ ($dim H = r$) and $U = [M]$ ($|U| = M >= r + 1 > r$). In each iteration:
+1. Restrict the linear parts ${ell_i|_H : i in U}$ to the direction space $V_H$ of $H$ (of dimension $dim H$). Since $|U| > dim H$, there exists a *minimal* (inclusion-minimal support) nontrivial linear dependence $sum_(i in S) c_i ell_i|_H = 0$ over $QQ$ with $S subset.eq U$, $s := |S| >= 1$, and $c_i != 0$ for all $i in S$.
+2. Because $sum_(i in S) c_i Q_i(x)$ is constant on $H$, let $gamma in QQ$ denote this constant value, and negate $c$ if necessary so that $gamma <= 0$.
+3. *Case A ($gamma < 0$):* Assign $z_i := bb(1)[c_i > 0]$ for all $i in S$ and assign the remaining bits arbitrarily. Any surviving $x in H inter {0,1}^r$ satisfies $c_i Q_i(x) >= 0$ for every $i in S$, giving $0 <= sum_(i in S) c_i Q_i(x) = gamma < 0$, a contradiction. Thus $z in.not "Im"(F)$ and we terminate.
+4. *Case B ($gamma = 0$):* For *either* global orientation $plus.minus c$, assigning $z_i := bb(1)[plus.minus c_i > 0]$ for $i in S$ yields $0 <= sum_(i in S) (plus.minus c_i) Q_i(x) = 0$ for every surviving $x in H inter {0,1}^r$, forcing $Q_i(x) = 0$ for all $i in S$. Since $S$ is a *minimal* linear dependence of ${ell_i|_H}$, any $s - 1$ of the functionals ${ell_i|_H : i in S}$ are linearly independent on $V_H$, so the forced tie subspace
+   $ H' := H inter inter.big_(i in S) {x : Q_i(x) = 0} $
+   satisfies $dim H' = dim H - (s - 1)$. (If $H' = emptyset$, no input survives and we terminate.)
+5. Pick any participating gate $i_0 in S$ (if $f_(i_0)$ is constant, then $T_(i_0) = emptyset$ and no input survives, so we terminate). Otherwise $Q_(i_0)$ is nonconstant on ${0,1}^4$, so the coordinate projection $pi(H') subset.eq QQ^4$ of $H'$ onto gate $i_0$'s four (polarity-flipped) variables lies inside the proper hyperplane ${Q_(i_0) = 0} subset.neq QQ^4$ and therefore has dimension $j := dim pi(H') <= 3$. Let $P := pi(H') inter T_(i_0) subset.eq S_2$ be the set of tied Boolean patterns of gate $i_0$ lying in $pi(H')$. We claim:
+   $ |P| <= cases(1 & "if" j = 0, 2 & "if" j = 1, 4 & "if" j = 2, 6 & "if" j = 3.) $
+   Indeed, for $j <= 2$, projecting $pi(H')$ onto $j$ free coordinates embeds $pi(H') inter {0,1}^4$ injectively into ${0,1}^j$ (size at most $2^j$), while for $j = 3$, $P subset.eq S_2$ and $|S_2| = binom(4, 2) = 6$.
+6. Partition $P = P_0 union.sq P_1$ according to $f_(i_0)(y) in {0, 1}$, and choose the global orientation $plus.minus c$ so that $z_(i_0) := bb(1)[plus.minus c_(i_0) > 0]$ is the *minority label* of $f_(i_0)$ on $P$; hence $|P_(z_(i_0))| <= floor(|P|\/2) <= j$ (specifically, $0, 1, 2, 3$ for $j = 0, 1, 2, 3$ respectively). Assign $z_i := bb(1)[plus.minus c_i > 0]$ for all $i in S$ and remove $S$ from $U$.
+   - If $P_(z_(i_0)) = emptyset$ (which is forced whenever $j = 0$), no $x in H' inter {0,1}^r$ survives; assigning the remaining bits arbitrarily produces $z in.not "Im"(F)$ and we terminate.
+   - Otherwise, $P_(z_(i_0))$ consists of at most $j$ points, so its affine hull $K := "aff"(P_(z_(i_0))) subset.neq pi(H')$ has dimension at most $|P_(z_(i_0))| - 1 <= j - 1$, buying *one further cut*: pulling back $K$ gives $H'' := H' inter pi^(-1)(K)$ with
+     $ dim H'' <= dim H' - 1 = dim H - (s - 1) - 1 = dim H - s. $
+   Thus $s$ output assignments cost at least $s$ dimensions, preserving $|U without S| = |U| - s > dim H - s >= dim H''$.
+
+Since $dim H$ strictly decreases by at least $s >= 1$ in every step, the algorithm terminates in at most $r + 1$ iterations (each using rational linear algebra on $O(M)$ vectors) with a valid witness $z in.not "Im"(F)$. For all higher even arities $k = 2t >= 6$, the universal bound $M = 2 D(r, t-1) + 1 = O(r^(t-1))$ already achieves the full half-power improvement over GLY25's $O_k(r^(t - 1\/2) log r)$. $qed$
+
+= Proof of Theorem 4: Pure-Gaussian-Elimination General $NC^0_4$-Avoid
 
 We now drop all unateness assumptions and show that *every* general $NC^0_4$ circuit $C : {0,1}^r -> {0,1}^M$ with $M >= D(r, 2) + 1 = 1/2 r^2 + 1/2 r + 2$ can be avoided deterministically in $poly(M)$ time using a single rational Gaussian elimination.
 
-== The 215 + 7 Exact NPN Dichotomy for All 4-Ary Boolean Functions
+== Complete Proof of the $215 + 7$ NPN Dichotomy for All 4-Ary Boolean Functions
 
-Two $k$-ary Boolean functions are *NPN-equivalent* if one can be obtained from the other by permuting input variables, negating input variables ($y_i |-> 1 - y_i$), and/or negating the output ($f |-> 1 - f$). Both exact real zero-set degree and strict $PTF$ degree are invariant under NPN equivalence: input permutations and input negations are invertible affine maps preserving total degree, while output negation simply flips the target bit $b_j |-> 1 - b_j$ for zero-set polynomials and negates $Q_j |-> -Q_j$ for strict $PTF$s.
+Two $k$-ary Boolean functions are *NPN-equivalent* if one can be obtained from the other by permuting input variables, negating input variables ($y_i |-> 1 - y_i$), and/or negating the output ($f |-> 1 - f$). Both exact real zero-set degree and strict $PTF$ degree are invariant under NPN equivalence: input permutations and input negations are invertible affine maps preserving total degree, while output negation flips the target bit $b_j |-> 1 - b_j$ for zero-set polynomials and negates $Q_j |-> -Q_j$ for strict $PTF$s.
 
-All $2^16 = 65,536$ Boolean functions on 4 variables partition into exactly 222 NPN equivalence classes. Exhaustive exact algebraic certification across all 222 canonical NPN representatives establishes the following complete degree-$<= 2$ dichotomy:
-- *Class $B_1$ (215/222 NPN classes):* Each representative $f_j$ admits an exact real (in fact rational) multilinear zero-set polynomial $P_j in V_(<= 2)(QQ)$ and a target bit $b_j in {0,1}$ such that
+All $2^16 = 65,536$ Boolean functions on 4 variables partition into 222 NPN equivalence classes. We give a complete algebraic proof of the $215 + 7$ degree-$<= 2$ dichotomy:
+- *Class $B_1$ (215/222 NPN classes):* Each representative $f_j$ admits an exact rational multilinear zero-set polynomial $P_j in V_(<= 2)(QQ)$ and a target bit $b_j in {0,1}$ such that
   $ f_j(y) = b_j quad <==> quad P_j(y) = 0 quad forall y in {0,1}^4. $
 - *Class $B_2$ (7/222 remaining NPN classes):* The 7 classes failing to admit a degree-$<= 2$ exact zero-set polynomial have canonical 16-bit truth tables
   `0x017f`, `0x01bf`, `0x01ef`, `0x01fe`, `0x07f1`, `0x07f2`, `0x07f8`,
-  and *every one* of these 7 classes admits a strict degree-$<= 2$ rational $PTF$ $Q_j in V_(<= 2)(QQ)$ satisfying $f_j(y) = 1 => Q_j(y) > 0$ and $f_j(y) = 0 => Q_j(y) < 0$ on all of ${0,1}^4$.
+  and *every one* of these 7 classes admits an explicit integer strict degree-$<= 2$ $PTF$ $Q_j in V_(<= 2)(ZZ)$ with exact margin $>= 1$ on all of ${0,1}^4$.
+
+_Proof of the $215 + 7$ Classification._
+On ${0,1}^4$, $dim V_(<= 2)(QQ) = D(4, 2) = 1 + 4 + 6 = 11$, so its orthogonal complement $V_2^perp subset.eq QQ^16$ has dimension $5$ and is spanned by the five Fourier characters of degree at least $3$: $V_2^perp = {chi_1234 dot L : L "affine linear on" {-1, +1}^4}$, where $chi_1234 (y) = (-1)^(|y|)$. Because $QQ$ is infinite, a subset $S subset.eq {0,1}^4$ admits an exact zero-set polynomial in $V_(<= 2)(QQ)$ (a generic combination of polynomials vanishing on $S$) if and only if no point $z in.not S$ is forced to zero by all $P in V_(<= 2)(QQ)$ vanishing on $S$ — equivalently, there is *no* $z in.not S$ and nonzero $v in V_2^perp$ with $supp(v) subset.eq S union {z}$ and $v(z) != 0$.
+
+Now determine the possible support sizes of nonzero $v = chi_1234 dot L in V_2^perp$. Since $supp(v) = {y in {0,1}^4 : L(y) != 0}$, we count the zeros of a nonzero affine linear function $L(y) = a_0 + sum_(i=1)^4 a_i y_i$ on ${0,1}^4$:
+- If $L$ depends on 1 variable, it has $8$ zeros (a 3-cube $y_i = c$).
+- If $L$ depends on 2 variables, it has either $8$ zeros ($y_i = y_j$ or $y_i = 1 - y_j$) or $4$ zeros.
+- If $L$ depends on 3 variables, for each of the 2 values of the fourth variable a 3-variable linear equation has at most $3$ Boolean solutions, giving at most $6$ zeros.
+- If $L$ depends on 4 variables, flipping input polarities so $a_i > 0$ makes ${L = 0} inter {0,1}^4$ an antichain in ${0,1}^4$, which has size at most $binom(4, 2) = 6$ by Sperner's theorem.
+
+Consequently, *every* nonzero $v in V_2^perp$ has $|supp(v)| in {8} union {10, 11, dots, 16}$ (no support has size $<= 7$ or size $9$), and the *only* supports of size $8$ are the complements of 8-point linear hyperplanes, which form exactly two NPN orbits: *Type I (3-cubes)* $U = {y : y_i = c}$ and *Type II (2-variable parity hyperplanes)* $U = {y : y_i xor y_j = c}$.
+
+Now suppose $f in.not B_1$, so *neither* $S_0 := f^(-1)(0)$ *nor* $S_1 := f^(-1)(1)$ admits an exact degree-$<= 2$ zero-set polynomial. By output negation assume $|S_0| <= 8 <= |S_1|$. Since $S_0$ fails $B_1$, there exist $z_1 in S_1$ and nonzero $v_0 in V_2^perp$ with $supp(v_0) subset.eq S_0 union {z_1}$ and $v_0(z_1) != 0$. Because $|S_0 union {z_1}| <= 9$ and no support in $V_2^perp$ has size $<= 7$ or $9$, we must have $|supp(v_0)| = 8$. Thus $U := supp(v_0)$ is a Type I or Type II 8-point hyperplane with $z_1 in U$ and $U without {z_1} subset.eq S_0$, forcing $|S_0| in {7, 8}$:
+- *If $|S_0| = 7$:* Then $S_0 = U without {z_1}$ and $S_1 = U^c union {z_1}$. Up to NPN equivalence, either $U = {y_1 = 0}, z_1 = 0000$, in which case $P(y) = (1 - y_1)(y_2 + y_3 + y_4)$ has exact zero set $S_1$, or $U = {y_1 = y_2}, z_1 = 0000$, in which case $P(y) = 3 y_1 y_2 + (1 - y_1 - y_2)(y_3 + y_4)$ has exact zero set $S_1$. Thus every weight-7 function lies in $B_1$.
+- *If $|S_0| = 8$:* If $S_0 = U$, then the defining linear equation of $U$ is a degree-1 exact zero-set polynomial, so $f in B_1$. Otherwise $S_0 = (U without {z_1}) union {z_0}$ for a unique $z_1 in U$ and $z_0 in U^c$ (and symmetrically $S_1 = (U^c without {z_0}) union {z_1}$). Conversely, every such single-swap perturbation fails $B_1$ on both $S_0$ (via $v_U in V_2^perp$ supported on $U$) and $S_1$ (via $v_(U^c) in V_2^perp$ supported on $U^c$). Counting NPN orbits of pairs $(z_1, z_0) in U times U^c$:
+  - *Type I ($U = {y_1 = 1}$, WLOG $z_1 = (1, 0, 0, 0)$):* Up to permuting $(y_2, y_3, y_4)$, $z_0 = (0, a_2, a_3, a_4)$ is classified by $|z_0| in {0, 1, 2, 3}$, yielding exactly *4 NPN classes*: `0x01fe`, `0x01ef`, `0x01bf`, `0x017f`. Each admits the explicit degree-2 integer strict $PTF$ (writing $|y_i - a_i| = a_i + (1 - 2 a_i) y_i$):
+    $ Q_"I"(y) := y_1 (1 - 2(y_2 + y_3 + y_4)) + (1 - y_1) (2 sum_(i=2)^4 |y_i - a_i| - 1), $
+    which is $+1$ at $z_1$, $<= -1$ elsewhere on ${y_1 = 1}$, $-1$ at $z_0$, and $>= +1$ elsewhere on ${y_1 = 0}$.
+  - *Type II ($U = {y_1 = y_2}$, WLOG $z_1 = (0, 0, 0, 0)$):* Under the stabilizer of $(U, z_1)$ (swapping $y_1 <-> y_2$ and $y_3 <-> y_4$), we may take $z_0 = (1, 0, a_3, a_4)$, classified by $a_3 + a_4 in {0, 1, 2}$, yielding exactly *3 NPN classes*: `0x07f8`, `0x07f2`, `0x07f1`. Each admits the explicit degree-2 integer strict $PTF$:
+    $ Q_"II"(y) := 1 + 4(y_1 + y_2) - 12 y_1 y_2 - 2(1 - y_1)(y_3 + y_4) - 2 y_1 (3 - 2(|y_3 - a_3| + |y_4 - a_4|)), $
+    whose values on the four $(y_1, y_2)$-quadrants are $1 - 2(y_3 + y_4)$ on $(0,0)$, $5 - 2(y_3 + y_4) >= 1$ on $(0,1)$, $-1 + 4(|y_3 - a_3| + |y_4 - a_4|)$ on $(1,0)$, and $-9 + 4(|y_3 - a_3| + |y_4 - a_4|) <= -1$ on $(1,1)$, giving exact margin $>= 1$ on all of ${0,1}^4$.
+
+Hence $B_2$ consists of exactly $4 + 3 = 7$ NPN classes (all admitting degree-2 strict $PTF$s), and all remaining $222 - 7 = 215$ NPN classes lie in $B_1$. $qed$
 
 == Algorithm 3: Unified Zero-Set + Strict-$PTF$ Kernel Avoid
 
@@ -399,9 +447,17 @@ Suppose for contradiction that $C(x) = z$ for some $x in {0,1}^r$. Because $c in
   $ 0 = sum_(j=1)^M c_j R_j(x) = c_(j^*) P_(j^*)(x). $
   Since $c_(j^*) != 0$, this forces $P_(j^*)(x) = 0$, which by the exact zero-set property implies $C_(j^*)(x) = b_(j^*) != 1 - b_(j^*) = z_(j^*)$, a contradiction.
 
-Thus $z in.not "Im"(C)$ in both cases. Since the 222-class table has $O(1)$ bit-length rational entries and exact Gaussian elimination over $QQ$ on a $D(r,2) times M$ matrix runs in $poly(M)$ time, Algorithm 3 is deterministic $poly(M)$-time and completely log-free — avoiding all SDP and spectral refutation machinery of \[5, 6\]. $qed$
+Thus $z in.not "Im"(C)$ in both cases. Since the 222-class table has $O(1)$ bit-length rational entries and exact Gaussian elimination over $QQ$ on a $D(r,2) times M$ matrix runs in $poly(M)$ time, Algorithm 3 is deterministic $poly(M)$-time and completely log-free — replacing the spectral refutation machinery of \[6\] with a 10-line pure Gaussian elimination pass (at quadratic stretch $M = 1/2 r^2 + 1/2 r + 2$). $qed$
 
-*Remark (Certified $k = 6$ Barrier).* Unlike $k = 4$, the degree-$<= k\/2$ zero-set / strict-$PTF$ dichotomy does *not* naively generalize to $k = 6$: computational certification exhibits an explicit 6-ary Boolean function admitting neither an exact real degree-$<= 3$ zero-set polynomial nor a strict degree-$<= 3$ $PTF$. Thus achieving log-free pure-Gaussian-elimination avoidance for general $NC^0_6$ at $O(r^3)$ requires genuinely new algebraic ideas beyond the $B_1 union B_2$ dichotomy.
+*Remark (Explicit $k = 6$ Barrier Witness).* Unlike $k = 4$, the degree-$<= k\/2$ zero-set / strict-$PTF$ dichotomy does *not* generalize to $k = 6$. Consider the explicit 6-variable Boolean function $f_6(y_1, y_2, z_1, z_2, z_3, z_4)$ whose four 4-variable slices on $(y_1, y_2) in {00, 11, 01, 10}$ are:
+- slice $00$: the $0000$-indicator $bb(1)[z = 0000]$;
+- slice $11$: the complement of the $1111$-indicator $1 - bb(1)[z = 1111]$;
+- slice $01$: 4-variable parity $(z_1 + z_2 + z_3 + z_4) mod 2$;
+- slice $10$: the constant function $0$.
+Then $f_6$ admits *neither* an exact real degree-$<= 3$ zero-set polynomial *nor* a strict degree-$<= 3$ $PTF$:
+1. Any $P in V_(<= 3)(RR)$ vanishing on $f_6^(-1)(0)$ restricts on slice $00$ to a degree-$<= 3$ polynomial vanishing at all 15 points $z != 0000$, which forces $P(0, 0, 0000) = 0$ (since $product_(i=1)^4 (1 - z_i)$ has degree $4 > 3$). Symmetrically, any $P in V_(<= 3)(RR)$ vanishing on $f_6^(-1)(1)$ restricts on slice $11$ to vanish at all 15 points $z != 1111$, forcing $P(1, 1, 1111) = 0$.
+2. Any strict degree-$<= 3$ $PTF$ $Q$ for $f_6$ restricts on slice $01$ to a degree-$<= 3$ strict $PTF$ for 4-variable parity, which is impossible since 4-variable parity is orthogonal to $V_(<= 3)(RR)$ via $chi(z) = -(-1)^(|z|)$.
+Thus achieving log-free pure-Gaussian-elimination avoidance for general $NC^0_6$ at $O(r^3)$ requires genuinely new algebraic ideas beyond the $B_1 union B_2$ dichotomy.
 
 = Proof of Theorem 5: All-Mixed Symmetric $NC^0_k$-Avoid
 
@@ -416,8 +472,8 @@ $ P(y) := product_(w in W_b) (sum_(i=1)^k y_i - w) in ZZ[y_1, dots, y_k]. $
 *Proof of Theorem 5.*
 Given any *all-mixed* symmetric $NC^0_k$ map $F : {0,1}^r -> {0,1}^M$ (where different output coordinates $F_j(x) = g_j(|x_(S_j)|)$ may use arbitrary distinct symmetric functions $g_j$) with $M >= D(r, ceil(k\/2)) + 1$, form the exact degree-$<= ceil(k\/2)$ zero-set polynomial $P_j(x) = product_(w in W_(b_j)) (sum_(i in S_j) x_i - w)$ (reduced via $x_i^2 = x_i$) for every $j in [M]$. Applying Algorithm 3 with $B_1 = [M]$ and $B_2 = emptyset$ (pure Case 2 over $QQ$) deterministically computes a nonzero $c in ker_QQ (A)$ and outputs $z in.not "Im"(F)$ in $poly(M)$ time. For every even $k = 2t$, $ceil(k\/2) = t = k\/2$, giving completely log-free $M = D(r, k\/2) + 1 = O(r^(k\/2))$ avoidance across all-mixed symmetric $NC^0_k$. $qed$
 
-*Remark (Exact 24/32 vs. 8/32 Linear-Stretch Split for Symmetric $NC^0_4$).*
-At $k = 4$, there are $2^5 = 32$ symmetric 4-ary Boolean functions. Exact classification shows a sharp 24/32 vs. 8/32 dichotomy with respect to *linear-stretch* avoidance ($M = 4r + 5$): 24 of the 32 symmetric 4-ary functions admit linear-stretch avoidance at $M = 4r + 5$ (via degree-1 $PTF$, weak-$PTF$ + linear tie, or affine zero-set reductions), while the remaining 8/32 genuinely require quadratic degree and are uniformly resolved at $M = D(r, 2) + 1$ by Theorem 5.
+*Remark (Linear-Stretch Cases Beyond Degree-1 $PTF$s).*
+While Theorem 5 uniformly resolves *all-mixed* symmetric $NC^0_k$ maps in one pass at $M = D(r, ceil(k\/2)) + 1$, individual symmetric predicates outside the degree-1 $PTF$ and degree-1 zero-set classes can still admit linear-stretch avoidance via structured reductions. For instance, at $k = 4$, for the symmetric predicate accepting weights in ${0, 2}$, forcing a parity-row basis to be even by assigning at most $r$ outputs to $1$ leaves the remaining outputs as NAND-type predicates on weight in ${0, 2}$ (separating weight $0$ from weight $2$), which are solved by a strict affine kernel.
 
 = Proof of Theorem 6: Exact Almost-Unate $PTF$ Degree and Avoid
 
@@ -445,9 +501,19 @@ Fix $k >= 3$ and $0 <= b <= k - 1$, and let $m = k - b >= 1$. Let $d := ceil((k 
 - *Case 2 ($m = k - b = 2t >= 4$ is even, $t >= 2$):* Here $d = (k + b)\/2 - 1 = b + t - 1$. For each $a in {0,1}^b$, apply Theorem 2 to the monotone $2t$-ary restriction $f_a$ to obtain a degree-$(t-1)$ weak-$PTF$ $Q_a^*$ and a degree-$(t-1)$ $F2$-tie polynomial $R_a$. Lifting both via the degree-$b$ indicators gives
   $ Q^*(y) := sum_(a in {0,1}^b) bb(1)[y_B = a] dot Q_a^*(y_(overline(B))), quad R(y) := sum_(a in {0,1}^b) bb(1)[y_B = a] dot R_a(y_(overline(B))), $
   both of total degree at most $b + (t - 1) = d$, with $Q^*$ a weak-$PTF$ for $f$ and $R(y) equiv f(y) space (mod 2)$ whenever $Q^*(y) = 0$. Algorithm 2 (Weak-$PTF$ + $F2$-Tie RREF Kernel Avoid) therefore solves $(k, b)$-Almost-Unate $NC^0_k$-$Avoid$ deterministically at $M = 2 D(r, d) + 1 = O(r^(ceil((k+b)\/2) - 1))$.
-- *Case 3 ($m = k - b = 2$, so $b = k - 2 >= 1$):* Here $d = b = k - 2$. For each $f_j in AlmostUnate(k, k-2)$ (monotone in 2 variables $y_1, y_2$), on every $a in {0,1}^b$ the restriction $f_a in Mon_2$ is either constant (strictly separated by $plus.minus 2 bb(1)[y_B = a]$ of degree $b$), $y_1 and y_2$ or $y_1 or y_2$ (weakly separated by $y_1 + y_2 - 1$ with constant tie value on $y_1 + y_2 = 1$), or a single variable $y_1, y_2$; combining the degree-$b$ weak-$PTF$ and tie-elimination structure yields deterministic $poly(M)$-time avoidance at $M = O(r^b) = O(r^(ceil((k+b)\/2) - 1))$.
+- *Case 3 ($m = k - b = 2$, so $b = k - 2 >= 1$):* Here $d = b = k - 2$. Write the two monotone coordinates as $(y_1, y_2)$ and the $b$ non-unate coordinates as $y_B$. On each slice $y_B = a in {0,1}^b$, the restricted function $f_a in Mon_2$ is one of the six functions ${0, 1, y_1 and y_2, y_1 or y_2, y_1, y_2}$. Define the integer polynomial
+  $ Q(y) := 2(y_1 + y_2 - 1) + A(y_B), $
+  where $A : {0,1}^b -> ZZ$ is the unique degree-$<= b$ multilinear polynomial taking the six slice values
+  $ A(a) := cases(-3 & "if" f_a equiv 0, +3 & "if" f_a equiv 1, -1 & "if" f_a = y_1 and y_2, +1 & "if" f_a = y_1 or y_2, 0 & "if" f_a in {y_1, y_2}.) $
+  Checking all six cases on $(y_1, y_2) in {0,1}^2$ (where $2(y_1 + y_2 - 1) in {-2, 0, +2}$ for weights $0, 1, 2$):
+  - for $f_a equiv 0$ ($A = -3$), $Q in {-5, -3, -1} < 0$; for $f_a equiv 1$ ($A = +3$), $Q in {+1, +3, +5} > 0$;
+  - for $f_a = y_1 and y_2$ ($A = -1$), $Q = -3, -1, +1$ at weights $0, 1, 2$; for $f_a = y_1 or y_2$ ($A = +1$), $Q = -1, +1, +3$ at weights $0, 1, 2$;
+  - for $f_a in {y_1, y_2}$ ($A = 0$), $Q = -2$ at $(0,0)$, $Q = +2$ at $(1,1)$, and $Q = 0$ *only* at weight $1$ ($y_1 + y_2 = 1$).
+  Thus $Q$ is a weak-$PTF$ for $f$ of degree at most $max(1, b) = b$ whose ties occur exclusively on projection slices $f_a in {y_1, y_2}$ at $y_1 + y_2 = 1$. Defining the $F2$-polynomial
+  $ R(y) := y_1 + bb(1)[f_(y_B) = y_2] in F2[y_1, y_2, y_B] $
+  (also of degree at most $max(1, b) = b$), on every tie point we have $y_2 = y_1 + 1$ in $F2$, so $R(y) = y_1$ when $f_a = y_1$ and $R(y) = y_1 + 1 = y_2$ when $f_a = y_2$. Applying Algorithm 2 (Weak-$PTF$ + $F2$-Tie RREF Kernel Avoid) yields deterministic $poly(M)$-time avoidance at $M = 2 D(r, b) + 1 = O(r^b) = O(r^(ceil((k+b)\/2) - 1))$.
 
-In particular, when $b = 1$ (allowing one arbitrary non-unate coordinate per gate), every odd $k >= 3$ has $ceil((k + 1)\/2) - 1 = (k - 1)\/2 < k\/2$, so $(k, 1)$-Almost-Unate $NC^0_k$-$Avoid$ still beats the general $r^(k\/2)$ barrier by a factor of $r^(1\/2)$ for all odd $k >= 3$. $qed$
+In particular, when $b = 1$ (allowing one arbitrary non-unate coordinate per gate), every odd $k >= 3$ has $ceil((k + 1)\/2) - 1 = (k - 1)\/2$, so $(k, 1)$-Almost-Unate $NC^0_k$-$Avoid$ achieves $O(r^((k-1)\/2))$ — saving a $log r$ factor over GLY25's $O_k(r^((k-1)\/2) log r)$ via pure Gaussian elimination for all odd $k >= 3$. $qed$
 
 = Computational Certification Summary ($k = 4, 5, 6$ and Fano-Plane $k = 7$)
 
@@ -458,9 +524,9 @@ To sanity-check the tightness of Theorems 1 and 2 and inspect extremal monotone 
 - *$k = 6$ (extremal monotone families):* Every $f in Mon_6$ has $deg_PTF (f) <= 3$ (attained by 3-pair middle-layer parity), and admits a quadratic ($deg <= 2$) weak-$PTF$ $Q^*$ with antipodally symmetric tie set $T subset.eq S_3$ satisfying $f(overline(y)) equiv f(y) + 1 space (mod 2)$ (since $t = 3$ is odd) and a quadratic $F2$-tie polynomial $R(z) = sum_(A in cal(F)_0) h(y_A) Phi_A (z) + z_1$.
 - *$k = 7$ (Fano-plane monotone DNF):* The 7-variable Fano-plane DNF $f_"Fano" (y) = or.big_(L in "PG"(2,2)) and.big_(i in L) y_i$ (the OR of the 7 size-3 lines of the Fano plane) is a canonical extremal monotone 7-junta. Theorem 1 yields an explicit degree-3 integer strict $PTF$ $Q_"odd" (y) = 8 P_3 (y) + (2 sum_(i=1)^7 y_i - 7)$ with exact margin $>= 1$ on all $2^7 = 128$ inputs, matching the worst-case bound $floor(7\/2) = 3$.
 
-= Lean 4 Formalization Map
+= Lean 4 Formalization Map (Partial Coverage)
 
-All core algebraic and algorithmic theorems in this paper have been formally verified in Lean 4.36 (`UnateAvoid.lean`, built with `lake build --wfail`, zero `sorry`, zero `admit`, zero `native_decide`, and zero custom axioms — depending solely on Lean's standard `[propext, Classical.choice, Quot.sound]`). Table 2 maps each verified Lean declaration to its corresponding paper result.
+Our Lean 4.36 formalization (`UnateAvoid.lean`, 13 theorems, built with `lake build --wfail`, zero `sorry`, zero `admit`, zero `native_decide`, and zero custom axioms — depending solely on Lean's standard `[propext, Classical.choice, Quot.sound]`) provides *partial* machine-checked coverage of the paper. Specifically, it verifies the explicit algebraic constructions and the soundness of the kernel-avoidance reductions *assuming* the kernel vectors, weak-$PTF$ / $F2$-tie pairs, and $B_1$/$B_2$ witness polynomials as hypotheses. It does *not* formalize Goldman–Tucker LP existence, rational/$F2$ Gaussian elimination or RREF existence, the sharp $k = 4$ ($M = r + 1$) affine-hull proof, the $215 + 7$ NPN classification proof, or Theorem 6. Table 2 maps each verified Lean declaration to its corresponding paper result.
 
 #align(center)[
 #table(
@@ -491,7 +557,7 @@ All core algebraic and algorithmic theorems in this paper have been formally ver
 3. H. Ren, R. Santhanam, and Z. Wang. _On the Range Avoidance Problem for Circuits._ FOCS 2022.
 4. V. Guruswami, X. Lyu, and X. Wang. _Range Avoidance for Low-Depth Circuits and Connections to Pseudorandomness._ RANDOM 2022.
 5. O. Korten, T. Pitassi, and R. Impagliazzo. _Range Avoidance for $NC^0_k$ at Stretch $tilde(O)(r^(k\/2))$._ FOCS 2025.
-6. V. Guruswami, X. Lyu, and Y. Yuan. _Deterministic Range Avoidance for Constant-Locality Maps via Spectral Methods._ SODA 2026.
+6. V. Guruswami, X. Lyu, and Y. Yuan (GLY25). _Deterministic Range Avoidance for Constant-Locality Maps via Spectral Methods._ `arXiv:2507.22265`, 2025 (Theorem 5: $O_k(r^((k-1)\/2) log r)$).
 7. A. Golovnev and R. Santhanam (GS26). _Range Avoidance for Structured and Monotone Local Maps._ 2026.
 8. O. Korten and R. Santhanam (KS25). _Monotone and Unate Range Avoidance._ 2025.
 9. A. J. Goldman and A. W. Tucker. _Theory of Linear Programming._ In _Linear Inequalities and Related Systems_, Annals of Mathematics Studies 38, Princeton University Press, 1956, pp. 53–97.
