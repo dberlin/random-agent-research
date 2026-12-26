@@ -33,6 +33,14 @@ all-`k` unate `NC^0_k` range avoidance:
    of degree `≤ t - 1`.
 3. **Theorem 3 Soundness**: Both the odd-`k` strict-PTF kernel Avoid algorithm and
    the even-`k` weak-PTF + `𝔽₂`-tie RREF kernel Avoid algorithm are 100% sound.
+4. **Theorems 4 & 5 Soundness & Symmetric Minority Zero-Sets**:
+   - `zero_ptf_unified_avoid_sound` proves soundness of the Unified Zero-Set +
+     Strict-PTF Kernel Avoid algorithm for arbitrary `(B₁, B₂)` partitions, covering
+     both Theorem 4 (general `NC^0_4`-Avoid at `M = D(r, 2) + 1`) and Theorem 5
+     (all-mixed symmetric `NC^0_k`-Avoid at `M = D(r, ⌈k/2⌉) + 1`).
+   - `symmetric_minority_zero_set` proves that every symmetric `k`-ary Boolean function
+     `g : Fin (k + 1) → Bool` has a minority-weight product polynomial
+     `∏_{w ∈ W_b} (∑ y_i - w)` of degree `≤ (k + 1) / 2` vanishing iff `g(|y|) = b`.
 -/
 
 open scoped BigOperators
@@ -1093,7 +1101,175 @@ theorem even_k_rref_avoid_sound {X : Type*} {M q : ℕ}
     rw [Finset.sum_map]
     exact hRdep x
 
-/-! ## Section 4: Axiom Audit -/
+/-! ## Section 4: Unified Zero-Set + Strict-PTF Kernel Avoid & Symmetric Minority Zero-Sets (Theorems 4 & 5) -/
+
+/-- **Theorems 4 & 5 (Soundness of Unified Zero-Set + Strict-PTF Kernel Avoid)**:
+Given an arbitrary map `F : X → Fin M → Bool` whose coordinates are partitioned by
+`isZero : Fin M → Bool` into:
+- `B₁ = {j : isZero j = true}`, where `R j` is an exact zero-set function for `F · j = b j`
+  (`R j x = 0 ↔ F x j = b j`), and
+- `B₂ = {j : isZero j = false}`, where `R j` is a strict PTF for `F · j`
+  (`F x j = true → R j x > 0` and `F x j = false → R j x < 0`),
+any nonzero kernel vector `c` satisfying `∑ j, c j * R j x = 0` for all `x` yields an
+explicit target string `z : Fin M → Bool` outside the range of `F`:
+- Case 1 (`supp(c) ∩ B₂ ≠ ∅`): set `z j = b j` on `B₁` and `z j = (c j > 0)` on `B₂`;
+  then `∑ j, c j * R j x = ∑_{j ∈ B₂} c j * R j x > 0`, contradiction.
+- Case 2 (`supp(c) ∩ B₂ = ∅`): pick `j₀ ∈ supp(c)` (necessarily in `B₁`), set `z j = b j`
+  for `j ≠ j₀` and `z j₀ = !(b j₀)`; then `c j₀ * R j₀ x = 0`, forcing `F x j₀ = b j₀ ≠ z j₀`.
+This simultaneously proves soundness of Theorem 4 (general `NC^0_4`, 215 zero-set + 7 strict-PTF
+NPN classes) and Theorem 5 (all-mixed symmetric `NC^0_k`, where `B₂ = ∅`). -/
+theorem zero_ptf_unified_avoid_sound {X : Type*} {M : ℕ}
+    (F : X → Fin M → Bool)
+    (R : Fin M → X → ℝ)
+    (isZero : Fin M → Bool)
+    (b : Fin M → Bool)
+    (hzero : ∀ x j, isZero j = true → (R j x = 0 ↔ F x j = b j))
+    (hpos : ∀ x j, isZero j = false → F x j = true → 0 < R j x)
+    (hneg : ∀ x j, isZero j = false → F x j = false → R j x < 0)
+    (c : Fin M → ℝ)
+    (hne : ∃ j₀ : Fin M, c j₀ ≠ 0)
+    (hker : ∀ x : X, ∑ j : Fin M, c j * R j x = 0) :
+    ∃ z : Fin M → Bool, ∀ x : X, F x ≠ z := by
+  classical
+  by_cases hB2 : ∃ j₂ : Fin M, isZero j₂ = false ∧ c j₂ ≠ 0
+  · -- Case 1: supp(c) ∩ B₂ ≠ ∅
+    let z : Fin M → Bool := fun j =>
+      if isZero j then b j else @decide (0 < c j) (Classical.propDecidable _)
+    refine ⟨z, fun x heq => ?_⟩
+    have hterm_nonneg : ∀ j : Fin M, 0 ≤ c j * R j x := by
+      intro j
+      have hFj : F x j = z j := congrFun heq j
+      cases hiz : isZero j
+      · -- j ∈ B₂
+        have hFj' : F x j = @decide (0 < c j) (Classical.propDecidable _) := by
+          simpa [z, hiz] using hFj
+        by_cases hc : 0 < c j
+        · have hFt : F x j = true := by rw [hFj']; exact decide_eq_true hc
+          exact le_of_lt (mul_pos hc (hpos x j hiz hFt))
+        · by_cases hc0 : c j = 0
+          · simp [hc0]
+          · have hclt : c j < 0 := lt_of_le_of_ne (not_lt.mp hc) hc0
+            have hFf : F x j = false := by rw [hFj']; exact decide_eq_false hc
+            exact le_of_lt (mul_pos_of_neg_of_neg hclt (hneg x j hiz hFf))
+      · -- j ∈ B₁
+        have hFb : F x j = b j := by simpa [z, hiz] using hFj
+        have hRz : R j x = 0 := (hzero x j hiz).mpr hFb
+        simp [hRz]
+    rcases hB2 with ⟨j₂, hj₂_B2, hj₂_ne⟩
+    have hterm_pos : 0 < c j₂ * R j₂ x := by
+      have hFj : F x j₂ = @decide (0 < c j₂) (Classical.propDecidable _) := by
+        simpa [z, hj₂_B2] using congrFun heq j₂
+      by_cases hc : 0 < c j₂
+      · have hFt : F x j₂ = true := by rw [hFj]; exact decide_eq_true hc
+        exact mul_pos hc (hpos x j₂ hj₂_B2 hFt)
+      · have hclt : c j₂ < 0 := lt_of_le_of_ne (not_lt.mp hc) hj₂_ne
+        have hFf : F x j₂ = false := by rw [hFj]; exact decide_eq_false hc
+        exact mul_pos_of_neg_of_neg hclt (hneg x j₂ hj₂_B2 hFf)
+    have hsum_pos : 0 < ∑ j : Fin M, c j * R j x :=
+      Finset.sum_pos' (fun j _ => hterm_nonneg j) ⟨j₂, Finset.mem_univ j₂, hterm_pos⟩
+    linarith [hker x]
+  · -- Case 2: supp(c) ∩ B₂ = ∅
+    push Not at hB2
+    rcases hne with ⟨j₀, hj₀_ne⟩
+    have hj₀_B1 : isZero j₀ = true := by
+      cases hiz : isZero j₀
+      · exact absurd (hB2 j₀ hiz) hj₀_ne
+      · rfl
+    let z : Fin M → Bool := fun j => if j = j₀ then !(b j₀) else b j
+    refine ⟨z, fun x heq => ?_⟩
+    have hsum_eq : ∑ j : Fin M, c j * R j x = c j₀ * R j₀ x := by
+      apply Finset.sum_eq_single j₀
+      · intro j _ hne_j
+        by_cases hc0 : c j = 0
+        · simp [hc0]
+        · have hj_B1 : isZero j = true := by
+            cases hiz : isZero j
+            · exact absurd (hB2 j hiz) hc0
+            · rfl
+          have hFb : F x j = b j := by simpa [z, hne_j] using congrFun heq j
+          have hRz : R j x = 0 := (hzero x j hj_B1).mpr hFb
+          simp [hRz]
+      · intro hnot; exact absurd (Finset.mem_univ j₀) hnot
+    have hmul0 : c j₀ * R j₀ x = 0 := hsum_eq.symm.trans (hker x)
+    have hR0 : R j₀ x = 0 := (mul_eq_zero.mp hmul0).resolve_left hj₀_ne
+    have hFb0 : F x j₀ = b j₀ := (hzero x j₀ hj₀_B1).mp hR0
+    have hFz0 : F x j₀ = !(b j₀) := by simpa [z] using congrFun heq j₀
+    rw [hFb0] at hFz0
+    cases h : b j₀ <;> simp [h] at hFz0
+
+/-- The minority-weight product polynomial `∏_{w ∈ W} (∑_i X_i - w)` in `MvPolynomial (Fin k) ℤ`. -/
+noncomputable def symMinorityPoly {k : ℕ} (W : Finset (Fin (k + 1))) :
+    MvPolynomial (Fin k) ℤ :=
+  ∏ w ∈ W, ((∑ i : Fin k, (X i : MvPolynomial (Fin k) ℤ)) - C (w.val : ℤ))
+
+/-- **Theorem 5 Core (Symmetric Minority-Weight Exact Zero-Set Polynomial)**:
+For any symmetric `k`-ary Boolean function specified by its weight table `g : Fin (k + 1) → Bool`,
+there exist a minority output bit `b : Bool` and weight set `W_b = {w : g w = b}` such that:
+1. `|W_b| ≤ (k + 1) / 2` (i.e. `⌈k / 2⌉`),
+2. `symMinorityPoly W_b = ∏_{w ∈ W_b} (∑_i X_i - w)` has total degree `≤ (k + 1) / 2`, and
+3. for every `y : Fin k → Bool`, `symMinorityPoly W_b` vanishes at `y` iff `g(|y|) = b`. -/
+theorem symmetric_minority_zero_set {k : ℕ} (g : Fin (k + 1) → Bool) :
+    ∃ (b : Bool) (W : Finset (Fin (k + 1))),
+      W.card ≤ (k + 1) / 2 ∧
+      (symMinorityPoly W).totalDegree ≤ (k + 1) / 2 ∧
+      ∀ y : Fin k → Bool,
+        eval (boolToRing (R := ℤ) y) (symMinorityPoly W) = 0 ↔
+          g ⟨weight y, Nat.lt_succ_of_le (weight_le_k y)⟩ = b := by
+  classical
+  let Wtrue : Finset (Fin (k + 1)) := Finset.univ.filter fun w => g w = true
+  let Wfalse : Finset (Fin (k + 1)) := Finset.univ.filter fun w => g w = false
+  have hdisj : Disjoint Wtrue Wfalse := by
+    rw [Finset.disjoint_filter]
+    intro w _ h1 h2
+    rw [h1] at h2
+    exact Bool.noConfusion h2
+  have hunion : Wtrue ∪ Wfalse = Finset.univ := by
+    ext w
+    simp only [Wtrue, Wfalse, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
+    cases g w <;> simp
+  have hcard_sum : Wtrue.card + Wfalse.card = k + 1 := by
+    rw [← Finset.card_union_of_disjoint hdisj, hunion, Finset.card_univ, Fintype.card_fin]
+  let b : Bool := decide (Wtrue.card ≤ Wfalse.card)
+  let W : Finset (Fin (k + 1)) := Finset.univ.filter fun w => g w = b
+  have hWcard : W.card ≤ (k + 1) / 2 := by
+    by_cases hle : Wtrue.card ≤ Wfalse.card
+    · have hb : b = true := decide_eq_true hle
+      have hW : W = Wtrue := by simp [W, Wtrue, hb]
+      rw [hW]
+      omega
+    · have hb : b = false := decide_eq_false hle
+      have hW : W = Wfalse := by simp [W, Wfalse, hb]
+      rw [hW]
+      omega
+  have hdeg : (symMinorityPoly W).totalDegree ≤ W.card := by
+    unfold symMinorityPoly
+    calc (∏ w ∈ W, ((∑ i : Fin k, (X i : MvPolynomial (Fin k) ℤ)) - C (w.val : ℤ))).totalDegree
+        ≤ ∑ w ∈ W, ((∑ i : Fin k, (X i : MvPolynomial (Fin k) ℤ)) - C (w.val : ℤ)).totalDegree :=
+          totalDegree_prod_le _ _
+      _ ≤ ∑ _w ∈ W, 1 := by
+          apply Finset.sum_le_sum
+          intro w _
+          refine le_trans (totalDegree_sub _ _) (max_le totalDegree_sum_X_le ?_)
+          rw [totalDegree_C]
+          exact Nat.zero_le 1
+      _ = W.card := by simp
+  refine ⟨b, W, hWcard, le_trans hdeg hWcard, ?_⟩
+  intro y
+  unfold symMinorityPoly
+  rw [map_prod, Finset.prod_eq_zero_iff]
+  simp only [map_sub, eval_sum_X, eval_C, sub_eq_zero]
+  constructor
+  · rintro ⟨w, hwW, hweq⟩
+    have hval : weight y = w.val := by exact_mod_cast hweq
+    have hw_eq : (⟨weight y, Nat.lt_succ_of_le (weight_le_k y)⟩ : Fin (k + 1)) = w :=
+      Fin.ext hval
+    rw [hw_eq]
+    exact (Finset.mem_filter.mp hwW).2
+  · intro hgb
+    refine ⟨⟨weight y, Nat.lt_succ_of_le (weight_le_k y)⟩, ?_, rfl⟩
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hgb⟩
+
+/-! ## Section 5: Axiom Audit -/
 
 #print axioms theorem1_upper_odd
 #print axioms theorem1_upper_even
@@ -1106,5 +1282,7 @@ theorem even_k_rref_avoid_sound {X : Type*} {M q : ℕ}
 #print axioms odd_k_kernel_avoid_sound
 #print axioms even_k_weak_ptf_tie_avoid_sound
 #print axioms even_k_rref_avoid_sound
+#print axioms zero_ptf_unified_avoid_sound
+#print axioms symmetric_minority_zero_set
 
 end UnateAvoid
