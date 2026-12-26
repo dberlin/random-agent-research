@@ -15,5 +15,5 @@ roots = [
   "Expansion", "FieldMenu", "FacetErosion", "HiddenMedoid", "ErosionRates",
   "PairScore", "FieldHidden", "PrintedIntervals", "IteratedErosion", "GrowingErosion", "IteratedIntervals",
   "RawHistories", "HistoryFilter", "RowComparisons",
-  "CylinderMixing", "CylinderSelection", "CylinderRank", "CylinderSyndrome", "CylinderWeighted", "FieldEnumeration", "BinaryRemainder", "BinaryProduct", "BinaryRow", "BinaryRadix", "NecessaryLoss", "Axioms"
+  "CylinderMixing", "CylinderSelection", "CylinderRank", "CylinderSyndrome", "CylinderWeighted", "FieldEnumeration", "BinaryRemainder", "BinaryProduct", "BinaryRow", "BinaryRadix", "BinaryVisitCost", "NecessaryLoss", "Axioms"
 ]
