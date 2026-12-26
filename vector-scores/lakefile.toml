@@ -8,5 +8,6 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "VectorScores"
-roots = ["ParityFiber", "VectorRank", "CollisionRect", "SupportRank", "VectorPacking", "ShellMoment", "ShellDiagonal", "VectorScores"]
+roots = ["ParityFiber", "VectorRank", "CollisionRect", "SupportRank", "VectorPacking", "ShellMoment", "ShellDiagonal",
+  "RankProduct", "ShellAggregate", "JointScores", "VectorScores"]
 leanOptions = { warningAsError = true }

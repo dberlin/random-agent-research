@@ -3,8 +3,7 @@ module
 public import ParityFiber
 public import CollisionRect
 public import SupportRank
-public import ShellDiagonal
-public import ShellMoment
+public import JointScores
 public import VectorPacking
 
 @[expose] public section
