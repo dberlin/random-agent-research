@@ -11,7 +11,7 @@ open scoped BigOperators
 
 /-- Once the additive description cost is small compared with the table,
 undo the square root and the moment power in the finite bound. -/
-private theorem invertWireBound {r B t : ℕ} {A C z M W : ℝ}
+theorem invertWireBound {r B t : ℕ} {A C z M W : ℝ}
     (hr : 1 ≤ r) (hB : 2 * t ≤ B) (hA : 0 ≤ A) (hC : 0 < C)
     (hz : 0 < z) (hM : 0 < M) (hW : 0 ≤ W) (hlarge : 4 * A / z ^ 2 ≤ M)
     (h : z ≤ Real.sqrt (2 * (A + C * ((r : ℝ) * W / (↑(B - t + 1) : ℝ)) ^ r) / M)) :
