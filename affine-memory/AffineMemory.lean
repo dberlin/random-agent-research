@@ -2,4 +2,4 @@ module
 
 public import AffineCut
 public import AffineRounding
-public import AffineRestart
+public import AffineEntropy
