@@ -15,7 +15,7 @@
 
 22 December 2026]
 
-*Abstract.* For an explicit list of polynomial thresholds on a product space we construct a uniform empirical list approximating the joint law of all answers in total variation. For fixed degree, time is polynomial in the input size, reciprocal error and product of the bit widths of the integer scores. Thus even a growing number of comparisons is possible at small magnitudes. We first compress products of local contractions by comparing prefixes under a common independent continuation. We then pack several Fourier progressions into the digits of one integer, paying only once for the desired precision. The argument treats ties exactly and extends to independent standard Gaussians by controlling both conventions for cumulative probabilities. For many separate families one list suffices with logarithmic dependence of its length on the number of families, without multiplying their width bounds.
+*Abstract.* For an explicit list of polynomial thresholds on a product space we construct a uniform empirical list approximating the joint law of all answers in total variation. For fixed degree, time is polynomial in the input size, reciprocal error and product of the bit widths of the integer scores. Thus even a growing number of comparisons is possible at small magnitudes. We first compress products of local contractions by comparing prefixes under a common independent continuation. We then pack several Fourier progressions into the digits of one integer, paying only once for the desired precision. The argument treats ties exactly and extends to independent standard Gaussians by controlling both conventions for cumulative probabilities. For many separate families one list suffices with logarithmic dependence of its length on the number of families, without multiplying their width bounds. Given a mean estimator for bounded-read parity rotations, we also allow long parity summands together with local terms.
 
 = The counting problem
 
@@ -195,9 +195,55 @@ exists, where each $f_j$ is the indicator of an arbitrary event of some one fami
 
 For example, on polynomially many fair bits enumerate all families printed by a fixed polynomial-time printer from an $n$-bit input and at most $C n$ extra bits per family, for a fixed $C$. Apply explicit length, scope and width caps and skip malformed outputs. For $epsilon=2^(-p)$ with $2^d(log_2 n+log_2 B_(max)+log_2(1\/epsilon))=O(n)$ this takes $2^(O(n))$ time, including polynomial-time verification of the printed tapes. In fact, include every $n$-bit input in the family index: this adds only $n$ to the logarithmic term and still takes $2^(O(n))$ time. One list then works simultaneously at all inputs, without printing any of their witnessing scores. If every input has such a score, some list entry answers at least a $1/m$ fraction of inputs by double counting. This is a sufficient condition on the answering set, not a statement that every trial admits such a score.
 
+= Local tables and long parities
+
+A local summand can meet many others at one bit. We now allow a second kind of summand that can read arbitrarily many bits. For these we bound how many different parities read any one bit, with an exception for certain dyadic coefficients. Write $chi_a (x)=(-1)^⟨a,x⟩$ for a binary mask $a$, identified with its support.
+
+*Mean hypothesis.* For each fixed integer $R>=1$ suppose we have the following deterministic algorithm. On independent bits $X$ with explicit rational one-probabilities in $[0,1]$, give it a list of masks $a_j$ and binary-encoded rational turns $u_j$ in units of $pi$. Each coordinate occurs in at most $R$ masks, counting occurrences in the supplied coordinates. For rational $0<xi<=1/2$ it returns a complex rational $z$ with
+$ abs(z-avg product_j exp(upright(i) pi u_j chi_(a_j) (X)))<=xi $
+in $(N+1\/xi)^(O_R (1))$ bit operations, where $N>=2$ charges the number of bits of $X$ and all explicit data including $xi$. There is no bound on mask length or on the sum of squared turns. Empty masks contribute scalar phases.
+
+The companion argument _BiasedRead_, §§1–6, gives this pure rotation estimate. Its §7 treats a fixed Boolean combination of a fixed number of thresholds of parities at fixed read per comparison. We use only the mean algorithm as an external input. In particular we do not assume it returns any words.
+
+*Theorem 6 (mixed comparisons).* Assume the mean hypothesis. On the above product of $v$ bit laws take $k>=1$ comparisons of sums of rational tables of scope at most $d$ and rational multiples of parity signs. Orient each comparison as a weak or strict lower bound, subtract its threshold and clear denominators by a positive multiple. For a strict test subtract one _after_ clearing. Combine identical masks, using one coefficient vector across the comparisons and absorbing the empty mask into the constants. The answers are then $S_i>=0$ for integer scores
+$ S_i (x)=sum_j T_(i j) (x)+sum_a c_(i a) chi_a (x). $
+Use $U_i,b_i,B$ as in Theorem 1, for instance with $U_i$ the sum of the maximum absolute table entries and the absolute parity coefficients in score $i$. For a nonnegative integer $q$ exempt a mask from the read bound if
+$ (2 c_(i a))/2^(b_i) in 2^(-q) bb(Z) quad "for every" i. $
+Suppose each bit occurs in at most $R$ distinct nonexempt masks in the whole family. Neither the tables nor the exempt masks have an incidence bound.
+
+For rational $0<epsilon<=1$ one can deterministically construct a nonempty uniform list of supported words, repetitions allowed, whose joint answer law has total variation error at most $epsilon$. With $D=max(d,q)$ the bit cost is
+$ (L+B+1\/epsilon)^(O_R (2^D)), $
+where $L$ charges $v$ and all explicit inputs including masks, laws and precision. The list works for every subsequent Boolean event on the answers. For fixed $R,d,q$ this gives the growing comparison counts of Theorem 1 at the same score widths. A bound on read separately in each comparison would in general give a bound growing with $k$.
+
+*Proof.* The half-interval and packing arguments of Lemma 5 use only the integer scores and their bounds. They give $H$ tests, polynomially many in $L+B+1\/epsilon$, with uniform event error $epsilon/8$ and sum of coefficient moduli at most $P=product_i (2b_i-1)$. At a sampled tuple of integer frequencies $r_i$ the test is
+$ product_(i,j) e(r_i T_(i j) (x)\/2^(b_i)) dot product_a exp(upright(i) pi u_a chi_a (x)), quad u_a=2 sum_i (r_i c_(i a))/2^(b_i). $
+Thus there is just one rotation per mask, and every exempt turn belongs to $2^(-q) bb(Z)$. Keep the turns exact rather than replacing the phases by rational contractions.
+
+*The Gram queries.* Use the prefix selection of Theorem 3 with the full suffix functions as components of the vectors. Here every factor has modulus one, so a table wholly on the unread bits cancels against its conjugate in the inner product. For a touched table take the difference of its two restricted turns on the same remaining arguments. This loses at least one argument and never takes a union of scopes. For two prefixes $p,p'$ on sites $J$ the rotation on $a$ becomes one rotation on $a ∖ J$ with turn
+$ u_a (chi_(a ∩ J) (p)-chi_(a ∩ J) (p')) in {0,2u_a,-2u_a}. $
+Hence read among the nonexempt occurrences never increases, even if suffix masks coincide and we do not merge them. A positive grid depth drops by one, since doubling takes $2^(-q) bb(Z)$ into $2^(1-q) bb(Z)$. At depth zero an integer turn gives the same phase on both signs. After $D$ such steps every table and exempt rotation is scalar. Include their combined phase as an empty mask in the mean request.
+
+*From means to words.* For $v=0$ use the empty word. Otherwise perform the outer selection even if $D=0$: a mean alone would not give a list. Take $rho=epsilon/(4P)$ and use
+$ m=ceil((4H v^2)/rho^2), quad gamma=rho^2/(16H v^2). $
+For each pair and component estimate its Gram product mean under the original independent suffix law to modulus error $gamma$. When only scalars and bounded-read rotations remain use the mean hypothesis at $gamma/2$ and round its answer to dyadics within $gamma/2$ in modulus. Otherwise recursively construct a list for this single product at tolerance $gamma/2$ and evaluate its empirical mean to $gamma/2$. For this evaluation sum turns exactly in common units modulo a full circle on each word and use the phase computation in the proof of Theorem 1. An empty suffix needs only this evaluation. Average real parts and reflect one triangle as before.
+
+By @selection and the continuation argument of Theorem 3 this yields simultaneous error at most $rho$ on the exact tests. The outer selection extends only supported prefixes, and returns its own $m$ words, not any data from inside the mean algorithm. For every answer event the two applications of the same pointwise approximation and the comparison of test means cost at most
+$ 2(epsilon/8)+P rho=epsilon/2. $
+Evaluate the original comparisons exactly on the list. No Fourier coefficients are needed.
+
+*Bit cost.* Put $A=L+B+1\/epsilon$. The denominators of the turns divide a common power of two of bit length $O(1+max_i b_i)$, using full circles for tables and units of $pi$ for rotations. Reduction modulo the corresponding period keeps this bound through every difference. Restriction does not enlarge any table or mask. At depth $j$ the log reciprocal tolerance is $O(2^j log A)$ by the recurrence of Theorem 3 with an extra factor two in inverse accuracy. The tolerance itself has bit length at most $2^j$ times a polynomial in $A$. Use fresh rational scores from multiplicities and matrix entries as in that theorem; the phase evaluations can be rounded to a common dyadic precision within their error allowance. Thus the number of child requests and the local selection work apart from answering them are each $A^(O(2^j))$ per node. There are at most $max(1,D)$ levels of selection. Multiplying the branching bounds and allowing the polynomial bit cost of the terminal algorithm, including reading its outputs, gives $A^(O_R (2^D))$. $square$
+
+*Parity recovery.* Under the same mean hypothesis, Theorem 4 holds for the sign of one mixed comparison with bit cost $(L+1\/tau)^(O_R (2^D))$. Indeed in the prefix mass calculation the two copies have total nonexempt read at most $2R$, even on the shared suffix. Keep the original cleared coefficients and widths in both copies, so exempt masks stay exempt. The two additional weight comparisons use only unary tables. All four widths are polynomial in $L$, and replacing $d$ by $max(1,d)$ costs at most an absolute factor in the exponent. The rank argument and the optimality proof are unchanged. The decoder again pins nonpivot bits to zero, which only restricts tables and shortens masks.
+
+*Separate families.* Theorem 5 likewise applies to $H$ mixed families with common bounds $R,d,q$, under the same hypothesis. Make the pinned bits deterministic without changing any score, width or exemption. Theorem 6 then supplies every required conditional law estimate, and the recorded answers on a word are exact. With $K,B_(max),L_(max)$ as in Theorem 5 the common supported list has length and bit cost respectively
+$ ceil(8(K+ceil(log_2 H))/epsilon^2), quad H^(O(1)) (L_(max)+B_(max)+1\/epsilon)^(O_R (2^D)). $
+Both read and the width product are bounded within each family separately; only the separate answer laws are guaranteed.
+
 = Lean formalization
 
 Theorems 4 and 5 are paper applications. The formalization below concerns the counting machinery, not parity recovery or the simultaneous construction across families.
+
+For Theorem 6, `ParityScope.lean` proves the phase reduction, not the counting algorithm. `packed_value` identifies the exact packed tests; `Rotation.child_turn`, `Test.child_value` and `Test.descent` check conjugate restriction, the turn alternatives, nonincreasing read and decreasing table scope. `panel_grid` and `packed_grid_terminal` show that after at least $max(d,q)$ steps the exempt masks contribute only scalar phases and the remaining product obeys the nonexempt read bound. The Lean period for $b$ extra bits is $2^(b+2)$. Input normalization, mixed empirical selection, event transfer, the mean algorithm and bit costs are not formalized here.
 
 For sums of local integer tables, `integer_counting` in `FiniteCounting.lean` proves that one nonempty list of supported inputs approximates every event in the joint answer bits within $3 epsilon/4$. It allows zero-mass letters and accepts equality at the threshold. The result includes bounds on the number of sampled tests and on recursive calls. The signed digit expansions, coefficient estimates, sampler bias and rounding estimates are proved, not assumed. `progressionList_valid` proves the error bound for the rational sampler at every real frequency.
 
