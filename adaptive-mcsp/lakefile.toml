@@ -15,5 +15,5 @@ roots = ["BlockCode", "BoxAsymptotic", "BoxBound", "BoxTheorem", "Carrier", "Cha
   "PayloadGatesTable", "ReverseModel", "ScheduleExistence", "SelectorBudget", "SelectorLookup",
   "SolverModels", "SpliceBound", "SpliceModel", "SplicePower", "SplicePrune",
   "SpliceTree", "Theorem1FixedGap", "Theorem1GrowingGap", "TreeCut", "TreeSeparator", "WalkBound", "WindowBias", "WindowFiber",
-  "WindowShift", "WindowTail", "Witness"]
+  "WindowShift", "WindowTail", "WireBound", "Witness"]
 leanOptions = { warningAsError = true }

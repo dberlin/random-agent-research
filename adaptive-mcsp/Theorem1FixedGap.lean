@@ -1813,16 +1813,27 @@ private theorem dnnfOfFinset_accepts_iff {N : ℕ} (A : Finset (Fin N → Bool))
     obtain ⟨x, _, rfl⟩ := List.mem_map.mp hc
     rw [(dnnfOfFinsetNNF A).eval_lit rfl, decide_eq_true_eq]
 
+/-- Each occurrence in a child list costs one wire, including repeated inputs. -/
+def DNNF.wireCount {Gate X : Type} [Fintype Gate] (C : DNNF Gate X) : ℕ :=
+  ∑ g, (C.kind g).children.length
+
+theorem dnnfOfFinset_wires {N : ℕ} (A : Finset (Fin N → Bool)) :
+    (dnnfOfFinset A).wireCount = A.card + A.card * N := by
+  simp [DNNF.wireCount, Fintype.sum_sum_type, dnnfOfFinset, dnnfOfFinsetNNF,
+    GateKind.children]
+
 /-- Matching upper bound for Theorem 1 (`DNNF`):
 for any `ε > 0` and any `s : ℕ → ℕ` with `n ≤ s n`, eventually there is a
 `DNNF Gate (Fin (2^n))` accepting exactly `A_{s n}` with
 `log₂ |Gate| ≤ (1 + ε) * s n * log₂(s n)`. -/
-theorem theorem1_dnnf_upper (ε : ℝ) (hε : 0 < ε)
+theorem theorem1_dnnf_gate_wire_upper (ε : ℝ) (hε : 0 < ε)
     (s : ℕ → ℕ) (hns : ∀ n, n ≤ s n) :
     ∃ n₀, ∀ n ≥ n₀,
       ∃ (Gate : Type) (_ : Fintype Gate) (C : DNNF Gate (Fin (2 ^ n))),
         (∀ f, C.Accepts f ↔ Cost (bitBank n) (s n) {f}) ∧
         Real.logb 2 (Fintype.card Gate : ℝ) ≤
+          (1 + ε) * ((s n : ℝ) * Real.logb 2 (s n)) ∧
+        Real.logb 2 (C.wireCount : ℝ) ≤
           (1 + ε) * ((s n : ℝ) * Real.logb 2 (s n)) := by
   obtain ⟨n₁, hn₁⟩ := logb_allowed_le_bitBank 1 le_rfl (ε / 2) (by positivity) s hns
   let K_n : ℕ := Nat.ceil (4 / ε) + 4
@@ -1863,15 +1874,12 @@ theorem theorem1_dnnf_upper (ε : ℝ) (hε : 0 < ε)
           left_inv := fun _ => rfl
           right_inv := fun _ => rfl }
     have hlog2_1 : Real.logb 2 2 = 1 := Real.logb_self_eq_one (by norm_num)
-    have hlog_card : Real.logb 2 (Fintype.card (Unit ⊕ ↥A ⊕ (Fin (2 ^ n) × Bool)) : ℝ) ≤
-        2 + (n : ℝ) + Real.logb 2 (A.card : ℝ) := by
-      have hpos : (0 : ℝ) < (Fintype.card (Unit ⊕ ↥A ⊕ (Fin (2 ^ n) × Bool)) : ℝ) := by
-        rw [hcard_eq]; positivity
-      have hle_r : (Fintype.card (Unit ⊕ ↥A ⊕ (Fin (2 ^ n) × Bool)) : ℝ) ≤
-          (2 : ℝ) ^ (2 : ℕ) * (2 : ℝ) ^ n * (A.card : ℝ) := by
-        have : ((Fintype.card (Unit ⊕ ↥A ⊕ (Fin (2 ^ n) × Bool)) : ℕ) : ℝ) ≤
-            ((4 * 2 ^ n * A.card : ℕ) : ℝ) := Nat.cast_le.mpr hcard_le
-        simpa [Nat.cast_mul, Nat.cast_pow, show (4 : ℝ) = (2 : ℝ) ^ (2 : ℕ) by norm_num] using this
+    have hlog_card (w : ℕ) (hw : 0 < w) (hle : w ≤ 4 * 2 ^ n * A.card) :
+        Real.logb 2 (w : ℝ) ≤ 2 + (n : ℝ) + Real.logb 2 (A.card : ℝ) := by
+      have hpos := (Nat.cast_pos (α := ℝ)).mpr hw
+      have hle_r : (w : ℝ) ≤ (2 : ℝ) ^ (2 : ℕ) * (2 : ℝ) ^ n * (A.card : ℝ) := by
+        simpa [Nat.cast_mul, Nat.cast_pow, show (4 : ℝ) = (2 : ℝ) ^ (2 : ℕ) by norm_num]
+          using (Nat.cast_le (α := ℝ)).mpr hle
       have h1 := Real.logb_le_logb_of_le (b := 2) (by norm_num) hpos hle_r
       rw [Real.logb_mul (by positivity) (Nat.cast_pos.mpr hA_pos).ne',
         Real.logb_mul (by positivity) (by positivity),
@@ -1904,7 +1912,28 @@ theorem theorem1_dnnf_upper (ε : ℝ) (hε : 0 < ε)
         linarith
       have hmul := mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg (α := ℝ) (s n))
       linarith only [hn2_le, hmul]
-    linarith only [hlog_card, hlog_A, h2n_bound]
+    have hbudget : 2 + (n : ℝ) + Real.logb 2 (A.card : ℝ) ≤
+        (1 + ε) * ((s n : ℝ) * Real.logb 2 (s n)) := by
+      linarith only [hlog_A, h2n_bound]
+    refine ⟨(hlog_card _ (by rw [hcard_eq]; positivity) hcard_le).trans hbudget, ?_⟩
+    change Real.logb 2 ((dnnfOfFinset A).wireCount : ℝ) ≤ _
+    rw [dnnfOfFinset_wires]
+    apply le_trans _ hbudget
+    apply hlog_card _ (by positivity)
+    have h2n : 1 ≤ 2 ^ n := Nat.one_le_two_pow
+    nlinarith
+
+theorem theorem1_dnnf_upper (ε : ℝ) (hε : 0 < ε)
+    (s : ℕ → ℕ) (hns : ∀ n, n ≤ s n) :
+    ∃ n₀, ∀ n ≥ n₀,
+      ∃ (Gate : Type) (_ : Fintype Gate) (C : DNNF Gate (Fin (2 ^ n))),
+        (∀ f, C.Accepts f ↔ Cost (bitBank n) (s n) {f}) ∧
+        Real.logb 2 (Fintype.card Gate : ℝ) ≤
+          (1 + ε) * ((s n : ℝ) * Real.logb 2 (s n)) := by
+  obtain ⟨n₀, h⟩ := theorem1_dnnf_gate_wire_upper ε hε s hns
+  refine ⟨n₀, fun n hn => ?_⟩
+  obtain ⟨G, inst, C, hacc, hg, _⟩ := h n hn
+  exact ⟨G, inst, C, hacc, hg⟩
 
 end UpperBounds
 
@@ -1916,6 +1945,8 @@ end UpperBounds
 #print axioms theorem1_dnnf_fixed_gap_lower
 #print axioms theorem1_nbp_upper
 #print axioms theorem1_dnnf_upper
+#check theorem1_dnnf_gate_wire_upper
+#print axioms theorem1_dnnf_gate_wire_upper
 
 end
 end AdaptiveMCSP
