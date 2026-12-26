@@ -7,6 +7,9 @@ public import PachOptimizer
 public import PachPolar
 public import PachShear
 public import PachShift
+public import PachJoint
+public import PachLeverage
+public import PachNesting
 
 @[expose] public section
 
