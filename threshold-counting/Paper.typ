@@ -15,7 +15,7 @@
 
 22 December 2026]
 
-*Abstract.* For an explicit list of polynomial thresholds on a product space we construct a uniform empirical list approximating the joint law of all answers in total variation. For fixed degree, time is polynomial in the input size, reciprocal error and product of the bit widths of the integer scores. Thus even a growing number of comparisons is possible at small magnitudes. We first compress products of local contractions by comparing prefixes under a common independent continuation. We then pack several Fourier progressions into the digits of one integer, paying only once for the desired precision. The argument treats ties exactly and extends to independent standard Gaussians by controlling both conventions for cumulative probabilities.
+*Abstract.* For an explicit list of polynomial thresholds on a product space we construct a uniform empirical list approximating the joint law of all answers in total variation. For fixed degree, time is polynomial in the input size, reciprocal error and product of the bit widths of the integer scores. Thus even a growing number of comparisons is possible at small magnitudes. We first compress products of local contractions by comparing prefixes under a common independent continuation. We then pack several Fourier progressions into the digits of one integer, paying only once for the desired precision. The argument treats ties exactly and extends to independent standard Gaussians by controlling both conventions for cumulative probabilities. For many separate families one list suffices with logarithmic dependence of its length on the number of families, without multiplying their width bounds.
 
 = The counting problem
 
@@ -163,9 +163,41 @@ Start from the empty prefix and keep each child estimated at least $3tau^2/4$. A
 $ delta^2 avg h^2 <= 2r max_u abs(hat(h)(u))^2. $
 If $v$ is not a period, put $b=max_u abs(hat(h)(u))>0$. Since $h$ takes values in ${0,plus.minus 2}$, we have $b<=avg abs(h)=(avg h^2)/2$. Hence $b>=delta^2/r$. Thus some label $u$ has $⟨u,v⟩=1$ and $abs(hat(f)(u))>=tau$. Consequently the common kernel of the retained labels is exactly the period space. Every nonadaptive parity sketch must have kernel inside that space. A basis of the retained span is therefore optimal. More precisely, let $C$ have these basis rows, choose pivot columns $I$ and replace the basis by $B=C_I^(-1) C$. Insert the bits $B x$ in positions $I$ and set other bits to zero; this preserves $C x$. Thus the decoder is the original comparison with nonpivot variables pinned to zero, of no higher degree, with no expansion in the number of possible answers. #h(1fr) $square$
 
+= One list for many separate joint laws
+
+*Theorem 5.* Let $H>=1$ families of comparisons as in Theorem 1 use the same finite product space. Write $K=max_i 2^(k_i)$ for the largest number of answer patterns, $B_(max)$ for the largest width product in any _one_ family and $L_(max)$ for the largest input length of a family, including the common law and precision. Use a common scope bound $d$. There is a deterministic uniform list of
+$ m=ceil(8(K+ceil(log_2 H))/epsilon^2) $
+supported words, repetitions allowed, whose answer law in _each_ family separately has total variation error at most $epsilon$. The bit cost is
+$ H^(O(1)) (L_(max)+B_(max)+1\/epsilon)^(O(2^d)). $
+In particular no product of bit widths across families is charged. We make no guarantee for events mixing the answers of different families.
+
+*Proof.* Put $tau=epsilon/(16(v+1))$ and $eta=epsilon/2$. Use Theorem 1 for each family under any required positive prefix of the product space, to obtain a rational probability law within total variation $tau$ of the corresponding conditional answer law. One can simply make the pinned coordinates deterministic in the input laws, retaining the same scores and widths. Let $mu_i$ be the estimated unconditional law. The rest of the proof works for any finite-output tests with such estimators and exact evaluation on a given word.
+
+For every subset $S$ of the answer patterns of family $i$ imagine a weight $W_i(S)=product_(a in S) w_(i a)$, initially one. Write $Z=sum_(i,S) W_i(S)$. In each round first put
+$ u_(i a)=w_(i a)/(1+eta mu_i(a)), quad U_i(S)=product_(a in S) u_(i a), quad Z'=sum_(i,S) U_i(S). $
+Choose a word one coordinate at a time, always taking the first supported symbol minimizing the estimated conditional mean of the payoff
+$ sum_(i,S) U_i(S) bold(1){y_i in S}, $
+where $y_i$ is family $i$'s answer pattern. The true mean at the chosen child is at most the true mean at its parent plus $2 tau Z'$: all child estimates have error at most $tau Z'$, and the parent is an average of its children. The final payoff is thus at most $sum_(i,S) U_i(S) mu_i(S)+(2 v+1)tau Z'$.
+
+Output the word and set $w_(i a)=u_(i a)(1+eta bold(1){y_i=a})$. For each event this multiplies its intermediate weight by exactly $1+eta bold(1){y_i in S}$. Since $product_(a in S)(1+eta mu_i(a))>=1+eta mu_i(S)$, the new total is at most $Z+eta(2v+1)tau Z'<=Z(1+eta(2v+1)tau)$. Conversely the final log weight of an event with empirical probability $p$ is at least $m eta(p-mu_i(S)-eta/2)$, using $ln(1+eta)>=eta-eta^2/2$. Initially the total is at most $H 2^K$. Comparing the two bounds and returning to true probabilities gives
+$ p-prob[y_i in S] <= (2v+2)tau+eta/2+ln(H 2^K)/(m eta) <= epsilon. $
+Complements give the other direction. No independence between families was used.
+
+*Bit cost.* Do not enumerate the subsets. For family $i$ their intermediate weights sum to $Z'_i=product_a(1+u_(i a))$. The sum over subsets containing pattern $a$ is $Z'_i u_(i a)/(1+u_(i a))$. Dotting these quantities with the estimated pattern law gives exactly the family contribution to the score. Each stored weight is $(1+eta)^h/(1+eta mu_i(a))^j$ after $j$ rounds with $h$ hits. Its numerator and denominator have bit lengths at most linear in $m$ times the input precision and root-law encoding lengths. Recompute totals and scores from these weights, so clearing the temporary denominators costs polynomial time in their combined lengths, without carrying them into the next round. There are polynomially many calls in $H,m,L_(max)$, each with precision $tau$; the dense pattern table costs at most $K<=B_(max)$ entries per family. This proves the stated bit bound. #h(1fr) $square$
+
+*Necessity at constant error.* For $epsilon<1/2$, a uniform law on $K$ patterns needs at least $(1-epsilon)K$ samples by the missing mass. Separately, use all nonzero parities on $v$ fair bits, one binary answer per family. They are polynomial comparisons by expanding the parity product. Any list of at most $v$ points lies in an affine hyperplane and misses one value of some parity. Thus both terms in the length bound are needed in general at fixed error.
+
+*Gaussian families.* For the setting of Theorem 2 take the same grid for all families, using the largest comparison count and degree (each increased to one if zero) in the grid precision. The replacement bound holds for every event of each family separately, at cost at most $epsilon/32$ in error. Apply Theorem 5 on the grid at tolerance $epsilon/2$. This gives one list of rational points with all the required marginal laws, of length $O((K+log_2 H)/epsilon^2)$ in polynomial time for fixed maximum count and degree. It is not a total variation approximation on the underlying real coordinates.
+
+*Finding an answering tape.* On the same product space let $A$ be any set of words, for instance tapes on which a given trial answers rather than returning a blank. Suppose some real score
+$ F=c+sum_j w_j f_j, quad F<=0 " off " A, quad avg F>epsilon sum_j abs(w_j) $
+exists, where each $f_j$ is the indicator of an arbitrary event of some one family. The list necessarily meets $A$: its empirical score is positive. Neither the score nor its events, weights or chosen families need be supplied. It suffices to construct the common list and test membership in $A$. An approximation to the indicator in mean alone would not justify this step, since the exceptional set could contain the entire list.
+
+For example, on polynomially many fair bits enumerate all families printed by a fixed polynomial-time printer from an $n$-bit input and at most $C n$ extra bits per family, for a fixed $C$. Apply explicit length, scope and width caps and skip malformed outputs. For $epsilon=2^(-p)$ with $2^d(log_2 n+log_2 B_(max)+log_2(1\/epsilon))=O(n)$ this takes $2^(O(n))$ time, including polynomial-time verification of the printed tapes. In fact, include every $n$-bit input in the family index: this adds only $n$ to the logarithmic term and still takes $2^(O(n))$ time. One list then works simultaneously at all inputs, without printing any of their witnessing scores. If every input has such a score, some list entry answers at least a $1/m$ fraction of inputs by double counting. This is a sufficient condition on the answering set, not a statement that every trial admits such a score.
+
 = Lean formalization
 
-Theorem 4 is a paper application. The formalization below concerns the counting machinery, not parity recovery.
+Theorems 4 and 5 are paper applications. The formalization below concerns the counting machinery, not parity recovery or the simultaneous construction across families.
 
 For sums of local integer tables, `integer_counting` in `FiniteCounting.lean` proves that one nonempty list of supported inputs approximates every event in the joint answer bits within $3 epsilon/4$. It allows zero-mass letters and accepts equality at the threshold. The result includes bounds on the number of sampled tests and on recursive calls. The signed digit expansions, coefficient estimates, sampler bias and rounding estimates are proved, not assumed. `progressionList_valid` proves the error bound for the rational sampler at every real frequency.
 
