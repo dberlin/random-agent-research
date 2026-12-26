@@ -8,6 +8,8 @@ public import PachPolar
 public import PachShear
 public import PachShift
 public import PachFiber
+public import PachGrouped
+public import PachMajorization
 
 @[expose] public section
 

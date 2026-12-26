@@ -8,7 +8,7 @@
 #let conv = math.op("conv")
 #align(center)[#text(size: 16pt, weight: "bold")[Pach’s selection constant and the solid angles of simplices]]
 
-*Abstract.* For $k+1$ finite point sets in $RR^k$, Pach’s selection constant is the largest universal fraction of each color one can retain so that all rainbow simplices have a point in common. We prove $c_k=k^(-k/2) exp(O(k))$ and bound the exponential base $sqrt(k)c_k^(1/k)$ between $1/sqrt(2pi)-o(1)$ and $sqrt(e/(2pi))+o(1)$. We balance a determinant-weighted sampling law by a compact maximization and translate simplex-shaped replacement sets in one common frame. The lower estimate loses only a polynomial factor relative to $(2 pi k)^(-k/2)$. For normalized lifts of spherical density at most $e^(o(k))$ we reach the upper exponential base, via a volume criterion for large restrictions of the color classes. The universal lower bound extends to Borel probability measures. For the upper bound we prove that, among simplices, the regular simplex uniquely maximizes both the smallest solid angle and the geometric mean of all vertex solid angles. The product bound persists when all vertex cones are moved to a common apex anywhere in the unit ball, giving $c_k<=rho_k$, the regular vertex angle. We also prove that a spherical simplex of prescribed polar volume has greatest volume when regular. We obtain the minimum-angle comparison in codimension three, in codimension four for $k>=192$, and in every codimension for orthocentric simplices.
+*Abstract.* For $k+1$ finite point sets in $RR^k$, Pach’s selection constant is the largest universal fraction of each color one can retain so that all rainbow simplices have a point in common. We prove $c_k=(e/(2 pi k))^(k/2) exp(o(k))$. The lower bound holds also for arbitrary Borel probability measures. A capped power of the determinant selects a basis. We translate simplex-shaped replacement sets and compensate the cost of concentrating the translations by a radial volume integral. To handle arbitrary colors we complete a large partial determinant using aggregate isotropy and a rank-sensitive coefficient estimate. For the upper bound we prove that, among simplices, the regular simplex uniquely maximizes both the smallest solid angle and the geometric mean of all vertex solid angles. The product bound persists when all vertex cones are moved to a common apex anywhere in the unit ball, giving $c_k<=rho_k$, the regular vertex angle. We also prove that a spherical simplex of prescribed polar volume has greatest volume when regular. We obtain the minimum-angle comparison in codimension three, in codimension four for $k>=192$, and in every codimension for orthocentric simplices.
 
 = The selection constant
 
@@ -18,21 +18,21 @@ Write $kappa_k=pi^(k/2)/Gamma(1+k/2)$ for the volume of the Euclidean unit ball 
 
 #block(breakable: false)[
 *Theorem 1.* As $k$ tends to infinity,
-$ 1/sqrt(2pi) <= liminf_(k -> infinity) sqrt(k)c_k^(1/k) <= limsup_(k -> infinity) sqrt(k)c_k^(1/k) <= sqrt(e/(2pi)). $
-In particular $c_k=k^(-k/2) exp(O(k))$.
-More precisely, for all $k>=1$,
+$ lim_(k -> infinity) sqrt(k)c_k^(1/k) = sqrt(e/(2pi)). $
+Equivalently $c_k=(e/(2 pi k))^(k/2) exp(o(k))$.
+For every $k>=1$ we also have the explicit bounds
 $ alpha_* := frac(e^(-1/96) d!, 2 d^(d+1) kappa_k (2d)^k), quad alpha_0:=max(alpha_*, alpha_+) <= c_k <= rho_k, $
 where $alpha_+$ is given explicitly in Theorem 2′.
-For nonempty finite sets of arbitrary sizes one can retain at least $alpha_0 abs(X_i)$ points of each color. If every original transversal is affinely independent, the common point can be taken in the interior of every retained simplex. For arbitrary Borel probability measures $mu_1,dots,mu_d$ on $RR^k$ there are closed sets $Y_i$ with $mu_i(Y_i)>=alpha_0$ and a point in every closed rainbow simplex of the $Y_i$.
+For nonempty finite sets of arbitrary sizes one can retain at least $alpha_0 abs(X_i)$ points of each color. If every original transversal is affinely independent, the common point can be taken in the interior of every retained simplex. For arbitrary Borel probability measures $mu_1,dots,mu_d$ on $RR^k$ there are closed sets $Y_i$ with $mu_i(Y_i)>=alpha_0$ and a point in every closed rainbow simplex of the $Y_i$. In all these lower bounds one may also use $exp(-O(d (ln ln d)/sqrt(ln d)))/(k! kappa_d)$ uniformly as $k$ grows.
 ]
 
-Stirling gives $kappa_k^(1/k) tilde.eq sqrt(2 pi e/k)$ and $(k!)^(1/k) tilde.eq k/e$ with ratios tending to one. Thus $sqrt(k) alpha_*^(1/k) -> 1/(2e sqrt(2pi e))$. Theorem 2′ improves this limit by a factor $2e^(3/2)$: $sqrt(k) alpha_+^(1/k) -> 1/sqrt(2pi)$ since $(d!/d^d)^(1/k)->1/e$. Theorem 2″ further gives $c_k>=(2 pi k)^(-k/2) k^(-O(1))$. Theorem 7 gives $sqrt(k) rho_k^(1/k)->sqrt(e/(2pi))$, and Theorem 10 gives the exact upper comparison. This leaves a factor $sqrt(e)$ between the two limiting bounds, without asserting convergence.
+Stirling gives $kappa_k^(1/k) tilde.eq sqrt(2 pi e/k)$ and $(k!)^(1/k) tilde.eq k/e$ with ratios tending to one. Thus $sqrt(k) alpha_*^(1/k) -> 1/(2e sqrt(2pi e))$. Theorem 2′ improves this limit by a factor $2e^(3/2)$: $sqrt(k) alpha_+^(1/k) -> 1/sqrt(2pi)$ since $(d!/d^d)^(1/k)->1/e$. Theorem 2″ further gives $c_k>=(2 pi k)^(-k/2) k^(-O(1))$. Theorem 7 gives $sqrt(k) rho_k^(1/k)->sqrt(e/(2pi))$, and Theorem 10 gives the exact upper comparison. The sharp form of Theorem 2 below removes the remaining factor $sqrt(e)$ in the exponential base: $sqrt(k)(k! kappa_d)^(-1/k)->sqrt(e/(2pi))$.
 
-*Context.* Pach \[P\] proved positive-fraction selection with interior containment for disjoint sets in general position. Fox, Pach and Suk \[FPS, Theorem 1.6\] obtained the lower bound $2^(-O(k^2 log(k+1)))$ for closed simplices with disjoint equal-sized classes in joint general position. Karasev, Kynčl, Paták, Patáková and Tancer \[KKPPT, Theorems 2 and 5\] gave the upper bound $exp(-(1/2-o(1)) k ln k)$ and a version of selection for Borel probability measures. Thus even their upper bound together with the lower bound here gives the limit $-ln(c_k)/(k ln k) -> 1/2$. We prove the upper bound with error $O(k)$ in the logarithm in a later section.
+*Context.* Pach \[P\] proved positive-fraction selection with interior containment for disjoint sets in general position. Fox, Pach and Suk \[FPS, Theorem 1.6\] obtained the lower bound $2^(-O(k^2 log(k+1)))$ for closed simplices with disjoint equal-sized classes in joint general position. Karasev, Kynčl, Paták, Patáková and Tancer \[KKPPT, Theorems 2 and 5\] gave the upper bound $exp(-(1/2-o(1)) k ln k)$ and a version of selection for Borel probability measures. Here we determine the next term as well: $ln c_k=-(k/2) ln k+(k/2)ln(e/(2pi))+o(k)$.
 
 *Extremal angles.* Karasev et al. \[KKPPT, Question 7\] ask whether the regular simplex maximizes the minimum vertex angle. Akopyan and Karasev \[AK, Conjectures 2.1 and 2.2\] relate this to spherical volume under a polar volume constraint. They prove the minimum-angle statement in dimension three and a local result in dimension four. Theorems 8 and 9 below answer both questions in every dimension. Theorem 10 handles a further issue in selection: the common point need not be the center of the ball. None of these comparisons asserts that $c_k=rho_k$.
 
-The distinction between many simplices and a full product of choices matters here. Cao, Qi and Wang \[CQW, §4\] prove a product selection theorem with dimension-dependent constants in their work on the second selection lemma. Their §4.1 also uses a common vector that survives independent replacements of basis vectors. Our quantitative task is to find a basis at which *each* color has enough such replacements. The squared determinant pays for small heights above the spans of the other colors.
+Cao, Qi and Wang \[CQW, Theorem 4.1\] allow arbitrary weights on tuples and do not optimize dimension dependence. At full density their product bound also implies a positive fraction in each class. Here we work with product laws and require independence only for transversals in the open-cone argument. Their §4.1 also uses a common vector that survives independent replacements of basis vectors. Our task is to control the fraction sharply as dimension grows. Higher powers of the determinant and a comparison for thin convex hulls give the sharp asymptotic.
 
 = A common ray and a normalization
 
@@ -258,7 +258,7 @@ In particular $a_i>0$ on original mass at most $1/C$. Elsewhere $F_i<=C^(1/m)<=2
 Put $s=m/2$, $N=binom(d+s-1,s)$ and let $T(x)$ be the column of monomials of degree $s$. Let $A_i=sum_x q_i(x)T(x)T(x)^top$. The $q_i$-integral of $T(x)^top A_i^+ T(x)$ is at most $N$ by taking traces. Keep indices with $a_i=0$ and this quantity at most $C N$. Their $p_i$-mass is at least $1-2/C$. For every homogeneous polynomial $P$ of degree $s$, Cauchy–Schwarz on the range gives $abs(P(x))^2<=C N sum_y q_i(y) abs(P(y))^2$ at each kept index. Apply this successively in all rows to the $s$th power of the determinant. Passing to the symmetric convex hulls $K'_i$ of kept rows by multilinearity gives
 $ max_(x_i in K'_i) abs(det D) <= (C N)^(d/m) Z^(1/m). $
 
-For convex bodies in the unit ball the determinant maximum is at least $product_i(abs(K'_i)/kappa_d)^(1/d)$. Indeed simultaneous Steiner symmetrization in any direction does not increase this maximum: for fixed projections the determinant is linear in the fiber heights, and centering each interval cannot increase the absolute maximum. Among tuples in the unit ball with these volumes and determinant maximum no larger than before, minimize the sum of the integrals of squared norm. A minimum exists by subsequential uniform convergence of support functions (uniformly bounded and Lipschitz); the resulting Hausdorff convergence preserves determinant maxima by continuity, and volumes and moments by pointwise convergence off the limiting convex boundaries. Centering fibers preserves containment in the ball and decreases this sum strictly unless they were already centered almost everywhere. Consequently every body is invariant under every central hyperplane reflection, since convex bodies agreeing almost everywhere coincide. They are concentric balls, proving the assertion by orthogonal choices. Thus
+For convex bodies in the unit ball the determinant maximum is at least $product_i(abs(K'_i)/kappa_d)^(1/d)$. This is Chen's inequality \[C, (2.27)\]; see also \[GMP, Lemma 3.4\] for equality. We recall the argument. Indeed simultaneous Steiner symmetrization in any direction does not increase this maximum: for fixed projections the determinant is linear in the fiber heights, and centering each interval cannot increase the absolute maximum. Among tuples in the unit ball with these volumes and determinant maximum no larger than before, minimize the sum of the integrals of squared norm. A minimum exists by subsequential uniform convergence of support functions (uniformly bounded and Lipschitz); the resulting Hausdorff convergence preserves determinant maxima by continuity, and volumes and moments by pointwise convergence off the limiting convex boundaries. Centering fibers preserves containment in the ball and decreases this sum strictly unless they were already centered almost everywhere. Consequently every body is invariant under every central hyperplane reflection, since convex bodies agreeing almost everywhere coincide. They are concentric balls, proving the assertion by orthogonal choices. Thus
 $ Z^(1/m)>=(C N)^(-d/m)e^(-ell)=e^(-o(d)), $
 since $ln N=O(d ln ln d)$. This estimate uses large determinants on the retained restrictions, not just on the original support.
 
@@ -305,9 +305,111 @@ For actual affine laws with the density bound on normalized lifts, work at each 
 
 For an explicit common law, condition a uniform sphere point on last coordinate at least $1/d$, then divide by this coordinate to obtain its affine point. The conditioning probability is $1/2-O(1/sqrt(d))$ by the coordinate density, so $M<=3$ for large $d$. The support is compact in the affine chart. By reflection symmetry the spherical second moments are diagonal; the last is at least $1/d$ by conditioning and at most $3/d$ by domination. Each transverse moment is therefore at least $(1-3/d)/k$. Partition the cap into finitely many positive-measure cells of diameter below $d^(-2)$, ignoring null boundaries. For sufficiently large samples every frequency can be made at most twice the cell probability and empirical second moments at least $I/(3d)$, simultaneously with general position and upper error at most $rho_k$. Couple each sampled lift to a uniform point of its cell. The resulting density is at most six. These lists satisfy both coupling conditions above and allow at most $4 rho_k$, which has the claimed exponential base.
 
+= The sharp exponential base for arbitrary colors
+
+*Theorem 2 (sharp form).* Under just the hypotheses of Proposition 2, there are sublists of original weight at least
+$ e^(-o(d))/(k! kappa_d) $
+in each color whose transversal cones contain a common open ray. The loss is uniform over the lists and their probability weights. More precisely the numerator may be taken to be $exp(-O(d (ln ln d)/sqrt(ln d)))$.
+
+The volume hypothesis of Theorem 2‴ is not needed. There are two issues. A thin hull makes the shift law more expensive, but it also reduces the radial integral. After canceling these volumes we need a determinant comparison with *slightly enlarged* hulls. The second issue is completing a nearly full determinant without the exponential loss of a general mixed-discriminant bound. We use aggregate isotropy to control the missing directions and a coefficient estimate sensitive to the number of rows that must be changed.
+
+== Paying for a thin hull
+
+We first prove an estimate for arbitrary nonzero input rows of norm at most one, with nonsingular transversals. Write $B_2$ for the ambient unit ball. Fix $0<a<1/4$, $delta=d^(-a)$ and $d^4<=C=e^(o(d))$. Use the cap minimization of Theorem 2‴ with this $C$ and the same even $m=d(ln d)^2+O(1)$. Now *absorb* the cap by replacing each row $x$ by $e^(-a_i (x)/m)x$ and using its original probability. This preserves each determinant-weighted summand. Recomputing the seminorms with the new rows and original laws, we have $F_i (x)^m<=C$ on every new row, since its tilted marginal is $p_i (x) F_i (x)^m$.
+
+Compute tensor leverage on these scaled rows under the original probabilities. Declare a row bad if leverage exceeds $C^2 N$ in the notation of the preceding proof. Original bad mass is at most $C^(-2)$ per color, tilted bad mass at most $1/C$. Write $K_i$ for the symmetric convex hull of all nonbad scaled rows, including cap-active ones. Thus $K_i$ contains the unchanged original rows except on mass at most $2/C$. Put
+$ r_i=(abs(K_i+delta B_2)/kappa_d)^(1/d), quad M=max_(x_i in K_i) abs(det(x_1,dots,x_d)). $
+Here and below volume is in the indicated ambient dimension. As in the diffuse proof, the tensor estimate uses the degree $m/2$ monomials: their outer product acquires the factor $e^(-a_i (x))$, so the Gram matrix is unchanged by absorption. We claim retention at least
+$ frac(e^(-o(d)),k! kappa_d) frac(M,product_i r_i). $
+
+Indeed rescale all rows in each color by $1/r_i$. The new normalizer to the power $1/m$ is
+$ U=Z^(1/m)/(product_i r_i) >= frac(M,(C^2 N)^(d/m) product_i r_i) $
+by the same successive leverage estimate, where $Z$ precedes this last rescaling. Write $A_i=K_i/r_i$, and again use $F_i$ for the recomputed seminorms. Their values on corresponding rows are unchanged. We have $delta<=r_i<=1+delta$, so every row now has norm at most $1/delta$. Thicken $A_i$ to $A_i^+=A_i+epsilon_i B_2$, choosing $epsilon_i>0$ so small that $r_i epsilon_i<=delta/2$ and $epsilon_i max_(norm(v)=1)F_i (v)<=C^(1/m)/m$. Thus $F_i<=(1+1/m)C^(1/m)$ on $A_i^+$, even when $K_i$ is singular.
+
+Use the same centered shift body $Q$, volume $V$, $h=(ln d)^(-3)$ and $t=d^(-3)$ as before. For fixed other rows $B$, write $E_B$ for the image under $B$ of the coefficient ball of radius $L/sqrt(d)$. The centered convolution and separating-mean argument of Theorem 2‴ with $h A_i^+$ gives a shift law with $z B in h A_i^+$, $norm(EE z)<=t$ and density relative to uniform at most
+$ (1+L/(t sqrt(d))) frac(abs(A_i^+ + h^(-1) E_B),abs(A_i^+)) <= H frac(kappa_d,abs(A_i^+)), quad H=e^(o(d)). $
+For the last inequality, the squared semiaxes of $(r_i/h)E_B$ sum to at most $4 L^2 h^(-2)delta^(-2)$ by the row norm bound. Drop axes below $delta/4$ and take a $delta/4$-net on the remaining ellipsoid. There are $O(L^2 h^(-2)delta^(-4))$ retained axes, each polynomially bounded, so the logarithm of the net size is $O(d^(4a)(ln d)^9)=o(d)$ by a ball covering. This is a $delta/2$-net in the original space. After multiplying by $r_i$ the numerator body is covered by that many translates of $K_i+delta B_2$, proving the bound. Nothing depends on a lower bound on $epsilon_i$.
+
+Draw the full determinant-tilted basis and the conditionally independent shifts. Charge bad basis rows separately, at cost at most $d/C$ in all. Do not exclude a row just because its cap is active. Count lightness before trimming. The projective formulas still hold with $x=t_x (n+w_x B)$, $u_x=1/abs(t_x)$, without using unit length. The own shift gives $v=w_x-z/t_x$ and the direction $theta=(x-z B)/norm(x-z B)$ determines the sign and $v$. The largest-cutoff argument bounds the original mass of contributing light rows by $alpha$ at each direction. Other shifts have integrated out before varying this row.
+
+On a nonbad contributing row, $R=norm(x-z B)<=(1+h)rho_i (theta)$ where $rho_i$ is the radial function of $A_i^+$. The radial Jacobian remains $abs(det(x,B))/R^d$ for nonunit rows: the plane area factor is the volume of the other rows and the normal displacement is $abs(t_x)$. Hence
+$ abs(det(x,B))^m dif z=R^(k+m) abs(det(theta,B))^(m-1) dif S(theta). $
+After the light-mass bound, Hölder over the other rows gives the factor $U^(m-1) F_i (theta)^(m-1)$. Now
+$ rho_i (theta)^(k+m) F_i (theta)^(m-1)<=e C rho_i (theta)^d, quad integral rho_i (theta)^d dif S(theta)=d abs(A_i^+). $
+This cancels precisely the volume denominator in the shift density. The probability of a light draw with nonbad own row is therefore at most $alpha d kappa_d H e C (1+h)^(k+m)/(V U)$. Choose $alpha$ to make this $1/(2d)$. The conditional trimming argument is unchanged: shifts have the same coefficient bounds and mean bound, and $u_y/u_x<=1$ for retained replacements. The total failure probability is at most $1/2+d/C+6d^(-6)<1$. Retaining $alpha/2$ and using $V>=e^(-o(d))/k!$, $m h=o(d)$ and $(d/m)ln(C^2 N)=o(d)$ proves the claim. All radial rescalings preserve open cones.
+
+== Extracting a coefficient with a small perturbation
+
+For $d$ rows $y_i$ (possibly zero) and positive semidefinite matrices $G_i$ put
+$ p(u,v)=det sum_i (u_i y_i^top y_i+v_i G_i). $
+For $0<q<=1$ we have
+$ [z_1 dots z_d] p(z,z) >= e^(-q d) inf_(z>0) frac(p(z,q z), product_i z_i). $
+The infimum is the capacity of the perturbed polynomial at the all-ones exponent vector. A smaller perturbation on the right buys a smaller loss in coefficient extraction. No minimizer is needed.
+
+*Proof.* The determinant has nonnegative coefficients by expanding the matrices as sums of rank-one matrices and using Cauchy–Binet. It is real stable or zero: with all imaginary parts positive the imaginary part of the matrix is positive definite unless there is a common kernel. Stability means nonvanishing on the product of open upper half-planes. Identification of two variables, differentiation and specialization at real numbers preserve stability up to the zero polynomial. For clarity, the last assertion follows by taking a limit from above and using Hurwitz's theorem on complex lines (a nonzero polynomial vanishing at an interior point has a nonzero restriction along some line through it). For differentiation, the leading coefficient in the differentiated variable is stable by the same limit at imaginary infinity after division by the leading power. Thus the univariate degree does not drop at interior values of the other variables, and Gauss–Lucas applies.
+
+Eliminate one pair by identifying its variables with $s$ and taking the linear coefficient in $s$. The remaining uneliminated rank-one variables still have degree at most one. With other variables fixed positive write the current polynomial as $A_0 (v)+u B_0 (v)$, and denote the coefficients of $1,u,v$ by $a,b,c$. If $a=0$, letting $u$ decrease to zero with $v=q u$ makes the ratio to $u$ tend to $b+q c<=b+c$. Otherwise real-rootedness and nonnegativity give $A_0 (v)<=a exp(c v/a)$ for $v>0$ by factoring into linear terms. Also $B_0/A_0$ is nonincreasing there. Indeed if its derivative were positive at some positive real point, then at a nearby point just above it the ratio would have positive imaginary part. Its negative reciprocal would be a root in the upper half-plane for $u$, impossible. Hence
+$ A_0 (v)+u B_0 (v)<=(a+b u) exp(c v/a). $
+Take $S=b+c+tau$ with $tau>0$, $u=a/(q S)$ and $v=q u$. Then
+$ frac(A_0 (v)+u B_0 (v),u)<= S(q+b/S) e^(c/S)<=S e^q, $
+using $q+b/S<=1+q-c/S<=exp(q-c/S)$. Let $tau$ decrease to zero. Thus the coefficient $b+c$ is at least $e^(-q)$ times the infimum of the ratio along this ray. Fix all other pairs at $(z_j,q z_j)$, divide by the remaining monomial and take the infimum. Iteration proves the estimate, including when an intermediate polynomial vanishes. #h(1fr) $square$
+
+*Relation to capacity inequalities.* The same test also gives a split version. Let $alpha_i+beta_i=1$ with both nonnegative. Replace the infimum by $inf_(u,v>0) p(u,v)/(product_i u_i^(alpha_i) v_i^(beta_i))$ and the factor by $exp(-sum_i beta_i (1-ln beta_i))$, with $0 ln 0=0$. Indeed along the ray $v=q u$ the pair monomial is $q^beta u$. At each elimination separately take $q=beta_i$ for $beta_i>0$, or let $q$ decrease to zero for $beta_i=0$.
+
+This split inequality is also a specialization of the stronger bounded-degree pairing bound of Gurvits and Leake \[GL, Definition 4.1 and Theorem 4.4\]. Use degree caps $(1,n_i)$ with $n_i>=max(1,op("rank") G_i)$ and pair with $product_i (u_i+n_i v_i)$. The inverse-binomial weights cancel the $n_i$ on the selected terms, giving exactly our coefficient. The test polynomial has split capacity $product_i n_i^(beta_i)/(alpha_i^(alpha_i) beta_i^(beta_i))$ by weighted arithmetic-geometric mean. Their bound replaces $e^(-beta_i)$ in each factor by $(1-beta_i/n_i)^(n_i-beta_i)$, with endpoint values by continuity. We included the direct argument to apply the estimate at two different perturbation sizes without choosing optimizing exponents.
+
+== Completing a partial determinant
+
+Suppose the original unit rows have aggregate second moment $I_d$, as in Proposition 2. Each symmetric convex hull $K_i subset.eq B_2$ contains unchanged original rows of mass at least $1-2/C$, with $C>=d^4$. Write $B_i$ for the second moments of these rows with their original subprobabilities. Thus $sum_i B_i<=I_d$, $tr B_i<=1$ and $epsilon=d-sum_i tr B_i<=2d/C$. Put
+$ R=product_i r_i, quad D=ln(1/delta)=a ln d. $
+We will prove $M >= R exp(-O(d (ln D)/sqrt(D)))$.
+
+*Weighted comparison.* For positive weights $z$, let $xi_j$ be the eigenvalues of $B(z)=sum_i z_i B_i$ in *increasing* order. In an orthonormal eigenbasis $v_j$ the entries $W_(j i)=v_j^top B_i v_j$ have row and column sums at most one, with total deficit $epsilon$. Write $z'_i$ for the increasingly ordered weights, relabeling columns accordingly. For the first $l$ rows, their column totals $p_i$ lie in $[0,1]$ and sum to at least $l-epsilon$. Hence, with $c=1-epsilon$,
+$ sum_(j<=l) xi_j=sum_i p_i z'_i>=sum_(i<l) z'_i+c z'_l>=c sum_(i<=l) z'_i. $
+Indeed one minimizes by filling the cheapest columns first. Thus for concave increasing differentiable functions $f_j$ such that the slopes $f'_j (xi_j)$ are nonincreasing in $j$,
+$ sum_j (f_j (xi_j)-f_j (c z'_j))>=sum_j f'_j (xi_j)(xi_j-c z'_j)>=0 $
+by summation by parts. All eigenvalues are positive by the first partial sum.
+
+Taking $f_j (x)=ln x$ gives $det B(z)>=c^d product_i z_i$. The coefficient estimate with $y_i=0$, $G_i=B_i$ and $q=1$ gives $M^2>=e^(-d)c^d$: the coefficient is the integral of the squared determinant against the row subprobabilities. Indeed it is multilinear in the matrices, and for a row matrix $X$ we have $det(X^top op("diag")(z) X)=(det X)^2 product_i z_i$. Hence we may assume $R>=e^(-d)$. Since $r_i<=1+delta$, this implies $sum_i (-ln r_i)_+=O(d)$.
+
+*A partial determinant with a bonus for missing rows.* By the simultaneous Steiner argument for the normalizer of Theorem 2‴, applied after dividing all bodies by $1+delta$, the maximum absolute determinant on $K_i+delta B_2$ is at least $R$. Expand a maximizing determinant multilinearly. For a term with $t$ ball rows let $Delta$ denote the parallelotope volume of the remaining rows. The term has magnitude at most $delta^t Delta$ by Hadamard applied after projection. Summing the weights $delta^(t/2)$ over all subsets gives $(1+sqrt(delta))^d$. Consequently some set $I$ of $d-t$ retained rows $y_i in K_i$ satisfies
+$ Delta=sqrt(det((y_i dot y_j)_(i,j in I)))>=R delta^(-t/2)(1+sqrt(delta))^(-d). $
+Since $Delta<=1$, we have $t=O(d/D)$. Put $y_i=0$ elsewhere.
+
+*Clipping the weights.* Put $T=sqrt(D)$, $eta=sqrt(delta)$. For each color maximize $ln det(H_i+eta I_d/d)$ over the convex hull of $x^top x$ for $x in K_i$. Differentiating toward any such point gives
+$ x(H_i+eta I_d/d)^(-1)x^top <= tr(H_i(H_i+eta I_d/d)^(-1)) <= d. $
+Thus the ellipsoid with shape matrix $d H_i+eta I_d$ contains $K_i$ and also $sqrt(eta) B_2$. Comparing enlarged volumes gives
+$ ln det(d H_i+eta I_d)>=2d ln r_i-2d ln(1+delta/sqrt(eta)). $
+
+For arbitrary positive weights $z$ use common scaling to arrange $sum_i w_i=d$, where $w_i=min(z_i,T)$. This is possible by continuity for $T>1$. At most $d/T$ weights are clipped. Write $H(w)=sum_i w_i H_i$. Concavity of log determinant gives
+$ ln det(H(w)+eta I_d)>=sum_i frac(w_i,d) ln det(d H_i+eta I_d)>=-O(d T), $
+using $w_i<=T$ and the bound on the negative logarithms of the radii from $R>=e^(-d)$. On the other hand $tr H(w)<=d$. If $r$ eigenvalues of $H(w)$ are below $eta$, the same log determinant is at most $r ln(2eta)+d(1+eta)$ by bounding the remaining logarithms by their arguments. Thus $r=O(d/T)$, uniformly over the weights.
+
+*The capacity bound.* Put $lambda=1/D$, $Y(z)=sum_i z_i y_i^top y_i$ and
+$ P(z)=det (Y(z)+lambda H(z)+lambda B(z)). $
+We lower-bound $P(z)/(product_i z_i)$, unchanged by our common scaling. Use $Y(w)+lambda H(w)+lambda B(z)$ as a positive semidefinite lower bound on the matrix, keeping the *unclipped* weights in the last term.
+
+For this paragraph index eigenvalues in decreasing order, writing $mu_j$ for those of $Y(w)$ and $xi_j$ for those of $B(z)$. Set $a_j=mu_j$ through $d-t-r$, then $a_j=lambda eta$ for the next $t$ positions through $d-r$. By eigenvalue monotonicity the corresponding eigenvalues of the sum are at least $max(a_j,lambda xi_j)$; the last $r$ are at least $lambda xi_j$. Since $sum a_j<=2d$ and $max(a,b)>=a(1+lambda b)/(1+lambda a)$,
+$ P(z)>=e^(-2lambda d) (product_(j<=d-r) a_j) (product_(j<=d-r)(1+lambda^2 xi_j)) (product_(j>d-r) lambda xi_j). $
+For the last two products apply the weighted comparison in increasing order, using $ln(lambda x)$ for the smallest $r$ entries and $ln(1+lambda^2 x)$ thereafter. The slopes are nonincreasing even across the break since $1/x>=lambda^2/(1+lambda^2 x)$. We may therefore replace the eigenvalues in these products by the ordered weights multiplied by $c$.
+
+Let $R_0$ index the smallest $r$ weights, breaking ties arbitrarily. Since $abs(I without R_0)>=d-t-r$, choose $J subset.eq I without R_0$ of size $d-t-r$. Keeping just its terms in $Y(w)$ gives
+$ product_(j<=d-t-r) mu_j>=Delta^2 product_(i in J) w_i $
+by the Gram determinant, since deleting rows of norm at most one cannot reduce volume. After division by $product_i z_i$, the indices in $R_0$ contribute $(lambda c)^r$. Each $i in J$ contributes at least $w_i (1+lambda^2 c z_i)/z_i$, which is at least one for unclipped weights and at least $lambda^2 c$ otherwise. The $t$ remaining indices each contribute at least $lambda^2 c$ from the spectral factors. Including the $t$ auxiliary eigenvalue bounds gives
+$ frac(P(z),product_i z_i)>=e^(-2lambda d) Delta^2 (lambda c)^r (lambda^2 c)^(d/T) (lambda^3 c eta)^t. $
+Now $lambda^3 c eta/delta>=1$ for all large $d$. The bonus $delta^(-t)$ in $Delta^2$ therefore pays for all missing rows. This proves a uniform capacity bound of $R^2 exp(-O(d (ln D)/sqrt(D)))$.
+
+*Recovering a determinant.* In the coefficient estimate take $q=sqrt(lambda)$ and $G_i=q(H_i+B_i)$. Then $p(z,q z)=P(z)$. The coefficient of $product_i z_i$ in $p(z,z)$ is at most $(1+2q)^d M^2$: it is an integral of the squared determinant, now with each row drawn from a measure on $K_i$ of mass at most $1+2q$. Use a unit mass at $y_i$, plus $q$ times each measure representing $H_i$ and $B_i$. Since $q=1/sqrt(D)$, the coefficient loss $e^(-q d)$ and this mass cost are both absorbed in the claimed bound. #h(1fr) $square$
+
+== Conclusion of the sharp lower bound
+
+Use the compact normalization of Proposition 2. All transversals at the maximizing configuration remain nonsingular, and the aggregate second moment is the identity for the original laws. Take, for instance, $a=1/8$ and $C=d^4$. The retained hulls constructed in the first step satisfy precisely the deletion hypothesis of the determinant comparison. For clarity, the radial argument gives the fraction
+$ frac(M,k! kappa_d product_i r_i) frac(b^k,8e^2 d^2 C H (1+h)^(k+m) (C^2 N)^(d/m)), $
+using $V>=b^k/(2e k!)$. Here $-k ln b=O(sqrt(d)(ln d)^4)$ by Theorem 2′, $ln H=O(sqrt(d)(ln d)^9)$ by the covering estimate, $(k+m)h=O(d/(ln d))$, and $ln N=O(d ln ln d)$ by the binomial bound. Thus all these losses fit within the one in the determinant comparison. The common open ray persists under sufficiently close approximation by a realized normalization, and we undo the invertible map and the positive row rescalings. This proves the sharp form. #h(1fr) $square$
+
 = From cones to closed simplices
 
-*Finite classes.* Give the points of each finite list arbitrary positive weights of sum one. If all transversals are affinely independent, apply whichever of Proposition 2 and Theorem 2′ gives the larger fraction to the lifts $(x,1)$. The common vector is a strictly positive linear combination of the lifts in each retained transversal. Its last coordinate is therefore positive. Divide by that coordinate to obtain $(p,1)$; the coefficients now sum to one and give strictly positive barycentric coordinates for $p$ in every retained simplex. The same proof applies to the fraction of Theorem 2″ when available. Uniform weights $1/abs(X_i)$ give the stated size bound without any equality of class sizes.
+*Finite classes.* Give the points of each finite list arbitrary positive weights of sum one. If all transversals are affinely independent, apply whichever of Proposition 2 and Theorem 2′ gives the larger fraction to the lifts $(x,1)$. The common vector is a strictly positive linear combination of the lifts in each retained transversal. Its last coordinate is therefore positive. Divide by that coordinate to obtain $(p,1)$; the coefficients now sum to one and give strictly positive barycentric coordinates for $p$ in every retained simplex. The same proof applies to the fractions of Theorem 2″ and the sharp form of Theorem 2 for sufficiently large dimensions. Uniform weights $1/abs(X_i)$ give the stated size bound without any equality of class sizes.
 
 For arbitrary lists perturb the indexed points by amounts tending to zero so that every transversal becomes affinely independent. This is possible since each forbidden determinant is a nonzero polynomial in the indexed coordinates and there are finitely many. Pass to a subsequence with fixed retained indices. The common points lie in a fixed bounded ball containing all perturbed points, so pass further to a convergent subsequence. Closed simplex containment passes to the limit: for any convergent sequence of vertex tuples and witnesses one can pass to a subsequence of the barycentric coefficients in the compact probability simplex. This yields the required containment for each original retained tuple, but no strictness is asserted in this limit.
 
@@ -317,7 +419,7 @@ Use this rounding map. Choose a fixed ball with complement of mass less than $al
 
 Pass to a subsequence with $p_j -> p$. By a further diagonal subsequence, for each color and each open ball with rational center and radius the assertion that the ball meets $Y_(i,j)$ is eventually constant. Let $Y_i$ be the closed complement of the union of the basis balls eventually missed by $Y_(i,j)$. If $q_j(x) in Y_(i,j)$ infinitely often along this subsequence, then $x in Y_i$ since $q_j(x) -> x$. Consequently
 $ mu_i(Y_i) >= mu_i(limsup_j q_j^(-1)(Y_(i,j))) >= limsup_j mu_i(q_j^(-1)(Y_(i,j))) >= alpha_0. $
-Conversely every neighborhood of any $y_i in Y_i$ contains a rational basis ball containing $y_i$ meeting $Y_(i,j)$ for all sufficiently large $j$. Thus we can approximate each chosen $y_i$ by points of $Y_(i,j)$ along the same subsequence for all colors. Passing to the limit in closed simplex containment gives $p in conv\{y_1,dots,y_d\}$ for every such tuple. The argument works unchanged with the fraction of Theorem 2″. This finishes the lower bound in Theorem 1. #h(1fr) $square$
+Conversely every neighborhood of any $y_i in Y_i$ contains a rational basis ball containing $y_i$ meeting $Y_(i,j)$ for all sufficiently large $j$. Thus we can approximate each chosen $y_i$ by points of $Y_(i,j)$ along the same subsequence for all colors. Passing to the limit in closed simplex containment gives $p in conv\{y_1,dots,y_d\}$ for every such tuple. The argument works unchanged with the fractions of Theorem 2″ and the sharp form of Theorem 2. This finishes the lower bound in Theorem 1. #h(1fr) $square$
 
 
 = Simultaneous symmetrization
@@ -380,7 +482,7 @@ For any selection as above take the strict witnesses $w_s$ from Proposition 4 an
 $ R_i=inter.big_s \{x in S^(d-1): s_i x w_s > 0\}. $
 The enlarged sets are still separated: in any proposed nontrivial dependence of hull representatives, choose the witness whose signs match the nonzero coefficients. Applying it gives a strictly positive sum instead of zero. For a guaranteed fraction $c>0$, take $n$ large enough that $c n>=2$. Each $R_i$ has upper-hemisphere probability at least $c-epsilon$, hence full-sphere mass at least $(c-epsilon)/2$. Proposition 4 and passage to the limit give
 $ c_k <= frac(2^(d+1),b_d d! kappa_d) <= frac(2 (27/8)^d,d! kappa_d). $
-Stirling's formula with $d=k+1$ proves the asymptotic assertion of Theorem 1. #h(1fr) $square$
+Stirling's formula gives the coarse bound $c_k<=k^(-k/2) exp(O(k))$. The sharp upper exponential base will follow from Theorem 7. #h(1fr) $square$
 
 = A consequence for simplex angles
 
@@ -414,7 +516,7 @@ Comparing with the geometric mean of the bounds on $V_i$ proves the lemma. #h(1f
 
 *Theorem 7.* Write $rho_k$ for the normalized angle at any vertex of a regular $k$-simplex and $omega_i$ for the vertex angles of an arbitrary nondegenerate $k$-simplex. Then
 $ max\{c_k,(product_i omega_i)^(1/d)\} <= U_k := frac(sqrt(d),k! kappa_k) (k/d)^(k/2) < sqrt(e) rho_k. $
-This gives a direct estimate within a constant factor of the regular angle. We will remove that loss by integrating over the sections that occur in the proof of Lemma 6.
+This gives a direct estimate within a constant factor of the regular angle. We will remove that loss by integrating over the sections that occur in the proof of Lemma 6. The asymptotic for the regular angle itself is classical; see Rogers' estimate quoted after \[KKPPT, Question 7\].
 
 *Angles.* For $z_i$ in the unit ball let $Z$ have rows $z_i-bar(z)$, where $bar(z)$ is the centroid. Appending the column of ones and taking the Gram determinant gives
 $ (k! abs(conv\{z_i\}_(i=1)^d))^2=d det(Z^top Z) <= d (d/k)^k, $
@@ -434,6 +536,10 @@ Translate temporarily by $-p$. There are linear functionals $a_i$ strictly posit
 Choose a single transversal $y_1,dots,y_d$ in the translated coordinates, with $sum_i lambda_i y_i=0$ and all $lambda_i>0$. The matrix with entries $lambda_j a_i(y_j)$ has positive off-diagonal entries and row sums zero. It has rank $k$, since deleting any common row and column leaves a strictly diagonally dominant matrix. It has a strictly positive left null vector: add a sufficiently small positive multiple of the matrix to the identity to obtain a strictly positive stochastic matrix. The Cesàro averages of any initial probability row under its powers have a stationary limit point, which is strictly positive. Since the $y_j$ span, rescaling the functionals by these left null coordinates gives $sum_i a_i=0$.
 
 Consequently $x mapsto (a_i(x))_i$ is a linear isomorphism onto the coordinate-sum-zero space. Each class $i$ maps into the cone of vectors with nonnegative coordinates outside $i$. These are exactly the tangent cones generated by $e_j-e_i$ for $j!=i$. Pull back the centered coordinate simplex under this isomorphism and restore the translation. Each selected class therefore lies in $p+T_i$ for a single simplex. These cones are intersections of $k$ halfspaces. Their normalized volumes in the original ball are at least $c-k/n-epsilon$. Lemma 6 and the same ball estimate bound their geometric mean by $U_k$. Let $n$ tend to infinity and $epsilon$ to zero. #h(1fr) $square$
+
+By Stirling, $sqrt(k) U_k^(1/k)->sqrt(e/(2pi))$. Together with the sharp lower bound this proves the limit in Theorem 1. In fact $1/(k! kappa_d)$ and $U_k$ differ by a bounded factor, so
+$ ln c_k=frac(k,2) ln frac(e,2pi k) + O(k (ln ln k)/sqrt(ln k)). $
+The same rate holds for the worst case over arbitrary Borel probability laws: equal-weight finite lists are a special case. The exact upper comparison with $rho_k$ is proved in Theorem 10.
 
 *A formulation for arbitrary color laws.* In fact, with $T_i$ the labeled tangent cones of a single nondegenerate auxiliary simplex as in Lemma 6,
 $ c_k=inf_(mu_1,dots,mu_d) sup_(p,x_1,dots,x_d) min_i mu_i(p+T_i), $
@@ -732,7 +838,9 @@ Lean verification is partial. Import `PachSelection`. For the original construct
 
 For Theorem 2′, `exists_balanced_frame` constructs a limiting unit frame and positive product law from unit rows with all transversals nonsingular and positive original probabilities. It proves isotropy and all square-root marginal inequalities at once. `exists_balanced_frame_payment` identifies the adjugate cofactors and averages the replacement cost. `shiftLightEvent_prob_sum_le_euclidean` proves the two-sign probability bound for a fixed injective row map in orthonormal coordinates, including the Jacobian and the exact ball integral. `exists_balanced_frame_light` constructs the charts, proves the determinant identity and combines the estimates for every color and measurable trim with the other shifts fixed. `RowCoordinates.rescale_center` proves the same-sign replacement formula. `shift_l1_bound` and `shift_sum_pos` prove the minimum principle. `shifted_positive_ray` and `commonPoint_of_shifted_cells` give simultaneous containment from the bounds on the shift, its square, the replacement rows and their products with the shift.
 
-For Theorems 8 and 10, `exists_polar_sections` constructs the common unit axis and identifies the sections. `det_contact_compensation` and `det_contact_compensation_eq_iff` give the normalized determinant bound and its equality case. Missing steps include the mixed-discriminant estimate, averaging the remaining shifts, concentration, selection and limit transfer, the inverse-frame and diffuse refinements, the tree identity, volume and angle comparisons including the spherical results, and asymptotics.
+For the sharp bound, `grouped_elimination` proves the scalar elimination step given the exponential envelope or zero-term slope. `pair_elimination` gives the split estimate for positive constant term. `substochastic_rows_sum_le` proves the prefix comparison for arbitrary row subsets. `substochastic_mixed_prod_le` proves the two spectral products compare in the required direction once the ordered eigenvalues are written as a substochastic image of the weights.
+
+For Theorems 8 and 10, `exists_polar_sections` constructs the common unit axis and identifies the sections. `det_contact_compensation` and `det_contact_compensation_eq_iff` give the normalized determinant bound and its equality case. Missing steps include the mixed-discriminant estimate, averaging the remaining shifts, concentration, selection and limit transfer, the inverse-frame and high-moment refinements, stability and iteration of coefficient extraction, the matrix construction, clipping and determinant completion, the tree identity, volume and angle comparisons including the spherical results, and asymptotics.
 
 #heading(numbering: none)[References]
 #show link: underline
@@ -747,6 +855,8 @@ For Theorems 8 and 10, `exists_polar_sections` constructs the common unit axis a
 
 \[BV\] B. Bukh and A. Vasileuski. #link("https://arxiv.org/abs/2309.10731")[New bounds for the same-type lemma].
 
+\[C\] T. Chen. #link("https://arxiv.org/abs/1606.05208")[On some determinant and matrix inequalities with a geometrical flavour].
+
 \[CQW\] Y. Cao, H. Qi and H. Wang. #link("https://arxiv.org/abs/2612.38618")[The sharp exponent in the second selection lemma].
 
 \[F\] A. Ferudun. #link("https://eulersolve.org/papers/aim-convex-geometry-0019/paper.pdf?v=adb3d7b14ef7")[A geometric-mean proof of the spherical simplex volume-product bound] (2026).
@@ -756,6 +866,10 @@ For Theorems 8 and 10, `exists_polar_sections` constructs the common unit axis a
 \[FPS\] J. Fox, J. Pach and A. Suk. #link("https://arxiv.org/abs/1502.01730")[A polynomial regularity lemma for semi-algebraic hypergraphs and its applications in geometry and property testing].
 
 \[G\] L. Gurvits. #link("https://arxiv.org/abs/math/0406420")[Van der Waerden conjecture for mixed discriminants].
+
+\[GL\] L. Gurvits and J. Leake. #link("https://arxiv.org/abs/1804.04351")[Counting Matchings via Capacity Preserving Operators].
+
+\[GMP\] D. Galicer, M. Merzbacher and D. Pinasco. #link("https://arxiv.org/abs/2612.31270")[Sharp Determinant Inequalities and the Schatten Trace Class].
 
 \[Gr\] B. Grünbaum. #link("https://msp.org/pjm/1960/10-4/pjm-v10-n4-p18-s.pdf")[Partitions of mass-distributions and of convex bodies by hyperplanes]. Pacific Journal of Mathematics 10 (1960).
 
