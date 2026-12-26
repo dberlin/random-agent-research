@@ -28,6 +28,7 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "WeightedFinite", "WeightedSplit", "WeightedCompact", "WeightedPackets",
   "WeightedClosed", "WeightedSimultaneous", "WeightedReal", "WeightedMargins",
   "WeightedCenter", "WeightedBlock", "WeightedPrices", "WeightedAverage", "WeightedRounding",
+  "RoundingProfile",
   "WeightedRealFormula", "WeightedConverse", "WeightedGrid", "WeightedTight", "WeightedOptimum",
   "SliceEdges", "SliceLaws", "SliceVariance", "SliceAmplify", "SliceComposition",
   "LinearSparseWeight", "LinearStageFill", "LinearStageBudget", "LinearStageError",
