@@ -166,7 +166,7 @@ private theorem constAvg {X : Type*} [Fintype X] [Nonempty X] (a : ℝ) :
 def columnWidth (A : Option (Sheet I G)) (D : Finset I) :=
   avg fun y => (flag (printCell D y A) : ℝ)
 
-private theorem fixed_bound {A : Sheet I G} {f : (I → Bool) → G}
+theorem fixed_bound {A : Sheet I G} {f : (I → Bool) → G}
     (v : Votes A.hits A.label A.weight f) (D : Finset I) :
     columnWidth (some A) D ≤ 2 * ∑ t, A.weight t * erosion (A.hits t) D := by
   rw [columnWidth,lift_avg]
@@ -267,6 +267,8 @@ theorem aggregate_sound {f : Z → (I → Bool) → G} (A : Z → Option (Sheet 
 #print axioms sound
 #check width
 #print axioms width
+#check fixed_bound
+#print axioms fixed_bound
 #check column_bound
 #print axioms column_bound
 #check normalized
