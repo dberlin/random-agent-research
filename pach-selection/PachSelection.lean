@@ -16,6 +16,8 @@ public import PachBasis
 public import PachWeakRows
 public import PachRate
 public import PachSurplus
+public import PachProject
+public import PachForcedRows
 public import PachGain
 public import PachDefect
 public import PachThreshold
