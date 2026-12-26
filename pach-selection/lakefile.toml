@@ -8,5 +8,5 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "PachSelection"
-roots = ["PachCube", "PachRay", "PachAffine", "PachOptimizer", "PachPolar", "PachShear", "PachShift", "PachBalance", "PachTilt", "PachNesting", "PachIsotropy", "PachLeverage", "PachScaling", "PachDomain", "PachJoint", "PachFrameTilt", "PachSelection"]
+roots = ["PachCube", "PachRay", "PachAffine", "PachOptimizer", "PachPolar", "PachShear", "PachShift", "PachBalance", "PachTilt", "PachNesting", "PachJacobian", "PachIsotropy", "PachLeverage", "PachScaling", "PachDomain", "PachJoint", "PachFrameTilt", "PachSelection"]
 leanOptions = { warningAsError = true }

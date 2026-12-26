@@ -9,7 +9,7 @@ public import PachShear
 public import PachShift
 public import PachJoint
 public import PachLeverage
-public import PachNesting
+public import PachJacobian
 
 @[expose] public section
 
