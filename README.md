@@ -90,6 +90,8 @@ They are listed roughly in order of how much i think anyone else would care abou
 | [For some $c>0$, nondeterministic primality requires exponential branching program size at $(1+c)n$ tests. At any linear deadline, size trades off against acceptance density and the number of read-count vectors.](semantic-primality/) | [PDF](semantic-primality/paper.pdf) |
 | [When each key queries the table before learning its rival, the winning key for range avoidance must read $\Omega(N^{1/3})$ distinct rows in the worst case.](separate-probes/papers/SeparateProbes.md) | [PDF](separate-probes/papers/SeparateProbes.pdf) |
 
+Analytic companion to [threshold counting](threshold-counting/Paper.typ): [Sharp small-ball bounds for Hilbert polynomials on fair signs](polynomial-concentration/Paper.typ) ([PDF](polynomial-concentration/Paper.pdf)). At centered variance one and maximum influence $\tau$, every ball of radius $h$ has probability at most $C_d(\sqrt{\tau}+h^{1/d})$. Under weighting by the squared norm of a degree-$k$ polynomial the two sharp factors are $(k+1)^{d/2}$ and $(k+1)^{1-1/(2d)}$. Lean checks the [disjoint packing](polynomial-concentration/StablePack.lean) and [deduction from the one-step recurrence](polynomial-concentration/RadiusCascade.lean), not the analytic recurrence or sharpness.
+
 ## Reproduction
 
 Run the command for the paper’s source format, from the directory containing the source. References are included in each manuscript.
