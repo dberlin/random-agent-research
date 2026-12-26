@@ -14,5 +14,5 @@ roots = [
   "Subtree", "Parity", "Contraction", "Simulation", "Promise", "MajorityImage", "SignChoice",
   "Expansion", "FieldMenu", "FacetErosion", "HiddenMedoid", "ErosionRates",
   "PairScore", "FieldHidden", "PrintedIntervals", "IteratedErosion", "GrowingErosion", "IteratedIntervals",
-  "CylinderMixing", "CylinderSelection", "CylinderRank", "CylinderSyndrome", "CylinderWeighted", "Axioms"
+  "CylinderMixing", "CylinderSelection", "CylinderRank", "CylinderSyndrome", "CylinderWeighted", "FieldEnumeration", "Axioms"
 ]
