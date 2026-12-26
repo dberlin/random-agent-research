@@ -599,12 +599,51 @@ theorem roabp_cut_balance (n : ℕ) (_hn : 2 ≤ n) :
 def flipBit {n : ℕ} (j : Fin n) (x : Fin n → Bool) : Fin n → Bool :=
   fun i => if i = j then !(x i) else x i
 
-/-- Theorem 18: Flipping a single coordinate `j` in `x : Fin n → Bool` leaves
-any coordinate cut `S : Finset (Fin n)` and its cardinality unchanged, and
-preserves `x` on every coordinate `i ≠ j`. -/
-theorem bit_flip_preserves_cut {n : ℕ} (j : Fin n) (x : Fin n → Bool) (S : Finset (Fin n)) :
-    S.card = S.card ∧ (∀ i ∈ S, i ≠ j → flipBit j x i = x i) := by
-  refine ⟨rfl, fun i _ hij => ?_⟩
-  simp [flipBit, hij]
+/-- Restriction of `x : Fin n → Bool` to coordinates in `S`. -/
+def restrictCut {n : ℕ} (S : Finset (Fin n)) (x : Fin n → Bool) :
+    {i : Fin n // i ∈ S} → Bool :=
+  fun i => x i.1
+
+/-- Restriction of `x : Fin n → Bool` to coordinates outside `S`. -/
+def restrictCompl {n : ℕ} (S : Finset (Fin n)) (x : Fin n → Bool) :
+    {i : Fin n // i ∉ S} → Bool :=
+  fun i => x i.1
+
+/-- Theorem 18: Single-bit-flip Beneš closure preserves every cut `S`: for any
+factorized term `u (x|_S) * v (x|_{Sᶜ})`, composing with `flipBit j` yields a
+factorized term `u' (x|_S) * v' (x|_{Sᶜ})` on the exact same cut `S`, modifying
+only `u` when `j ∈ S` and only `v` when `j ∉ S`. -/
+theorem bit_flip_preserves_cut {n : ℕ} {R : Type*} [Mul R]
+    (j : Fin n) (S : Finset (Fin n))
+    (u : ({i : Fin n // i ∈ S} → Bool) → R)
+    (v : ({i : Fin n // i ∉ S} → Bool) → R) :
+    ∃ (u' : ({i : Fin n // i ∈ S} → Bool) → R)
+      (v' : ({i : Fin n // i ∉ S} → Bool) → R),
+      (∀ x : Fin n → Bool,
+        u (restrictCut S (flipBit j x)) * v (restrictCompl S (flipBit j x)) =
+          u' (restrictCut S x) * v' (restrictCompl S x)) ∧
+      (j ∈ S → v' = v) ∧
+      (j ∉ S → u' = u) := by
+  by_cases hj : j ∈ S
+  · refine ⟨fun y => u (fun i => if i.1 = j then !(y i) else y i), v, ?_, fun _ => rfl,
+      fun h => absurd hj h⟩
+    intro x
+    have hu : restrictCut S (flipBit j x) =
+        fun i => if i.1 = j then !(restrictCut S x i) else restrictCut S x i := rfl
+    have hv : restrictCompl S (flipBit j x) = restrictCompl S x := by
+      funext i
+      have hij : i.1 ≠ j := fun h => i.2 (h ▸ hj)
+      simp [restrictCompl, flipBit, hij]
+    rw [hu, hv]
+  · refine ⟨u, fun y => v (fun i => if i.1 = j then !(y i) else y i), ?_,
+      fun h => absurd h hj, fun _ => rfl⟩
+    intro x
+    have hu : restrictCut S (flipBit j x) = restrictCut S x := by
+      funext i
+      have hij : i.1 ≠ j := fun h => hj (h ▸ i.2)
+      simp [restrictCut, flipBit, hij]
+    have hv : restrictCompl S (flipBit j x) =
+        fun i => if i.1 = j then !(restrictCompl S x i) else restrictCompl S x i := rfl
+    rw [hu, hv]
 
 end PartitionRankRigidityFpnp
