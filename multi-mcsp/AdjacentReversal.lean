@@ -7,4 +7,5 @@ public import AdjacentReversal.Counting
 public import AdjacentReversal.WHT
 public import AdjacentReversal.HistogramInversion
 public import AdjacentReversal.ProbeCounts
+public import AdjacentReversal.JointProbe
 public import AdjacentReversal.Assembly
