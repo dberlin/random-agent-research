@@ -1,0 +1,13 @@
+name = "depthDThresholdWires"
+version = "0.1.0"
+defaultTargets = ["CoreLemmas"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "CoreLemmas"
+roots = ["CoreLemmas"]
+leanOptions = { warningAsError = true }
