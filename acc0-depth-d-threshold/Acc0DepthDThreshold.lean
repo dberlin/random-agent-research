@@ -13,14 +13,15 @@ This file formalizes the core algebraic, probabilistic, and combinatorial lemmas
 underlying our paper on `ACC⁰` and depth-`d` threshold/symmetric circuits:
 
 1. **1-Line `SYM → AC⁰₂(O(M)) ∘ THR` Reduction** (`sym_eq_disj_interval_thr`).
-2. **Unate Indicator Bound & Sharp Margulis–Russo Geometric-Mean Bound**
-   (`unate_indicator_bound`, `unate_indicator_bound_01`, `margulis_russo_geomean`).
+2. **Unate Indicator Bound & Sharp Margulis–Russo Geometric-Mean Bounds (`#7556`)**
+   (`unate_indicator_bound`, `unate_indicator_bound_01`, `margulis_russo_geomean`,
+    `margulis_russo_psi_geomean`, `mgf_size_tail`).
 3. **1D Quantile DP Additive-Error Telescoping** (`quantile_dp_error_bound`).
 4. **Disjoint-Interval Symmetry Bound** (`symmetric_disjoint_interval_le_half`).
 5. **Khintchine + Paley–Zygmund `13/16` Anti-Concentration**
    (`paley_zygmund_tail_ge_3_16`, `paley_zygmund_13_16`).
-6. **Closed-Form Depth Recurrence `α(2) = 1/2`, `α(d) = 1 / (10 · 4^(d-3) - 1)` (`d ≥ 3`)**
-   (`alpha_closed_form`, `alpha_pos`, `alpha_lt_one_third`, `alpha_values`,
+6. **Upgraded Block-LO Depth Recurrence `α(2) = 1/2`, `α(d) = 1 / (7 · 3^(d-3) - 1)` (`d ≥ 3`) (`#7558`)**
+   (`alpha_closed_form`, `alpha_pos`, `alpha_lt_half`, `alpha_values`,
     `alpha_induction_step_3`, `alpha_induction_step`).
 7. **CAPP Telescoping Error Budget** (`capp_telescoping_error`).
 8. **Zero-Bit-Overhead Shift-Walk Gap Amplification**
@@ -110,6 +111,61 @@ theorem margulis_russo_geomean {p k : ℝ} (hp : 0 ≤ p) (hk : 0 ≤ k) :
         _ = C ^ 2 := by ring
     linarith
   nlinarith
+
+/-- Sharp Margulis–Russo `ψ`-functional geometric-mean bound (`#7556`): for all `p ≥ 0` and
+`k ≥ 0`, `min ((2 / √3) * p * √k, (2 / √3) * p² * k^(3/2)) ≤ (2 / √3) * p^(3/2) * k`. -/
+theorem margulis_russo_psi_geomean {p k : ℝ} (hp : 0 ≤ p) (hk : 0 ≤ k) :
+    min ((2 / Real.sqrt 3) * p * Real.sqrt k)
+        ((2 / Real.sqrt 3) * p ^ 2 * k ^ (3 / 2 : ℝ))
+      ≤ (2 / Real.sqrt 3) * p ^ (3 / 2 : ℝ) * k := by
+  set A : ℝ := (2 / Real.sqrt 3) * p * Real.sqrt k
+  set B : ℝ := (2 / Real.sqrt 3) * p ^ 2 * k ^ (3 / 2 : ℝ)
+  set C : ℝ := (2 / Real.sqrt 3) * p ^ (3 / 2 : ℝ) * k
+  have hA0 : 0 ≤ A := by positivity
+  have hB0 : 0 ≤ B := by positivity
+  have hC0 : 0 ≤ C := by positivity
+  have hmin0 : 0 ≤ min A B := le_min hA0 hB0
+  have hsq : (min A B) ^ 2 ≤ C ^ 2 := by
+    have hmin_le : (min A B) ^ 2 ≤ A * B := by
+      rw [sq]
+      exact mul_le_mul (min_le_left A B) (min_le_right A B) hmin0 hA0
+    have hAB_eq : A * B = C ^ 2 := by
+      have hk_rpow : Real.sqrt k * k ^ (3 / 2 : ℝ) = k ^ 2 := by
+        rw [Real.sqrt_eq_rpow]
+        by_cases hk0 : k = 0
+        · subst hk0; norm_num
+        · have hkpos : 0 < k := lt_of_le_of_ne hk (Ne.symm hk0)
+          rw [← Real.rpow_add hkpos]
+          norm_num
+      have hp_rpow : (p ^ (3 / 2 : ℝ)) ^ 2 = p * p ^ 2 := by
+        rw [← Real.rpow_natCast (p ^ (3 / 2 : ℝ)) 2, ← Real.rpow_mul hp]
+        norm_num
+        ring
+      calc
+        A * B
+            = (2 / Real.sqrt 3) ^ 2 * (p * p ^ 2) * (Real.sqrt k * k ^ (3 / 2 : ℝ)) := by ring
+        _ = (2 / Real.sqrt 3) ^ 2 * (p ^ (3 / 2 : ℝ)) ^ 2 * k ^ 2 := by
+            rw [hk_rpow, hp_rpow]
+        _ = C ^ 2 := by ring
+    linarith
+  nlinarith
+
+/-- MGF size-tail exponential decay identity (`#7556`): for any `m ≥ 0` (e.g., `m = p n / 2`),
+`2^m * exp(-m) = exp(-(1 - ln 2) * m)`, which is strictly less than `1` whenever `m > 0`. -/
+theorem mgf_size_tail {m : ℝ} :
+    (2 : ℝ) ^ m * Real.exp (-m) = Real.exp (-(1 - Real.log 2) * m) ∧
+    (0 < m → Real.exp (-(1 - Real.log 2) * m) < 1) := by
+  have hlog2 : Real.log 2 < 1 := by
+    rw [Real.log_lt_iff_lt_exp (by norm_num)]
+    have h := Real.add_one_lt_exp (by norm_num : (1 : ℝ) ≠ 0)
+    linarith
+  constructor
+  · rw [Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 2), ← Real.exp_add]
+    congr 1
+    ring
+  · intro hm
+    rw [Real.exp_lt_one_iff]
+    nlinarith
 
 end MargulisRusso
 
@@ -328,34 +384,34 @@ end PaleyZygmund
 
 section DepthRecurrence
 
-/-- The depth-`d` wire-exponent sequence `α(d)` defined recursively by
-`α(2) = 1/2`, `α(3) = 1/9`, and `α(d + 1) = α(d) / (4 + 3 α(d))` for `d ≥ 3`. -/
+/-- The upgraded Block-LO depth-`d` wire-exponent sequence `α(d)` (`#7558`), defined
+recursively by `α(2) = 1/2`, `α(3) = 1/6`, and `α(d + 1) = α(d) / (3 + 2 α(d))` for `d ≥ 3`. -/
 def alpha : ℕ → ℚ
   | 0 => 0
   | 1 => 0
   | 2 => 1 / 2
-  | 3 => 1 / 9
-  | d + 4 => alpha (d + 3) / (4 + 3 * alpha (d + 3))
+  | 3 => 1 / 6
+  | d + 4 => alpha (d + 3) / (3 + 2 * alpha (d + 3))
 
-/-- Exact closed form for all `d ≥ 3`: `α(d) = 1 / (10 · 4^(d - 3) - 1)`. -/
+/-- Exact closed form for all `d ≥ 3`: `α(d) = 1 / (7 · 3^(d - 3) - 1)`. -/
 theorem alpha_closed_form (d : ℕ) (hd : 3 ≤ d) :
-    alpha d = (1 : ℚ) / (10 * (4 : ℚ) ^ (d - 3) - 1) := by
+    alpha d = (1 : ℚ) / (7 * (3 : ℚ) ^ (d - 3) - 1) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hd
   clear hd
   induction k with
   | zero =>
     norm_num [alpha]
   | succ k ih =>
-    have h1 : (1 : ℚ) ≤ (4 : ℚ) ^ k := one_le_pow₀ (by norm_num)
-    have hden1 : (10 : ℚ) * (4 : ℚ) ^ k - 1 ≠ 0 := by linarith
-    have hden2 : (10 : ℚ) * (4 : ℚ) ^ (k + 1) - 1 ≠ 0 := by
-      have h2 : (1 : ℚ) ≤ (4 : ℚ) ^ (k + 1) := one_le_pow₀ (by norm_num)
+    have h1 : (1 : ℚ) ≤ (3 : ℚ) ^ k := one_le_pow₀ (by norm_num)
+    have hden1 : (7 : ℚ) * (3 : ℚ) ^ k - 1 ≠ 0 := by linarith
+    have hden2 : (7 : ℚ) * (3 : ℚ) ^ (k + 1) - 1 ≠ 0 := by
+      have h2 : (1 : ℚ) ≤ (3 : ℚ) ^ (k + 1) := one_le_pow₀ (by norm_num)
       linarith
-    have hstep : alpha (k + 1 + 3) = alpha (k + 3) / (4 + 3 * alpha (k + 3)) := rfl
+    have hstep : alpha (k + 1 + 3) = alpha (k + 3) / (3 + 2 * alpha (k + 3)) := rfl
     rw [hstep, ih]
     simp only [Nat.add_sub_cancel]
-    have hden4 : (4 : ℚ) + 3 * (1 / (10 * (4 : ℚ) ^ k - 1)) ≠ 0 := by
-      have hpos : (0 : ℚ) < 10 * (4 : ℚ) ^ k - 1 := by linarith
+    have hden4 : (3 : ℚ) + 2 * (1 / (7 * (3 : ℚ) ^ k - 1)) ≠ 0 := by
+      have hpos : (0 : ℚ) < 7 * (3 : ℚ) ^ k - 1 := by linarith
       positivity
     rw [div_eq_div_iff hden4 hden2, pow_succ]
     field_simp [hden1]
@@ -366,38 +422,38 @@ theorem alpha_pos (d : ℕ) (hd : 2 ≤ d) : 0 < alpha d := by
   rcases eq_or_lt_of_le hd with rfl | hd3
   · norm_num [alpha]
   · rw [alpha_closed_form d hd3]
-    have h1 : (1 : ℚ) ≤ (4 : ℚ) ^ (d - 3) := one_le_pow₀ (by norm_num)
-    have hden : (0 : ℚ) < 10 * (4 : ℚ) ^ (d - 3) - 1 := by linarith
+    have h1 : (1 : ℚ) ≤ (3 : ℚ) ^ (d - 3) := one_le_pow₀ (by norm_num)
+    have hden : (0 : ℚ) < 7 * (3 : ℚ) ^ (d - 3) - 1 := by linarith
     positivity
 
-/-- Upper bound `α(d) < 1 / 3` for all `d ≥ 3`. -/
-theorem alpha_lt_one_third (d : ℕ) (hd : 3 ≤ d) : alpha d < 1 / 3 := by
+/-- Upper bound `α(d) < 1 / 2` for all `d ≥ 3`. -/
+theorem alpha_lt_half (d : ℕ) (hd : 3 ≤ d) : alpha d < 1 / 2 := by
   rw [alpha_closed_form d hd]
-  have h1 : (1 : ℚ) ≤ (4 : ℚ) ^ (d - 3) := one_le_pow₀ (by norm_num)
-  have hden : (0 : ℚ) < 10 * (4 : ℚ) ^ (d - 3) - 1 := by linarith
+  have h1 : (1 : ℚ) ≤ (3 : ℚ) ^ (d - 3) := one_le_pow₀ (by norm_num)
+  have hden : (0 : ℚ) < 7 * (3 : ℚ) ^ (d - 3) - 1 := by linarith
   rw [div_lt_div_iff₀ hden (by norm_num)]
   linarith
 
 /-- Concrete exact values of `α(d)` at `d = 2, 3, 4, 5`. -/
 theorem alpha_values :
-    alpha 2 = 1 / 2 ∧ alpha 3 = 1 / 9 ∧ alpha 4 = 1 / 39 ∧ alpha 5 = 1 / 159 := by
+    alpha 2 = 1 / 2 ∧ alpha 3 = 1 / 6 ∧ alpha 4 = 1 / 20 ∧ alpha 5 = 1 / 62 := by
   norm_num [alpha]
 
-/-- Depth-3 induction-step identity: `(1 - 3 α(3)) (1 + α(2)) = 1`. -/
+/-- Depth-3 induction-step identity: `(1 - 2 α(3)) (1 + α(2)) = 1`. -/
 theorem alpha_induction_step_3 :
-    (1 - 3 * alpha 3) * (1 + alpha 2) = 1 := by
+    (1 - 2 * alpha 3) * (1 + alpha 2) = 1 := by
   norm_num [alpha]
 
 /-- Exact induction-step identity for `d ≥ 4`:
-`(1 - 3 α(d)) (1 + α(d - 1)) = 1 + α(d)`. -/
+`(1 - 2 α(d)) (1 + α(d - 1)) = 1 + α(d)`. -/
 theorem alpha_induction_step (d : ℕ) (hd : 4 ≤ d) :
-    (1 - 3 * alpha d) * (1 + alpha (d - 1)) = 1 + alpha d := by
+    (1 - 2 * alpha d) * (1 + alpha (d - 1)) = 1 + alpha d := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hd
-  have hrec : alpha (k + 4) = alpha (k + 3) / (4 + 3 * alpha (k + 3)) := rfl
+  have hrec : alpha (k + 4) = alpha (k + 3) / (3 + 2 * alpha (k + 3)) := rfl
   have hsub : k + 4 - 1 = k + 3 := by omega
   rw [hsub, hrec]
   have hpos : 0 < alpha (k + 3) := alpha_pos (k + 3) (by omega)
-  have hne : (4 : ℚ) + 3 * alpha (k + 3) ≠ 0 := by linarith
+  have hne : (3 : ℚ) + 2 * alpha (k + 3) ≠ 0 := by linarith
   field_simp [hne]
   ring
 
