@@ -18,6 +18,7 @@ roots = [
   "Reduction", "Headline", "Clone", "Selector", "Counting", "OrderedFamily", "Capacity", "Recovery",
   "OrderReversal", "Address", "Lexicode", "LabelOrder", "ParityEdges", "QueryTail", "BudgetPins",
   "TwistedLadder", "LadderConsequences", "BudgetFiber", "UnorderedGap", "UnorderedGraphTest",
+  "AdjacentReversal", "AdjacentReversalAsymptotic",
   "VertexTransport", "CopyFamily", "ShoreGraph", "CliqueGraph", "CubicReversal",
   "PrismModel", "PrismRecover", "PrismCover", "PrismDegree", "PrismConnect",
   "PrismMarks", "PrismPrice", "PrismFamilies", "PrismReversal",
