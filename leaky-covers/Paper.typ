@@ -14,9 +14,11 @@
 #align(center)[#text(size: 19pt, weight: "bold", hyphenate: false)[Exact decision trees from weighted literal covers \
 with leakage]
 
-24 December 2026]
+26 December 2026]
 
 *Abstract.* Suppose weighted conjunctions of literals give the right answer weight at least one and each wrong answer weight at most one half at every input. From total weight $A$ we obtain an exact bit tree with logarithmic leaf count $O(log^3(2+A))$, independent of the number of variables and answers. The exponent drops to two for monochromatic covers. The key is to find a monochromatic subcube of low surprisal under a product law chosen from the current costs of the two answers to each query. This gives a cubic bound in the logarithm of the expected number of leaves of a randomized tree, including search with a fixed canonical answer. We also obtain randomized parity and public-coin XOR simulations with cost linear in the logarithm of the constructed tree size.
+
+For intersections of halfspaces we obtain a different conclusion. One common erasure preserves most inputs even when every outer assignment uses a different hidden vote list. We can find a single approximating table without those lists. When the lists are printed we can instead certify intervals.
 
 = From a list of votes to one tree
 
@@ -159,6 +161,60 @@ Every prescription on at most $k$ coordinates has both labels, so no reached lea
 
 A raw-input tree simply reads the header. The obstruction concerns precisely the promise on the observed outputs: overwriting a coordinate need not stay in that promise.
 
+= A common erasure for halfspace votes
+
+Theorem 1 counts leaves on the entire cube. Here we ask for one set of coordinates to omit, allowing a small error. The sets receiving votes can be much more general than subcubes. We keep the pointwise requirements on the correct and incorrect weights.
+
+Let $N$ be a power of two and $C>=1$ a fixed integer. On $N$ fair bits take an intersection $T$ of at most $K<=N^C$ affine halfspaces, $K>=1$. Write $T^(-D)$ for the inputs whose entire column of completions on $D$ belongs to $T$. Write $I_i(T)$ for the probability that flipping bit $i$ changes membership.
+
+*Theorem 6 (one menu for all intersections).* For fixed rational $0<eta<1/4$ there is a rational $beta>0$ such that for all large $N$ and each integer $1<=q<=N^beta$ we can list, in polynomial time, a nonempty multiset of $q$-subsets $D$ with
+$ avg_D prob_x [x in T without T^(-D)] <= b_N = O_(C,eta)(N^(-1/2+eta)). $
+The list is independent of the halfspaces. It allows $q=ceil((log_2 N)^2)$.
+
+*Proof.* We use the surface estimate of #link("https://arxiv.org/html/1309.2987v3#S2")[Kane, Proposition 3]. Here is the argument for the constant we use. Add the complemented halfspaces to a union one at a time. Let $J$ mark the points newly added at a step. Orient each coordinate toward acceptance by the new test. On an oriented edge the change in absolute difference of the union indicator is at most $J("high")-J("low")$: if a point is added the new high endpoint is one, and the old signed difference was at most its absolute difference. Thus the influence increment is at most twice the expectation of $J$ times the sum of the oriented fair signs. If $p=avg J>0$, the conditional mean of this sum on $J$ is at most $N t/2+ln(1/p)/t$ for $t>0$, by exponential Markov's moment bound $cosh t<=exp(t^2/2)$ and Jensen. Optimize in $t$, using a limit for $p=1$. By Cauchy and the entropy of the disjoint increments and the leftover,
+$ sum_i I_i(T) <= 2 sqrt(2N ln(2K)) =: B. $
+
+Put $a=eta/2$, $H=floor(N^(1-a))$, choose an integer $h>=1$ with $(h+1)a/2>C+2$, and take $beta=a/(2(h+1))$. Evaluate each polynomial of degree at most $h$ over $bb(F)_N$ on the same $q$ distinct sites. Discard collisions within a tuple, forgetting order but keeping one occurrence per surviving coefficient list. Trial division to find an irreducible polynomial of degree $log_2 N$ and enumeration of $N^(h+1)$ lists cost polynomial time. Before filtering, up to $h+1$ evaluations are independent uniform by interpolation. At most $binom(q,2)/N=o(1)$ of the lists are rejected. Translation gives each site marginal $q/N$ after filtering.
+
+Mark the largest $H$ absolute coefficients in each inequality, breaking ties by index. The probability some inequality has more than $h$ marked sites in the cut is at most
+$ 2K binom(q,h+1) (H/N)^(h+1) <= 2N^(-2). $
+For inequality $i$ let $v_i$ be the largest unmarked absolute weight. Form $T_j$ by increasing each right side by $j v_i$, for $0<=j<=q$, using tests of the form $w dot x>=t$. On $T_j without T_(j+1)$ some inequality has slack less than $v_i$ and $v_i>0$. Except on a set of measure at most $K exp(-H/8)$, every such inequality has at least $H/4$ favorable marked bits, by the fair binomial tail. Flipping any of those bits exits $T_j$. Applying the surface bound to each tightened intersection gives
+$ prob[T without T_q] <= q(4B/H+K exp(-H/8)). $
+
+On a remaining cut, suppose some completion violates an inequality. Flip first the subset $R$ of changed marked sites of that inequality. If this exits $T$, an edge on the fixed ordered path for $R$ crosses its boundary. Otherwise the resulting input lies in $T without T_q$, since the unmarked changes cost at most $q v_i$. For fixed $R$ each point on the path is fair. Union over subsets of size at most $h$, not over the choice of failed inequality. With $L_h=sum_(j=0)^h binom(q,j)$ the expected loss is at most
+$ 2N^(-2)+L_h (q B/N+q(4B/H+K exp(-H/8))). $ <erosion>
+Indeed the average sum of influences on $D$ is at most $q B/N$. Since $q L_h=O_h(N^(a/2))$ and $3a/2<eta$, this proves the result.
+
+= Finding a table without finding the votes
+
+Let $F$ be a polynomial-time Boolean function on $n$ bits. Fix a pool of $N<=n$ of these bits as above; write $z$ for the other bits. For each $z$ suppose there is a finite list of labelled intersections as in Theorem 6 with nonnegative weights of sum $A_z$. On every pool input the correct label has weight at least one and the other at most $1/2$. These lists must be fixed before the cut. Set
+$ e = avg_z min(1,2 b_N A_z), $
+charging one on outer assignments without a list. Here $b_N$ is any valid common bound on the mean erosion.
+
+*Theorem 7 (hidden votes).* In deterministic time $2^(n-q) "poly"(n)$ one can print one cut and a Boolean table on its exterior whose lift has disagreement at most $2e$ with $F$. Neither the lists nor $e$ are needed. With polynomial-time lists of polynomial-bit rational data one can instead print sound intervals of mean width at most $e$.
+
+*Proof.* On each column count only votes containing the whole column. A label of surviving weight strictly above $1/2$ is correct throughout. At an uncertified point at least half a unit of correct weight was lost. Thus the uncertified probability is at most twice the sum of the weights times the corresponding erosion probabilities. Averaging first on the menu and then over $z$ gives the bound $e$. A printed test is robust exactly when its pinned contribution plus $sum_(i in D) min(0,w_i)$ reaches its threshold. Print the certified singleton or $[0,1]$, then select the first cut minimizing the integer number of flags. A flag need not indicate a nonconstant column.
+
+Without lists take $P_D$ to evaluate $F$ at zero on $D$. Mean lifted disagreement with $F$ is at most $e$. Select a candidate minimizing its mean disagreement with the other candidates, retaining repeated occurrences. The following argument works for any alphabet. Represent each label by its unit basis vector divided by $sqrt(2)$ and use uniform input measure, so squared distance is disagreement. Let $mu$ be the mean candidate and $V$ the mean squared distance to $mu$. The score of $P$ is $V+norm(P-mu)^2$. Every minimizer therefore satisfies
+$ norm(P-F)^2 <= 2 V+2 norm(mu-F)^2 <= 2e. $
+The factor two is sharp for arbitrary menus and ties: erase either of two disjoint $q$-bit blocks and let $F$ be OR on the first. Both tables minimize the score. The zero table has error $1-2^(-q)$ while the mean fraction of nonconstant columns is $1/2$.
+
+To compare $D,E$, fix the bits outside $D union E$. The defaults now depend on disjoint sets $E without D$ and $D without E$. Compute their one-fractions $p,r$ separately and charge $p+r-2p r$. This takes $2^(n-q+1)$ evaluations per pair including equal cuts. Integer numerators have denominator $2^n$ in the normalized score before averaging over candidates. All scans and comparisons, including reconstruction, fit the claimed time.
+
+*Corollary 7.1 (iterated erasure).* Suppose $N=n^(Omega(1))$ and the lists exist throughout with $ avg_z A_z <= N^a$, for fixed rational $0<=a<1/2$. There is a deterministic algorithm of time $2^(n-Omega(s))$ achieving disagreement $o(1)$, where
+$ s=N^(1/2-a) \/ 2^(O_C(sqrt(log N log log N))). $
+With printed lists the same time gives certified intervals of mean width $o(1)$.
+
+*Proof.* Put $ell=log_2 N$, $q=ell^2$, $M=N/2$, $u=ceil(log_2 ell)$, $v=ceil(sqrt(ell u))$, $h=ceil(sqrt(ell/u))$. At each step install the polynomial menu on the first $M$ unused sites with
+$ j=ceil(log_2 q)+ceil((C+4)ell/(h+1)), quad H=M 2^(-j). $
+After any history, each already eroded intersection is still an intersection of at most $K$ halfspaces by the minimum-contribution formula. Freeze the other sites, apply the proof of @erosion on this pool, then average back. This charges the increment under the original fair law, not the law conditioned on earlier survival.
+
+Eventually $j<=(C+5)v$, $log_2(q L_h)<=4v$ and collision loss is below half. The bad-head probability is at most $2N^C(q 2^(-j))^(h+1)<=2N^(-4)$. Since $B=O_C(sqrt(N ell))$ and $H=M 2^(-j)$, the incremental loss is at most $2^(-ell/2+(C+12)v)$ for large $N$. Take
+$ s=2^(floor(ell/2)-ceil(a ell)-(C+15)v), quad L=floor(s/q). $
+Then $q L tilde s$ and we use fewer than half the sites. Summing the incremental losses and multiplying by twice the mean weight bounds ambiguity by $2^(1-3v)/q$. All prefixes admit the same number of next coefficient lists. Enumerate the ordered sequences with multiplicities and apply Theorem 7 to the resulting cuts of size $q L$. Even charging all pairs and all rejected lists for generation costs time
+$ 2^(n-q L+O(L(h+1)ell)) "poly"(n)=2^(n-Omega(s)), $
+since $(h+1)ell=o(q)$ and $log n=o(s)$. Small lengths can use exhaustive evaluation.
+
 = Lean formalization
 
 `Assembly.lean` proves Theorems 1 and 3 from the cover and the distribution, respectively. The formal construction uses a shorter certificate operation: charge conflicts with the entire certificate, then query just one of its free literals and recurse on either answer. At a nonconstant node the certificate is nonempty. The two exits each satisfy the same score bound. The overwrite argument uses only the pins before the charge, so it still counts conflicts with unqueried literals. This proves the first bound of @size even with $r+1$ replaced by two for nonconstant functions.
@@ -168,6 +224,8 @@ A raw-input tree simply reads the header. The obstruction concerns precisely the
 `Locate.simulate` and `Locate.cover_simulation` in `Simulation.lean` prove Theorem 4, with a common finite random tape for the two simulations. The formal construction keeps even unreachable leaves. A path is a set of literals: if both prescriptions for a bit occur, their parity coefficients are sampled independently, so a mismatch still makes the five-bit syndrome uniform. A round of `Search` asks five parities. A round of `Exchange` sends two five-bit messages computed locally and branches on their public values. `Search.public_run` proves agreement on every tape, not just in distribution.
 
 `Promise.majority_obstruction` in `Expansion.lean` proves Theorem 5. It combines the finite neighborhood count with `MajorityImage.lean` (simultaneous prescriptions), `SignChoice.lean` (one signing for every input) and `Promise.lean` (literal weights, distinct queries and reached leaves). The proof checks that majority decodes the header and constructs an exact tree before bounding all such trees from below.
+
+`FacetErosion.menu_erosion`, `FieldMenu.field_menu` and `ErosionRates.common_field_menu` prove the finite field construction and erosion estimate of Theorem 6, including multiplicities. `ErosionRates.rational_rates` proves the uniform asymptotic bound. `HiddenMedoid.field_hidden` in `FieldHidden.lean` and `Guarantee.integer_choice` prove the factor-two conclusion of Theorem 7 for every minimizing integer score. `PairScore.exact_pair` and `PairScore.evaluations` give the exact numerator and evaluation count. `PrintedIntervals.selected` and `aggregate_sound` cover printed intervals. The machine running times, field construction cost and full iterated saving are not formalized.
 
 = The pure limit and comparisons
 
