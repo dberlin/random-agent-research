@@ -15,6 +15,17 @@ public import PachIteration
 public import PachBasis
 public import PachWeakRows
 public import PachRate
+public import PachDisk
+public import PachVertical
+public import PachClosure
+public import PachComplexSlice
+public import PachAffineSlice
+public import PachSigns
+public import PachExtraction
+public import PachPositive
+public import PachRankOne
+public import PachData
+public import PachDeterminant
 public import PachRecovery
 public import PachMoments
 public import PachPencilStable
