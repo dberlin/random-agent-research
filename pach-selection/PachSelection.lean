@@ -18,6 +18,8 @@ public import PachRate
 public import PachSurplus
 public import PachProject
 public import PachForcedRows
+public import PachOrderedGram
+public import PachHistory
 public import PachGain
 public import PachDefect
 public import PachThreshold
