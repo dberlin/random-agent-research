@@ -15,6 +15,8 @@ public import PachIteration
 public import PachBasis
 public import PachWeakRows
 public import PachRate
+public import PachDefect
+public import PachThreshold
 public import PachClip
 public import PachComparison
 public import PachTopGram
