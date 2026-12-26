@@ -11,17 +11,23 @@ import Mathlib.Tactic.FieldSimp
 @[expose] public section
 
 /-!
-# Formal Verification of Core Lemmas for `PTF ∘ AC⁰ ∘ PTF₂` vs `IP_p` (`PEER40`)
+# Selected Scalar and Finite-Set Lemmas for `PTF_d ∘ AC⁰_h ∘ PTF₂` and `AC⁰_h[p] ∘ PTF₂` vs `IP_n`
 
-This file formalizes the core algebraic, combinatorial, and quantitative lemmas underlying
-the correlation lower bounds for `PTF ∘ AC⁰ ∘ PTF₂` (Theorem A) and `PTF ∘ AC⁰[p] ∘ PTF₂`
-(Theorem B) against generalized inner product `IP_p`:
-1. Tie-free odd-integer margin and finite-domain threshold tie elimination.
-2. Tarui (1993) integer polynomial exactness and failure-event magnitude bounds.
-3. DAG-safe error composition (independent of child reuse / fan-out) and odd-prime
-   `{0, 1} → {+1, -1}` encoding over `ZMod p`.
-4. Monomial counting and linear cross-rank entry in the Sauer–Shelah log-rank bound.
-5. Quantitative exponent corollaries for Theorems A and B and majority fan-in lower bounds.
+This file formalizes selected scalar, arithmetic, and finite-set lemmas supporting the paper's
+average-case lower bounds for `PTF_d ∘ AC⁰_h ∘ PTF₂^(cross-rank)` (Theorem 1) and
+`AC⁰_h[p] ∘ PTF₂^(cross-rank)` (Theorem 2, odd prime `p`, with no top `PTF` gate) against
+binary Inner Product `IP_n(x, y) = ⟨x, y⟩ mod 2`:
+1. Odd-integer margin inequalities and finite-domain threshold tie elimination.
+2. Tarui (1993) zero/isolated OR evaluations, single-factor/single-layer magnitude bounds,
+   and an exact power formula for a recursively defined magnitude sequence.
+3. Two-set cardinality subtraction, real-arithmetic error budgets (quarters and thirds),
+   and the odd-prime `{0, 1} → {+1, -1}` affine check over `ZMod p`.
+4. Unweighted binomial sum bound and `logb` power/monotonicity inequalities.
+5. Exponent positivity checks, a depth-sum identity, and an algebraic rearrangement for
+   the discriminator-style `M²` majority fan-in bound.
+
+No circuit model, LP integerization, Sauer–Shelah sampling, isolation probability, DAG
+induction, sign-rank, finite-field rigidity, or end-to-end lower bound is formalized here.
 -/
 
 namespace PtfAc0Ptf2IpP
@@ -335,7 +341,7 @@ theorem thmA_ptf_ptf2_exponent (γ β : ℝ) (h : 3 * γ + β < 1 / 4) :
     (0 : ℝ) < (1 / 4 - 3 * γ - β) / 3 := by
   linarith
 
-/-- Theorem B (`PTF ∘ AC⁰[p] ∘ PTF₂`) cross-rank exponent positivity when `β + 2 * δ < 1 / 2`. -/
+/-- Theorem 2 (`AC⁰_h[p] ∘ PTF₂`) cross-rank exponent positivity when `β + 2 * δ < 1 / 2`. -/
 theorem thmB_cross_rank_exponent (β δ : ℝ) (h : ℕ) (hbd : β + 2 * δ < 1 / 2) :
     (0 : ℝ) < (1 / 2 - β - 2 * δ) / ((h : ℝ) + 1) := by
   have hnum : (0 : ℝ) < 1 / 2 - β - 2 * δ := by linarith
