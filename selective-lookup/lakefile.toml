@@ -8,5 +8,5 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "SelectiveLookup"
-roots = ["EvenPairing", "PathMoment", "PathMaximum", "SelectiveLookup"]
+roots = ["EvenPairing", "PathMoment", "PathMaximum", "RowTilt", "RowRadial", "RowRate", "SelectiveLookup"]
 leanOptions = { warningAsError = true }

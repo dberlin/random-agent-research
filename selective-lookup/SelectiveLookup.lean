@@ -2,6 +2,7 @@ module
 
 public import EvenPairing
 public import PathMaximum
+public import RowRate
 
 @[expose] public section
 
@@ -41,5 +42,27 @@ theorem partitionCorrelation_le (p : I → A → ℝ) (hp : ∀ i a, 0 ≤ p i a
   · intro j hj hne
     have hx : x ∉ domain j := fun hx => hne ((hpart g j hj x).mp hx).symm
     simp [t, hx]
+
+/-- A finite certificate for a table-dependent partition in the upper estimate of Theorem 5. -/
+theorem partitionCorrelation_le_budget (p : I → A → ℝ) (hp : ∀ i a, 0 ≤ p i a)
+    (domain : P → Set (I → A)) (predict : P → (I → A) → Bool)
+    (selected : (A → Bool) → Finset P) (owner : (A → Bool) → (I → A) → P)
+    (hmem : ∀ g x, owner g x ∈ selected g)
+    (hpart : ∀ g j, j ∈ selected g → ∀ x, x ∈ domain j ↔ owner g x = j)
+    {K : ℕ} (hK : ∀ g, (selected g).card ≤ K) {q : ℕ} (hq : 0 < q) (he : Even q)
+    (m : I → ℝ) (hm : ∀ i, 0 < m i) (v : A → ℝ) {θ D : ℝ} (hqθ : (q : ℝ) ≤ θ)
+    (hv : ∀ a, v a = θ * ∑ i, p i a / m i)
+    (hD : (∑ a, Real.log (Real.cosh (v a))) ≤ θ * Fintype.card I - D) :
+    (𝔼 g, |∑ x : I → A, (drawMass p x * tableSign (predict (owner g x) x)) *
+      ∏ i, tableSign (g (x i))|) ≤
+      (K : ℝ) * ((Fintype.card P : ℝ) *
+        ((∏ i, m i ^ q) * (2 : ℝ) ^ Fintype.card I * Real.exp (-(q : ℝ) * D / θ))) ^
+        (1 / (q : ℝ)) := by
+  refine (partitionCorrelation_le p hp domain predict selected owner hmem hpart hK hq he).trans ?_
+  refine mul_le_mul_of_nonneg_left (Real.rpow_le_rpow ?_ ?_ (by positivity)) (by positivity)
+  · rw [← tableMean_eq_expect]
+    unfold tableMean
+    positivity
+  · exact mul_le_mul_of_nonneg_left (rowMoment_le_budget p hp m hm v hq hqθ hv hD) (by positivity)
 
 end SelectiveLookup
