@@ -10,11 +10,12 @@ Checks performed:
      - Subcase 5a: all 64 polarity combinations of g1(x,y), g2(x,u), g3(g1,g2).
   2. Exhaustive DAG enumeration for Subcase 5c:
      - All acyclic topologies on T U S_wire with t >= 3, s_w >= 1, t + s_w <= 5.
-  3. Exact probabilistic union bound for h: {0,1}^{w'} -> {0,1} with odd Hamming
-     weight, 4-mixedness, and simultaneous 3-coordinate 0-/1-witnesses on all
-     k-subcubes for w in {30, 40, 50, 100} (plus monotonicity check for w in [30, 200]).
-  4. Exact finite-parameter arithmetic check for the -91*m lower-order bound
-     across all integers w in [30, 200].
+  3. Exact probabilistic union + Markov bound for sparse gadget h: {0,1}^u -> {0,1}
+     (t = 1, u = w - 1, k = 2*ceil(log2 u) + 4, p = 1/u) with odd Hamming weight,
+     4-mixedness, one-sided 3-coordinate 1-witnesses, simultaneous 3-coordinate
+     0-witnesses, and 3u|S0| <= 2m across all w in [30, 200].
+  4. Exact finite-parameter arithmetic check for the -12*m*ceil(log2 w) - 69*m
+     lower-order bound across all integers w in [30, 200].
   5. End-to-end prefix-safe 0^{t-1}1 3-SAT embedding test (w=4, t=2, w'=2,
      2 free clauses, N=12 bits, 4096 inputs) against an exact brute-force
      3-SAT solver and exact F2 Mobius transform (ANF degree = 12).
@@ -197,50 +198,56 @@ def check_2_subcase_5c_dags():
 
 def check_3_union_bound():
     reported = {}
+    max_tot = 0.0
     for w in range(30, 201):
-        t = math.ceil(math.log2(w)) + 2
-        wp = w - t
-        k = math.ceil(math.log2(wp)) + 6
-        assert 1 <= k <= wp - 5, f"Invalid k={k}, wp={wp} at w={w}"
-        num_subcubes = math.comb(wp, k) * (2 ** (wp - k))
-        p_mix = math.comb(k, 4) * math.comb(16, 2) * (2.0 ** (-(2 ** (k - 4) - 1)))
-        p_wit = 2 * math.comb(k, 3) * math.comb(8, 2) * (0.75 ** (2 ** (k - 3) - 1))
-        p_bad = num_subcubes * (p_mix + p_wit)
-        assert p_bad < 1.0, f"Union bound failed at w={w}: p_bad={p_bad}"
-        if w in (30, 40, 50, 100):
-            reported[w] = (wp, k, p_bad)
+        u = w - 1
+        k = 2 * math.ceil(math.log2(u)) + 4
+        assert 1 <= k <= u - 5, f"Invalid k={k}, u={u} at w={w}"
+        p = 1.0 / u
+        num_subcubes = math.comb(u, k) * (2 ** (u - k))
+        p_mix = math.comb(k, 4) * math.comb(16, 2) * ((1.0 - 2 * p * (1.0 - p)) ** (2 ** (k - 4) - 1))
+        p_one1 = math.comb(k, 3) * 8 * ((1.0 - p) ** (2 ** (k - 3) - 1))
+        p_sim0 = math.comb(k, 3) * math.comb(8, 2) * ((1.0 - (1.0 - p) ** 2) ** (2 ** (k - 3) - 1))
+        p_face = num_subcubes * (p_mix + p_one1 + p_sim0)
+        m = (1 << w) - 1
+        p_markov = 3.0 * (m + 1) / (4.0 * m) + 3.0 * u / (2.0 * m)
+        tot = p_face + p_markov
+        assert tot < 0.76, f"Union+Markov bound failed at w={w}: tot={tot}"
+        if tot > max_tot:
+            max_tot = tot
+        if w in (30, 40, 100):
+            reported[w] = (u, k, p_face, p_markov)
 
-    assert reported[30][2] < 7.08e-19
-    summary = ", ".join(f"w={w} (w'={wp}, k={k}): {pb:.2e}" for w, (wp, k, pb) in reported.items())
-    print(f"[PASS] Check 3: Union bound < 1 for all w in [30, 200]; {summary}")
+    assert reported[30][2] < 1e-13
+    summary = ", ".join(f"w={w} (u={u}, k={k}): p_face={pf:.2e}" for w, (u, k, pf, _) in reported.items())
+    print(f"[PASS] Check 3: Sparse-gadget union+Markov < {max_tot:.6f} < 1 for all w in [30, 200]; {summary}")
 
 
 def check_4_arithmetic_bound():
     max_const_ratio = 0.0
     for w in range(30, 201):
-        t = math.ceil(math.log2(w)) + 2
-        wp = w - t
-        k = math.ceil(math.log2(wp)) + 6
+        u = w - 1
+        k = 2 * math.ceil(math.log2(u)) + 4
         m = (1 << w) - 1
-        S0_max = 1 << wp
-        assert S0_max * 4 * w <= m + 1
+        S0_max = (2 * m) // (3 * u)
+        assert 3 * u * S0_max <= 2 * m
         mp = m - S0_max
         n = 3 * m * (w + 1)
-        N = 3 * mp * wp
+        N = 3 * mp * u
 
         # Exact Theorem 1 lower bound (times 2 to stay in exact integers):
         # 2 * |C| >= 5 * N - 12 * mp * (k + 4) - 1
         two_exact = 5 * N - 12 * mp * (k + 4) - 1
-        # Claimed bound: 2 * |C| >= 5 * n - 27 * m * ceil(log2(w)) - 182 * m
-        two_claimed = 5 * n - 27 * m * math.ceil(math.log2(w)) - 182 * m
+        # Claimed bound: 2 * |C| >= 5 * n - 24 * m * ceil(log2(w)) - 138 * m
+        two_claimed = 5 * n - 24 * m * math.ceil(math.log2(w)) - 138 * m
         assert two_exact >= two_claimed, f"Bound failed at w={w}"
 
-        # Track actual constant C_w = ((5*n - two_exact) / (2*m)) - 13.5 * ceil(log2(w))
-        const_ratio = (5 * n - two_exact) / (2.0 * m) - 13.5 * math.ceil(math.log2(w))
+        # Track actual constant C_w = ((5*n - two_exact) / (2*m)) - 12 * ceil(log2(w))
+        const_ratio = (5 * n - two_exact) / (2.0 * m) - 12.0 * math.ceil(math.log2(w))
         if const_ratio > max_const_ratio:
             max_const_ratio = const_ratio
 
-    print(f"[PASS] Check 4: -91m bound verified for all w in [30, 200] (max true const={max_const_ratio:.2f}m <= 91m)")
+    print(f"[PASS] Check 4: -12m*ceil(log2 w) - 69m bound verified for all w in [30, 200] (max true const={max_const_ratio:.2f}m <= 69m)")
 
 
 def check_5_end_to_end_3sat():

@@ -1,8 +1,8 @@
 #let author = "Daniel Berlin"
 #let title = "A (5/2 - o(1))n Full-Basis Circuit Lower Bound for Binary-Encoded 3-SAT"
 #set document(title: title, author: author)
-#set page(paper: "us-letter", margin: (x: 0.90in, y: 0.74in), numbering: "1")
-#set text(size: 10.1pt, font: "Libertinus Serif")
+#set page(paper: "us-letter", margin: (x: 0.86in, y: 0.68in), numbering: "1")
+#set text(size: 10.0pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.52em)
 #set heading(numbering: "1.")
 #show heading.where(level: 1): set text(size: 12.5pt)
@@ -33,8 +33,8 @@
 #v(0.45em)
 
 *Abstract.* We prove that every acyclic Boolean circuit over the full binary basis $B_2$ deciding the natural binary encoding of $SAT3$ on $n$ input bits has size at least $(5/2 - o(1))n$. Specifically, in the standard model of Yianni and Allahyar (`arXiv:2611.30887`, 2026) where $m = 2^w - 1$ clauses over $m$ variables are encoded by $n = 3m(w+1)$ bits, we prove that for every $w >= 30$,
-$ C_(B_2)(SAT3_n) >= 5/2 n - 27/2 m ceil(log_2 w) - 91 m = 5/2 n - (9/2 + o(1)) (n log_2 log_2 n) / (log_2 n). $
-This strictly improves the previous best lower bound for binary-encoded $SAT3$ from $17/7 n - o(n) approx 2.42857 n$ to $5/2 n - o(n) = 2.5 n$ (a gain of $+1/14 n$) and reaches the natural ceiling of the full-degree plus weighted gate-elimination framework of Kojevnikov and Kulikov (2010, $7/3 n - c$). While stronger $B_2$-circuit lower bounds are known for explicit artificial functions in $sfNP$ (Blum 1984; Demenkov–Kulikov 2011; Find–Golovnev–Hirsch–Kulikov 2016; Li–Yang STOC 2022, up to $(3.1 - o(1))n$), $5/2 n - o(n)$ is the strongest known bound for binary-encoded $SAT3$. Our proof combines (i) Schnorr's degree bound $M(C) >= degF2 (F) - 1$ on nonlinear gates, (ii) a sharp weighted gate-elimination Step Lemma for $Phi(C) = 2 L(C) + M(C)$ achieving $Delta Phi >= 4$ per restricted variable via maximum-distance bottom gates in the ancestor cone of the topologically first fan-out-$>= 2$ gate, $4$-mixedness, and a DAG constant-cascade and escape-path analysis, and (iii) a prefix-safe ($0^(t-1) 1$) full-degree, $4$-mixed embedding into $SAT3_n$ equipped with simultaneous $0$- and $1$-witnesses for pairs of assignments differing on up to $3$ coordinates.
+$ C_(B_2)(SAT3_n) >= 5/2 n - 12 m ceil(log_2 w) - 69 m = 5/2 n - (4 + o(1)) (n log_2 log_2 n) / (log_2 n). $
+This strictly improves the previous best lower bound for binary-encoded $SAT3$ from $17/7 n - o(n) approx 2.42857 n$ to $5/2 n - o(n) = 2.5 n$ (a gain of $+1/14 n$) and reaches the natural ceiling of the full-degree plus weighted gate-elimination framework of Kojevnikov and Kulikov (2010, $7/3 n - c$). While stronger $B_2$-circuit lower bounds are known for explicit artificial functions in $sfNP$ (Blum 1984; Demenkov–Kulikov 2011; Find–Golovnev–Hirsch–Kulikov 2016; Li–Yang STOC 2022, up to $(3.1 - o(1))n$), $5/2 n - o(n)$ is the strongest known bound for binary-encoded $SAT3$. Our proof combines (i) Schnorr's degree bound $M(C) >= degF2 (F) - 1$ on nonlinear gates, (ii) a sharp weighted gate-elimination Step Lemma for $Phi(C) = 2 L(C) + M(C)$ achieving $Delta Phi >= 4$ per restricted variable via maximum-distance bottom gates in the ancestor cone of the topologically first fan-out-$>= 2$ gate, $4$-mixedness, and a DAG constant-cascade and escape-path analysis, and (iii) a sparse random full-degree, $4$-mixed gadget of density $1/(w - 1)$ embedded into $SAT3_n$ via a single fixed high bit ($b_(w-1) = 1$) and an ordered-witness separation argument.
 
 = Introduction, circuit model, and main results
 
@@ -44,7 +44,7 @@ For *natural* $sfNP$-complete problems under their standard binary encodings, ho
 $ C_(B_2)(SAT3_n) >= 17/7 n - O((n log log n) / (log n)) approx 2.42857 n - o(n) $
 by combining Schnorr's nonlinear-gate degree bound \[7\] with a weighted gate-elimination analysis inspired by Kojevnikov and Kulikov \[8\] (who achieved $7/3 n - c$ for full-degree functions with a $3$-mixedness-type property). The bottleneck in \[6\] arises in a $2$-variable elimination configuration where only $7$ unit-weight nonlinear gates are eliminated, yielding an average drop of $Delta Phi = 7/2$ per variable instead of $4$.
 
-In this paper, we eliminate that bottleneck completely, proving a sharp $Delta Phi >= 4$ per restricted variable for $Phi(C) = 2 L(C) + M(C)$ under block-freezable $4$-mixedness and constructing a prefix-safe $SAT3_n$ embedding that satisfies all required hypotheses. This improves the leading constant for binary-encoded $SAT3$ from $17/7$ to $5/2$ and matches the natural barrier of the full-degree plus weighted gate-elimination method.
+In this paper, we eliminate that bottleneck completely, proving a sharp $Delta Phi >= 4$ per restricted variable for $Phi(C) = 2 L(C) + M(C)$ under block-freezable $4$-mixedness and constructing a sparse-gadget $SAT3_n$ embedding that satisfies all required hypotheses. This improves the leading constant for binary-encoded $SAT3$ from $17/7$ to $5/2$ and matches the natural barrier of the full-degree plus weighted gate-elimination method.
 
 == Exact $B_2$-circuit model and reduced-DAG conventions
 
@@ -79,7 +79,7 @@ _and consequently_
 $ |C| = L(C) + M(C) >= 5/2 N - 2 B(k + 4) - 1/2. $
 
 *Theorem 2 (Improved Circuit Lower Bound for Binary-Encoded $SAT3$).* _For every integer $w >= 30$, let $m = 2^w - 1$ and $n = 3m(w + 1)$. Then every acyclic $B_2$-circuit $C$ computing $SAT3_n$ satisfies_
-$ |C| >= 5/2 n - 27/2 m ceil(log_2 w) - 91 m = 5/2 n - (9/2 + o(1)) (n log_2 log_2 n) / (log_2 n). $
+$ |C| >= 5/2 n - 12 m ceil(log_2 w) - 69 m = 5/2 n - (4 + o(1)) (n log_2 log_2 n) / (log_2 n). $
 
 *Remark 1 (Natural ceiling of the method).* _Since $|C| = L(C) + M(C) = 1/2 Phi(C) + 1/2 M(C)$, pairing $Delta Phi >= 4$ per variable with Schnorr's bound $M(C) >= N - 1$ yields exactly $1/2 (4N) + 1/2 (N - 1) = 5/2 N - 1/2$. Surpassing $5/2 N$ within this framework would require either $Delta Phi > 4$ per variable (blocked already by a binary tree of nonlinear gates or a chain of linear gates, where restricting one variable eliminates at most $4$ in $Phi$) or a nonlinear-gate lower bound $M(C) > N$, which remains open for explicit functions._
 
@@ -102,8 +102,8 @@ and $degF2 (u_1 xor c_1) = 1$, we obtain $degF2 (F) <= M(C) + 1$. #h(1fr) $squar
 The core technical ingredient of Theorem 1 is the following Step Lemma achieving an amortized drop of $Delta Phi >= 4$ per restricted variable.
 
 *Lemma 2 (Step Lemma).* _Let $F$ be a non-constant Boolean function on a set $V$ of active variables with $|V| >= 4$ such that every $x in V$ is essential and $F$ is $4$-mixed on $V$. Let $C$ be a $Phi$-minimal $B_2$-circuit computing $F$. Then there exists either:_
-- _one variable $x in V$ and $c in {0, 1}$ such that simplifying $C|_(x = c)$ yields a circuit $C'$ with $Phi(C') <= Phi(C) - 4$, or_
-- _two distinct variables $x, y in V$ and $c_1, c_2 in {0, 1}$ such that simplifying $C|_(x = c_1, y = c_2)$ yields a circuit $C'$ with $Phi(C') <= Phi(C) - 8$._
+- _one variable $x in V$ and $c in {0, 1}$ such that the restricted function $F|_(x = c)$ admits a $B_2$-circuit $C'$ (obtained from $C|_(x = c)$ by constant/wire simplification and, in Subcase 5a, a local same-weight rewiring) with $Phi(C') <= Phi(C) - 4$, or_
+- _two distinct variables $x, y in V$ and $c_1, c_2 in {0, 1}$ such that the restricted function $F|_(x = c_1, y = c_2)$ admits a $B_2$-circuit $C'$ with $Phi(C') <= Phi(C) - 8$._
 
 *Proof.* We first record three immediate structural consequences of $Phi$-minimality of $C$:
 - *(M1)* Every gate $g$ computes a non-constant, non-wire function of two distinct inputs and has out-degree $deg(g) >= 1$ (except the unique output gate). Every active variable $x in V$ has $deg(x) >= 1$.
@@ -185,72 +185,83 @@ Now consider the sibling $w$ of $g_1$ in $g_3 = g_1 or w$. Since $g_1$ is at max
   Therefore $t + s_w >= 6$, yielding $Phi(C') <= Phi(C) - 8$ after restricting $2$ variables. #h(1fr) $square$
 
 *Proof of Theorem 1.* Let $C_0$ be any $B_2$-circuit computing $F$. Replace $C_0$ by a $Phi$-minimal circuit $C$ for $F$ ($Phi(C) <= Phi(C_0)$). Repeat the following loop while at least one active block remains:
-1. Apply Lemma 2 to $C$, restricting $r in {1, 2}$ active variables and decreasing $Phi$ by at least $4 r$; replace the simplified circuit by a $Phi$-minimal circuit for the restricted function.
+1. Apply Lemma 2 to $C$, restricting $r in {1, 2}$ active variables and obtaining a $B_2$-circuit $C'$ for the restricted function with $Phi(C') <= Phi(C) - 4 r$; replace $C'$ by a $Phi$-minimal circuit for the restricted function.
 2. While any active block has $<= k + 4$ remaining unset variables, apply the freezing rule to fix its remaining ($<= k + 4$) variables to constants (which never increases $Phi$) and replace by a $Phi$-minimal circuit.
 
 Note that if a $2$-variable step drops a block from $k + 5$ to $k + 3$, it is immediately frozen in Step 2 (and if two blocks drop simultaneously, they are frozen sequentially). Each of the $B$ blocks loses at most $k + 4$ variables to freezing (total frozen variables $Z <= B(k + 4)$), so the total number of variables restricted in Step 1 is $R = N - Z >= N - B(k + 4)$. Since $Phi >= 0$ at termination,
 $ 2 L(C_0) + M(C_0) = Phi(C_0) >= Phi(C) >= 4 R >= 4(N - B(k + 4)). $
 Adding $M(C_0) >= N - 1$ from Lemma 1 gives $2(L(C_0) + M(C_0)) >= 5 N - 4 B(k + 4) - 1$, i.e., $|C_0| >= 5/2 N - 2 B(k + 4) - 1/2$. #h(1fr) $square$
 
-= Prefix-safe embedding into binary-encoded $SAT3$
+= Sparse-gadget embedding into binary-encoded $SAT3$
 
-We now prove Theorem 2 by constructing a prefix-safe restriction of $SAT3_n$ satisfying all hypotheses of Theorem 1. Fix any integer $w >= 30$, let $m = 2^w - 1$ and $n = 3m(w + 1)$, and set
-$ t := ceil(log_2 w) + 2, quad w' := w - t, quad k := ceil(log_2 w') + 6. $
-Note that at $w = 30$, we have $t = 7$, $w' = 23$, and $k = 11$, so $k + 5 = 16 <= 23 = w'$; since $w'$ grows linearly in $w$ while $k$ grows logarithmically, $1 <= k <= w' - 5$ holds for every $w >= 30$.
+We now prove Theorem 2 by constructing a sparse-gadget restriction of $SAT3_n$ satisfying all hypotheses of Theorem 1, fixing only a single high bit $b_(w - 1) = 1$ per literal (following the helper-clause restriction framework of Yianni and Allahyar \[6, Lemma 3.1\]). Fix any integer $w >= 30$, let $m = 2^w - 1$ and $n = 3m(w + 1)$, and set
+$ u := w - 1 >= 29, quad k := 2 ceil(log_2 u) + 4. $
+Note that at $w = 30$ ($u = 29$), we have $k = 14$, so $k + 5 = 19 <= 29 = u$; since $u$ grows linearly in $w$ while $k$ grows logarithmically, $1 <= k <= u - 5$ holds for every $w >= 30$.
 
-== Existence of a full-degree, $4$-mixed, witness-rich gadget $h$
+== Existence of a sparse full-degree, $4$-mixed, witness-rich gadget $h$
 
-*Lemma 3.* _For every integer $w >= 30$ (with $w' = w - ceil(log_2 w) - 2$ and $k = ceil(log_2 w') + 6$), there exists a Boolean function $h : {0, 1}^(w') -> {0, 1}$ satisfying:_
-1. _(Odd Hamming weight) $sum_(z in {0, 1}^(w')) h(z) equiv 1 (mod 2)$, so $degF2 (h) = w'$._
-2. _($4$-Mixedness) For every $k$-subcube $S subset.eq {0, 1}^(w')$, the restriction $h|_S$ is $4$-mixed on the $k$ free coordinates of $S$._
-3. _(Simultaneous $3$-coordinate $0$-/$1$-witnesses) For every $k$-subcube $S subset.eq {0, 1}^(w')$, every $3$-subset $I$ of the $k$ free coordinates of $S$, and every unordered pair of distinct assignments ${alpha, beta} subset.eq {0, 1}^3$, there exist $gamma, gamma' in {0, 1}^(k - 3)$ such that $h|_S (alpha, gamma) = h|_S (beta, gamma) = 0$ and $h|_S (alpha, gamma') = h|_S (beta, gamma') = 1$._
+*Lemma 3.* _For every integer $w >= 30$ (with $m = 2^w - 1$, $u = w - 1$, and $k = 2 ceil(log_2 u) + 4$), there exists a Boolean function $h : {0, 1}^u -> {0, 1}$ satisfying:_
+1. _(Odd Hamming weight) $sum_(z in {0, 1}^u) h(z) equiv 1 (mod 2)$, so $degF2 (h) = u$._
+2. _($4$-Mixedness) For every $k$-subcube $S subset.eq {0, 1}^u$, the restriction $h|_S$ is $4$-mixed on the $k$ free coordinates of $S$._
+3. _(One-sided $3$-coordinate $1$-witnesses) For every $k$-subcube $S subset.eq {0, 1}^u$, every $3$-subset $I$ of the $k$ free coordinates of $S$, and every single assignment $alpha in {0, 1}^3$, there exists $gamma' in {0, 1}^(k - 3)$ such that $h|_S (alpha, gamma') = 1$._
+4. _(Simultaneous $3$-coordinate $0$-witnesses) For every $k$-subcube $S subset.eq {0, 1}^u$, every $3$-subset $I$ of the $k$ free coordinates of $S$, and every unordered pair of distinct assignments ${alpha, beta} subset.eq {0, 1}^3$, there exists $gamma in {0, 1}^(k - 3)$ such that $h|_S (alpha, gamma) = h|_S (beta, gamma) = 0$._
+5. _(Sparsity) Letting $S_0 := {2^u + sum_(i = 0)^(u - 1) z_i 2^i : h(z) = 1}$, we have $3 u |S_0| <= 2 m$._
 
-*Proof.* Sample $h(z) in {0, 1}$ independently and uniformly at random for all $z in {0, 1}^(w') without {1^(w')}$, and set $h(1^(w')) := 1 xor xor.big_(z != 1^(w')) h(z)$. Then Property (1) holds deterministically.
+*Proof.* Set $p := 1 / u$. Sample $h(z) ~ upright("Ber")(p)$ independently for all $z in {0, 1}^u without {1^u}$, and set $h(1^u) := 1 xor xor.big_(z != 1^u) h(z)$. Then Property (1) holds deterministically.
 
-Fix any $k$-subcube $S subset.eq {0, 1}^(w')$.
-- *Failure of (2):* For any $4$-subset $J$ of the $k$ free coordinates of $S$ and any unordered pair of distinct $4$-bit assignments ${alpha, beta} subset.eq {0, 1}^4$, the two resulting $(k - 4)$-subcubes are disjoint and contain $2^(k - 4)$ corresponding pairs of points, at most one of which contains $1^(w')$. The remaining at least $2^(k - 4) - 1$ pairs consist of independent uniform random bits, so the two subfunctions agree with probability at most $2^(-(2^(k - 4) - 1))$. Summing over all $binom(k, 4) binom(16, 2)$ choices gives failure probability at most $binom(k, 4) binom(16, 2) 2^(-(2^(k - 4) - 1))$.
-- *Failure of (3):* For any $3$-subset $I$ of the $k$ free coordinates of $S$ and any unordered pair of distinct ${alpha, beta} subset.eq {0, 1}^3$, as $gamma$ ranges over ${0, 1}^(k - 3)$ the $2^(k - 3)$ pairs ${(alpha, gamma), (beta, gamma)}$ in $S$ are pairwise disjoint, so at most one pair contains $1^(w')$. Each of the remaining at least $2^(k - 3) - 1$ pairs independently evaluates to $(0, 0)$ with probability $1/4$ and to $(1, 1)$ with probability $1/4$. Hence the probability that $S$ lacks either a simultaneous $0$-witness $gamma$ or a simultaneous $1$-witness $gamma'$ for $(I, {alpha, beta})$ is at most $2 (3/4)^(2^(k - 3) - 1)$. Summing over all $binom(k, 3) binom(8, 2)$ choices gives failure probability at most $2 binom(k, 3) binom(8, 2) (3/4)^(2^(k - 3) - 1)$.
+Fix any $k$-subcube $S subset.eq {0, 1}^u$. Note that $2^(k - 4) = 2^(2 ceil(log_2 u)) >= u^2$ and $2^(k - 3) >= 2 u^2$.
+- *Failure of (2):* For any $4$-subset $J$ of the $k$ free coordinates of $S$ and any unordered pair of distinct $4$-bit assignments ${alpha, beta} subset.eq {0, 1}^4$, the two resulting $(k - 4)$-subcubes are disjoint and contain $2^(k - 4)$ corresponding pairs of points, at most one of which contains $1^u$. Each of the remaining at least $2^(k - 4) - 1$ pairs consists of independent $upright("Ber")(p)$ bits and disagrees with probability $2 p (1 - p)$, so the two subfunctions agree with probability at most $(1 - 2 p (1 - p))^(2^(k - 4) - 1)$. Summing over all $binom(k, 4) binom(16, 2) = 120 binom(k, 4)$ choices gives failure probability at most $120 binom(k, 4) (1 - 2 p (1 - p))^(2^(k - 4) - 1)$.
+- *Failure of (3):* For any $3$-subset $I$ of the $k$ free coordinates of $S$ and any single $alpha in {0, 1}^3$, at least $2^(k - 3) - 1$ completions $gamma' in {0, 1}^(k - 3)$ avoid $1^u$, so $h|_S (alpha, gamma') = 0$ for all of them with probability at most $(1 - p)^(2^(k - 3) - 1)$. Summing over all $8 binom(k, 3)$ choices gives failure probability at most $8 binom(k, 3) (1 - p)^(2^(k - 3) - 1)$.
+- *Failure of (4):* For any $3$-subset $I$ of the $k$ free coordinates of $S$ and any unordered pair of distinct ${alpha, beta} subset.eq {0, 1}^3$, the $2^(k - 3)$ pairs ${(alpha, gamma), (beta, gamma)}$ in $S$ are pairwise disjoint, so at least $2^(k - 3) - 1$ avoid $1^u$. Each such pair fails to evaluate to $(0, 0)$ with probability $1 - (1 - p)^2 <= 2 p$, giving failure probability at most $28 binom(k, 3) (2 p)^(2^(k - 3) - 1)$.
 
-By a union bound over all $binom(w', k) 2^(w' - k)$ $k$-subcubes of ${0, 1}^(w')$,
-$ Pr[upright("bad")] <= binom(w', k) 2^(w' - k) [ binom(k, 4) binom(16, 2) 2^(-(2^(k - 4) - 1)) + 2 binom(k, 3) binom(8, 2) (3/4)^(2^(k - 3) - 1) ]. $
-To verify $Pr[upright("bad")] < 1$ for *all* $w >= 30$ (hence all $w' >= 23$), note that $binom(w', k) 2^(w' - k) <= 3^(w') < 2^(1.585 w')$, $2^(k - 4) = 2^(ceil(log_2 w') + 2) >= 4 w'$, and $2^(k - 3) >= 8 w'$. Since $log_2 (4/3) > 0.415$, we have $(3/4)^(2^(k - 3) - 1) <= (4/3) 2^(-3.32 w')$ and $2^(-(2^(k - 4) - 1)) <= 2 dot 2^(-4 w') <= 2 dot 2^(-3.32 w')$. Using $binom(k, 4) binom(16, 2) <= 5 k^4$ and $2 binom(k, 3) binom(8, 2) <= 10 k^3$ with $k <= w'$,
-$ Pr[upright("bad")] <= 2^(1.585 w') dot (10 (w')^4 + 14 (w')^3) dot 2^(-3.32 w') <= 24 (w')^4 dot 2^(-1.735 w'). $
-At $w' = 23$, $24 dot 23^4 < 6.8 times 10^6 < 2^(23)$ while $2^(1.735 dot 23) > 2^(39.9)$, and the derivative of $1.735 w' - log_2 (24 (w')^4)$ is $1.735 - 4 / (w' ln 2) > 1.4 > 0$ for all $w' >= 23$. Thus $Pr[upright("bad")] < 1$ for every $w >= 30$ (the exact union bound is $approx 7.07 times 10^(-19)$ at $w = 30$, $approx 3.46 times 10^(-14)$ at $w = 40$, $approx 2.10 times 10^(-41)$ at $w = 50$, and $approx 1.43 times 10^(-85)$ at $w = 100$). Hence a deterministic function $h$ with Properties (1)–(3) exists. #h(1fr) $square$
+Using $1 - x <= e^(-x)$ and $u >= 29$, we have:
+- $2 p (1 - p)(2^(k - 4) - 1) >= (2 / u)(1 - 1 / u)(u^2 - 1) = 2(u - 1 - 1 / u + 1 / u^2) >= 2 u - 2.04$, so $(1 - 2 p (1 - p))^(2^(k - 4) - 1) <= e^(2.04) e^(-2 u) < 7.7 e^(-2 u)$;
+- $p (2^(k - 3) - 1) >= (2 u^2 - 1) / u = 2 u - 1 / u >= 2 u - 0.04$, so $(1 - p)^(2^(k - 3) - 1) <= e^(0.04) e^(-2 u) < 1.05 e^(-2 u)$;
+- $(2 p)^(2^(k - 3) - 1) <= (2 / u)^(2 u^2 - 1) <= e^(-2 u)$ (since $2 / u < e^(-2)$ and $2 u^2 - 1 > u$ for $u >= 29$).
 
-== Prefix-safe embedding and proof of Theorem 2
+By a union bound over all $binom(u, k) 2^(u - k) <= 3^u < e^(1.099 u)$ $k$-subcubes of ${0, 1}^u$, using $120 binom(k, 4) <= 5 k^4$, $8 binom(k, 3) <= 1.4 k^3$, $28 binom(k, 3) <= 5 k^3$, and $k <= u$,
+$ Pr[upright("any of (2)–(4) fails")] <= 3^u dot (5 k^4 dot 7.7 + 1.4 k^3 dot 1.05 + 5 k^3) e^(-2 u) <= 45 u^4 e^(-0.901 u). $
+At $u = 29$, $45 dot 29^4 < 3.2 times 10^7$ while $e^(0.901 dot 29) > 2.2 times 10^(11)$, so $45 u^4 e^(-0.901 u) < 1.5 times 10^(-4) < 0.001$; since the derivative of $0.901 u - ln(45 u^4)$ is $0.901 - 4 / u > 0.76 > 0$ for all $u >= 29$, the probability that any of (2)–(4) fails is strictly less than $0.001$ for every $w >= 30$ (the exact union bound is $approx 7.46 times 10^(-14)$ at $w = 30$, $approx 4.78 times 10^(-69)$ at $w = 40$, and $approx 4.19 times 10^(-95)$ at $w = 100$).
 
-*Proof of Theorem 2.* Let $h : {0, 1}^(w') -> {0, 1}$ be the function from Lemma 3. Define the injective map $iota : {0, 1}^(w') -> {1, dots, 2^w - 1}$ by placing $z = (z_0, dots, z_(w' - 1))$ in the $w'$ low-order bits $(b_0, dots, b_(w' - 1))$ and fixing the $t$ highest-order bits $(b_(w - t), dots, b_(w - 1))$ to $(1, 0, dots, 0)$ (high-bit prefix $0^(t - 1) 1$ in most-significant-bit order):
-$ iota(z) := 2^(w') + sum_(i = 0)^(w' - 1) z_i 2^i in {2^(w'), dots, 2^(w' + 1) - 1} subset.eq {1, dots, 2^w - 1} $
-(valid since $t >= 1 ==> w' + 1 <= w$). Crucially, *the invalid identifier $0^w$ is never produced* by $iota$.
+Finally, for Property (5), since $h(1^u) <= 1$ and $2^u = 2^(w - 1) = (m + 1) / 2$, we have $bb(E)[abs(S_0)] <= (2^u - 1) / u + 1 < 2^u / u + 1$. By Markov's inequality,
+$ Pr[3 u |S_0| > 2 m] <= (3 u (2^u / u + 1)) / (2 m) = (3 (m + 1)) / (4 m) + (3 u) / (2 m) = 3/4 + (3 + 6 u) / (4 m) < 0.76 $
+for all $w >= 30$ (as $m = 2^w - 1 >= 2^(30) - 1 > 10^9$). Therefore, the total failure probability for Properties (2)–(5) is strictly less than $0.001 + 0.76 = 0.761 < 1$, so a deterministic function $h$ satisfying Properties (1)–(5) exists. #h(1fr) $square$
 
-Let $S_0 := {iota(z) : h(z) = 1}$. Since $h$ has odd Hamming weight, $1 <= |S_0| <= 2^(w') = 2^(w - t) = 2^(w - ceil(log_2 w) - 2) <= 2^w / (4 w) = (m + 1) / (4 w)$. Restrict the $n$-bit input of $SAT3_n$ as follows:
+== Single-high-bit embedding, ordered-witness separation, and proof of Theorem 2
+
+*Proof of Theorem 2.* Let $h : {0, 1}^u -> {0, 1}$ be the function from Lemma 3. Define the injective map $iota : {0, 1}^u -> {1, dots, 2^w - 1}$ by placing $z = (z_0, dots, z_(u - 1))$ in the $u = w - 1$ low-order bits $(b_0, dots, b_(w - 2))$ and fixing the single highest-order bit $b_(w - 1) = 1$:
+$ iota(z) := 2^u + sum_(i = 0)^(u - 1) z_i 2^i in {2^u, dots, 2^w - 1} subset.eq {1, dots, 2^w - 1}. $
+Crucially, *the invalid identifier $0^w$ is never produced* by $iota$.
+
+Let $S_0 := {iota(z) : h(z) = 1}$. By Properties (1) and (5) of Lemma 3, $1 <= |S_0|$ and $3 u |S_0| <= 2 m$. Following the helper-clause restriction of Yianni and Allahyar \[6, Lemma 3.1\], restrict the $n$-bit input of $SAT3_n$ as follows:
 1. Use the first $|S_0|$ clauses to force every variable $v in S_0$ to False via unit clauses $(not v or not v or not v)$ (sign bits set to $1$, negative).
-2. In each of the remaining $m' := m - |S_0|$ clauses, fix all $3$ sign bits to $0$ (positive) and fix the $t$ highest-order bits $(b_(w - t), dots, b_(w - 1))$ of all $3$ variable identifiers to $(1, 0, dots, 0)$ (high-bit prefix $0^(t - 1) 1$).
+2. In each of the remaining $m' := m - |S_0|$ clauses, fix all $3$ sign bits to $0$ (positive) and fix the single highest-order bit $b_(w - 1) = 1$ of all $3$ variable identifiers.
 
-This leaves $N := 3 m' w'$ free input bits $z = (z_(j, r))_(1 <= j <= m',\, r in {1, 2, 3})$ partitioned into $B := 3 m'$ disjoint blocks of $w'$ variables. Every literal identifier is valid (never $0^w$). Since every variable $v in.not S_0$ appears only positively, the assignment setting $v = upright("False")$ for $v in S_0$ and $v = upright("True")$ for $v in.not S_0$ satisfies the formula if and only if no free clause has all $3$ literals in $S_0$. Thus $SAT3_n$ restricts *exactly* to
+This leaves $N := 3 m' u$ free input bits $z = (z_(j, r))_(1 <= j <= m',\, r in {1, 2, 3})$ partitioned into $B := 3 m'$ disjoint blocks of $w' = u$ variables. Every literal identifier is valid (never $0^w$). Since every variable $v in.not S_0$ appears only positively, the assignment setting $v = upright("False")$ for $v in S_0$ and $v = upright("True")$ for $v in.not S_0$ satisfies the formula if and only if no free clause has all $3$ literals in $S_0$. Thus $SAT3_n$ restricts *exactly* to
 $ F(z) = and.big_(j = 1)^(m') not (h(z_(j, 1)) and h(z_(j, 2)) and h(z_(j, 3))). $
 
 We verify the two hypotheses of Theorem 1 for $F$:
-- *Full algebraic degree:* Over $FF_2$, $F(z) = product_(j = 1)^(m') (1 xor h(z_(j, 1)) h(z_(j, 2)) h(z_(j, 3)))$. Because the $3 m'$ variable blocks are disjoint and $degF2 (h) = w'$, the unique highest-degree monomial of $F$ is the product of all $N$ variables, so $degF2 (F) = N$.
-- *Block-freezable $4$-mixedness:* Whenever an active block $B_(j, r)$ drops to $<= k + 4$ unset variables, it still has at least $k + 3 > k$ unset variables (since each Step Lemma call restricts at most $2$ variables). Pick any $k$-subcube $S subset.eq B_(j, r)$ of its remaining unset variables; by Property (3) of Lemma 3, $h|_S$ takes both values $0$ and $1$. If clause $j$ has another active block, freeze $B_(j, r)$ to a point with $h(B_(j, r)) = 1$; if $B_(j, r)$ is the last active block of clause $j$, freeze it to a point with $h(B_(j, r)) = 0$. Under this invariant, every inactive clause evaluates identically to $1$, every active clause has $1, 2,$ or $3$ active blocks (with any frozen blocks fixed to $h = 1$), and every active block has $>= k + 5$ unset variables.
+- *Full algebraic degree:* Over $FF_2$, $F(z) = product_(j = 1)^(m') (1 xor h(z_(j, 1)) h(z_(j, 2)) h(z_(j, 3)))$. Because the $3 m'$ variable blocks are disjoint and $degF2 (h) = u$, the unique highest-degree monomial of $F$ is the product of all $N$ variables, so $degF2 (F) = N$.
+- *Block-freezable $4$-mixedness (via ordered witnesses):* Whenever an active block $B_(j, r)$ drops to $<= k + 4$ unset variables, it still has at least $k + 3 > k$ unset variables (since each Step Lemma call restricts at most $2$ variables). Pick any $k$-subcube $S subset.eq B_(j, r)$ of its remaining unset variables; by Properties (3) and (4) of Lemma 3, $h|_S$ takes both values $1$ and $0$. If clause $j$ has another active block, freeze $B_(j, r)$ to a point with $h(B_(j, r)) = 1$; if $B_(j, r)$ is the last active block of clause $j$, freeze it to a point with $h(B_(j, r)) = 0$. Under this invariant, every inactive clause evaluates identically to $1$, every active clause has $1, 2,$ or $3$ active blocks (with any frozen blocks fixed to $h = 1$), and every active block has $>= k + 5$ unset variables.
 
-  To verify $4$-mixedness on the set $V$ of all remaining active variables (assuming at least one active block remains, so $|V| >= k + 5 >= 16 >= 4$): let $v_1, v_2, v_3, v_4 in V$ be any $4$ distinct active variables and let $a != b in {0, 1}^4$ be any two distinct assignments to them. Choose an index $p in {1, 2, 3, 4}$ with $a_p != b_p$, and let $B^*$ (in clause $j^*$) be the active block containing $v_p$. We construct a single assignment $rho$ to $V without {v_1, v_2, v_3, v_4}$ such that $F(a, rho) != F(b, rho)$:
-  - *For every other active clause $j != j^*$:* pick one active block $B_j$ of clause $j$. At most $3$ of the variables ${v_q}_(q != p)$ lie in $B_j$. Since $B_j$ has $>= k + 5 > k$ unset variables, choose a $k$-subcube $S subset.eq B_j$ containing $B_j inter {v_q}_(q != p)$ (fixing variables outside $S$ arbitrarily) and extend $B_j inter {v_q}_(q != p)$ to a $3$-subset $I$ of the free coordinates of $S$. Pad every coordinate in $I without {v_q}_(q != p)$ with the *same* constant $0$ for both $a$ and $b$, yielding triples $alpha, beta in {0, 1}^3$. If $alpha != beta$, apply Property (3) of Lemma 3 to ${alpha, beta}$; if $alpha = beta$ (including when $B_j inter {v_q}_(q != p) = emptyset$), pair the common triple $alpha$ with any auxiliary triple $beta' != alpha$ and apply Property (3) to ${alpha, beta'}$ (ignoring $beta'$). In either case, Property (3) yields a single $gamma in {0, 1}^(k - 3)$ (independent of $a$ vs. $b$) with $h|_S (alpha, gamma) = h|_S (beta, gamma) = 0$. Setting $rho|_(B_j)$ accordingly (with $0$ on all padding coordinates of $I$) forces clause $j$ to evaluate to $1$ under both $a$ and $b$ (and any remaining active blocks of clause $j$ are fixed arbitrarily).
-  - *For every other active block $B' != B^*$ of clause $j^*$:* by the exact same embedding into a $k$-subcube $S subset.eq B'$ and $3$-subset $I$ with common $0$-padding (and an auxiliary $beta' != alpha$ if $alpha = beta$), Property (3) of Lemma 3 yields a single $gamma' in {0, 1}^(k - 3)$ with $h|_S (alpha, gamma') = h|_S (beta, gamma') = 1$, forcing $h(B') = 1$ under both $a$ and $b$.
-  - *For the block $B^*$:* since $v_p in B^*$ and $a_p != b_p$, the restrictions of $a$ and $b$ to $B^* inter {v_1, v_2, v_3, v_4}$ are distinct. Choose a $k$-subcube $S^* subset.eq B^*$ containing $B^* inter {v_1, v_2, v_3, v_4}$ and extend $B^* inter {v_1, v_2, v_3, v_4}$ to a $4$-subset $J$ of the free coordinates of $S^*$ (fixing any padded coordinates in $J$ to $0$). By Property (2) of Lemma 3 ($4$-mixedness of $h$ on $S^*$), there exists an assignment to the remaining $k - 4$ free coordinates of $S^*$ where $h(a|_(B^*), rho|_(B^*)) != h(b|_(B^*), rho|_(B^*))$.
+  To verify $4$-mixedness on the set $V$ of all remaining active variables (assuming at least one active block remains, so $|V| >= k + 5 >= 19 >= 4$): let $v_1, v_2, v_3, v_4 in V$ be any $4$ distinct active variables and let $a != b in {0, 1}^4$ be any two distinct assignments to them. Choose an index $p in {1, 2, 3, 4}$ with $a_p != b_p$, and let $B^*$ (in clause $j^*$) be the active block containing $v_p$. We construct a single assignment $rho$ to $V without {v_1, v_2, v_3, v_4}$ in three ordered steps so that $F(a, rho) != F(b, rho)$:
+  1. *First, separate $a$ and $b$ on the block $B^*$:* Since $v_p in B^*$ and $a_p != b_p$, the restrictions of $a$ and $b$ to $B^* inter {v_1, v_2, v_3, v_4}$ are distinct. Choose a $k$-subcube $S^* subset.eq B^*$ containing $B^* inter {v_1, v_2, v_3, v_4}$ (fixing variables outside $S^*$ arbitrarily) and extend $B^* inter {v_1, v_2, v_3, v_4}$ to a $4$-subset $J$ of the free coordinates of $S^*$ (fixing any padded coordinates in $J$ to $0$). By Property (2) of Lemma 3 ($4$-mixedness of $h$ on $S^*$), there exists an assignment $rho|_(B^*)$ to the remaining unset variables of $B^*$ such that $h(a|_(B^*), rho|_(B^*)) != h(b|_(B^*), rho|_(B^*))$. Swapping the labels of $a$ and $b$ if necessary, assume without loss of generality that
+     $ h(a|_(B^*), rho|_(B^*)) = 1 quad upright("and") quad h(b|_(B^*), rho|_(B^*)) = 0. $
+     Notice that clause $j^*$ now already evaluates to $1$ on $(b, rho)$ regardless of how the other active blocks of clause $j^*$ are assigned.
+  2. *Second, force all other active blocks $B' != B^*$ of clause $j^*$ to $1$ on $a$ (one-sided $1$-witness):* For each other active block $B' != B^*$ of clause $j^*$, at most $3$ of the variables ${v_q}_(q != p)$ lie in $B'$. Choose a $k$-subcube $S subset.eq B'$ containing $B' inter {v_q}_(q != p)$, extend $B' inter {v_q}_(q != p)$ to a $3$-subset $I$ of the free coordinates of $S$, and pad all coordinates in $I without {v_q}_(q != p)$ with $0$ to form the single prescribed triple $alpha in {0, 1}^3$ induced by $a$. By Property (3) of Lemma 3, there exists $gamma' in {0, 1}^(k - 3)$ with $h|_S (alpha, gamma') = 1$. Setting $rho|_(B')$ accordingly (with $0$ on all padding coordinates of $I$) forces $h(a|_(B'), rho|_(B')) = 1$. Thus clause $j^*$ evaluates to $0$ on $(a, rho)$ and to $1$ on $(b, rho)$.
+  3. *Third, force every other active clause $j != j^*$ to $1$ on both $a$ and $b$ (simultaneous $0$-witness):* Pick one active block $B_j$ of clause $j$. Choose a $k$-subcube $S subset.eq B_j$ containing $B_j inter {v_q}_(q != p)$ (fixing variables outside $S$ arbitrarily) and extend $B_j inter {v_q}_(q != p)$ to a $3$-subset $I$ of the free coordinates of $S$. Pad every coordinate in $I without {v_q}_(q != p)$ with the *same* constant $0$ for both $a$ and $b$, yielding triples $alpha, beta in {0, 1}^3$. If $alpha != beta$, apply Property (4) of Lemma 3 to ${alpha, beta}$; if $alpha = beta$ (including when $B_j inter {v_q}_(q != p) = emptyset$), pair the common triple $alpha$ with any auxiliary triple $beta' != alpha$ and apply Property (4) to ${alpha, beta'}$ (ignoring $beta'$). In either case, Property (4) yields a single $gamma in {0, 1}^(k - 3)$ (independent of $a$ vs. $b$) with $h|_S (alpha, gamma) = h|_S (beta, gamma) = 0$. Setting $rho|_(B_j)$ accordingly (with $0$ on all padding coordinates of $I$) forces clause $j$ to evaluate to $1$ on both $(a, rho)$ and $(b, rho)$ (any remaining active blocks of clause $j$ are fixed arbitrarily).
 
-  Under $rho$, all clauses $j != j^*$ equal $1$ and all other blocks of clause $j^*$ have $h = 1$, so $F(a, rho) = not h(a|_(B^*), rho|_(B^*)) != not h(b|_(B^*), rho|_(B^*)) = F(b, rho)$. Thus $F$ is $4$-mixed on $V$ (which immediately implies that $F$ is non-constant and essential in every variable of $V$).
+  Under $rho$, every clause $j != j^*$ evaluates to $1$ on both $a$ and $b$, while clause $j^*$ evaluates to $0$ on $a$ and $1$ on $b$. Hence $F(a, rho) = 0 != 1 = F(b, rho)$, proving that $F$ is $4$-mixed on $V$ (which immediately implies that $F$ is non-constant and essential in every variable of $V$).
 
 Applying Theorem 1 with $B = 3 m'$ to any $B_2$-circuit $C$ computing $SAT3_n$ (whose restriction computes $F$ with at most $|C|$ gates) yields
 $ |C| >= 5/2 N - 6 m' (k + 4) - 1/2. $
-We now bound each lower-order term explicitly. Since $|S_0| <= (m + 1)/(4 w)$ and $m = 2^w - 1 >= 3$, we have $3 |S_0| w <= 3(m + 1)/4 <= m <= 3 m$, and therefore
-$ n - N &= 3 m (w + 1) - 3 (m - |S_0|)(w - t) = 3 m (t + 1) + 3 |S_0| (w - t) \
-  &<= 3 m (t + 1) + 3 |S_0| w <= 3 m (t + 2) = 3 m (ceil(log_2 w) + 4). $
-Furthermore, $m' <= m$ and $k + 4 = ceil(log_2 w') + 10 <= ceil(log_2 w) + 10$. Substituting these bounds gives
-$ |C| &>= 5/2 n - 5/2 dot 3 m (ceil(log_2 w) + 4) - 6 m (ceil(log_2 w) + 10) - 1/2 \
-  &= 5/2 n - 27/2 m ceil(log_2 w) - 90 m - 1/2 >= 5/2 n - 27/2 m ceil(log_2 w) - 91 m. $
+By Property (5) of Lemma 3 ($3 u |S_0| <= 2 m$), the number of fixed input bits satisfies
+$ n - N = 3 m (w + 1) - 3 (m - |S_0|)(w - 1) = 6 m + 3 u |S_0| <= 8 m. $
+Furthermore, $m' <= m$ and $k + 4 = 2 ceil(log_2 u) + 8 <= 2 ceil(log_2 w) + 8$. Substituting these bounds gives
+$ |C| &>= 5/2 (n - 8 m) - 6 m (2 ceil(log_2 w) + 8) - 1/2 \
+  &= 5/2 n - 12 m ceil(log_2 w) - 68 m - 1/2 >= 5/2 n - 12 m ceil(log_2 w) - 69 m. $
 Finally, since $m = n / (3(w + 1))$ and $w = log_2 n - log_2 log_2 n - O(1)$, we have
-$ 27/2 m ceil(log_2 w) + 91 m = (9/2 + o(1)) (n log_2 log_2 n) / (log_2 n), $
+$ 12 m ceil(log_2 w) + 69 m = (4 + o(1)) (n log_2 log_2 n) / (log_2 n), $
 completing the proof of Theorem 2. #h(1fr) $square$
 
 = Independent computational verification
@@ -258,9 +269,9 @@ completing the proof of Theorem 2. #h(1fr) $square$
 Every finite combinatorial step, union bound, parameter inequality, and embedding property in this paper is independently verified by the accompanying script `verify_threesat_lb.py` (which completes in under one second with exit code `0`):
 - *Gate identities (`(M2)`, `(M3)`, Subcase 5a):* Exhaustively checked all $10 times 10 = 100$ non-degenerate $B_2$ gate pairs for `(M2)` (`0` failures), all $32$ opposite-controlling $U_2$ pairs for `(M3)` (`0` failures), and all $2^6 = 64$ polarity combinations in Subcase 5a (`0` cases producing $xor$ or $equiv$; all $64$ yield a single $U_2$-gate of weight $1$).
 - *Subcase 5c DAG enumeration:* Exhaustively enumerated all $264$ candidate parent-assignment topologies on $T union Swire$ for $(t, s_w) in {(3, 1), (3, 2), (4, 1)}$ ($t + s_w <= 5$), confirming `0` valid acyclic DAGs satisfying the degree and escape-path invariants.
-- *Exact union bound (Lemma 3):* Verified $Pr[upright("bad")] < 1$ across all $w in [30, 200]$, including $7.07 times 10^(-19)$ at $w = 30$ ($w' = 23, k = 11$), $3.46 times 10^(-14)$ at $w = 40$, $2.10 times 10^(-41)$ at $w = 50$, and $1.43 times 10^(-85)$ at $w = 100$.
-- *Exact finite-parameter arithmetic (Theorem 2):* Verified in exact integer arithmetic that the unrelaxed Theorem 1 lower bound exceeds $5/2 n - 27/2 m ceil(log_2 w) - 91 m$ for every $w in [30, 200]$ (maximum true constant deficit $84.04 m <= 91 m$).
-- *End-to-end $SAT3$ embedding & ANF degree:* Instantiated the $0^(t-1) 1$ prefix-safe embedding at $w = 4, t = 2, w' = 2$ with $2$ free clauses ($N = 12$ bits) and compared an exact brute-force $SAT3$ solver against $F(z)$ over all $2^(12) = 4096$ inputs (`0` mismatches, `0` invalid $0^w$ identifiers), and computed the exact $FF_2$ Möbius transform, confirming $degF2 (F) = 12 = N$ with top-degree coefficient $1$.
+- *Exact union + Markov bound (Lemma 3):* Verified $Pr[upright("bad face")] + Pr[3 u |S_0| > 2 m] < 0.76 < 1$ across all $w in [30, 200]$, with exact bad-face union bound $7.46 times 10^(-14)$ at $w = 30$ ($u = 29, k = 14$), $4.78 times 10^(-69)$ at $w = 40$, and $4.19 times 10^(-95)$ at $w = 100$, and Markov bound $< 0.750001$.
+- *Exact finite-parameter arithmetic (Theorem 2):* Verified in exact integer arithmetic that the unrelaxed Theorem 1 lower bound exceeds $5/2 n - 12 m ceil(log_2 w) - 69 m$ for every $w in [30, 200]$ (maximum true constant deficit $67.52 m <= 69 m$).
+- *End-to-end $SAT3$ embedding & ANF degree:* Instantiated the exact `arXiv:2611.30887` Definition 2.1 little-endian, $0$-positive/$1$-negative embedding at $w = 4, u = 2$ with $2$ free clauses ($N = 12$ bits) and compared an exact brute-force $SAT3$ solver against $F(z)$ over all $2^(12) = 4096$ inputs (`0` mismatches, `0` invalid $0^w$ identifiers), and computed the exact $FF_2$ Möbius transform, confirming $degF2 (F) = 12 = N$ with top-degree coefficient $1$.
 
 = References
 
