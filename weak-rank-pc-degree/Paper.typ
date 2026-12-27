@@ -25,6 +25,7 @@
 #let Tr = $op("Tr")$
 #let diag = $op("diag")$
 #let span = $op("span")$
+#let lm = $op("lm")$
 #let Syz = $upright("Syz")$
 #let Koszul = $upright("Koszul")$
 #let GL = $upright("GL")$
@@ -46,8 +47,8 @@
 #v(0.45em)
 
 *Abstract.* For an $m times m$ matrix $A$ over a field $FF$ with $rank(A) > r >= 1$, the *Weak Rank Principle* $WRank_(m, r)(A)$ is the unsatisfiable quadratic system $X Y = A$ in $2 m r$ commuting indeterminates $X in FF^(m times r)$ and $Y in FF^(r times m)$. Kunisky and Yu (2026) recently proved that over $RR$ the exact Sum-of-Squares ($SoS$) degree—and implicitly the Nullstellensatz ($NS$) degree—of $WRank_(m, r)(A)$ is $2 r + 2$, while Galesi, Grochow, Pitassi, and She (CCC 2023, Theorem 1.5) proved a Polynomial Calculus ($PC$) degree lower bound of $r\/2 + 1$ on $X Y = I_m$ over any field.
-We determine the *exact Polynomial Calculus degree* of $WRank_(m, r)(A)$, proving that it equals $r + 2$ over every field of characteristic $0$ (and over every field for $r <= 4$), with an upper bound of $r + 2$ over every field for all $r >= 1$. This doubles the Galesi–Grochow–Pitassi–She lower bound to its exact value and establishes an *asymptotic factor-of-2 separation* ($r + 2$ versus $2 r + 2$, ratio $(2 r + 2)\/(r + 2) -> 2$) between dynamic Polynomial Calculus and static Sum-of-Squares and Nullstellensatz over the same field $RR$.
-Our lower bound follows from a *Syzygy Rigidity Theorem* for matrix multiplication: every homogeneous syzygy of $g_(i, j) := (X Y)_(i, j)$ with coefficient degree $<= r - 1$ is a Koszul syzygy, whence $PC_(r + 1)(X Y - I_m) = NS_(r + 1)(X Y - I_m)$. As an immediate corollary, deriving any entry of $Y X = I_n$ from $X Y = I_n$ ($n >= 2$) requires $PC$ degree at least $n + 2$ (tight at $n = 2$ over every field, including characteristic $2$). We also give a short self-contained invariant-theoretic proof that $Deg_(NS\/FF)(WRank_(m, r)(A)) = 2 r + 2$ over every characteristic-$0$ field.
+We determine the *exact Polynomial Calculus degree* of $WRank_(m, r)(A)$ over *every field $FF$ of arbitrary characteristic* and for *all $r >= 1$*, proving that $Deg_(PC\/FF)(WRank_(m, r)(A)) = r + 2$. This doubles the Galesi–Grochow–Pitassi–She lower bound to its exact value over every field and establishes an *asymptotic factor-of-2 separation* ($r + 2$ versus $2 r + 2$, ratio $(2 r + 2)\/(r + 2) -> 2$) between dynamic Polynomial Calculus and static Sum-of-Squares and Nullstellensatz over the same field $RR$.
+Our lower bound follows from a short, completely elementary *Syzygy Rigidity Theorem* for matrix multiplication valid over every field $FF$: via an outer-multidegree decomposition and a weighted monomial order making the leading monomials of $g_(i, j) := (X Y)_(i, j)$ pairwise coprime, every homogeneous syzygy of $(g_(i, j))$ with coefficient degree $<= r - 1$ is a Koszul syzygy, whence $PC_(r + 1)(X Y - I_m) = NS_(r + 1)(X Y - I_m)$. As an immediate corollary, deriving any entry of $Y X = I_n$ from $X Y = I_n$ ($n >= 2$) requires $PC$ degree at least $n + 2$ over every field (tight at $n = 2$ in every characteristic, including characteristic $2$). We also give a short self-contained invariant-theoretic proof that $Deg_(NS\/FF)(WRank_(m, r)(A)) = 2 r + 2$ over every characteristic-$0$ field.
 
 = Introduction, preliminaries, and main results
 
@@ -60,7 +61,7 @@ The proof complexity of elementary linear-algebraic principles—such as matrix 
   Because every degree-$d$ Nullstellensatz ($NS$) refutation over $RR$ is a degree-$d$ $SoS$ refutation, Kunisky and Yu implicitly established $Deg_(NS\/RR)(WRank_(m, r)(A)) = 2 r + 2$ as well.
 - For context on the relative power of dynamic $PC$ and static $SoS$, *Berkholz* \[4\] (STACS 2018) proved that over Boolean variables, any degree-$d$ dynamic $PC$ refutation over $RR$ can be simulated by a degree-$2 d$ static $SoS$ refutation.
 
-In this manuscript, we determine the exact $PC$ degree of $WRank_(m, r)(A)$, proving that it equals $r + 2$—halving the exact $SoS$ and $NS$ degree $2 r + 2$ asymptotically (ratio $(2 r + 2)\/(r + 2) -> 2$) and doubling the $r\/2 + 1$ lower bound of Galesi–Grochow–Pitassi–She \[1\] to the exact threshold in characteristic $0$ (and for $r <= 4$ over every field).
+In this manuscript, we determine the exact $PC$ degree of $WRank_(m, r)(A)$ over *every* field $FF$ and for all $r >= 1$, proving that it equals $r + 2$—halving the exact $SoS$ and $NS$ degree $2 r + 2$ asymptotically (ratio $(2 r + 2)\/(r + 2) -> 2$) and doubling the $r\/2 + 1$ lower bound of Galesi–Grochow–Pitassi–She \[1\] to the exact threshold in every characteristic.
 
 == Notation and proof systems
 
@@ -83,16 +84,15 @@ Table 1 summarizes the exact degrees and structural theorems proved in this pape
 #set text(size: 8.3pt)
 #set par(justify: false)
 #table(
-  columns: (0.95in, 2.25in, 1.55in, 1.75in),
+  columns: (0.95in, 2.25in, 1.65in, 1.65in),
   align: (left, left, left, left),
   stroke: 0.4pt,
   inset: 3.6pt,
   [*Result*], [*System / scope*], [*Bound / identity*], [*Field hypothesis*],
-  [Theorem 1(1)], [$WRank_(m, r)(A)$, $rank(A) > r >= 1$], [$Deg_(PC\/FF) <= r + 2$], [Every field $FF$],
-  [Theorem 1(2)], [$WRank_(m, r)(A)$, $rank(A) > r >= 1$], [$Deg_(PC\/FF) = r + 2$], [$upright("char")(FF) = 0$; any $FF$ for $r <= 4$],
+  [Theorem 1(1)–(2)], [$WRank_(m, r)(A)$, $rank(A) > r >= 1$], [$Deg_(PC\/FF) = r + 2$], [Every field $FF$],
   [Theorem 1(3)], [$WRank_(m, r)(A)$, $rank(A) > r >= 1$], [$Deg_(NS\/FF) = 2 r + 2$], [$upright("char")(FF) = 0$ (upper: any $FF$)],
-  [Theorem 2], [Homogeneous syzygies of $g_(i, j) = (X Y)_(i, j)$], [$deg(q) <= r - 1 =>$ Koszul; $PC_(r+1) = NS_(r+1)$], [$upright("char")(FF) = 0$; any $FF$ for $r <= 4$],
-  [Corollary 3], [$X Y = I_n tack.r (Y X)_(a, b) = delta_(a, b)$, $n >= 2$], [$Deg_(PC\/FF) >= n + 2$ (tight for $n = 2$)], [$upright("char")(FF) = 0$; any $FF$ for $n <= 4$ (tight $n = 2$: any $FF$)],
+  [Theorem 2], [Homogeneous syzygies of $g_(i, j) = (X Y)_(i, j)$], [$deg(q) <= r - 1 =>$ Koszul; $PC_(r+1) = NS_(r+1)$], [Every field $FF$],
+  [Corollary 3], [$X Y = I_n tack.r (Y X)_(a, b) = delta_(a, b)$, $n >= 2$], [$Deg_(PC\/FF) >= n + 2$ (tight for $n = 2$)], [Every field $FF$],
 )
 #v(0.15em)
 #text(size: 8.2pt)[*Table 1:* Summary of main results.]
@@ -101,7 +101,7 @@ Table 1 summarizes the exact degrees and structural theorems proved in this pape
 
 *Theorem 1 (Exact $PC$ and $NS$ Degrees of $WRank_(m, r)(A)$).* _Let $m > r >= 1$ and let $A in FF^(m times m)$ satisfy $rank(A) > r$._
 1. _($PC$ upper bound, every field $FF$.) $Deg_(PC\/FF)(WRank_(m, r)(A)) <= r + 2$._
-2. _(Exact $PC$ degree.) If $upright("char")(FF) = 0$ (for all $r >= 1$), or if $r <= 4$ (over any field $FF$), then_
+2. _(Exact $PC$ degree, every field $FF$.) For every field $FF$ of arbitrary characteristic and every $r >= 1$,_
    $ Deg_(PC\/FF)(WRank_(m, r)(A)) = r + 2. $
 3. _(Exact $NS$ degree.) Over every field $FF$, $Deg_(NS\/FF)(WRank_(m, r)(A)) <= 2 r + 2$; if $upright("char")(FF) = 0$, then_
    $ Deg_(NS\/FF)(WRank_(m, r)(A)) = 2 r + 2. $
@@ -110,16 +110,16 @@ Table 1 summarizes the exact degrees and structural theorems proved in this pape
 $ Deg_(PC\/RR)(WRank_(m, r)(A)) = r + 2 < 2 r + 2 = Deg_SoS (WRank_(m, r)(A)) = Deg_(NS\/RR)(WRank_(m, r)(A)), $
 _an asymptotic factor-of-2 degree separation ($(2 r + 2)\/(r + 2) -> 2$ as $r -> infinity$) over the same field $RR$. (On Boolean systems, Berkholz \[4\] proved that static $SoS$ simulates degree-$d$ dynamic $PC$ in degree $2 d$; Corollary 1.1 exhibits an analogous asymptotic factor-of-2 gap on unrestricted real quadratic equations.)_
 
-*Theorem 2 (Syzygy Rigidity of Matrix Multiplication $X Y$).* _Let $m, r >= 1$, and let $FF$ be a field of characteristic $0$ (or arbitrary characteristic if $r <= 4$). Set $g_(i, j) := (X Y)_(i, j) = sum_(k=1)^r x_(i, k) y_(k, j) in FF[X, Y]$. Every homogeneous syzygy_
+*Theorem 2 (Syzygy Rigidity of Matrix Multiplication $X Y$ over Every Field).* _Let $m, r >= 1$ and let $FF$ be *any* field (arbitrary characteristic). Set $g_(i, j) := (X Y)_(i, j) = sum_(k=1)^r x_(i, k) y_(k, j) in FF[X, Y]$. Every homogeneous syzygy_
 $ sum_(i, j = 1)^m q_(i, j)(X, Y) g_(i, j)(X, Y) = 0 quad "with" deg(q_(i, j)) <= r - 1 $
 _is a *Koszul syzygy*: there exist homogeneous polynomials $c_((i, j), (a, b)) in FF[X, Y]$ of degree $deg(q_(i, j)) - 2$ (zero if $deg(q_(i, j)) < 2$) satisfying $c_((i, j), (a, b)) = -c_((a, b), (i, j))$ and $c_((i, j), (i, j)) = 0$ such that_
 $ q_(i, j) = sum_(a, b = 1)^m c_((i, j), (a, b)) g_(a, b) quad (1 <= i, j <= m). $
-_Consequently, under the same characteristic hypotheses,_
+_Consequently, over every field $FF$,_
 $ PC_(r + 1)(X Y - I_m) = NS_(r + 1)(X Y - I_m). $
 
-*Corollary 3 (Right-Inverse $=>$ Left-Inverse $PC$ Lower Bound and Tightness at $n = 2$).* _For every $n >= 2$ and every field $FF$ of characteristic $0$ (or arbitrary characteristic if $n <= 4$), deriving any entry $(Y X)_(a, b) - delta_(a, b) = 0$ from $X Y = I_n$ ($X, Y in FF^(n times n)$) requires $PC$ degree at least $n + 2$:_
+*Corollary 3 (Right-Inverse $=>$ Left-Inverse $PC$ Lower Bound and Tightness at $n = 2$).* _For every $n >= 2$ and *every* field $FF$ (arbitrary characteristic), deriving any entry $(Y X)_(a, b) - delta_(a, b) = 0$ from $X Y = I_n$ ($X, Y in FF^(n times n)$) requires $PC$ degree at least $n + 2$:_
 $ Deg_(PC\/FF)(X Y = I_n tack.r (Y X)_(a, b) = delta_(a, b)) >= n + 2. $
-_For $n = 2$, this bound is tight over *every* field $FF$ (including $upright("char")(FF) = 2$): all four entries $(Y X)_(a, b) - delta_(a, b)$ lie in $PC_4 (X Y - I_2)$._
+_For $n = 2$, this bound is tight over every field $FF$ (including $upright("char")(FF) = 2$): all four entries $(Y X)_(a, b) - delta_(a, b)$ lie in $PC_4 (X Y - I_2)$._
 
 = Proof of Theorem 1(1): $PC$ upper bound $<= r + 2$ over every field
 
@@ -143,58 +143,43 @@ Thus $Delta_r in PC_(r + 2)(WRank_(m, r)(A))$.
 
 *Step 4 (Final contradiction).* At $s = 1$, every $1 times 1$ minor of $U^((1))$ is derived, i.e., $x_(1, 1) = dots = x_(1, r) = 0$. Multiplying $x_(1, k) = 0$ by $tilde(y)_(k, 1)$ (degree $2$), summing over $k in [r]$, and subtracting $tilde(f)_(1, 1) = sum_(k=1)^r x_(1, k) tilde(y)_(k, 1) - 1$ derives $1 = 0$ in total $PC$ degree $r + 2$. #h(1fr) $square$
 
-= Proof of Theorem 2: Syzygy Rigidity of $X Y$
+= Proof of Theorem 2: Syzygy Rigidity of $X Y$ over every field
 
-We induct on $r >= 1$, uniformly over all $m >= 1$. Denote by $S(r)$ the statement that over the stated field $FF$, for every $m >= 1$, every homogeneous syzygy $sum_(i, j = 1)^m q_(i, j) g_(i, j) = 0$ with $deg(q_(i, j)) <= r - 1$ is Koszul.
+We prove Syzygy Rigidity over an arbitrary field $FF$ in five elementary steps, using an outer-multidegree decomposition and a weighted monomial order whose leading monomials for $g_(i, j)$ are pairwise coprime.
 
-For each $k in [r]$, let $deg_k^X$ be the degree in column $k$ of $X$ and $deg_k^Y$ the degree in row $k$ of $Y$, and define the *torus weight* $e_k := deg_k^X - deg_k^Y in ZZ$. Since every term $x_(i, k) y_(k, j)$ of $g_(i, j) = sum_(k=1)^r x_(i, k) y_(k, j)$ has $(X, Y)$-bidegree $(1, 1)$ and torus weight $bold(e) = (0, dots, 0)$, any homogeneous syzygy $sum_(i, j) q_(i, j) g_(i, j) = 0$ of coefficient degree $d <= r - 1$ decomposes into independent syzygies of fixed $(X, Y)$-bidegree $(d_X, d_Y)$ (with $d = d_X + d_Y <= r - 1$) and fixed torus weight $bold(e) = (e_1, dots, e_r) in ZZ^r$.
+*Step 1 (Outer-multidegree decomposition).* Assign each variable $x_(i, k)$ the *outer multidegree* $bold(e)_i in ZZ_(>= 0)^m times {0}^m$ (recording row $i$ of $X$) and each variable $y_(k, j)$ the outer multidegree $bold(f)_j in {0}^m times ZZ_(>= 0)^m$ (recording column $j$ of $Y$). Every polynomial $g_(i, j) = sum_(k=1)^r x_(i, k) y_(k, j)$ is homogeneous of outer multidegree $bold(e)_i + bold(f)_j$. Consequently, any homogeneous syzygy $sum_(i, j = 1)^m q_(i, j) g_(i, j) = 0$ of coefficient degree $d <= r - 1$ decomposes into independent syzygies of fixed total outer multidegree $D = (D_X, D_Y) in ZZ_(>= 0)^m times ZZ_(>= 0)^m$ with total weight $|D| := sum_(i=1)^m (D_X)_i + sum_(j=1)^m (D_Y)_j = d + 2 <= r + 1$.
 
-*Base case $r = 1$.* Here $d = 0$, so $q_(i, j) in FF$ are constants. Because $g_(i, j) = x_(i, 1) y_(1, j)$ are distinct monomials, $sum_(i, j) q_(i, j) g_(i, j) = 0$ forces $q_(i, j) = 0$ for all $i, j$ (trivially Koszul over every field $FF$).
+*Step 2 (Support bound).* Fix one nonzero multidegree component $D$, and define the live row and column sets
+$ I := {i in [m] : (D_X)_i >= 1}, quad J := {j in [m] : (D_Y)_j >= 1}, $
+with $p := |I| >= 1$ and $s := |J| >= 1$. Since each nonzero coordinate of $D$ contributes at least $1$ to $|D|$, we have $p + s <= |D| = d + 2 <= r + 1$, whence $p + s - 1 <= r$. Moreover, every variable $x_(i, k)$ or $y_(k, j)$ and every $g_(i, j)$ appearing with nonzero coefficient in this component satisfies $i in I$ and $j in J$.
 
-*Inductive step ($r - 1 -> r$, for $r >= 2$).* Write $u_i := x_(i, r)$, $v_j := y_(r, j)$, $X = (X', u)$, and $Y = vec(Y', v^top)$, so that $g_(i, j) = g'_(i, j) + u_i v_j$ where $g'_(i, j) = (X' Y')_(i, j)$. We consider three cases.
+*Step 3 (Weighted monomial order).* Relabel $I = {1, dots, p}$ and $J = {1, dots, s}$. Choose an integer $C > r^2$ and assign strictly positive integer variable weights
+$ w(x_(i, k)) := C - k^2 + 2 i k, quad w(y_(k, j)) := C + 2(j - 1) k quad (i in [p], j in [s], k in [r]). $
+(Indeed, $w(x_(i, k)) >= C - r^2 + 2 k > 0$ and $w(y_(k, j)) >= C > 0$.) Refine the weight order by any tie-breaking monomial order (for instance, lexicographic) to obtain a valid monomial order $prec$ on $FF[x_(i, k), y_(k, j)]_(i in [p], j in [s], k in [r])$. For every $i in [p]$, $j in [s]$, and $k in [r]$,
+$ w(x_(i, k) y_(k, j)) = 2 C - k^2 + 2 k (i + j - 1) = 2 C + (i + j - 1)^2 - (k - (i + j - 1))^2. $
+Because $1 <= i + j - 1 <= p + s - 1 <= r$, this weight achieves its *unique* strict maximum over $k in {1, dots, r}$ at $k = i + j - 1$. Therefore, for every $(i, j) in [p] times [s]$,
+$ lm(g_(i, j)) = x_(i, i + j - 1) y_(i + j - 1, j), $
+with leading coefficient $1$.
 
-*Case 1 ($bold(e) != bold(0)$, arbitrary field $FF$).* Permuting the inner indices $[r]$ and, if necessary, swapping $(X, Y) <-> (Y^top, X^top)$, we may assume without loss of generality that $e_r > 0$. Since every monomial of $q_(i, j)$ has total degree $d$ and satisfies $deg_u - deg_v = e_r > 0$, its $(u, v)$-bidegree has the form $(e_r + t, t)$ for an integer $0 <= t <= floor((d - e_r)\/2)$. Expand
-$ q_(i, j) = sum_(t = 0)^(floor((d - e_r)\/2)) q_(i, j)^((e_r + t, t)), $
-where $q_(i, j)^((e_r + t, t))$ is homogeneous of $(u, v)$-bidegree $(e_r + t, t)$ and $(X', Y')$-degree $d - e_r - 2 t$. We prove by induction on $t = 0, 1, dots, floor((d - e_r)\/2)$ that subtracting Koszul syzygies of $g$ reduces $q^((e_r + t', t')) = 0$ for all $t' <= t$.
+*Step 4 (Pairwise coprimality).* The leading monomials ${lm(g_(i, j))}_((i, j) in [p] times [s])$ are *pairwise coprime*: two pairs $(i, j)$ and $(i', j')$ share an $x$-variable if and only if $i = i'$ and $i + j - 1 = i' + j' - 1$ (forcing $j = j'$), and share a $y$-variable if and only if $j = j'$ and $i + j - 1 = i' + j' - 1$ (forcing $i = i'$).
 
-Assume $q^((e_r + t', t')) = 0$ for all $t' < t$. Then the $(u, v)$-bidegree $(e_r + t, t)$ component of $sum_(i, j) q_(i, j) (g'_(i, j) + u_i v_j) = 0$ is
-$ sum_(i, j = 1)^m q_(i, j)^((e_r + t, t)) g'_(i, j) = 0. $
-Its $(X', Y')$-degree is $d - e_r - 2 t <= d - 1 <= r - 2 = (r - 1) - 1$. Applying the induction hypothesis $S(r - 1)$ to the coefficient of each $(u, v)$-monomial of bidegree $(e_r + t, t)$ yields antisymmetric polynomials $c_((i, j), (a, b))$ (homogeneous of $(u, v)$-bidegree $(e_r + t, t)$ and total degree $d - 2$; zero if $d - e_r - 2 t < 2$) such that $q_(i, j)^((e_r + t, t)) = sum_(a, b) c_((i, j), (a, b)) g'_(a, b)$. Subtracting the full Koszul syzygy $sum_(a, b) c_((i, j), (a, b)) (g'_(a, b) + u_a v_b)$ from $q_(i, j)$ preserves total degree $d$, torus weight $bold(e)$ (in particular excess $e_r$), and $q^((e_r + t', t')) = 0$ for all $t' < t$, while eliminating $q^((e_r + t, t))$ (any newly created term $c_((i, j), (a, b)) u_a v_b$ has $(u, v)$-bidegree $(e_r + t + 1, t + 1)$, which has $t + 1 <= floor((d - e_r)\/2)$ whenever $c != 0$). After $t = floor((d - e_r)\/2)$, we have $q = 0$, so the original syzygy is Koszul.
-
-*Case 2a ($bold(e) = bold(0)$ and $d <= r - 2$, arbitrary field $FF$).* Expand $q_(i, j) = sum_(t = 0)^(floor(d\/2)) q_(i, j)^((t, t))$ by $(u, v)$-bidegree $(t, t)$. At step $t$, the $(X', Y')$-degree of $q_(i, j)^((t, t))$ is $d - 2 t <= r - 2 = (r - 1) - 1$, so the identical induction on $t = 0, 1, dots, floor(d\/2)$ invoking $S(r - 1)$ shows that $q$ is Koszul.
-
-(Note that when $r$ is even, $bold(e) = bold(0)$ implies $d_X - d_Y = sum_k e_k = 0$, so $d = 2 d_X$ is even and $d <= r - 1$ automatically forces $d <= r - 2$. In particular, for $r = 4$ only Case 1 and Case 2a occur, invoking only $S(3)$, so $S(4)$ holds over every field $FF$ once $S(3)$ does.)
-
-*Case 2b ($bold(e) = bold(0)$ and $d = r - 1$, so $r = 2 t + 1$ is odd and $d_X = d_Y = t$).*
-- *Subcase $r = 3, t = 1$ (arbitrary field $FF$).* Write $q_(i, j) = sum_(k=1)^3 sum_(a, b = 1)^m lambda_(i, j; a, b)^((k)) x_(a, k) y_(k, b)$. For any $k_1 != k_2 in {1, 2, 3\}$ and any $a, b, c, d in [m]$, extracting the coefficient of $x_(a, k_1) y_(k_1, b) x_(c, k_2) y_(k_2, d)$ in $sum_(i, j) q_(i, j) g_(i, j) = 0$ gives
-  $ lambda_(c, d; a, b)^((k_1)) + lambda_(a, b; c, d)^((k_2)) = 0. $
-  Taking $(k_1, k_2) = (1, 2)$ and $(3, 2)$ gives $lambda_(c, d; a, b)^((1)) = -lambda_(a, b; c, d)^((2)) = lambda_(c, d; a, b)^((3))$, and similarly $(k_1, k_2) = (2, 3)$ and $(1, 3)$ gives $lambda^((2)) = lambda^((1))$. Hence $lambda^((1)) = lambda^((2)) = lambda^((3)) =: lambda$ satisfies $lambda_(c, d; a, b) = -lambda_(a, b; c, d)$; moreover, the coefficient of $x_(a, 1)^2 y_(1, b)^2$ yields $lambda_(a, b; a, b) = 0$ (even in characteristic $2$). Thus $q_(i, j) = sum_(a, b) lambda_(i, j; a, b) g_(a, b)$ is Koszul.
-
-- *General odd $r = 2 t + 1 >= 3$ ($upright("char")(FF) = 0$).* Let $K subset.eq FF$ be the finitely generated subfield over $QQ$ containing all coefficients of $q$, and choose a field embedding $K arrow.hook CC$. Consider the finite-dimensional $GL_r (CC)$-module
-  $ M := Syz(g)_((t, t)) \/ Koszul(g)_((t, t)) $
-  under the right-left action $(X, Y) |-> (X G, G^(-1) Y)$, which leaves every $g_(i, j) = (X Y)_(i, j)$ invariant. By Case 1, every nonzero torus weight space $M_(bold(e))$ ($bold(e) != bold(0)$) vanishes, so $M = M_(bold(0))$.
-
-  For any elementary matrix $E_(a, b)(lambda) = I_r + lambda e_(a, b)$ ($a != b$, $lambda in CC$), the substitution $(X, Y) |-> (X E_(a, b)(lambda), E_(a, b)(-lambda) Y)$ maps $x_(i, b) |-> x_(i, b) + lambda x_(i, a)$ and $y_(a, j) |-> y_(a, j) - lambda y_(b, j)$, shifting torus weights by $+(bold(e)_a - bold(e)_b)$ per power of $lambda$. Thus for any $v in M = M_(bold(0))$,
-  $ E_(a, b)(lambda) dot v = sum_(s >= 0) lambda^s v_s, quad v_s in M_(s(bold(e)_a - bold(e)_b)) = {0} quad (s >= 1). $
-  Hence every elementary matrix $E_(a, b)(lambda)$ acts trivially on $M$, and every diagonal matrix acts trivially on $M_(bold(0))$; since elementary and diagonal matrices generate $GL_r (CC)$, all of $GL_r (CC)$ acts trivially on $M$.
-
-  Averaging $q$ over the compact unitary group $UU(r) subset GL_r (CC)$ with respect to Haar measure produces a $UU(r)$-invariant—hence, by Zariski density of $UU(r)$ in $GL_r (CC)$, $GL_r (CC)$-invariant—syzygy $overline(q) in Syz(g)_((t, t))^(GL_r)$ with $[overline(q)] = [q]$ in $M$. By the First Fundamental Theorem of Invariant Theory for $GL_r$ \[5\], there exist homogeneous polynomials $P_(i, j) in CC[Z]$ of degree $t$ in an $m times m$ matrix of indeterminates $Z = (Z_(i, j))$ such that $overline(q)_(i, j)(X, Y) = P_(i, j)(X Y)$. Then $F(Z) := sum_(i, j = 1)^m P_(i, j)(Z) Z_(i, j) in CC[Z]$ has degree $t + 1 <= r$ (as $r = 2 t + 1 >= 3$) and vanishes on all rank-$<= r$ matrices $Z = X Y$.
-
-*Lemma 3.1 (Low-Degree Vanishing on Rank-$<= r$ Matrices).* _Any polynomial $F(Z) in CC[Z]$ of total degree $D <= r$ that vanishes on all $m times m$ matrices of rank $<= r$ is identically $0$._
-
-*Proof.* If $F != 0$, pick a monomial of $F$ with nonzero coefficient; it involves entries from at most $D <= r$ rows of $Z$. Setting all other rows of $Z$ to $0$ yields matrices of rank $<= D <= r$ on which $F$ must vanish, contradicting that the restriction of $F$ to those rows is a nonzero polynomial over the infinite field $CC$. #h(1fr) $square$
-
-Applying Lemma 3.1 to $F(Z) = sum_(i, j) P_(i, j)(Z) Z_(i, j)$ gives $sum_(i, j) P_(i, j)(Z) Z_(i, j) = 0$ identically in $CC[Z]$. Since the entries $Z_(i, j)$ are independent indeterminates, $(P_(i, j)(Z))$ is a Koszul syzygy of $(Z_(i, j))$; substituting $Z = X Y$ shows $overline(q) in Koszul(g)_((t, t))$, so $[q] = [overline(q)] = 0$ in $M$. Hence $q$ is a Koszul syzygy over $CC$, and therefore over $FF$ (since membership in $Koszul(g)_((t, t))$ is a linear system with coefficients in $FF$). This completes the induction for Syzygy Rigidity.
+*Step 5 (Self-contained Koszul elimination).* We prove that the component $q = (q_(i, j))_((i, j) in [p] times [s])$ is a homogeneous Koszul syzygy over $FF$ by well-founded induction on the pair $(M, |S|)$, where for $q != 0$ we set
+$ M := max_prec { lm(q_(i, j) g_(i, j)) : q_(i, j) != 0 }, quad S := { (i, j) in [p] times [s] : q_(i, j) != 0 "and" lm(q_(i, j) g_(i, j)) = M }. $
+Because $sum_(i, j) q_(i, j) g_(i, j) = 0$, the coefficient of $M$ cancels, so $|S| >= 2$. Choose two distinct pairs $(i, j), (a, b) in S$, and let $alpha in FF^times$ be the leading coefficient of $q_(i, j) g_(i, j)$ at $M$. Since $lm(g_(i, j))$ and $lm(g_(a, b))$ are coprime and both divide $M$, their product divides $M$: write
+$ M = m_0 dot lm(g_(i, j)) lm(g_(a, b)) $
+for a monomial $m_0$ of total degree $deg(M) - 4 = (d + 2) - 4 = d - 2$ (in particular, if $d < 2$ no such $M$ exists, so $q = 0$ immediately). Subtract the homogeneous Koszul syzygy $alpha m_0 (g_(a, b) bold(e)_(i, j) - g_(i, j) bold(e)_(a, b))$ from $q$—that is, set
+$ tilde(q)_(i, j) := q_(i, j) - alpha m_0 g_(a, b), quad tilde(q)_(a, b) := q_(a, b) + alpha m_0 g_(i, j), $
+leaving all other coordinates unchanged. This preserves $sum tilde(q)_(u, v) g_(u, v) = 0$, total degree $d$, and outer multidegree $D$; it cancels the leading term $alpha M$ of $q_(i, j) g_(i, j)$ (so $lm(tilde(q)_(i, j) g_(i, j)) prec M$ or $tilde(q)_(i, j) = 0$, removing $(i, j)$ from $S$), while modifying $q_(a, b) g_(a, b)$ by $+alpha m_0 g_(i, j) g_(a, b)$ whose leading monomial is $M$ (so $lm(tilde(q)_(a, b) g_(a, b)) prec.eq M$, creating no term $succ M$ and adding no new index to $S$). Hence $(M, |S|)$ strictly decreases in well-founded order. Repeating terminates at $q = 0$, expressing the original $q$ as an $FF$-linear combination of homogeneous Koszul syzygies with antisymmetric coefficients $c_((i, j), (a, b))$ of degree $d - 2$ and $c_((i, j), (i, j)) = 0$.
 
 To deduce $PC_(r + 1)(X Y - I_m) = NS_(r + 1)(X Y - I_m)$, we establish the following consequence.
 
-*Lemma 3.2 (Degree-Drop Lemma).* _Let $f_(i, j) := g_(i, j) - delta_(i, j)$ ($1 <= i, j <= m$), and set $NS_d := NS_d (X Y - I_m)$ for $d >= 2$ and $NS_1 := {0}$. Under the hypotheses of Theorem 2, for every $2 <= d <= r + 1$ and every $p in NS_d$: if $deg(p) <= d - 1$, then $p in NS_(d - 1)$._
+*Lemma 3.1 (Degree-Drop Lemma).* _Let $f_(i, j) := g_(i, j) - delta_(i, j)$ ($1 <= i, j <= m$), and set $NS_d := NS_d (X Y - I_m)$ for $d >= 2$ and $NS_1 := {0}$. Over every field $FF$, for every $2 <= d <= r + 1$ and every $p in NS_d$: if $deg(p) <= d - 1$, then $p in NS_(d - 1)$._
 
 *Proof.* Write $p = sum_(i, j) q_(i, j) f_(i, j)$ with $deg(q_(i, j)) <= d - 2 <= r - 1$, and decompose $q_(i, j) = q_(i, j)^"top" + q_(i, j)^"low"$, where $q_(i, j)^"top"$ is homogeneous of degree $d - 2$ and $deg(q_(i, j)^"low") <= d - 3$. Since $deg(p) <= d - 1$, the degree-$d$ homogeneous part of $p$ vanishes: $sum_(i, j) q_(i, j)^"top" g_(i, j) = 0$. By Syzygy Rigidity, there exist antisymmetric $c_((i, j), (a, b))$ of degree $d - 4$ (with $c = 0$ if $d <= 3$) such that $q_(i, j)^"top" = sum_(a, b) c_((i, j), (a, b)) g_(a, b)$. Then
 $ sum_(i, j) q_(i, j)^"top" f_(i, j) = sum_(i, j, a, b) c_((i, j), (a, b)) (f_(a, b) + delta_(a, b)) f_(i, j) = sum_(i, j) (sum_(a=1)^m c_((i, j), (a, a))) f_(i, j) in NS_(d - 1), $
 because $sum_(i, j, a, b) c_((i, j), (a, b)) f_(a, b) f_(i, j) = 0$ by antisymmetry of $c$ and $deg(sum_a c_((i, j), (a, a))) <= d - 4 <= d - 3$. Adding $sum_(i, j) q_(i, j)^"low" f_(i, j) in NS_(d - 1)$ yields $p in NS_(d - 1)$. #h(1fr) $square$
 
-Now every axiom $f_(i, j)$ lies in $NS_2 subset.eq NS_(r + 1)$; $NS_(r + 1)$ is closed under $FF$-linear combinations; and if $p in NS_(r + 1)$ has $deg(p) <= r$, then $p in NS_r$ by Lemma 3.2, whence $z dot p in NS_(r + 1)$ for every variable $z in X union Y$. By induction on derivation length, $PC_(r + 1)(X Y - I_m) = NS_(r + 1)(X Y - I_m)$, completing the proof of Theorem 2. #h(1fr) $square$
+Now every axiom $f_(i, j)$ lies in $NS_2 subset.eq NS_(r + 1)$; $NS_(r + 1)$ is closed under $FF$-linear combinations; and if $p in NS_(r + 1)$ has $deg(p) <= r$, then $p in NS_r$ by Lemma 3.1, whence $z dot p in NS_(r + 1)$ for every variable $z in X union Y$. By induction on derivation length, $PC_(r + 1)(X Y - I_m) = NS_(r + 1)(X Y - I_m)$, completing the proof of Theorem 2. #h(1fr) $square$
 
 = Proofs of Theorem 1(2)–(3) and Corollary 3
 
@@ -204,19 +189,25 @@ Given $A in FF^(m times m)$ of rank $rho > r$, choose $P, Q in GL_m (FF)$ such t
 
 == Proof of Theorem 1(2)
 
-Under the hypotheses of Theorem 2 ($upright("char")(FF) = 0$ for all $r >= 1$, or arbitrary $FF$ for $r <= 4$), we have $PC_(r + 1)(X Y - I_rho) = NS_(r + 1)(X Y - I_rho)$. If $1 in NS_(r + 1)(X Y - I_rho)$, then since $deg(1) = 0 <= r$, iterating Lemma 3.2 from $d = r + 1$ down to $d = 2$ yields $1 in NS_1 = {0}$, a contradiction. Hence $1 in.not PC_(r + 1)(X Y - I_rho)$, so $Deg_(PC\/FF)(WRank_(m, r)(A)) >= r + 2$. Together with Theorem 1(1), this gives $Deg_(PC\/FF)(WRank_(m, r)(A)) = r + 2$. #h(1fr) $square$
+Over any field $FF$, Theorem 2 gives $PC_(r + 1)(X Y - I_rho) = NS_(r + 1)(X Y - I_rho)$. If $1 in NS_(r + 1)(X Y - I_rho)$, then since $deg(1) = 0 <= r$, iterating Lemma 3.1 from $d = r + 1$ down to $d = 2$ yields $1 in NS_1 = {0}$, a contradiction. Hence $1 in.not PC_(r + 1)(X Y - I_rho)$, so $Deg_(PC\/FF)(WRank_(m, r)(A)) >= r + 2$. Together with Theorem 1(1), this gives $Deg_(PC\/FF)(WRank_(m, r)(A)) = r + 2$. #h(1fr) $square$
 
 == Proof of Theorem 1(3)
 
 *Upper bound ($<= 2 r + 2$, every field $FF$).* In the polynomial ring $FF[E]$ over an $(r + 1) times (r + 1)$ matrix of indeterminates $E = (E_(i, j))$, the polynomial $det(I_(r + 1) + E) - 1$ has degree $r + 1$ and zero constant term, so it admits a representation $det(I_(r + 1) + E) - 1 = sum_(i, j = 1)^(r + 1) Q_(i, j)(E) E_(i, j)$ with $deg_E (Q_(i, j)) <= r$. Passing to an invertible $(r + 1) times (r + 1)$ submatrix $B$ of $A$ as in Step 1 of Section 2 (yielding the linear-combination axioms $tilde(f)_(i, ell) = (X_I tilde(Y))_(i, ell) - delta_(i, ell)$) and substituting $E = X_I tilde(Y) - I_(r + 1)$ (each entry of degree $2$ in $(X, Y)$) into the identity $det(X_I tilde(Y)) equiv 0$ (since $X_I$ has only $r < r + 1$ columns) gives
 $ -1 = sum_(i, j = 1)^(r + 1) Q_(i, j)(X_I tilde(Y) - I_(r + 1)) dot tilde(f)_(i, j) in NS_(2 r + 2)(WRank_(m, r)(A)). $
 
-*Lower bound ($>= 2 r + 2$, $upright("char")(FF) = 0$).* By the reduction to $I_rho$, suppose $1 = sum_(i, j = 1)^rho q_(i, j)(X, Y) ((X Y)_(i, j) - delta_(i, j))$ with $deg(q_(i, j)) <= 2 r - 1$. Embedding the finitely generated coefficient subfield into $CC$ and averaging over $UU(r)$ yields $GL_r (CC)$-invariant polynomials $overline(q)_(i, j)(X, Y) = P_(i, j)(X Y)$ (by \[5\]) with $deg_Z (P_(i, j)) <= floor((2 r - 1)\/2) = r - 1$. Then $F(Z) := 1 - sum_(i, j = 1)^rho P_(i, j)(Z)(Z_(i, j) - delta_(i, j)) in CC[Z]$ has degree $<= r$ in $Z$ and vanishes on all rank-$<= r$ matrices $Z = X Y$. By Lemma 3.1, $F(Z) equiv 0$; evaluating at $Z = I_rho$ gives $1 = F(I_rho) = 0$, a contradiction. #h(1fr) $square$
+*Lower bound ($>= 2 r + 2$, $upright("char")(FF) = 0$).* We first record a standard low-degree vanishing observation.
+
+*Lemma 4.1 (Low-Degree Vanishing on Rank-$<= r$ Matrices).* _Any polynomial $F(Z) in CC[Z]$ of total degree $D <= r$ in a $rho times rho$ matrix of indeterminates $Z$ that vanishes on all $rho times rho$ matrices of rank $<= r$ is identically $0$._
+
+*Proof.* If $F != 0$, pick a monomial of $F$ with nonzero coefficient; it involves entries from at most $D <= r$ rows of $Z$. Setting all other rows of $Z$ to $0$ yields matrices of rank $<= D <= r$ on which $F$ must vanish, contradicting that the restriction of $F$ to those rows is a nonzero polynomial over the infinite field $CC$. #h(1fr) $square$
+
+Now, by the reduction to $I_rho$, suppose $1 = sum_(i, j = 1)^rho q_(i, j)(X, Y) ((X Y)_(i, j) - delta_(i, j))$ with $deg(q_(i, j)) <= 2 r - 1$. Let $K subset.eq FF$ be the finitely generated subfield over $QQ$ containing all coefficients of the $q_(i, j)$, and embed $K arrow.hook CC$. Averaging $q_(i, j)(X G, G^(-1) Y)$ over the compact unitary group $UU(r) subset GL_r (CC)$ with respect to Haar measure produces $UU(r)$-invariant—hence, by Zariski density of $UU(r)$ in $GL_r (CC)$, $GL_r (CC)$-invariant—polynomials $overline(q)_(i, j)(X, Y)$ of degree $<= 2 r - 1$ still satisfying $1 = sum_(i, j = 1)^rho overline(q)_(i, j)(X, Y)((X Y)_(i, j) - delta_(i, j))$. By the First Fundamental Theorem of Invariant Theory for $GL_r$ \[5\], $overline(q)_(i, j)(X, Y) = P_(i, j)(X Y)$ for polynomials $P_(i, j) in CC[Z]$ with $deg_Z (P_(i, j)) <= floor((2 r - 1)\/2) = r - 1$. Then $F(Z) := 1 - sum_(i, j = 1)^rho P_(i, j)(Z)(Z_(i, j) - delta_(i, j)) in CC[Z]$ has degree $<= r$ in $Z$ and vanishes on all rank-$<= r$ matrices $Z = X Y$. By Lemma 4.1, $F(Z) equiv 0$; evaluating at $Z = I_rho$ gives $1 = F(I_rho) = 0$, a contradiction. #h(1fr) $square$
 
 == Proof of Corollary 3
 
-*Lower bound ($>= n + 2$).* Apply Theorem 2 with $m = r = n >= 2$: $PC_(n + 1)(X Y - I_n) = NS_(n + 1)(X Y - I_n)$. If $(Y X)_(a, b) - delta_(a, b) in NS_(n + 1)(X Y - I_n)$, then since $deg((Y X)_(a, b) - delta_(a, b)) = 2$, iterating Lemma 3.2 from $d = n + 1$ down to $d = 3$ forces $(Y X)_(a, b) - delta_(a, b) in NS_2 (X Y - I_n) = span_FF {(X Y)_(i, j) - delta_(i, j)}$. This is impossible:
-- For $a != b$, $(Y X)_(a, b)$ has torus weight $bold(e)_b - bold(e)_a != bold(0)$, whereas every $(X Y)_(i, j) - delta_(i, j)$ has torus weight $bold(0)$.
+*Lower bound ($>= n + 2$, every field $FF$).* Apply Theorem 2 with $m = r = n >= 2$: $PC_(n + 1)(X Y - I_n) = NS_(n + 1)(X Y - I_n)$. If $(Y X)_(a, b) - delta_(a, b) in NS_(n + 1)(X Y - I_n)$, then since $deg((Y X)_(a, b) - delta_(a, b)) = 2$, iterating Lemma 3.1 from $d = n + 1$ down to $d = 3$ forces $(Y X)_(a, b) - delta_(a, b) in NS_2 (X Y - I_n) = span_FF {(X Y)_(i, j) - delta_(i, j)}$. This is impossible:
+- For $a != b$, every monomial $y_(a, k) x_(k, b)$ of $(Y X)_(a, b)$ has degree $1$ in column $b$ of $X$ and degree $0$ in row $b$ of $Y$, whereas every monomial $x_(i, k) y_(k, j)$ of $(X Y)_(i, j)$ has equal degree in column $k$ of $X$ and row $k$ of $Y$ for every $k in [n]$.
 - For $a = b$ (with $n >= 2$), choose $c != a$. In $(Y X)_(a, a) - 1 = sum_(k=1)^n y_(a, k) x_(k, a) - 1$, the monomial $x_(c, a) y_(a, c)$ has coefficient $1$ while $x_(c, c) y_(c, c)$ has coefficient $0$; among all $(X Y)_(i, j) - delta_(i, j)$, only $(X Y)_(c, c) - 1$ contains $x_(c, a) y_(a, c)$, and it also contains $x_(c, c) y_(c, c)$ with coefficient $1$.
 
 *Tightness for $n = 2$ over every field $FF$ (including $upright("char")(FF) = 2$).* Let $T := Y X - I_2$ and $F := X Y - I_2$. We give an explicit 3-step derivation of all four entries of $T$ in $PC_4 (F)$ using only integer coefficients (valid in every characteristic, without dividing by $2$):
