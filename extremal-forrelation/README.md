@@ -8,9 +8,9 @@ This directory contains the standalone manuscript (`Paper.typ`, compiled to `Pap
 
 ### Main Result
 
-- **Theorem 1 (Sharp $\Omega(2^{3n/8})$ Adaptive Classical Lower Bound):** Every adaptive randomized classical query algorithm solving Extremal Forrelation on $n = 2m$ bits with error probability at most $1/3$ requires $\Omega(2^{3n/8})$ queries (with no logarithmic loss).
+- **Theorem 1 ($\Omega(2^{3n/8})$ Adaptive Classical Lower Bound):** Every adaptive randomized classical query algorithm solving Extremal Forrelation on $n = 2m$ bits with error probability at most $1/3$ requires $\Omega(2^{3n/8})$ queries (with no logarithmic loss).
 
-This exponentially improves the $\widetilde{\Omega}(2^{n/4})$ lower bound of Girish and Servedio (ITCS 2026, arXiv:2508.02514) and tightly matches (up to $\mathrm{poly}(n)$ factors) the $\widetilde{O}(2^{3n/8})$ adaptive classical attack of Canonne, Chen, and Mestre (arXiv:2602.07503v2, Appendices B.3–B.4) on the 1-level Randomized Maiorana–McFarland (RMM) distribution.
+This exponentially improves the $\widetilde{\Omega}(2^{n/4})$ adaptive lower bound of Girish and Servedio (*Forrelation Is Extremally Hard*, ITCS 2026, doi:10.4230/LIPIcs.ITCS.2026.72, arXiv:2508.02514), complements the $\Omega(2^{(1/2 - o(1))n})$ nonadaptive lower bound of Canonne, Kenny Chen, and Mestre (*The Quantumly Fast and the Classically Forrious*, arXiv:2602.07503v2), and matches the exponent of the construction-specific $\widetilde{O}(2^{3n/8})$ adaptive upper bound sketched in Appendix B.4 of Canonne–Chen–Mestre on the 1-level Randomized Maiorana–McFarland (RMM) distribution.
 
 ### Key Technical Ingredients
 
