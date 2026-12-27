@@ -33,14 +33,14 @@
 #v(0.45em)
 
 *Abstract.* We establish unconditional, elementary two-party one-way communication and one-pass deterministic streaming space lower bounds for $beta$-approximating Maximum Clique and Maximum Independent Set (Max IS) on $n$-vertex graphs, sharpening the recent $Omega(n^2 \/ (beta log n))$ lower bound of Diddapur (`arXiv:2609.18635`, September 2026; valid for $beta <= sqrt(n) \/ (36 log n)$) toward the folklore deterministic $O(n^2 \/ beta)$ upper bound. We separate three computational tasks—deterministic *search*, deterministic *approximate value estimation* (one-sided and two-sided), and deterministic *promise gap-decision*—across three distinct streaming models, each admitting the same folklore $O(n^2 \/ beta)$ upper bound.
-(1) *Strict simple-graph insertion-only streaming (Theorem 1):* When Alice and Bob receive disjoint edge sets ($E_A inter E_B = emptyset$, zero duplicate edges, zero deletions), combining an affine-line packing over $FF_q^2$ with a blow-up of a Ramsey graph yields a deterministic space lower bound of $Omega(n^2 \/ (beta log(2 beta)))$ for both Max Clique and Max IS—for search ($> n^2 \/ (576 beta log_2(32 beta))$), promise gap-decision, and one-sided $beta$-estimation ($> n^2 \/ (985 beta log_2(32 beta))$ via Kleitman's Diameter Theorem)—whenever $n >= 32 k^2$ with $k = ceil(8 beta log_2(32 beta))$. This leaves only a $log(2 beta)$ gap to the folklore upper bound: for constant $beta >= 1$ it is *tight* $Omega(n^2)$, and for all $beta = n^(o(1))$ it improves Diddapur's space bound by $Theta(log n \/ log(2 beta)) = omega(1)$ while matching the $Theta(sqrt(n) \/ log n)$ $beta$-range up to a constant.
-(2) *Exact tight $Omega(n^2 \/ beta)$ bounds in edge-union and vertex-deletion models (Theorem 2):* Removing the Ramsey blow-up yields exact tight $Omega(n^2 \/ beta)$ deterministic lower bounds (search $> n^2 \/ (128 beta)$, gap-decision and one-sided $beta$-estimation $> n^2 \/ (219 beta)$) for all real $1 <= beta < floor(sqrt(n) \/ (4 sqrt(2)))$ (in particular, all $1 <= beta <= sqrt(n) \/ (4 sqrt(2)) - 1$) in the insertion-only *edge-union* streaming model ($G = (V, E_A union E_B)$, duplicate edges permitted) for Max IS, and in the *vertex-deletion dynamic* streaming model ($G = G_A [S]$, where each $delv(v)$ removes $v$ and all incident edges) for Max Clique—eliminating the $log n$ factor in *both* space and $beta$-range. All bounds are strictly deterministic; randomized algorithms beat them at $tilde(Theta)(n^2 \/ beta^2)$ (Halldórsson–Sun–Szegedy–Wang, ICALP 2012).
+(1) *Strict simple-graph insertion-only streaming (Theorem 1):* When Alice and Bob receive disjoint edge sets ($E_A inter E_B = emptyset$, zero duplicate edges, zero deletions), combining an affine-line packing over $FF_q^2$ with a blow-up of a Ramsey graph yields a deterministic space lower bound of $Omega(n^2 \/ (beta log(2 beta)))$ for both Max Clique and Max IS—for search ($> n^2 \/ (576 beta log_2(32 beta))$), promise gap-decision, and one-sided $beta$-estimation ($> n^2 \/ (985 beta log_2(32 beta))$ via an elementary polynomial-method intersecting-family bound)—whenever $n >= 32 k^2$ with $k = ceil(8 beta log_2(32 beta))$. This leaves only a $log(2 beta)$ gap to the folklore upper bound: for constant $beta >= 1$ it is *tight* $Omega(n^2)$, and for all $beta = n^(o(1))$ it improves Diddapur's space bound by $Theta(log n \/ log(2 beta)) = omega(1)$ while matching the $Theta(sqrt(n) \/ log n)$ $beta$-range up to a constant.
+(2) *Exact tight $Omega(n^2 \/ beta)$ bounds in edge-union and vertex-deletion models (Theorem 2):* Removing the Ramsey blow-up yields exact tight $Omega(n^2 \/ beta)$ deterministic lower bounds (search $> n^2 \/ (128 beta)$, gap-decision and one-sided $beta$-estimation $> n^2 \/ (219 beta)$) for all real $1 <= beta < floor(sqrt(n) \/ (4 sqrt(2)))$ (in particular, all $1 <= beta <= sqrt(n) \/ (4 sqrt(2)) - 1$) in the insertion-only *edge-union* streaming model ($G = (V, E_A union E_B)$, duplicate edges permitted) for Max IS, and in the *vertex-deletion dynamic* streaming model ($G = G_A [S]$, where each $delv(v)$ removes $v$ and all incident edges) for both Max Clique and Max IS—eliminating the $log n$ factor in *both* space and $beta$-range. All bounds are strictly deterministic; randomized algorithms beat them at $tilde(Theta)(n^2 \/ beta^2)$ (Halldórsson–Sun–Szegedy–Wang, ICALP 2012).
 
 = Introduction, models, and main results
 
 Finding or approximating the maximum clique size $omega(G)$ and maximum independent set size $alpha(G)$ of an $n$-vertex graph $G = (V, E)$ in a single streaming pass is a canonical benchmark in graph streaming and communication complexity. For *randomized* one-pass edge-arrival streaming algorithms, Halldórsson, Sun, Szegedy, and Wang \[2\] resolved the space complexity of $beta$-approximation up to polylogarithmic factors at $tilde(Theta)(n^2 \/ beta^2)$ bits (see also Cormode, Dark, and Konrad \[3\] for vertex-arrival streams).
 
-For *deterministic* algorithms, however, randomness cannot be simulated at low cost. The folklore deterministic upper bound uses $O(n^2 \/ beta)$ bits: partition the vertex set $V$ deterministically into $ceil(beta)$ parts of size at most $ceil(n \/ beta)$, store the induced subgraph on each part during the stream, and at the end of the stream solve Maximum Clique or Maximum Independent Set exactly inside each stored part and return the largest solution. Because an optimal solution of size $OPT$ must have intersection at least $OPT \/ ceil(beta)$ with some part, this folklore algorithm achieves a $ceil(beta)$-approximation in $O(n^2 \/ beta)$ bits—and crucially, it works in *all three* streaming models studied in this paper (in insertion-only simple-graph streams, in insertion-only edge-union streams by ignoring duplicate edges, and in vertex-deletion dynamic streams by removing deleted vertices and their incident edges within each stored induced subgraph).
+For *deterministic* algorithms, however, randomness cannot be simulated at low cost. The folklore deterministic upper bound uses $O(n^2 \/ beta)$ bits for all real $1 <= beta <= n$: partition the vertex set $V$ deterministically into $floor(beta)$ parts of size at most $ceil(n \/ floor(beta))$, store the induced subgraph on each part during the stream, and at the end of the stream solve Maximum Clique or Maximum Independent Set exactly inside each stored part and return the largest solution. Because an optimal solution of size $OPT$ must have intersection at least $OPT \/ floor(beta) >= OPT \/ beta$ with some part, this folklore algorithm achieves a true $beta$-approximation in $O(n^2 \/ beta)$ bits—and crucially, it works in *all three* streaming models studied in this paper (in insertion-only simple-graph streams, in insertion-only edge-union streams by ignoring duplicate edges, and in vertex-deletion dynamic streams by removing deleted vertices and their incident edges within each stored induced subgraph).
 
 Recently, Diddapur \[1\] made substantial progress toward closing the $tilde(Theta)(beta)$ deterministic-vs.-randomized separation by proving that in the deterministic one-pass edge-arrival streaming model, any $beta$-approximation algorithm for Maximum Clique or Maximum Independent Set requires $Omega(n^2 \/ (beta log n))$ bits of space whenever $beta <= sqrt(n) \/ (36 log n)$. This left two natural questions: (i) can the $log n$ loss in space be reduced or eliminated in the strictest simple-graph insertion-only model? and (ii) in natural streaming models that still admit the $O(n^2 \/ beta)$ folklore upper bound, can the exact tight $Omega(n^2 \/ beta)$ space bound and full $Theta(sqrt(n))$ $beta$-range be achieved with zero logarithmic loss?
 
@@ -76,11 +76,11 @@ Table 1 summarizes our deterministic lower bounds alongside prior deterministic 
   stroke: 0.4pt,
   inset: 3.5pt,
   [*Result & model*], [*Problem & task*], [*Space bound (bits)*], [*Parameter range & notes*],
-  [Folklore deterministic UB \ (Models 1, 2, and 3)], [Max Clique & Max IS \ (search & estimation)], [$O(n^2 \/ beta)$], [All real $beta >= 1$; partition $V$ into $ceil(beta)$ parts and store induced subgraphs],
+  [Folklore deterministic UB \ (Models 1, 2, and 3)], [Max Clique & Max IS \ (search & estimation)], [$O(n^2 \/ beta)$], [All real $1 <= beta <= n$; partition $V$ into $floor(beta)$ parts of size $<= ceil(n \/ floor(beta))$],
   [Halldórsson et al. \[2\] \ (randomized, Model 1)], [Max Clique & Max IS \ (randomized)], [$tilde(Theta)(n^2 \/ beta^2)$], [Randomized UB & LB; beats deterministic bounds by $tilde(Theta)(beta)$],
   [Diddapur \[1\] \ (deterministic, edge-arrival)], [Max Clique & Max IS \ (deterministic)], [$Omega(n^2 \/ (beta log n))$], [$beta <= sqrt(n) \/ (36 log n)$],
   [*Theorem 1* (deterministic, *Model 1: strict simple-graph, $E_A inter E_B = emptyset$*)], [Max Clique & Max IS \ (search, gap-decision, 1-sided $beta$-est.)], [$Omega(n^2 \/ (beta log(2 beta)))$ \ (search $> n^2 \/ (576 beta log_2(32 beta))$; \ gap $> n^2 \/ (985 beta log_2(32 beta))$)], [$n >= 32 k^2$, $k = ceil(8 beta log_2(32 beta))$ \ ($beta = O(sqrt(n) \/ log n)$); tight $Omega(n^2)$ for $beta = O(1)$; beats \[1\] by $Theta(log n \/ log(2 beta))$ for $beta = n^(o(1))$],
-  [*Theorem 2* (deterministic, *Model 2: edge-union* for Max IS; *Model 3: vertex-deletion* for Max Clique)], [Max IS (Model 2) \ Max Clique (Model 3) \ (search, gap-decision, 1-sided $beta$-est.)], [*Tight $Omega(n^2 \/ beta)$* \ (search $> n^2 \/ (128 beta)$; \ gap $> n^2 \/ (219 beta)$)], [$1 <= beta < floor(sqrt(n) \/ (4 sqrt(2)))$ \ (all $1 <= beta <= sqrt(n) \/ (4 sqrt(2)) - 1$); eliminates $log n$ in *both* space and $beta$-range],
+  [*Theorem 2* (deterministic, *Model 2: edge-union* for Max IS; *Model 3: vertex-deletion* for Max Clique & Max IS)], [Max IS (Models 2, 3) \ Max Clique (Model 3) \ (search, gap-decision, 1-sided $beta$-est.)], [*Tight $Omega(n^2 \/ beta)$* \ (search $> n^2 \/ (128 beta)$; \ gap $> n^2 \/ (219 beta)$)], [$1 <= beta < floor(sqrt(n) \/ (4 sqrt(2)))$ \ (all $1 <= beta <= sqrt(n) \/ (4 sqrt(2)) - 1$); eliminates $log n$ in *both* space and $beta$-range],
 )
 #v(0.15em)
 #text(size: 8.1pt)[*Table 1:* Deterministic and randomized one-pass streaming space complexity for $beta$-approximate Max Clique and Max IS.]
@@ -98,16 +98,16 @@ In Model 1, Theorem 1 narrows the gap to the folklore $O(n^2 \/ beta)$ upper bou
 
 *Theorem 2 (Exact Tight $Omega(n^2 \/ beta)$ in Edge-Union and Vertex-Deletion Models).* _Let $beta >= 1$ be a real number, let $k := floor(beta) + 1$ be an integer (so $k > beta$ and $k <= 2 beta$), and let $n >= 32 k^2$ be an integer (equivalently, $1 <= beta < floor(sqrt(n) \/ (4 sqrt(2)))$; in particular, this holds for all real $1 <= beta <= sqrt(n) \/ (4 sqrt(2)) - 1$). Consider any deterministic two-party one-way communication protocol (and hence any deterministic one-pass streaming algorithm) in either:_
 - _*Model 2 (Insertion-only edge-union, duplicate edges permitted):* $G = (V, E_A union E_B)$ for Maximum Independent Set; or_
-- _*Model 3 (Vertex-deletion dynamic streaming):* $G = G_A [S]$ (where Bob issues $delv(v)$ for $v in V without S$) for Maximum Clique._
+- _*Model 3 (Vertex-deletion dynamic streaming):* $G = G_A [S]$ (where Bob issues $delv(v)$ for $v in V without S$) for both Maximum Clique and Maximum Independent Set._
 
 _Then:_
-1. _(Search)_ _Any deterministic protocol outputting a valid independent set of size at least $alpha(G) \/ beta$ in Model 2, or a valid clique of size at least $omega(G) \/ beta$ in Model 3, requires_
+1. _(Search)_ _Any deterministic protocol outputting a valid independent set of size at least $alpha(G) \/ beta$ in Model 2 or Model 3, or a valid clique of size at least $omega(G) \/ beta$ in Model 3, requires_
    $ s > n^2 / (64 k) >= n^2 / (128 beta) = Omega(n^2 / beta) "bits." $
-2. _(Gap-Decision and Value Estimation)_ _Any deterministic protocol distinguishing $alpha(G) >= k$ from $alpha(G) = 1$ in Model 2, or $omega(G) >= k$ from $omega(G) = 1$ in Model 3—which is implied by any deterministic one-sided $beta$-approximate size estimator or two-sided $sqrt(beta)$-approximate size estimator—requires_
+2. _(Gap-Decision and Value Estimation)_ _Any deterministic protocol distinguishing $alpha(G) >= k$ from $alpha(G) = 1$ in Model 2 or Model 3, or $omega(G) >= k$ from $omega(G) = 1$ in Model 3—which is implied by any deterministic one-sided $beta$-approximate size estimator or two-sided $sqrt(beta)$-approximate size estimator—requires_
    $ s > (log_2(3\/2)) / 64 dot n^2 / k > n^2 / (219 beta) = Omega(n^2 / beta) "bits." $
-_Consequently, any two-sided $beta$-approximate size estimator in Model 2 (Max IS) or Model 3 (Max Clique) requires $Omega(n^2 \/ beta^2)$ bits (replacing $beta$ by $beta^2$)._
+_Consequently, any two-sided $beta$-approximate size estimator in Model 2 (Max IS) or Model 3 (Max Clique or Max IS) requires $Omega(n^2 \/ beta^2)$ bits (replacing $beta$ by $beta^2$)._
 
-Theorem 2 achieves the exact tight $Omega(n^2 \/ beta)$ space bound matching the folklore upper bound up to constants in Model 2 (Max IS) and Model 3 (Max Clique), eliminating the $log n$ factor of \[1\] in *both* space and $beta$-range (extending the range from $Theta(sqrt(n) \/ log n)$ to $Theta(sqrt(n))$).
+Theorem 2 achieves the exact tight $Omega(n^2 \/ beta)$ space bound matching the folklore upper bound up to constants in Model 2 (Max IS) and Model 3 (Max Clique and Max IS), eliminating the $log n$ factor of \[1\] in *both* space and $beta$-range (extending the range from $Theta(sqrt(n) \/ log n)$ to $Theta(sqrt(n))$).
 
 = Combinatorial and analytic preliminaries
 
@@ -142,17 +142,21 @@ _Proof._ Set $x := 32 beta >= 32$ and $u := log_2 x >= 5$. Then $k = ceil((x\/4)
 $ d = ceil(2 log_2(4 k)) < 1 + 2 log_2(2 x u) = 3 + 2 u + 2 log_2 u. $
 Define $g(u) := 2 u - 2 log_2 u - 3$ on $[5, infinity)$. At $u = 5$, $g(5) = 7 - 2 log_2 5 > 7 - 4.65 > 0$, and for all $u >= 5$, $g'(u) = 2 - 2 \/ (u ln 2) > 2 - 2 \/ (5 dot 0.69) > 0$. Hence $g(u) > 0$ on $[5, infinity)$, so $3 + 2 u + 2 log_2 u < 4 u$, yielding $d < 4 u = 4 log_2(32 beta)$ and $2 beta d < 8 beta log_2(32 beta) <= k$. Finally, $k < 8 beta log_2(32 beta) + 1 <= 9 beta log_2(32 beta)$ since $8 beta log_2(32 beta) >= 40$. #h(1fr) $square$
 
-*Lemma 4 (Elementary Binomial Bounds).*
+*Lemma 4 (Elementary Binomial and Intersecting-Family Bounds).*
 1. _For every integer $k >= 1$:_
    $ binom(3 k - 1, k - 1) / binom(4 k, 2 k) = product_(j=0)^k (2 k - j) / (4 k - j) < 2^(-(k + 1)). $
-2. _For every integer $k >= 2$:_
-   $ (sum_(i=0)^(k - 1) binom(4 k, i)) / binom(4 k, 2 k) < (2 / 3)^k. $
+2. _For every integer $k >= 1$ and every family $calA subset.eq binom([4 k], 2 k)$ satisfying $|A inter A'| >= k + 1$ for all $A, A' in calA$, we have $|calA| <= binom(4 k, k - 1)$ and_
+   $ (|calA|) / binom(4 k, 2 k) <= binom(4 k, k - 1) / binom(4 k, 2 k) < (2 / 3)^(k + 1). $
 
 _Proof._ For (1), direct factorial cancellation gives $binom(3 k - 1, k - 1) \/ binom(4 k, 2 k) = ((3 k - 1)! (2 k)!) \/ ((k - 1)! (4 k)!) = product_(j=0)^k (2 k - j) \/ (4 k - j)$. Each factor satisfies $(2 k - j) \/ (4 k - j) <= 1\/2$, with strict inequality for $j >= 1$, giving $< 2^(-(k + 1))$.
 
-For (2), every $1 <= i <= k - 1$ satisfies $binom(4 k, i - 1) \/ binom(4 k, i) = i \/ (4 k - i + 1) <= (k - 1) \/ (3 k + 2) < 1\/3$, so comparing with a geometric series gives $sum_(i=0)^(k - 1) binom(4 k, i) < (1 \/ (1 - 1\/3)) binom(4 k, k - 1) = (3\/2) binom(4 k, k - 1)$. Moreover,
+For (2), associate to each $A in calA$ its indicator vector $bold(1)_A in {0, 1}^(4 k)$ and the real polynomial of degree $k - 1$
+$ P_A (x) := product_(i = k + 1)^(2 k - 1) (sum_(a in A) x_a - i). $
+Then $P_A (bold(1)_A) = (k - 1)! != 0$, while for every $A' in calA$ with $A' != A$ we have $k + 1 <= |A inter A'| <= 2 k - 1$ and hence $P_A (bold(1)_(A')) = 0$. Consequently, the functions ${P_A : A in calA}$ are linearly independent on the slice $Omega := {x in {0, 1}^(4 k) : sum_(a=1)^(4 k) x_a = 2 k}$. Replacing $x_a^2$ by $x_a$ represents each $P_A$ on $Omega$ as a multilinear polynomial of degree at most $k - 1$; moreover, on $Omega$ every multilinear monomial $x_T$ with $|T| < k - 1$ satisfies
+$ x_T = 1 / binom(2 k - |T|, k - 1 - |T|) sum_(U supset.eq T, \, |U| = k - 1) x_U, $
+because for every $x in Omega$ with $x_T = 1$ exactly $binom(2 k - |T|, k - 1 - |T|)$ subsets $U supset.eq T$ of size $k - 1$ lie inside the $2 k$-element support of $x$. Thus the space of functions spanned by ${P_A : A in calA}$ on $Omega$ is contained in the span of ${x_U : |U| = k - 1}$, yielding $|calA| <= binom(4 k, k - 1)$ directly. Finally,
 $ binom(4 k, k - 1) / binom(4 k, 2 k) = ((2 k)! (2 k)!) / ((k - 1)! (3 k + 1)!) = product_(j=0)^k (2 k - j) / (3 k + 1 - j) < (2 / 3)^(k + 1), $
-since $3 (2 k - j) = 6 k - 3 j < 6 k + 2 - 2 j = 2 (3 k + 1 - j)$ for all $j >= 0$. Multiplying by $3\/2$ yields $< (2\/3)^k$. #h(1fr) $square$
+since $3 (2 k - j) = 6 k - 3 j < 6 k + 2 - 2 j = 2 (3 k + 1 - j)$ for all $j >= 0$. #h(1fr) $square$
 
 = Proof of Theorem 1 (strict simple-graph insertion-only model)
 
@@ -197,10 +201,8 @@ _Proof of Claim 2._ Suppose for contradiction that there exist $bfA, bfA' in cal
 
 Since $M(E_A (bfA)) = M(E_A (bfA'))$, Bob produces the same output on $G(bfA, S)$ and $G(bfA', S)$, contradicting the gap-decision guarantee (as $k > 2 beta d >= 2 d$). #h(1fr) $square$
 
-Identifying each $A in calA_j$ with its indicator vector in ${0, 1}^(4 k)$, Claim 2 implies that every pair $A, A' in calA_j$ has Hamming distance $4 k - 2 |A inter A'| <= 2 k - 2$. By *Kleitman's Diameter Theorem* \[4\] (for even diameter $2 r = 2 k - 2 < 4 k$),
-$ |calA_j| <= sum_(i=0)^(k - 1) binom(4 k, i). $
-Applying Lemma 4(2) across all $j in [t]$ gives $(|calC_M|) \/ (|calF|) < (2\/3)^(t k)$. By the pigeonhole principle,
-$ s > t k log_2(3\/2) > (log_2(3\/2)) / 64 dot n^2 / k >= (log_2(3\/2)) / (576 beta log_2(32 beta)) dot n^2 > n^2 / (985 beta log_2(32 beta)), $
+Applying Lemma 4(2) directly to each $calA_j$ gives $(|calC_M|) \/ (|calF|) < (2\/3)^(t (k + 1)) < (2\/3)^(t k)$. By the pigeonhole principle,
+$ s > t (k + 1) log_2(3\/2) > (log_2(3\/2)) / 64 dot n^2 / k >= (log_2(3\/2)) / (576 beta log_2(32 beta)) dot n^2 > n^2 / (985 beta log_2(32 beta)), $
 since $576 \/ log_2(3\/2) = 984.6785dots < 985$.
 
 == Case B: Maximum Independent Set in Model 1
@@ -213,7 +215,7 @@ Again $E_A (bfA) inter E_B (S) subset.eq P_A inter P_B = emptyset$ unconditional
 
 *Part (1): Deterministic search.* Define $H_j$ and $U_j$ identically to Case A. If $|U_j| <= k$, pick $bfA^* in calC_M$ and $S := A^*_j without U_j$ ($|S| >= k$). Bob must output an independent set $I$ of size $|I| >= k \/ beta > 2 d$, so $|I inter S| >= d + 1 > alpha(R[I_j])$ by Lemma 2(2). Thus $I inter S$ contains an edge $e in binom(S, 2) inter E(R)$. Since Bob outputs the same $I$ on $G(bfA', S)$ for every $bfA' in calC_M$, $I$ is an independent set in $G(bfA', S)$, forcing $e in.not E_A (bfA')$. By definition of $E_A (bfA')$ and pairwise disjointness of $binom(I_1, 2), dots, binom(I_t, 2)$, we get $e in binom(A'_j, 2) inter E(R)$ for every $bfA' in calC_M$, i.e., $e in H_j$, contradicting $U_j inter S = emptyset$. Thus $|U_j| >= k + 1$, and Lemma 4(1) yields $s > n^2 \/ (64 k) >= n^2 \/ (576 beta log_2(32 beta))$.
 
-*Part (2): Promise gap-decision and value estimation.* If $|A_j inter A'_j| <= k$ for $bfA, bfA' in calC_M$, choose $S subset.eq A_j without A'_j$ of size $k$. Then $alpha(G(bfA, S)) >= k$, whereas $E_A (bfA')$ contains *all* edges of $E(R) inter binom(S, 2)$. For any independent set $I$ of $G(bfA', S)$, $|I without S| <= d$ and $I inter S$ is an independent set in $R[I_j]$, so $|I inter S| <= alpha(R[I_j]) <= d$, giving $alpha(G(bfA', S)) <= 2 d$. This contradicts indistinguishability, forcing $|A_j inter A'_j| >= k + 1$ for all $A_j, A'_j in calA_j$. Kleitman's Diameter Theorem \[4\] and Lemma 4(2) yield $s > (log_2(3\/2) \/ 64) dot n^2 \/ k > n^2 \/ (985 beta log_2(32 beta))$. #h(1fr) $square$
+*Part (2): Promise gap-decision and value estimation.* If $|A_j inter A'_j| <= k$ for $bfA, bfA' in calC_M$, choose $S subset.eq A_j without A'_j$ of size $k$. Then $alpha(G(bfA, S)) >= k$, whereas $E_A (bfA')$ contains *all* edges of $E(R) inter binom(S, 2)$. For any independent set $I$ of $G(bfA', S)$, $|I without S| <= d$ and $I inter S$ is an independent set in $R[I_j]$, so $|I inter S| <= alpha(R[I_j]) <= d$, giving $alpha(G(bfA', S)) <= 2 d$. This contradicts indistinguishability, forcing $|A_j inter A'_j| >= k + 1$ for all $A_j, A'_j in calA_j$. Lemma 4(2) yields $s > t (k + 1) log_2(3\/2) > (log_2(3\/2) \/ 64) dot n^2 \/ k > n^2 \/ (985 beta log_2(32 beta))$. #h(1fr) $square$
 
 = Proof of Theorem 2 (exact tight $Omega(n^2 \/ beta)$ in Models 2 and 3)
 
@@ -222,25 +224,25 @@ Set $k := floor(beta) + 1$, so $k$ is an integer satisfying $k >= 2$, $k > beta$
 Apply Lemma 1 with this integer $k$ to obtain the packing $calP = {I_1, dots, I_t}$ with $t = q^2 > n^2 \/ (64 k^2)$ and pairwise edge-disjoint cliques $binom(I_1, 2), dots, binom(I_t, 2)$. No Ramsey graph is required (effectively $d = 1$). Let $calF := product_(j=1)^t binom(I_j, 2 k)$.
 
 - *Max IS in Model 2 (edge-union, duplicate edges permitted):* For each $bfA in calF$, set $E_A (bfA) := binom(V, 2) without union.sq.big_(j=1)^t binom(A_j, 2)$, and for any $S subset.eq I_j$ with $|S| >= k$, set $E_B (S) := binom(V, 2) without binom(S, 2)$. In $G(bfA, S) := (V, E_A (bfA) union E_B (S))$, every vertex in $V without S$ is universal (adjacent to all other vertices in $V$), so every independent set of size $>= 2$ is contained in $S$, and $alpha(G(bfA, S)) = max(1, alpha(G_A (bfA)[S]))$.
-- *Max Clique in Model 3 (vertex-deletion dynamic streaming):* For each $bfA in calF$, set $E_A (bfA) := union.sq.big_(j=1)^t binom(A_j, 2)$. Given $S subset.eq I_j$ with $|S| >= k$, Bob issues $delv(v)$ for every $v in V without S$, leaving $G(bfA, S) := G_A (bfA)[S]$.
+- *Max Clique and Max IS in Model 3 (vertex-deletion dynamic streaming):* For Max Clique, set $E_A (bfA) := union.sq.big_(j=1)^t binom(A_j, 2)$; for Max IS, take Alice's complement $E_A (bfA) := binom(V, 2) without union.sq.big_(j=1)^t binom(A_j, 2)$. Given $S subset.eq I_j$ with $|S| >= k$, Bob issues $delv(v)$ for every $v in V without S$, leaving $G(bfA, S) := G_A (bfA)[S]$ (where the Max IS instance is the exact complement of the Max Clique instance on the retained vertex set $S$).
 
 Fix any message $M in {0, 1}^s$ with nonempty equivalence class $calC_M := {bfA in calF : M(E_A (bfA)) = M}$.
 
 *Part (1): Deterministic search.* For each $j in [t]$, define $H_j := inter.big_(bfA in calC_M) binom(A_j, 2)$ and $U_j := union.big_(e in H_j) e subset.eq I_j$. Suppose for contradiction that $|U_j| <= k$. Pick any $bfA^* in calC_M$ and set $S := A^*_j without U_j$, so $|S| >= k > beta$. In both models, $OPT(G(bfA^*, S)) = |S| > beta$, so Bob must output a valid solution $W$ of size $|W| >= ceil(|S| \/ beta) >= 2$. Since $|W| >= 2$, we necessarily have $W subset.eq S$ (in Model 2, vertices in $V without S$ are universal; in Model 3, vertices in $V without S$ have been deleted). Pick any pair $e in binom(W, 2)$. Because Bob outputs the same $W$ on $G(bfA', S)$ for every $bfA' in calC_M$ and $binom(I_1, 2), dots, binom(I_t, 2)$ are pairwise disjoint, $e$ must lie in $binom(A'_j, 2)$ for every $bfA' in calC_M$, so $e in H_j$, contradicting $U_j inter S = emptyset$. Hence $|U_j| >= k + 1$ for every $j in [t]$. By Lemma 4(1) and the pigeonhole principle,
 $ s > t (k + 1) > n^2 / (64 k) >= n^2 / (128 beta). $
 
-*Part (2): Promise gap-decision and value estimation.* Suppose for contradiction that $|A_j inter A'_j| <= k$ for some $bfA, bfA' in calC_M$, and choose $S subset.eq A_j without A'_j$ of size $k$. Then $OPT(G(bfA, S)) = k > beta$, whereas by pairwise disjointness of $binom(I_1, 2), dots, binom(I_t, 2)$ and $S inter A'_j = emptyset$, no edge of $binom(S, 2)$ belongs to $union.sq.big_(j'=1)^t binom(A'_(j'), 2)$, giving $OPT(G(bfA', S)) = 1$. This contradicts indistinguishability, so $|A_j inter A'_j| >= k + 1$ for all $A_j, A'_j in calA_j$. Kleitman's Diameter Theorem \[4\] and Lemma 4(2) yield
-$ s > t k log_2(3\/2) > (log_2(3\/2)) / 64 dot n^2 / k >= (log_2(3\/2)) / (128 beta) dot n^2 > n^2 / (219 beta), $
+*Part (2): Promise gap-decision and value estimation.* Suppose for contradiction that $|A_j inter A'_j| <= k$ for some $bfA, bfA' in calC_M$, and choose $S subset.eq A_j without A'_j$ of size $k$. Then $OPT(G(bfA, S)) = k > beta$, whereas by pairwise disjointness of $binom(I_1, 2), dots, binom(I_t, 2)$ and $S inter A'_j = emptyset$, no edge of $binom(S, 2)$ belongs to $union.sq.big_(j'=1)^t binom(A'_(j'), 2)$, giving $OPT(G(bfA', S)) = 1$. This contradicts indistinguishability, so $|A_j inter A'_j| >= k + 1$ for all $A_j, A'_j in calA_j$. Lemma 4(2) yields
+$ s > t (k + 1) log_2(3\/2) > (log_2(3\/2)) / 64 dot n^2 / k >= (log_2(3\/2)) / (128 beta) dot n^2 > n^2 / (219 beta), $
 since $128 \/ log_2(3\/2) = 218.8174dots < 219$. #h(1fr) $square$
 
-= Computational verification
+= Computational sanity checks
 
-The accompanying script `verify_streaming_clique.py` independently verifies every analytic lemma, numerical constant, and boundary condition, as well as a concrete end-to-end Model 1 instance:
-- *Lemma 1 (Affine-line packing):* Verified $4 k < q <= floor(n \/ (4 k))$ and $q^2 > n^2 \/ (64 k^2)$ across $348$ boundary and interior pairs $(k, n)$ with $k in [2, 59]$ and $n >= 32 k^2$.
-- *Lemma 2 (Ramsey existence bound):* Verified the exact integer inequality $2 binom(4 k, d + 1) < 2^(binom(d + 1, 2))$ for every $k in [2, 500]$.
-- *Lemma 3 (Parameter calibration):* Verified $k > 2 beta d$ and $k <= 9 beta log_2(32 beta)$ across $719$ values of $beta in [1, 10^6]$.
-- *Lemma 4 (Binomial bounds):* Verified both exact rational inequalities for every $k in [2, 200]$ (and part 1 at $k = 1$).
-- *Concrete end-to-end $n = 159$ instance (Theorem 1):* Constructed $k = 3$, $4 k = 12$, $q = 13$, $3$ dummy vertices, $t = 169$ pairwise $1$-intersecting lines, an explicit $12$-vertex Ramsey graph $R_0$ with $omega(R_0) = alpha(R_0) = 4$, and its $159$-vertex blow-up $R$. Exact Bron–Kerbosch clique search confirmed $|E_A inter E_B| = 0$ on all instances, $omega(R) = 4$, $S$ is a $3$-clique (resp. $3$-independent set) in $G(bfA^*, S)$, and $omega(G(bfA', S)) <= 8$, $alpha(G(bfA', S)) <= 8$.
+The accompanying script `verify_streaming_clique.py` runs numerical sanity checks across finite sample ranges for our lemmas and illustrates the Model 1 blow-up gadget on a small graph:
+- *Lemma 1 (Affine-line packing):* Checked $4 k < q <= floor(n \/ (4 k))$ and $q^2 > n^2 \/ (64 k^2)$ on $348$ sample boundary and interior pairs $(k, n)$ with $k in [2, 59]$ and $n >= 32 k^2$.
+- *Lemma 2 (Ramsey existence bound):* Checked the exact integer inequality $2 binom(4 k, d + 1) < 2^(binom(d + 1, 2))$ for $k in [2, 500]$.
+- *Lemma 3 (Parameter calibration):* Checked $k > 2 beta d$ and $k <= 9 beta log_2(32 beta)$ across $719$ sample values of $beta in [1, 10^6]$.
+- *Lemma 4 (Binomial bounds):* Checked exact rational inequalities for $k in [1, 200]$.
+- *Small $n = 159$ gadget illustration:* Constructed $k = 3$, $4 k = 12$, $q = 13$, $3$ dummy vertices, $t = 169$ pairwise $1$-intersecting lines, an explicit $12$-vertex Ramsey graph $R_0$ with $omega(R_0) = alpha(R_0) = 4$, and its $159$-vertex blow-up $R$. (Note that $n = 159 < 32 k^2 = 288$ and $k = 3 < 2 d = 8$, so this is a small-scale structural gadget illustration rather than a Theorem 1 parameter instance.) Exact Bron–Kerbosch clique search confirmed $|E_A inter E_B| = 0$ on all tested instances, $omega(R) = 4$, $S$ is a $3$-clique (resp. $3$-independent set) in $G(bfA^*, S)$, and $omega(G(bfA', S)) <= 8$, $alpha(G(bfA', S)) <= 8$.
 
 = References
 
@@ -249,5 +251,4 @@ The accompanying script `verify_streaming_clique.py` independently verifies ever
 
 \[1\] A. Diddapur. _Deterministic Streaming Lower Bounds for Approximate Maximum Clique and Maximum Independent Set._ Preprint, September 2026 (`arXiv:2609.18635`). \
 \[2\] M. M. Halldórsson, X. Sun, M. Szegedy, and C. Wang. _Streaming and Communication Complexity of Clique Approximation._ Proceedings of the 39th International Colloquium on Automata, Languages, and Programming (ICALP), 2012, Part I, LNCS 7391, pp. 449–460. \
-\[3\] G. Cormode, J. Dark, and C. Konrad. _Independent Sets in Vertex-Arrival Streams._ Proceedings of the 46th International Colloquium on Automata, Languages, and Programming (ICALP), 2019, LIPIcs 132, pp. 45:1–45:14. \
-\[4\] D. J. Kleitman. _On a combinatorial conjecture of Erdős._ Journal of Combinatorial Theory 1(1), 1966, pp. 153–155.
+\[3\] G. Cormode, J. Dark, and C. Konrad. _Independent Sets in Vertex-Arrival Streams._ Proceedings of the 46th International Colloquium on Automata, Languages, and Programming (ICALP), 2019, LIPIcs 132, pp. 45:1–45:14.
