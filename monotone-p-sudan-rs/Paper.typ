@@ -126,8 +126,8 @@ Finally, it is natural to ask whether replacing Reed–Solomon codes by stronger
 
 *Theorem 4 (Code-Based and Robust-Sunflower Sharpness Barriers).*
 1. _(Folded Reed–Solomon barrier): In the $s$-folded Reed–Solomon instantiation ($s >= 1$, block length $m = (Q - 1)\/s$, alphabet $Sigma = FQ^s$, input length $N = m Q^s = Theta(Q^(s+1)\/s)$), the interpolation-density and robust-sunflower constraints force $ell = O(N^(s\/(s+1)^2))$, whose exponent $g(s) = s\/(s+1)^2$ is uniquely maximized among integers $s >= 1$ at $s = 1$ ($g(1) = 1\/4$, whereas $g(s) <= 2\/9$ for all $s >= 2$)._
-2. _(Algebraic-geometry code barrier): For any one-point AG code $C = ev(calL(a P_infinity))$ of block length $m$ over $FQ$ ($N = m Q$) on a smooth projective curve $calX \/ FQ$ of genus $g$ in the non-special Riemann–Roch regime $a >= 2 g - 1 + 2 ell$ (where the Goppa bound guarantees dual distance $> 2 ell$ and hence $2 ell$-wise independence), the Drinfeld–Vlăduț bound $m <= (1 + o(1)) g (sqrt(Q) - 1)$ combined with $r = 1$ interpolation and robust sunflowers forces $ell = O(min(sqrt(m \/ ln Q), sqrt(Q) \/ ln Q)) = O(N^(1\/4) \/ (ln N)^(3\/4))$._
-3. _(General robust-sunflower ceiling): Any monotone Boolean or monotone real circuit lower bound $S_0$ proved via the robust-sunflower approximation method separating a YES-distribution $X$ from a $p$-biased NO-distribution $Y tilde mu_p$ on ${0, 1}^N$ (with uniform single-coordinate bound $PP[i in X] <= q$, $kappa q <= 1$, sunflower threshold $C_0 ln(1\/epsilon)\/p <= kappa$, and NO-error budget $S_0 epsilon <= 1$) satisfies $S_0 = exp(O(sqrt(N ln N)))$, even when the target function lies only in $NPclass$._
+2. _(Algebraic-geometry code barrier): For any one-point AG code $C = ev(calL(a P_infinity))$ of block length $m$ over $FQ$ ($N = m Q$) on a smooth projective curve $calX \/ FQ$ of genus $g >= 0$ in the non-special Riemann–Roch regime $a >= 2 g - 1 + 2 ell$ (where the Goppa bound guarantees dual distance $> 2 ell$ and hence $2 ell$-wise independence), under the framework assumptions of count-guaranteed interpolation ($Mmax < U = O(m^2 \/ a)$), NO-distribution density $p N = O(Mmax)$, YES-error decay $kappa <= Q\/2$, and robust-sunflower scaling $C_0 ln(2 ell \/ epsilon)\/p <= kappa$ with $ln(2 ell \/ epsilon) = Omega(ell ln Q)$, the exact Hasse–Weil bound $m <= Q + 2 g sqrt(Q)$ forces $ell = O(N^(1\/4) \/ (ln N)^(3\/4))$ when $m > 2 Q$ and $ell = O(N^(1\/4) \/ sqrt(ln N))$ when $m <= 2 Q$, giving the global barrier $ell = O(N^(1\/4) \/ sqrt(ln N))$ (matching Reed–Solomon)._
+3. _(General robust-sunflower ceiling): No monotone Boolean or monotone real circuit lower bound $S_0$ exceeding $exp(O(sqrt(N ln N)))$ can be obtained from a robust-sunflower approximation argument that rules out every monotone circuit of size $< S_0$ separating a YES-distribution $X$ (on $f^(-1)(1)$, with uniform single-coordinate bound $PP[i in X] <= q$ and hence $EE[|X|] <= q N$) from a $p$-biased NO-distribution $Y tilde mu_p$ on ${0, 1}^N$ (with $PP[f(Y) = 0] >= 3\/4$)—specifically, ruling out any monotone circuit of size $< S_0$ achieving $PP[C(X) = 1] >= 1\/2$ and $PP[C(Y) = 0] >= 3\/4$, not merely exact computation of $f$—under the parameter constraints $kappa q <= 1$, $C_0 ln(1\/epsilon)\/p <= kappa$, and $S_0 epsilon <= 1$, even when $f$ lies only in $NPclass$._
 
 == Proof overview
 
@@ -138,9 +138,9 @@ The construction takes the Reed–Solomon codeword-containment problem on the gr
 
 = Preliminaries: Finite-field construction and robust sunflowers
 
-For all sufficiently large $N$, define
+For every integer $N >= 1$, define
 $ k_N := floor((1) / (2) log_2 N), quad Q := 2^(k_N), $
-so that $Q <= sqrt(N) < 2 Q$ and hence $Q^2 <= N < 4 Q^2$. To ensure that $fGS$ is completely explicit and decidable in deterministic $poly(N)$ time (with no nonuniform advice), we construct $FQ$ deterministically from $N$ as follows: enumerate all $2^(k_N) = Q <= sqrt(N)$ monic polynomials $P(theta) in F2[theta]$ of degree $k_N$ in lexicographic order of their coefficient vectors, and test each $P$ for irreducibility over $F2$ using Rabin's deterministic irreducibility test \[18\] (verifying $gcd(P(theta), theta^(2^(k_N)) - theta) = P(theta)$ and $gcd(P(theta), theta^(2^(k_N \/ q)) - theta) = 1$ for every prime divisor $q divides k_N$, computed via repeated squaring modulo $P(theta)$ in $poly(k_N) = poly(log N)$ time). Selecting the lexicographically first irreducible $P_(k_N)(theta)$ produces a canonical representation $FQ tilde.equiv F2[theta]\/(P_(k_N)(theta))$ in deterministic $O(Q dot poly(log Q)) = poly(N)$ time, with field arithmetic taking $poly(log Q)$ time per operation.
+so that $Q <= sqrt(N) < 2 Q$ and hence $Q^2 <= N < 4 Q^2$ (with $k_N >= 1$ and $Q >= 2$ for all $N >= 4$). To ensure that $fGS$ is completely explicit and decidable in deterministic $poly(N)$ time (with no nonuniform advice), for $k_N >= 1$ we construct $FQ$ deterministically from $N$ as follows: enumerate all $2^(k_N) = Q <= sqrt(N)$ monic polynomials $P(theta) in F2[theta]$ of degree $k_N$ in lexicographic order of their coefficient vectors, and test each $P$ for irreducibility over $F2$ using Rabin's deterministic irreducibility test \[18\] (verifying $gcd(P(theta), theta^(2^(k_N)) - theta) = P(theta)$ and $gcd(P(theta), theta^(2^(k_N \/ q)) - theta) = 1$ for every prime divisor $q divides k_N$, computed via repeated squaring modulo $P(theta)$ in $poly(k_N) = poly(log N)$ time). Selecting the lexicographically first irreducible $P_(k_N)(theta)$ produces a canonical representation $FQ tilde.equiv F2[theta]\/(P_(k_N)(theta))$ in deterministic $O(Q dot poly(log Q)) = poly(N)$ time, with field arithmetic taking $poly(log Q)$ time per operation.
 
 For $p in (0, 1)$, let $mu_p$ denote the $p$-biased product distribution on subsets of a finite ground set $U$, in which each element of $U$ is included independently with probability $p$. Recall that a family $calF$ of sets is *$r$-spread* if for every nonempty subset $T subset.eq U$, the link $calF_T := {A in calF : T subset.eq A}$ satisfies $|calF_T| <= |calF|\/r^(|T|)$. We invoke the published spread-lemma / robust-sunflower theorem of Rao \[8\] (following Alweiss–Lovett–Wu–Zhang \[7\]), Bell–Chueluecha–Warnke \[9\], and Cavalar–Kumar–Rossman \[10\].
 
@@ -155,19 +155,22 @@ _Remark on $|calS| >= 2$ and $|K| < j$._ In the spread-lemma derivation \[8, 9\]
 
 Identify the first $Q^2$ input coordinates of $x in {0, 1}^N$ with the grid $FQ times FQ$ (in the canonical lexicographic order of $FQ$). The remaining $N - Q^2$ coordinates are dummy variables; in any monotone real circuit they may be fixed to $0$ without increasing circuit size. Each input $x in {0, 1}^N$ defines the subset
 $ S_x := {(alpha, beta) in FQ times FQ : x_(alpha, beta) = 1} subset.eq FQ times FQ. $
-Fix once and for all a concrete universal integer constant $C_0 > 1$ valid for Lemma 2.1 (so $fGS$ is completely explicit with no unspecified parameters), and set the integer parameters
-$ ell := floor(sqrt(Q / (384 C_0 ln Q))), quad d := 2 ell, quad Mmax := floor(Q^2 / (3 d)). $
-For all sufficiently large $N$ (equivalently, sufficiently large $Q$), we have $ell >= 1$ and $d = 2 ell < Q\/2$. Define $fGS : {0, 1}^N -> {0, 1}$ by
-$ fGS (x) = 1 <==> (|S_x| > Mmax) or (exists P in FQ[X], space deg(P) <= d, space graph(P) subset.eq S_x), $
-where $graph(P) := {(alpha, P(alpha)) : alpha in FQ} subset.eq FQ times FQ$.
+Fix once and for all a concrete universal integer constant $C_0 > 1$ valid for Lemma 2.1 (so $fGS$ is completely explicit with no unspecified parameters). For $N >= 4$ (so $k_N = log_2 Q = floor((1\/2) log_2 N) >= 1$), set the exact integer parameters
+$ ell := floor(sqrt(Q / (384 C_0 k_N))), quad d := 2 ell, $
+and for $N < 4$ (where $k_N = 0$), set $ell := 0$ and $d := 0$. Notice that $ell = floor(sqrt(floor(Q \/ (384 C_0 k_N))))$ is computable by exact integer arithmetic (integer division and integer square root) in $poly(log N)$ time, avoiding any floating-point approximation of $ln Q$; moreover, since $k_N = log_2 Q = (ln Q)\/(ln 2) > ln Q$, we have $ell^2 ln Q <= ell^2 k_N <= Q\/(384 C_0)$.
+
+- *Small-$N$ guard:* Whenever $ell = 0$ or $d = 2 ell >= Q$, define $fGS (x) := 0$ identically (clearly monotone and computable in $O(1)$ time, avoiding any division by $d = 0$).
+- *Main regime ($ell >= 1$ and $d = 2 ell < Q$):* This holds for all sufficiently large $N$ (in fact $Q >= 384 C_0 k_N ell^2$ already implies $d < Q\/2$ whenever $ell >= 1$). Set $Mmax := floor(Q^2 \/ (3 d))$ and define $fGS : {0, 1}^N -> {0, 1}$ by
+  $ fGS (x) = 1 <==> (|S_x| > Mmax) or (exists P in FQ[X], space deg(P) <= d, space graph(P) subset.eq S_x), $
+  where $graph(P) := {(alpha, P(alpha)) : alpha in FQ} subset.eq FQ times FQ$.
 
 *Lemma 3.1 (Monotonicity).* _The function $fGS : {0, 1}^N -> {0, 1}$ is monotone._
 
-_Proof._ If $x <= x'$ coordinatewise, then $S_x subset.eq S_(x')$. Hence $|S_x| > Mmax$ implies $|S_(x')| > Mmax$, and $graph(P) subset.eq S_x$ implies $graph(P) subset.eq S_(x')$. #h(1fr) $square$
+_Proof._ If $ell = 0$ or $d >= Q$, then $fGS equiv 0$ is trivially monotone. Otherwise, if $x <= x'$ coordinatewise, then $S_x subset.eq S_(x')$. Hence $|S_x| > Mmax$ implies $|S_(x')| > Mmax$, and $graph(P) subset.eq S_x$ implies $graph(P) subset.eq S_(x')$. #h(1fr) $square$
 
 *Lemma 3.2 (Deterministic Polynomial-Time Decidability).* _The family $fGS$ belongs to $Pclass$._
 
-_Proof._ Given $x in {0, 1}^N$, first construct $FQ$ deterministically in $poly(N)$ time as in Section 2 and compute $|S_x|$.
+_Proof._ Given $x in {0, 1}^N$, first compute the exact integers $k_N, Q, ell, d$ in $poly(log N)$ time using integer arithmetic. If $ell = 0$ or $d >= Q$, output `0` in $O(1)$ time. Otherwise $ell >= 1$ and $1 <= d < Q$; compute $Mmax := floor(Q^2 \/ (3 d))$ by exact integer division, construct $FQ$ deterministically in $poly(N)$ time as in Section 2, and compute $|S_x|$.
 1. *Dense branch:* If $|S_x| > Mmax$, output `1`.
 2. *Sudan ($r = 1$) bivariate interpolation:* Otherwise $|S_x| <= Mmax <= Q^2 \/ (3 d)$. Set $t := floor((Q - 1)\/d)$. Writing $Q - 1 = t d + r_0$ with $0 <= r_0 <= d - 1$, we have $d t <= Q - 1 < Q$ and $d(t + 1) = Q - 1 - r_0 + d >= Q$, so $t + 1 >= Q\/d$. Consider the vector space of bivariate polynomials $R(X, Y) = sum_(a, b >= 0 \ a + d b < Q) c_(a, b) X^a Y^b in FQ[X, Y]$ of $(1, d)$-weighted degree strictly less than $Q$. The number of monomials $X^a Y^b$ with $a + d b < Q$ is
    $ U = sum_(b=0)^t (Q - d b) = (t + 1) / 2 (2 Q - d t) > (Q) / (2 d) dot Q = (Q^2) / (2 d) > Mmax >= |S_x|. $
@@ -248,8 +251,8 @@ _Proof._ Set $kappa := Q\/B$ and $epsilon := 1\/(8 k kappa^(2 k) B^k)$. Since $B
 
 *Step 1 (Non-circular parameter check).* For every $j in {1, dots, 2 k}$,
 $ ln(j / epsilon) <= ln((2 k) / epsilon) = ln(16 k^2 kappa^(2 k) B^k) = 2 k ln Q - (k ln B - 2 ln(4 k)) <= 2 k ln Q, $
-because $B >= 16$ and $k >= 1$ imply $k ln B - 2 ln(4 k) >= (k - 1) ln 16 - 2 ln k >= 0$ (equal to $0$ at $k = 1$, with positive derivative $ln 16 - 2\/k > 0$ for $k >= 1$). Recalling $p = 1\/(12 ell)$ and $ell <= sqrt(Q\/(384 C_0 ln Q))$, we obtain
-$ (C_0 ln(j \/ epsilon)) / p <= 24 C_0 ell k ln Q <= 24 C_0 ell ((16) / B ell) ln Q = (384 C_0 ell^2 ln Q) / B <= Q / B = kappa, $
+because $B >= 16$ and $k >= 1$ imply $k ln B - 2 ln(4 k) >= (k - 1) ln 16 - 2 ln k >= 0$ (equal to $0$ at $k = 1$, with positive derivative $ln 16 - 2\/k > 0$ for $k >= 1$). Recalling $p = 1\/(12 ell)$, $k_N = log_2 Q = (ln Q)\/(ln 2) > ln Q$, and $ell <= sqrt(Q\/(384 C_0 k_N))$ (so $ell^2 ln Q <= ell^2 k_N <= Q\/(384 C_0)$), we obtain
+$ (C_0 ln(j \/ epsilon)) / p <= 24 C_0 ell k ln Q <= 24 C_0 ell ((16) / B ell) ln Q = (384 C_0 ell^2 ln Q) / B <= (384 C_0 ell^2 k_N) / B <= Q / B = kappa, $
 and therefore $L_j <= kappa^j$ for all $1 <= j <= 2 k$. Since $kappa >= 2$, we have
 $ L_"tot" = 1 + sum_(j=1)^k L_j <= 1 + sum_(j=1)^k kappa^j = (kappa^(k + 1) - 1) / (kappa - 1) <= 2 kappa^k, $
 which yields the per-gate NO-error bound
@@ -280,7 +283,7 @@ Both cases yield $PP_X [C(X) >= tau] - PP_Y [C(Y) >= tau] <= 1\/(B - 1) + S B^(-
 
 _Proof of Theorem 1._ Suppose a monotone real circuit $C$ of size $S < S_0 := (1\/10) dot 16^ell$ computes $fGS$ at threshold $tau in RR$. Then $PP_X [C(X) >= tau] = 1$ and $PP_Y [C(Y) >= tau] <= PP_Y [fGS (Y) = 1] = eta_Q = o(1)$. Applying Lemma 4.3 with $B = 16$ ($k = ell$) gives
 $ 1 - eta_Q <= PP_X [C(X) >= tau] - PP_Y [C(Y) >= tau] <= 1 / 15 + S dot 16^(-ell) < 1 / 15 + 1 / 10 = 1 / 6, $
-a contradiction for all sufficiently large $N$. Thus every monotone real circuit computing $fGS$ has size at least $S_0 = (1\/10) dot 16^ell = exp(Omega(sqrt(Q \/ ln Q))) = exp(Omega(N^(1\/4) \/ sqrt(ln N)))$. #h(1fr) $square$
+a contradiction for all sufficiently large $N$. Thus every monotone real circuit computing $fGS$ has size at least $S_0 = (1\/10) dot 16^ell = exp(Omega(sqrt(Q \/ k_N))) = exp(Omega(sqrt(Q \/ ln Q))) = exp(Omega(N^(1\/4) \/ sqrt(ln N)))$. #h(1fr) $square$
 
 _Proof of Theorem 2._ For any distribution $calR$ over pairs $(C, tau)$ of monotone real circuits of size $<= S$ and thresholds $tau in RR$, averaging Lemma 4.3 over $(C, tau) tilde calR$ gives
 $ PP_((C, tau) tilde calR, space X) [C(X) >= tau] - PP_((C, tau) tilde calR, space Y) [C(Y) >= tau] <= 1 / (B - 1) + S B^(-k). $
@@ -327,22 +330,27 @@ $ N = m dot |Sigma| = m Q^s = Theta(Q^(s + 1) / s). $
 
 == Algebraic-geometry codes (Proof of Theorem 4(2))
 
-Let $calX \/ FQ$ be a smooth projective curve of genus $g$ with $m + 1$ distinct $FQ$-rational points $P_infinity, P_1, dots, P_m in calX(FQ)$, and let $C = ev(calL(a P_infinity)) subset.eq FQ^m$ be the one-point AG code of block length $m$ over $FQ$ (so the incidence-grid input length is $N = m Q$).
-- *Riemann–Roch / Drinfeld–Vlăduț constraint:* In the non-special Riemann–Roch regime $a >= 2 g - 1 + 2 ell$ (where the Goppa bound guarantees dual distance $d(C^perp) >= a - 2 g + 2 > 2 ell$, ensuring exact $2 ell$-wise independence $PP[T subset.eq X] <= Q^(-|T|)$ for all $|T| <= 2 ell$), we have both $a >= 2 ell$ and $a >= 2 g$. By the Drinfeld–Vlăduț bound \[19\], $m <= (1 + o(1)) g (sqrt(Q) - 1)$ as $g -> infinity$, which forces
-  $ a >= 2 g = Omega(m / sqrt(Q)). $
-- *Interpolation and robust-sunflower constraints:* In Shokrollahi–Wasserman / Guruswami–Sudan $r = 1$ interpolation \[20, 14\], one seeks a nonzero polynomial $R(Y) = sum_(b=0)^t f_b Y^b$ with $f_b in calL((m - 1 - b a) P_infinity)$ vanishing on $S_x subset.eq [m] times FQ$, where $t = floor((m - 1)\/a)$. Since $dim calL(D) <= deg(D) + 1$ for every effective divisor $D$, the number of unknowns is at most
-  $ U = sum_(b=0)^t dim calL((m - 1 - b a) P_infinity) <= sum_(b=0)^t (m - b a) <= (m^2) / a. $
-  (Higher multiplicity $r > 1$ scales both monomials and constraints by $r^2\/2$, leaving $Mmax = O(m^2 \/ a)$ unchanged.) For $Y tilde mu_p$ on $[m] times FQ$ to satisfy $p N = p m Q <= Mmax < U$, we must have $p = O(m \/ (a Q))$. Meanwhile, YES-error decay requires $kappa <= Q\/2$, and the robust-sunflower condition $C_0 ln(2 ell \/ epsilon)\/p <= kappa$ (with $ln(2 ell \/ epsilon) = Omega(ell ln Q)$) gives
+Let $calX \/ FQ$ be a smooth projective curve of genus $g >= 0$ with $m + 1$ distinct $FQ$-rational points $P_infinity, P_1, dots, P_m in calX(FQ)$, and let $C = ev(calL(a P_infinity)) subset.eq FQ^m$ be the one-point AG code of block length $m$ over $FQ$ (so the incidence-grid input length is $N = m Q$). Assume the framework conditions for an integer parameter $ell >= 1$:
+- *Non-special Riemann–Roch regime:* $a >= 2 g - 1 + 2 ell$ (where the Goppa bound \[19\] guarantees dual distance $d(C^perp) >= a - 2 g + 2 > 2 ell$ and hence exact $2 ell$-wise independence $PP[T subset.eq X] <= Q^(-|T|)$ for all $|T| <= 2 ell$ with distinct coordinate positions). Note that this always implies $a >= 2 ell - 1 >= ell$ (covering $g = 0$, where $a = 2 ell - 1$ or $2 ell$ recovers Reed–Solomon), and when $g >= 1$ it also implies $a > 2 g$.
+- *Count-guaranteed interpolation and NO-density:* In Shokrollahi–Wasserman / Guruswami–Sudan $r = 1$ interpolation \[20, 14\], one seeks a nonzero polynomial $R(Y) = sum_(b=0)^t f_b Y^b$ with $f_b in calL((m - 1 - b a) P_infinity)$ vanishing on $S_x subset.eq [m] times FQ$, where $t = floor((m - 1)\/a)$. Since $dim calL(D) <= deg(D) + 1$ for every effective divisor $D$, the number of unknowns is at most
+  $ U = sum_(b=0)^t dim calL((m - 1 - b a) P_infinity) <= sum_(b=0)^t (m - b a) <= (m^2) / a $
+  (higher multiplicity $r > 1$ scales both unknowns and equations by $Theta(r^2)$, leaving $Mmax = O(m^2 \/ a)$ unchanged). Under count-guaranteed interpolation $Mmax < U$ and NO-distribution density $p N = p m Q = O(Mmax)$, we have $p = O(m \/ (a Q))$.
+- *Robust-sunflower scaling:* Assuming YES-error decay $kappa <= Q\/2$ and the robust-sunflower condition $C_0 ln(2 ell \/ epsilon)\/p <= kappa$ with $ln(2 ell \/ epsilon) = Omega(ell ln Q)$, substituting $p = O(m \/ (a Q))$ yields
   $ (a Q dot ell ln Q) / m = O(Q) ==> a dot ell ln Q = O(m). $
-- *Combining the bounds:* Using $a >= 2 ell$ gives $ell^2 ln Q = O(m)$, i.e., $ell = O(sqrt(m \/ ln Q))$. Using $a = Omega(m \/ sqrt(Q))$ gives $(m \/ sqrt(Q)) dot ell ln Q = O(m)$, i.e., $ell = O(sqrt(Q) \/ ln Q)$. Taking the geometric mean yields
+
+We now apply the exact *Hasse–Weil bound* \[19\] $|calX(FQ)| <= Q + 1 + 2 g sqrt(Q)$, which—since $m + 1 <= |calX(FQ)|$—gives $m <= Q + 2 g sqrt(Q)$ uniformly for every curve of genus $g >= 0$ over every $FQ$:
+- *Case A ($m > 2 Q$):* Hasse–Weil gives $2 g sqrt(Q) >= m - Q > m\/2$, so $g > m\/(4 sqrt(Q)) > 0$ and hence $a > 2 g > m\/(2 sqrt(Q))$, i.e., $a = Omega(m\/sqrt(Q))$. Substituting $a = Omega(m\/sqrt(Q))$ into $a dot ell ln Q = O(m)$ gives $ell = O(sqrt(Q)\/ln Q)$, while $a >= ell$ gives $ell = O(sqrt(m\/ln Q))$. If $Q < N^(1\/3)$, then $sqrt(Q) < N^(1\/6)$, so $ell = O(sqrt(Q)\/ln Q) = O(N^(1\/6)) = o(N^(1\/4)\/(ln N)^(3\/4))$. If $Q >= N^(1\/3)$, then $ln Q >= (1\/3) ln N = Theta(ln N)$, and taking the geometric mean gives
   $ ell = O(min(sqrt(m / (ln Q)), space sqrt(Q) / (ln Q))) <= O((m / (ln Q) dot Q / ((ln Q)^2))^(1\/4)) = O((N^(1\/4)) / ((ln N)^(3\/4))). $
-  #v(-1.4em) #h(1fr) $square$
+- *Case B ($m <= 2 Q$):* Since $m <= 2 Q$ and $N = m Q$, we have both $m^2 <= 2 m Q = 2 N$ (so $m <= sqrt(2 N)$) and $2 Q^2 >= m Q = N$ (so $Q >= sqrt(N\/2)$ and $ln Q = Omega(ln N)$). Using $a >= 2 ell - 1 >= ell$ in $a dot ell ln Q = O(m)$ directly gives
+  $ ell = O(sqrt(m / (ln Q))) = O(((2 N)^(1\/4)) / (sqrt(ln N))) = O((N^(1\/4)) / (sqrt(ln N))). $
+
+Combining Cases A and B yields the global barrier $ell = O(N^(1\/4)\/sqrt(ln N))$, matching Reed–Solomon. #h(1fr) $square$
 
 == General robust-sunflower ceiling (Proof of Theorem 4(3))
 
-Suppose the robust-sunflower approximation method establishes a monotone Boolean or monotone real circuit lower bound $S_0$ separating a YES-distribution $X$ from a $p$-biased NO-distribution $Y tilde mu_p$ on ${0, 1}^N$ (for some monotone function $f$ with $f(X) = 1$ a.s. and $PP[f(Y) = 0] >= 3\/4$), using a uniform single-coordinate bound $PP[i in X] <= q$ ($forall i in [N]$) with $kappa q <= 1$, robust-sunflower threshold $C_0 ln(1\/epsilon)\/p <= kappa$, and NO-error budget $S_0 epsilon <= 1$. Let $m in {1, dots, N}$ be a median Hamming weight of $X$, so $PP[|X| <= m] >= 1\/2$ and $PP[|X| >= m] >= 1\/2$.
+Suppose a robust-sunflower approximation argument rules out every monotone Boolean or monotone real circuit of size $< S_0$ that achieves $PP[C(X) = 1] >= 1\/2$ and $PP[C(Y) = 0] >= 3\/4$ for a YES-distribution $X$ (on $f^(-1)(1)$, with uniform single-coordinate bound $PP[i in X] <= q$ for all $i in [N]$ and hence $EE[|X|] <= q N$) and a $p$-biased NO-distribution $Y tilde mu_p$ on ${0, 1}^N$ (with $PP[f(Y) = 0] >= 3\/4$), under the parameter constraints $kappa q <= 1$, robust-sunflower threshold $C_0 ln(1\/epsilon)\/p <= kappa$, and NO-error budget $S_0 epsilon <= 1$. Let $m in {1, dots, N}$ be a median Hamming weight of $X$, so $PP[|X| <= m] >= 1\/2$ and $PP[|X| >= m] >= 1\/2$.
 
-1. *Trivial DNF upper bound:* Consider the monotone Boolean DNF $D_m (z) := or.big_(x in supp(X), space |x| <= m) bold(1)[x subset.eq z]$ (which is in particular a monotone real circuit). Since $f$ is monotone and $f(x) = 1$ for every $x in supp(X)$, we have $D_m (z) <= f(z)$ pointwise, so $D_m (Y) = 0$ whenever $f(Y) = 0$ (hence with probability $>= 3\/4$), while $PP[D_m (X) = 1] >= PP[|X| <= m] >= 1\/2$. The number of terms of $D_m$ is at most $sum_(j=0)^m binom(N, j) <= (e N \/ m)^m$ (for $m <= N\/2$; and at most $2^N$ in general), each of width $<= m$, so $D_m$ is computed by a monotone circuit of size at most $m (e N \/ m)^m = exp(O(m ln N))$. Because the approximation proof rules out any monotone circuit of size $< S_0$ that accepts $>= 1\/2$ of $X$ and rejects $>= 3\/4$ of $Y$, we must have $ln S_0 = O(m ln N)$.
+1. *Trivial DNF upper bound:* Consider the monotone Boolean DNF $D_m (z) := or.big_(x in supp(X), space |x| <= m) bold(1)[x subset.eq z]$ (which is in particular a monotone real circuit). Since $f$ is monotone and $f(x) = 1$ for every $x in supp(X)$, we have $D_m (z) <= f(z)$ pointwise, so $D_m (Y) = 0$ whenever $f(Y) = 0$ (hence $PP[D_m (Y) = 0] >= 3\/4$), while $PP[D_m (X) = 1] >= PP[|X| <= m] >= 1\/2$. The number of terms of $D_m$ is at most $sum_(j=0)^m binom(N, j) <= (e N \/ m)^m$ (for $m <= N\/2$; and at most $2^N$ in general), each of width $<= m$, so $D_m$ is computed by a monotone circuit of size at most $m (e N \/ m)^m = exp(O(m ln N))$. By the separation-exclusion hypothesis applied to $D_m$, we must have $S_0 <= exp(O(m ln N))$, i.e., $ln S_0 = O(m ln N)$.
 2. *Sunflower threshold bound:* On the other hand, $m\/2 <= EE[|X|] = sum_(i=1)^N PP[i in X] <= N q$, so $q >= m\/(2 N)$ and hence $kappa <= 1\/q <= 2 N \/ m$. Combining $S_0 epsilon <= 1$ with $C_0 ln(1\/epsilon)\/p <= kappa$ gives
    $ ln S_0 <= ln(1 / epsilon) <= (p kappa) / C_0 <= (2 N) / (C_0 m). $
 
@@ -373,7 +381,7 @@ and therefore $S_0 = exp(O(sqrt(N ln N)))$, matching the $exp(N^(1\/2 - o(1)))$ 
 \[16\] A. Garcia and H. Stichtenoth. _A tower of Artin–Schreier extensions of function fields attaining the Drinfeld–Vlăduț bound._ Inventiones Mathematicae 121(1), 1995, pp. 211–222. \
 \[17\] R. M. Roth and G. Ruckenstein. _Efficient decoding of Reed–Solomon codes beyond half the minimum distance._ IEEE Transactions on Information Theory 46(1), 2000, pp. 246–257. \
 \[18\] M. O. Rabin. _Probabilistic algorithms in finite fields._ SIAM Journal on Computing 9(2), 1980, pp. 273–280. \
-\[19\] S. G. Vlăduț and V. G. Drinfeld. _Number of points of an algebraic curve._ Functional Analysis and Its Applications 17(1), 1983, pp. 53–54. \
+\[19\] H. Stichtenoth. _Algebraic Function Fields and Codes._ 2nd edition, Graduate Texts in Mathematics 254, Springer, 2009. \
 \[20\] M. A. Shokrollahi and H. Wasserman. _List decoding of algebraic-geometric codes._ IEEE Transactions on Information Theory 45(2), 1999, pp. 432–437. \
 \[21\] P. Pudlák. _Lower bounds for resolution and cutting plane proofs and monotone computations._ Journal of Symbolic Logic 62(3), 1997, pp. 981–998. \
 \[22\] A. Haken and S. A. Cook. _An exponential lower bound for the size of monotone real circuits._ Journal of Symbolic Logic 64(1), 1999, pp. 409–416. \
