@@ -23,6 +23,7 @@ public import PachHistory
 public import PachGramVolume
 public import PachRadii
 public import PachNarrowDimension
+public import PachNarrowGain
 public import PachGain
 public import PachDefect
 public import PachThreshold
