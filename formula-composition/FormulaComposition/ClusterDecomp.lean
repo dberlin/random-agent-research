@@ -502,30 +502,31 @@ theorem greedy_paths_total_segments_bound (s : ℕ) :
     rw [Nat.add_mul, Nat.add_mul, Nat.one_mul]
     omega
 
-/-- **Read-Once Cluster Decomposition Leaf Bound (`f398baaa` Step 1)**:
-Combining the LCA-closure bound `|B| + 1 ≤ 2 |A|`, disjoint heavy subtrees `|A|(s + 1) ≤ L`,
-at most `|B|` compressed paths with total off-path leaf weight `≤ L`, and greedy path-chopping,
-the resulting read-once skeleton leaf-size `M ≤ |B| + 2 ∑ q_P` satisfies
-`(M + 1)(s + 1) ≤ 10 L` (i.e. `M ≤ 10 L / (s + 1) - 1`). -/
+/-- **Read-Once Cluster Decomposition Leaf Bound (`f398baaa` Step 1, exact `B = LCA(A) ∪ {root}` counts)**:
+With `B = LCA(A) ∪ {root}` having `|B| = b ≤ 2a` (`a ≥ 1`), at most `b - 1` compressed paths
+(`paths.length + 1 ≤ b`) of total off-path leaf weight `≤ L`, and skeleton leaf-size
+`M ≤ b + 1 + 2 ∑ q_P`, greedy path-chopping yields `(M + 1)(s + 1) ≤ 10 L`
+(matching `3b + 4L/(s+1) ≤ 6a + 4L/(s+1) ≤ 10L/(s+1)`). -/
 theorem read_once_cluster_leaf_bound
     (L s a b M : ℕ) (paths : List (List ℕ))
     (ha : a * (s + 1) ≤ L)
-    (hb : b + 1 ≤ 2 * a)
-    (hp : paths.length ≤ b)
+    (hb : b ≤ 2 * a)
+    (hp : paths.length + 1 ≤ b)
     (hW : (paths.map List.sum).sum ≤ L)
-    (hM : M ≤ b + 2 * (paths.map (fun P => (greedyChop s P).length)).sum) :
+    (hM : M ≤ b + 1 + 2 * (paths.map (fun P => (greedyChop s P).length)).sum) :
     (M + 1) * (s + 1) ≤ 10 * L := by
   have hseg := greedy_paths_total_segments_bound s paths
-  have hp_mul : paths.length * (s + 1) ≤ b * (s + 1) := Nat.mul_le_mul_right (s + 1) hp
-  have hb_mul : (b + 1) * (s + 1) ≤ (2 * a) * (s + 1) := Nat.mul_le_mul_right (s + 1) hb
+  have hp_mul : (paths.length + 1) * (s + 1) ≤ b * (s + 1) := Nat.mul_le_mul_right (s + 1) hp
+  have hb_mul : b * (s + 1) ≤ (2 * a) * (s + 1) := Nat.mul_le_mul_right (s + 1) hb
   have hM_mul : (M + 1) * (s + 1) ≤
-      (b + 1 + 2 * (paths.map (fun P => (greedyChop s P).length)).sum) * (s + 1) :=
+      (b + 2 + 2 * (paths.map (fun P => (greedyChop s P).length)).sum) * (s + 1) :=
     Nat.mul_le_mul_right (s + 1) (by omega)
-  have h1 : (b + 1 + 2 * (paths.map (fun P => (greedyChop s P).length)).sum) * (s + 1) =
-      (b + 1) * (s + 1) + 2 * ((paths.map (fun P => (greedyChop s P).length)).sum * (s + 1)) := by
-    rw [Nat.add_mul, Nat.mul_assoc]
+  have h1 : (b + 2 + 2 * (paths.map (fun P => (greedyChop s P).length)).sum) * (s + 1) =
+      b * (s + 1) + 2 * (s + 1) + 2 * ((paths.map (fun P => (greedyChop s P).length)).sum * (s + 1)) := by
+    rw [Nat.add_mul, Nat.add_mul, Nat.mul_assoc]
   have h2 : (2 * a) * (s + 1) = 2 * (a * (s + 1)) := Nat.mul_assoc 2 a (s + 1)
-  have h3 : b * (s + 1) ≤ (b + 1) * (s + 1) := Nat.mul_le_mul_right (s + 1) (by omega)
+  have h3 : (paths.length + 1) * (s + 1) = paths.length * (s + 1) + (s + 1) := by
+    rw [Nat.add_mul, Nat.one_mul]
   omega
 
 end FormulaComposition
