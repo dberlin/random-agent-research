@@ -22,7 +22,20 @@ This directory contains the manuscript (`Paper.typ`, compiled to `Paper.pdf`) es
 
 ## Formalization
 
-Core discrete, algebraic, and analytic building blocks (cluster decomposition, 3-piece size caps, 3-line conjunction identity, Rank-Density Lemma, Robust Corank-Ball Bessel/Cauchy–Schwarz step, and Elementary Correlation Tail Cauchy–Schwarz step) are formalized in Lean 4.36 in the `FormulaComposition` modules.
+[Headline.lean](Headline.lean) imports [FormulaComposition](FormulaComposition.lean) and reports the axioms of 95 public declarations across 139 local modules. The named external results below are explicit hypotheses; the proofs do not introduce axioms for them. The formalization proves the lower bounds, not every intermediate statement of the paper by the same route.
+
+| Paper | Public results in `FormulaComposition` | External theorem hypotheses |
+|---|---|---|
+| 1–2 | `uniform_random_xor`, `Periodic.periodic_predicates` | Wang's simultaneous degree and coefficient-norm approximant |
+| 3 and corollaries | `Smooth.smooth_composition`, `Smooth.threshold_outer`, `Smooth.RandomOuter.random_outer` | Wang. The first two use smooth-dual input laws; the random-outer result uses uniform inputs. |
+| 4, 7 | `Count.theorem4_fixed`, `Count.table_bounds`, `Count.deltaMax_limit`, `Count.theorem7_fixed`, `Count.theorem4_growing`, `Count.theorem7_growing` | None |
+| 5–6 | `Count.theorem5_fixed`, `Count.theorem5_growing`, `Count.theorem6_fixed`, `Count.theorem6_range`, `Selector.theorem6_connectivity`, `Selector.theorem6_matching`, `Selector.theorem6_hypergraph` | None |
+| 8 | [Two blocks](FormulaComposition/EntropyTwo.lean), [oriented class](FormulaComposition/EntropyBalanced.lean), [three blocks](FormulaComposition/EntropyThree.lean), [four or more](FormulaComposition/CountEight.lean) | None; the two-block entropy proof is included. |
+| 9 | [Explicit evaluation and operation count](FormulaComposition/Canonical.lean), [worst-case and average-case bounds](FormulaComposition/NearCubic.lean) | Wang, Carlitz–Uchiyama and Tal's shrinkage estimate for the lower bounds |
+
+For random outer lifts the exponential rate in $k2^u$ may depend on the chosen $\delta'$; [the obstruction](FormulaComposition/GrowingObstruction.lean) forces that rate to be at most $\delta'$ when the two failure terms have the displayed form. The graph results are for fixed $k$ and hold simultaneously over essential outer functions. An [AND counterexample](FormulaComposition/SelectorObstruction.lean) rules out uniform extension of the connectivity bound to unrestricted growing $k$.
+
+Writing $N=2^u$, the two- and three-block failure bounds are at most $2^{-10^{-15}N}$ and $2^{-10^{-24}N}$ respectively. The noisy two-block estimate allows $3N/(27u^2/N)^{1/3}$ errors, with either output sign. The three-block reduction fixes a single table fiber that bounds both child ranges before the 1,024-way refinement. For fixed $k\ge4$, `Count.theorem8_noisy` reaches $(2k-3/4)N/\log_2 u$ with at most $N^{1/40}N^{k-1}$ errors and failure at most $2^{-N/100}$.
 
 ## Reproduction
 
