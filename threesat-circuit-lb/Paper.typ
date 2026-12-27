@@ -215,12 +215,12 @@ Fix any $k$-subcube $S subset.eq {0, 1}^u$. Note that $2^(k - 4) = 2^(2 ceil(log
 - *Failure of (4):* For any $3$-subset $I$ of the $k$ free coordinates of $S$ and any unordered pair of distinct ${alpha, beta} subset.eq {0, 1}^3$, the $2^(k - 3)$ pairs ${(alpha, gamma), (beta, gamma)}$ in $S$ are pairwise disjoint, so at least $2^(k - 3) - 1$ avoid $1^u$. Each such pair fails to evaluate to $(0, 0)$ with probability $1 - (1 - p)^2 <= 2 p$, giving failure probability at most $28 binom(k, 3) (2 p)^(2^(k - 3) - 1)$.
 
 Using $1 - x <= e^(-x)$ and $u >= 29$, we have:
-- $2 p (1 - p)(2^(k - 4) - 1) >= (2 / u)(1 - 1 / u)(u^2 - 1) = 2(u - 1 - 1 / u + 1 / u^2) >= 2 u - 2.04$, so $(1 - 2 p (1 - p))^(2^(k - 4) - 1) <= e^(2.04) e^(-2 u) < 7.7 e^(-2 u)$;
+- $2 p (1 - p)(2^(k - 4) - 1) >= (2 / u)(1 - 1 / u)(u^2 - 1) = 2(u - 1 - 1 / u + 1 / u^2) >= 2 u - 2.07$, so $(1 - 2 p (1 - p))^(2^(k - 4) - 1) <= e^(2.07) e^(-2 u) < 7.93 e^(-2 u)$;
 - $p (2^(k - 3) - 1) >= (2 u^2 - 1) / u = 2 u - 1 / u >= 2 u - 0.04$, so $(1 - p)^(2^(k - 3) - 1) <= e^(0.04) e^(-2 u) < 1.05 e^(-2 u)$;
 - $(2 p)^(2^(k - 3) - 1) <= (2 / u)^(2 u^2 - 1) <= e^(-2 u)$ (since $2 / u < e^(-2)$ and $2 u^2 - 1 > u$ for $u >= 29$).
 
 By a union bound over all $binom(u, k) 2^(u - k) <= 3^u < e^(1.099 u)$ $k$-subcubes of ${0, 1}^u$, using $120 binom(k, 4) <= 5 k^4$, $8 binom(k, 3) <= 1.4 k^3$, $28 binom(k, 3) <= 5 k^3$, and $k <= u$,
-$ Pr[upright("any of (2)–(4) fails")] <= 3^u dot (5 k^4 dot 7.7 + 1.4 k^3 dot 1.05 + 5 k^3) e^(-2 u) <= 45 u^4 e^(-0.901 u). $
+$ Pr[upright("any of (2)–(4) fails")] <= 3^u dot (5 k^4 dot 7.93 + 1.4 k^3 dot 1.05 + 5 k^3) e^(-2 u) <= 45 u^4 e^(-0.901 u). $
 At $u = 29$, $45 dot 29^4 < 3.2 times 10^7$ while $e^(0.901 dot 29) > 2.2 times 10^(11)$, so $45 u^4 e^(-0.901 u) < 1.5 times 10^(-4) < 0.001$; since the derivative of $0.901 u - ln(45 u^4)$ is $0.901 - 4 / u > 0.76 > 0$ for all $u >= 29$, the probability that any of (2)–(4) fails is strictly less than $0.001$ for every $w >= 30$ (the exact union bound is $approx 7.46 times 10^(-14)$ at $w = 30$, $approx 4.78 times 10^(-69)$ at $w = 40$, and $approx 4.19 times 10^(-95)$ at $w = 100$).
 
 Finally, for Property (5), since $h(1^u) <= 1$ and $2^u = 2^(w - 1) = (m + 1) / 2$, we have $bb(E)[abs(S_0)] <= (2^u - 1) / u + 1 < 2^u / u + 1$. By Markov's inequality,
