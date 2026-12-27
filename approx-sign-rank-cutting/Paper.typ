@@ -1,5 +1,5 @@
 #let author = "Daniel Berlin"
-#let title = "Spectral-Cutting and Min-Norm Sample-Compression Lower Bounds for Approximate Sign-Rank"
+#let title = "Spectral-Cutting and Min-Norm Sample-Compression Lower Bounds for Probabilistic and Approximate Sign-Rank"
 #set document(title: title, author: author)
 #set page(paper: "us-letter", margin: (x: 0.90in, y: 0.78in), numbering: "1")
 #set text(size: 10.1pt, font: "Libertinus Serif")
@@ -21,6 +21,7 @@
 #let calT = $cal(T)$
 #let sgn = $op("sgn")$
 #let signrk = $op("signrk")$
+#let psignrk = $op("psignrk")$
 #let VC = $op("VC")$
 #let unif = $op("Unif")$
 #let conv = $op("conv")$
@@ -33,7 +34,7 @@
 #align(center)[
   #text(size: 14.5pt, weight: "bold", hyphenate: false)[
     Spectral-Cutting and Min-Norm Sample-Compression Lower Bounds \
-    for $epsilon$-Approximate Sign-Rank
+    for Probabilistic and $epsilon$-Approximate Sign-Rank
   ]
 
   #v(0.35em)
@@ -44,22 +45,21 @@
 
 #v(0.45em)
 
-*Abstract.* We establish two completely self-contained lower-bound frameworks for $epsilon$-approximate sign-rank $signrk_epsilon (A)$ (introduced by Chornomaz, Moran, and Waknine, STOC 2025), requiring no external geometric packing, $epsilon$-net, or restricted-invertibility theorems.
+*Abstract.* We establish two completely self-contained lower-bound frameworks for *probabilistic sign-rank* $psignrk_epsilon (A)$ (and average-case rank-$<= d$ sign approximation on a fixed distribution $mu$), which in turn immediately imply the same lower bounds for the fixed-column *$epsilon$-approximate sign-rank* $signrk_epsilon (A)$ of Chornomaz, Moran, and Waknine (STOC 2025) and Bindua, Hatami, Karimi, and Robere (May 2026, `arXiv:2605.01038v2`), requiring no external geometric packing, $epsilon$-net, or restricted-invertibility theorems.
 (1) *General non-product distributions (Theorem 1):* combining projective reduction, bottom-vertex triangulation of general bounded polytopes, Seidel-style backwards analysis, and weighted spectral discrepancy $lambda_mu (A)$ (together with the spectral dependence $eta_mu$ of $mu$), we prove that every rank-$<= d$ real matrix $B$ ($d >= 2$) and every real $r >= 1$ satisfy
 $ 2 PP_((i, j) tilde mu) [sgn(B_(i, j)) = A_(i, j)] - 1 <= 1 / r + ((lambda_mu (A)) / sqrt(2) + eta_mu / sqrt(2 r)) (2 d sqrt(r))^(d - 1), $
-with base case $2 PP_mu [sgn(B_(i, j)) = A_(i, j)] - 1 <= lambda_mu (A)$ for $d = 1$. Applied to the $N times N$ non-vertical affine point-line incidence matrix $A_(FF_p)$ over $FF_p$ ($N = p^2$), which has $VC(A_(FF_p)) = VC^*(A_(FF_p)) = 2$, this yields $signrk_epsilon (A_(FF_p)) = Omega((log N) \/ (log log N + log(1\/gamma)))$ (where $gamma = 1 - 2 epsilon$; Corollary 1), quadratically improving the $Omega(sqrt((log N) \/ (log log N)))$ monochromatic-rectangle bound of Bindua, Hatami, Karimi, and Robere (May 2026, `arXiv:2605.01038`).
-(2) *Product distributions (Theorem 2):* when $mu = mu_X times mu_Y$ is a product distribution, a six-line minimum-norm sample-compression argument via KKT optimality, conic Carathéodory, and exchangeability eliminates the geometric cutting overhead entirely, yielding $gamma \/ 2 <= lambda_mu (A) (10 e \/ gamma)^(d\/2)$. For *every* $2^m times 2^m$ Hadamard matrix $H$ (not merely Sylvester) and even *average-case* approximation under $unif([2^m] times [2^m])$, this gives $d >= (m - 2 log_2 (2\/gamma)) \/ log_2 (10 e \/ gamma) = Omega(m \/ (1 + log(1\/gamma)))$ (Corollary 2)—linear $Omega(m)$ at constant $gamma = Theta(1)$ with no $log m$ loss, $Omega(m \/ log m)$ down to $gamma = 1 \/ op("poly")(m)$, and non-vacuous ($d >= 2$) all the way down to $gamma = Theta(2^(-m\/2))$. We also clarify why Theorem 2 is specific to product distributions and why rectangle-partition methods face an inherent $O(m)$ barrier for Hadamard matrices.
+with base case $2 PP_mu [sgn(B_(i, j)) = A_(i, j)] - 1 <= lambda_mu (A)$ for $d = 1$. Applied to the $N times N$ non-vertical affine point-line incidence matrix $A_(FF_p)$ over $FF_p$ ($N = p^2$), which has $VC(A_(FF_p)) = VC^*(A_(FF_p)) = 2$, this yields $signrk_epsilon (A_(FF_p)) >= psignrk_epsilon (A_(FF_p)) = Omega((log N) \/ (log log N + log(1\/gamma)))$ (where $gamma = 1 - 2 epsilon$; Corollary 1), quadratically improving the $Omega(sqrt((log N) \/ (log log N)))$ bound of Bindua, Hatami, Karimi, and Robere for $signrk_epsilon (A_(FF_p))$ while strengthening it to probabilistic sign-rank.
+(2) *Product distributions (Theorem 2):* when $mu = mu_X times mu_Y$ is a product distribution, a six-line minimum-norm sample-compression argument via KKT optimality, conic Carathéodory, and exchangeability eliminates the geometric cutting overhead entirely, yielding $gamma \/ 2 <= lambda_mu (A) (10 e \/ gamma)^(d\/2)$. Under the uniform product distribution on $[n] times [n]$, this gives $psignrk_epsilon (A) = Omega(log(n \/ norm(A)_"op") \/ (1 + log(1\/gamma)))$ (quadratically improving the $Omega_epsilon (sqrt(log(n \/ norm(A)_"op") \/ log log n))$ bound of Bindua–Hatami–Karimi–Robere, Corollary 1.5). For *every* $2^m times 2^m$ Hadamard matrix $H$ (not merely Sylvester) and even *average-case* approximation under $unif([2^m] times [2^m])$, this gives $d >= max{1, (m - 2 log_2 (2\/gamma)) \/ log_2 (10 e \/ gamma)} = Omega(m \/ (1 + log(1\/gamma)))$ for all $gamma in (0, 1]$ (Corollary 2)—linear $Omega(m)$ at constant $gamma = Theta(1)$ with no $log m$ loss, $Omega(m \/ log m)$ down to $gamma = 1 \/ op("poly")(m)$, and non-vacuous ($d >= 2$) all the way down to $gamma > 2^(-m\/2)$. We also clarify why Theorem 2 is specific to product distributions and why rectangle-partition methods face an inherent $O(m)$ barrier for Hadamard matrices.
 
 = Introduction, notation, and main results
 
-For a sign matrix $A in {-1, 1}^(m times n)$ and an error parameter $epsilon in (0, 1\/2)$ with *advantage* $gamma := 1 - 2 epsilon in (0, 1]$, the *$epsilon$-approximate sign-rank* $signrk_epsilon (A)$ (introduced by Chornomaz, Moran, and Waknine \[1\]) is the minimum integer $d >= 1$ such that there exists a probability distribution $calD$ over real matrices $B in RR^(m times n)$ of rank at most $d$ satisfying
-$ forall (i, j) in [m] times [n], quad PP_(B tilde calD) [sgn(B_(i, j)) = A_(i, j)] >= 1 - epsilon, $
-where $sgn(z) := +1$ if $z > 0$, $-1$ if $z < 0$, and $sgn(0) := 0$ (so zero entries are counted as errors).
+For a sign matrix $A in {-1, 1}^(m times n)$ and an error parameter $epsilon in [0, 1\/2)$ with *advantage* $gamma := 1 - 2 epsilon in (0, 1]$, we distinguish two natural randomized relaxations of classical sign-rank \[4\]:
+- *Probabilistic sign-rank* $psignrk_epsilon (A)$ is the minimum integer $d >= 1$ such that there exists a probability distribution $calD$ over real matrices $B in RR^(m times n)$ of rank at most $d$ satisfying
+  $ forall (i, j) in [m] times [n], quad PP_(B tilde calD) [sgn(B_(i, j)) = A_(i, j)] >= 1 - epsilon, $
+  where $sgn(z) := +1$ if $z > 0$, $-1$ if $z < 0$, and $sgn(0) := 0$ (so zero entries are counted as errors).
+- *Fixed-column $epsilon$-approximate sign-rank* $signrk_epsilon (A)$ (Chornomaz, Moran, and Waknine \[1\]; Bindua, Hatami, Karimi, and Robere \[2\], Definition 1.1) is the minimum integer $d >= 1$ for which there exist *fixed* column vectors $v_1, dots, v_n in RR^d$ such that for every row $i in [m]$ and every distribution $nu$ on $[n]$, there exists $u_i in RR^d$ satisfying $PP_(j tilde nu) [sgn chevron.l u_i, v_j chevron.r = A_(i, j)] >= 1 - epsilon$ (equivalently, by minimax, a distribution over $u_i$ per row with fixed columns $v_j$).
 
-By Yao's minimax principle, for any fixed probability distribution $mu$ on $[m] times [n]$, if every *deterministic* real matrix $B in RR^(m times n)$ of rank at most $d$ satisfies $PP_((i, j) tilde mu) [sgn(B_(i, j)) = A_(i, j)] < 1 - epsilon$, then $signrk_epsilon (A) > d$. Consequently, any distributional lower bound proved for a single deterministic rank-$<= d$ matrix $B$ against a fixed distribution $mu$ holds simultaneously for:
-1. *average-case* approximation on $mu$ by a single deterministic rank-$<= d$ matrix;
-2. *jointly-randomized* $epsilon$-approximate sign-rank $signrk_epsilon (A)$ as defined above; and
-3. *row-fixed* $epsilon$-approximate sign-rank (where the row embedding $U in RR^(m times d)$ is deterministic and only the column embedding $V in RR^(n times d)$ is randomized).
+By Yao's minimax principle, our distributional lower bounds hold for the *stronger probabilistic sign-rank model* $psignrk_epsilon (A)$—and indeed even for *average-case* approximation by a single deterministic rank-$<= d$ matrix $B$ on a fixed distribution $mu$ on $[m] times [n]$. They therefore immediately imply the same lower bounds for fixed-column $epsilon$-approximate sign-rank $signrk_epsilon (A)$ (given any $mu$, plug the conditional distribution $mu(dot mid(|) i)$ into Definition 1.1 of \[2\] for each row $i$ with $mu_X (i) > 0$ and assemble the resulting $u_i$'s with the fixed $v_j$'s into a single deterministic rank-$<= d$ matrix $B$ achieving average-case error $<= epsilon$ on $mu$) and, by transposition, for the fixed-row model as well; in particular, $psignrk_epsilon (A) <= signrk_epsilon (A)$.
 
 For any probability distribution $mu$ on $[m] times [n]$, let $mu_X (i) := sum_(j=1)^n mu(i, j)$ and $mu_Y (j) := sum_(i=1)^m mu(i, j)$ denote its row and column marginals, and let $norm(f)_(L^2 (mu_X)) := (sum_(i=1)^m mu_X (i) f(i)^2)^(1\/2)$ and $norm(g)_(L^2 (mu_Y)) := (sum_(j=1)^n mu_Y (j) g(j)^2)^(1\/2)$. Define the *weighted spectral discrepancy* $lambda_mu (A)$ and the *spectral dependence* $eta_mu$ of $mu$ by
 $ lambda_mu (A) := sup_(norm(f)_(L^2 (mu_X)) <= 1, \, norm(g)_(L^2 (mu_Y)) <= 1) abs(sum_(i=1)^m sum_(j=1)^n mu(i, j) A_(i, j) f(i) g(j)), $
@@ -68,12 +68,13 @@ and put $Lambda_mu (A) := max(lambda_mu (A), eta_mu)$. Note that $eta_mu = 0$ wh
 
 == Prior art and motivation
 
-Chornomaz, Moran, and Waknine \[1\] introduced $epsilon$-approximate sign-rank as a randomized relaxation of classical sign-rank \[4\] motivated by reductions from classification to stochastic convex optimization, and noted the trivial bound $signrk_epsilon (A) >= epsilon^(-1) - 1$ for matrices of large classical sign-rank. Recently, Bindua, Hatami, Karimi, and Robere \[2\] (`arXiv:2605.01038`, henceforth BHKR26) proved the first lower bounds going beyond $epsilon^(-1) - 1$:
-- *Monochromatic rectangle theorem (BHKR26):* combining Forster–Barthe isotropic position with Bourgain–Tzafriri restricted invertibility, every $m times n$ sign matrix with $signrk_epsilon (A) <= d$ contains a monochromatic rectangle of size $d^(-O(d)) m times d^(-O(d^2)) n$.
-- *VC-dimension-2 classes (BHKR26):* applying the rectangle theorem to $N times N$ point-line incidence matrices over $FF_p$ (which have VC-dimension $2$) gives $signrk_epsilon (A_(FF_p)) = Omega(sqrt((log N) \/ (log log N)))$.
-- *Sylvester Hadamard matrices $H_m$ (BHKR26):* adapting Alman–Williams \[3\], $signrk_epsilon (H_m) <= m^(O(sqrt(m) log(1\/epsilon)))$, while a VC-dimension / information-theoretic argument gives $signrk_epsilon (H_m) = Omega((1 - h_2 (epsilon)) m \/ log(1\/(1 - h_2 (epsilon)))) = Omega(gamma^2 m \/ log(1\/gamma))$ for $gamma = 1 - 2 epsilon$.
+Chornomaz, Moran, and Waknine \[1\] introduced fixed-column $epsilon$-approximate sign-rank $signrk_epsilon (A)$ as a randomized relaxation of classical sign-rank \[4\] motivated by reductions from classification to stochastic convex optimization, and noted the trivial bound $signrk_epsilon (A) >= epsilon^(-1) - 1$ for matrices of large classical sign-rank. Recently, Bindua, Hatami, Karimi, and Robere \[2\] (`arXiv:2605.01038v2`, henceforth BHKR26) proved the first lower bounds for fixed-column $signrk_epsilon (A)$ going beyond $epsilon^(-1) - 1$ (explicitly distinguishing fixed-column $signrk_epsilon (A)$ from probabilistic sign-rank $psignrk_epsilon (A)$):
+- *Monochromatic rectangle theorem (BHKR26, for $signrk_epsilon$):* combining Forster–Barthe isotropic position with Bourgain–Tzafriri restricted invertibility, every $m times n$ sign matrix with fixed-column $signrk_epsilon (A) <= d$ contains a monochromatic rectangle of size $d^(-O(d)) m times d^(-O(d^2)) n$.
+- *VC-dimension-2 classes (BHKR26, for $signrk_epsilon$):* applying the rectangle theorem to $N times N$ point-line incidence matrices over $FF_p$ (which have VC-dimension $2$) gives $signrk_epsilon (A_(FF_p)) = Omega(sqrt((log N) \/ (log log N)))$.
+- *General spectral bound (BHKR26, Corollary 1.5, for $signrk_epsilon$):* for every $n times n$ sign matrix $A$, $signrk_epsilon (A) = Omega_epsilon (sqrt(log(n \/ norm(A)_"op") \/ log log n))$.
+- *Sylvester Hadamard matrices $H_m$ (BHKR26, for $signrk_epsilon$):* adapting Alman–Williams \[3\], $signrk_epsilon (H_m) <= m^(O(sqrt(m) log(1\/epsilon)))$, while a VC-dimension / information-theoretic argument gives $signrk_epsilon (H_m) = Omega((1 - h_2 (epsilon)) m \/ log(1\/(1 - h_2 (epsilon)))) = Omega(gamma^2 m \/ log(1\/gamma))$ for $gamma = 1 - 2 epsilon$.
 
-While BHKR26's monochromatic rectangle theorem incurs a $d^(-O(d^2))$ factor in the column dimension (which causes the square root in $Omega(sqrt((log N) \/ (log log N)))$), our spectral-cutting bound (Theorem 1) depends only on the *square root* of the number of cutting simplices, $T^(1\/2) <= 2^(-1\/2) (2 d sqrt(r))^(d - 1)$, achieving single-exponential dependence in $d log d$ and thereby quadratically improving the point-line lower bound to $Omega((log N) \/ (log log N + log(1\/gamma)))$. Moreover, for *product* distributions, our min-norm sample-compression method (Theorem 2) removes the $d^d$ factor entirely—replacing $(2 d sqrt(r))^(d - 1)$ with $(10 e \/ gamma)^(d\/2)$—which yields linear $Omega(m)$ lower bounds at constant $gamma$ and optimal scaling $Omega(m \/ (1 + log(1\/gamma)))$ for *arbitrary* Hadamard matrices even in the average case.
+While BHKR26's monochromatic rectangle theorem for $signrk_epsilon (A)$ incurs a $d^(-O(d^2))$ factor in the column dimension (which causes the square root in $Omega(sqrt((log N) \/ (log log N)))$ and in Corollary 1.5), our spectral-cutting bound (Theorem 1) applies to the stronger *probabilistic* sign-rank $psignrk_epsilon (A)$ and depends only on the *square root* of the number of cutting simplices, $T^(1\/2) <= 2^(-1\/2) (2 d sqrt(r))^(d - 1)$, achieving single-exponential dependence in $d log d$ and thereby quadratically improving the point-line lower bound to $psignrk_epsilon (A_(FF_p)) = Omega((log N) \/ (log log N + log(1\/gamma)))$. Moreover, for *product* distributions, our min-norm sample-compression method (Theorem 2) removes the $d^d$ factor entirely—replacing $(2 d sqrt(r))^(d - 1)$ with $(10 e \/ gamma)^(d\/2)$—which yields $psignrk_epsilon (A) = Omega(log(n \/ norm(A)_"op") \/ (1 + log(1\/gamma)))$ for every $n times n$ sign matrix under the uniform product distribution (quadratically improving BHKR26 Corollary 1.5's $Omega_epsilon (sqrt(log(n \/ norm(A)_"op") \/ log log n))$ to $Omega_epsilon (log(n \/ norm(A)_"op"))$), and gives linear $Omega(m)$ lower bounds at constant $gamma$ and optimal scaling $Omega(m \/ (1 + log(1\/gamma)))$ for *arbitrary* Hadamard matrices even in the average case.
 
 == Main results
 
@@ -90,9 +91,9 @@ Table 1 summarizes the four main results proved in this manuscript.
   inset: 3.6pt,
   [*Result*], [*Setting / target*], [*Bound ($gamma = 1 - 2 epsilon$)*], [*Method*],
   [Theorem 1], [Arbitrary (non-product) $mu$, rank-$<= d$ $B$], [$2 PP_mu [sgn(B) = A] - 1 <= 1\/r + (lambda_mu (A)\/sqrt(2) + eta_mu \/ sqrt(2 r)) (2 d sqrt(r))^(d-1)$ ($d >= 2$); $<= lambda_mu (A)$ ($d = 1$)], [Bottom-vertex cutting + backwards analysis],
-  [Corollary 1], [Non-vertical point-line incidences $A_(FF_p)$, $N = p^2$, $VC = VC^* = 2$], [$signrk_epsilon (A_(FF_p)) = Omega((log N) \/ (log log N + log(1\/gamma)))$ (quadratically improving BHKR26)], [Theorem 1 + balanced non-product $mu$],
+  [Corollary 1], [Non-vertical point-line incidences $A_(FF_p)$, $N = p^2$, $VC = VC^* = 2$], [$signrk_epsilon >= psignrk_epsilon = Omega((log N) \/ (log log N + log(1\/gamma)))$ (quadratically improving BHKR26)], [Theorem 1 + balanced non-product $mu$],
   [Theorem 2], [Product $mu = mu_X times mu_Y$, rank-$<= d$ $B$], [$2 PP_mu [sgn(B) = A] - 1 <= 2 d \/ (s + 1) + lambda_mu (A) (2 e s \/ d)^(d\/2)$; $gamma \/ 2 <= lambda_mu (A) (10 e \/ gamma)^(d\/2)$], [Min-norm compression + KKT + Carathéodory],
-  [Corollary 2], [Every $2^m times 2^m$ Hadamard $H$, average-case on $unif$], [$d >= (m - 2 log_2 (2\/gamma)) \/ log_2 (10 e \/ gamma) = Omega(m \/ (1 + log(1\/gamma)))$], [Theorem 2 + $lambda_mu (H) = 2^(-m\/2)$],
+  [Corollary 2], [Every $2^m times 2^m$ Hadamard $H$, average-case on $unif$], [$d >= max{1, (m - 2 log_2 (2\/gamma)) \/ log_2 (10 e \/ gamma)} = Omega(m \/ (1 + log(1\/gamma)))$], [Theorem 2 + $lambda_mu (H) = 2^(-m\/2)$],
 )
 #v(0.15em)
 #text(size: 8.2pt)[*Table 1:* Summary of main theorems and corollaries.]
@@ -105,31 +106,32 @@ Table 1 summarizes the four main results proved in this manuscript.
 - _For every integer $d >= 2$, every real $r >= 1$, and every real matrix $B in RR^(m times n)$ of rank at most $d$,_
   $ 2 PP_((i, j) tilde mu) [sgn(B_(i, j)) = A_(i, j)] - 1 <= 1 / r + ((lambda_mu (A)) / sqrt(2) + eta_mu / sqrt(2 r)) (2 d sqrt(r))^(d - 1). $
 
-_Consequently, for any $epsilon in (0, 1\/2)$ with $gamma := 1 - 2 epsilon > lambda_mu (A)$, every rank-$<= d$ matrix achieving $PP_mu [sgn(B_(i, j)) = A_(i, j)] >= 1 - epsilon$ (and in particular $d := signrk_epsilon (A)$) satisfies $d >= 2$ and, setting $r = 2\/gamma$,_
+_Consequently, for any $epsilon in [0, 1\/2)$ with $gamma := 1 - 2 epsilon > lambda_mu (A)$, every rank-$<= d$ matrix achieving $PP_mu [sgn(B_(i, j)) = A_(i, j)] >= 1 - epsilon$ (and in particular $d := psignrk_epsilon (A) <= signrk_epsilon (A)$) satisfies $d >= 2$ and, setting $r = 2\/gamma$,_
 $ (d - 1) log_2 ((2 sqrt(2) \, d) / sqrt(gamma)) >= log_2 (gamma / (2 sqrt(2) \, Lambda_mu (A))). $
 
 *Corollary 1 (VC-Dimension-2 Non-Vertical Affine Point-Line Incidences over $FF_p$).* _Let $p$ be a prime, $N = p^2$, and let $A_(FF_p) in {-1, 1}^(N times N)$ be the incidence matrix between points $(x, y) in FF_p^2$ and non-vertical affine lines $y = a x + b$ ($(a, b) in FF_p^2$), with $+1$ on the $p^3$ incidences and $-1$ on the $p^4 - p^3$ non-incidences. Then $VC(A_(FF_p)) = VC^*(A_(FF_p)) = 2$. Under the balanced distribution $mu$ placing weight $1 \/ (2 p^3)$ on each incidence and $1 \/ (2(p^4 - p^3))$ on each non-incidence, we have $mu_X = mu_Y = unif([N])$ and_
 $ lambda_mu (A_(FF_p)) = 1 / (2(1 - 1\/p) sqrt(p)) <= N^(-1\/4), quad eta_mu = (1 - 2 / p) lambda_mu (A_(FF_p)) < lambda_mu (A_(FF_p)). $
-_For every $gamma = 1 - 2 epsilon > N^(-1\/4)$, we have $d := signrk_epsilon (A_(FF_p)) >= 2$ and_
+_For every $gamma = 1 - 2 epsilon in (N^(-1\/4), 1]$, we have $d := psignrk_epsilon (A_(FF_p)) >= 2$ and_
 $ (d - 1) log_2 ((2 sqrt(2) \, d) / sqrt(gamma)) >= 1 / 4 log_2 N - log_2 ((2 sqrt(2)) / gamma). $
 _In particular, for every $gamma >= N^(-1\/8)$ (and more generally $gamma >= N^(-(1\/4 - c))$ for any constant $c > 0$),_
-$ signrk_epsilon (A_(FF_p)) = Omega((log N) / (log log N + log(1\/gamma))), $
-_quadratically improving BHKR26's bound of $Omega(sqrt((log N) \/ (log log N)))$._
+$ signrk_epsilon (A_(FF_p)) >= psignrk_epsilon (A_(FF_p)) = Omega((log N) / (log log N + log(1\/gamma))), $
+_quadratically improving BHKR26's bound of $Omega(sqrt((log N) \/ (log log N)))$ for $signrk_epsilon (A_(FF_p))$._
 
 *Theorem 2 (Product-Distribution Min-Norm Sample-Compression Bound).* _Let $A in {-1, 1}^(m times n)$ and let $mu = mu_X times mu_Y$ be any *product* probability distribution on $[m] times [n]$. For every integer $d >= 1$, every integer $s >= d$, and every real matrix $B in RR^(m times n)$ of rank at most $d$,_
 $ 2 PP_((i, j) tilde mu) [sgn(B_(i, j)) = A_(i, j)] - 1 <= (2 d) / (s + 1) + lambda_mu (A) ((2 e s) / d)^(d\/2). $
-_Consequently, if $gamma := 2 PP_mu [sgn(B_(i, j)) = A_(i, j)] - 1 in (0, 1]$, then setting $s := ceil(4 d \/ gamma)$ yields_
-$ gamma / 2 <= lambda_mu (A) ((10 e) / gamma)^(d\/2). $
+_Consequently, for any $gamma in (0, 1]$ with $2 PP_mu [sgn(B_(i, j)) = A_(i, j)] - 1 >= gamma$, setting $s := ceil(4 d \/ gamma')$ for the exact advantage $gamma' := 2 PP_mu [sgn(B_(i, j)) = A_(i, j)] - 1 >= gamma$ yields_
+$ gamma / 2 <= gamma' / 2 <= lambda_mu (A) ((10 e) / gamma')^(d\/2) <= lambda_mu (A) ((10 e) / gamma)^(d\/2). $
+_In particular, for any $n times n$ sign matrix $A$ under $mu = unif([n] times [n])$ (where $lambda_mu (A) = norm(A)_"op" \/ n$), we obtain $signrk_epsilon (A) >= psignrk_epsilon (A) = Omega(log(n \/ norm(A)_"op") \/ (1 + log(1\/gamma)))$, quadratically improving BHKR26 Corollary 1.5's $Omega_epsilon (sqrt(log(n \/ norm(A)_"op") \/ log log n))$ to $Omega_epsilon (log(n \/ norm(A)_"op"))$._
 
-*Corollary 2 (Arbitrary Hadamard Matrices).* _Let $H in {-1, 1}^(N times N)$ ($N = 2^m$) be *any* Hadamard matrix (not necessarily Sylvester), and let $mu = unif([N] times [N])$. For every $gamma in (0, 1]$ and every rank-$<= d$ real matrix $B$ satisfying $PP_mu [sgn(B_(i, j)) = H_(i, j)] >= (1 + gamma)\/2$ (and in particular for $d = signrk_((1 - gamma)\/2)(H)$),_
-$ d >= (m - 2 log_2 (2\/gamma)) / (log_2 (10 e \/ gamma)) = Omega(m / (1 + log(1\/gamma))) $
-_(whenever $gamma >= 4 dot 2^(-m\/2)$). Specifically:_
+*Corollary 2 (Arbitrary Hadamard Matrices).* _Let $H in {-1, 1}^(N times N)$ ($N = 2^m$) be *any* Hadamard matrix (not necessarily Sylvester), and let $mu = unif([N] times [N])$. For every $gamma in (0, 1]$ and every rank-$<= d$ real matrix $B$ ($d >= 1$) satisfying $PP_mu [sgn(B_(i, j)) = H_(i, j)] >= (1 + gamma)\/2$ (and in particular for $d = psignrk_((1 - gamma)\/2)(H) <= signrk_((1 - gamma)\/2)(H)$),_
+$ d >= max{1, (m - 2 log_2 (2\/gamma)) / (log_2 (10 e \/ gamma))} = Omega(m / (1 + log(1\/gamma))). $
+_Specifically:_
 - _at constant advantage $gamma = Theta(1)$, $d = Omega(m)$ (linear in $m$, with no $log m$ loss);_
-- _at inverse-polynomial advantage $gamma = 1 \/ op("poly")(m)$, $d = Omega(m \/ log m)$;_
+- _at inverse-polynomial advantage $gamma = 1 \/ op("poly")(m)$, $d = Omega(m \/ log m)$ (a polynomial gain in $m$ over BHKR26's $Omega(gamma^2 m \/ log(1\/gamma))$ bound);_
 - _at exponentially small advantage $gamma = 2^(-delta m)$ for any constant $delta in (0, 1\/2)$, $d = Omega((1 - 2 delta) \/ delta)$ (hence $Omega(1\/delta)$ for $delta <= 1\/4$);_
-- _down to the extreme endpoint $gamma = Theta(2^(-m\/2))$ (with $gamma > 2^(-m\/2)$), the bound remains non-vacuous ($d >= 2$ by the $d = 1$ base case, with Theorem 2 giving $Omega(1)$)._
+- _whenever $gamma > lambda_mu (H) = 2^(-m\/2)$, the $d = 1$ base case of Theorem 1 gives $d >= 2$ (remaining non-vacuous down to the extreme endpoint $gamma = Theta(2^(-m\/2))$, where Theorem 2 gives $Omega(1)$)._
 
-*Remark (Product vs. non-product distributions).* Theorem 2 is strictly stronger than Theorem 1 on product distributions (removing the $d^d$ factor), but it applies *only* to product distributions $mu = mu_X times mu_Y$: under a non-product distribution, distinct rows compressed to the same vector $w^{(t)}$ have row-dependent disagreement sets, so one cannot control the discrepancy $mu - mu_X times mu_Y$ on the union of disagreements via $eta_mu$. Theorem 1's geometric cutting method avoids this obstruction by assigning every row in a simplex $Delta_t$ the *same* conflict set $C_t^"bad"$, which is why Theorem 1 is essential for non-product distributions such as Corollary 1.
+*Remark (Product vs. non-product distributions).* Theorem 2 achieves better dependence on $d$ for large $d$ than Theorem 1 on product distributions (removing the $d^d$ factor), but it applies *only* to product distributions $mu = mu_X times mu_Y$: under a non-product distribution, distinct rows compressed to the same vector $w^((t))$ have row-dependent disagreement sets, so one cannot control the discrepancy $mu - mu_X times mu_Y$ on the union of disagreements via $eta_mu$. Theorem 1's geometric cutting method avoids this obstruction by assigning every row in a simplex $Delta_t$ the *same* conflict set $C_t^"bad"$, which is why Theorem 1 is essential for non-product distributions such as Corollary 1.
 
 = Spectral-cutting bound for general distributions (Theorem 1)
 
@@ -228,9 +230,9 @@ Multiplying operator norms by $N = p^2$ gives
 $ lambda_mu (A_(FF_p)) = p^2 dot sqrt(p) / (2 p^2 (p - 1)) = 1 / (2(1 - 1\/p) sqrt(p)) <= 1 / sqrt(p) = N^(-1\/4), $
 since $2(1 - 1\/p) >= 1$ for every prime $p >= 2$, and $eta_mu = (1 - 2\/p) lambda_mu (A_(FF_p)) < lambda_mu (A_(FF_p))$, so $Lambda_mu (A_(FF_p)) = lambda_mu (A_(FF_p)) <= N^(-1\/4)$.
 
-*Step 3 (Application of Theorem 1).* For any $gamma = 1 - 2 epsilon > N^(-1\/4)$, Theorem 1 gives $d := signrk_epsilon (A_(FF_p)) >= 2$ and
+*Step 3 (Application of Theorem 1).* For any $gamma = 1 - 2 epsilon in (N^(-1\/4), 1]$, Theorem 1 gives $d := psignrk_epsilon (A_(FF_p)) >= 2$ and
 $ (d - 1) log_2 ((2 sqrt(2) \, d) / sqrt(gamma)) >= 1 / 4 log_2 N - log_2 ((2 sqrt(2)) / gamma). $
-If $d >= log_2 N$, the desired lower bound holds trivially; otherwise $log_2 (2 sqrt(2) d \/ sqrt(gamma)) = O(log log N + log(1\/gamma))$, so whenever $gamma >= N^(-(1\/4 - c))$ (for any constant $c > 0$, e.g. $gamma >= N^(-1\/8)$), we obtain $signrk_epsilon (A_(FF_p)) = Omega((log N) \/ (log log N + log(1\/gamma)))$. #h(1fr) $square$
+If $d >= log_2 N$, the desired lower bound holds trivially; otherwise $log_2 (2 sqrt(2) d \/ sqrt(gamma)) = O(log log N + log(1\/gamma))$, so whenever $gamma >= N^(-(1\/4 - c))$ (for any constant $c > 0$, e.g. $gamma >= N^(-1\/8)$), we obtain $signrk_epsilon (A_(FF_p)) >= psignrk_epsilon (A_(FF_p)) = Omega((log N) \/ (log log N + log(1\/gamma)))$. #h(1fr) $square$
 
 = Product-distribution min-norm sample compression (Theorem 2 and Corollary 2)
 
@@ -258,7 +260,7 @@ Let $mu = mu_X times mu_Y$ be a product distribution on $[m] times [n]$, and let
    $ abs(EE_mu [tilde(M) A]) = abs(sum_(t=1)^T sum_(i, j) mu(i, j) A_(i, j) bb(1)_(R_t)(i) g_t (j)) <= lambda_mu (A) sum_(t=1)^T sqrt(mu_X (R_t)) <= lambda_mu (A) sqrt(T) <= lambda_mu (A) ((2 e s) / d)^(d\/2). $
    Combining the two bounds gives $2 PP_mu [sgn(B_(i, j)) = A_(i, j)] - 1 <= 2 d \/ (s + 1) + lambda_mu (A) (2 e s \/ d)^(d\/2)$.
 
-Finally, if $gamma := 2 PP_mu [sgn(B_(i, j)) = A_(i, j)] - 1 in (0, 1]$, set $s := ceil(4 d \/ gamma)$. Since $d >= 1 >= gamma$, we have $s >= 4 d >= d$, $2 d \/ (s + 1) < gamma \/ 2$, and $s < 4 d \/ gamma + 1 <= 5 d \/ gamma$, so $2 e s \/ d < 10 e \/ gamma$. Substituting yields $gamma \/ 2 <= lambda_mu (A) (10 e \/ gamma)^(d\/2)$. #h(1fr) $square$
+Finally, suppose $gamma' := 2 PP_mu [sgn(B_(i, j)) = A_(i, j)] - 1 >= gamma$ with $gamma in (0, 1]$. Set $s := ceil(4 d \/ gamma')$. Since $d >= 1 >= gamma'$, we have $s >= 4 d >= d$, $2 d \/ (s + 1) < gamma' \/ 2$, and $s < 4 d \/ gamma' + 1 <= 5 d \/ gamma'$, so $2 e s \/ d < 10 e \/ gamma'$. Substituting and using monotonicity in $gamma' >= gamma > 0$ yields $gamma \/ 2 <= gamma' \/ 2 <= lambda_mu (A) (10 e \/ gamma')^(d\/2) <= lambda_mu (A) (10 e \/ gamma)^(d\/2)$. #h(1fr) $square$
 
 == Why Theorem 2 is restricted to product distributions
 
@@ -268,19 +270,23 @@ In Step 4 of Theorem 2, exchangeability bounds the per-row error $PP_(j tilde mu
 
 *Proof of Corollary 2.* Let $H in {-1, 1}^(N times N)$ ($N = 2^m$) be any Hadamard matrix ($H^T H = N I_N$), and let $mu = unif([N] times [N])$. Then $mu = mu_X times mu_Y$ is a product distribution with $norm(H)_"op" = sqrt(N)$, so
 $ lambda_mu (H) = N dot 1 / N^2 norm(H)_"op" = N^(-1\/2) = 2^(-m\/2). $
-For any rank-$<= d$ matrix $B$ achieving $PP_mu [sgn(B_(i, j)) = H_(i, j)] >= (1 + gamma)\/2$ ($gamma in (0, 1]$), Theorem 2 gives $gamma \/ 2 <= 2^(-m\/2) (10 e \/ gamma)^(d\/2)$. Taking $log_2$ of both sides and multiplying by $2$ yields
-$ d log_2 ((10 e) / gamma) >= m - 2 log_2 (2 / gamma) ==> d >= (m - 2 log_2 (2\/gamma)) / (log_2 (10 e \/ gamma)). $
+For any rank-$<= d$ matrix $B$ ($d >= 1$) achieving $PP_mu [sgn(B_(i, j)) = H_(i, j)] >= (1 + gamma)\/2$ ($gamma in (0, 1]$), let $gamma' := 2 PP_mu [sgn(B_(i, j)) = H_(i, j)] - 1 >= gamma$. By Theorem 2 and monotonicity in $gamma' >= gamma$, we have $gamma \/ 2 <= gamma' \/ 2 <= 2^(-m\/2) (10 e \/ gamma')^(d\/2) <= 2^(-m\/2) (10 e \/ gamma)^(d\/2)$. Taking $log_2$ of both sides and multiplying by $2$ yields
+$ d log_2 ((10 e) / gamma) >= m - 2 log_2 (2 / gamma) ==> d >= max{1, (m - 2 log_2 (2\/gamma)) / (log_2 (10 e \/ gamma))}. $
+To see that this is $Omega(m \/ (1 + log(1\/gamma)))$ for *all* $gamma in (0, 1]$, split at $log_2 (1\/gamma) = m\/4$:
+- If $log_2 (1\/gamma) <= m\/4$ and $m >= 8$, then $m - 2 log_2 (2\/gamma) = m - 2 - 2 log_2 (1\/gamma) >= m\/2 - 2 >= m\/4$, while $log_2 (10 e \/ gamma) = log_2 (10 e) + log_2 (1\/gamma) <= 5(1 + log_2 (1\/gamma))$, so $d >= m \/ (20(1 + log_2 (1\/gamma)))$. (For $m < 8$, $d >= 1 > m \/ (8(1 + log_2 (1\/gamma)))$.)
+- If $log_2 (1\/gamma) > m\/4$, then $m \/ (1 + log_2 (1\/gamma)) < 4$, so $d >= 1 > (1\/4) dot m \/ (1 + log_2 (1\/gamma))$.
+
 Inspecting the advantage regimes:
 - *Constant advantage $gamma = Theta(1)$:* $d = Omega(m)$ (linear in $m$, with no $log m$ factor), matching BHKR26's VC-dimension bound for Sylvester $H_m$ while holding for *every* Hadamard matrix and even *average-case* approximation.
-- *Inverse-polynomial advantage $gamma = 1 \/ op("poly")(m)$:* $d = Omega(m \/ log m)$, exponentially improving BHKR26's $Omega(gamma^2 m \/ log(1\/gamma))$ bound (which becomes $O(1)$ at $gamma = O(1\/sqrt(m))$).
+- *Inverse-polynomial advantage $gamma = 1 \/ op("poly")(m)$:* $d = Omega(m \/ log m)$, achieving a polynomial gain in $m$ over BHKR26's $Omega(gamma^2 m \/ log(1\/gamma))$ bound (which becomes $O(1)$ at $gamma = O(1\/sqrt(m))$).
 - *Exponentially small advantage $gamma = 2^(-delta m)$ with constant $delta in (0, 1\/2)$:* $d >= ((1 - 2 delta) m - 2) \/ (delta m + log_2 (10 e)) = Omega((1 - 2 delta) \/ delta)$ (in particular $Omega(1\/delta)$ for $delta in (0, 1\/4]$).
-- *Extreme endpoint $gamma = Theta(2^(-m\/2))$:* whenever $gamma > 2^(-m\/2)$, the $d = 1$ base case of Theorem 1 already rules out $d = 1$ (giving $d >= 2$), while Theorem 2 remains strictly positive down to $gamma > 2 dot 2^(-m\/2)$ and gives $Omega(1)$ at the extreme endpoint $gamma = Theta(2^(-m\/2))$. #h(1fr) $square$
+- *Extreme endpoint $gamma = Theta(2^(-m\/2))$:* whenever $gamma > lambda_mu (H) = 2^(-m\/2)$, the $d = 1$ base case of Theorem 1 gives $d >= 2$, while Theorem 2 remains strictly positive down to $gamma > 2 dot 2^(-m\/2)$ and gives $Omega(1)$ at the extreme endpoint $gamma = Theta(2^(-m\/2))$. #h(1fr) $square$
 
 = Discussion: the rectangle-partition barrier
 
-Both Theorem 1 (geometric cutting) and Theorem 2 (min-norm sample compression) approximate a rank-$<= d$ sign matrix (up to error $epsilon$) by a structured sign matrix with at most $T$ row-classes (or $T$ monochromatic rectangles), and then apply weighted spectral discrepancy to bound the correlation by $lambda_mu (A) sqrt(T)$. For $N times N$ Hadamard matrices ($N = 2^m$), Lindsey's lemma (i.e., $lambda_mu (H) = 2^(-m\/2)$) requires $T = Omega(2^m)$ to achieve constant correlation. On the other hand, an arrangement of $r$ hyperplanes in $RR^(d - 1)$ has $Theta(r^(d - 1))$ cells, so any decomposition of a rank-$d$ sign matrix into $T$ monochromatic rectangles up to error $epsilon$ satisfies $T = Omega((1\/epsilon)^d)$ in the worst case—capping all rectangle-partition and row-compression lower bounds for $signrk_epsilon (H_m)$ at $d = O(m)$.
+Both Theorem 1 (geometric cutting) and Theorem 2 (min-norm sample compression) approximate a rank-$<= d$ sign matrix (up to error $epsilon$) by a structured sign matrix with at most $T$ row-classes (or $T$ monochromatic rectangles), and then apply weighted spectral discrepancy to bound the correlation by $lambda_mu (A) sqrt(T)$. For $N times N$ Hadamard matrices ($N = 2^m$), Lindsey's lemma (i.e., $lambda_mu (H) = 2^(-m\/2)$) requires $T = Omega(2^m)$ to achieve constant correlation. On the other hand, an arrangement of $r$ hyperplanes in $RR^(d - 1)$ has $Theta(r^(d - 1))$ cells, so any decomposition of a rank-$d$ sign matrix into $T$ monochromatic rectangles up to error $epsilon$ satisfies $T = Omega((1\/epsilon)^d)$ in the worst case—capping all rectangle-partition and row-compression lower bounds for $psignrk_epsilon (H_m)$ (and $signrk_epsilon (H_m)$) at $d = O(m)$.
 
-Closing the gap between $Omega(m)$ and Alman–Williams's $m^(O(sqrt(m) log(1\/epsilon)))$ upper bound \[3\] for $signrk_epsilon (H_m)$—or even for the real probabilistic rank $op("prank")_epsilon (H_m)$—therefore requires a genuinely non-rectangle-partition invariant of low-rank sign matrices.
+Closing the gap between $Omega(m)$ and Alman–Williams's $m^(O(sqrt(m) log(1\/epsilon)))$ upper bound \[3\] for $psignrk_epsilon (H_m)$ or $signrk_epsilon (H_m)$—or even for the real probabilistic rank $op("prank")_epsilon (H_m)$—therefore requires a genuinely non-rectangle-partition invariant of low-rank sign matrices.
 
 = References
 
@@ -288,7 +294,7 @@ Closing the gap between $Omega(m)$ and Alman–Williams's $m^(O(sqrt(m) log(1\/e
 #set par(leading: 0.42em)
 
 \[1\] B. Chornomaz, S. Moran, and T. Waknine. _Approximate sign-rank and reductions to stochastic convex optimization._ Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC), 2025. \
-\[2\] P. Bindua, H. Hatami, S. Karimi, and R. Robere. _Lower bounds on approximate sign-rank._ Preprint, `arXiv:2605.01038`, May 2026. \
+\[2\] P. Bindua, H. Hatami, S. Karimi, and R. Robere. _Lower bounds on approximate sign-rank._ Preprint, `arXiv:2605.01038v2`, May 2026. \
 \[3\] J. Alman and R. Williams. _Probabilistic rank and matrix rigidity._ Proceedings of the 49th Annual ACM Symposium on Theory of Computing (STOC), 2017, pp. 641–652. \
 \[4\] J. Forster. _A linear lower bound on the unbounded error probabilistic communication complexity._ Journal of Computer and System Sciences 65(4), 2002, pp. 612–625. \
 \[5\] R. Seidel. _Backwards analysis of randomized geometric algorithms._ In _New Trends in Discrete and Computational Geometry_, Algorithms and Combinatorics, vol. 10, Springer, 1993, pp. 37–67. \
