@@ -75,6 +75,6 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "SlotSeed", "SlotSecond", "SlotRadius", "SlotScale", "SlotShape", "SlotBudget",
   "SlotFine", "SlotPrecision", "SlotEmbed", "SlotApprox", "SlotHalf", "SlotIteration", "SlotWidth",
   "SlotWindow", "SharedPool", "SharedPoolGeneral", "FilterLower", "ProductLawConverse",
-  "ProductLawForward", "TailFilters", "ShiftComparison", "FractionalPacking", "CachedWiring", "CachedAddresses", "CachedConsumer", "StageSynthesis", "IndexConversion", "FlatBank", "FlatWrites", "FlatReads", "DecoderPosition", "DecoderStaging", "DecoderLayout", "DecoderPacking", "DecoderParser", "ReverseDecode", "WriterCharge", "SequentialBank",
+  "ProductLawForward", "TailFilters", "ShiftComparison", "FractionalPacking", "CachedWiring", "CachedAddresses", "CachedConsumer", "StageSynthesis", "IndexConversion", "FlatBank", "FlatWrites", "FlatReads", "DecoderPosition", "DecoderStaging", "DecoderLayout", "DecoderPacking", "DecoderParser", "ReverseDecode", "WriterCharge", "SequentialBank", "SequentialArithmetic",
   "SingletonMarkov", "PackingCoordinate", "PackingCopies", "PackingExperiment", "PackingSupport", "PackingOptimum"]
 leanOptions = { warningAsError = true }
