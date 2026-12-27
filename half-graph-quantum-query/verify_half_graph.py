@@ -14,6 +14,9 @@ Verifies:
 5. Unified left-swap rectangular adversary W_tilde on all injections I_{n,m} for
    (n, m) in {(2, 4), (2, 5), (3, 4), (3, 5)}: exact mean row sum formula
    (1 - (m-n)(m-n-1)/(m(m-1))) * (m*H_{m-1} - (m-1)) and max_{i,j} ||W_tilde o D_{i,j}||_op < pi.
+6. Regular circular-weight rectangular adversary W_hat on I_{n,m} for
+   (n, m) in {(2, 4), (2, 5), (3, 4), (3, 5)}: exact constant row sum 2*n*H_{m-1}
+   and max_{i,j} ||W_hat o D_{i,j}||_op < 4*pi.
 """
 
 import itertools
@@ -256,12 +259,60 @@ def verify_left_swap_rectangular_adversary():
         )
 
 
+def verify_regular_circular_rectangular_adversary():
+    print("\n=== [6] Regular Circular-Weight Rectangular Adversary W_hat on I_{n,m} ===")
+    for n, m in [(2, 4), (2, 5), (3, 4), (3, 5)]:
+        injs = list(itertools.permutations(range(1, m + 1), n))
+        idx = {tau: k for k, tau in enumerate(injs)}
+        N = len(injs)
+
+        Wh = np.zeros((N, N), dtype=float)
+        for k, tau in enumerate(injs):
+            for u in tau:
+                for v in range(1, m + 1):
+                    if v == u:
+                        continue
+                    sig = tuple(v if x == u else (u if x == v else x) for x in tau)
+                    l = idx[sig]
+                    d = abs(u - v)
+                    Wh[k, l] += (1.0 / d) + (1.0 / (m - d))
+
+        assert np.allclose(Wh, Wh.T, atol=1e-14), f"W_hat not symmetric for ({n},{m})"
+        assert np.allclose(np.diag(Wh), 0.0), f"W_hat diagonal nonzero for ({n},{m})"
+
+        row_sums = Wh.sum(axis=1)
+        H_mm1 = sum(1.0 / d for d in range(1, m))
+        expected_row = 2.0 * n * H_mm1
+        assert np.allclose(row_sums, expected_row, atol=1e-12), (
+            f"W_hat not regular for ({n},{m}): min={row_sums.min()}, max={row_sums.max()}, expected={expected_row}"
+        )
+
+        max_wd_norm = 0.0
+        for i in range(1, m + 1):
+            for j in range(n):
+                bits = np.array([1 if i >= tau[j] else 0 for tau in injs], dtype=int)
+                D_ij = (bits[:, None] != bits[None, :]).astype(float)
+                WD = Wh * D_ij
+                if i == m:
+                    assert np.all(WD == 0.0)
+                    continue
+                wd_norm = np.linalg.norm(WD, 2)
+                max_wd_norm = max(max_wd_norm, wd_norm)
+
+        assert max_wd_norm < 4.0 * math.pi, f"W_hat norm >= 4*pi for ({n},{m}): {max_wd_norm}"
+        print(
+            f"  (n={n}, m={m}, |I|={N:2d}): exact_row={expected_row:7.4f}, "
+            f"max||W_hat o D_ij||_op={max_wd_norm:.6f} < 4*pi={4*math.pi:.6f}  PASS"
+        )
+
+
 def main():
     verify_square_adversary()
     verify_midpoint_convexity()
     verify_harmonic_bound()
     verify_unitary_bitflip_simulation()
     verify_left_swap_rectangular_adversary()
+    verify_regular_circular_rectangular_adversary()
     print("\nALL VERIFICATION CHECKS PASSED.")
 
 
