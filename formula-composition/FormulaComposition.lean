@@ -3,3 +3,6 @@ module
 public import FormulaComposition.ClusterDecomp
 public import FormulaComposition.ConjunctionAndCorrelation
 public import FormulaComposition.CorankAndRankDensity
+public import FormulaComposition.Periodic
+public import FormulaComposition.DualKernel
+public import FormulaComposition.NearCubic
