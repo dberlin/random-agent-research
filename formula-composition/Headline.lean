@@ -76,6 +76,14 @@ public import FormulaComposition
 #print axioms FormulaComposition.Count.theorem8_ge_five
 #check FormulaComposition.Count.theorem8_noisy
 #print axioms FormulaComposition.Count.theorem8_noisy
+#check FormulaComposition.Count.theorem8_two
+#print axioms FormulaComposition.Count.theorem8_two
+#check FormulaComposition.Count.lemma91_noisy
+#print axioms FormulaComposition.Count.lemma91_noisy
+#check FormulaComposition.Count.theorem8_three
+#print axioms FormulaComposition.Count.theorem8_three
+#check FormulaComposition.Entropy.lemma92
+#print axioms FormulaComposition.Entropy.lemma92
 #check FormulaComposition.Count.theorem8_ge_four
 #print axioms FormulaComposition.Count.theorem8_ge_four
 #check FormulaComposition.Count.theorem8_poor
