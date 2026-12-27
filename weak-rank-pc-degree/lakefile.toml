@@ -1,0 +1,13 @@
+name = "weakRank"
+version = "0.1.0"
+defaultTargets = ["WeakRank"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "WeakRank"
+roots = ["WCalculus", "WConsequences", "WDegree", "WDescent", "WDrop", "WFiltered", "WFischer", "WGramInject", "WGramLap", "WInverse", "WLower", "WProjection", "WRank", "WRigid", "WStatic", "WStaticLower", "WTransport", "WTwo", "WUpper", "WUpperReduction", "Headline"]
+leanOptions = { warningAsError = true }
