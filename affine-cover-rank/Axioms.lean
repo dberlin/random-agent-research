@@ -45,6 +45,36 @@ import QuotientBits
 import PacketGap
 import ResidualOverlap
 import WeightedPower
+import Damping
+import RenyiPullback
+import RenyiNorms
+import RenyiEntropy
+import RenyiPacket
+import DimPolynomial
+import DimLayer
+import DimCoset
+import DimGreedy
+import DimTen
+import DimEleven
+import DimLocal
+import DimTwelve
+import RowCode
+import PeelTail
+import Padding
+import PaddingEntropy
+import PaddingClass
+import ListAux
+import ListCore
+import ListLaw
+import ListResample
+import ListNowhere
+import EntGenBasic
+import EntGenFiber
+import EntGenSlice
+import EntGenDeficit
+import EntGenCount
+import EntGenSteps
+import EntropyGeneral
 
 /-! Axiom report for the main theorems: each should use only `propext`, `Classical.choice` and
 `Quot.sound`. -/
@@ -364,3 +394,127 @@ open AffineCoverRank
 #print axioms Flats.parity_fibers
 #print axioms Flats.power_price
 #print axioms Flats.weighted_power
+
+
+-- Added in the completion session (Theorems 10-13, Proposition 1, Proposition 2,
+-- the peeling tail, the nowhere-zero clause of Theorem 5).
+#check @AffineCoverRank.Damping.exists_damping
+#print axioms AffineCoverRank.Damping.exists_damping
+#check @AffineCoverRank.Damping.csum_damp_le
+#print axioms AffineCoverRank.Damping.csum_damp_le
+#check @AffineCoverRank.Damping.abs_damp_le
+#print axioms AffineCoverRank.Damping.abs_damp_le
+#check @AffineCoverRank.Renyi.V_pull_le
+#print axioms AffineCoverRank.Renyi.V_pull_le
+#check @AffineCoverRank.Renyi.V_pullback_sq_le
+#print axioms AffineCoverRank.Renyi.V_pullback_sq_le
+#check @AffineCoverRank.Renyi.shannon_le_renyi
+#print axioms AffineCoverRank.Renyi.shannon_le_renyi
+#check @AffineCoverRank.Renyi.renyi_affine_pullbacks
+#print axioms AffineCoverRank.Renyi.renyi_affine_pullbacks
+#check @AffineCoverRank.Renyi.renyi_packet
+#print axioms AffineCoverRank.Renyi.renyi_packet
+#check @AffineCoverRank.Dim.affine_subst
+#print axioms AffineCoverRank.Dim.affine_subst
+#check @AffineCoverRank.Dim.layer_one
+#print axioms AffineCoverRank.Dim.layer_one
+#check @AffineCoverRank.Dim.layer_two
+#print axioms AffineCoverRank.Dim.layer_two
+#check @AffineCoverRank.Dim.transfer
+#print axioms AffineCoverRank.Dim.transfer
+#check @AffineCoverRank.Dim.minority
+#print axioms AffineCoverRank.Dim.minority
+#check @AffineCoverRank.Dim.level_one_coset
+#print axioms AffineCoverRank.Dim.level_one_coset
+#check @AffineCoverRank.Dim.fourth_moment
+#print axioms AffineCoverRank.Dim.fourth_moment
+#check @AffineCoverRank.Dim.light_squares
+#print axioms AffineCoverRank.Dim.light_squares
+#check @AffineCoverRank.Dim.greedy_dual
+#print axioms AffineCoverRank.Dim.greedy_dual
+#check @AffineCoverRank.Dim.enumerate
+#print axioms AffineCoverRank.Dim.enumerate
+#check @AffineCoverRank.Dim.light_family
+#print axioms AffineCoverRank.Dim.light_family
+#check @AffineCoverRank.Dim.determined
+#print axioms AffineCoverRank.Dim.determined
+#check @AffineCoverRank.Dim.theorem_ten
+#print axioms AffineCoverRank.Dim.theorem_ten
+#check @AffineCoverRank.Dim.theorem_eleven
+#print axioms AffineCoverRank.Dim.theorem_eleven
+#check @AffineCoverRank.Dim.local_first
+#print axioms AffineCoverRank.Dim.local_first
+#check @AffineCoverRank.Dim.light_sum
+#print axioms AffineCoverRank.Dim.light_sum
+#check @AffineCoverRank.Dim.dim_first
+#print axioms AffineCoverRank.Dim.dim_first
+#check @AffineCoverRank.Dim.dim_second
+#print axioms AffineCoverRank.Dim.dim_second
+#check @AffineCoverRank.Dim.dim_uniform
+#print axioms AffineCoverRank.Dim.dim_uniform
+#check @AffineCoverRank.Dim.dim_headline
+#print axioms AffineCoverRank.Dim.dim_headline
+#check @AffineCoverRank.Dim.sparsity_headline
+#print axioms AffineCoverRank.Dim.sparsity_headline
+#check @AffineCoverRank.Dim.theorem_twelve
+#print axioms AffineCoverRank.Dim.theorem_twelve
+#check @AffineCoverRank.Dim.twelve_hypotheses_satisfiable
+#print axioms AffineCoverRank.Dim.twelve_hypotheses_satisfiable
+#check @AffineCoverRank.RowCode.shifts
+#print axioms AffineCoverRank.RowCode.shifts
+#check @AffineCoverRank.RowCode.column_basis
+#print axioms AffineCoverRank.RowCode.column_basis
+#check @AffineCoverRank.RowCode.encoding_rows
+#print axioms AffineCoverRank.RowCode.encoding_rows
+#check @AffineCoverRank.Peeling.peel_tail
+#print axioms AffineCoverRank.Peeling.peel_tail
+#check @AffineCoverRank.Peeling.peel_tail_rearranged
+#print axioms AffineCoverRank.Peeling.peel_tail_rearranged
+#check @AffineCoverRank.Peeling.width_tail
+#print axioms AffineCoverRank.Peeling.width_tail
+#check @AffineCoverRank.Peeling.width_tail_rearranged
+#print axioms AffineCoverRank.Peeling.width_tail_rearranged
+#check @AffineCoverRank.Peeling.coverage_one
+#print axioms AffineCoverRank.Peeling.coverage_one
+#check @AffineCoverRank.Peeling.width_zero
+#print axioms AffineCoverRank.Peeling.width_zero
+#check @AffineCoverRank.Padding.pad_pieces
+#print axioms AffineCoverRank.Padding.pad_pieces
+#check @AffineCoverRank.Padding.pad_codim
+#print axioms AffineCoverRank.Padding.pad_codim
+#check @AffineCoverRank.Padding.pad_floor
+#print axioms AffineCoverRank.Padding.pad_floor
+#check @AffineCoverRank.Padding.pad_rank
+#print axioms AffineCoverRank.Padding.pad_rank
+#check @AffineCoverRank.Padding.sp_padInd
+#print axioms AffineCoverRank.Padding.sp_padInd
+#check @AffineCoverRank.Padding.sp_padLabel
+#print axioms AffineCoverRank.Padding.sp_padLabel
+#check @AffineCoverRank.Padding.pad_density
+#print axioms AffineCoverRank.Padding.pad_density
+#check @AffineCoverRank.Padding.pad_entropy
+#print axioms AffineCoverRank.Padding.pad_entropy
+#check @AffineCoverRank.Padding.padding_consequence
+#print axioms AffineCoverRank.Padding.padding_consequence
+#check @AffineCoverRank.Padding.padding_fixed_pieces
+#print axioms AffineCoverRank.Padding.padding_fixed_pieces
+#check @AffineCoverRank.Padding.padding_polynomial_pieces
+#print axioms AffineCoverRank.Padding.padding_polynomial_pieces
+#check @AffineCoverRank.Flats.intersection
+#print axioms AffineCoverRank.Flats.intersection
+#check @AffineCoverRank.Flats.resample
+#print axioms AffineCoverRank.Flats.resample
+#check @AffineCoverRank.Flats.list_bound_nowhere
+#print axioms AffineCoverRank.Flats.list_bound_nowhere
+#check @AffineCoverRank.Flats.energy_rank
+#print axioms AffineCoverRank.Flats.energy_rank
+#check @AffineCoverRank.Flats.heavy_list
+#print axioms AffineCoverRank.Flats.heavy_list
+#check @AffineCoverRank.Flats.entropy_slices
+#print axioms AffineCoverRank.Flats.entropy_slices
+#check @AffineCoverRank.Flats.diverge_sum
+#print axioms AffineCoverRank.Flats.diverge_sum
+#check @AffineCoverRank.Flats.entropy_general
+#print axioms AffineCoverRank.Flats.entropy_general
+#check @AffineCoverRank.Flats.entropy_general_hypotheses
+#print axioms AffineCoverRank.Flats.entropy_general_hypotheses

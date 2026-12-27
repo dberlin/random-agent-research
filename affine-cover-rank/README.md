@@ -120,6 +120,20 @@ set `Y ⊆ G` arbitrary, `r` = real rank of `(f(x+y))_{x∈X, y∈Y}`, and a fix
   `sp(1_D) = 2^b sp(1_{f=−1})`, density `≤ 2^{−b}` and `H(p') ≤ h(4μ) + 4μ log k'`. So a power bound
   for labels with few `−1` values and bounded spectral entropy would give one (with doubled exponent)
   for all labels.
+- **Proposition 1 (general entropy form).** For a sign label, all `λ, T > 0`, `β = |Y|/N`,
+  `A = log(1/β)`: `H(p) ≤ 2A/λ + 4βL/(3Tδ) + 5Tλw₀L + w₀ + log(16rL/δ) + 2`.
+- **Theorems 10 and 11 (dimension without pieces).** For arbitrary `X, Y` with the floor and
+  `μ = f̂(0)`: `dim span S ≤ 4D√(r(1−|μ|))/δ` for `f = (−1)^P`, `deg P ≤ D`; and
+  `dim span S ≤ 3·96^{1/3} (r/δ²)(1−μ²)^{1/3}` for every sign.
+- **Theorem 12 (Walsh dimension for signs).** With `A = r/δ²` and `m = dim span S`:
+  `m = O(min(√(A/δ) log²(2A), δA log(2A))) = O(A^{2/3} log^{5/3}(2A))`; for fixed `δ` the support
+  has size `2^{O_δ(√r log²(2r))}`. Lean proves this with explicit constants:
+  `m ≤ 4096 √(A/δ) log²(2A)`, `m ≤ 27 δA log(2A)`, `m ≤ 768 A^{2/3} log^{5/3}(2A)`,
+  `m ≤ 16384 δ^{−3/2}(1+log(1/δ))² √r log²(2r)` and `k ≤ 2^{(last bound)}`.
+- **Theorem 13 (Rényi entropy after affine substitutions).** For `g = Σ_{i≤l} c_i f(A_i z + b_i)`
+  nonzero (arbitrary real `f`, linear `A_i`), `H(p_g) ≤ H_q(p_g) ≤ log(lr) + O(l/√δ)` with
+  `q = 1/(1+√β/32)`, `β = min(δ,1/2)`; Lean proves the constant `512`. Conditioning on a frequency
+  packet of codimension `j` gives `log r + j + 512·2^j/√δ`.
 
 Scope: these are comparisons of sparsity and rank for restricted XOR tables. They are not a
 log-rank bound for general XOR functions or matrices; the communication statements need high
@@ -164,13 +178,21 @@ Corollary 3, including the dimension bound and both communication inequalities.
 polynomial-piece consequence (`Flats.count_rank`, `Flats.single_log`,
 `Flats.polynomial_pieces`). They start from the restricted table and use the
 small-floor bound rather than the earlier operator argument. `Flats.list_bound`
-proves both inequalities of Theorem 5 with `P = 10 + log(M/γ) + w`. The
-nowhere-zero improvement omitting `w` from `P` remains on paper.
+proves both inequalities of Theorem 5 with `P = 10 + log(M/γ) + w`.
+`Flats.list_bound_nowhere` (`ListNowhere.lean`) proves the nowhere-zero clause,
+`P = 10 + log(M/γ)`, by the list argument of Section 8: auxiliary tests and Lemma 18
+(`ListAux.lean`), Lemma 20 (`Flats.intersection`, `ListCore.lean`), finitely supported laws
+(`ListLaw.lean`), Lemma 21 (`Flats.resample`, `ListResample.lean`), the iteration and the
+terminal count. Slices are affine pullbacks; the test law is assumed nonnegative with total
+mass at most one (in the paper it is a probability distribution).
 
 `Peeling.greedy_peeling` in `Peeling.lean` gives the residual squared energy and
 removed sparsity bounds at every step. `Peeling.mask_entropy` and `Peeling.width_entropy`
 in `MaskEntropy.lean` prove the Shannon bounds by first appearance and Gibbs' inequality,
-including `γ = 1`. The rearrangement and Rényi comparison remain on paper.
+including `γ = 1`. `PeelTail.lean` proves the tail in decreasing-rearrangement form
+(`Peeling.peel_tail_rearranged`, `Peeling.width_tail_rearranged`) and the closing remarks
+(`coverage_one`, `width_zero`); the Rényi comparison is not formalized (the Shannon bound,
+which is the stated result, is).
 `Incidence.identity` and `Incidence.rigidity` in `Incidence.lean` prove the spectral
 incidence identity and equality case without a width or independence hypothesis.
 
@@ -212,9 +234,16 @@ incidence identity and equality case without a width or independence hypothesis.
 | Lemma 24 | Tail inequality in full: Walsh transform of a correlation, operator norm of the XOR matrix, Frobenius count, rank subadditivity, `δ Σ_{u∉T} f̂² ≤ m (rank + \|T\|)`. | `walsh_conv`, `conv_energy_le`, `sum_table_eq`, `rank_add_le'`, `tail_rank` | `SpectralTail.lean` |
 | Theorem 9, Corollary 5 | Tail decay `T(t) ≤ (r/(r+t))^δ` from `δT(t) ≤ (r+t)p_t`; Gibbs; shells; entropy from tails; `μ_δ − 1 + log(e(μ_δ+1)) ≤ 3/δ + 2`; corollary arithmetic. | `tail_decay`, `gibbs`, `shell_count`, `shell_fiber_card`, `entropy_of_tails`, `ent_const`, `entropy_of_tail_ineq`, `ent_power`, `ent_comm` | `SpectralTail.lean` |
 | Theorem 9, Corollary 5(a) | Both entropy bounds and the support power bound for the normalized Walsh law of the original nonzero label, with the actual table rank and floor. | `spectral_entropy_rank`, `spectral_support_power` | `Spectrum.lean` |
+| Proposition 1 | The general entropy form (entgen) in full: Lemma 22 (`energy_rank`), Lemma 23 (`heavy_list`), slices, chain rule and mixture inequality (`entropy_slices`), divergence identity (`diverge_sum`), Steps 1–4. | `Flats.entropy_general` | `EntGen*.lean`, `EntropyGeneral.lean` |
+| Proposition 2 | Padded pieces and floor, rank `≤ (r+1)2^b`, spectrum, density, entropy, and the consequence (fixed `s` and `s ≤ C L^B`). | `Padding.pad_pieces`, `pad_floor`, `pad_rank`, `sp_padInd`, `pad_density`, `pad_entropy`, `padding_consequence`, `padding_polynomial_pieces` | `Padding.lean`, `PaddingEntropy.lean`, `PaddingClass.lean` |
+| Theorem 10 | With the constant 4. | `Dim.theorem_ten` | `DimTen.lean` (framework `DimPolynomial`, `DimLayer`, `DimCoset`, `DimGreedy`) |
+| Theorem 11 | With the constant `3·96^{1/3}`. | `Dim.theorem_eleven` | `DimEleven.lean` |
+| Theorem 12 | Local first-level estimate, sum over cosets, bands; encoding rows; explicit constants `4096`, `27`, `768`, `16384`. | `Dim.local_first`, `Dim.light_sum`, `RowCode.encoding_rows`, `Dim.theorem_twelve` | `DimLocal.lean`, `DimTwelve.lean`, `RowCode.lean`, `Damping.lean` |
+| Theorem 13 and the packet | Constant `512`; packets of codimension `j`. | `Renyi.renyi_affine_pullbacks`, `Renyi.renyi_packet` | `RenyiPullback.lean`, `RenyiNorms.lean`, `RenyiEntropy.lean`, `RenyiPacket.lean` |
 
 `Axioms.lean` prints the axioms of the main theorems: all use only `propext`, `Classical.choice`
-and `Quot.sound` (two use only `propext` and `Quot.sound`); there is no `sorry`, no added axiom
+and `Quot.sound` (two use only `propext` and `Quot.sound`). `Headline.lean` prints the
+statement and the axioms of every numbered result; there is no `sorry`, no added axiom
 and no `native_decide`.
 
 For Theorem 5′ the Lean proof peels off the last slope first, subtracting that slope times
@@ -239,27 +268,14 @@ weighted interpolation argument lifts one term at a time, accounting for the sig
 of the affine restrictions. No independent-block or probability hypothesis is used
 in the cover theorem or its XOR application.
 
-Not formalized: the alternative owner-pruning proof of Theorem 2;
-the triangular-minor proof of Lemma 11 (the energy argument is proved instead);
-the operator construction of Lemma 5 and the frequency counts of its outputs;
+Not formalized (none of these is needed for a numbered theorem): the alternative owner-pruning
+proof of Theorem 2; the triangular-minor proof of Lemma 11 (the energy argument is proved
+instead); the operator construction of Lemma 5 and the frequency counts of its outputs;
 Lemma 6 and the alternative stage proof of Theorem 7; the alternative owner-based derivation of
-Theorems 1–2; the probabilistic part of Lemma 10;
-the general entropy identities and mixture inequality (the gain used here is proved directly);
-the alternative weighted-power argument leading to `strong_absorb`;
-the general Sort
-composition sparsity. For Theorems 5 and 6: the slice and list calculus (Lemma 18), the
-product decomposition of a fiber and the assembly of Lemma 20 from `completion`,
-`vanish_of_sparse` and `intersection_arith`; the probabilistic content of Lemma 21 (slice choice,
-the capture inequality, uniformity of answers, independence, conditioning) beyond its finite
-constants; the iteration and the count `|S + U| ≤ 2^a 2^d` in Theorem 5; the gap and product
-bounds in Theorem 6. For Theorem 8:
-the factorization of Lemma 22 through the character matrix of `H'`, the orthogonality and fiber
-constancy of the class components, and its equality case (only the rank step is formalized); the
-entropy grouping in Lemma 23; the slice spectra and `E_e p_e = p mod W`; the chain rule and
-mixture inequality of entropy; the maximization over `W` and the divergence identity; the
-identification of the slice tables and the classification of representations (only the counting
-is formalized); the alternative piece-count argument for Corollary 4(b);
-all of Proposition 2.
+Theorems 1–2; the probabilistic part of Lemma 10; the alternative weighted-power argument
+leading to `strong_absorb`; the general Sort composition sparsity; the Rényi comparison in the
+greedy-peeling proposition; the inner-product example showing that residual overlap need not be
+small; the equality case of Lemma 22; the alternative piece-count argument for Corollary 4(b).
 These proofs are given in full in the paper.
 
 ## Building
