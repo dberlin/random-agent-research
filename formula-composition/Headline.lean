@@ -104,6 +104,26 @@ public import FormulaComposition
 #check FormulaComposition.Count.theorem6_range
 #print axioms FormulaComposition.Count.theorem6_range
 #print axioms FormulaComposition.Count.broad_fits
+#print axioms FormulaComposition.Selector.match_bound
+#check FormulaComposition.Selector.theorem6_connectivity
+#print axioms FormulaComposition.Selector.theorem6_connectivity
+#print axioms FormulaComposition.Selector.Sound.bound
+#print axioms FormulaComposition.Selector.graph_cut
+#check FormulaComposition.Selector.theorem6_hypergraph
+#print axioms FormulaComposition.Selector.theorem6_hypergraph
+#print axioms FormulaComposition.Selector.hyper_faces
+#check FormulaComposition.Selector.theorem6_matching
+#print axioms FormulaComposition.Selector.theorem6_matching
+#check FormulaComposition.Selector.allOnes_essential
+#print axioms FormulaComposition.Selector.allOnes_essential
+#check FormulaComposition.Selector.zero_rows
+#print axioms FormulaComposition.Selector.zero_rows
+#check FormulaComposition.Selector.theorem6_and_row
+#print axioms FormulaComposition.Selector.theorem6_and_row
+#check FormulaComposition.Selector.theorem6_and_growing
+#print axioms FormulaComposition.Selector.theorem6_and_growing
+#print axioms FormulaComposition.Selector.sound_eventually
+#print axioms FormulaComposition.Selector.single_limit
 #print axioms FormulaComposition.Count.Good.structure_bound
 #print axioms FormulaComposition.Count.good_tail
 #print axioms FormulaComposition.BinaryChart.pinned_list

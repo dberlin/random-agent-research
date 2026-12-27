@@ -11,5 +11,8 @@ public import FormulaComposition.RandomOuter
 public import FormulaComposition.PoorGroups
 public import FormulaComposition.CountEight
 public import FormulaComposition.CountGrowing
+public import FormulaComposition.SelectorMatching
+public import FormulaComposition.SelectorHypergraph
+public import FormulaComposition.SelectorObstruction
 public import FormulaComposition.GrowingObstruction
 public import FormulaComposition.NearCubic
