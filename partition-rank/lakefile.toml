@@ -9,7 +9,13 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "PartitionRank"
-roots = ["PartitionRank", "PureSites", "PureLower", "PureWords"]
+roots = ["PartitionRank", "RankPivot", "RankGraph", "RankTwo", "RankSpecialize", "RankPencil",
+         "RankMixed", "RankCorrections", "RankRecover", "RankProbe", "RankAffine", "RankDiagonal", "RankContract", "RankDescent",
+         "RankMarks", "RankMinors", "RankCoins", "RankDetect", "RankExponent", "RankFirst", "RankCenter",
+         "RankReturn", "RankPrepare", "RankParam", "RankEdge", "RankThin", "RankKernel", "RankProfile",
+         "RankInterpolate", "RankAdjust", "RankSystem", "RankSparse", "RankFrame", "RankChart",
+         "PureSites", "PureLower", "PureWords",
+         "PureBorder", "PurePad", "Headline"]
 
 [leanOptions]
 warningAsError = true
