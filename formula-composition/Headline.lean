@@ -97,6 +97,13 @@ public import FormulaComposition
 #print axioms FormulaComposition.Count.clean_rate
 #check FormulaComposition.Count.Room.le_deltaMax
 #print axioms FormulaComposition.Count.Room.le_deltaMax
+#check FormulaComposition.Count.theorem5_growing
+#print axioms FormulaComposition.Count.theorem5_growing
+#check FormulaComposition.Count.theorem6_growing
+#print axioms FormulaComposition.Count.theorem6_growing
+#check FormulaComposition.Count.theorem6_range
+#print axioms FormulaComposition.Count.theorem6_range
+#print axioms FormulaComposition.Count.broad_fits
 #print axioms FormulaComposition.Count.Good.structure_bound
 #print axioms FormulaComposition.Count.good_tail
 #print axioms FormulaComposition.BinaryChart.pinned_list
