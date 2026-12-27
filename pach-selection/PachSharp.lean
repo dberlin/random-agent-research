@@ -29,10 +29,11 @@ private theorem retention_payment {f κ d H C B W P D R U : ℝ}
     _ = R * (8 * d ^ 2 * H * exp 1 * C * W) * P / B := by field_simp; ring
     _ ≤ D := (div_le_iff₀ hB).mpr (by rw [mul_comm D]; exact hcost)
 
-/-- The finite common-point guarantee, with the original laws and sharp residual. -/
-theorem eventually_guarantees : ∃ A : ℝ, 0 ≤ A ∧ ∀ᶠ k : ℕ in atTop,
-    Guarantees k (exp (-(A * ((k : ℝ) + 1) ^ (1 - (1 : ℝ) / 16000000000))) /
+/-- A uniform bound for all finite lists of bases, with arbitrary positive row laws. -/
+theorem eventually_weighted_rays : ∃ A : ℝ, 0 ≤ A ∧ ∀ᶠ k : ℕ in atTop,
+    WeightedRays k (exp (-(A * ((k : ℝ) + 1) ^ (1 - (1 : ℝ) / 16000000000))) /
       ((k.factorial : ℝ) * ballKappa (k+1))) := by
+  classical
   obtain ⟨A, hA, horder⟩ := cap_schedule
   refine ⟨A, hA, ?_⟩
   have hentropy := (tendsto_add_atTop_nat 1).eventually shiftEntropy_log_eventually_le
@@ -78,11 +79,9 @@ theorem eventually_guarantees : ∃ A : ℝ, 0 ≤ A ∧ ∀ᶠ k : ℕ in atTop
     rw [hcast]
     exact (hR i).trans (closedBall_subset_closedBall (div_le_div_of_nonneg_right
       (mul_le_of_le_one_left hL.le hb') (sqrt_nonneg _)))
-  apply guarantees_of_radial_selection hr
-  intro n hn X hu hdet hsum
-  let p := fun (_ : Fin (k+1)) (_ : Fin n) => (n : ℝ)⁻¹
-  have hp (i j) : 0 < p i j := inv_pos.mpr (by exact_mod_cast hn)
-  have hs (i) : ∑ j, p i j = 1 := by simp [p, hn.ne']
+  intro η _ _ p hp hs V hinv
+  apply radial_selection V p hp hs hinv
+  intro X hu hdet hsum
   obtain ⟨c⟩ := exists_cappedRows p X hp hs hdet (fun i j => (hu i j).le) hm he hC
   obtain ⟨N⟩ := c.normalized hk0 (show 0 ≤ x by exact le_trans (by norm_num) hx)
   have hdet' := N.det_lower hx hk0 (by rw [hcast]; exact hε) hu hsum
@@ -107,6 +106,22 @@ theorem eventually_guarantees : ∃ A : ℝ, 0 ≤ A ∧ ∀ᶠ k : ℕ in atTop
   choose s hsp hse using N.scale
   refine ⟨T, fun i => ?_, HasCommonRay.of_scale (a := s) hcommon hsp hse⟩
   exact (show r = 2*r/2 by ring).le.trans (hT i)
+
+/-- Arbitrary finite weighted classes, with neither a position nor a cardinality condition. -/
+theorem eventually_weighted_guarantees : ∃ A : ℝ, 0 ≤ A ∧ ∀ᶠ k : ℕ in atTop,
+    WeightedGuarantees k (exp (-(A * ((k : ℝ) + 1) ^ (1 - (1 : ℝ) / 16000000000))) /
+      ((k.factorial : ℝ) * ballKappa (k+1))) := by
+  obtain ⟨A, hA, h⟩ := eventually_weighted_rays
+  refine ⟨A, hA, h.mono fun k hk => hk.weighted ?_⟩
+  exact div_pos (exp_pos _) (mul_pos (by exact_mod_cast Nat.factorial_pos k)
+    (ballKappa_pos (Nat.succ_pos k)))
+
+/-- The finite common-point guarantee, with the original laws and sharp residual. -/
+theorem eventually_guarantees : ∃ A : ℝ, 0 ≤ A ∧ ∀ᶠ k : ℕ in atTop,
+    Guarantees k (exp (-(A * ((k : ℝ) + 1) ^ (1 - (1 : ℝ) / 16000000000))) /
+      ((k.factorial : ℝ) * ballKappa (k+1))) := by
+  obtain ⟨A, hA, h⟩ := eventually_weighted_guarantees
+  exact ⟨A, hA, h.mono fun _ hg => hg.guarantees⟩
 
 /-- The lower bound is on the supremum defined from actual finite sets. -/
 theorem selectionConstant_lower : ∃ A : ℝ, 0 ≤ A ∧ ∀ᶠ k : ℕ in atTop,

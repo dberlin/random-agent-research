@@ -36,6 +36,7 @@ roots = [
   "PachLightBasic", "PachLightEvent", "PachLightRadial", "PachLightShell",
   "PachLightSplit", "PachLightPayment", "PachLightTail", "PachLightTrim",
   "PachLightRay", "PachLight", "PachLightLaw", "PachSharp",
-  "PachSelection"
+  "PachBorelGrid", "PachBorelImage", "PachBorelHull", "PachBorelMass",
+  "PachBorel", "PachSelection"
 ]
 leanOptions = { warningAsError = true }

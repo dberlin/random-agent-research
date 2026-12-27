@@ -18,6 +18,7 @@ public import PachRate
 public import PachConstant
 public import PachUpper
 public import PachSharp
+public import PachBorel
 public import PachSurplus
 public import PachProject
 public import PachForcedRows

@@ -94,27 +94,31 @@ private theorem ray_compatible {T : ∀ i, Finset (η i)} {V : ∀ i, η i → F
   congr 1
   ring
 
-/-- A strict selection theorem on isotropic inputs gives the finite selection guarantee.
-The homogeneous perturbation uses no affine-general-position assumption on the colors. -/
-theorem guarantees_of_radial_selection {c : ℝ} (hc : 0 < c)
-    (h : ∀ n : ℕ, 0 < n → ∀ X : Fin (k+1) → Fin n → Fin (k+1) → ℝ,
-      (∀ i j, ‖WithLp.toLp 2 (X i j)‖ = 1) →
-      (∀ J : Fin (k+1) → Fin n, (Matrix.of fun i => X i (J i)).det ≠ 0) →
-      (∑ i, frameMoment (fun _ => (n : ℝ)⁻¹) (X i)) = 1 →
-      ∃ T : Fin (k+1) → Finset (Fin n),
-        (∀ i, c ≤ ∑ _j ∈ T i, (n : ℝ)⁻¹) ∧ HasCommonRay X T) : Guarantees k c := by
+/-- Weighted open-ray selection on indexed lists of possibly different lengths. -/
+def WeightedRays (k : ℕ) (c : ℝ) : Prop :=
+  ∀ (η : Fin (k+1) → Type) [∀ i, Fintype (η i)] [∀ i, Nonempty (η i)]
+    (P : ∀ i, η i → ℝ), (∀ i j, 0 < P i j) → (∀ i, ∑ j, P i j = 1) →
+    ∀ V : ∀ i, η i → Fin (k+1) → ℝ,
+      (∀ J : ∀ i, η i, (Matrix.of fun i => V i (J i)).det ≠ 0) →
+      ∃ T : ∀ i, Finset (η i), (∀ i, c ≤ ∑ j ∈ T i, P i j) ∧ HasCommonRay V T
+
+/-- Indexed colors may have repetitions. No independence of the lifted rows is required. -/
+def WeightedGuarantees (k : ℕ) (c : ℝ) : Prop :=
+  ∀ (η : Fin (k+1) → Type) [∀ i, Fintype (η i)] [∀ i, Nonempty (η i)]
+    (P : ∀ i, η i → ℝ), (∀ i j, 0 < P i j) → (∀ i, ∑ j, P i j = 1) →
+    ∀ x : ∀ i, η i → PachPoint k,
+      ∃ (T : ∀ i, Finset (η i)) (z : PachPoint k), (∀ i, c ≤ ∑ j ∈ T i, P i j) ∧
+        ∀ J : ∀ i, η i, (∀ i, J i ∈ T i) → z ∈ convexHull ℝ (Set.range fun i => x i (J i))
+
+/-- Simultaneous diagonal perturbation and compactness preserve the retained original mass. -/
+theorem WeightedRays.weighted {c : ℝ} (h : WeightedRays k c) (hc : 0 < c) :
+    WeightedGuarantees k c := by
   classical
-  intro n hn X hcard
-  let : NeZero n := ⟨hn.ne'⟩
-  have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
-  let e := fun i => (Finset.equivFinOfCardEq (hcard i)).symm
-  let x := fun (i : Fin (k+1)) (j : Fin n) => (e i j).val
-  let V : Fin (k+1) → Fin n → Fin (k+1) → ℝ :=
+  intro η _ _ P hp hs x
+  let V : ∀ i, η i → Fin (k+1) → ℝ :=
     fun i j => Fin.cons (1 : ℝ) (fun l : Fin k => x i j l)
   let Y := fun (t : ℝ) i j => V i j - t • (1 : Matrix (Fin (k+1)) (Fin (k+1)) ℝ) i
-  let P := fun (_ : Fin (k+1)) (_ : Fin n) => (n : ℝ)⁻¹
-  have hs (i) : ∑ j, P i j = 1 := by simp [P, hn'.ne']
-  let S := {T : Fin (k+1) → Finset (Fin n) | ∀ i, c * n ≤ ((T i).card : ℝ)}
+  let S := {T : ∀ i, Finset (η i) | ∀ i, c ≤ ∑ j ∈ T i, P i j}
   have hcl : IsClosed (⋃ T ∈ S, compatible T) := S.toFinite.isClosed_biUnion fun T _ => closed_compatible T
   have hlim : Tendsto Y (𝓝[≠] 0) (𝓝 V) := by
     have h0 : Y 0 = V := by funext i j; simp [Y]
@@ -123,15 +127,14 @@ theorem guarantees_of_radial_selection {c : ℝ} (hc : 0 < c)
   have hv : V ∈ ⋃ T ∈ S, compatible T := by
     refine hcl.mem_of_tendsto hlim ?_
     filter_upwards [eventually_rainbow_det V] with t ht
-    obtain ⟨T, hT, hr⟩ := radial_selection (Y t) P (c := c)
-      (fun _ _ => inv_pos.mpr hn') hs ht (h n hn)
-    refine Set.mem_iUnion₂.mpr ⟨T, fun i => ?_, ray_compatible hr⟩
-    apply (le_div_iff₀ hn').mp
-    simpa only [P, sum_const, nsmul_eq_mul, div_eq_mul_inv] using hT i
+    obtain ⟨T, hT, hr⟩ := h η P hp hs (Y t) ht
+    exact Set.mem_iUnion₂.mpr ⟨T, hT, ray_compatible hr⟩
   obtain ⟨T, hT, w, hw⟩ := Set.mem_iUnion₂.mp hv
   have hpos (i) : (T i).Nonempty := by
-    apply card_pos.mp
-    exact_mod_cast (mul_pos hc hn').trans_le (hT i)
+    by_contra hempty
+    have he := hT i
+    rw [Finset.not_nonempty_iff_eq_empty.mp hempty, sum_empty] at he
+    exact hc.not_ge he
   let J₀ := fun i => (⟨(hpos i).choose, (hpos i).choose_spec⟩ : ↥(T i))
   have height (J : ∀ i, ↥(T i)) : mix T V w J 0 = 1 := by
     simp only [mix, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, V, Fin.cons_zero, mul_one]
@@ -143,19 +146,35 @@ theorem guarantees_of_radial_selection {c : ℝ} (hc : 0 < c)
     ext l
     have ha := congrFun he l.succ
     simpa [mix, V, z, Finset.sum_apply] using ha
+  refine ⟨T, z J₀, hT, fun j hj => ?_⟩
+  let J := fun i => (⟨j i, hj i⟩ : ↥(T i))
+  rw [hz J]
+  apply (convex_convexHull ℝ _).sum_mem (fun i _ => (w J).property.1 i) (w J).property.2
+  exact fun i _ => subset_convexHull ℝ _ ⟨i, rfl⟩
+
+/-- Uniform weights recover the cardinality convention of the finite constant. -/
+theorem WeightedGuarantees.guarantees {c : ℝ} (h : WeightedGuarantees k c) : Guarantees k c := by
+  classical
+  intro n hn X hcard
+  let : NeZero n := ⟨hn.ne'⟩
+  have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
+  let e := fun i => (Finset.equivFinOfCardEq (hcard i)).symm
+  let x := fun (i : Fin (k+1)) (j : Fin n) => (e i j).val
+  let P := fun (_ : Fin (k+1)) (_ : Fin n) => (n : ℝ)⁻¹
+  have hs (i) : ∑ j, P i j = 1 := by simp [P, hn'.ne']
+  obtain ⟨T, z, hT, hz⟩ := h (fun _ => Fin n) P (fun _ _ => inv_pos.mpr hn') hs x
   have hi (i) : Function.Injective (x i) := fun _ _ he => (e i).injective (Subtype.ext he)
-  refine ⟨fun i => (T i).image (x i), z J₀, fun i => ⟨?_, ?_⟩, ?_⟩
+  refine ⟨fun i => (T i).image (x i), z, fun i => ⟨?_, ?_⟩, ?_⟩
   · intro y hy
     obtain ⟨j, _, rfl⟩ := mem_image.mp hy
     exact (e i j).property
   · rw [card_image_of_injective _ (hi i)]
-    exact hT i
+    apply (le_div_iff₀ hn').mp
+    simpa only [P, sum_const, nsmul_eq_mul, div_eq_mul_inv] using hT i
   · intro y hy
     choose j hj he using fun i => mem_image.mp (hy i)
-    let J := fun i => (⟨j i, hj i⟩ : ↥(T i))
-    rw [hz J]
-    apply (convex_convexHull ℝ (Set.range y)).sum_mem (fun i _ => (w J).property.1 i) (w J).property.2
-    exact fun i _ => subset_convexHull ℝ _ ⟨i, (he i).symm⟩
+    rw [← show (fun i => x i (j i)) = y from funext he]
+    exact hz j hj
 
 end PachSelection
 
