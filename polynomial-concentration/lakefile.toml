@@ -9,7 +9,29 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "PolynomialConcentration"
-roots = ["StablePack", "RadiusCascade", "JumpCharge", "JumpModal", "SpectralTransport", "SpectralThinning", "TernaryDerivative", "SignedPairing"]
+roots = ["AllJump", "AllJumpBlocks", "AllJumpExpansion", "AllJumpIntegral",
+         "AllJumpPairs", "AllJumpRetention", "AllJumpSample", "AllJumpSets",
+         "AllJumpTail", "AllJumpTransfer", "AllJumpTrigger", "Confidence",
+         "ConfidenceMoment", "ConfidenceScore", "JointSharp", "JointSharpBand",
+         "JointSharpBinomial", "JointSharpMovement", "JointSharpRadial", "JointSharpSingleton",
+         "JointSharpSlice", "JointSharpWeight", "JumpCharge", "JumpModal",
+         "LayerAtom", "LayerAtomScale", "LayerBins", "LayerEscape",
+         "LayerFaces", "LayerKernel", "LayerLive", "LayerLocalization",
+         "LayerMoments", "LayerNoise", "LayerOptimal", "LayerPower",
+         "LayerProduct", "LayerRetained", "LayerSharpAtom", "LayerSharpRadius",
+         "LayerSigns", "LayerStable", "LayerStep", "LayerTrace",
+         "LayerUpper", "LayerWitness", "Move", "MoveAll",
+         "MoveCompare", "MoveCost", "MoveDirichlet", "MoveEdges",
+         "MoveEnergy", "MoveFiber", "MoveGram", "MoveLaw",
+         "MoveMoments", "MoveMonomial", "MoveProduct", "MoveProductTail",
+         "MoveSelector", "MoveTail", "MoveTransfer", "MoveWeight",
+         "RadiusCascade", "RationalDraw", "RationalFair", "RationalIntegration",
+         "RationalMoment", "RationalProduct", "RationalScores", "RationalTilt",
+         "RationalWalk", "RationalWalsh", "SignedPairing", "SpectralThinning",
+         "SpectralTransport", "StablePack", "TernaryDerivative", "TransportBounds",
+         "TransportCoupling", "TransportEstimates", "TransportGenerator", "TransportIncrement",
+         "TransportLaw", "TransportPin", "TransportRate", "TransportSpectrum",
+         "Headline"]
 
 [leanOptions]
 warningAsError = true
