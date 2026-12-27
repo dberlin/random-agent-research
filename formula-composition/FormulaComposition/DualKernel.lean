@@ -84,7 +84,7 @@ theorem Balanced.parseval {R : Tables k X} (h : Balanced R) (ψ : Bits k → ℝ
 private def localMonomial (T : Finset (Coord k u)) (j : Fin k) (x : Bits u) :=
   ∏ i ∈ T, if i.1 = j then boolSign (x i.2) else 1
 
-private theorem tensor_raw (R : Tables k (Bits u)) (S : Finset (Fin k)) (T : Finset (Coord k u))
+theorem tensor_raw (R : Tables k (Bits u)) (S : Finset (Fin k)) (T : Finset (Coord k u))
     (h : T.card < S.card) :
     overlap (fun x => ∏ i ∈ T, boolSign (flatten x i)) (tensor R S) = 0 := by
   have he (x : Fin k → Bits u) : (∏ i ∈ T, boolSign (flatten x i)) =

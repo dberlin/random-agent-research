@@ -4,5 +4,10 @@ public import FormulaComposition.ClusterDecomp
 public import FormulaComposition.ConjunctionAndCorrelation
 public import FormulaComposition.CorankAndRankDensity
 public import FormulaComposition.Periodic
-public import FormulaComposition.DualKernel
+public import FormulaComposition.SmoothComposition
+public import FormulaComposition.HypergeometricEntropy
+public import FormulaComposition.ThresholdOuter
+public import FormulaComposition.RandomOuter
+public import FormulaComposition.PoorGroups
+public import FormulaComposition.BlockRates
 public import FormulaComposition.NearCubic
