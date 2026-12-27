@@ -110,9 +110,9 @@ Table 1 summarizes the exact degrees and structural theorems proved in this pape
 $ Deg_(PC\/RR)(WRank_(m, r)(A)) = r + 2 < 2 r + 2 = Deg_SoS (WRank_(m, r)(A)) = Deg_(NS\/RR)(WRank_(m, r)(A)), $
 _an asymptotic factor-of-2 degree separation ($(2 r + 2)\/(r + 2) -> 2$ as $r -> infinity$) over the same field $RR$. (On Boolean systems, Berkholz \[4\] proved that static $SoS$ simulates degree-$d$ dynamic $PC$ in degree $2 d$; Corollary 1.1 exhibits an analogous asymptotic factor-of-2 gap on unrestricted real quadratic equations.)_
 
-*Theorem 2 (Syzygy Rigidity of Matrix Multiplication $X Y$ over Every Field).* _Let $m, r >= 1$ and let $FF$ be *any* field (arbitrary characteristic). Set $g_(i, j) := (X Y)_(i, j) = sum_(k=1)^r x_(i, k) y_(k, j) in FF[X, Y]$. Every homogeneous syzygy_
-$ sum_(i, j = 1)^m q_(i, j)(X, Y) g_(i, j)(X, Y) = 0 quad "with" deg(q_(i, j)) <= r - 1 $
-_is a *Koszul syzygy*: there exist homogeneous polynomials $c_((i, j), (a, b)) in FF[X, Y]$ of degree $deg(q_(i, j)) - 2$ (zero if $deg(q_(i, j)) < 2$) satisfying $c_((i, j), (a, b)) = -c_((a, b), (i, j))$ and $c_((i, j), (i, j)) = 0$ such that_
+*Theorem 2 (Syzygy Rigidity of Matrix Multiplication $X Y$ over Every Field).* _Let $m, r >= 1$, let $FF$ be *any* field (arbitrary characteristic), and fix an integer $0 <= d <= r - 1$. Set $g_(i, j) := (X Y)_(i, j) = sum_(k=1)^r x_(i, k) y_(k, j) in FF[X, Y]$. Every homogeneous syzygy_
+$ sum_(i, j = 1)^m q_(i, j)(X, Y) g_(i, j)(X, Y) = 0 $
+_in which every $q_(i, j) in FF[X, Y]$ is homogeneous of common degree $d$ (with zero entries allowed) is a *Koszul syzygy*: there exist homogeneous polynomials $c_((i, j), (a, b)) in FF[X, Y]$ of degree $d - 2$ (vanishing when $d < 2$) satisfying $c_((i, j), (a, b)) = -c_((a, b), (i, j))$ and $c_((i, j), (i, j)) = 0$ such that_
 $ q_(i, j) = sum_(a, b = 1)^m c_((i, j), (a, b)) g_(a, b) quad (1 <= i, j <= m). $
 _Consequently, over every field $FF$,_
 $ PC_(r + 1)(X Y - I_m) = NS_(r + 1)(X Y - I_m). $
