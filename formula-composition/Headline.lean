@@ -74,6 +74,12 @@ public import FormulaComposition
 #print axioms FormulaComposition.Count.theorem5_poor
 #check FormulaComposition.Count.theorem8_ge_five
 #print axioms FormulaComposition.Count.theorem8_ge_five
+#check FormulaComposition.Count.theorem8_noisy
+#print axioms FormulaComposition.Count.theorem8_noisy
+#check FormulaComposition.Count.theorem8_ge_four
+#print axioms FormulaComposition.Count.theorem8_ge_four
+#check FormulaComposition.Count.theorem8_poor
+#print axioms FormulaComposition.Count.theorem8_poor
 #print axioms FormulaComposition.Count.Good.structure_bound
 #print axioms FormulaComposition.Count.good_tail
 #print axioms FormulaComposition.BinaryChart.pinned_list

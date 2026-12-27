@@ -9,6 +9,6 @@ public import FormulaComposition.HypergeometricEntropy
 public import FormulaComposition.ThresholdOuter
 public import FormulaComposition.RandomOuter
 public import FormulaComposition.PoorGroups
-public import FormulaComposition.CountSeven
+public import FormulaComposition.CountEight
 public import FormulaComposition.GrowingObstruction
 public import FormulaComposition.NearCubic
