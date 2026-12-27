@@ -10,5 +10,9 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 name = "VectorScores"
 roots = ["ParityFiber", "VectorRank", "CollisionRect", "SupportRank", "VectorPacking", "ShellMoment", "ShellDiagonal",
   "RankProduct", "ShellAggregate", "JointScores", "AnfSupport", "AnfRank",
-  "IndependentCount", "SharedTerms", "SharedScores", "VectorScores"]
+  "IndependentCount", "SharedTerms", "SharedScores", "VectorScores",
+  "Model", "Family", "AC0Model", "AC0Circuit", "AC0Family",
+  "Cube", "Selection", "Restrict",
+  "SepCircuit", "AuxStep", "Separate", "UnionBound",
+  "Theorem1", "Theorem7", "Prop9Lemmas", "ConstMask", "Prop9", "Headline"]
 leanOptions = { warningAsError = true }

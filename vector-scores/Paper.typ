@@ -1,4 +1,4 @@
-#set document(title: "Quadratic gate lower bounds for binary and ternary scores")
+#set document(title: "Quadratic gate lower bounds for binary and ternary scores", author: "Daniel Berlin")
 #set page(margin: (x: 27mm, y: 23mm), numbering: "1")
 #set text(size: 10.8pt)
 #set par(justify: true, leading: 0.62em)
@@ -9,9 +9,11 @@
 #let dist = math.op("dist")
 #let wt = math.op("wt")
 #let parity = math.op("PAR")
-#align(center)[#text(size: 16pt, weight: "bold")[Quadratic gate lower bounds for binary and ternary scores]]
+#align(center)[#text(size: 16pt, weight: "bold")[Quadratic gate lower bounds for binary and ternary scores]
 
-*Abstract.* One logspace-uniform, linear-wire #ac family requires quadratically many bottom gates for exact computation by an arbitrary Boolean function of one parity and logarithmically many ternary scores, over weighted modulo-three predicates, over conjunctions and disjunctions of literals. Any fixed polynomial number of middle gates may contribute to parity, and arbitrarily many others to the ternary scores. The same family works for every constant in the logarithmic bound, and in particular for all 62 nonconstant accepting sets of a single weighted modulo-six output. Auxiliary parity excludes constant columns of the output table. A restriction then separates three selected words. Two assignments of the third word give equal ternary vectors on a large rectangle, where a difference of Hamming-ball tests forces high binary rank. A second argument on a Hamming sphere allows any fixed number of binary scores, even without auxiliary parity. For logarithmically many binary scores, a larger selector gives a near-quadratic bound.
+Daniel Berlin]
+
+*Abstract.* One logspace-uniform, linear-wire #ac family requires quadratically many bottom gates for exact computation by an arbitrary Boolean function of one parity and logarithmically many ternary scores, over weighted modulo-three predicates, over conjunctions and disjunctions of literals. Any fixed polynomial number of middle gates may contribute to parity, and arbitrarily many others to the ternary scores. The same family works for every constant in the logarithmic bound, and in particular for all 62 nonconstant accepting sets of a single weighted modulo-six output. Auxiliary parity excludes constant columns of the output table. A restriction then separates three selected words. Two assignments of the third word give equal ternary vectors on a large rectangle, where a difference of Hamming-ball tests forces high binary rank. A second argument on a Hamming sphere allows any fixed number of binary scores, even without auxiliary parity. For logarithmically many binary scores, a larger selector gives a near-quadratic bound. The theorems are formalized in Lean, except logspace uniformity of the family.#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/vector-scores")]
 
 = Model and results
 
@@ -202,9 +204,21 @@ For $ell=8h^2$, even a small fixed positive multiple of $h$ binary scores theref
 
 #heading(numbering: none)[Formal proof coverage]
 
-The Lean formalization is partial. In `ParityFiber`, `Low.score`, `no_constant_column` and `table_normal_form` prove the auxiliary argument from the surviving small supports. `Circuit.separated_ball_bound` in `VectorScores.lean` proves the following finite form of the one-score obstruction. Write $V_j$ for the volume of a radius-$j$ ball in the $ell$-cube. Given a separated circuit computing the ball predicate up to a fixed bit, nonconstant reached columns, $q V_(2r)<2^ell$, $q^3 u<=2^ell$ and a hit of every mode on every rectangle with both sides of size at least $u$, it proves
-$ 2^ell < q^3 (u+2V_r(2 S_o+1)). $
-It constructs the packing and collision rectangle and derives both rank bounds. For Theorem 7, `Circuit.joint_ball_bound` proves the product bound for an arbitrary table computing the translated ball on separated words. For shared middle gates, `Circuit.shared_sixteenth_bound` proves $(32/17)^r <= 2^b 3^(2s) min(I,B)$ at $ell=16r$. This includes cancellation of dependent supports, the joint equality rank, diagonal count, collision lower bound and intersection moment. `independentCost_le_choose` bounds $I$ by the weighted binomial sum. The uniform construction, random restrictions, volume and concentration estimates, asymptotic comparisons and Proposition 9 remain outside these proofs.
+Theorem 1, Corollary 2, Theorem 7, Corollary 8 and Proposition 9 are proved in Lean 4 with Mathlib, with no added axioms and no cited hypotheses. `Headline.lean` collects the statements and prints their axioms. Logspace uniformity is not formalized: no machine model is used, and the families are instead given by explicit definitions together with explicit circuits whose depth and wire count are proved.
+
+*Model and families.* `Model.lean` defines the model of Section 1 as `Rep`: bottom AND or OR gates on literals, middle predicates of affine forms modulo three, any number of binary and ternary scores with independent coefficients on middle outputs, bottom outputs and inputs, and a free table. `Rep6` is the single weighted #modgate(6) output. `Family.lean` defines the two families as `spec1.famN` and `spec2.famN`, with the input order values, masks, addresses, auxiliaries. `exists_rep` shows that every Boolean function has a representation, so the hypotheses below are satisfiable.
+
+*Circuits.* `spec1_ac0` and `spec2_ac0` give constants $C$ and depth 25 such that for every $N$ an explicit AND/OR circuit on literals, with gates in levels, computes the family with at most $C N$ wires (`AC0Model.lean`, `AC0Circuit.lean`, `AC0Family.lean`). The formal circuit uses counting trees of height eight and fan-in a power of two between $sqrt(h)$ and $2sqrt(h)$ for both families, and the constant $C$ is very large, since it also covers small scales.
+
+*Theorem 1.* `theorem1_tradeoff` is the tradeoff for every $k>=400$, every $N_k<=N<N_(k+1)$ and every $1<=d<=h$: if $256 s<=d h$ and $10^7 d G<=n^2$ then $S_o>n^(5d)$. `theorem1` states that for all real $a,c>0$ there are $N_0$ and $delta>0$ such that for $N>=N_0$, $s<=c log N$ and $S_o<=N^a$ imply $G>=delta N^2$; the proof takes $delta=10^(-7)/(144 d)$. `corollary2` gives $G+S>=delta N^2$ for every accepting set, and `corollary2_bottom` the bound on $G$ alone when the number of middle gates of odd output multiplicity is at most $N^a$. `corollary2_const` shows that a constant accepting set does not compute the family for $N>=N_4$, using `spec1_famN_not_const`.
+
+*Theorem 7 and Corollary 8.* `theorem7` is the inequality $2^b 3^(2s) min(I,B)>=(32 slash 17)^(d h slash 2)$ for $k>=200$ and $1<=d<=h$ under $10^7 d G<=n^2$; `joint_core` is the same statement for arbitrary word length and auxiliary count, as used for the second family. `theorem7_union` gives $S_(union)>b n^(2d slash (5b))$, and `theorem7_quadratic` the bound $G>=delta N^2$ for a fixed number $b>=0$ of binary scores. `corollary8` gives $G>=delta N^2 slash log N$ for the second family.
+
+*Proposition 9.* `proposition9` in `Prop9.lean` states, for $t=2^p>=2$, that there is a representation on the $3 ell$ bits of three directly given words with no bottom gates and no ternary scores, at most $2 ell slash (t-1)+2p$ binary scores and at most $12^t$ middle gates of nonzero coefficient in each score, whose vector of binary scores determines the weight of the bitwise sum. The four steps of the proof are `choose_two_pow_odd`, `prod_eq_subset_tests`, `merge_step` and `gate_count_bound` in `Prop9Lemmas.lean`.
+
+*Ingredients.* `aux_fixing` is Lemma 3 and `three_words` is Lemma 4. `Rep.exists_circuit` passes from a restricted representation to the separated form used by `Circuit.separated_ball_bound` (Lemmas 5 and 6 in finite form) and `Circuit.shared_sixteenth_bound`. `hammingVolume_sixteenth`, `hammingVolume_eighth` and `ball_hit` are the volume and concentration estimates, and `union_bound_of_cost` is the numerical step of Theorem 7.
+
+The formal proofs of Lemmas 3 and 4 differ from the text in three places, without changing any statement. The half-free restrictions are counted, and the two events are combined by one linear expectation, so that no concentration of the number of free bits is used. In Lemma 4 the lists $X',Y'$ have $3 ell$ sites and the final lists are arbitrary sublists of at least $ell$ sites, cut down to $ell$. The intermediate constants are different: the pair count is at most $(56 slash 3) dot 10^(-7) n^2 slash d$ on at least $5n slash 12$ free sites. The spare group with output zero is a group with all masks zero.
 
 #heading(numbering: none)[References]
 #show link: underline
