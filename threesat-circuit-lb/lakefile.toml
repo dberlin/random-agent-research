@@ -1,0 +1,13 @@
+name = "threeSAT"
+version = "0.1.0"
+defaultTargets = ["ThreeSAT"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "ThreeSAT"
+roots = ["ThreeSATGates", "ThreeSATDag", "ThreeSATStep", "ThreeSATWeight", "ThreeSAT", "ThreeSATBasis", "ThreeSATCheck", "ThreeSATLimit", "Headline"]
+leanOptions = { warningAsError = true }
