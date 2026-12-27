@@ -11,4 +11,7 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 name = "DepthThreeWires"
 roots = ["Words", "Rectangle", "Model", "Layout", "Core", "Numeric", "Headline", "BlockFn", "Cylinder", "Upper", "Local", "Kinds", "Engine", "Restrict", "WordsLocal", "HeadlineLocal", "BlockLower", "Standard", "Separation", "Uniform", "Groups", "GroupsPerm", "Composition", "EngineGen", "Shatter", "SharpLayout", "Sharp", "GroupsSharp", "ThreeLayer", "Degree", "PrimePower",
   "WeightedIP", "LabelMass", "ProgramShatter", "SauerTail", "OutsidePin", "Release",
-  "NestedDeletion", "SenderBudgets", "SenderHierarchy", "SenderPlacement", "SenderPretest", "SenderOutput"]
+  "NestedDeletion", "SenderBudgets", "SenderHierarchy", "SenderPlacement", "SenderPretest", "SenderOutput",
+  "SenderChronology", "SenderEnds", "SenderFunding", "SenderObstruction", "SenderRate", "SenderNormalization", "SenderHeadline", "SenderBasis",
+  "SenderAvoid", "SenderDecoder", "SenderConflict", "SenderSeparation", "SenderSplitBank", "SenderDisabled", "SenderChipProgram", "SenderLayout", "SenderFamily",
+  "MinimalSimple", "OutputGate", "Switching", "PSL2", "SmallGroups", "Suzuki", "Corollary17", "AltGroups", "PermGroups", "MorePSL2", "Remarks", "Prop16a", "PermOrders", "HeadlineAll"]
