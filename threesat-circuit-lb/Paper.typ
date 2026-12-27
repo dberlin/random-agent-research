@@ -196,7 +196,7 @@ Adding $M(C_0) >= N - 1$ from Lemma 1 gives $2(L(C_0) + M(C_0)) >= 5 N - 4 B(k +
 
 We now prove Theorem 2 by constructing a sparse-gadget restriction of $SAT3_n$ satisfying all hypotheses of Theorem 1, fixing only a single high bit $b_(w - 1) = 1$ per literal (following the helper-clause restriction framework of Yianni and Allahyar \[6, Lemma 3.1\]). Fix any integer $w >= 30$, let $m = 2^w - 1$ and $n = 3m(w + 1)$, and set
 $ u := w - 1 >= 29, quad k := 2 ceil(log_2 u) + 4. $
-Note that at $w = 30$ ($u = 29$), we have $k = 14$, so $k + 5 = 19 <= 29 = u$; since $u$ grows linearly in $w$ while $k$ grows logarithmically, $1 <= k <= u - 5$ holds for every $w >= 30$.
+Note that letting $c := ceil(log_2 u)$, for $u >= 29$ we have $c >= 5$: for $c = 5$ ($29 <= u <= 32$), $k + 5 = 2c + 9 = 19 <= 29 <= u$; and for $c >= 6$, $u >= 2^(c - 1) + 1 >= 2c + 9 = k + 5$ (by induction on $c >= 6$, since $2^5 + 1 = 33 >= 21$ and $2^c - 2^(c - 1) = 2^(c - 1) >= 2$). Hence $1 <= k <= u - 5$ holds for every $w >= 30$.
 
 == Existence of a sparse full-degree, $4$-mixed, witness-rich gadget $h$
 
