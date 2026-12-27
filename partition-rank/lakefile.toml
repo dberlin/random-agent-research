@@ -27,7 +27,14 @@ roots = ["PartitionRank", "RankPivot", "RankGraph", "RankTwo", "RankSpecialize",
          "RankCredits", "RankChain", "RankEnvelope", "AnchorModes",
          "PureSites", "PureLower", "PureWords",
          "PureBorder", "PurePad", "PureFilter",
-         "AnchorBasis", "AnchorPrice", "AnchorCompletion", "AnchorLower", "AnchorSites", "Headline"]
+         "AnchorBasis", "AnchorPrice", "AnchorCompletion", "AnchorLower", "AnchorSites",
+         "MultiAnchor", "MultiAnchorAlt", "MultiAnchorBalance", "MultiAnchorBlock",
+         "MultiAnchorBorder", "MultiAnchorBridge", "MultiAnchorCommon", "MultiAnchorDigits",
+         "MultiAnchorEntropy", "MultiAnchorExact", "MultiAnchorExponent", "MultiAnchorExtremum",
+         "MultiAnchorFlats", "MultiAnchorFrame", "MultiAnchorLift", "MultiAnchorModel",
+         "MultiAnchorPad", "MultiAnchorPaid", "MultiAnchorProjector", "MultiAnchorSchur",
+         "MultiAnchorSeparate", "MultiAnchorSites", "MultiAnchorSum", "MultiAnchorTile",
+         "MultiAnchorUpper", "MultiAnchorWidth", "Headline"]
 
 [leanOptions]
 warningAsError = true
