@@ -9,7 +9,7 @@
 
 Daniel Berlin \ 26 December 2026]
 
-*Abstract.* Let $P$ be a Hilbert-valued polynomial of degree at most $d$ in independent fair signs, with centered root mean square one and maximum influence $beta^2$. Every closed ball of radius $h$ has probability at most $C_d (beta+h^(1/d))$. Under a change of density proportional to the squared norm of a polynomial of degree at most $k$, the two terms acquire factors $(k+1)^(d/2)$ and $(k+1)^(1-1/(2d))$, respectively. Both powers are necessary, already for scalar polynomials. We also give sharp powers when the scale is measured from the target instead of the mean, or by any upper tail of the Walsh expansion. The proof uses Grebennikov’s fractional Fourier estimate for rational functions. On restrictions where a chosen coefficient nearly cancels, we keep the original small-ball event and change the weight. Independently of the small-ball estimate, we bound the probability that a scalar threshold has at least $m$ sensitive coordinates by $C^d sqrt((k+1)/m)$. More generally, reversing a random set of signs independent of the input, with each site included with probability at most $p$, changes a Hilbert polynomial by at least a positive fraction $epsilon$ of its larger endpoint norm with probability at most $C^d sqrt((k+1)p)/epsilon$ for $0<epsilon<=1$. Neither result requires normalization.#footnote[Expected sources: #link("https://github.com/dberlin/random-agent-research/tree/main/polynomial-concentration")[github.com/dberlin/random-agent-research/polynomial-concentration].]
+*Abstract.* Let $P$ be a Hilbert-valued polynomial of degree at most $d$ in independent fair signs, with centered root mean square one and maximum influence $beta^2$. Every closed ball of radius $h$ has probability at most $C_d (beta+h^(1/d))$. Under a change of density proportional to the squared norm of a polynomial of degree at most $k$, the two terms acquire factors $(k+1)^(d/2)$ and $(k+1)^(1-1/(2d))$, respectively. Both powers are necessary, already for scalar polynomials. We also give sharp powers when the scale is measured from the target instead of the mean, or by any upper tail of the Walsh expansion. The proof uses Grebennikov’s fractional Fourier estimate for rational functions. On restrictions where a chosen coefficient nearly cancels, we keep the original small-ball event and change the weight. Independently of the small-ball estimate, we bound the probability that a scalar threshold has at least $m$ sensitive coordinates by $A_d sqrt((k+1)/m)$. More generally, reversing a random set of signs independent of the input, with each site included with probability at most $p$, changes a Hilbert polynomial by at least a positive fraction $epsilon$ of its larger endpoint norm with probability at most $A_d sqrt((k+1)p)/epsilon$ for $0<epsilon<=1$. Here $A_d=exp(O(sqrt(d log(2d))))$. Neither result requires normalization. With independent site selection we also control the fraction of the conditional second moment above the constant Walsh level.#footnote[Expected sources: #link("https://github.com/dberlin/random-agent-research/tree/main/polynomial-concentration")[github.com/dberlin/random-agent-research/polynomial-concentration].]
 
 #let numbered(eq) = math.equation(block: true, numbering: "(1)", supplement: none, eq.body)
 #let E = sym.EE
@@ -141,19 +141,59 @@ Thus $0<=D<=2$. Write $L(x)=sum_i f_({i})(x)$ and $M_epsilon (a,b)=min(1,D(a,b)/
 
 Write $prob^W,E^W$ for probability and expectation after multiplying the joint law by $frac(norm(W(X))^2,E norm(W(X))^2)$. This weights only the starting point: given $X$, all further random choices retain their original laws. As before $deg W<=k$, $u=k+1$, and $W$ can depend on the same signs as $P$. Take $W=1$, $k=0$ for uniform sampling.
 
-*Theorem (relative movement).* For any real Hilbert polynomial of degree at most $d>=1$ on fair signs,
-#numbered($ prob^W (L(X)>=K)<=C^d sqrt(u/K) quad (K>0). $) <relative-tail>
+*Theorem (relative movement).* Write $A_d=exp(C sqrt(d log(2d)))$, with a natural logarithm and an absolute $C$ that may increase between estimates. For any real Hilbert polynomial of degree at most $d>=1$ on fair signs,
+#numbered($ prob^W (L(X)>=K)<=A_d sqrt(u/K) quad (K>0). $) <relative-tail>
 Let $B$ be independent of $X$ with $Pr(i in B)<=p$ for every $i$, allowing arbitrary dependence between inclusions. Put $Y=X[B]$. For $0<epsilon<=1$,
-#numbered($ E^W M_epsilon (P(X),P(Y)) <= C^d sqrt(u p)/epsilon. $) <relative-cost>
+#numbered($ E^W M_epsilon (P(X),P(Y)) <= A_d sqrt(u p)/epsilon. $) <relative-cost>
 In particular,
-#numbered($ prob^W (norm(P(X)-P(Y))>=epsilon max(norm(P(X)),norm(P(Y)))>0) <= C^d sqrt(u p)/epsilon, $) <relative-move>
+#numbered($ prob^W (norm(P(X)-P(Y))>=epsilon max(norm(P(X)),norm(P(Y)))>0) <= A_d sqrt(u p)/epsilon, $) <relative-move>
 since on this event $D>=epsilon^2/2$. Here $C$ is absolute and may change. Neither a nonzero variance nor a bound on the influences is required. Constants have zero movement.
 
-For scalar $P$, every coordinate flip that changes the sign of $P$ contributes at least one to $L$, for either fixed convention at zero. Thus @relative-tail also bounds the tail of local threshold sensitivity. The September 25, 2026 preprint #link("https://raw.githubusercontent.com/openai/math/main/preprints/Average-Sensitivity-of-Polynomial-Threshold-Functions-September-25-2026/main.pdf")[OpenAI, _Average sensitivity of polynomial threshold functions_, Theorem 1 and Corollary 4] treats mean threshold sensitivity and sign changes under independent noise, with linear rather than exponential dependence on $d$. Here even changes that preserve sign count, and we bound a local tail before averaging. We use the bucketing reduction of Diakonikolas, Raghavendra, Servedio and Tan as presented in §6.1 of that preprint, not the threshold theorem.
+For scalar $P$, every coordinate flip that changes the sign of $P$ contributes at least one to $L$, for either fixed convention at zero. Thus @relative-tail also bounds the tail of local threshold sensitivity. The September 25, 2026 preprint #link("https://raw.githubusercontent.com/openai/math/main/preprints/Average-Sensitivity-of-Polynomial-Threshold-Functions-September-25-2026/main.pdf")[OpenAI, _Average sensitivity of polynomial threshold functions_, Theorem 1 and Corollary 4] treats mean threshold sensitivity and sign changes under independent noise, with linear rather than subexponential dependence on $d$. Here even changes that preserve sign count, and we bound a local tail before averaging. We use the bucketing reduction of Diakonikolas, Raghavendra, Servedio and Tan as presented in §6.1 of that preprint, not the threshold theorem.
 
-More specifically, #link("https://arxiv.org/html/2604.08095v3#S1.Thmtheorem2")[Chang, Slote, Tseng, Volberg and Zhang, arXiv:2604.08095v3, Theorem 1.2] give a sensitivity tail of order at most $(log m)^(K_d)/sqrt(m)$ for $m>=2$. Taking $W=1$ in @relative-tail removes the logarithmic factor. Integrating the resulting bound for $sqrt(L)$ up to $sqrt(2n)$ gives Boolean surface area $E sqrt(s_f)<=C^d log(e n)$ for threshold functions $f$ with local sensitivity $s_f$.
+More specifically, #link("https://arxiv.org/html/2604.08095v3#S1.Thmtheorem2")[Chang, Slote, Tseng, Volberg and Zhang, arXiv:2604.08095v3, Theorem 1.2] give a sensitivity tail of order at most $(log m)^(K_d)/sqrt(m)$ for $m>=2$. Taking $W=1$ in @relative-tail removes the logarithmic factor. Integrating the resulting bound for $sqrt(L)$ up to $sqrt(2n)$ gives Boolean surface area $E sqrt(s_f)<=A_d log(e n)$ for threshold functions $f$ with local sensitivity $s_f$.
 
-== From local differences to sparse jumps
+== The variance fraction of an independent restriction
+
+Write $M_V=E_V norm(P)^2$ for the second moment on a set $V$ of live signs, given the other signs. Set $F_V=(Var_V P)/M_V$, with value zero at zero denominator. The following estimate is the source of the degree dependence in @relative-tail. Unlike the movement theorem it needs independent site choices.
+
+*Lemma.* If $V$ includes each site independently with probability $p$, independently of $X$, then
+#numbered($ E F_V <= A_d sqrt(p). $) <iid-fraction>
+Here the starting law is uniform. We will first prove the lemma, then deduce the local tail by testing a random sample of the individual differences.
+
+*Vector rational functions.* We use a version of #link("https://arxiv.org/html/2610.08708v2#S2.Thmlemma1")[Grebennikov, Lemma 2.1] in which the dimension of the output costs nothing. If $g$ has norm at most one and its components are rational with a common nonvanishing denominator, all degrees at most $D$, then for a flip set $T$ independent of the signs with inclusion probabilities at most $eta$,
+#numbered($ E norm(g(X)-g(X[T]))^2 <= C D sqrt(eta). $) <vector-flip>
+Indeed multiplication by $g$ from scalar to vector functions is a contraction. Its block from Walsh levels at most $l$ to levels above $l$ kills the denominator times the whole space of degree at most $l-D$, without loss of dimension under that multiplication. Its squared Hilbert–Schmidt norm is therefore at most the number of sets of sizes in $(l-D,l]$. Sum over $0<=l<n$ and divide by $2^n$ to get an upper bound $D$. In Walsh bases the multiplier on $norm(hat(g)(S))^2$ in the same sum is the expected positive part of $abs(B △ S)-abs(B)$ for a uniform subset $B$, where the triangle denotes symmetric difference. This is at least $sqrt(abs(S))/(2 sqrt(3))$ as in @noise. The flip multiplier is at most $4 min(1,eta abs(S))$. This proves @vector-flip. Throughout, a nonnegative denominator with common zeros is handled by adding a positive constant to it and passing to the limit, giving zero at those points.
+
+*Packing live sets.* Fix an ambient dimension bound $n$. Let $K_(d,n)$ be the supremum of $E F_V/sqrt(p)$ over positive rates, dimensions at most $n$, degrees at most $d$ and all output dimensions. It is finite since $E F_V<=n p$. Put $R=(64d)^2$. For $R p>1/2$ the ratio is at most $sqrt(2R)$. Otherwise independently at each site choose one of $R$ labels with probability $p$ each, or leave it unlabeled. Let $V_j$ be the sites of label $j$, $H$ their union and $q=R p$.
+
+Fix the labels and signs outside $H$. Ignore fibers with $M_H=0$. For the Walsh coefficients $a_S$ on $H$, put
+$ b_j=frac(E_H [norm(P)^2 F_(V_j)],M_H)=frac(sum_(S inter V_j != emptyset) norm(a_S)^2,M_H), quad sum_j b_j <= d F_H. $
+Indeed $F_(V_j)$ ignores its own signs. Let $c$ be the vector of all Walsh coefficients on $V_j$, viewed as functions of the remaining signs, and $c_+$ the subvector excluding the constant. Use the rational vector
+$ g_j=frac(c_+ ⊗ c,norm(c)^2), quad norm(g_j)^2=F_(V_j). $
+This tensor product has a common denominator and degrees at most $2d$.
+
+Choose an integer $2<=t<=d$ (use $t=d$ for $d=1$). Call the fiber low if at most a quarter of its squared mass lies above level $t$. On a low fiber the set $E_j$ where $F_(V_j)<=4b_j$ carries at least three quarters of the squared mass. Thus the degree-$t$ truncation $P_(<=t)$ satisfies
+$ norm(bb(1)_(E_j) P_(<=t))_2 >= (sqrt(3)/2-1/2) sqrt(M_H). $
+By Cauchy–Schwarz and sign hypercontractivity, $norm(P_(<=t))_4<=3^(t/2) sqrt(M_H)$, so the fair probability of $E_j$ is at least $c_0 9^(-t)$ for an absolute $c_0>0$. If $Y$ resamples $H$ uniformly, then on this fiber
+$ F_(V_j) (x) <= 16 b_j+C 9^t E_Y norm(g_j(x)-g_j(Y))^2. $
+In fact above $16 b_j$ the norm drops by at least half when $Y in E_j$. Average over $j$ and all randomness, dropping the low-fiber restriction on the right. In the difference term condition *only* on $V_j$. The detector ignores its own signs. Off $V_j$ the resampling rate is $(R-1)p/(1-p)$, equivalent to a flip rate at most $q$. Hence @vector-flip gives
+#numbered($ E F_(V_1) <= frac(16d,R) E F_H+C 9^t d sqrt(q)+prob("not low"). $) <packed-fraction>
+Neither the fiber nor the other labels are held fixed when using the rational estimate.
+
+*Recursing on higher coefficients.* For $t=d$ the last probability is zero. Otherwise mark each site of $H$ independently with probability $1/t$, calling the marked set $B$ and the rest $A$. Put $s=floor(t/2)$. For each $S$ above level $t$, its first $s$ sites are in $A$ and at least one other site is in $B$ with probability at least $(1-1/t)^s (1-exp(-1/2))>= (1-exp(-1/2))/2$. Form the single vector polynomial $P_A$ of all $A$-Walsh coefficients of $P$ of orders at least $s$, on the signs outside $A$. It has degree at most $d-s$. Its second moment on $B$ is at most $M_H$; its variance there includes every squared coefficient just selected. Consequently
+$ prob("not low") <= C E F_B (P_A) <= C K_(d-s,n) sqrt(2q/t). $
+Indeed, conditional on $A$ alone, each remaining site is marked independently at rate $(q/t)/(1-q+q/t)$. The polynomial $P_A$ uses no information about $B$.
+
+Divide @packed-fraction by $sqrt(p)$. The first term contributes at most $K_(d,n)/4$, absorbed on taking the supremum. For bounded degrees use $t=d$; for larger ones take $t=ceil(sqrt(d log(2d)))$. The additive cost is $exp(O(t))$ and the multiplier on $K_(d-s,n)$ is only polynomial in $d$. Since $sqrt(d log(2d))-sqrt((d-s) log(2(d-s)))$ is at least a constant times $log(2d)$ by differentiation, induction proves @iid-fraction uniformly in $n$.
+
+*From the fraction to the local tail.* Suppose $L(x)>=K>=1$. Sample $V$ at rate $1/K$. Then $sum_(i in V) f_({i})(x)$ has mean at least one and variance at most twice its mean. It reaches $1/2$ with probability at least $1/12$. Conversely on each fixed live cube the probability of this last event is at most $C d F_V$. For $M_V=0$ it is impossible; for $F_V>=1/2$ use the trivial bound. Otherwise the mean of $P$ has norm at least $sqrt(M_V/2)$, so $norm(P)<sqrt(M_V)/4$ costs $O(F_V)$ by Chebyshev. Off this exceptional set the event requires
+$ sum_(i in V) norm(P(X)-P(X[{i}]))^2 >= M_V/32. $
+Its left side has mean at most $4d Var_V P$ by Parseval. Markov and @iid-fraction give @relative-tail for uniform starts, absorbing $d$ into $A_d$.
+
+== An alternative proof by disjoint jumps
+
+We give a second proof of the unweighted local tail with the weaker factor $C^d$ in place of $A_d$. Its disjoint-mask argument is the one partially formalized below.
 
 We need two estimates. First, for fixed $A$ and a random mask $T$ independent of $X$ with site probabilities at most $eta$,
 #numbered($ E abs(f_A (X)-f_A (X[T]))^2 <= C d sqrt(eta). $) <jump-noise>
@@ -165,7 +205,7 @@ Second, for a Hilbert polynomial $Q$ of degree at most $d$ in independent Bernou
 #numbered($ E norm(Q)^4 <= 25^d (E norm(Q)^2)^2. $) <jump-fourth>
 A centered, variance-one version $Z$ of such a bit has $abs(Z)<=sqrt(3)$. For real $a,b$, expansion gives $E(a+b Z)^4 <= (a^2+5b^2)^2$: the cubic cross term is at most $2a^2 b^2+6b^4$ in modulus and $E Z^4<=3$. For scalar $Q=Q_0+Z Q_1$, conditioning on the other bits and using Minkowski gives $norm(Q)_4^2<=norm(Q_0)_4^2+5 norm(Q_1)_4^2$. Iteration weights each squared coefficient in the standardized product basis by $5^abs(S)$. Apply Minkowski once more to the squared components for the Hilbert case.
 
-We first prove @relative-tail for $W=1$, $k=0$. Put
+For this alternative proof take $W=1$, $k=0$. Put
 $ H=32 dot 9^(2d), quad rho=(8d dot 25^d)^(-1), quad R=ceil(80d/rho). $
 Assume $K>=2R H$, since $sqrt(2R H)<=C^d$. Independently label each site with label $j$ of probability $q=H/K$ for each $1<=j<=R$, leaving it unlabeled with the remaining probability. Write $G_j$ for the sites with label $j$. For each group independently pick a uniform node $t_j$ from $d$ equally spaced points spanning $[1/4,3/4]$ (use $1/2$ for $d=1$). Thin $G_j$ to $A_j$ by retaining sites independently at rate $t_j$, independently between groups given the labels and rates. All choices are independent of $X$.
 
@@ -196,20 +236,22 @@ $ N <= 40d + 400 dot 25^d sum_j E_z abs(F_j (z)-F_j (emptyset))^2. $
 For $L(x)>=K$, averaging over the masks gives $E N>=rho R$ by @sparse-jump, and $40d<=rho R/2$. Average over $X$ on this event, dropping its indicator only from the nonnegative error term:
 $ (rho R/2) Pr(L(X)>=K) <= 400 dot 25^d sum_j E abs(f_(A_j)(X[T_z])-f_(A_j)(X))^2. $
 
-In the $j$th summand delete $j$ from $z$ by toggle invariance, then condition only on $(G_j,A_j)$. This fixes the detector but leaves the other groups random. The remaining mask is independent of $X$, misses $G_j$ and has inclusion probabilities elsewhere at most $(R-1)q/(1-q)<=2R q$ by the label law. Thus @jump-noise bounds each summand by $C d sqrt(2R q)$. Substituting $q=H/K$ proves @relative-tail since $25^d d sqrt(R H)/rho<=C^d$.
+In the $j$th summand delete $j$ from $z$ by toggle invariance, then condition only on $(G_j,A_j)$. This fixes the detector but leaves the other groups random. The remaining mask is independent of $X$, misses $G_j$ and has inclusion probabilities elsewhere at most $(R-1)q/(1-q)<=2R q$ by the label law. Thus @jump-noise bounds each summand by $C d sqrt(2R q)$. Substituting $q=H/K$ proves the weaker version of @relative-tail since $25^d d sqrt(R H)/rho<=C^d$.
 
 == Weighting the starting point
+
+We now return to the sharper uniform bound proved using @iid-fraction.
 
 Independently retain each site in a random set $G$ with probability $t=1/(2u)$. In the Walsh expansion of $W$ keep the terms missing $G$ and divide each retained coefficient by $(1-t)^abs(S)$, calling the result $V_G$. It depends only on signs outside $G$, with
 $ E_G V_G=W, quad norm(V_G)_2 <= (1-t)^(-k) norm(W)_2 <= 2 norm(W)_2, $
 where here $E_G$ averages over the choice of set. Put $L_G=sum_(i in G) f_({i})$. At fixed $x$ with $L(x)>=K$, its mean is $t L(x)$ and variance at most $2t L(x)$. Thus the bad event $L_G (x)<t K/2$ has probability at most $8/(t K)$. Split $E_G V_G (x)$ into good and bad parts. By Cauchy–Schwarz on each part,
 $ norm(W(x))^2 <= 2 E_G[ norm(V_G (x))^2 bb(1)_(L_G (x)>=t K/2)] + 16/(t K) E_G norm(V_G (x))^2. $
-Average on $L>=K$ and drop that restriction on the right. Given $G$ and the outside signs, $L_G$ is precisely the local sum on the restricted cube and $V_G$ is fixed. The unweighted tail bounds the good term by $2C^d sqrt(2/(t K)) E_G norm(V_G)_2^2$. For $t K>=1$ this proves @relative-tail after including the bad term and normalizing; otherwise the trivial bound suffices.
+Average on $L>=K$ and drop that restriction on the right. Given $G$ and the outside signs, $L_G$ is precisely the local sum on the restricted cube and $V_G$ is fixed. The unweighted tail bounds the good term by $2A_d sqrt(2/(t K)) E_G norm(V_G)_2^2$. For $t K>=1$ this proves @relative-tail after including the bad term and normalizing; otherwise the trivial bound suffices.
 
 == Capped costs and comparison of endpoint laws
 
 Integrating @relative-tail from zero to $n$ at thresholds $epsilon^2 t$ gives
-#numbered($ E^W sum_i M_epsilon (P(X),P(X[{i}])) <= E^W min(n,L(X)/epsilon^2) <= 2C^d sqrt(u n)/epsilon. $) <local-cost>
+#numbered($ E^W sum_i M_epsilon (P(X),P(X[{i}])) <= E^W min(n,L(X)/epsilon^2) <= 2A_d sqrt(u n)/epsilon. $) <local-cost>
 To compare endpoint laws we realize this capped cost up to absolute factors as a squared Hilbert distance. For $a!=0$ use the unit vector $v(a)(t)=sqrt(2) a exp(-t norm(a)^2)$ in Hilbert-valued $L^2 ([0,infinity))$ and give $v(0)$ a new orthogonal unit direction. Integration gives $⟨v(a),v(b)⟩=1-D(a,b)$ in all cases. Put $m=ceil(epsilon^(-2))$ and let $Phi(a)$ be the $m$-fold tensor power of $(1 ⊕ v(a))/sqrt(2)$. Then
 $ norm(Phi(a)-Phi(b))^2=2[1-(1-D(a,b)/2)^m] asymp M_epsilon (a,b), $
 by $1-exp(-m s)<=1-(1-s)^m<=min(1,m s)$ for $0<=s<=1$. Only the span of finitely many image vectors is needed.
@@ -217,11 +259,11 @@ by $1-exp(-m s)<=1-(1-s)^m<=min(1,m s)$ for $0<=s<=1$. Only the span of finitely
 Put $g(x)=W(x) ⊗ Phi(P(x))$. For a pair $x,y$ write $r=⟨Phi(P(x)),Phi(P(y))⟩$ and $Delta g=g(x)-g(y)$, and similarly for $W$. We have $0<=r<=1$ and
 $ norm(Delta g)^2 = r norm(Delta W)^2 + (1-r)(norm(W(x))^2+norm(W(y))^2). $
 Thus the energy controls the cost weighted at the starting point alone. Conversely, summing over single flips and averaging uniformly, the first term costs at most $4k norm(W)_2^2$ by Parseval and the second is bounded using symmetry and @local-cost. Hence
-$ E sum_i norm(g(X)-g(X[{i}]))^2 <= (4k+C^d sqrt(u n)/epsilon) norm(W)_2^2. $
+$ E sum_i norm(g(X)-g(X[{i}]))^2 <= (4k+A_d sqrt(u n)/epsilon) norm(W)_2^2. $
 This unnormalized form also holds for the zero weight.
 
 Take $0<p<=1/4$, $u p<=1$, and $b=floor(1/p)$. Independently assign each site a uniform bucket $c(i)$ in $[b]$ and a fair sign $a_i$. Substitute $x_i=a_i z_(c(i))$ on $b$ fair signs; multilinearization preserves the degree bounds on both $P$ and $W$. Apply the last display on this cube, divide by $b$ and average. Toggling a uniform bucket gives independent flips of rate $1/b$ since conditional on the bucket chosen the membership indicators are independent with this same rate. The initial point is uniform even given all bucket assignments, the chosen bucket and $z$, by the signs $a_i$. Thus the substituted squared RMS averages to $norm(W)_2^2$. Since $k/b<=2u p<=2 sqrt(u p)$, for this independent flip mask $B_0$ we get
-#numbered($ E norm(g(X)-g(X[B_0]))^2 <= C^d sqrt(u p) norm(W)_2^2/epsilon. $) <bucket-cost>
+#numbered($ E norm(g(X)-g(X[B_0]))^2 <= A_d sqrt(u p) norm(W)_2^2/epsilon. $) <bucket-cost>
 For any Hilbert function $g$ the energy on the left is comparable to
 $ sum_S min(1,p abs(S)) norm(hat(g)(S))^2, $
 since its Walsh multiplier is $2[1-(1-2/b)^abs(S)]$ and $p<=1/b<=2p$. For $B$ in the theorem the multiplier is at most $4 min(1,p abs(S))$ as in @jump-noise. The lower bound on the energy in terms of the starting weight now proves @relative-cost and @relative-move. For $p>1/4$ or $u p>1$ boundedness suffices, and for $p=0$ nothing changes.
@@ -254,6 +296,36 @@ Fix a starting point $x$ and a restriction as in the event. Draw $Y$ uniformly o
 
 This last conclusion need not hold for general product laws. Take $P$ to be the sum of $n>=2$ independent $"Bernoulli"(1/n)$ variables with a uniform singleton live set. The outside is all zero with probability $(1-1/n)^(n-1)$. Then $norm(c)=1/n<=sigma$, whereas $p=1/n$.
 
+== Independent selections and arbitrary submasks
+
+For independent site selections we can improve the degree dependence of @relative-modal. If each site enters $V$ independently with probability $p$, then
+#numbered($ prob^W (F_V >= tau) <= A_d sqrt(u p/tau) quad (0<tau<=1). $) <iid-modal>
+Take $tau=1/(1+lambda^2)$ for the claimed improvement. This distinction is necessary. Take $2^d$ disjoint blocks of $d$ bits each and let $P$ count all-positive blocks. Leave one uniform whole block live, so the marginal is $2^(-d)$. With probability $(1-2^(-d))^(2^d-1)>=1/e$ no other block is all positive. Then $F_V=1-2^(-d)$. Thus even an input-independent mask with correlated inclusions can require a factor of order $2^(d/2)$ at $tau=1/2$.
+
+*Proof for uniform starts.* Take $h=d p/tau<=1/2$, the other case being trivial. Select $H$ independently at rate $h$, then $V$ inside it at rate $tau/d$. On each $H$-fiber with $M_H>0$ put $b=E_H [norm(P)^2 F_V]/M_H$. As in @packed-fraction, each Walsh set of size at most $d$ meets $V$ with conditional probability at most $tau$, so $E[b | H,X_(H^c)]<=tau F_H$. Thus the events $F_H>=1/2$ or $b>tau/200$ together cost at most $202 E F_H$. Else $D=\{F_V<=tau/2\}$ has at least $0.99$ of the squared mass. Splitting the mean over $D$ and its complement gives
+$ 1/sqrt(2) <= norm(E_H P)/sqrt(M_H) <= sqrt(prob_H (D))+0.1. $
+Hence on $F_V>=tau$ fresh resampling of $H$ drops the detector $F_V/(F_V+tau)$ from at least $1/2$ to at most $1/3$ with constant probability. At zero mass set the detector to zero. Its numerator and denominator after clearing $M_V$ have degree at most $2d$. Dropping the restrictions and conditioning only on $V$, the other sites are resampled at rate $(h-p)/(1-p)<=2h$. By @vector-flip the cost is at most $C d sqrt(h)$. Apply @iid-fraction, absorbing powers of $d$ into $A_d$.
+
+*Starting weights for independent selections.* Suppose $0<=f_V<=1$ is a test unchanged if one first pins any subset of the exterior, and $E f_V<=B sqrt(p)$ for all polynomials on all such cubes and all rates, with $B>=1$. Enlarge $V$ to $G$ by adding each other site independently at rate $t=1/(2u)$. Use the outside polynomial $V_G$ from the weighting argument above. Pointwise $E[V_G | V]=E_V W$, and $E norm(W-E_V W)^2<=k p norm(W)_2^2$ by Parseval. Thus
+$ E [norm(W)^2 f_V] <= 2k p norm(W)_2^2+2 E [norm(V_G)^2 f_V]. $
+Given $G$, the sites in it belong to $V$ independently at rate $p/(p+(1-p)t)<=p/t$. The weight $V_G$ is fixed given the exterior and has mean squared norm at most $4 norm(W)_2^2$. This proves $E^W f_V<=C B sqrt(u p)$, using boundedness if $u p>1$. It proves @iid-modal and applies equally to @iid-fraction.
+
+*An exact jump anywhere on a random cube.* Draw a set $U$ independently of the signs. Suppose $Pr(T ⊆ U)<=∏_(i in T) p_i$ for every $T$, with $0<=p_i<=1$, $p=max_i p_i$ and $kappa=sum_i p_i$. Write $J_B=norm(P(X[B])-P(X))$. We have
+#numbered($ prob^W (exists B ⊆ U: J_B >= norm(P(X)), quad J_B>0) <= A_d sqrt(u kappa p). $) <all-jumps>
+This bounds nonconstancy of a scalar threshold on the whole live cube, not just disagreement with one completion. For instance, choosing one uniform site from each of $b$ disjoint blocks of minimum length $l$ costs at most $A_d sqrt(u b/l)$.
+
+Suppose $kappa>=1$. At fixed $x$ let $a(x)$ be the chance of the event over $U$. If $a(x)>=beta>0$, retain successful masks of size at most $l=ceil(4(kappa+log(2/beta)))$, of total probability $gamma>=beta/2$ by $E exp(abs(U))<=exp((e-1)kappa)$. Set $r=1/(4d)$ and independently sample $V$ at rate $q=C d l p/beta$, where $C$ is a sufficiently large absolute constant. If $q>1$ use the trivial tail bound instead. Give each retained mask $U$ weight $w_U=prob(U) q^(-abs(U)) bb(1)_(U ⊆ V)$, writing $prob(U)$ for its original atom mass; give other masks zero. Put
+$ A=sum_U w_U, quad J=sum_(T!=emptyset) r^(-abs(T)) (sum_(U ⊇ T) w_U)^2. $
+Then $E A=gamma$ and
+$ Var A<=E J<=gamma ((1+(1+1/r)p/q)^l-1)<=gamma^2/100. $
+For a pair with intersection size $i$ the factor in $E J$ is $q^(-i)((1+1/r)^i-1)$, between $q^(-i)-1$ and $((1+1/r)/q)^i-1$. For the upper bound fix the first retained mask, drop retention on the second and expand by the inclusion hypothesis.
+
+Write $P(x[B])-P(x)=sum_(emptyset != T ⊆ B) a_T (x)$ by polynomial expansion in the flip indicators. With probability at least half, $A>=gamma/2$ and $J<=gamma^2/4$. The weighted sum over retained $U$ of $sum_(emptyset != T ⊆ U) norm(a_T (x))$ is then positive, at least $A norm(P(x))$ and by Cauchy–Schwarz at most $sqrt(J Z_V)$, where
+$ Z_V=sum_(emptyset != T ⊆ V) r^abs(T) norm(a_T (x))^2. $
+Thus $Z_V>0$ and $Z_V>=norm(P(x))^2$. For fixed $V$ and exterior, write $c_S$ for the Walsh coefficients on $V$. Each nonempty $T$ picks out the terms containing $T$ with multiplier $(-2)^abs(T)$. Hence
+$ E_V Z_V=sum_(S!=emptyset) ((1+4r)^abs(S)-1) norm(c_S)^2 <= (e-1) M_V F_V. $
+By the same Chebyshev and Markov argument as for the local tail, the uniform probability of this trigger on each live cube is at most $C F_V$. Apply @iid-fraction and the starting-weight comparison to the trigger to get $prob^W (a(X)>=beta)<=C A_d sqrt(u q)$. Integrate from zero to one, using $∫_0^1 sqrt(l/beta) d beta<=C sqrt(kappa)$, and absorb $sqrt(d)$ into $A_d$. If $0<kappa<1$ condition on nonemptiness of probability $v$; parameters $p_i/v$ suffice if $v>p$, and otherwise $v<=p<=sqrt(kappa p)$. At zero mass there is nothing to prove.
+
 == Joint sharpness
 
 Take $n=2N$, $0<=k<=n$, $S=sum_i X_i$ and let $e_j$ be the sum of the degree-$j$ Walsh monomials. We construct a weight concentrating on a band about zero. Put $l=floor(k/4)$ and
@@ -278,4 +350,4 @@ For any prescribed $0<p<=1$ use $n=2 ceil(1/(2p))$ and the degree budget $min(k,
 
 `JumpCharge.lean` treats the second cube. `Poly.shift` preserves degree under grouped flips. `Poly.estimates` proves the edge energy and fourth moment bounds on fair signs. `weighted_identity` and `jump_count` prove the identity and pointwise charge, including common zeros. For any finite mask sampler satisfying @sparse-jump and $40d<=rho R/2$, `second_cube` gives the averaged inequality immediately before deletion of the tested label. `test_delete` proves that deletion leaves the detector unchanged.
 
-In `JumpModal.lean`, `modal_escape` uses the actual uniform completions of the live signs. It proves the probability lower bound $1/(4 dot 25^d)$ at each fixed starting point on the event in @relative-modal. `modal_prob_le` averages this comparison for arbitrary nonnegative starting weights and mask probabilities. `modal_of_relative_movement` deduces @relative-modal with constant $(300C)^d$ from @relative-move for fresh resampling. The sparse jump estimate, random-label conditioning, polynomial change of density, transfer to general masks and matching examples remain paper proofs.
+In `JumpModal.lean`, `modal_escape` uses the actual uniform completions of the live signs. It proves the probability lower bound $1/(4 dot 25^d)$ at each fixed starting point on the event in @relative-modal. `modal_prob_le` averages this comparison for arbitrary nonnegative starting weights and mask probabilities. `modal_of_relative_movement` deduces @relative-modal with constant $(300C)^d$ from @relative-move for fresh resampling. The independent restriction recurrence, exact submask bound, sparse jump estimate, random-label conditioning, polynomial change of density, transfer to general masks and matching examples remain paper proofs.
