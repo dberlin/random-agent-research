@@ -1,4 +1,4 @@
-#set document(title: "Small advantage for the parity of table lookups at depths four and five")
+#set document(title: "Small advantage for the parity of table lookups at depths four and five", author: "Daniel Berlin")
 #set page(margin: (x: 27mm, y: 23mm), numbering: "1")
 #set text(size: 10.8pt)
 #set par(justify: true, leading: 0.62em)
@@ -7,9 +7,11 @@
 #let Corr = math.op("Corr")
 #let oddset = math.op("odd")
 #let cardop = math.op("card")
-#align(center)[#text(size: 16pt, weight: "bold")[Small advantage for the parity of table lookups\ at depths four and five]]
+#align(center)[#text(size: 16pt, weight: "bold")[Small advantage for the parity of table lookups\ at depths four and five]
 
-*Abstract.* Independent addresses read a common random Boolean table. To predict the parity of the answers on $N$ input bits, we prove wire lower bounds of $Omega(N log N / log log N)$ at depth four and $Omega(N log log N)$ at depth five. With sufficiently small constants at these wire counts, correlation is exponentially small in $N^(1-epsilon)$ and $N/2^((log N)^epsilon)$, respectively, for any fixed $0<epsilon<1$. Above conjunctions and disjunctions of literals one may mix real thresholds, unweighted symmetric gates and bounded-order abelian group tests. At linear total cost, selecting the depth-four circuit by a sum of independent-side messages requires $Theta(B log b)$ bits of entropy at constant advantage, for $B$ addresses of $b$ bits each. Even with unlimited computation we determine log correlation to additive $O(B)$ given a sketch, fully adaptive individual address reads and charged feedback. Without reads, the exact communication problem reduces to covering a Hamming ball by affine spaces. We also determine the optimal large-budget rate for independent query laws and the wire price of obstructing short circuit descriptions across restriction scales at depth five.
+Daniel Berlin]
+
+*Abstract.* Independent addresses read a common random Boolean table. To predict the parity of the answers on $N$ input bits, we prove wire lower bounds of $Omega(N log N / log log N)$ at depth four and $Omega(N log log N)$ at depth five. With sufficiently small constants at these wire counts, correlation is exponentially small in $N^(1-epsilon)$ and $N/2^((log N)^epsilon)$, respectively, for any fixed $0<epsilon<1$. Above conjunctions and disjunctions of literals one may mix real thresholds, unweighted symmetric gates and bounded-order abelian group tests. At linear total cost, selecting the depth-four circuit by a sum of independent-side messages requires $Theta(B log b)$ bits of entropy at constant advantage, for $B$ addresses of $b$ bits each. Even with unlimited computation we determine log correlation to additive $O(B)$ given a sketch, fully adaptive individual address reads and charged feedback. Without reads, the exact communication problem reduces to covering a Hamming ball by affine spaces. We also determine the optimal large-budget rate for independent query laws and the wire price of obstructing short circuit descriptions across restriction scales at depth five. The formal proof guide at the end gives the Lean statements.#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/selective-lookup")[github.com/dberlin/random-agent-research/selective-lookup]]
 
 = Model and results
 
@@ -43,7 +45,7 @@ and at depth five, putting $s=log b+log(1+S_2/M)$,
 $ W_1+S_3=Omega(M (1+log(1+b/s))). $
 In fact $W_1=Omega(M)$ at either depth, independently of the upper wires.
 
-Thus $R=O(M)$ forces $W_1=Omega(M b)$, and $W_1=O(M)$ at depth four forces $R>=M^(1+Omega(1))$. At depth five even $S_2<=M 2^(b^sigma)$ for any fixed $0<sigma<1$ still forces $W_1+S_3=Omega(M log b)$. Theorem 2 uses adaptive exposures and a second moment for each path. Theorem 1 uses simultaneous pruning and higher moments to allow larger output descriptions.
+Thus $R=O(M)$ forces $W_1=Omega(M b)$, and $W_1=O(M)$ at depth four forces $R>=M^(1+Omega(1))$. At depth five even $S_2<=M 2^(b^sigma)$ for any fixed $0<sigma<1$ still forces $W_1+S_3=Omega(M log b)$. Theorem 2 uses adaptive exposures and a moment bound for a list of paths. Theorem 1 uses simultaneous pruning and a sharper moment estimate to allow larger output descriptions.
 
 *Context.* Counting the functions induced by fixing outside inputs goes back to Nečiporuk's method; see Klauck \[K\] for a communication formulation. The companion paper \[PL\] bounds the number of possible rows on a single free address by exploiting a common prime in the upper gates. It gives stronger bottom-wire bounds in that setting at fixed advantage. Here the upper gates need no such algebraic structure. We retain many addresses and pay for the wires through which their values propagate.
 
@@ -554,7 +556,7 @@ There is one depth-five circuit of $O(M J)$ total wires with layers literal, XOR
 $ p_*=m-2h>=max(m b^(-lambda/40),(sqrt(2)+Delta)sqrt(M)). $
 On every nonempty path domain $D$ for any realizing table, and for all tables $Y,Y'$ at distance at least $t_0=ceil(M/b^(P_0))$,
 $ abs(EE_(x in D) (-1)^(Q(x,Y)+Q(x,Y')))<=tau=2^(-Omega(p_*)). $
-The expectation is uniform; the two comparison tables need not realize this path. Thus if a fraction $alpha$ of all tables admit trees of agreement at least $1/2+delta$ with the circuit on the restricted cube, for $4delta^2>tau$ the list size is at least
+The expectation is uniform; the two comparison tables need not realize this path. Thus if a fraction $alpha$ of all tables admit trees of agreement at least $1/2+delta$ with the circuit on the restricted cube, where $0<delta<=1/2$ and $4delta^2>tau$, the list size is at least
 $ (alpha 2^M)/(sum_(i<t_0)binom(M,i)) (4delta^2-tau)/(1-tau). $
 For fixed $alpha,delta>0$ this is $2^(M-o(M))$. In particular for any fixed $A>lambda$ and $h<=m/4$, linear wires suffice to force nearly a full table of description throughout the stated range.
 
@@ -600,7 +602,15 @@ where $K$ is the local cost of Section 4. Light gates cost a factor at most $l$ 
 
 #heading(numbering: none)[Formal proof coverage]
 
-Lean verification is partial. Import `SelectiveLookup`. In that namespace, `parityCollision_le` proves the doubled-draw bound for nonidentical row laws. `tableSign_sum` and `pathEvenMoment_le` prove the character cancellation and even-moment comparison. `partitionCorrelation_le` bounds the mean absolute correlation of an actual table-dependent partition by the row moment, the size of the fixed path list and the maximum selected count. `partitionCorrelation_le_budget` carries this through the exponential tangent and radial comparison for given positive row scales and tilt. `stationary_budget` computes the budget and bounds it by half the radial derivative under the stationarity equations. `fiberEvenMoment_le`, `tableMean_selectedFibers_le` and `fiberPartitionCorrelation_le_budget` allow an additional table-selected fiber with no image-size cost. For Theorem 8, `fiberCharacter_odd` and `fiberCharacter_parseval` handle repetitions and orthogonality. `weightedFiber_normalized_le` assumes the inverse-weight atom bound. `selectedFiber_correlation_sq_le` proves the weighted correlation reduction for table-dependent partitions with fixed advice and pinned exterior rows. The optimizer, matching code, exposure, pruning, circuit descriptions, asymptotic implications, common weight construction, probe protocols, affine covering and description obstructions are not yet formalized.
+Import `Headline` in Lean 4. The statements below are in `SelectiveLookup`; the numbered results use only the standard axioms `propext`, `Classical.choice` and `Quot.sound`. The proof files separate the finite statements, constructions, and limiting arguments. Some arguments differ from those above.
+
+*Circuit lower bounds.* `Circuit` specifies the layers, legal pins, gate rules, correlation, charged wires and output cost. `theorem1_depth4` and `theorem1_depth5` give Theorem 1. The `Wire` results transfer to agreement, input length, total wires, and fixed coins; `Wire.Unpadded` charges only the actual literal pins. The mask results retain the table-dependent baseline. `theorem2` gives the two reach tradeoffs; `Thm2.Prices.nonuniform_restricted` only charges the descriptions required on successful restrictions. `lemma3_max` and `lemma3Bound_small` give the partition maximum and its small-budget specialization. For Lemma 4, `Thin.exact_rows` selects exactly the requested number of rows; `Thin.product_law` and `Thin.disintegrate` account for the conditional laws. The separate proof of Theorem 1 uses independent row sampling. It controls the first adaptive exposure by a product supermartingale, and the simultaneous marking step by a potential bound.
+
+*Independent queries and selectors.* `theorem5`, `theorem5_max`, `theorem5_pooled` and `theorem5_uniform_rate` treat the stationary tilt, the matching code, attainment and the limiting rates. `theorem7Interpolation` includes the output budget, the depth-four estimate and the bounded-reach depth-five estimate. `theorem7Entropy` treats the selector entropy; the fractional variants bound the contribution of each possible total separately.
+
+*Communication.* `ReadPrice.theorem8` and `ReadPrice.theorem9` use private address probes. The latter charges the two directions separately on the public tree. `ReadPrice.theorem8_parityBins` counts the residual parity-compatible sets. `ReadPrice.Rounding.protocol9_rounded` implements the rounded class construction and `ReadPrice.Rounding.exactFwd_choose` gives the finite binomial cost for exact prediction. With no private probes, `exactForward_eq` and `exactForward_zero` give the general affine-cover and zero-feedback formulas. `ReadPrice.theorem10_ball` gives the Hamming-ball reduction; `ReadPrice.theorem10_gap` compares with counting. `FirstBit.theorem11` and `FirstBit.optCorr_attained` apply to arbitrary address laws independent of the table. `FirstBit.theorem11_uniform_gain` specializes the gain to uniform addresses.
+
+*Description obstructions.* `theorem6` constructs a single depth-six circuit before choosing pins and probes. `theorem6Prediction` applies the simultaneous-pruning scales and also counts lists of whole predictions, counting constant gate functions only once each. `Thm6.Physical.product_obstruction` realizes the greedy argument with actual AND probes. The `Thm6.AffineXor` results give the dimension and bias obstructions and the small exact lists. `theorem12`, `theorem12Full` and `theorem12Group` give the multiscale depth-five construction, the loss for whole predictions and the order-two output variant. `theorem12Sharp` and `theorem12SharpPower` combine construction and converse at the quarter-probe allowance. These are obstructions to short descriptions, not lower bounds against depth-six circuits computing the lookup target.
 
 #heading(numbering: none)[References]
 #show link: underline
