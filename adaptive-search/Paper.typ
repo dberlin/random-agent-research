@@ -1,4 +1,4 @@
-#set document(title: "Relative entropy of adaptive transcripts and batched search on a slice")
+#set document(title: "Relative entropy of adaptive transcripts and batched search on a slice", author: "Daniel Berlin")
 #set page(margin: (x: 27mm, y: 23mm), numbering: "1")
 #set text(size: 10.8pt)
 #set par(justify: true, leading: 0.62em)
@@ -7,9 +7,11 @@
 #let supp = math.op("supp")
 #let Var = math.op("Var")
 #let one = $bold(1)$
-#align(center)[#text(size: 16pt, weight: "bold")[Relative entropy of adaptive transcripts\ and batched search on a slice]]
+#align(center)[#text(size: 16pt, weight: "bold")[Relative entropy of adaptive transcripts\ and batched search on a slice]
 
-*Abstract.* Given a string with exactly $K$ ones among $W$ bits, how many probes does it take to put probability at least $alpha$ on a single position containing a one? Neither uniqueness nor verification of the answer is required. Put $R=W-K+1$. With $d>=2$ batches and $alpha>0$ both fixed, we prove a lower bound of $(alpha-o(1))(d-1)! R(frac(ln ln R,ln R))^(d-1)$ on worst-case expected probes on the promise. For $d=o(ln R)$ the bound is $R^(1-o(1))$. We control the relative entropy of adaptive transcripts under a change from a product law by the probabilities of first querying each coordinate in each batch. We need these probabilities only on the support of the changed law. A second argument incurs a logarithmic loss with no batch restriction. For search we balance both probes and outputs under a product law, stopping runs that have become unlikely under conditioning on the exact weight.
+Daniel Berlin]
+
+*Abstract.* Given a string with exactly $K$ ones among $W$ bits, how many probes does it take to put probability at least $alpha$ on a single position containing a one? Neither uniqueness nor verification of the answer is required. Put $R=W-K+1$. With $d>=2$ batches and $alpha>0$ both fixed, we prove a lower bound of $(alpha-o(1))(d-1)! R(frac(ln ln R,ln R))^(d-1)$ on worst-case expected probes on the promise. For $d=o(ln R)$ the bound is $R^(1-o(1))$. We control the relative entropy of adaptive transcripts under a change from a product law by the probabilities of first querying each coordinate in each batch. We need these probabilities only on the support of the changed law. A second argument incurs a logarithmic loss with no batch restriction. For search we balance both probes and outputs under a product law, stopping runs that have become unlikely under conditioning on the exact weight. All four theorems are formalized in Lean, relative to Brouwer's fixed-point theorem.#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/adaptive-search")]
 
 = Model and results
 
@@ -282,7 +284,16 @@ $ T >= alpha n! R (J/M)^n (1-frac(n ln J+sum_(k=1)^n (ln(k!)+1)/k,J)-O_d((ln J)^
 In particular the leading coefficient is the one in Theorem 1. The expansion concerns the lower bound, not the optimal query cost.
 
 #heading(numbering: none)[Formal proof coverage]
-The Lean proofs are partial. In `AdaptiveSearch`, `weightedScoreDecomposition` proves the integral identities for finite alphabets, including zero posterior masses. `SearchBalance.balanced_product` proves the projection and transfer argument assuming the finite-dimensional fixed-point principle `SearchBalance.Brouwer`. `weightedUnion` derives the simultaneous crossing bound from binary divergence bounds. `uncovered_weight_tail` proves the first-stage variance estimate for independent sampled query sets. `zeroCost_upper` and `zeroCost_attain` establish the optimal atom for a fixed output law. The transcript simulations, fixed-point principle, pruning and slice estimates, and the combined search bounds and asymptotics are not formalized.
+All four theorems are proved in Lean 4 with Mathlib, with no `sorry` and no added axioms; `Headline.lean` restates them and ends with `#print axioms`, which reports only `propext`, `Classical.choice` and `Quot.sound`. One standard result is cited instead of proved: Brouwer's fixed-point theorem for compact convex subsets of $RR^W$. It enters as the explicit hypothesis `SearchBalance.Brouwer W` in every search bound and is used only to balance the product law. The model in `Basic.lean` uses finite seed types and one common finite alphabet. Neither loses generality: a seed law pushes forward to a law on the finitely many deterministic trees, and finite alphabets embed in their union.
+
+- Theorem 1: `theorem1_finite` is the finite bound. `theorem1_omega` gives $T>=c R\/G$ and `theorem1_growing_depth` gives $T>=R^(1-epsilon)$ when $d-1<=eta ln R$. `theorem1_fixed_depth` gives $(alpha-epsilon)(d-1)! R(ln ln R\/ln R)^(d-1)$ for $R$ large, through Theorem 4.
+- Theorem 2: `theorem2`, `theorem2_one` and `theorem2_load` cover the general profile bound and the one-batch and $d$-batch forms.
+- Theorem 3: `theorem3_Dstar` gives $D_star<=W D$. `theorem3_sqrt`, `theorem3_log` (constant $8$) and `theorem3_values` give the three transcript bounds.
+- Theorem 4: `theorem4_explicit` has explicit constants. There are absolute $A_0$ and $eta_0>0$ (the proof uses $A_0=2^130$ and $eta_0=2^(-44)$) such that $A>=A_0$ and $1<=n<=eta_0 M$ imply the displayed bound, with $65536$ for the constant in the exponent. `theorem4_fixed` is the fixed-depth form $(1-C_d (J\/M)^(1\/3))alpha R\/U_n$. The ratio equations are `theorem4_ratios`.
+
+The proof of Theorem 4 follows the argument above and makes every constant explicit. The constants are $C=20$ in the inflated ratios and $16384$ for $C'$. The first stage applies the nonadaptive union lemma with coefficient $a\/(1-(1-a)^m)$ to the modified test. For $2<=k<=d$ the finite simulation of Theorem 2 runs on the first $k$ batches with $delta_ell=sqrt(t_(ell+1) t_k)$. The slice pruning bound is $256 a(1+epsilon)\/epsilon^2<=512 a\/epsilon^2$, and the Markov threshold $2048 a\/epsilon^2$ suffices. The fixed-depth expansion of $H_k$ is proved as `Hseq_expansion`, and the product lower bound for $1\/U_n$ as `one_div_Useq_ge`. The combined second-order display for $T$ is not stated as a separate Lean theorem. `hypotheses_satisfiable` and `theorem1_instance` check that the hypotheses are not vacuous: reading every position satisfies them at every size.
+
+Checking the argument found one minor imprecision. The bound $H_k<=k ln(e M\/k)$ needs $k<=M$ as well as $1<=k<=n$. This holds throughout the range $n=o(M)$ used here, and the Lean lemma `Hseq_le_mul_log` carries the assumption $k<=M$ explicitly. No other gap was found.
 
 #heading(numbering: none)[References]
 #show link: underline
