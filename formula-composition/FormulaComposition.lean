@@ -10,5 +10,6 @@ public import FormulaComposition.ThresholdOuter
 public import FormulaComposition.RandomOuter
 public import FormulaComposition.PoorGroups
 public import FormulaComposition.CountEight
+public import FormulaComposition.CountFour
 public import FormulaComposition.GrowingObstruction
 public import FormulaComposition.NearCubic

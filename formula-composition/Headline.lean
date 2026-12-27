@@ -80,6 +80,23 @@ public import FormulaComposition
 #print axioms FormulaComposition.Count.theorem8_ge_four
 #check FormulaComposition.Count.theorem8_poor
 #print axioms FormulaComposition.Count.theorem8_poor
+#print axioms FormulaComposition.Count.ceiling
+#print axioms FormulaComposition.Count.Dense.child
+#print axioms FormulaComposition.Count.Dense.bounds
+#check FormulaComposition.Count.theorem4_fixed
+#print axioms FormulaComposition.Count.theorem4_fixed
+#check FormulaComposition.Count.theorem4_poor
+#print axioms FormulaComposition.Count.theorem4_poor
+#check FormulaComposition.Count.theorem4_growing
+#print axioms FormulaComposition.Count.theorem4_growing
+#check FormulaComposition.Count.table_bounds
+#print axioms FormulaComposition.Count.table_bounds
+#check FormulaComposition.Count.deltaMax_limit
+#print axioms FormulaComposition.Count.deltaMax_limit
+#print axioms FormulaComposition.Count.tilt_tail
+#print axioms FormulaComposition.Count.clean_rate
+#check FormulaComposition.Count.Room.le_deltaMax
+#print axioms FormulaComposition.Count.Room.le_deltaMax
 #print axioms FormulaComposition.Count.Good.structure_bound
 #print axioms FormulaComposition.Count.good_tail
 #print axioms FormulaComposition.BinaryChart.pinned_list
