@@ -23,8 +23,19 @@ roots = [
   "PachGramVolume", "PachRadii", "PachNarrowDimension", "PachNarrowGain",
   "PachConstant", "PachSimultaneous", "PachForcing", "PachRetained",
   "PachSteiner", "PachInradius", "PachChen",
+  "PachLift", "PachCompletion",
+  "PachBrunn", "PachSection", "PachConvolution",
+  "PachMean", "PachCentered",
   "PachUpperSupport", "PachUpperSimplex", "PachUpperTree", "PachUpperBall",
   "PachUpperBallProduct", "PachUpperRow", "PachUpperRowOpt", "PachUpperRowBound",
-  "PachUpperSample", "PachUpperBasis", "PachUpper", "PachSelection"
+  "PachUpperSample", "PachUpperBasis", "PachUpper",
+  "PachRadial", "PachRayTransport", "PachFinite", "PachCapBasic",
+  "PachCapMin", "PachCapTensor", "PachCapHull", "PachCapRows",
+  "PachCapScale", "PachCapRadius", "PachCap", "PachCapPayment",
+  "PachCapSchedule", "PachEntropy", "PachShiftBody", "PachTrimSchedule",
+  "PachLightBasic", "PachLightEvent", "PachLightRadial", "PachLightShell",
+  "PachLightSplit", "PachLightPayment", "PachLightTail", "PachLightTrim",
+  "PachLightRay", "PachLight", "PachLightLaw", "PachSharp",
+  "PachSelection"
 ]
 leanOptions = { warningAsError = true }

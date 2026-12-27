@@ -17,6 +17,7 @@ public import PachWeakRows
 public import PachRate
 public import PachConstant
 public import PachUpper
+public import PachSharp
 public import PachSurplus
 public import PachProject
 public import PachForcedRows
@@ -32,6 +33,13 @@ public import PachRetained
 public import PachSteiner
 public import PachInradius
 public import PachChen
+public import PachLift
+public import PachCompletion
+public import PachBrunn
+public import PachSection
+public import PachConvolution
+public import PachMean
+public import PachCentered
 public import PachGain
 public import PachDefect
 public import PachThreshold
