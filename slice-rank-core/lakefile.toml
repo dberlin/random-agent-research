@@ -113,7 +113,8 @@ roots = ["Model", "Support", "Antichain", "Covers", "GuardFrame", "GuardEdges",
  "LinkedNextMarks", "LinkedNextOld", "LinkedNextPencil", "LinkedNextRank", "LinkedNextTriple",
  "RandomDenseExposure", "RandomDense", "SparsePower", "SparseBlock", "SparseUnion",
  "TupleBudget", "RandomMatch", "SmallNormalCount", "SmallNormal",
- "JointLawPeak", "BoxPhase", "BoxProjection", "PartitionBias"]
+ "JointLawPeak", "BoxPhase", "BoxProjection", "PartitionBias",
+ "Headline"]
 
 [leanOptions]
 warningAsError = true
