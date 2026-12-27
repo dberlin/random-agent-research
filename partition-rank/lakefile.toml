@@ -14,6 +14,12 @@ roots = ["PartitionRank", "RankPivot", "RankGraph", "RankTwo", "RankSpecialize",
          "RankMarks", "RankMinors", "RankCoins", "RankDetect", "RankExponent", "RankFirst", "RankCenter",
          "RankReturn", "RankPrepare", "RankParam", "RankEdge", "RankThin", "RankKernel", "RankProfile",
          "RankInterpolate", "RankAdjust", "RankSystem", "RankSparse", "RankFrame", "RankChart",
+         "RankChartError", "RankChartRows", "RankChartDiagonal", "RankRelabel", "RankDraw", "RankUndo",
+         "RankEdgeBox", "RankThreshold", "RankTail", "RankKaram", "RankSampling", "RankFiniteLift",
+         "RankRefine", "RankWeight", "RankWeightCenter", "RankHamming", "RankDrop", "RankCoefficient", "RankSchur",
+         "RankCube", "RankRays", "RankJet",
+         "RankSchurMixed", "RankOutput", "RankDual", "RankOutputInterpolation",
+         "RankTransfer", "RankCredits", "RankChain", "RankEnvelope",
          "PureSites", "PureLower", "PureWords",
          "PureBorder", "PurePad", "Headline"]
 
