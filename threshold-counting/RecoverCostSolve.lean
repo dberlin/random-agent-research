@@ -1,6 +1,6 @@
 module
 
-public import RecoverCostDet
+public import RecoverOption
 public import FitWalk
 
 @[expose] public section
@@ -9,8 +9,8 @@ public import FitWalk
 # The instrumented exact solve and full check (`walkCandidate`)
 
 `cwalkCandidate` forms the normal equations of the sampled rows (stored `t × t` table),
-computes their determinant by expansion, tests it against zero, solves by Cramer's rule
-(one expansion per coordinate), and checks the residual on every observation.
+computes the right side, checks independence and solves by charged elimination.
+It checks the residual on every observation only after a successful solve.
 Entry reads from a stored table are charged its size.
 -/
 
@@ -133,26 +133,15 @@ lemma crhs_val (M : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ)
   simp only [crhs, cvec_val, csum_val, bind_val, cmul_val, list_sum_finRange]
   rfl
 
-/-- Cramer numerators: one expansion of the table with one column replaced. -/
-def ccramer (B : Matrix (Fin t) (Fin t) ℚ) (b : Fin t → ℚ) : Counted (Fin t → ℚ) :=
-  cvec fun k => do
-    tick (t * t)
-    cdet (t * t + t) t (B.updateCol k b)
-
-lemma ccramer_val (B : Matrix (Fin t) (Fin t) ℚ) (b : Fin t → ℚ) : (ccramer B b).val = B.cramer b := by
-  funext k
-  simp only [ccramer, cvec_val, bind_val, cdet_val, cramer_apply]
-
 /-- The counted `walkCandidate`. -/
-def cwalkCandidate (M : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u : ℕ)
+noncomputable def cwalkCandidate (M : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u : ℕ)
     (idx : Fin (Fintype.card (Fin t)) → Fin m) : Counted (Option (Fin t → ℚ)) := do
   let B ← cgram M idx
-  let d ← cdet (t * t) t B
-  let z ← cisZero d
-  if z then pure none else do
-    let b ← crhs M f idx
-    let cr ← ccramer B b
-    let x ← cvec fun k => cdiv (cr k) d
+  let b ← crhs M f idx
+  let result ← csolveOption B b
+  match result with
+  | none => pure none
+  | some x => do
     let ok ← cpass M f u x
     pure (if ok then some x else none)
 
@@ -161,18 +150,10 @@ theorem cwalkCandidate_val (M : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) 
     (cwalkCandidate M f u idx).val = walkCandidate M f u idx := by
   have hB := cgram_val M idx
   rw [cwalkCandidate, walkCandidate]
-  simp only [bind_val, cisZero_val, cdet_val, hB]
+  simp only [bind_val, csolveOption_val, hB, crhs_val]
   by_cases hd : ((M.submatrix idx id)ᵀ * M.submatrix idx id).det = 0
-  · simp only [hd, decide_true, ite_true, pure_val]
-  · simp only [hd, decide_false, Bool.false_eq_true, ite_false, bind_val, cvec_val, cdiv_val,
-      pure_val, cpass_val, crhs_val, ccramer_val, decide_eq_true_eq]
-    have hx : (fun k => ((M.submatrix idx id)ᵀ * M.submatrix idx id).cramer
-        ((M.submatrix idx id)ᵀ *ᵥ (f ∘ idx)) k / ((M.submatrix idx id)ᵀ * M.submatrix idx id).det) =
-        ((M.submatrix idx id)ᵀ * M.submatrix idx id).det⁻¹ •
-        ((M.submatrix idx id)ᵀ * M.submatrix idx id).cramer ((M.submatrix idx id)ᵀ *ᵥ (f ∘ idx)) := by
-      funext k
-      rw [Pi.smul_apply, smul_eq_mul, div_eq_mul_inv, mul_comm]
-    rw [hx]
+  · simp only [hd, ite_true, pure_val]
+  · simp only [hd, ite_false, bind_val, pure_val, cpass_val, decide_eq_true_eq]
 
 /-- Sizes of the solve: normal-equation entries and solution entries. -/
 abbrev gramBits (t e : ℕ) : ℕ := (2 * e + 1) * t
@@ -203,6 +184,17 @@ lemma upd_fits {B : Matrix (Fin t) (Fin t) ℚ} {b : Fin t → ℚ} {g : ℕ} (h
   · exact hb i
   · exact hB i j
 
+/-- A size certificate for the unique solution. Determinants are used only
+in the proof of this height bound, not by the search. -/
+lemma normalized_fits {B : Matrix (Fin t) (Fin t) ℚ} {b : Fin t → ℚ} {e : ℕ}
+    (hB : ∀ i j, Fits (B i j) (gramBits t e)) (hb : ∀ i, Fits (b i) (gramBits t e))
+    (k : Fin t) : Fits ((B.det⁻¹ • B.cramer b) k) (solBits t e) := by
+  rw [Pi.smul_apply, cramer_apply, smul_eq_mul]
+  have h1 := cdet_fits 0 t _ hB
+  have h2 := cdet_fits 0 t _ (upd_fits hB hb k)
+  rw [cdet_val] at h1 h2
+  simpa [solBits, two_mul] using h1.inv.mul h2
+
 /-- Every returned candidate has entries of size `solBits t e`. -/
 theorem walkCandidate_fits {M : Matrix (Fin m) (Fin t) ℚ} {f : Fin m → ℚ} {u : ℕ}
     {idx : Fin (Fintype.card (Fin t)) → Fin m} {e : ℕ} (hM : ∀ i k, Fits (M i k) e)
@@ -214,23 +206,14 @@ theorem walkCandidate_fits {M : Matrix (Fin m) (Fin t) ℚ} {f : Fin m → ℚ} 
   · cases h
   · split at h
     · cases h
-      intro k
-      rw [Pi.smul_apply, cramer_apply, smul_eq_mul]
-      have h1 := cdet_fits 0 t _ (gram_fits (idx := idx) hM)
-      rw [cdet_val] at h1
-      have h2 := cdet_fits 0 t _ (upd_fits (gram_fits (idx := idx) hM) (rhs_fits (idx := idx) hM hf) k)
-      rw [cdet_val] at h2
-      have := h1.inv.mul h2
-      simpa [solBits, two_mul] using this
+      exact normalized_fits (gram_fits (idx := idx) hM) (rhs_fits (idx := idx) hM hf)
     · cases h
 
 /-- Explicit bound for one candidate (entries of size `e`, all operands of size `≤ G`). -/
 abbrev candB (m t e G : ℕ) : ℕ :=
   t * (t * (sumB t (2 * (m * t + t) + (4 * G + 5) ^ 2) (2 * e) + 1) + 1) +
-  (t + 1) ^ (t + 1) * (t * t + 3 * detOver t (gramBits t e)) + (4 * G + 5) ^ 2 +
   t * (sumB t (m * t + t + m + (4 * G + 5) ^ 2) (2 * e) + 1) +
-  t * (t * t + (t + 1) ^ (t + 1) * (t * t + t + 3 * detOver t (gramBits t e)) + 1) +
-  t * ((4 * G + 5) ^ 2 + 1) + passB m t e (solBits t e) G
+  optionSolveCost t (gramBits t e) + passB m t e (solBits t e) G
 
 /-- The operand bound used for one candidate. -/
 abbrev candG (m t e U : ℕ) : ℕ := resBits t e (solBits t e) + solBits t e + m + U
@@ -240,8 +223,6 @@ theorem cwalkCandidate_cost (M : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ)
     (hf : ∀ i, Fits (f i) e) (hG : candG m t e (scalarBits u) ≤ G) :
     (cwalkCandidate M f u idx).cost ≤ candB m t e G := by
   have hc : Fintype.card (Fin t) = t := Fintype.card_fin t
-  have hDS : 2 * detBits t (gramBits t e) = solBits t e := rfl
-  have hGD : detBits t (gramBits t e) ≤ G := by simp only [candG] at hG; omega
   have heG : e ≤ G := by simp only [candG, resBits] at hG; omega
   -- the stored normal-equation table
   have hgram : (cgram M idx).cost ≤ t * (t * (sumB t (2 * (m * t + t) + (4 * G + 5) ^ 2) (2 * e) + 1) + 1) := by
@@ -259,11 +240,6 @@ theorem cwalkCandidate_cost (M : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ)
     simpa [hc] using this
   have hBe : ∀ k l, Fits ((cgram M idx).val k l) (gramBits t e) := by
     intro k l; rw [cgram_val]; exact gram_fits hM k l
-  have hdet := cdet_cost (t * t) t (cgram M idx).val hBe le_rfl
-  have hdfits : Fits (cdet (t * t) t (cgram M idx).val).val (detBits t (gramBits t e)) :=
-    cdet_fits _ t _ hBe
-  have hz : opCost (cdet (t * t) t (cgram M idx).val).val 0 ≤ (4 * G + 5) ^ 2 :=
-    opCost_le' hdfits Fits.zero hGD (Nat.zero_le _)
   have hrhs : (crhs M f idx).cost ≤ t * (sumB t (m * t + t + m + (4 * G + 5) ^ 2) (2 * e) + 1) := by
     apply cvec_cost
     intro k
@@ -279,33 +255,23 @@ theorem cwalkCandidate_cost (M : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ)
     simpa [hc] using this
   have hbe : ∀ k, Fits ((crhs M f idx).val k) (gramBits t e) := by
     intro k; rw [crhs_val]; exact rhs_fits hM hf k
-  have hcr : (ccramer (cgram M idx).val (crhs M f idx).val).cost ≤
-      t * (t * t + (t + 1) ^ (t + 1) * (t * t + t + 3 * detOver t (gramBits t e)) + 1) := by
-    apply cvec_cost
-    intro k
-    have := cdet_cost (t * t + t) t _ (upd_fits hBe hbe k) le_rfl
-    simp only [bind_cost, tick_cost]
-    omega
-  have hcrfits : ∀ k, Fits ((ccramer (cgram M idx).val (crhs M f idx).val).val k)
-      (detBits t (gramBits t e)) := by
-    intro k
-    simp only [ccramer, cvec_val, bind_val]
-    exact cdet_fits _ t _ (upd_fits hBe hbe k)
-  set d := (cdet (t * t) t (cgram M idx).val).val with hd
-  set cr := (ccramer (cgram M idx).val (crhs M f idx).val).val with hcrd
-  have hxvec : (cvec fun k => cdiv (cr k) d).cost ≤ t * ((4 * G + 5) ^ 2 + 1) :=
-    cvec_cost _ fun k => by simp only [cdiv_cost]; exact opCost_le' (hcrfits k) hdfits hGD hGD
-  have hxfits : ∀ k, Fits ((cvec fun k => cdiv (cr k) d).val k) (solBits t e) := by
-    intro k
-    simpa [← hDS, two_mul] using (hcrfits k).div hdfits
-  have hpass := cpass_cost M f u _ hM hf hxfits (G := G) (by simpa [candG] using hG)
-  simp only [cwalkCandidate, bind_cost, candB, cisZero_cost]
-  rw [← hd]
+  have hs := csolveOption_cost (A := (cgram M idx).val) (f := (crhs M f idx).val) hBe hbe
+  simp only [cwalkCandidate, bind_cost, candB]
   split
-  · simp only [pure_cost]
+  · simp only [pure_cost]; omega
+  · next x hx =>
+    have hxfits : ∀ k, Fits (x k) (solBits t e) := by
+      have hv := (csolveOption_val (n := t) (cgram M idx).val (crhs M f idx).val).symm.trans hx
+      split at hv
+      · cases hv
+      · cases hv
+        exact normalized_fits hBe hbe
+    have hpass := cpass_cost M f u x hM hf hxfits (G := G) hG
+    simp only [bind_cost, pure_cost]
     omega
-  · simp only [bind_cost, pure_cost]
-    rw [← hcrd]
-    omega
+
+#print axioms cwalkCandidate_val
+#print axioms cwalkCandidate_cost
+#print axioms walkCandidate_fits
 
 end ThresholdCounting.Recover

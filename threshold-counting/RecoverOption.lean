@@ -2,7 +2,6 @@ module
 
 public import RecoverCandidate
 public import RecoverReject
-public import RecoverCostSolve
 
 @[expose] public section
 
@@ -67,8 +66,18 @@ theorem csolveOption_val (A : Matrix (Fin n) (Fin n) ℚ) (f : Fin n → ℚ) :
     refine (csolveOption_some_iff A f _).mpr ⟨hd, ?_⟩
     rw [mulVec_smul, mulVec_cramer, inv_smul_smul₀ hd]
 
-/-- Agreement with the counted numerator table and coordinate divisions
-used by `cwalkCandidate`; this is not a bound on their expansion cost. -/
+/-- Cramer numerators: one expansion of the table with one column replaced. -/
+def ccramer (B : Matrix (Fin n) (Fin n) ℚ) (b : Fin n → ℚ) : Counted (Fin n → ℚ) :=
+  cvec fun k => do
+    tick (n * n)
+    cdet (n * n + n) n (B.updateCol k b)
+
+lemma ccramer_val (B : Matrix (Fin n) (Fin n) ℚ) (b : Fin n → ℚ) : (ccramer B b).val = B.cramer b := by
+  funext k
+  simp only [ccramer, cvec_val, bind_val, cdet_val, cramer_apply]
+
+/-- Agreement with the reference numerator table and coordinate divisions.
+The walk uses elimination, not this expansion. -/
 theorem csolveOption_ccramer (A : Matrix (Fin n) (Fin n) ℚ) (f : Fin n → ℚ) :
     (csolveOption A f).val = if A.det = 0 then none else
       some (cvec fun k => cdiv ((ccramer A f).val k) A.det).val := by
