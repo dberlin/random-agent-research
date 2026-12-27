@@ -1,0 +1,46 @@
+name = "monotoneSudan"
+version = "0.1.0"
+defaultTargets = ["MonotoneSudan"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "MonotoneSudan"
+roots = [
+  "SudanCore",
+  "SudanPluck",
+  "SudanTruncate",
+  "SudanCircuit",
+  "SudanBalance",
+  "SudanGrid",
+  "SudanTail",
+  "SudanGap",
+  "SudanField",
+  "SudanScale",
+  "SudanEliminate",
+  "SudanInterpolate",
+  "SudanSlice",
+  "SudanSearch",
+  "SudanInput",
+  "SudanRestrict",
+  "SudanLower",
+  "SudanRate",
+  "SudanDecide",
+  "SudanCeiling",
+  "SudanFolded",
+  "SudanCurve",
+  "SudanBarriers",
+  "SudanFramework",
+  "SudanResources",
+  "SudanCNF",
+  "SudanRAM",
+  "SudanSimulation",
+  "SudanPrint",
+  "SudanCP",
+  "MonotoneSudan",
+  "Headline",
+]
+leanOptions = { warningAsError = true }
