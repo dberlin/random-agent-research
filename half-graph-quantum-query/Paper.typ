@@ -10,9 +10,8 @@
 #show heading.where(level: 3): set text(size: 10.1pt)
 
 #let RR = $bb(R)$
-#let CC = $bb(C)$
+#let EE = $bb(E)$
 #let calA = $cal(A)$
-#let calB = $cal(B)$
 #let calC = $cal(C)$
 #let calH = $cal(H)$
 #let calI = $cal(I)$
@@ -21,6 +20,7 @@
 #let sfR = $sans("R")$
 #let sfQ = $sans("Q")$
 #let sgn = $op("sgn")$
+#let Im = $op("Im")$
 #let opnorm(x) = $norm(#x)_(upright("op"))$
 #let ind = $bold(1)$
 #let ket(x) = $lr(|#x chevron.r)$
@@ -44,17 +44,19 @@
 
 #v(0.45em)
 
-*Abstract.* A *column-permuted half graph* of size $n$ is a bipartite graph whose adjacency matrix $M_tau in {0, 1}^(n times n)$ has entries $(M_tau)_(i, j) = ind[i >= tau(j)]$ for an unknown permutation $tau in S_n$. Mande, Sanyal, and Zamaraev (`arXiv:2507.03151`, 2025; revised Sept. 2026) proved that learning general half graphs $calH_n$ requires $sfQ(calH_n) = Theta(n log n)$ quantum edge queries, whereas for column-permuted half graphs $calC_n$ they established $sfD(calC_n) = sfR(calC_n) = Theta(n log n)$ and $sfQ(calC_n) = O(n log n)$ but only $sfQ(calC_n) = Omega(n)$, explicitly conjecturing $sfQ(calC_n) = Theta(n log n)$. We resolve this conjecture affirmatively by proving an explicit, unconditional lower bound $T >= ((1 - 2 sqrt(epsilon(1 - epsilon))) / (2 pi))(n H_(n-1) - (n - 1))$ on the number of quantum edge queries needed to compute any transposition-sensitive function $f : S_n -> calY$ with worst-case error $epsilon in [0, 1\/2)$. In particular, learning $tau in S_n$ and even deciding the *1-bit permutation parity* $sgn(tau) in {+1, -1}$ both require $Theta(n log n)$ quantum edge queries. The proof constructs a transposition-weighted adversary matrix $W_(tau, sigma) = 1 \/ abs(tau(a) - tau(b))$ for $sigma = tau compose trp(a, b)$, whose row sums equal $R_n = n H_(n-1) - (n - 1)$ and whose Hadamard query-difference products satisfy $opnorm(W compose D_(i, j)) < pi$ via Schur's test and strict convexity of $(a + b)^(-1) b^(-1\/2)$. By coherent column symmetrization, the exact same sharp bound holds for uniform average-case error $overline(epsilon) in [0, 1\/2)$ under a fixed worst-case query cap $T$ for any right-$S_n$-equivariant task (including learning and parity), alongside a general bound for arbitrary transposition-sensitive functions when $overline(epsilon) < 1\/4$. Finally, combining Theorem 1 with a block-diagonal ordered-search adversary yields the tight bound $Theta(n log m)$ for learning rectangular $m times n$ ($m >= n >= 2$) column-injection half graphs $calI_(n, m)$.
+*Abstract.* A *column-permuted half graph* of size $n$ is a bipartite graph whose adjacency matrix $M_tau in {0, 1}^(n times n)$ has entries $(M_tau)_(i, j) = ind[i >= tau(j)]$ for an unknown permutation $tau in S_n$. Mande, Sanyal, and Zamaraev (`arXiv:2507.03151`, 2025; revised Sept. 2026) proved that learning general half graphs $calH_n$ requires $sfQ(calH_n) = Theta(n log n)$ quantum edge queries, whereas for column-permuted half graphs $calC_n$ they established $sfD(calC_n) = sfR(calC_n) = Theta(n log n)$ and $sfQ(calC_n) = O(n log n)$ but only $sfQ(calC_n) = Omega(n)$, explicitly conjecturing $sfQ(calC_n) = Theta(n log n)$. We resolve this conjecture affirmatively by proving an explicit, unconditional lower bound $T >= ((1 - 2 sqrt(overline(epsilon)(1 - overline(epsilon)))) / (2 pi))(n H_(n-1) - (n - 1))$ for *every* transposition-sensitive function $f : S_n -> calY$ and *every* uniform average-case error $overline(epsilon) in [0, 1\/2)$ (and hence worst-case error $epsilon in [0, 1\/2)$), with no equivariance assumption required. In particular, learning $tau in S_n$ and even deciding the *1-bit permutation parity* $sgn(tau) in {+1, -1}$ both require $Theta(n log n)$ quantum edge queries. The proof constructs a transposition-weighted adversary matrix $W_(tau, sigma) = 1 \/ abs(tau(a) - tau(b))$ for $sigma = tau compose trp(a, b)$ with constant row sum $R_n = n H_(n-1) - (n - 1)$ and Hadamard query-difference norms $opnorm(W compose D_(i, j)) < pi$ via Schur's test and strict convexity of $(a + b)^(-1) b^(-1\/2)$, combined with a direct Cauchy–Schwarz bound under the normalized edge distribution $mu$. Furthermore, by truncating and purifying halted branches into the oracle-invariant $ket(+)$ subspace, the exact same lower bound holds for the *uniform mean expected query count* $(1\/n!) sum_(tau in S_n) EE_tau [Q]$ of any quantum query algorithm with classical stopping. Finally, a single unified left-swap adversary on all injections $calI_(n, m)$ ($2 <= n <= m$) yields a closed-form $Theta(n log m)$ lower bound for rectangular $m times n$ column-injection half graphs—recovering $R_n$ identically at $m = n$ and growing as $~ 2 n ln m$ for $m >> n$—under both fixed query caps and classical stopping.
 
 = Introduction, notation, and main results
 
 Let $[n] := {1, dots, n}$ and let $S_n$ denote the symmetric group on $[n]$. For each permutation $tau in S_n$, the associated *column-permuted half graph* has bipartite adjacency matrix $M_tau in {0, 1}^(n times n)$ defined by
 $ (M_tau)_(i, j) := ind[i >= tau(j)] quad (i, j in [n]), $
-obtained by permuting the columns of the standard $n times n$ lower-triangular matrix $L_n$ ($L_(i, j) = ind[i >= j]$). Equivalently, querying an entry $(M_tau)_(i, j)$ answers the *threshold comparison* "is $tau(j) <= i$?" for a hidden permutation $tau in S_n$. We denote the family of $n times n$ column-permuted half graphs by $calC_n := {M_tau : tau in S_n}$, and the larger family of *general half graphs* (allowing independent row and column permutations, $(M_(pi, tau))_(i, j) = ind[pi(i) >= tau(j)]$) by $calH_n$.
+obtained by permuting the columns of the standard $n times n$ lower-triangular matrix $L_n$ ($L_(i, j) = ind[i >= j]$). Equivalently, querying an entry $(M_tau)_(i, j)$ answers the *threshold comparison* "is $tau(j) <= i$?" for a hidden permutation $tau in S_n$. We denote the family of $n times n$ column-permuted half graphs by $calC_n := {M_tau : tau in S_n}$, and the larger family of *general half graphs* (allowing independent row and column permutations, $(M_(pi, tau))_(i, j) = ind[pi(i) >= tau(j)]$) by $calH_n$. More generally, for integers $2 <= n <= m$, we let $calI_(n, m)$ denote the set of all injections $tau : [n] arrow.r.hook [m]$, with $m times n$ bipartite adjacency matrix $(M_tau)_(i, j) := ind[i >= tau(j)]$ for $(i, j) in [m] times [n]$.
 
-We work in the standard quantum query model (see \[2, 3, 4, 5\] for background on quantum adversary lower bounds). A quantum query algorithm $calA$ with oracle access to $M_tau$ acts on a finite-dimensional Hilbert space $calH_Q times.o calH_A times.o calH_W$, where $calH_Q = op("span"){ket2(i, j) : i, j in [n]}$ is the query index register, $calH_A = op("span"){ket(0), ket(1)}$ is the answer qubit, and $calH_W$ is an arbitrary finite-dimensional workspace. A single query applies the bit-flip oracle unitary
+We work in the standard quantum query model (see \[2, 3, 4, 5\] for background on quantum adversary lower bounds). A quantum query algorithm $calA$ with oracle access to $M_tau$ acts on a finite-dimensional Hilbert space $calH_Q times.o calH_A times.o calH_W$, where $calH_Q = op("span"){ket2(i, j)}$ is the query index register, $calH_A = op("span"){ket(0), ket(1)}$ is the answer qubit, and $calH_W$ is an arbitrary finite-dimensional workspace. A single query applies the bit-flip oracle unitary
 $ O_tau ket2(i, j) ket(b) ket(w) = ket2(i, j) ket(b xor (M_tau)_(i, j)) ket(w). $
-A $T$-query algorithm applies a sequence of input-independent unitaries $U_0, U_1, dots, U_T$ interleaved with $T$ invocations of $O_tau$, producing the final state $ket(psi_T^tau) = U_T O_tau U_(T-1) dots O_tau U_0 ket(0)$, followed by a POVM measurement ${E_y}_(y in calY)$ ($E_y >= 0$, $sum_(y in calY) E_y = I$). By the principle of deferred measurement, any algorithm making intermediate measurements with a fixed worst-case query cap $T$ can be simulated by a unitary $T$-query algorithm with the exact same output distribution. Let $H_k := sum_(d=1)^k 1\/d$ denote the $k$-th harmonic number (with $H_0 := 0$), and define
+We consider both standard *fixed-query-cap* algorithms (applying $T$ invocations of $O_tau$ interleaved with input-independent unitaries $U_0, dots, U_T$, followed by a POVM measurement ${E_y}_(y in calY)$) and *quantum query algorithms with classical stopping*: in each round $t = 0, 1, 2, dots$, before query $t + 1$, the algorithm may apply an input-independent quantum operation and classical measurement (including classical random coins) to decide whether to halt and output $y in calY$, or to continue and invoke $O_tau$. We denote by $Q$ the resulting classical stopping time (the random number of queries made before halting, measurable from the classical record, as distinct from coherent query-number conventions), and by $EE_tau [Q]$ its expectation on input $tau$.
+
+Let $H_k := sum_(d=1)^k 1\/d$ denote the $k$-th harmonic number (with $H_0 := 0$), and define
 $ R_n := n H_(n-1) - (n - 1). $
 Since $1\/x$ is strictly decreasing on $(0, infinity)$, $H_(n-1) > integral_1^n (d x)\/x = ln n$ for every $n >= 2$, so $R_n > n ln n - n + 1$.
 
@@ -72,49 +74,55 @@ Table 1 summarizes our bounds alongside the prior state of the art from \[1\].
 
 #block(breakable: false)[
 #align(center)[
-#set text(size: 8.3pt)
+#set text(size: 8.2pt)
 #set par(justify: false)
 #table(
-  columns: (1.80in, 1.48in, 1.72in, 1.50in),
+  columns: (1.82in, 1.44in, 1.78in, 1.46in),
   align: (left, left, left, left),
   stroke: 0.4pt,
-  inset: 3.6pt,
+  inset: 3.5pt,
   [*Problem*], [*Prior quantum bound*], [*Our quantum bound*], [*Reference*],
   [General half graphs $calH_n$], [$Theta(n log n)$ \[1, Lem. 4.6\]], [$Theta(n log n)$ (stronger proof)], [Cor. 1 (via $calC_n subset calH_n$)],
   [Column-permuted half graphs $calC_n$], [$Omega(n)$ vs. $O(n log n)$ \[1, Thm. 1.2\]], [$Theta(n log n)$ (explicit const.)], [Thm. 1 & Cor. 1],
   [1-bit parity $sgn(tau)$ on $calC_n$], [— (open)], [$Theta(n log n)$ (explicit const.)], [Thm. 1 & Cor. 1],
-  [Uniform avg.-case error on $calC_n$], [—], [Sharp $Omega(n log n)$, $overline(epsilon) < 1\/2$], [Thm. 1(2a) (fixed cap $T$)],
-  [Rectangular $m times n$ injections $calI_(n, m)$], [—], [$Theta(n log m)$ for all $m >= n >= 2$], [Cor. 2],
+  [Avg. error & classical stopping on $calC_n$], [—], [Sharp $Omega(n log n)$, $overline(epsilon) < 1\/2$], [Thm. 1(2)–(3) (all $f$)],
+  [Rectangular $m times n$ injections $calI_(n, m)$], [—], [Unified $Theta(n log m)$, $2 <= n <= m$], [Thm. 2 (cap & stopping)],
 )
 #v(0.15em)
 #text(size: 8.1pt)[*Table 1:* Quantum edge-query complexity bounds for learning half graphs and deciding permutation parity.]
 ]
 ]
 
-We call a function $f : S_n -> calY$ *transposition-sensitive* if $f(tau) != f(tau compose trp(a, b))$ for every $tau in S_n$ and every transposition $trp(a, b)$ ($1 <= a < b <= n$). Both the full learning problem $f(tau) = tau$ and the 1-bit parity problem $f(tau) = sgn(tau) in {+1, -1}$ are transposition-sensitive. We further call $f : S_n -> calY$ *right-$S_n$-equivariant* if there is a right group action $(y, rho) |-> y dot.c rho$ of $S_n$ on $calY$ such that $f(tau compose rho) = f(tau) dot.c rho$ for all $tau, rho in S_n$ (so $y |-> y dot.c rho^(-1)$ inverts the action). Both $f(tau) = tau$ (with $y dot.c rho = y compose rho$) and $f(tau) = sgn(tau)$ (with $y dot.c rho = sgn(rho) y$) are right-$S_n$-equivariant.
+We call a function $f : S_n -> calY$ *transposition-sensitive* if $f(tau) != f(tau compose trp(a, b))$ for every $tau in S_n$ and every transposition $trp(a, b)$ ($1 <= a < b <= n$). Both the full learning problem $f(tau) = tau$ and the 1-bit parity problem $f(tau) = sgn(tau) in {+1, -1}$ are transposition-sensitive.
 
-*Theorem 1 (Tight Quantum Query Lower Bound for $calC_n$ and Permutation Parity).* _Let $n >= 1$ be an integer, and let $f : S_n -> calY$ be any transposition-sensitive function. Let $calA$ be any quantum algorithm with a fixed worst-case query cap $T$ to the edge oracle $O_tau$, and set $epsilon_tau := Pr[calA^(O_tau) != f(tau)]$ for each $tau in S_n$ and $overline(epsilon) := (1\/n!) sum_(tau in S_n) epsilon_tau$._
-1. _*(Worst-case error):* If $max_(tau in S_n) epsilon_tau <= epsilon$ for some $epsilon in [0, 1\/2)$, then_
+*Theorem 1 (Tight Quantum Query Lower Bound for $calC_n$ and Permutation Parity).* _Let $n >= 1$ be an integer, and let $f : S_n -> calY$ be any transposition-sensitive function. For any quantum query algorithm $calA$ with oracle access to $O_tau$, let $epsilon_tau := Pr[calA^(O_tau) != f(tau)]$ for each $tau in S_n$ and $overline(epsilon) := (1\/n!) sum_(tau in S_n) epsilon_tau$._
+1. _*(Worst-case error, fixed query cap):* If $calA$ makes at most $T$ queries and $max_(tau in S_n) epsilon_tau <= epsilon$ for some $epsilon in [0, 1\/2)$, then_
    $ T >= (1 - 2 sqrt(epsilon(1 - epsilon))) / (2 pi) (n H_(n-1) - (n - 1)). $
-   _For $n >= 2$, this implies $T > ((1 - 2 sqrt(epsilon(1 - epsilon))) / (2 pi))(n ln n - n + 1)$._
-2. _*(Uniform average-case error under fixed query cap $T$):*_
-   - _(a) If $f$ is right-$S_n$-equivariant (including learning $f(tau) = tau$ and parity $f(tau) = sgn(tau)$) and $overline(epsilon) in [0, 1\/2)$, then_
-     $ T >= (1 - 2 sqrt(overline(epsilon)(1 - overline(epsilon)))) / (2 pi) (n H_(n-1) - (n - 1)). $
-   - _(b) For arbitrary transposition-sensitive $f$ (not necessarily equivariant) and $overline(epsilon) in [0, 1\/4)$,_
-     $ T >= (1 - 2 sqrt(overline(epsilon))) / (2 pi) (n H_(n-1) - (n - 1)). $
-
-*Remark 1.1 (Fixed query cap vs. expected queries).* Part 2 of Theorem 1 bounds algorithms that make at most a *fixed worst-case number $T$ of queries* on every input while achieving uniform-average error $overline(epsilon)$; it is not a bound on expected query complexity when the query count itself may vary with $tau$.
+2. _*(Uniform average-case error, fixed query cap):* If $calA$ makes at most $T$ queries and $overline(epsilon) in [0, 1\/2)$, then (with no equivariance assumption on $f$)_
+   $ T >= (1 - 2 sqrt(overline(epsilon)(1 - overline(epsilon)))) / (2 pi) (n H_(n-1) - (n - 1)). $
+3. _*(Expected queries under classical stopping):* If $calA$ is a quantum query algorithm with classical stopping (stopping time $Q$) achieving uniform average-case error $overline(epsilon) in [0, 1\/2)$, then its uniform mean number of queries satisfies_
+   $ 1 / n! sum_(tau in S_n) EE_tau [Q] >= (1 - 2 sqrt(overline(epsilon)(1 - overline(epsilon)))) / (2 pi) (n H_(n-1) - (n - 1)). $
+_For $n >= 2$, $n H_(n-1) - (n - 1) > n ln n - n + 1$ in all three parts._
 
 *Corollary 1 (Resolution of the Conjecture of Mande, Sanyal, and Zamaraev \[1\]).* _For every fixed $epsilon in [0, 1\/2)$:_
 - _The $epsilon$-error quantum edge-query complexity of learning an $n times n$ column-permuted half graph is $sfQ_epsilon (calC_n) = Theta(n log n)$, resolving the open conjecture of \[1, §§1.1.2 and 5\]. Explicitly, for $epsilon = 1\/3$ we have $sfQ_(1\/3)(calC_n) >= ((3 - 2 sqrt(2)) / (6 pi))(n ln n - n + 1)$, and for exact algorithms ($epsilon = 0$) we have $sfQ_0 (calC_n) >= (1\/(2 pi))(n ln n - n + 1)$._
 - _The $epsilon$-error quantum edge-query complexity of deciding the 1-bit parity $sgn(tau)$ from edge queries to $M_tau in calC_n$ is $Theta(n log n)$._
 - _Because $calC_n subset calH_n$ (the special case $pi = op("id")$), this also gives a strictly stronger proof of $sfQ_epsilon (calH_n) = Omega(n log n)$ (previously proved in \[1, Lemma 4.6\] via comparison sorting), holding already on $calC_n$ and for 1-bit parity._
 
-*Corollary 2 (Rectangular $m times n$ Column-Injection Half Graphs).* _For all integers $m >= n >= 2$, let $calI_(n, m)$ denote the set of all injections $tau : [n] arrow.r.hook [m]$, with edge oracle $(M_tau)_(i, j) = ind[i >= tau(j)]$ for $(i, j) in [m] times [n]$. For every fixed $epsilon in [0, 1\/2)$, the $epsilon$-error quantum edge-query complexity of learning $tau in calI_(n, m)$ is $Theta(n log m)$._
+For rectangular $m times n$ half graphs, a single left-swap adversary over all injections $calI_(n, m)$ yields a unified, case-free lower bound that smoothly interpolates from $m = n$ to $m >> n$.
+
+*Theorem 2 (Unified Bound for Rectangular $m times n$ Column-Injection Half Graphs).* _For all integers $2 <= n <= m$, let $calI_(n, m)$ be the set of all injections $tau : [n] arrow.r.hook [m]$ with edge oracle $(M_tau)_(i, j) = ind[i >= tau(j)]$ for $(i, j) in [m] times [n]$, and define_
+$ R_(n, m) := (1 - ((m - n)(m - n - 1)) / (m(m - 1))) (m H_(m-1) - (m - 1)). $
+_Then $R_(n, n) = R_n$ identically, $R_(n, m) >= n (H_(m-1) - 1 + 1\/m) = Omega(n log m)$ for all $2 <= n <= m$, and $R_(n, m) = (2 - o(1)) n ln m$ as $m\/n -> infinity$. Moreover, for any $epsilon in [0, 1\/2)$:_
+1. _Every fixed-query-cap quantum algorithm learning $tau in calI_(n, m)$ (or computing any function $f : calI_(n, m) -> calY$ sensitive to codomain transpositions $tau |-> trp(u, v) compose tau$ with ${u, v} inter Im(tau) != emptyset$) with worst-case error at most $epsilon$ requires_
+   $ T >= (1 - 2 sqrt(epsilon(1 - epsilon))) / (2 pi) R_(n, m) = Omega(n log m), $
+   _matching the $n ceil(log_2 m) = O(n log m)$ classical binary-search upper bound, so $sfQ_epsilon (calI_(n, m)) = Theta(n log m)$._
+2. _Every quantum query algorithm with classical stopping (stopping time $Q$) achieving worst-case error at most $epsilon$ on $calI_(n, m)$ satisfies_
+   $ 1 / abs(calI_(n, m)) sum_(tau in calI_(n, m)) EE_tau [Q] >= (1 - 2 sqrt(epsilon(1 - epsilon))) / (2 pi) R_(n, m). $
 
 = Proof of Theorem 1
 
-For $n = 1$, $R_1 = 0$ and all inequalities hold trivially. Assume henceforth that $n >= 2$.
+For $n = 1$, $R_1 = 0$ and all three inequalities hold trivially. Assume henceforth that $n >= 2$.
 
 == Step 1: The transposition-weighted adversary matrix $W$
 
@@ -125,24 +133,27 @@ Since $sigma = tau compose trp(a, b) <==> tau = sigma compose trp(a, b)$ and $ab
 For any fixed $tau in S_n$, as ${a, b}$ ranges over all $binom(n, 2)$ unordered pairs in $[n]$, the image ${tau(a), tau(b)}$ ranges bijectively over all $binom(n, 2)$ unordered pairs ${u, v} subset [n]$. Therefore every row of $W$ has the exact same sum:
 $ sum_(sigma in S_n) W_(tau, sigma) = sum_(1 <= u < v <= n) 1 / (v - u) = sum_(d=1)^(n-1) (n - d) / d = n H_(n-1) - (n - 1) = R_n. $
 
-== Step 2: Potential function and boundary values
+== Step 2: Potential function and sharp average-error boundary bound
 
-Let $ket(psi_t^tau)$ denote the unit state vector of $calA^(O_tau)$ after $t$ queries ($0 <= t <= T$), with $ket(psi_0^tau) = ket(psi_0)$ independent of $tau$. Define the adversary potential
+Let $ket(psi_t^tau)$ denote the unit state vector of a unitary $T$-query algorithm $calA^(O_tau)$ after $t$ queries ($0 <= t <= T$), with $ket(psi_0^tau) = ket(psi_0)$ independent of $tau$. Define the adversary potential
 $ Phi_t := sum_(tau, sigma in S_n) W_(tau, sigma) braket(psi_t^tau, psi_t^sigma). $
 Because $W_(tau, sigma) = W_(sigma, tau) in RR$ and $braket(psi_t^sigma, psi_t^tau) = overline(braket(psi_t^tau, psi_t^sigma))$, $Phi_t$ is real for all $t$. At $t = 0$, $braket(psi_0^tau, psi_0^sigma) = 1$ for all $tau, sigma$, so
-$ Phi_0 = sum_(tau in S_n) sum_(sigma in S_n) W_(tau, sigma) = n! dot R_n. $
+$ Phi_0 = sum_(tau in S_n) sum_(sigma in S_n) W_(tau, sigma) = n! dot R_n > 0. $
 
-At $t = T$, let $p_y^tau := braketop(psi_T^tau, E_y, psi_T^tau)$ be the probability that $calA^(O_tau)$ outputs $y in calY$. Then $p_(f(tau))^tau = 1 - epsilon_tau$. For any pair $(tau, sigma)$ with $W_(tau, sigma) > 0$, we have $sigma = tau compose trp(a, b)$ for a transposition, so transposition-sensitivity gives $f(tau) != f(sigma)$ and hence $p_(f(tau))^sigma <= 1 - p_(f(sigma))^sigma = epsilon_sigma$. Since $E_y >= 0$ and $sum_(y in calY) E_y = I$, two applications of Cauchy–Schwarz yield
+At $t = T$, let $p_y^tau := braketop(psi_T^tau, E_y, psi_T^tau)$ be the probability that $calA^(O_tau)$ outputs $y in calY$, so $p_(f(tau))^tau = 1 - epsilon_tau$. Normalize $W$ to a probability distribution $mu$ on ordered pairs $(tau, sigma) in S_n times S_n$:
+$ mu(tau, sigma) := W_(tau, sigma) / (n! dot R_n) = W_(tau, sigma) / Phi_0. $
+Because $W$ is symmetric with constant row sum $R_n$, *both* marginals $tau$ and $sigma$ of $mu$ are uniform on $S_n$. For every pair $(tau, sigma)$ in the support of $mu$, we have $sigma = tau compose trp(a, b)$ for a transposition, so transposition-sensitivity gives $f(tau) != f(sigma)$. Setting $p := p_(f(tau))^tau = 1 - epsilon_tau$ and $q := p_(f(tau))^sigma <= 1 - p_(f(sigma))^sigma = epsilon_sigma$, two applications of Cauchy–Schwarz (using $E_y >= 0$ and $sum_y E_y = I$) yield
 $ abs(braket(psi_T^tau, psi_T^sigma)) &= abs(sum_(y in calY) braketop(psi_T^tau, E_y, psi_T^sigma)) <= sum_(y in calY) sqrt(p_y^tau p_y^sigma) \
 &= sqrt(p_(f(tau))^tau p_(f(tau))^sigma) + sum_(y != f(tau)) sqrt(p_y^tau p_y^sigma) \
-&<= sqrt(p_(f(tau))^tau p_(f(tau))^sigma) + sqrt((1 - p_(f(tau))^tau)(1 - p_(f(tau))^sigma)). $
-
-- *Worst-case error ($epsilon in [0, 1\/2)$):* Set $p := p_(f(tau))^tau in [1 - epsilon, 1]$ and $q := p_(f(tau))^sigma in [0, epsilon]$. On the domain $0 <= q <= epsilon < 1\/2 < 1 - epsilon <= p <= 1$, the function $g(p, q) := sqrt(p q) + sqrt((1 - p)(1 - q))$ satisfies
-  $ (partial g) / (partial p) = 1/2 (sqrt(q / p) - sqrt((1 - q) / (1 - p))) <= 0, quad (partial g) / (partial q) = 1/2 (sqrt(p / q) - sqrt((1 - p) / (1 - q))) >= 0 $
-  (since $q <= p <==> q\/p <= (1 - q)\/(1 - p)$). Thus $g(p, q) <= g(1 - epsilon, epsilon) = 2 sqrt(epsilon(1 - epsilon))$, whence
-  $ abs(Phi_T) <= 2 sqrt(epsilon(1 - epsilon)) dot Phi_0. $
-- *General non-equivariant average-case error ($overline(epsilon) in [0, 1\/4)$):* For any $epsilon_tau, epsilon_sigma in [0, 1]$, using $p_(f(tau))^tau <= 1$, $p_(f(tau))^sigma <= epsilon_sigma$, $1 - p_(f(tau))^tau = epsilon_tau$, and $1 - p_(f(tau))^sigma <= 1$ gives the unconditional inequality $abs(braket(psi_T^tau, psi_T^sigma)) <= sqrt(epsilon_sigma) + sqrt(epsilon_tau)$. Summing against $W_(tau, sigma) >= 0$ and using symmetry, $R_n$-regularity, and Cauchy–Schwarz yields
-  $ abs(Phi_T) <= sum_(tau, sigma in S_n) W_(tau, sigma) (sqrt(epsilon_tau) + sqrt(epsilon_sigma)) = 2 R_n sum_(tau in S_n) sqrt(epsilon_tau) <= 2 R_n sqrt(n!) sqrt(sum_(tau in S_n) epsilon_tau) = 2 sqrt(overline(epsilon)) dot Phi_0. $
+&<= sqrt(p q) + sqrt((1 - p)(1 - q)). $
+Taking expectations under $mu$ and applying Cauchy–Schwarz to each of the two terms gives
+$ abs(Phi_T) / Phi_0 &<= EE_mu [sqrt(p q)] + EE_mu [sqrt((1 - p)(1 - q))] \
+&<= sqrt(EE_mu [p] dot EE_mu [q]) + sqrt((1 - EE_mu [p])(1 - EE_mu [q])). $
+Since the $tau$-marginal of $mu$ is uniform on $S_n$, $EE_mu [p] = 1 - overline(epsilon)$ and $1 - EE_mu [p] = overline(epsilon)$. Since the $sigma$-marginal of $mu$ is also uniform on $S_n$, $q' := EE_mu [q] <= EE_mu [epsilon_sigma] = overline(epsilon)$. For any $overline(epsilon) in [0, 1\/2)$, the continuous function $phi(q') := sqrt((1 - overline(epsilon)) q') + sqrt(overline(epsilon)(1 - q'))$ satisfies
+$ phi'(q') = 1/2 (sqrt((1 - overline(epsilon)) / q') - sqrt(overline(epsilon) / (1 - q'))) >= 0 quad (0 < q' <= 1 - overline(epsilon)), $
+because $q' <= 1 - overline(epsilon) <==> (1 - overline(epsilon))\/q' >= overline(epsilon)\/(1 - q')$. Since $q' <= overline(epsilon) < 1 - overline(epsilon)$ (and at $overline(epsilon) = 0$ we have $q' = 0$ and $phi(0) = 0$), we conclude that
+$ abs(Phi_T) <= 2 sqrt(overline(epsilon)(1 - overline(epsilon))) dot Phi_0 $
+for *every* transposition-sensitive $f : S_n -> calY$ and *every* $overline(epsilon) in [0, 1\/2)$. (Notice that if $max_tau epsilon_tau <= epsilon < 1\/2$, then $overline(epsilon) <= epsilon < 1\/2$ and monotonicity of $t |-> 2 sqrt(t(1 - t))$ on $[0, 1\/2]$ immediately gives $abs(Phi_T) <= 2 sqrt(epsilon(1 - epsilon)) Phi_0$ as a special case.)
 
 == Step 3: Spectral bound on Hadamard query-difference matrices
 
@@ -166,7 +177,7 @@ Summing over $m = 0, dots, M - 1$ and substituting $b = a t^2$ ($d b = 2 a t thi
 $ sqrt(a) sum_(m=0)^(M-1) h(m + 1\/2) <= sqrt(a) integral_0^M (d b) / ((a + b) sqrt(b)) < sqrt(a) integral_0^infinity (d b) / ((a + b) sqrt(b)) = 2 integral_0^infinity (d t) / (1 + t^2) = pi. $
 Thus $sum_(sigma in S_n) (W compose D_(i, j))_(tau, sigma) w(sigma) < pi dot w(tau)$ for every $tau in S_n$. By Schur's test for symmetric nonnegative matrices, $opnorm(W compose D_(i, j)) < pi$. #h(1fr) $square$
 
-== Step 4: Single-query progress and telescoping
+== Step 4: Single-query progress and telescoping (Parts 1 and 2)
 
 Decompose $ket(psi_t^tau)$ in the Hadamard basis ${ket(+), ket(-)}$ of the answer qubit $calH_A$:
 $ ket(psi_t^tau) = sum_(i, j = 1)^n ket2(i, j) times.o (ket(+) ket(alpha_(t, i, j)^tau) + ket(-) ket(beta_(t, i, j)^tau)), $
@@ -178,48 +189,52 @@ For each $(i, j) in [n]^2$, let $v^((i, j)) in RR_(>= 0)^(S_n)$ be the vector wi
 $ abs(Phi_t - Phi_(t+1)) &<= 2 sum_(i, j = 1)^n sum_(tau, sigma in S_n) (W compose D_(i, j))_(tau, sigma) norm(beta_(t, i, j)^tau) norm(beta_(t, i, j)^sigma) \
 &= 2 sum_(i, j = 1)^n (v^((i, j)))^T (W compose D_(i, j)) v^((i, j)) \
 &<= 2 sum_(i, j = 1)^n opnorm(W compose D_(i, j)) norm(v^((i, j)))_2^2 \
-&<= 2 pi sum_(tau in S_n) sum_(i, j = 1)^n norm(beta_(t, i, j)^tau)^2 <= 2 pi dot n!. $
-Telescoping over $t = 0, dots, T - 1$ gives
+&<= 2 pi sum_(tau in S_n) sum_(i, j = 1)^n norm(beta_(t, i, j)^tau)^2. $
+For a fixed-query-cap algorithm, $sum_(i, j = 1)^n norm(beta_(t, i, j)^tau)^2 <= 1$ for every $tau$, so $abs(Phi_t - Phi_(t+1)) <= 2 pi dot n!$. Telescoping over $t = 0, dots, T - 1$ gives
 $ Phi_0 - abs(Phi_T) <= abs(Phi_0 - Phi_T) <= sum_(t=0)^(T-1) abs(Phi_t - Phi_(t+1)) <= 2 pi dot n! dot T. $
-Substituting $Phi_0 = n! R_n$ and the worst-case bound $abs(Phi_T) <= 2 sqrt(epsilon(1 - epsilon)) Phi_0$ (resp. the general average-case bound $abs(Phi_T) <= 2 sqrt(overline(epsilon)) Phi_0$) from Step 2 and dividing by $2 pi dot n!$ proves Part 1 and Part 2(b) of Theorem 1.
+Substituting $Phi_0 = n! R_n$ and the sharp average-error bound $abs(Phi_T) <= 2 sqrt(overline(epsilon)(1 - overline(epsilon))) Phi_0$ from Step 2 and dividing by $2 pi dot n!$ proves Part 2 (and hence Part 1) of Theorem 1.
 
-== Step 5: Sharp average-case bound via coherent column symmetrization
+== Step 5: Expected-query lower bound under classical stopping (Part 3)
 
-To prove Part 2(a), suppose $f : S_n -> calY$ is right-$S_n$-equivariant ($f(tau compose rho) = f(tau) dot.c rho$ for all $tau, rho in S_n$), and let $calA$ be any quantum algorithm with a fixed worst-case query cap $T$ and uniform-average error $overline(epsilon) = (1\/n!) sum_(tau in S_n) Pr[calA^(O_tau) != f(tau)] in [0, 1\/2)$. Construct a symmetrized $T$-query quantum algorithm $calA_("sym")$ as follows:
-1. Draw a permutation $rho in S_n$ uniformly at random (equivalently, prepare the uniform superposition $(n!)^(-1\/2) sum_(rho in S_n) ket(rho)$ in a control register, which uses zero queries).
-2. Simulate $calA$ on oracle $O_(tau compose rho)$: at each of the $T$ queries, coherently remap the column index via the unitary $ket2(i, j) ket(rho) |-> ket2(i, rho(j)) ket(rho)$, invoke $O_tau$ (which XORs $(M_tau)_(i, rho(j)) = ind[i >= tau(rho(j))] = (M_(tau compose rho))_(i, j)$ into the answer qubit), and uncompute the remapping $ket2(i, rho(j)) ket(rho) |-> ket2(i, j) ket(rho)$.
-3. Let $hat(y) in calY$ be the measurement outcome of $calA$, and output $hat(y) dot.c rho^(-1)$ (specifically, $hat(y) compose rho^(-1)$ for learning $f(tau) = tau$, or $sgn(rho) hat(y)$ for parity $f(tau) = sgn(tau)$).
+Now let $calA$ be any quantum query algorithm with classical stopping (stopping time $Q$) achieving uniform average-case error $overline(epsilon) in [0, 1\/2)$. Let $overline(Q) := (1\/n!) sum_(tau in S_n) EE_tau [Q]$; we may assume $overline(Q) < infinity$ (otherwise Part 3 holds trivially).
 
-For every fixed $tau in S_n$, as $rho$ ranges uniformly over $S_n$, the product $tau compose rho$ ranges uniformly over $S_n$, and the error event satisfies $hat(y) dot.c rho^(-1) != f(tau) <==> hat(y) != f(tau) dot.c rho = f(tau compose rho)$. Therefore $calA_("sym")$ makes the *exact same fixed number $T$ of queries* and achieves *exact worst-case error*
-$ Pr[calA_("sym")^(O_tau) != f(tau)] = 1 / n! sum_(rho in S_n) Pr[calA^(O_(tau compose rho)) != f(tau compose rho)] = overline(epsilon) quad (forall tau in S_n). $
-Applying Part 1 to $calA_("sym")$ with $epsilon = overline(epsilon) in [0, 1\/2)$ yields Part 2(a) and completes the proof. #h(1fr) $square$
+Fix any integer horizon $K >= 1$, and define the truncated $K$-query algorithm $calA_K$ that simulates $calA$ for at most $K$ queries and, if $calA$ has not halted after $K$ queries, halts immediately and outputs an arbitrary fixed default symbol $y_0 in calY$. By deferred measurement, purify $calA_K$ into a unitary $K$-query algorithm on $calH_Q times.o calH_A times.o calH_W times.o calH_H$, where $calH_H$ records the full classical measurement and coin-flip history in mutually orthogonal basis states, including a 1-bit flag $h in {sans("live"), sans("halted")}$. Whenever a branch transitions from $sans("live")$ to $sans("halted")$, we coherently swap its answer qubit $calH_A$ into the state $ket(+)$ (storing its prior contents in $calH_W$) and apply the identity to that branch in all subsequent rounds. Since $O_tau ket2(i, j) ket(+) = ket2(i, j) ket(+)$, halted branches are unaffected by subsequent oracle queries and carry zero amplitude in the $ket(-)$ subspace of $calH_A$.
 
-= Proof of Corollary 2 (rectangular $m times n$ half graphs)
+Consequently, just before query $t + 1$ ($0 <= t < K$), only branches with $Q > t$ contribute to $beta_(t, i, j)^tau$, whence
+$ sum_(i, j = 1)^n norm(beta_(t, i, j)^tau)^2 <= Pr_tau [Q > t] quad (forall tau in S_n). $
+Substituting this into the Step 4 progress inequality gives $abs(Phi_t - Phi_(t+1)) <= 2 pi sum_(tau in S_n) Pr_tau [Q > t]$. Telescoping over $t = 0, dots, K - 1$ and using $sum_(t=0)^(K-1) Pr_tau [Q > t] = EE_tau [min(Q, K)]$ yields
+$ Phi_0 - abs(Phi_K) <= 2 pi sum_(tau in S_n) EE_tau [min(Q, K)] <= 2 pi dot n! dot overline(Q). $
+On the other hand, for each $tau in S_n$, the truncated error satisfies $epsilon_(tau, K) := Pr[calA_K^(O_tau) != f(tau)] <= epsilon_tau + Pr_tau [Q > K]$, so the uniform average-case error $overline(epsilon)_K$ of $calA_K$ satisfies
+$ overline(epsilon)_K <= overline(epsilon) + 1 / n! sum_(tau in S_n) Pr_tau [Q > K] <= overline(epsilon) + overline(Q) / K --> overline(epsilon) quad (K -> infinity). $
+For all sufficiently large $K$, we have $overline(epsilon)_K < 1\/2$, so Step 2 applies to $calA_K$ and gives $abs(Phi_K) <= 2 sqrt(overline(epsilon)_K (1 - overline(epsilon)_K)) Phi_0$, hence
+$ overline(Q) >= (1 - 2 sqrt(overline(epsilon)_K (1 - overline(epsilon)_K))) / (2 pi) R_n. $
+Letting $K -> infinity$ proves Part 3 and completes the proof of Theorem 1. #h(1fr) $square$
 
-*Upper bound.* For any $m >= n >= 2$ and any injection $tau in calI_(n, m)$, running classical binary search independently on each of the $n$ columns determines $tau(j) in [m]$ in $ceil(log_2 m)$ edge queries per column, giving an exact deterministic (hence quantum) algorithm using $n ceil(log_2 m) = O(n log m)$ queries.
+= Proof of Theorem 2 (unified left-swap rectangular adversary)
 
-*Lower bound.* Fix $epsilon in [0, 1\/2)$ and let $calA$ be any $T$-query quantum algorithm learning $tau in calI_(n, m)$ with worst-case error at most $epsilon$. We establish two lower bounds and combine them:
+*Upper bound.* For any $2 <= n <= m$ and any injection $tau in calI_(n, m)$, running classical binary search independently on each of the $n$ columns determines $tau(j) in [m]$ in $ceil(log_2 m)$ edge queries per column, giving an exact deterministic (hence quantum) algorithm using $n ceil(log_2 m) = O(n log m)$ queries.
 
-1. *Permutation embedding ($Omega(n log n)$ for all $m >= n >= 2$):* Restricting $tau$ to bijections $[n] -> [n] subset.eq [m]$ embeds $calC_n arrow.r.hook calI_(n, m)$. For every such $tau$, rows $i > n$ satisfy $(M_tau)_(i, j) = ind[i >= tau(j)] = 1$ identically (independent of $tau$), so $calA$ can be simulated with oracle access to $calC_n$ using the same $T$ queries (replacing queries with $i > n$ by an unconditional bit-flip on the answer qubit). By Theorem 1(1),
-   $ T >= (1 - 2 sqrt(epsilon(1 - epsilon))) / (2 pi) (n H_(n-1) - (n - 1)) = Omega(n log n). $
+*Unified left-swap adversary matrix $tilde(W)$.* Fix $2 <= n <= m$, and let $N := abs(calI_(n, m)) = m! \/ (m - n)!$. For each injection $tau in calI_(n, m)$ and each unordered pair ${u, v} subset [m]$ ($1 <= u < v <= m$) satisfying ${u, v} inter Im(tau) != emptyset$, define the *left-swap neighbor* $sigma := trp(u, v) compose tau in calI_(n, m)$, where $trp(u, v) in S_m$ swaps the codomain values $u$ and $v$. Notice that:
+- If ${u, v} subset Im(tau)$, then $sigma$ swaps the values at the two columns $tau^(-1)(u)$ and $tau^(-1)(v)$, so $sigma != tau$ differs from $tau$ in two coordinates and uniquely determines ${u, v}$.
+- If $abs({u, v} inter Im(tau)) = 1$ (say $u = tau(j)$ and $v in.not Im(tau)$), then $sigma$ replaces $tau(j) = u$ by $v$ while leaving all other coordinates unchanged, so $sigma != tau$ differs from $tau$ in one coordinate $j$ and uniquely determines ${u, v} = {tau(j), sigma(j)}$.
 
-2. *Block-diagonal ordered-search adversary ($Omega(n log(m\/n))$ for $m >= 2 n$):* Assume now that $m >= 2 n$, and set $L := floor(m\/n) >= 2$. Partition ${1, dots, n L} subset.eq [m]$ into $n$ disjoint contiguous blocks $B_r := {(r - 1) L + 1, dots, r L}$ ($r in [n]$), and restrict to the product family $calB := B_1 times dots times B_n subset.eq calI_(n, m)$ of size $abs(calB) = L^n$ (every $tau in calB$ is automatically injective because the blocks $B_r$ are pairwise disjoint). Define the symmetric nonnegative weight matrix $tilde(W)$ indexed by $calB times calB$ by
-   $ tilde(W)_(tau, sigma) := cases(1 / abs(tau(r) - sigma(r)) & "if" tau "and" sigma "differ in exactly one coordinate" r in [n], 0 & "otherwise.") $
-   Note that unlike the permutation matrix $W$ of Theorem 1, the row sums of $tilde(W)$ are *not* constant: writing $tau(r) = (r - 1) L + u_r$ with $u_r in [L]$, row $tau$ has sum $sum_(r=1)^n (H_(u_r - 1) + H_(L - u_r))$, which depends on $tau$. However, for worst-case error $epsilon in [0, 1\/2)$, the potential argument requires only the total initial weight $tilde(Phi)_0 := sum_(tau, sigma in calB) tilde(W)_(tau, sigma)$ (equivalently, $opnorm(tilde(W)) >= tilde(Phi)_0 \/ L^n$). Summing over all $n$ coordinates, all $L^(n-1)$ choices of the remaining coordinates, and all ordered pairs $u != v$ in $[L]$ yields
-   $ tilde(Phi)_0 = n L^(n-1) dot 2 sum_(1 <= u < v <= L) 1 / (v - u) = 2 n L^n (H_(L-1) - 1 + 1 / L), $
-   so the average row sum is $tilde(Phi)_0 \/ L^n = 2 n (H_(L-1) - 1 + 1\/L)$ (which is strictly positive for all $L >= 2$, equaling $n$ at $L = 2$ and exceeding $2 n (ln L - 1 + 1\/L)$ for all $L >= 2$).
+In both cases, $sigma in calI_(n, m)$, $tau = trp(u, v) compose sigma$, and ${u, v}$ is uniquely determined by $(tau, sigma)$. Define the symmetric, nonnegative, zero-diagonal $N times N$ matrix $tilde(W)$ indexed by $calI_(n, m) times calI_(n, m)$ by
+$ tilde(W)_(tau, sigma) := cases(1 / (v - u) & "if" sigma = trp(u, v) compose tau "with" 1 <= u < v <= m "and" {u, v} inter Im(tau) != emptyset, 0 & "otherwise.") $
 
-   Now fix any query $(i, j) in [m] times [n]$. If $i < (j - 1) L + 1$ or $i >= j L$, then $(M_tau)_(i, j)$ is constant on $calB$ (identically $0$ or identically $1$), so $D_(i, j) = 0$. If $(j - 1) L + 1 <= i < j L$, then $tilde(W) compose D_(i, j)$ connects only pairs $(tau, sigma)$ that agree on all coordinates $r != j$ and have $tau(j), sigma(j) in B_j$ on opposite sides of $i + 1\/2$. Hence $tilde(W) compose D_(i, j)$ is block-diagonal with $L^(n-1)$ identical $L times L$ blocks, each equal to the bipartite Cauchy cut matrix on $B_j$. Applying the exact same Schur's test vector $w(tau) = abs(i + 1\/2 - tau(j))^(-1\/2)$ and midpoint convexity argument from Lemma 1 shows $opnorm(tilde(W) compose D_(i, j)) < pi$ for every $(i, j) in [m] times [n]$. By Step 4, each query changes $tilde(Phi)_t$ by at most $2 pi L^n$, while worst-case error $epsilon in [0, 1\/2)$ gives $abs(tilde(Phi)_T) <= 2 sqrt(epsilon(1 - epsilon)) tilde(Phi)_0$. Telescoping yields
-   $ T >= (1 - 2 sqrt(epsilon(1 - epsilon))) / pi dot n (H_(L-1) - 1 + 1 / L) = Omega(n log(m / n)). $
+*Exact total weight and asymptotic scaling.* Fix any pair $1 <= u < v <= m$. An injection $tau in calI_(n, m)$ misses ${u, v}$ (i.e., ${u, v} inter Im(tau) = emptyset$) with exact probability $((m - n)(m - n - 1)) \/ (m(m - 1))$ (note that this vanishes identically when $m = n$ or $m = n + 1$, matching the fact that every pair meets $Im(tau)$). Summing $1\/(v - u)$ over all $tau in calI_(n, m)$ and all $1 <= u < v <= m$ gives the exact total weight
+$ tilde(Phi)_0 := sum_(tau, sigma in calI_(n, m)) tilde(W)_(tau, sigma) = N (1 - ((m - n)(m - n - 1)) / (m(m - 1))) sum_(1 <= u < v <= m) 1 / (v - u) = N dot R_(n, m). $
+At $m = n$, $R_(n, n) = m H_(m-1) - (m - 1) = R_n$ identically (indeed, $tilde(W)$ coincides with $W$ from Theorem 1). For all $2 <= n <= m$, elementary algebra gives
+$ 1 - ((m - n)(m - n - 1)) / (m(m - 1)) = (n(2 m - n - 1)) / (m(m - 1)) >= (n(m - 1)) / (m(m - 1)) = n / m, $
+whence $R_(n, m) >= (n\/m)(m H_(m-1) - (m - 1)) = n(H_(m-1) - 1 + 1\/m) = Omega(n log m)$ for all $2 <= n <= m$, and $(n(2 m - n - 1))\/(m(m - 1)) = (2 - o(1)) n\/m$ yields $R_(n, m) = (2 - o(1)) n ln m$ as $m\/n -> infinity$. (Note that for $m >= n + 2$, the row sums of $tilde(W)$ depend on $Im(tau)$ and are not constant; accordingly, we apply $tilde(W)$ to *worst-case* error $epsilon in [0, 1\/2)$ rather than uniform-average error.)
 
-3. *Combining both regimes:* For $n <= m < 2 n$, bound (1) alone gives $T = Omega(n log n) = Omega(n log m)$. For $m >= 2 n$, taking the maximum of bound (1) ($Omega(n log n)$) and bound (2) ($Omega(n log(m\/n))$) gives
-   $ T = max(Omega(n log n), Omega(n log(m / n))) = Omega(n log m), $
-   since $log m = log n + log(m\/n) <= 2 max(log n, log(m\/n))$. Thus $sfQ_epsilon (calI_(n, m)) = Theta(n log m)$ for all $m >= n >= 2$. #h(1fr) $square$
+*Spectral bound $opnorm(tilde(W) compose D_(i, j)) < pi$.* Fix any query $(i, j) in [m] times [n]$. If $i = m$, then $(M_tau)_(m, j) = 1$ identically, so $D_(m, j) = 0$. Now fix $i in {1, dots, m - 1}$, $j in [n]$, and any $tau in calI_(n, m)$ with $u := tau(j) in [m]$. A left-swap neighbor $sigma = trp(u', v') compose tau$ changes $(M_tau)_(i, j) = ind[i >= tau(j)]$ if and only if $sigma(j)$ and $u = tau(j)$ lie on opposite sides of $i + 1\/2$. In particular $sigma(j) != u$, which forces $u in {u', v'}$, so $sigma = trp(u, v) compose tau$ for a unique $v in [m] without {u}$ on the opposite side of $i + 1\/2$ from $u$. Crucially, *every* such crossing value $v$—whether $v in Im(tau)$ or $v in.not Im(tau)$—satisfies ${u, v} inter Im(tau) != emptyset$ (since $u in Im(tau)$) and therefore produces a valid left-swap neighbor $sigma = trp(u, v) compose tau in calI_(n, m)$ with $sigma(j) = v$ and weight $tilde(W)_(tau, sigma) = 1 \/ abs(v - u)$. Setting $w(tau) := abs(i + 1\/2 - tau(j))^(-1\/2)$ yields the exact same Schur's test sum over $v in {i + 1, dots, m}$ (if $u <= i$) or $v in {1, dots, i}$ (if $u > i$) as in Lemma 1, proving $opnorm(tilde(W) compose D_(i, j)) < pi$ for every $(i, j) in [m] times [n]$.
+
+*Completing Parts 1 and 2.* For worst-case error at most $epsilon in [0, 1\/2)$, every pair $(tau, sigma)$ with $tilde(W)_(tau, sigma) > 0$ satisfies $f(tau) != f(sigma)$, so $p_(f(tau))^tau >= 1 - epsilon$ and $p_(f(tau))^sigma <= epsilon$; as in Step 2 of Theorem 1, $abs(braket(psi_T^tau, psi_T^sigma)) <= 2 sqrt(epsilon(1 - epsilon))$ pointwise, giving $abs(tilde(Phi)_T) <= 2 sqrt(epsilon(1 - epsilon)) tilde(Phi)_0$. For a fixed-query-cap algorithm, Step 4 yields $tilde(Phi)_0 - abs(tilde(Phi)_T) <= 2 pi N T$, proving Part 1 upon dividing by $2 pi N$. For a classical-stopping algorithm with stopping time $Q$ and finite mean $overline(Q)_("rect") := (1\/N) sum_(tau in calI_(n, m)) EE_tau [Q] < infinity$, finiteness of $calI_(n, m)$ implies $EE_tau [Q] < infinity$ for every $tau in calI_(n, m)$, so $delta_K := max_(tau in calI_(n, m)) Pr_tau [Q > K] -> 0$ as $K -> infinity$. Truncating at horizon $K$ gives worst-case error $epsilon_K <= epsilon + delta_K < 1\/2$ for all large $K$, while Step 5 yields $tilde(Phi)_0 - abs(tilde(Phi)_K) <= 2 pi N overline(Q)_("rect")$; letting $K -> infinity$ proves Part 2. #h(1fr) $square$
 
 = Numerical verification
 
-The standalone Python script `verify_half_graph.py` in the repository independently verifies every quantitative claim of the proof:
-- *Exact adversary matrix $W$ ($n = 2, 3, 4, 5, 6$, up to $n! = 720$):* Verified symmetry, bipartiteness with respect to $sgn(tau)$, exact constant row sums $R_n = n H_(n-1) - (n - 1)$ (and $opnorm(W) = R_n$ to $10^(-10)$), and $max_(i, j) opnorm(W compose D_(i, j)) <= max_(i, j, tau) ((W compose D_(i, j)) w)_tau \/ w_tau < pi$:
+The standalone Python script `verify_half_graph.py` in the repository independently verifies every quantitative claim of Theorems 1 and 2:
+- *Exact square adversary matrix $W$ ($n = 2, 3, 4, 5, 6$, up to $n! = 720$):* Verified symmetry, zero diagonal, bipartiteness with respect to $sgn(tau)$, exact constant row sums $R_n = n H_(n-1) - (n - 1) = opnorm(W)$ (to $10^(-10)$), and $max_(i, j) opnorm(W compose D_(i, j)) <= max_(i, j, tau) ((W compose D_(i, j)) w)_tau \/ w_tau < pi$:
   - $n = 2$: $R_2 = 1.0000$, $max opnorm(W compose D_(i, j)) = 1.000000$, max Schur ratio $= 1.000000 < pi$;
   - $n = 3$: $R_3 = 2.5000$, $max opnorm(W compose D_(i, j)) = 1.118034$, max Schur ratio $= 1.288675 < pi$;
   - $n = 4$: $R_4 = 4.3333$, $max opnorm(W compose D_(i, j)) = 1.267592$, max Schur ratio $= 1.437746 < pi$;
@@ -227,7 +242,11 @@ The standalone Python script `verify_half_graph.py` in the repository independen
   - $n = 6$: $R_6 = 8.7000$, $max opnorm(W compose D_(i, j)) = 1.408319$, max Schur ratio $= 1.598904 < pi$.
 - *Midpoint convexity sum and harmonic bound:* Verified $sqrt(a) sum_(m=0)^(10^5 - 1) ((a + m + 1\/2) sqrt(m + 1\/2))^(-1) < pi$ across $a in {0.5, 1.5, dots, 199.5}$ (maximum $3.017843 < 3.141593$ at $a = 96.5$), and $R_n > n ln n - n + 1$ for all $n in {2, dots, 1000}$.
 - *Full unitary bit-flip oracle simulation ($n = 2, 3, 4$):* Simulated $5$-query quantum circuits with Haar-random unitaries and exact bit-flip oracles $O_tau$ on $calH_Q times.o calH_A times.o calH_W$; verified $abs(Phi_t - Phi_(t+1)) <= 2 pi dot n!$ at every step ($1.3587 <= 12.5664$ for $n = 2$; $4.4673 <= 37.6991$ for $n = 3$; $15.0696 <= 150.7964$ for $n = 4$).
-- *Rectangular block adversary $tilde(W)$:* Verified exact total weight $tilde(Phi)_0 = 2 n L^n (H_(L-1) - 1 + 1\/L)$, non-constant row sums, and $max_(i, j) opnorm(tilde(W) compose D_(i, j)) < pi$ for $(n, L) = (2, 4)$ ($tilde(Phi)_0 = 69.3333$, row sums in $[3.6667, 5.0000]$, max norm $= 1.267592 < pi$) and $(n, L) = (3, 3)$ ($tilde(Phi)_0 = 135.0000$, row sums in $[4.5000, 6.0000]$, max norm $= 1.118034 < pi$).
+- *Unified left-swap rectangular adversary $tilde(W)$ on $calI_(n, m)$:* Verified symmetry, exact mean row sum $R_(n, m) = (1 - ((m - n)(m - n - 1))\/(m(m - 1)))(m H_(m-1) - (m - 1))$, and $max_(i, j) opnorm(tilde(W) compose D_(i, j)) <= max$ Schur ratio $< pi$ across four rectangular regimes:
+  - $(n, m) = (2, 4)$ ($abs(calI) = 12$): $R_(2, 4) = 3.6111$ (row sums in $[3.3333, 4.0000]$), $max opnorm(tilde(W) compose D_(i, j)) = 1.267592$, max Schur $= 1.437746 < pi$;
+  - $(n, m) = (2, 5)$ ($abs(calI) = 20$): $R_(2, 5) = 4.4917$ (row sums in $[3.9167, 5.1667]$), $max opnorm(tilde(W) compose D_(i, j)) = 1.332965$, max Schur $= 1.532237 < pi$;
+  - $(n, m) = (3, 4)$ ($abs(calI) = 24$): $R_(3, 4) = 4.3333$ (regular, since $m = n + 1$), $max opnorm(tilde(W) compose D_(i, j)) = 1.267592$, max Schur $= 1.437746 < pi$;
+  - $(n, m) = (3, 5)$ ($abs(calI) = 60$): $R_(3, 5) = 5.7750$ (row sums in $[5.4167, 6.1667]$), $max opnorm(tilde(W) compose D_(i, j)) = 1.332965$, max Schur $= 1.532237 < pi$.
 
 = References
 
