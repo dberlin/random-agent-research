@@ -244,32 +244,62 @@ def check_4_arithmetic_bound():
 
 
 def check_5_end_to_end_3sat():
-    """End-to-end test of the prefix-safe 0^{t-1}1 3-SAT embedding:
-    w = 4, m = 15, t = 2, w' = 2, prefix = 01 (V0 = {4, 5, 6, 7}).
+    """End-to-end test of the prefix-safe 0^{t-1}1 3-SAT embedding using exact
+    Yianni-Allahyar (arXiv:2611.30887, Def. 2.1) bit conventions:
+      - w-bit little-endian variable ID (b_0, ..., b_{w-1}) representing sum b_i 2^i;
+      - 1-bit sign: 0 = POSITIVE, 1 = NEGATIVE.
+    Parameters: w = 4, m = 15, t = 2, w' = 2; high bits (b_2, b_3) = (1, 0)
+    (high-bit prefix 01 in MSB order, so V0 = {4, 5, 6, 7}).
     h: {0,1}^2 -> {0,1} with odd Hamming weight 3: h(0)=1, h(1)=1, h(2)=1, h(3)=0.
-    S0 = {4, 5, 6} (forced False via 3 unit clauses).
-    10 dummy clauses fixed to (+7 v +7 v +7); 2 free clauses => N = 12 bits (4096 inputs).
+    S0 = {4, 5, 6} (forced False via 3 unit clauses with sign bit 1 = negative).
+    10 dummy clauses fixed to (+7 v +7 v +7) (sign bit 0 = positive);
+    2 free clauses => N = 12 bits (4096 inputs).
     """
+    w = 4
     wp = 2
     h = {0: 1, 1: 1, 2: 1, 3: 0}
     S0 = {(1 << wp) | z for z in range(1 << wp) if h[z] == 1}
     assert S0 == {4, 5, 6}
 
-    def solve_3sat_exact(clauses, vars_present):
+    def encode_lit_le(vid, sign_bit):
+        """Encode literal as (b_0, ..., b_{w-1}, sign_bit), little-endian ID,
+        sign_bit=0 positive, sign_bit=1 negative (Def. 2.1 of arXiv:2611.30887)."""
+        bits_le = tuple((vid >> i) & 1 for i in range(w))
+        return (bits_le, sign_bit)
+
+    def decode_lit_le(lit):
+        bits_le, sign_bit = lit
+        vid = sum(b << i for i, b in enumerate(bits_le))
+        return vid, sign_bit  # sign_bit == 0 -> positive, 1 -> negative
+
+    def solve_3sat_exact(encoded_clauses, vars_present):
+        decoded = []
+        for cl in encoded_clauses:
+            dcl = []
+            for lit in cl:
+                vid, sign_bit = decode_lit_le(lit)
+                if vid == 0:
+                    return 0  # invalid 0^w identifier
+                dcl.append((vid, sign_bit))
+            decoded.append(dcl)
         vlist = sorted(vars_present)
         for assign in range(1 << len(vlist)):
             val = {v: ((assign >> i) & 1) for i, v in enumerate(vlist)}
             ok = True
-            for cl in clauses:
-                if not any((val[v] == 1 if sign else val[v] == 0) for v, sign in cl):
+            for cl in decoded:
+                # sign_bit == 0 (positive): satisfied by val[v] == 1
+                # sign_bit == 1 (negative): satisfied by val[v] == 0
+                if not any((val[v] == (1 ^ sign_bit)) for v, sign_bit in cl):
                     ok = False
                     break
             if ok:
                 return 1
         return 0
 
-    base_clauses = [((v, False), (v, False), (v, False)) for v in sorted(S0)]
-    base_clauses += [((7, True), (7, True), (7, True))] * 10
+    # Unit clauses forcing v in S0 to False: sign_bit = 1 (negative)
+    base_clauses = [(encode_lit_le(v, 1),) * 3 for v in sorted(S0)]
+    # Dummy satisfied clauses (+7 v +7 v +7): sign_bit = 0 (positive)
+    base_clauses += [(encode_lit_le(7, 0),) * 3] * 10
     assert len(base_clauses) == 13  # + 2 free clauses = 15 = 2^4 - 1
 
     N = 12
@@ -277,11 +307,16 @@ def check_5_end_to_end_3sat():
     mismatches = 0
     for inp in range(1 << N):
         zs = [(inp >> (2 * j)) & 0b11 for j in range(6)]
-        vids = [(1 << wp) | z for z in zs]
-        assert all(1 <= v <= 15 for v in vids)  # never 0^w!
+        # Low bits (b_0, b_1) = little-endian z; high bits (b_2, b_3) = (1, 0); sign = 0 (positive)
+        lits = []
+        for z in zs:
+            bits_le = (z & 1, (z >> 1) & 1, 1, 0)
+            vid = sum(b << i for i, b in enumerate(bits_le))
+            assert 4 <= vid <= 7 and vid == ((1 << wp) | z)
+            lits.append((bits_le, 0))
         free_clauses = [
-            ((vids[0], True), (vids[1], True), (vids[2], True)),
-            ((vids[3], True), (vids[4], True), (vids[5], True)),
+            (lits[0], lits[1], lits[2]),
+            (lits[3], lits[4], lits[5]),
         ]
         all_clauses = base_clauses + free_clauses
         sat = solve_3sat_exact(all_clauses, {4, 5, 6, 7})
