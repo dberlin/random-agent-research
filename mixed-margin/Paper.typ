@@ -20,7 +20,7 @@ One has $D>=D_0$. Indeed $norm(X)_*<=sqrt(m n) gamma_2(X)$ by the Frobenius prod
 
 For $0<=x<=1$ put
 $ s(x)=sqrt(1+3x)-1, quad H(x)=(1-s(x))^2 (1+s(x)/2). $ <curve>
-Extend $H$ by zero for $x>1$. In the following, $P$ denotes orthogonal projection onto $U^⊥$, for an arbitrary subspace $U$ of $RR^m$ of dimension $d$.
+Extend $H$ by zero for $x>1$. It is nonincreasing: $s$ increases and the derivative of $(1-s)^2(1+s/2)$ in $s$ is $-3(1-s^2)/2$. In the following, $P$ denotes orthogonal projection onto $U^⊥$, for an arbitrary subspace $U$ of $RR^m$ of dimension $d$.
 
 *Theorem 1.* If $S ∘ X>=1$, then
 $ frac(norm(P X)_*,sqrt(m n)) >= D H(d/D) >= D-frac(9d,4). $ <main>
@@ -40,15 +40,17 @@ Page 3 asks about replacing the spectral scale in Theorem 1.2 by $D$. We show be
 
 *Lemma 2.* For any positive numbers $epsilon_i$ there is a diagonal matrix $0<=W<=I$ with entries in $[0,1]$ such that, writing $E={i:W_(i i)<1}$ and $Q$ for orthogonal projection onto $W U$,
 $ Q_(i i)<=epsilon_i quad ("all" i), quad sum_(i in E) epsilon_i+sum_(i ∉ E) Q_(i i)<=d. $ <spent>
-The individual caps and the first sum are #link("https://arxiv.org/html/1408.5099v1#S5")[Cohen, Lee, C. Musco, C. Musco, Peng and Sidford, _Uniform Sampling for Matrix Approximation_, Theorem 2]. The second sum is also available from their proof: keep the untouched leverages in the rank sum at every sufficiently late iterate and apply their Lemma 6. We include the short determinant argument since charging both sums to the same budget will be essential.
+The individual caps and the first sum are #link("https://arxiv.org/html/1408.5099v1#S5")[Cohen, Lee, C. Musco, C. Musco, Peng and Sidford, _Uniform Sampling for Matrix Approximation_, Theorem 2]. The second sum is also available from their proof: keep the untouched leverages in the rank sum at every sufficiently late iterate and apply their Lemma 6. Here is a direct compactness proof. It does not require differentiating a determinant or assuming continuity of projections at a loss of rank.
 
-*Proof.* Use the regularized log-determinant minimization in #link("https://hexagonmath.org/pdf/2612.07654v1#page=5")[Werby, Lemma 3.1], with individual caps. For $d=0$ take $W=I$. Otherwise let a basis matrix for $U$ have rows $v_i^T$. For $delta>0$ minimize
-$ ln det M-sum_i epsilon_i z_i, quad M=delta I+sum_i e^(z_i) v_i v_i^T, quad z_i<=0. $
-The determinant is at least $delta^d$, so sublevel sets are bounded and the minimum is attained. Put $w_i=e^(z_i/2)$. Differentiation, including the one-sided derivative at zero, gives
-$ l_i=w_i^2 v_i^T M^(-1) v_i<=epsilon_i, quad l_i=epsilon_i " if " w_i<1, quad sum_i l_i=tr(I-delta M^(-1))<=d. $
-Pass to a sequence $delta$ tending to zero on which all the $w_i$ and $l_i$ converge, and let $W$ have the limiting weights. It may be singular. For any vector $y$,
-$ w_i^2 (v_i^T y)^2 <= l_i y^T M y. $
-In the limit, every vector $u in W U$ satisfies $u_i^2<=(lim l_i) norm(u)_2^2$. Hence $Q_(i i)<=lim l_i$ by taking $u=Q e_i$. On $E$ the weights are eventually strictly below one, so the limiting $l_i$ equal their caps there. Summing proves @spent. We did not assume continuity of the projection when the rank drops.
+*Proof.* For a vector of weights $w in [0,1]^m$ let $W=op("diag")(w)$ and denote the leverages of $W U$ by $p_i(w)$. Equivalently, $p_i(w)$ is the least nonnegative number $p$ such that $(w_i x_i)^2<=p norm(W x)_2^2$ for all $x in U$. Indeed, Cauchy–Schwarz with the projection of the $i$th basis vector gives the inequality, and this projected vector itself gives equality if it is nonzero. Also $sum_i p_i(w)=dim(W U)<=d$.
+
+Minimize $sum_i w_i$ over weights as above and payments $l_i>=0$ with
+$ sum_i l_i<=d, quad w_i=1 " or " l_i>=epsilon_i, quad (w_i x_i)^2<=l_i norm(W x)_2^2 quad (x in U). $ <pay>
+The constraints are closed in weights and payments. The feasible set is bounded, and nonempty by taking unit weights and actual leverages. Fix a minimizer and write $p_i=p_i(w)$, so $l_i>=p_i$.
+
+Suppose $p_i>epsilon_i$. Then $w_i>0$. Reduce only that weight by the factor $t=(1+epsilon_i/p_i)/2<1$. The new leverages satisfy
+$ p'_j>=p_j quad (j!=i), quad p'_i>=t^2 p_i>=epsilon_i. $
+Indeed the squared norm in @pay can only decrease, while the squared numerator is unchanged or multiplied by $t^2$. The last inequality is arithmetic–geometric mean. The sum of leverages cannot increase because the new space is a linear image of the old one. Hence $l'_j=l_j+p'_j-p_j$ is feasible: every payment still dominates its leverage, payments at other rows have not decreased, and the changed coordinate receives at least its cap. This contradicts minimality. Thus every leverage is capped, and @spent follows by charging the changed caps and the remaining actual leverages to the same payments.
 
 = The two scalar budgets
 
@@ -145,10 +147,10 @@ Both exceptional fractions are at most $d K/sqrt(m n)$. On an omitted column, ch
 #pagebreak(weak: true)
 = Provenance
 
-Werby's #link("https://hexagonmath.org/2612.07654v1")[robust Forster theorem] is the starting point, including the determinant minimization, the projection strategy and the question on page 3. The focused LeakageProofs investigation (Z2088–90) applied unequal caps to one-sided moment transfer and obtained the starting linear-loss estimates. The present argument developed from the coordinator's normalized dual witness and TraceEnvelope's observation that the unchanged rows inherit only the unspent leverage. Applying the budget to both sides gives the square in @curve. TraceGeometry independently obtained the same curve, pointed out the earlier reweighting result and suggested the sign-pattern extension and the sharper bounded-error multiplier. These are internal research credits, not external certification.
+Werby's #link("https://hexagonmath.org/2612.07654v1")[robust Forster theorem] is the starting point, including the projection strategy and the question on page 3. The compact payment argument above replaces the #link("https://hexagonmath.org/pdf/2612.07654v1#page=5")[regularized determinant] approach. The focused LeakageProofs investigation (Z2088–90) applied unequal caps to one-sided moment transfer and obtained the starting linear-loss estimates. The present argument developed from the coordinator's normalized dual witness and TraceEnvelope's observation that the unchanged rows inherit only the unspent leverage. Applying the budget to both sides gives the square in @curve. TraceGeometry independently obtained the same curve, pointed out the earlier reweighting result and suggested the sign-pattern extension and the sharper bounded-error multiplier. These are internal research credits, not external certification.
 
 == Formal scope
 
-The Lean 4.36 files prove parts of the argument. `MarginBudget` obtains the scalar inequalities from finite weighted sums, including zero exceptional mass. `MarginEnvelope` proves the optimizer, the two-sided inequality, the linear bound and strict comparison with the supremum in @werby. `MixedMargin.Certificate.witness` proves the normalized pairing for any test and margin matrices satisfying the two sign conditions, given the caps, budgets and entrywise correction estimate. The projection itself, the determinant and semidefinite arguments, norm duality and the bounded-error application remain paper proofs.
+The Lean 4.36 proof of Lemma 2 is `MixedMargin.Flat.flatten`. It combines the compact payment argument with the Euclidean projection characterization and trace identity. Theorem 4 is proved end to end: `MixedMargin.Mask.restore` gives @restore with the exceptional fractions, `mean_le` gives @mask, and `quarter_mean_le` gives the constants $40$ and $3/2$. Centered operator bounds are expressed as squared Euclidean inequalities for every test vector. The proof constructs the scaled basis, solves the Gram equations on retained columns and handles $K=0$ separately.
 
-For @restore and @mask, `MarginGram` bounds the two moments and the number of excluded columns from orthonormality, row caps and centered norm tests. `MarginTransfer` proves moment restoration and the one-sided score comparison given solutions of the Gram equations and the weight bounds. Invertibility and the estimate on those solutions are not yet formalized.
+For Theorem 1, `MixedMargin.Bound.dual` constructs a contraction with the required pairing simultaneously against every unit-margin matrix and every subtraction with columns in the given subspace, assuming the normalized weights and their operator estimate. The finite budgets, scalar optimization, comparison with @werby, projection and annihilation are formalized. Semidefinite normalization, identification with the trace norm, the uniform spectral specialization and the bounded-error application remain paper proofs.

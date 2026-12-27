@@ -9,5 +9,8 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 [[lean_lib]]
 name = "MixedMargin"
 roots = ["MarginBudget", "MarginEnvelope", "MarginCertificate",
-  "MarginGram", "MarginTransfer"]
+  "MarginGram", "MarginTransfer",
+  "MarginCompact", "MarginLeverage", "MarginFlat", "MarginSolve",
+  "MarginFrame", "MarginProjection", "MarginMatrix", "MarginDual",
+  "MarginBound", "MarginMask"]
 leanOptions = { warningAsError = true }
