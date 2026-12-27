@@ -148,7 +148,7 @@ For `vmv-fourier-packing`, the [paper](vmv-fourier-packing/Paper.typ) proves the
 
 For `approx-sign-rank-cutting`, the [paper](approx-sign-rank-cutting/Paper.typ) uses minimum-norm compression for product measures and a separate hyperplane cutting argument for dependent measures. The lower bounds apply to jointly randomized sign representations and hence also to fixed-column approximate sign-rank. No Lean formalization yet.
 
-For `truncated-fei-sqrt`, the [paper](truncated-fei-sqrt/Paper.typ) proves truncated entropy and square-root bounds for any upper cap on self-information. Its Lean formalization is in progress. The high-degree remainder is a tradeoff, not a uniform improvement on the full influence bound.
+For `truncated-fei-sqrt`, [the Lean library](truncated-fei-sqrt/Headline.lean) proves the [truncated and high-degree bounds](truncated-fei-sqrt/FEITruncated.lean), both [square-root bounds](truncated-fei-sqrt/FEISquare.lean) for arbitrary upper caps, and the [bit constants and granularity consequences](truncated-fei-sqrt/FEICorollaries.lean). It proves the granularity inputs for [parity trees](truncated-fei-sqrt/FEIParity.lean) and [sparse support](truncated-fei-sqrt/FEISparse.lean) directly. The sole external estimate is [Bonami–Beckner hypercontractivity](truncated-fei-sqrt/FEIMoment.lean). The high-degree remainder is a tradeoff, not a uniform improvement on the full influence bound.
 
 For `full-basis-composition`, the [paper](full-basis-composition/Paper.typ) proves the full-basis lower bounds for random and explicit outer functions. The inner functions are random in both cases. No Lean proof is included yet.
 
