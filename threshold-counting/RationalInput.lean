@@ -1,4 +1,8 @@
-import RationalPanel
+module
+
+public import RationalPanel
+
+@[expose] public section
 
 namespace ThresholdCounting
 open Finset

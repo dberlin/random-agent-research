@@ -1,5 +1,9 @@
-import BudgetWidth
-import RationalExecute
+module
+
+public import BudgetWidth
+public import RationalExecute
+
+@[expose] public section
 
 namespace ThresholdCounting
 

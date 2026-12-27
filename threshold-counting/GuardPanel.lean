@@ -1,5 +1,9 @@
-import GuardSparse
-import PanelCost
+module
+
+public import GuardSparse
+public import PanelCost
+
+@[expose] public section
 
 /-! Theorem 7: compile the original selected comparisons and the patched
 second layer into one invocation of the integer panel. In particular the

@@ -1,4 +1,8 @@
-import GuardPanel
+module
+
+public import GuardPanel
+
+@[expose] public section
 
 /-! The single-family supported list in Theorem 7. Round the repaired law by
 identity-kernel selection and recover one supported word per drawn label.

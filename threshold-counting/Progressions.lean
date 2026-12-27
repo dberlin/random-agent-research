@@ -1,4 +1,8 @@
-import Sampler
+module
+
+public import Sampler
+
+@[expose] public section
 
 namespace ThresholdCounting
 noncomputable section

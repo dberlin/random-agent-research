@@ -1,4 +1,8 @@
-import Blocks
+module
+
+public import Blocks
+
+@[expose] public section
 
 namespace ThresholdCounting
 noncomputable section

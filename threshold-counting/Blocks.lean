@@ -1,4 +1,8 @@
-import Digits
+module
+
+public import Digits
+
+@[expose] public section
 
 namespace ThresholdCounting
 noncomputable section

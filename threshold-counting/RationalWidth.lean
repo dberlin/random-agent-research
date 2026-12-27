@@ -1,5 +1,9 @@
-import RationalProduct
-import RationalInput
+module
+
+public import RationalProduct
+public import RationalInput
+
+@[expose] public section
 
 namespace ThresholdCounting
 

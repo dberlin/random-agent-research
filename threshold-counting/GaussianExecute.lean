@@ -1,4 +1,8 @@
-import GaussianMass
+module
+
+public import GaussianMass
+
+@[expose] public section
 
 namespace ThresholdCounting.Normal
 open MeasureTheory

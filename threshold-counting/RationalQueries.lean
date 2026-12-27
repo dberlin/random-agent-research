@@ -1,4 +1,8 @@
-import RationalExecute
+module
+
+public import RationalExecute
+
+@[expose] public section
 
 namespace ThresholdCounting.ProductPanel
 open Finset

@@ -1,5 +1,9 @@
-import SamplingWidth
-import InvocationWidth
+module
+
+public import SamplingWidth
+public import InvocationWidth
+
+@[expose] public section
 
 namespace ThresholdCounting.ProductPanel
 open Finset

@@ -1,8 +1,12 @@
-import Fourier
-import Taylor
-import Machin
-import Mathlib.Data.Nat.Log
-import Mathlib.Data.Rat.Floor
+module
+
+public import Fourier
+public import Taylor
+public import Machin
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Data.Rat.Floor
+
+@[expose] public section
 
 namespace ThresholdCounting
 

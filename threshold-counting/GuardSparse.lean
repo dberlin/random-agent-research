@@ -1,4 +1,8 @@
-import GuardJoint
+module
+
+public import GuardJoint
+
+@[expose] public section
 
 /-! Sparse residuals for the guarded threshold reduction. A projection is
 indexed by the actual bits needed for its selected offsets. All remaining

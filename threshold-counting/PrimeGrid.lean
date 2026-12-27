@@ -1,10 +1,14 @@
-import Fourier
-import Mathlib.NumberTheory.Chebyshev
+module
+
+public import Fourier
+public import Mathlib.NumberTheory.Chebyshev
+
+@[expose] public section
 
 namespace ThresholdCounting
 open Finset
 
-private lemma index_exists (i : ℕ) : ∃ p, Nat.Prime p ∧ Nat.count Nat.Prime p = i :=
+lemma index_exists (i : ℕ) : ∃ p, Nat.Prime p ∧ Nat.count Nat.Prime p = i :=
   ⟨Nat.nth Nat.Prime i, Nat.nth_mem_of_infinite Nat.infinite_setOfPred_prime i,
    Nat.count_nth (fun hf => False.elim (Nat.infinite_setOfPred_prime hf))⟩
 

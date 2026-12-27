@@ -1,4 +1,8 @@
-import Progressions
+module
+
+public import Progressions
+
+@[expose] public section
 
 namespace ThresholdCounting
 open Finset

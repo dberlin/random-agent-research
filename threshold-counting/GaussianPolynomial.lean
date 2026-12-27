@@ -1,5 +1,9 @@
-import GaussianHybrid
-import Monomials
+module
+
+public import GaussianHybrid
+public import Monomials
+
+@[expose] public section
 
 namespace ThresholdCounting
 open MeasureTheory Finset

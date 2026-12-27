@@ -1,4 +1,8 @@
-import GaussianPolynomial
+module
+
+public import GaussianPolynomial
+
+@[expose] public section
 
 namespace ThresholdCounting
 open MeasureTheory Finset

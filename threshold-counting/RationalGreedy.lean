@@ -1,4 +1,8 @@
-import Recursive
+module
+
+public import Recursive
+
+@[expose] public section
 
 /-! Exact rational selection with replacement, in a supplied enumeration order.
 The stored occurrences, not an existential realization of their counts, are used

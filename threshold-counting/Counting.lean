@@ -1,4 +1,8 @@
-import Packing
+module
+
+public import Packing
+
+@[expose] public section
 
 namespace ThresholdCounting
 noncomputable section
@@ -47,6 +51,7 @@ lemma box_error {n : ℕ} (l : List Digit) (e : period l = n) {w : Fin n → ℝ
         exact mul_le_mul_of_nonneg_left (approx j hz) (hw j)
       _ = ν := by rw [← sum_mul, h, one_mul]
 
+omit [Fintype I] [DecidableEq I] [(i : I) → Fintype (A i)] in
 omit [∀ i, Nonempty (A i)] in
 lemma Factors.product {J : Type} [Fintype J] {d : ℕ} {f : J → Word A → ℂ}
     (hf : ∀ j, Factors A d (f j)) : Factors A d (fun x => ∏ j, f j x) := by

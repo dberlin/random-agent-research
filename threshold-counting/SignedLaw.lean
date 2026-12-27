@@ -1,4 +1,8 @@
-import Basic
+module
+
+public import Basic
+
+@[expose] public section
 
 /-!
 # Signed conditional estimates of a finite joint law

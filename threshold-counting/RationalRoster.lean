@@ -1,6 +1,10 @@
-import SamplingList
-import RationalSupport
-import RationalInput
+module
+
+public import SamplingList
+public import RationalSupport
+public import RationalInput
+
+@[expose] public section
 
 namespace ThresholdCounting.ProductPanel
 open Finset

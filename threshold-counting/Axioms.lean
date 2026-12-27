@@ -1,30 +1,34 @@
-import Monomials
-import SamplingList
-import RationalGreedy
-import RationalProduct
-import RationalStep
-import RationalLoop
-import RationalSupport
-import RationalRoster
-import RationalExecute
-import RationalQueries
-import GaussianHybrid
-import GaussianPolynomial
-import GaussianAtomic
-import GaussianGrid
-import GaussianWeights
-import GaussianCells
-import GaussianMass
-import GaussianExecute
-import RationalWidth
-import GaussianWidth
-import SelectionWidth
-import PhaseWidth
-import BudgetWidth
-import CompiledWidth
-import InvocationWidth
-import SamplingWidth
-import PanelCost
+module
+
+public import Monomials
+public import SamplingList
+public import RationalGreedy
+public import RationalProduct
+public import RationalStep
+public import RationalLoop
+public import RationalSupport
+public import RationalRoster
+public import RationalExecute
+public import RationalQueries
+public import GaussianHybrid
+public import GaussianPolynomial
+public import GaussianAtomic
+public import GaussianGrid
+public import GaussianWeights
+public import GaussianCells
+public import GaussianMass
+public import GaussianExecute
+public import RationalWidth
+public import GaussianWidth
+public import SelectionWidth
+public import PhaseWidth
+public import BudgetWidth
+public import CompiledWidth
+public import InvocationWidth
+public import SamplingWidth
+public import PanelCost
+
+@[expose] public section
 
 #print axioms ThresholdCounting.ProductPanel.PanelCost.boxes_length
 #check ThresholdCounting.ProductPanel.PanelCost.enumeration

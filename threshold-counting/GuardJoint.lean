@@ -1,6 +1,10 @@
-import GuardPerturb
-import GuardSpan
-import SignedLaw
+module
+
+public import GuardPerturb
+public import GuardSpan
+public import SignedLaw
+
+@[expose] public section
 
 /-! One common perturbation for the entire finite input law. Each signed
 term uses a projection computed from its selected offsets alone. -/

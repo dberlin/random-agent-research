@@ -1,5 +1,9 @@
-import RationalLocal
-import FiniteCounting
+module
+
+public import RationalLocal
+public import FiniteCounting
+
+@[expose] public section
 
 namespace ThresholdCounting
 noncomputable section

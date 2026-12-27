@@ -1,4 +1,8 @@
-import Fourier
+module
+
+public import Fourier
+
+@[expose] public section
 
 namespace ThresholdCounting
 noncomputable section

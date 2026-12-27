@@ -1,5 +1,9 @@
-import RationalRoster
-import SelectionWidth
+module
+
+public import RationalRoster
+public import SelectionWidth
+
+@[expose] public section
 
 namespace ThresholdCounting
 

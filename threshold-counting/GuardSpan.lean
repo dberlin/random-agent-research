@@ -1,4 +1,8 @@
-import ProjectionGuard
+module
+
+public import ProjectionGuard
+
+@[expose] public section
 
 /-!
 # Interpolation on strict sign patterns

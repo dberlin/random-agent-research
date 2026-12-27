@@ -1,11 +1,15 @@
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Data.Finset.Max
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Topology.Algebra.Polynomial
-import Mathlib.Topology.Order.IntermediateValue
+module
+
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Data.Finset.Max
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Topology.Algebra.Polynomial
+public import Mathlib.Topology.Order.IntermediateValue
+
+@[expose] public section
 
 /-!
 # Finite estimates for threshold counting
@@ -296,8 +300,10 @@ theorem Greedy.compress [DecidableEq P] [Nonempty U]
   rw [gram_energy] at energy
   have hu : ∑ y, μ y / Fintype.card U * ‖z y‖ ^ 2 ≤ (m : ℝ) + 8 * (m : ℝ) ^ 2 * γ := by
     refine le_trans ?_ energy
-    exact single_le_sum (fun _ _ => sum_nonneg fun y _ =>
-      mul_nonneg (div_nonneg (hμ y) hU.le) (sq_nonneg _)) (mem_univ u)
+    exact single_le_sum (f := fun v : U => ∑ y, μ y / Fintype.card U *
+      ‖mix (residual w c m) (fun p => f p v y)‖ ^ 2)
+      (fun _ _ => sum_nonneg fun y _ =>
+        mul_nonneg (div_nonneg (hμ y) hU.le) (sq_nonneg _)) (mem_univ u)
   have hz : (∑ y, μ y * ‖z y‖ ^ 2) / Fintype.card U ≤ (m : ℝ) + 8 * (m : ℝ) ^ 2 * γ := by
     simpa only [sum_div, div_mul_eq_mul_div] using hu
   have hsq := (restore_contraction hμ hμ1 z g hg).trans ((div_le_iff₀ hU).mp hz)

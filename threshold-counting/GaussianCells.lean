@@ -1,5 +1,9 @@
-import GaussianWeights
-import Mathlib.Probability.Distributions.Gaussian.Real
+module
+
+public import GaussianWeights
+public import Mathlib.Probability.Distributions.Gaussian.Real
+
+@[expose] public section
 
 namespace ThresholdCounting.Normal
 noncomputable section

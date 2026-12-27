@@ -1,5 +1,9 @@
-import Panel
-import Rounding
+module
+
+public import Panel
+public import Rounding
+
+@[expose] public section
 
 namespace ThresholdCounting
 noncomputable section

@@ -1,5 +1,9 @@
-import RationalProduct
-import RationalGreedy
+module
+
+public import RationalProduct
+public import RationalGreedy
+
+@[expose] public section
 
 namespace ThresholdCounting
 open Finset

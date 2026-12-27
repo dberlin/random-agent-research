@@ -1,5 +1,9 @@
-import GaussianAtomic
-import RationalQueries
+module
+
+public import GaussianAtomic
+public import RationalQueries
+
+@[expose] public section
 
 namespace ThresholdCounting
 open MeasureTheory Finset

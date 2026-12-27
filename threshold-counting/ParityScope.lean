@@ -1,4 +1,8 @@
-import RationalLocal
+module
+
+public import RationalLocal
+
+@[expose] public section
 
 namespace ThresholdCounting.ParityScope
 open Finset

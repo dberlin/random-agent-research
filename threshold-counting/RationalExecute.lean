@@ -1,4 +1,8 @@
-import RationalRoster
+module
+
+public import RationalRoster
+
+@[expose] public section
 
 namespace ThresholdCounting.ProductPanel
 open Finset

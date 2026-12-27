@@ -1,4 +1,8 @@
-import PhaseWidth
+module
+
+public import PhaseWidth
+
+@[expose] public section
 
 namespace ThresholdCounting.ProductPanel
 

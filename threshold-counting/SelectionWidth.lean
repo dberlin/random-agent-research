@@ -1,5 +1,9 @@
-import BinarySize
-import RationalLoop
+module
+
+public import BinarySize
+public import RationalLoop
+
+@[expose] public section
 
 namespace ThresholdCounting
 

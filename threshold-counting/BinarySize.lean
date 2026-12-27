@@ -1,4 +1,8 @@
-import RationalWidth
+module
+
+public import RationalWidth
+
+@[expose] public section
 
 namespace ThresholdCounting
 

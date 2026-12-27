@@ -1,10 +1,13 @@
-import Basic
+module
+
+public import Basic
+
+@[expose] public section
 
 namespace ThresholdCounting
 noncomputable section
 open Finset
 open scoped ComplexConjugate RealInnerProductSpace
-set_option linter.unusedSectionVars false
 
 variable {I : Type} [Fintype I] [DecidableEq I] {A : I → Type} [∀ i, Fintype (A i)]
     {U P : Type} [Fintype U] [Fintype P]
@@ -24,14 +27,17 @@ inductive Factors (A : I → Type) (d : ℕ) : (Word A → ℂ) → Prop
 
 variable {d : ℕ} {F : Word A → ℂ}
 
+omit [Fintype I] [DecidableEq I] [(i : I) → Fintype (A i)] in
 lemma Factors.one : Factors A d (fun _ => 1) :=
   .table ∅ _ (by simp) (by simp) (by simp)
 
+omit [Fintype I] [DecidableEq I] [(i : I) → Fintype (A i)] in
 lemma Factors.bound (h : Factors A d F) (x : Word A) : ‖F x‖ ≤ 1 := by
   induction h with
   | table _ _ _ b _ => exact b x
   | mul _ _ ih jh => rw [norm_mul]; exact (mul_le_of_le_one_right (norm_nonneg _) jh).trans ih
 
+omit [Fintype I] [DecidableEq I] [(i : I) → Fintype (A i)] in
 lemma Factors.constant (h : Factors A 0 F) (x y : Word A) : F x = F y := by
   induction h with
   | table s _ n _ l =>
@@ -39,12 +45,14 @@ lemma Factors.constant (h : Factors A 0 F) (x y : Word A) : F x = F y := by
     exact l x y (by simp [this])
   | mul _ _ ih jh => simp only [ih, jh]
 
+omit [Fintype I] [DecidableEq I] [(i : I) → Fintype (A i)] in
 lemma Factors.conjugate (h : Factors A d F) : Factors A d (fun x => conj (F x)) := by
   induction h with
   | table s _ n b l =>
     exact .table s _ n (by simpa using b) (fun x y h => congrArg _ (l x y h))
   | mul _ _ ih jh => simp only [map_mul]; exact ih.mul jh
 
+omit [Fintype I] [(i : I) → Fintype (A i)] in
 /-- Unread-only factors are shared, not divided out. -/
 theorem Factors.split (h : Factors A (d + 1) F) (S : Finset I) :
     ∃ (f : Word A → Word A → ℂ) (g : Word A → ℂ),
@@ -108,6 +116,7 @@ lemma refresh {w : ∀ i, A i → ℝ} (h : ∀ i, ∑ a, w i a = 1) (i : I) (z 
 def trials (I U : Type) [Fintype I] [Fintype U] (ρ : ℝ) :=
   ⌈4 * (Fintype.card U : ℝ) * (max 1 (Fintype.card I) : ℝ) ^ 2 / ρ ^ 2⌉₊
 
+omit [DecidableEq I] in
 lemma trials_pos [Nonempty U] (hρ : 0 < ρ) : 0 < trials I U ρ := by
   have : 0 < Fintype.card U := Fintype.card_pos
   unfold trials
@@ -116,6 +125,7 @@ lemma trials_pos [Nonempty U] (hρ : 0 < ρ) : 0 < trials I U ρ := by
 def entry (T : P → P → U → ℂ) (p q : P) : ℝ :=
   (∑ u, (T p q u).re) / Fintype.card U
 
+omit [Fintype P] in
 lemma entry_error [Nonempty U] (μ : Word A → ℝ) (f : P → U → Word A → ℂ)
     (T : P → P → U → ℂ) {γ : ℝ}
     (he : ∀ p q u, ‖T p q u - mix μ (fun y => f q u y * conj (f p u y))‖ ≤ γ)
@@ -142,6 +152,7 @@ def hybrid {m : ℕ} (w : ∀ i, A i → ℝ) (S : Finset I) (D : Fin m → Word
     (z : Word A → ℂ) :=
   mix (uniform m) (fun j => mix (law w) (fun y => z (pin S (D j) y)))
 
+omit [∀ (i : I), Nonempty (A i)] in
 lemma candidate_hybrid {w : ∀ i, A i → ℝ} (h : ∀ i, ∑ a, w i a = 1)
     {S : Finset I} {i : I} (hi : i ∉ S) {m : ℕ} (D : Fin m → Word A) (z : Word A → ℂ) :
     mix (fun p : Fin m × A i => uniform m p.1 * w i p.2)
@@ -261,17 +272,21 @@ open scoped Classical
 def outputLaw {m : ℕ} (D : Fin m → Word A) (x : Word A) : ℝ :=
   ∑ j, if D j = x then uniform m j else 0
 
+omit [∀ (i : I), Nonempty (A i)] in
 lemma outputLaw_mix {m : ℕ} (D : Fin m → Word A) (z : Word A → ℂ) :
     mix (outputLaw D) z = mix (uniform m) (fun j => z (D j)) := by
   simp only [outputLaw, mix, sum_smul]
   rw [sum_comm]
   simp [ite_smul]
 
+omit [∀ (i : I), Nonempty (A i)] in
 lemma outputLaw_mass {m : ℕ} (D : Fin m → Word A) (hm : 0 < m) :
     ∑ x, outputLaw D x = 1 := by
   unfold outputLaw
   rw [sum_comm]; simpa using uniform_mass hm
 
+omit [∀ (i : I), Nonempty (A i)] in
+omit [Nonempty U] in
 /-- The panel estimate holds for any supplied list with the required test accuracy. -/
 theorem joint_for_list {w : ∀ i, A i → ℝ} (hw : ∀ i a, 0 ≤ w i a)
     (h : ∀ i, ∑ a, w i a = 1) {ε B : ℝ} (hε : 0 < ε) (hB : 0 < B)
@@ -317,6 +332,7 @@ def calls (A : I → Type) [∀ i, Fintype (A i)] (U : Type) [Fintype U] (ρ : �
     let γ := (ρ / max 1 (Fintype.card I : ℝ)) ^ 2 / (16 * Fintype.card U)
     1 + (∑ i, (trials I U ρ * Fintype.card (A i)) ^ 2 * Fintype.card U) * calls A Unit γ d
 
+omit [DecidableEq I] in
 /-- A polynomial base is squared, not raised to a higher power, on descent.
 `M` bounds all alphabet sizes. This counts invocations, not bit operations. -/
 theorem calls_bound (d : ℕ) {ρ M : ℝ} (hρ : 0 < ρ) (hr : ρ ≤ 1)

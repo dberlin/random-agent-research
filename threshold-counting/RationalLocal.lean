@@ -1,5 +1,9 @@
-import IntegerCounting
-import RationalTurn
+module
+
+public import IntegerCounting
+public import RationalTurn
+
+@[expose] public section
 
 namespace ThresholdCounting
 open Finset

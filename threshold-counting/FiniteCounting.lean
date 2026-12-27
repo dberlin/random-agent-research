@@ -1,5 +1,9 @@
-import IntegerCounting
-import Progressions
+module
+
+public import IntegerCounting
+public import Progressions
+
+@[expose] public section
 
 namespace ThresholdCounting
 noncomputable section
@@ -32,6 +36,7 @@ lemma panel_nonempty (b : K → ℕ) (he : 0 < ε) : Nonempty (Tests b ε) := by
   have e (j) : panelSampler b ε p j = 0 := by by_contra hz; exact hn ⟨⟨p,j,hz⟩⟩
   simp [e] at h
 
+omit [∀ i, Nonempty (A i)] in
 /-- Repair letters outside the product support *before* running any fixed
 panel construction. The solver sees the repaired local tables, so the same
 argument covers exact phase rounding and the rational evaluator. -/
@@ -75,6 +80,7 @@ theorem supported_list {μ : ∀ i, A i → ℝ} (hμ : ∀ i a, 0 ≤ μ i a)
   rw [← law_eq]
   exact hD event
 
+omit [DecidableEq I] in
 lemma panel_calls (d : ℕ) (b : K → ℕ) (he : 0 < ε) (he1 : ε ≤ 1) :
     ∀ M : ℝ, 1 ≤ M → (∀ i, (Fintype.card (A i) : ℝ) ≤ M) →
       (calls A (Tests b ε) (tolerance b ε) d : ℝ) ≤

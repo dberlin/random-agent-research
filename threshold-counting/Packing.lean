@@ -1,4 +1,8 @@
-import Recursive
+module
+
+public import Recursive
+
+@[expose] public section
 
 namespace ThresholdCounting
 noncomputable section

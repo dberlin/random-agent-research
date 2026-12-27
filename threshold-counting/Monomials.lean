@@ -1,4 +1,8 @@
-import RationalInput
+module
+
+public import RationalInput
+
+@[expose] public section
 
 namespace ThresholdCounting
 open Finset

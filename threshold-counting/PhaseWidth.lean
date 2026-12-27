@@ -1,5 +1,9 @@
-import SelectionWidth
-import RationalTurn
+module
+
+public import SelectionWidth
+public import RationalTurn
+
+@[expose] public section
 
 namespace ThresholdCounting
 open Finset

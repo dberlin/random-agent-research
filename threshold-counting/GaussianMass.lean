@@ -1,4 +1,8 @@
-import GaussianCells
+module
+
+public import GaussianCells
+
+@[expose] public section
 
 namespace ThresholdCounting.Normal
 noncomputable section

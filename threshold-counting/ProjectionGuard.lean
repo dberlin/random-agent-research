@@ -1,4 +1,9 @@
-import Basic
+module
+
+public import Basic
+public import Mathlib.LinearAlgebra.Matrix.DotProduct
+
+@[expose] public section
 
 /-!
 # Projection guards for the signed threshold reduction

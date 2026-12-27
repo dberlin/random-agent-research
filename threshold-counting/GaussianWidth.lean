@@ -1,16 +1,20 @@
-import BinarySize
-import GaussianExecute
+module
+
+public import BinarySize
+public import GaussianExecute
+
+@[expose] public section
 
 namespace ThresholdCounting.Normal
 
-private def digits (m : ℕ) := Nat.log 2 m + 1
+def gridDigits (m : ℕ) := Nat.log 2 m + 1
 
-def pointWidth (A : ℕ) := digits A + (1 + digits (cells A) + 0 + 1 + digits A + digits (cells A)) + 1
+def pointWidth (A : ℕ) := gridDigits A + (1 + gridDigits (cells A) + 0 + 1 + gridDigits A + gridDigits (cells A)) + 1
 
-def rawWidth (A : ℕ) := (0 + (pointWidth A * 2 + 1 + (1 + digits (16*A^2))) + 1) * (2*(16*A^2))
+def rawWidth (A : ℕ) := (0 + (pointWidth A * 2 + 1 + (1 + gridDigits (16*A^2))) + 1) * (2*(16*A^2))
 
 lemma midpoint_fits (A : ℕ) (j : Fin (cells A)) : Fits (midpoint A j) (pointWidth A) := by
-  have hj : Fits (j.val : ℚ) (digits (cells A)) :=
+  have hj : Fits (j.val : ℚ) (gridDigits (cells A)) :=
     Fits.nat (j.isLt.le.trans (Nat.lt_pow_succ_log_self (by decide) _).le)
   exact (Fits.digits A).neg.add ((((Fits.two.mul hj).add Fits.one).mul (Fits.digits A)).div
     (Fits.digits (cells A)))

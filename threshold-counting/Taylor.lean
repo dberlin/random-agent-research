@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 namespace ThresholdCounting
 open Finset

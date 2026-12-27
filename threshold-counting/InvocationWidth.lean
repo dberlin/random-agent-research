@@ -1,4 +1,8 @@
-import CompiledWidth
+module
+
+public import CompiledWidth
+
+@[expose] public section
 
 namespace ThresholdCounting.ProductPanel
 

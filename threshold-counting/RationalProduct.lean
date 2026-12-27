@@ -1,5 +1,9 @@
-import Recursive
-import Taylor
+module
+
+public import Recursive
+public import Taylor
+
+@[expose] public section
 
 /-! Rational products for recursive compression. Each touched factor loses all
 pinned coordinates. Unread factors are left out of the recursive input. -/

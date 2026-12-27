@@ -1,4 +1,8 @@
-import PrimeGrid
+module
+
+public import PrimeGrid
+
+@[expose] public section
 
 namespace ThresholdCounting
 noncomputable section

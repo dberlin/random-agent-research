@@ -1,4 +1,8 @@
-import GaussianGrid
+module
+
+public import GaussianGrid
+
+@[expose] public section
 
 namespace ThresholdCounting.Normal
 open Finset

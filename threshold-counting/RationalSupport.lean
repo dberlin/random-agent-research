@@ -1,4 +1,8 @@
-import RationalLoop
+module
+
+public import RationalLoop
+
+@[expose] public section
 
 namespace ThresholdCounting.ProductPanel
 open Finset
