@@ -76,19 +76,21 @@ theorem theorem4 : ∃ A₀ η₀ : ℝ, 0 < η₀ ∧ ∀ {W K d : ℕ}, Search
 
 /-! ## The fixed-depth form -/
 
-/-- For fixed `n ≥ 1` and `α`, the factor `β exp(-65536 Ξ)` is at least `1 - C (J/M)^{1/3}`
-for large `M` (`A = M + ln α`, `J = ln M`). -/
-theorem thm4_factor {n : ℕ} (hn : 1 ≤ n) {α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) :
-    ∃ C M₁ : ℝ, 0 < M₁ ∧ ∀ M, M₁ ≤ M →
+/-- The factor `β exp(-65536 Ξ)` is at least `1 - C_n (J/M)^{1/3}` for large `M`
+(`A = M + ln α`, `J = ln M`). Only the threshold depends on `α`. -/
+theorem thm4_factor {n : ℕ} (hn : 1 ≤ n) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {α : ℝ}, 0 < α → α ≤ 1 → ∃ M₁ : ℝ, 0 < M₁ ∧ ∀ M, M₁ ≤ M →
       1 - C * (Real.log M / M) ^ (1 / 3 : ℝ) ≤
         ((M + Real.log α) / M) * Real.exp (-(65536 * XiP M (M + Real.log α) n)) := by
+  set D : ℝ := 5 + n * Real.sqrt (2 * n) with hD
+  refine ⟨1 + 65536 * D, by positivity, ?_⟩
+  intro α hα hα1
   set c := -Real.log α with hc
   have hc0 : 0 ≤ c := by rw [hc]; linarith [Real.log_nonpos hα.le hα1]
-  set D : ℝ := 5 + n * Real.sqrt (2 * n) with hD
-  refine ⟨c + 65536 * D, max (Real.exp 1) (2 * c), lt_max_of_lt_left (Real.exp_pos 1), ?_⟩
+  refine ⟨max (Real.exp 1) (max (2 * c) (Real.exp c)), lt_max_of_lt_left (Real.exp_pos 1), ?_⟩
   intro M hM
   have hMe : Real.exp 1 ≤ M := (le_max_left _ _).trans hM
-  have hMc : 2 * c ≤ M := (le_max_right _ _).trans hM
+  have hMc : 2 * c ≤ M := (le_max_left _ _).trans ((le_max_right _ _).trans hM)
   have hM0 : 0 < M := (Real.exp_pos 1).trans_le hMe
   set J := Real.log M with hJ
   have hJ1 : 1 ≤ J := one_le_log_of_exp_one_le hMe
@@ -174,28 +176,24 @@ theorem thm4_factor {n : ℕ} (hn : 1 ≤ n) {α : ℝ} (hα : 0 < α) (hα1 : �
   have hβ : (M + Real.log α) / M = 1 - c / M := by rw [hc]; field_simp; ring
   have hx0 : 0 ≤ c / M := div_nonneg hc0 hM0.le
   have hx1 : c / M ≤ 1 / 2 := by rw [div_le_iff₀ hM0]; linarith
-  have hxy : c / M ≤ c * y := by
-    have h1 : c / M ≤ c * z := by
-      rw [hz, div_le_iff₀ hM0]
-      have : c * (J / M) * M = c * J := by field_simp
-      rw [this]
-      nlinarith
-    exact h1.trans (mul_le_mul_of_nonneg_left hzy hc0)
+  have hcJ : c ≤ J := (Real.le_log_iff_exp_le hM0).2
+    ((le_max_right _ _).trans ((le_max_right _ _).trans hM))
+  have hxy : c / M ≤ y := (div_le_div_of_nonneg_right hcJ hM0.le).trans hzy
   have hexp : 1 - 65536 * XiP M A n ≤ Real.exp (-(65536 * XiP M A n)) := by
     have := Real.add_one_le_exp (-(65536 * XiP M A n))
     linarith
   have hexp0 := Real.exp_pos (-(65536 * XiP M A n))
   rw [hβ]
-  calc 1 - (c + 65536 * D) * y ≤ 1 - c / M - 65536 * XiP M A n := by nlinarith
+  calc 1 - (1 + 65536 * D) * y ≤ 1 - c / M - 65536 * XiP M A n := by nlinarith
     _ ≤ (1 - c / M) * (1 - 65536 * XiP M A n) := by nlinarith
     _ ≤ (1 - c / M) * Real.exp (-(65536 * XiP M A n)) :=
         mul_le_mul_of_nonneg_left hexp (by linarith)
 
-/-- **Theorem 4, fixed depth.**  For fixed `d ≥ 2` and `α ∈ (0, 1]` there are `C` and `R₀`
-with `T ≥ (1 - C (J/M)^{1/3}) αR/U_n` whenever `R = W - K + 1 ≥ R₀` (`M = ln R`,
-`J = ln M`, `n = d - 1`). -/
-theorem theorem4_fixed_depth {d : ℕ} (hd : 2 ≤ d) {α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) :
-    ∃ C R₀ : ℝ, ∀ {W K : ℕ}, SearchBalance.Brouwer W → 1 ≤ K → K < W →
+/-- **Theorem 4, fixed depth.**  For fixed `d ≥ 2` there is `C` such that each `α ∈ (0, 1]`
+admits a threshold `R₀` with `T ≥ (1 - C (J/M)^{1/3}) αR/U_n` whenever `R ≥ R₀`. -/
+theorem theorem4_fixed_depth {d : ℕ} (hd : 2 ≤ d) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {α : ℝ}, 0 < α → α ≤ 1 → ∃ R₀ : ℝ,
+    ∀ {W K : ℕ}, SearchBalance.Brouwer W → 1 ≤ K → K < W →
     ∀ {σ : Type*} [Fintype σ] (𝒜 : RandAlg σ (Fin W) Bool (Option (Fin W)) d) {T : ℝ},
     (∀ x, wt x = K → ∃ i, x i = true ∧ α ≤ 𝒜.outProb (some i) x) →
     (∀ x, wt x = K → 𝒜.expCost x ≤ T) →
@@ -203,8 +201,11 @@ theorem theorem4_fixed_depth {d : ℕ} (hd : 2 ≤ d) {α : ℝ} (hα : 0 < α) 
     (1 - C * (Real.log (Real.log ((W : ℝ) - K + 1)) / Real.log ((W : ℝ) - K + 1)) ^
         (1 / 3 : ℝ)) * α * ((W : ℝ) - K + 1) / Useq (Real.log ((W : ℝ) - K + 1)) (d - 1) ≤ T := by
   obtain ⟨A₀, η₀, hη₀, h4⟩ := theorem4
-  obtain ⟨C, M₁, hM₁, hfac⟩ := thm4_factor (n := d - 1) (by omega) hα hα1
-  refine ⟨C, max (Real.exp M₁) (max (Real.exp (A₀ - Real.log α))
+  obtain ⟨C, hC, hf⟩ := thm4_factor (n := d - 1) (by omega)
+  refine ⟨C, hC, ?_⟩
+  intro α hα hα1
+  obtain ⟨M₁, hM₁, hfac⟩ := hf hα hα1
+  refine ⟨max (Real.exp M₁) (max (Real.exp (A₀ - Real.log α))
     (Real.exp (((d - 1 : ℕ) : ℝ) / η₀))), ?_⟩
   intro W K hfp hK1 hKW σ _ 𝒜 T hvalid hcost hR
   set R := (W : ℝ) - K + 1 with hRdef
@@ -266,12 +267,11 @@ theorem theorem4_sharp {d : ℕ} (hd : 2 ≤ d) {α : ℝ} (hα : 0 < α) (hα1 
   set ε' := ε / (2 * α) with hε'
   have hε'0 : 0 < ε' := by positivity
   have hε'1 : ε' < 1 / 2 := by rw [hε', div_lt_iff₀ (by positivity)]; linarith
-  obtain ⟨C, R₁, hfix⟩ := theorem4_fixed_depth hd hα hα1
+  obtain ⟨C, hC, hf⟩ := theorem4_fixed_depth hd
+  obtain ⟨R₁, hfix⟩ := hf hα hα1
   obtain ⟨M₀, hU⟩ := one_div_Useq_ge_eps (d - 1) ε' hε'0
-  set C' := max C 1 with hC'
-  have hC'0 : 0 < C' := lt_max_of_lt_right one_pos
-  -- `J/M ≤ δ` with `δ^{1/3} C' ≤ ε'`
-  set δ := (ε' / C') ^ 3 with hδ
+  -- `J/M ≤ δ` with `δ^{1/3} C ≤ ε'`
+  set δ := (ε' / C) ^ 3 with hδ
   have hδ0 : 0 < δ := by positivity
   refine ⟨max R₁ (Real.exp (max (max M₀ (Real.exp 1)) (16 / δ ^ 2))), ?_⟩
   intro W K hfp hK1 hKW σ _ 𝒜 T hvalid hcost hR
@@ -306,15 +306,11 @@ theorem theorem4_sharp {d : ℕ} (hd : 2 ≤ d) {α : ℝ} (hα : 0 < α) (hα1 
   have hz0 : 0 ≤ J / M := by positivity
   have hy : C * (J / M) ^ (1 / 3 : ℝ) ≤ ε' := by
     have h1 : (J / M) ^ (1 / 3 : ℝ) ≤ δ ^ (1 / 3 : ℝ) := Real.rpow_le_rpow hz0 hzδ (by norm_num)
-    have h2 : δ ^ (1 / 3 : ℝ) = ε' / C' := by
+    have h2 : δ ^ (1 / 3 : ℝ) = ε' / C := by
       rw [hδ, ← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
       norm_num
-    have h3 : 0 ≤ (J / M) ^ (1 / 3 : ℝ) := Real.rpow_nonneg hz0 _
-    have h4 : C ≤ C' := le_max_left _ _
-    calc C * (J / M) ^ (1 / 3 : ℝ) ≤ C' * (J / M) ^ (1 / 3 : ℝ) :=
-          mul_le_mul_of_nonneg_right h4 h3
-      _ ≤ C' * (ε' / C') := mul_le_mul_of_nonneg_left (h1.trans_eq h2) hC'0.le
-      _ = ε' := by field_simp
+    rw [mul_comm, ← le_div_iff₀ hC]
+    exact h1.trans_eq h2
   have hT := hfix hfp hK1 hKW 𝒜 hvalid hcost ((le_max_left _ _).trans hR)
   have hUb := hU M hMM₀
   have hUpos := Useq_pos M (d - 1)

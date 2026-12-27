@@ -8,5 +8,10 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "AdaptiveSearch"
-roots = ["Basic", "RefinedDefs", "FirstStage", "RefinedNumerics", "RefinedFinite", "Theorem4", "Headline", "RevealTheory", "PoissonBinomial", "SliceLower", "SliceFourier", "SimDefs", "PruneDefs", "SimMoments", "BatchProfile", "Pruning", "CrossingNumerics", "PruneLoss", "SearchBound", "Serial", "Unrestricted", "Ratios", "SliceCross", "ScoreIntegral", "SearchBalance", "WeightedCross", "VariancePotential", "AdaptiveSearch"]
+roots = ["Basic", "RefinedDefs", "FirstStage", "RefinedNumerics", "RefinedFinite", "Theorem4",
+  "Headline", "RevealTheory", "PoissonBinomial", "SliceLower", "SliceFourier", "SimDefs",
+  "PruneDefs", "SimMoments", "BatchProfile", "Pruning", "CrossingNumerics", "PruneLoss",
+  "SearchBound", "Serial", "Unrestricted", "Ratios", "SliceCross", "ScoreIntegral",
+  "SearchBalance", "WeightedCross", "VariancePotential", "AdaptiveSearch",
+  "ConstantLoad", "SearchExpansion", "ThreeTrees", "FiniteSearch", "ReadK"]
 leanOptions = { warningAsError = true }

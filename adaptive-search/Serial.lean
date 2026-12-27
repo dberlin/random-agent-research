@@ -681,7 +681,8 @@ theorem serA_eq (𝒜 : RandAlg σ ι A O d) (hP : ∀ j, IsLaw (P j)) (hμ : Is
 /-- Second moment: the mixed quadratic cost is at most `A₀` times the truncated `𝓛`. -/
 theorem serJ_le (𝒜 : RandAlg σ ι A O d) (hP : ∀ j, IsLaw (P j)) (hμ : IsLaw μ)
     (hac : AbsCont μ (prodLaw P)) {lo hi : ℝ} (hlo : 0 < lo) (hab : lo ≤ hi) (n : ℕ)
-    (c : ι → ℕ → ℝ) {A₀ : ℝ} (hA₀ : ∀ j, ∑ a ∈ Finset.range n, c j a ^ 2 ≤ A₀) :
+    (c : ι → ℕ → ℝ) {A₀ : ℝ}
+    (hA₀ : ∀ x, 0 < μ x → ∀ j, ∑ a ∈ range n, c j a ^ 2 * (1 - 𝒜.load j x) ^ a ≤ A₀) :
     serJ 𝒜 μ P lo hi n c ≤ A₀ * truncL 𝒜 μ P lo hi := by
   unfold serJ
   rw [truncL_eq_quad 𝒜 hP hμ hac hlo hab, sum_mix_reveal, Finset.mul_sum]
@@ -721,12 +722,7 @@ theorem serJ_le (𝒜 : RandAlg σ ι A O d) (hP : ∀ j, IsLaw (P j)) (hμ : Is
         rw [← serialG_sq]
         rfl
       rw [Finset.sum_congr rfl fun ω _ => e ω, serialG_moment 𝒜.q_sum]
-      have hp0 : 0 ≤ ∑ s, if j ∈ (𝒜.tree s).asked x then 𝒜.q s else 0 := load_nonneg' 𝒜 j x
-      have hp1 : (∑ s, if j ∈ (𝒜.tree s).asked x then 𝒜.q s else 0) ≤ 1 := load_le_one' 𝒜 j x
-      have hsum : ∑ a ∈ range n, c j a ^ 2 *
-          (1 - ∑ s, if j ∈ (𝒜.tree s).asked x then 𝒜.q s else 0) ^ a ≤ A₀ :=
-        le_trans (Finset.sum_le_sum fun a _ => mul_le_of_le_one_right (sq_nonneg _)
-          (pow_le_one₀ (by linarith only [hp1]) (by linarith only [hp0]))) (hA₀ j)
+      have hsum := hA₀ x h0 j
       have hM : 0 ≤ ∑ s, (if j ∈ (𝒜.tree s).asked x then 𝒜.q s else 0) *
           (𝒜.tree s).toReveal.score μ P j x t y ^ 2 :=
         Finset.sum_nonneg fun s _ => mul_nonneg (askW_nonneg 𝒜 s j x) (sq_nonneg _)
@@ -1075,7 +1071,8 @@ theorem serMiss_sq_le (𝒜 : RandAlg σ ι A O d) (hP : ∀ j, IsLaw (P j)) (h�
 /-- The estimate with the integrals restricted to `[lo, hi]`. -/
 theorem serial_trunc (𝒜 : RandAlg σ ι A O d) (hP : ∀ j, IsLaw (P j)) (hμ : IsLaw μ)
     (hac : AbsCont μ (prodLaw P)) (n : ℕ) (c : ι → ℕ → ℝ) {A₀ η b : ℝ}
-    (hA₀ : ∀ j, ∑ a ∈ Finset.range n, c j a ^ 2 ≤ A₀) (hη0 : 0 ≤ η) (hb0 : 0 ≤ b)
+    (hA₀ : ∀ x, 0 < μ x → ∀ j, ∑ a ∈ range n, c j a ^ 2 * (1 - 𝒜.load j x) ^ a ≤ A₀)
+    (hη0 : 0 ≤ η) (hb0 : 0 ≤ b)
     (hη : ∀ x, 0 < μ x → ∀ j, Stochastic P j → 0 < 𝒜.load j x →
       |1 - ∑ a ∈ Finset.range n, c j a * (1 - 𝒜.load j x) ^ a| ≤ η)
     (hb : ∀ x, 0 < μ x → ∀ j, Stochastic P j → 𝒜.load j x ≤ b)
@@ -1101,8 +1098,11 @@ theorem serial_trunc (𝒜 : RandAlg σ ι A O d) (hP : ∀ j, IsLaw (P j)) (hμ
       unfold truncL
       simp [hz]
     exact h0.ne' this
-  have hA0 : 0 ≤ A₀ :=
-    (Finset.sum_nonneg fun a _ => sq_nonneg _).trans (hA₀ (Classical.arbitrary ι))
+  obtain ⟨x, -, hx⟩ := (sum_pos_iff_of_nonneg (fun x _ => hμ.1 x)).mp
+    (show 0 < ∑ x, μ x by rw [hμ.2]; exact one_pos)
+  have hA0 : 0 ≤ A₀ := (sum_nonneg fun a _ =>
+    mul_nonneg (sq_nonneg _) (pow_nonneg (sub_nonneg.mpr (load_le_one' 𝒜 _ x)) a)).trans
+      (hA₀ x hx (Classical.arbitrary ι))
   have h1 := serA_sq_le 𝒜 hP hμ hac hlo hab n c
   have h2 := serJ_le 𝒜 hP hμ hac hlo hab n c hA₀
   have h3 := truncL_eq_add 𝒜 hP hμ hlo hab n c
@@ -1141,9 +1141,10 @@ theorem serial_trunc (𝒜 : RandAlg σ ι A O d) (hP : ∀ j, IsLaw (P j)) (hμ
 /-- Core of Theorem 3: `n` independent full seeds run one after another with global caching;
 if copy number `a` (counted from 0) is the first to request `j`, its first read of `j` gets
 the local score times `c j a`. -/
-theorem serial_core (𝒜 : RandAlg σ ι A O d) (hP : ∀ j, IsLaw (P j)) (hμ : IsLaw μ)
+theorem serial_core_weighted (𝒜 : RandAlg σ ι A O d) (hP : ∀ j, IsLaw (P j)) (hμ : IsLaw μ)
     (hac : AbsCont μ (prodLaw P)) (n : ℕ) (c : ι → ℕ → ℝ) {A₀ η b : ℝ}
-    (hA₀ : ∀ j, ∑ a ∈ Finset.range n, c j a ^ 2 ≤ A₀) (hη0 : 0 ≤ η) (hb0 : 0 ≤ b)
+    (hA₀ : ∀ x, 0 < μ x → ∀ j, ∑ a ∈ range n, c j a ^ 2 * (1 - 𝒜.load j x) ^ a ≤ A₀)
+    (hη0 : 0 ≤ η) (hb0 : 0 ≤ b)
     (hη : ∀ x, 0 < μ x → ∀ j, Stochastic P j → 0 < 𝒜.load j x →
       |1 - ∑ a ∈ Finset.range n, c j a * (1 - 𝒜.load j x) ^ a| ≤ η)
     (hb : ∀ x, 0 < μ x → ∀ j, Stochastic P j → 𝒜.load j x ≤ b) :
@@ -1160,6 +1161,20 @@ theorem serial_core (𝒜 : RandAlg σ ι A O d) (hP : ∀ j, IsLaw (P j)) (hμ 
   have h1 : (1 : ℝ) ≤ (N : ℝ) + 1 := by linarith only [hN]
   exact serial_trunc 𝒜 hP hμ hac n c hA₀ hη0 hb0 hη hb (by positivity)
     (((div_le_one (by linarith only [h1])).mpr h1).trans h1)
+
+/-- Uniform square-sum version: dropping the geometric weights is valid for all loads. -/
+theorem serial_core (𝒜 : RandAlg σ ι A O d) (hP : ∀ j, IsLaw (P j)) (hμ : IsLaw μ)
+    (hac : AbsCont μ (prodLaw P)) (n : ℕ) (c : ι → ℕ → ℝ) {A₀ η b : ℝ}
+    (hA₀ : ∀ j, ∑ a ∈ Finset.range n, c j a ^ 2 ≤ A₀) (hη0 : 0 ≤ η) (hb0 : 0 ≤ b)
+    (hη : ∀ x, 0 < μ x → ∀ j, Stochastic P j → 0 < 𝒜.load j x →
+      |1 - ∑ a ∈ Finset.range n, c j a * (1 - 𝒜.load j x) ^ a| ≤ η)
+    (hb : ∀ x, 0 < μ x → ∀ j, Stochastic P j → 𝒜.load j x ≤ b) :
+    Real.sqrt (𝒜.transcriptDiv μ (prodLaw P)) ≤
+      Real.sqrt (A₀ * klDiv μ (prodLaw P)) + η * Real.sqrt (b * Dstar μ P) := by
+  refine serial_core_weighted 𝒜 hP hμ hac n c (fun x _ j => ?_) hη0 hb0 hη hb
+  exact le_trans (sum_le_sum fun a _ => mul_le_of_le_one_right (sq_nonneg _)
+    (pow_le_one₀ (sub_nonneg.mpr (load_le_one' 𝒜 j x))
+      (sub_le_self _ (load_nonneg' 𝒜 j x)))) (hA₀ j)
 
 end SerialMiss
 

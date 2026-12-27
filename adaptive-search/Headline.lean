@@ -3,6 +3,11 @@ module
 public import AdaptiveSearch
 public import Theorem4
 public import Unrestricted
+public import ConstantLoad
+public import SearchExpansion
+public import ThreeTrees
+public import FiniteSearch
+public import ReadK
 
 @[expose] public section
 
@@ -187,15 +192,16 @@ theorem theorem4_explicit : ∃ A₀ η₀ : ℝ, 0 < η₀ ∧ ∀ {W K d : ℕ
   theorem4
 
 /-- **Theorem 4, fixed depth:** `T ≥ (1 - O_d((J/M)^{1/3})) αR/U_n`. -/
-theorem theorem4_fixed {d : ℕ} (hd : 2 ≤ d) {α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) :
-    ∃ C R₀ : ℝ, ∀ {W K : ℕ}, SearchBalance.Brouwer W → 1 ≤ K → K < W →
+theorem theorem4_fixed {d : ℕ} (hd : 2 ≤ d) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {α : ℝ}, 0 < α → α ≤ 1 → ∃ R₀ : ℝ,
+    ∀ {W K : ℕ}, SearchBalance.Brouwer W → 1 ≤ K → K < W →
     ∀ {σ : Type*} [Fintype σ] (𝒜 : RandAlg σ (Fin W) Bool (Option (Fin W)) d) {T : ℝ},
     (∀ x, wt x = K → ∃ i, x i = true ∧ α ≤ 𝒜.outProb (some i) x) →
     (∀ x, wt x = K → 𝒜.expCost x ≤ T) →
     R₀ ≤ (W : ℝ) - K + 1 →
     (1 - C * (Real.log (Real.log ((W : ℝ) - K + 1)) / Real.log ((W : ℝ) - K + 1)) ^
         (1 / 3 : ℝ)) * α * ((W : ℝ) - K + 1) / Useq (Real.log ((W : ℝ) - K + 1)) (d - 1) ≤ T :=
-  theorem4_fixed_depth hd hα hα1
+  theorem4_fixed_depth hd
 
 /-- The ratios of Theorem 4: `U_0 = 1`, `U_k = r_k U_{k-1}`, `r_k (ln U_k - 1) = M`,
 `ln U_k > 1`. -/
@@ -293,3 +299,15 @@ end AdaptiveSearch
 #print axioms AdaptiveSearch.theorem4_ratios
 #print axioms AdaptiveSearch.hypotheses_satisfiable
 #print axioms AdaptiveSearch.theorem1_instance
+#print axioms AdaptiveSearch.unrestricted_constant
+#print axioms AdaptiveSearch.theorem4_expansion
+#print axioms AdaptiveSearch.ThreeTrees.ratio_limit
+#print axioms AdaptiveSearch.ThreeTrees.counterexample
+#print axioms AdaptiveSearch.zeroCost_outProb
+#print axioms AdaptiveSearch.zeroCost_bound
+#print axioms AdaptiveSearch.zeroCost_algorithm
+#print axioms AdaptiveSearch.deterministic_search
+#print axioms AdaptiveSearch.list_to_atom
+#print axioms AdaptiveSearch.find1_restriction
+#print axioms AdaptiveSearch.find1_lower_bound
+#print axioms AdaptiveSearch.readK_tail
