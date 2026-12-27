@@ -5,18 +5,21 @@ Verification script for:
    and Theta(n^2) for Multi-Output Formulas"
 
 Checks:
-  1. Theorem 2 full 2D straight-line embedding for F_n (over C) and H_n (over R and F_2):
-     - Exact vertex count = 2*m1*n + 3*m2*n (including odd-k balanced m1=sqrt(2n), m2=sqrt(n/2)
-       giving (7/sqrt(2)) * n^{3/2} < 5 * n^{3/2}).
-     - Fan-in <= 2 at every vertex.
-     - Zero edge crossings across ALL pairs of edges (exact integer/rational CCW geometry).
-     - Exact evaluation of F_n x and H_n x.
+  1. Theorem 2 full 2D straight-line embedding for:
+     - F_n (over C) and H_n (over R),
+     - General finite abelian group character tables over finite splitting fields:
+       G = Z_2 x Z_4 over F_17 and G = Z_3 x Z_3 over F_19.
+     Checks exact vertex count = 2*m1*n + 3*m2*n (including odd-k balanced
+     m1=sqrt(2n), m2=sqrt(n/2) giving (7/sqrt(2)) * n^{3/2} < 5 * n^{3/2}),
+     fan-in <= 2, zero edge crossings across ALL pairs of edges (exact rational
+     CCW geometry), and exact evaluation.
   2. Adversarial verification of recursive splitting potentials:
      - Lemma 2 (planar r-division, r >= 3200, S_tot(R) <= 32*N/sqrt(r) - 16*sqrt(N)).
      - Theorem 3 (treewidth <= k, r >= 8*(k+1), T(R) <= 8*N/r - 2).
      - Theorem 3 (genus <= g, r >= 400*c_g^2, S_tot(R) <= 12*c_g*N/sqrt(r) - 6*c_g*sqrt(N)).
-  3. Lemma 1 (Degree-1 Homogenization) and Lemma 3 (Region Rank-Bottleneck) on explicit instances,
-     plus submatrix-rank bounds for Cauchy (over F_1009), H_n, F_n, and a linear code G^T over F_2.
+  3. Lemma 1 (Degree-1 Homogenization), Lemma 3 (Region Rank-Bottleneck),
+     translation-averaging submatrix-rank bound for abelian character tables over
+     finite fields, and code orientation A = G_col^T over F_2.
 """
 
 from __future__ import annotations
@@ -295,6 +298,194 @@ def verify_theorem_2():
     print(f"  [PASS] All n = 2^k (1 <= k <= 12): odd-k ratio = 7/sqrt(2) = {7/math.sqrt(2):.6f} < 5.000000")
 
 
+def build_abelian_planar_circuit_mod(dims, sub_gens, p: int, root_map):
+    """
+    Build the general Theorem 2 2D straight-line planar linear circuit for the
+    character table of G = Z_{d_0} x ... x Z_{d_{t-1}} over F_p.
+      sub_gens: list of subgroup elements H <= G (order m1)
+      root_map[k]: primitive d_k-th root of unity in F_p.
+    """
+    from itertools import product
+
+    elems = list(product(*[range(d) for d in dims]))
+    n = len(elems)
+    elem_to_idx = {g: idx for idx, g in enumerate(elems)}
+
+    def g_add(a, b):
+        return tuple((x + y) % d for x, y, d in zip(a, b, dims))
+
+    def char_val(chi, g):
+        val = 1
+        for c, x, r in zip(chi, g, root_map):
+            val = (val * pow(r, c * x, p)) % p
+        return val
+
+    H = list(sub_gens)
+    m1 = len(H)
+    assert n % m1 == 0
+    m2 = n // m1
+
+    # Coset transversal {r_0, ..., r_{m2-1}}
+    H_set = set(H)
+    seen = set()
+    transversal = []
+    for g in elems:
+        if g not in seen:
+            transversal.append(g)
+            for h in H:
+                seen.add(g_add(g, h))
+    assert len(transversal) == m2 and len(seen) == n
+
+    # Group characters chi in G_hat by restriction chi|_H
+    fibers = {}
+    for chi in elems:
+        key = tuple(char_val(chi, h) for h in H)
+        fibers.setdefault(key, []).append(chi)
+    assert len(fibers) == m1
+    for fib in fibers.values():
+        assert len(fib) == m2
+
+    nodes = []
+    edges = []
+    output_ids = {}
+
+    def add_node(pos, kind, var=None, inputs=None):
+        vid = len(nodes)
+        inputs = inputs or []
+        assert len(inputs) <= 2
+        nodes.append({"pos": pos, "kind": kind, "var": var, "inputs": inputs})
+        for u, _ in inputs:
+            edges.append((u, vid))
+        return vid
+
+    band_width = 4 * m2 + 4
+    for f_idx, (theta_vals, chi_list) in enumerate(fibers.items()):
+        x_off = Fraction(band_width * f_idx)
+
+        # m2 disjoint binary trees below y = -2
+        roots = []
+        for z, rz in enumerate(transversal):
+            cx = x_off + Fraction(4 * z)
+
+            def build_tree(h_indices, x_lo: Fraction, x_hi: Fraction, y_level: Fraction):
+                x_mid = (x_lo + x_hi) / 2
+                if len(h_indices) == 1:
+                    hi = h_indices[0]
+                    g_elem = g_add(rz, H[hi])
+                    vid = add_node((x_mid, y_level), "var", var=elem_to_idx[g_elem])
+                    return vid, theta_vals[hi]
+                mid = len(h_indices) // 2
+                l_id, l_c = build_tree(h_indices[:mid], x_lo, x_mid, y_level - 1)
+                r_id, r_c = build_tree(h_indices[mid:], x_mid, x_hi, y_level - 1)
+                vid = add_node((x_mid, y_level), "lin", inputs=[(l_id, l_c), (r_id, r_c)])
+                return vid, 1
+
+            root_id, root_scale = build_tree(
+                list(range(m1)), cx - Fraction(1), cx + Fraction(1), Fraction(-2)
+            )
+            assert root_scale == 1
+            roots.append(root_id)
+
+        left_zeros = [
+            add_node((x_off - Fraction(2), Fraction(4 * i)), "const0")
+            for i in range(m2)
+        ]
+
+        T_grid = [[None] * m2 for _ in range(m2)]
+        R_grid = [[None] * m2 for _ in range(m2)]
+
+        for i, chi in enumerate(chi_list):
+            for z, rz in enumerate(transversal):
+                L = left_zeros[i] if z == 0 else R_grid[i][z - 1]
+                B = roots[z] if i == 0 else T_grid[i - 1][z]
+                M_iz = char_val(chi, rz)
+                C = add_node(
+                    (x_off + Fraction(4 * z), Fraction(4 * i)),
+                    "lin",
+                    inputs=[(L, 1), (B, 1)],
+                )
+                T = add_node(
+                    (x_off + Fraction(4 * z), Fraction(4 * i + 1)),
+                    "lin",
+                    inputs=[(C, 1), (L, (p - 1) % p)],
+                )
+                R = add_node(
+                    (x_off + Fraction(4 * z + 1), Fraction(4 * i)),
+                    "lin",
+                    inputs=[(C, 1), (B, (M_iz - 1) % p)],
+                )
+                T_grid[i][z] = T
+                R_grid[i][z] = R
+            output_ids[chi] = R_grid[i][m2 - 1]
+
+    return elems, nodes, edges, output_ids, char_val
+
+
+def verify_abelian_finite_fields():
+    print("\n=== 1b. Verifying General Abelian Group Character Tables over Finite Splitting Fields ===")
+    rng = random.Random(123)
+
+    # Case A: G = Z_2 x Z_4 (n=8, exp=4) over F_17 (4^4 = 256 = 1 mod 17, 4^2 = 16 = -1 mod 17)
+    # Subgroup H1 of order 4: {(0,0),(0,1),(0,2),(0,3)} -> (m1,m2)=(4,2)
+    # Subgroup H2 of order 2: {(0,0),(1,0)} -> (m1,m2)=(2,4)
+    # Case B: G = Z_3 x Z_3 (n=9, exp=3) over F_19 (7^3 = 343 = 1 mod 19, 7 != 1)
+    # Subgroup H of order 3: {(0,0),(0,1),(0,2)} -> (m1,m2)=(3,3)
+    cases = [
+        ("Z_2 x Z_4 / F_17", (2, 4), [(0, 0), (0, 1), (0, 2), (0, 3)], 17, (16, 4)),
+        ("Z_2 x Z_4 / F_17", (2, 4), [(0, 0), (1, 0)], 17, (16, 4)),
+        ("Z_3 x Z_3 / F_19", (3, 3), [(0, 0), (0, 1), (0, 2)], 19, (7, 7)),
+    ]
+
+    for label, dims, H, p, roots in cases:
+        elems, nodes, edges, output_ids, char_val = build_abelian_planar_circuit_mod(
+            dims, H, p, roots
+        )
+        n = len(elems)
+        m1 = len(H)
+        m2 = n // m1
+        assert len(nodes) == 2 * m1 * n + 3 * m2 * n
+
+        # Zero crossings check
+        for a in range(len(edges)):
+            p1, p2 = nodes[edges[a][0]]["pos"], nodes[edges[a][1]]["pos"]
+            for b in range(a + 1, len(edges)):
+                p3, p4 = nodes[edges[b][0]]["pos"], nodes[edges[b][1]]["pos"]
+                assert not segments_improperly_intersect(p1, p2, p3, p4)
+
+        # Exact modular evaluation check
+        x = [rng.randrange(p) for _ in range(n)]
+        vals = [0] * len(nodes)
+        for vid, nd in enumerate(nodes):
+            if nd["kind"] == "var":
+                vals[vid] = x[nd["var"]]
+            elif nd["kind"] == "const0":
+                vals[vid] = 0
+            else:
+                vals[vid] = sum(w * vals[u] for u, w in nd["inputs"]) % p
+        for chi in elems:
+            got = vals[output_ids[chi]]
+            ref = sum(char_val(chi, g) * x[idx] for idx, g in enumerate(elems)) % p
+            assert got == ref
+
+        # Verify translation-averaging rank bound: rank(A_{O,S}) >= ceil(|O|*|S|/n)
+        A_mod = [[char_val(chi, g) for g in elems] for chi in elems]
+        assert mat_rank_mod(A_mod, p) == n
+        for _ in range(30):
+            k_o = rng.randint(1, n // 2)
+            k_s = rng.randint((n + 1) // 2, n)
+            O = rng.sample(range(n), k_o)
+            S = rng.sample(range(n), k_s)
+            sub = [[A_mod[i][j] for j in S] for i in O]
+            rk = mat_rank_mod(sub, p)
+            assert rk >= math.ceil(k_o * k_s / n)
+
+        print(
+            f"  [PASS] {label:16s} (m1={m1}, m2={m2}, n={n}): "
+            f"|V|={len(nodes):3d} (= 2*m1*n + 3*m2*n), |E|={len(edges):3d}, "
+            f"crossings=0, exact mod {p} eval & rank bound OK"
+        )
+
+
 # ---------------------------------------------------------------------------
 # 2. Adversarial Potential Verification (Lemma 2 & Theorem 3)
 # ---------------------------------------------------------------------------
@@ -476,6 +667,7 @@ def verify_homogenization_and_bottleneck():
 
 if __name__ == "__main__":
     verify_theorem_2()
+    verify_abelian_finite_fields()
     verify_potentials()
     verify_homogenization_and_bottleneck()
     print("\nALL CHECKS PASSED.")
