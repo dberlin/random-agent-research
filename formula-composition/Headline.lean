@@ -37,6 +37,45 @@ public import FormulaComposition
 #print axioms FormulaComposition.Blocks.group_rate
 #check FormulaComposition.Blocks.face_rate
 #print axioms FormulaComposition.Blocks.face_rate
+#print axioms FormulaComposition.Blocks.growing_of_poor
+#print axioms FormulaComposition.Blocks.growing_of_fixed
+#print axioms FormulaComposition.Blocks.theorem4_growing_of_poor
+#check FormulaComposition.Blocks.theorem4_growing
+#print axioms FormulaComposition.Blocks.theorem4_growing
+#print axioms FormulaComposition.Blocks.theorem7_growing_of_poor
+#print axioms FormulaComposition.Blocks.theorem7_growing_of_fixed
+#check FormulaComposition.Blocks.theorem7_growing
+#print axioms FormulaComposition.Blocks.theorem7_growing
+#check FormulaComposition.Blocks.constant_composition_lower
+#print axioms FormulaComposition.Blocks.constant_composition_lower
+#check FormulaComposition.Blocks.random_rate_le_delta
+#print axioms FormulaComposition.Blocks.random_rate_le_delta
+#print axioms FormulaComposition.Count.cause_sq
+#print axioms FormulaComposition.Count.thin
+#print axioms FormulaComposition.Count.fits_complete
+#check FormulaComposition.Count.theorem5_fixed
+#print axioms FormulaComposition.Count.theorem5_fixed
+#check FormulaComposition.Count.theorem6_fixed
+#print axioms FormulaComposition.Count.theorem6_fixed
+#print axioms FormulaComposition.Count.noisy_base
+#print axioms FormulaComposition.Count.overwrite_or_slice
+#print axioms FormulaComposition.Count.Shield.jump
+#print axioms FormulaComposition.Count.pair_card
+#print axioms FormulaComposition.Count.good_eventually
+#print axioms FormulaComposition.Count.resistant_rate
+#print axioms FormulaComposition.Count.scale_eventually
+#check FormulaComposition.Count.lemma71_noisy
+#print axioms FormulaComposition.Count.lemma71_noisy
+#check FormulaComposition.Count.theorem7_fixed
+#print axioms FormulaComposition.Count.theorem7_fixed
+#print axioms FormulaComposition.Count.theorem7_poor
+#check FormulaComposition.Count.theorem7_growing
+#print axioms FormulaComposition.Count.theorem7_growing
+#print axioms FormulaComposition.Count.theorem5_poor
+#check FormulaComposition.Count.theorem8_ge_five
+#print axioms FormulaComposition.Count.theorem8_ge_five
+#print axioms FormulaComposition.Count.Good.structure_bound
+#print axioms FormulaComposition.Count.good_tail
 #print axioms FormulaComposition.BinaryChart.pinned_list
 #print axioms FormulaComposition.amplified_cluster
 #print axioms FormulaComposition.BinaryChart.simultaneous_keys
