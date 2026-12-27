@@ -316,30 +316,32 @@ We now prove the three parts of Theorem 4, showing why the $1\/4$ exponent is a 
 
 == Folded Reed–Solomon codes (Proof of Theorem 4(1))
 
-Consider an $s$-folded Reed–Solomon code ($s >= 1$) over $FQ$ with block length $m = (Q - 1)\/s$ (or $Q\/s$), alphabet $Sigma = FQ^s$, and message space ${P in FQ[X] : deg(P) <= d}$. Each codeword is a graph of $m$ points in $[m] times FQ^s$, so the natural monotone incidence-grid encoding has input length
-$ N = m dot |Sigma| = m Q^s = Theta(Q^(s + 1) / s). $
-- *YES-distribution constraint:* For a uniform degree-$<= d$ polynomial $P$, each folded symbol reveals $s$ distinct evaluations of $P$. For $X = graph_s (P)$ to satisfy $PP[T subset.eq X] <= |Sigma|^(-|T|) = Q^(-s |T|)$ on all sets $T$ of size $|T| <= 2 ell$ with distinct block indices (needed for width-$ell$ truncation), the degree bound must satisfy $d + 1 >= 2 s ell$, i.e., $d = Omega(s ell)$. Moreover, YES-error decay requires $kappa <= |Sigma|\/2 = Q^s \/ 2$.
-- *Interpolation / NO-density constraint:* In $(s + 1)$-variate Guruswami–Rudra interpolation \[15\] with multiplicity $r >= 1$, one interpolates a nonzero polynomial $R(X, Y_1, dots, Y_s)$ of $(1, d, dots, d)$-weighted degree $< r m$ vanishing with multiplicity $r$ at every point of $S_x subset.eq [m] times FQ^s$. The number of available monomials is $U <= ((r m)^(s + 1))\/((s + 1)! d^s)(1 + o(1))$, while each point of $S_x$ imposes $binom(r + s, s + 1) >= r^(s + 1)\/(s + 1)!$ homogeneous linear equations. Thus guaranteed interpolation requires
-  $ |S_x| <= Mmax < U / binom(r + s, s + 1) = O(m^(s + 1) / d^s). $
-  For a $p$-biased NO-distribution $Y tilde mu_p$ on $[m] times FQ^s$ to satisfy $|Y| <= Mmax$ w.h.p., we need $p N = p m Q^s <= Mmax$, and therefore
-  $ p = O(m^s / (d^s Q^s)) = O(1 / (s d)^s). $
-- *Robust-sunflower balance:* Because $ln(2 ell \/ epsilon) = Omega(ell ln kappa)$ and we need $kappa <= Q^s \/ 2$ while $C_0 ln(2 ell \/ epsilon)\/p <= kappa$, substituting $p = O((s d)^(-s))$ and $d = Omega(s ell)$ yields
-  $ (s^2 ell)^s dot ell <= O(Q^s) ==> ell^(s + 1) = O(Q^s) ==> ell = O(Q^(s \/ (s + 1))). $
-  Since $Q = Theta((s N)^(1 \/ (s + 1)))$, we obtain
-  $ ell = O(N^(s \/ (s + 1)^2)). $
+Fix a folding parameter $s >= 1$, and consider an $s$-folded Reed–Solomon code over $FQ$ with block length $m = (Q - 1)\/s$ (or $Q\/s$), alphabet $Sigma = FQ^s$, and message space ${P in FQ[X] : deg(P) <= d}$. Each codeword is a graph of $m$ points in $[m] times FQ^s$, so the natural monotone incidence-grid encoding has input length
+$ N = m dot |Sigma| = m Q^s = Theta_s (Q^(s + 1)). $
+Assume the framework conditions for an integer parameter $ell >= 1$ with $2 ell <= m$:
+- *YES-distribution constraint:* For a uniform degree-$<= d$ polynomial $P$, each folded symbol reveals $s$ distinct evaluations of $P$. Because $2 ell <= m$, requiring $X = graph_s (P)$ to satisfy $PP[T subset.eq X] <= |Sigma|^(-|T|) = Q^(-s |T|)$ on all sets $T$ of size $|T| <= 2 ell$ with distinct block indices forces $2 s ell$ distinct evaluations to be independent, so $d + 1 >= 2 s ell$, i.e., $d = Omega(s ell)$. Moreover, YES-error decay requires $kappa <= |Sigma|\/2 = Q^s \/ 2$.
+- *Count-guaranteed interpolation and NO-density constraint:* In $(s + 1)$-variate Guruswami–Rudra interpolation \[15\] with multiplicity $r >= 1$, one interpolates a nonzero polynomial $R(X, Y_1, dots, Y_s)$ of $(1, d, dots, d)$-weighted degree $< r m$ vanishing with multiplicity $r$ at every point of $S_x subset.eq [m] times FQ^s$. Every exponent tuple $(i, j_1, dots, j_s)$ satisfies $0 <= i < r m$ and $0 <= j_t <= floor((r m - 1)\/d)$ for each $t in [s]$, so the number of available monomials is at most $U <= r m (1 + r m \/ d)^s$, while each point of $S_x$ imposes $binom(r + s, s + 1) >= r^(s + 1)\/(s + 1)!$ homogeneous linear equations. Under count-guaranteed interpolation ($Mmax < U \/ binom(r + s, s + 1)$) and NO-distribution density $p N = p m Q^s <= Mmax$:
+  - If $d >= m$, then $U <= r m (1 + r)^s$ and $U \/ binom(r + s, s + 1) = O_s (m)$, so $p = O_s (Q^(-s))$ and $C_0 ln(2 ell \/ epsilon)\/p <= kappa <= Q^s\/2$ immediately gives $ell = O_s (1)$.
+  - If $d < m$, then $1 + r m \/ d <= 2 r m \/ d$, so $Mmax < U \/ binom(r + s, s + 1) = O_s (m^(s + 1) \/ d^s)$ and therefore
+    $ p = O_s (m^s / (d^s Q^s)) = O_s (1 / d^s). $
+- *Robust-sunflower balance:* Because $ln(2 ell \/ epsilon) = Omega(ell ln kappa)$ and $C_0 ln(2 ell \/ epsilon)\/p <= kappa <= Q^s \/ 2$, substituting $p = O_s (d^(-s))$ and $d = Omega(s ell)$ (for $d < m$) yields
+  $ ell^(s + 1) = O_s (Q^s) ==> ell = O_s (Q^(s \/ (s + 1))). $
+  Since $Q = Theta_s (N^(1 \/ (s + 1)))$, we obtain
+  $ ell = O_s (N^(s \/ (s + 1)^2)). $
   For every integer $s >= 1$, $(s + 1)^2 - 4 s = (s - 1)^2 >= 0$, with equality iff $s = 1$. Hence $g(s) := s\/(s + 1)^2$ achieves its unique maximum $g(1) = 1\/4$ at unfolded Reed–Solomon ($s = 1$), and $g(s) <= 2\/9$ for all $s >= 2$. #h(1fr) $square$
 
 == Algebraic-geometry codes (Proof of Theorem 4(2))
 
 Let $calX \/ FQ$ be a smooth projective curve of genus $g >= 0$ with $m + 1$ distinct $FQ$-rational points $P_infinity, P_1, dots, P_m in calX(FQ)$, and let $C = ev(calL(a P_infinity)) subset.eq FQ^m$ be the one-point AG code of block length $m$ over $FQ$ (so the incidence-grid input length is $N = m Q$). Assume the framework conditions for an integer parameter $ell >= 1$:
 - *Non-special Riemann–Roch regime:* $a >= 2 g - 1 + 2 ell$ (where the Goppa bound \[19\] guarantees dual distance $d(C^perp) >= a - 2 g + 2 > 2 ell$ and hence exact $2 ell$-wise independence $PP[T subset.eq X] <= Q^(-|T|)$ for all $|T| <= 2 ell$ with distinct coordinate positions). Note that this always implies $a >= 2 ell - 1 >= ell$ (covering $g = 0$, where $a = 2 ell - 1$ or $2 ell$ recovers Reed–Solomon), and when $g >= 1$ it also implies $a > 2 g$.
-- *Count-guaranteed interpolation and NO-density:* In Shokrollahi–Wasserman / Guruswami–Sudan $r = 1$ interpolation \[20, 14\], one seeks a nonzero polynomial $R(Y) = sum_(b=0)^t f_b Y^b$ with $f_b in calL((m - 1 - b a) P_infinity)$ vanishing on $S_x subset.eq [m] times FQ$, where $t = floor((m - 1)\/a)$. Since $dim calL(D) <= deg(D) + 1$ for every effective divisor $D$, the number of unknowns is at most
-  $ U = sum_(b=0)^t dim calL((m - 1 - b a) P_infinity) <= sum_(b=0)^t (m - b a) <= (m^2) / a $
-  (higher multiplicity $r > 1$ scales both unknowns and equations by $Theta(r^2)$, leaving $Mmax = O(m^2 \/ a)$ unchanged). Under count-guaranteed interpolation $Mmax < U$ and NO-distribution density $p N = p m Q = O(Mmax)$, we have $p = O(m \/ (a Q))$.
-- *Robust-sunflower scaling:* Assuming YES-error decay $kappa <= Q\/2$ and the robust-sunflower condition $C_0 ln(2 ell \/ epsilon)\/p <= kappa$ with $ln(2 ell \/ epsilon) = Omega(ell ln Q)$, substituting $p = O(m \/ (a Q))$ yields
-  $ (a Q dot ell ln Q) / m = O(Q) ==> a dot ell ln Q = O(m). $
+- *Count-guaranteed interpolation and NO-density:* Set $a' := min(a, m)$. In Shokrollahi–Wasserman / Guruswami–Sudan interpolation \[20, 14\] with multiplicity $r >= 1$, one seeks a nonzero polynomial $R(Y) = sum_(b=0)^t f_b Y^b$ with $f_b in calL((r m - 1 - b a) P_infinity)$ vanishing with multiplicity $r$ on $S_x subset.eq [m] times FQ$, where $t = floor((r m - 1)\/a)$. Since $dim calL(D) <= deg(D) + 1$ for every effective divisor $D$, the number of unknowns is at most
+  $ U = sum_(b=0)^t dim calL((r m - 1 - b a) P_infinity) <= r m (1 + (r m) / a) <= (2 r^2 m^2) / a', $
+  while each point of $S_x$ imposes $binom(r + 1, 2) >= r^2 \/ 2$ homogeneous linear equations. Thus count-guaranteed interpolation forces $Mmax < U \/ binom(r + 1, 2) <= 4 m^2 \/ a'$, and NO-distribution density $p N = p m Q = O(Mmax)$ gives $p = O(m \/ (a' Q))$.
+- *Robust-sunflower scaling:* Assuming YES-error decay $kappa <= Q\/2$ and the robust-sunflower condition $C_0 ln(2 ell \/ epsilon)\/p <= kappa$ with $ln(2 ell \/ epsilon) = Omega(ell ln Q)$, substituting $p = O(m \/ (a' Q))$ yields
+  $ (a' Q dot ell ln Q) / m = O(Q) ==> a' dot ell ln Q = O(m). $
+  If $a >= m$, then $a' = m$, which immediately forces $ell ln Q = O(1)$ (and hence $ell = O(1)$). Otherwise $a < m$, so $a' = a$ and $a dot ell ln Q = O(m)$.
 
-We now apply the exact *Hasse–Weil bound* \[19\] $|calX(FQ)| <= Q + 1 + 2 g sqrt(Q)$, which—since $m + 1 <= |calX(FQ)|$—gives $m <= Q + 2 g sqrt(Q)$ uniformly for every curve of genus $g >= 0$ over every $FQ$:
+Assuming $a < m$ (the only non-trivial case), we now apply the exact *Hasse–Weil bound* \[19\] $|calX(FQ)| <= Q + 1 + 2 g sqrt(Q)$, which—since $m + 1 <= |calX(FQ)|$—gives $m <= Q + 2 g sqrt(Q)$ uniformly for every curve of genus $g >= 0$ over every $FQ$:
 - *Case A ($m > 2 Q$):* Hasse–Weil gives $2 g sqrt(Q) >= m - Q > m\/2$, so $g > m\/(4 sqrt(Q)) > 0$ and hence $a > 2 g > m\/(2 sqrt(Q))$, i.e., $a = Omega(m\/sqrt(Q))$. Substituting $a = Omega(m\/sqrt(Q))$ into $a dot ell ln Q = O(m)$ gives $ell = O(sqrt(Q)\/ln Q)$, while $a >= ell$ gives $ell = O(sqrt(m\/ln Q))$. If $Q < N^(1\/3)$, then $sqrt(Q) < N^(1\/6)$, so $ell = O(sqrt(Q)\/ln Q) = O(N^(1\/6)) = o(N^(1\/4)\/(ln N)^(3\/4))$. If $Q >= N^(1\/3)$, then $ln Q >= (1\/3) ln N = Theta(ln N)$, and taking the geometric mean gives
   $ ell = O(min(sqrt(m / (ln Q)), space sqrt(Q) / (ln Q))) <= O((m / (ln Q) dot Q / ((ln Q)^2))^(1\/4)) = O((N^(1\/4)) / ((ln N)^(3\/4))). $
 - *Case B ($m <= 2 Q$):* Since $m <= 2 Q$ and $N = m Q$, we have both $m^2 <= 2 m Q = 2 N$ (so $m <= sqrt(2 N)$) and $2 Q^2 >= m Q = N$ (so $Q >= sqrt(N\/2)$ and $ln Q = Omega(ln N)$). Using $a >= 2 ell - 1 >= ell$ in $a dot ell ln Q = O(m)$ directly gives
