@@ -21,7 +21,7 @@ roots = [
   "AdjacentReversal.Base", "AdjacentReversal.ExactGraph", "AdjacentReversal.Switching",
   "AdjacentReversal.Counting", "AdjacentReversal.WHT", "AdjacentReversal.HistogramInversion", "AdjacentReversal.ProbeCounts", "AdjacentReversal.JointProbe", "AdjacentReversal.Assembly", "AdjacentReversal.ProbeAssembly",
   "AdjacentReversal.UnorderedProbes",
-  "AdjacentReversal", "AdjacentReversalAsymptotic",
+  "AdjacentReversal", "AdjacentReversalAsymptotic", "AdjacentReversal.HistogramTransfer",
   "VertexTransport", "CopyFamily", "ShoreGraph", "CliqueGraph", "CubicReversal",
   "PrismModel", "PrismRecover", "PrismCover", "PrismDegree", "PrismConnect",
   "PrismMarks", "PrismPrice", "PrismFamilies", "PrismReversal",
