@@ -15,6 +15,8 @@ public import PachIteration
 public import PachBasis
 public import PachWeakRows
 public import PachRate
+public import PachConstant
+public import PachUpper
 public import PachSurplus
 public import PachProject
 public import PachForcedRows
@@ -24,6 +26,12 @@ public import PachGramVolume
 public import PachRadii
 public import PachNarrowDimension
 public import PachNarrowGain
+public import PachSimultaneous
+public import PachForcing
+public import PachRetained
+public import PachSteiner
+public import PachInradius
+public import PachChen
 public import PachGain
 public import PachDefect
 public import PachThreshold
