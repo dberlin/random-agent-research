@@ -6,7 +6,7 @@
 
 This directory contains the standalone manuscript (`Paper.typ`, compiled to `Paper.pdf`) and exhaustive machine-verification script (`verify_part2_automaton.py`) proving that the classical Impagliazzo–Nisan–Wigderson (INW) pseudorandom generator fools every width-$3$ regular read-once branching program (ROBP) of length $n$ to error $\varepsilon$ with optimal seed length
 $$O\!\big(\log n \cdot \log(1/\varepsilon)\big).$$
-This removes the $\log\log n$ factor in the $O(\log n \cdot (\log\log n + \log(1/\varepsilon)))$ bound of Braverman–Rao–Raz–Yehudayoff (FOCS 2010 / SICOMP 2014) for width-$3$ regular ROBPs, matches the Hoza–Pyne–Vadhan (STOC 2021) spectral lower bound for INW, and achieves the optimal seed length via a true (non-negative) PRG without negative weights.
+This removes the $\log\log n$ factor in the $O(\log n \cdot (\log\log n + \log(1/\varepsilon)))$ bound of Braverman–Rao–Raz–Yehudayoff (FOCS 2010 / SICOMP 2014) for width-$3$ regular ROBPs, matches the Hoza–Pyne–Vadhan (Algorithmica 2024) spectral-analysis lower bound for INW (optimal within spectral INW analyses), and achieves this seed length via a true (non-negative) PRG without negative weights.
 
 ### Proof Structure
 

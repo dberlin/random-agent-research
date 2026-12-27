@@ -48,7 +48,7 @@
 
 #v(0.45em)
 
-*Abstract.* We prove that the classical Impagliazzo–Nisan–Wigderson (INW) pseudorandom generator fools every width-$3$ regular read-once branching program (ROBP) of length $n$ to error $epsilon$ with optimal seed length $O(log n dot log(1\/epsilon))$. This removes the $log log n$ factor in the $O(log n dot (log log n + log(1\/epsilon)))$ bound of Braverman, Rao, Raz, and Yehudayoff (FOCS 2010 / SICOMP 2014) for width-$3$ regular ROBPs, matches the spectral lower bound of Hoza, Pyne, and Vadhan (STOC 2021) for the INW generator, and achieves the optimal seed length via a *true* (non-negative) pseudorandom generator without resorting to negative weights.
+*Abstract.* We prove that the classical Impagliazzo–Nisan–Wigderson (INW) pseudorandom generator fools every width-$3$ regular read-once branching program (ROBP) of length $n$ to error $epsilon$ with seed length $O(log n dot log(1\/epsilon))$, which is optimal within spectral analyses of the INW generator. This removes the $log log n$ factor in the $O(log n dot (log log n + log(1\/epsilon)))$ bound of Braverman, Rao, Raz, and Yehudayoff (FOCS 2010 / SICOMP 2014) for width-$3$ regular ROBPs, matches the spectral-analysis lower bound of Hoza, Pyne, and Vadhan (Algorithmica 2024) for the INW generator, and achieves this seed length via a *true* (non-negative) pseudorandom generator without resorting to negative weights.
 Our analysis decomposes the dyadic INW error matrix $E_I = tildeM_I - P_I$ into its orthogonal component $F_I = Pi_perp E_I Pi_perp$ and its row-imbalance vector $g_I^T = (1\/3) one^T E_I Pi_perp$, together with the backward partition chain $K_I$ on the $3$-state quotient $S_3 \/ tilde$ of non-constant Boolean vectors. We establish three uniform $O(lambda)$ bounds independent of $n$:
 (I) $ntwo(F_I) <= 72 lambda$ via a $30$-matrix universal spectral-gap classification of doubly stochastic width-$3$ transition products and a $3$-direction norm;
 (II) $ninf(tildeK_I - K_I) <= C_K lambda$ via a closed finite-state automaton in a bi-weighted $4$-direction norm, verified exhaustively across all 1,174 transition inequalities with strictly outward-rounded constants (`verify_part2_automaton.py`); and
@@ -65,29 +65,32 @@ _In particular, setting $lambda = min(c_0, epsilon\/C) = Theta(epsilon)$ (indepe
 
 == Literature calibration
 
-Table 1 situates Theorem 1 in the literature on PRGs and weighted PRGs for constant-width ROBPs. No prior work constructs a *true* (non-negative) PRG—and in particular no prior analysis of the classical INW generator—achieves $O(log n dot log(1\/epsilon))$ seed length for width-$3$ regular ROBPs without the $log log n$ factor of Braverman–Rao–Raz–Yehudayoff \[3\]. Our result removes this $16$-year-old $log log n$ factor for width $3$ and matches the Hoza–Pyne–Vadhan spectral lower bound \[8\] for INW.
+Table 1 situates Theorem 1 in the literature on PRGs, weighted PRGs, and derandomization for constant-width ROBPs. No prior work constructs a *true* (non-negative) PRG—and in particular no prior analysis of the classical INW generator—achieves $O(log n dot log(1\/epsilon))$ seed length for width-$3$ regular ROBPs without the $log log n$ factor of Braverman–Rao–Raz–Yehudayoff \[3\]. Our result removes this $16$-year-old $log log n$ factor for width $3$ and matches the Hoza–Pyne–Vadhan spectral-analysis lower bound \[9\], establishing optimality within spectral INW analyses.
 
 #block(breakable: false)[
 #align(center)[
-#set text(size: 8.1pt)
+#set text(size: 8.0pt)
 #set par(justify: false)
 #table(
-  columns: (2.05in, 1.30in, 1.25in, 1.95in),
+  columns: (1.95in, 1.30in, 1.25in, 2.05in),
   align: (left, left, left, left),
   stroke: 0.4pt,
-  inset: 3.4pt,
-  [*Reference*], [*Model*], [*Generator type*], [*Seed length (constant width $w$)*],
+  inset: 3.2pt,
+  [*Reference*], [*Model*], [*Generator / method*], [*Seed length / bound (constant width $w$)*],
   [Nisan \[1\]; INW \[2\]], [General ROBPs], [True PRG (INW)], [$O(log^2 n + log n log(1\/epsilon))$],
   [*BRRY \[3\]*], [*Regular ROBPs*], [*True PRG (INW)*], [*$O(log n dot (log log n + log(1\/epsilon)))$*],
   [KNP \[4\]; De \[5\]; Steinke \[6\]], [Permutation ROBPs], [True PRG (INW)], [$O(log n dot log(1\/epsilon))$ (exp. in $w$)],
   [Meka–Reingold–Tal \[7\]], [General width-$3$ ROBPs], [True PRG (not INW)], [$tilde(O)(log n dot log(1\/epsilon))$ (with $poly(log log n)$)],
-  [Hoza–Pyne–Vadhan \[8\]], [Unbounded-width permutation ROBPs], [True PRG (INW)], [$O(log n dot log(1\/epsilon))$ (single accept) + $Omega(log n log(1\/epsilon))$ spectral lower bound],
-  [CDRST \[9\]; PV \[10\]; CL \[11\]; CW \[12, 13\]], [Regular ROBPs], [Weighted PRG (WPRG) / SC derand.], [$O(log n dot log(1\/epsilon))$ (uses negative weights, not a true PRG)],
-  [Cohen–Doron–Goldgraber \[14\]], [Permutation ROBPs (arbitrary $w$)], [True PRG (INW)], [$O((log w + log(1\/epsilon)) dot log n)$],
-  [*This work*], [*Width-$3$ regular ROBPs*], [*True PRG (INW)*], [*$O(log n dot log(1\/epsilon))$*],
+  [Hoza–Pyne–Vadhan \[8\]], [Unbounded-width permutation ROBPs], [True PRG (INW)], [$tilde(O)(log d + log n log(1\/epsilon))$ (single accept)],
+  [Hoza–Pyne–Vadhan \[9\]], [Permutation ROBPs], [Spectral INW lower bound], [$Omega(log n log(1\/epsilon))$ within spectral INW analyses],
+  [CDRST \[10\]; PV \[11\]; CL \[12\]], [Regular ROBPs], [Weighted PRG (WPRG)], [$tilde(O)(log n dot log(1\/epsilon))$ (negative weights, not a true PRG)],
+  [Cheng–Wu \[13\]], [Regular / general ROBPs], [Weighted PRG (WPRG)], [WPRG via weighted pseudorandom reductions (negative weights)],
+  [Cheng–Wu \[14\]], [Regular ROBPs & beyond BPL], [SC derandomization], [Deterministic space bound (not a PRG seed length)],
+  [Cohen–Doron–Goldgraber \[15\]], [Permutation ROBPs (arbitrary $w$)], [True PRG (INW)], [$O((log w + log(1\/epsilon)) dot log n)$],
+  [*This work*], [*Width-$3$ regular ROBPs*], [*True PRG (INW)*], [*$O(log n dot log(1\/epsilon))$* (optimal within spectral INW analyses)],
 )
 #v(0.15em)
-#text(size: 8.1pt)[*Table 1:* Seed lengths of PRGs and WPRGs for constant-width ROBPs.]
+#text(size: 8.0pt)[*Table 1:* Seed lengths and derandomization bounds for constant-width ROBPs.]
 ]
 ]
 
@@ -441,10 +444,11 @@ where $C := (2\/3) C_F + C_g$ and $c_2$ are universal constants independent of $
 \[5\] A. De. _Pseudorandomness for permutation and regular branching programs._ Proceedings of the 26th Annual IEEE Conference on Computational Complexity (CCC), 2011, pp. 221–231. \
 \[6\] T. Steinke. _Pseudorandomness for permutation branching programs without the group theory._ Electronic Colloquium on Computational Complexity (ECCC), TR12-083, 2012. \
 \[7\] R. Meka, O. Reingold, and A. Tal. _Pseudorandom generators for width-3 branching programs._ Proceedings of the 51st Annual ACM Symposium on Theory of Computing (STOC), 2019, pp. 626–637 (arXiv:1806.04256). \
-\[8\] W. M. Hoza, E. Pyne, and S. Vadhan. _Pseudorandom generators for unbounded-width permutation branching programs._ Algorithmica 86, 2024 (preliminary version in STOC 2021). \
-\[9\] G. Cohen, D. Doron, O. Renard, O. Sberlo, and A. Ta-Shma. _Error reduction for weighted PRGs against read-once branching programs._ Proceedings of the 53rd Annual ACM Symposium on Theory of Computing (STOC), 2021, pp. 1397–1409. \
-\[10\] E. Pyne and S. Vadhan. _Pseudodistributions that beat all pseudorandom generators (extended abstract)._ Proceedings of the 36th Computational Complexity Conference (CCC), 2021. \
-\[11\] E. Chattopadhyay and J. Liao. _Optimal error pseudodistributions for regular branching programs._ arXiv:2309.04551, 2023. \
-\[12\] K. Cheng and W. Wu. _Optimal seed length for regular branching programs via weighted PRGs._ arXiv:2502.08272, 2025. \
-\[13\] K. Cheng and W. Wu. _Improved derandomization for regular branching programs._ arXiv:2609.23603, 2026. \
-\[14\] G. Cohen, D. Doron, and A. Goldgraber. _Pseudorandom generators for permutation branching programs with optimal dependence on width._ arXiv:2607.18168, July 2026.
+\[8\] W. M. Hoza, E. Pyne, and S. Vadhan. _Pseudorandom generators for unbounded-width permutation branching programs._ Proceedings of the 12th Innovations in Theoretical Computer Science Conference (ITCS), 2021. \
+\[9\] W. M. Hoza, E. Pyne, and S. Vadhan. _Limitations of the Impagliazzo–Nisan–Wigderson pseudorandom generator against permutation branching programs._ Algorithmica 86, 2024. \
+\[10\] G. Cohen, D. Doron, O. Renard, O. Sberlo, and A. Ta-Shma. _Error reduction for weighted PRGs against read-once branching programs._ Proceedings of the 53rd Annual ACM Symposium on Theory of Computing (STOC), 2021, pp. 1397–1409. \
+\[11\] E. Pyne and S. Vadhan. _Pseudodistributions that beat all pseudorandom generators (extended abstract)._ Proceedings of the 36th Computational Complexity Conference (CCC), 2021. \
+\[12\] E. Chattopadhyay and J. Liao. _Recursive error reduction for regular branching programs._ arXiv:2309.04551, 2023. \
+\[13\] K. Cheng and R. Wu. _Weighted pseudorandom generators for read-once branching programs via weighted pseudorandom reductions._ arXiv:2502.08272, 2025. \
+\[14\] K. Cheng and R. Wu. _SC derandomization for regular ROBPs and models beyond BPL._ arXiv:2609.23603, 2026. \
+\[15\] G. Cohen, D. Doron, and N. Goldgraber. _A forward-backward weight analysis of INW for permutation branching programs._ arXiv:2607.18168, July 2026.
