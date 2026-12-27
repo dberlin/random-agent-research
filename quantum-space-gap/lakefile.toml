@@ -10,5 +10,7 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 name = "QuantumSpaceGap"
 roots = ["ExitSeries", "CutBound", "BoundaryCuts", "WordPencil", "TapeSplice",
   "FirstTime", "DensityTape", "WindowGap", "Gap", "CapTest",
-  "WorkTape", "WorkGap", "RunSupport", "Ruler", "Excursion"]
+  "WorkTape", "WorkGap", "RunSupport", "Ruler", "Excursion",
+  "PathMeasure", "SpaceLaw", "Headline", "Renewal", "KrausNorm", "CutValue", "CutPacking", "AcceptCap", "Fooling", "Events", "Language", "Hierarchy", "DetBridge", "Witness", "TypedTM", "CounterMachine", "Compile", "Simulate", "Frag",
+  "DetTime", "RulerVerifier", "TwoTrackUpper", "ExcursionTight", "AlmostEverywhere", "ConstCap", "Theorem2"]
 leanOptions = { warningAsError = true }

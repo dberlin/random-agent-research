@@ -253,13 +253,13 @@ theorem run_supported (t : ℕ) (h : Fin t → M.Choice) :
 
 /-! ## Splitting the finite dynamics into individual histories -/
 
-private def pureState {q : ℕ} (v : Fin q → ℂ) : Density q := vecMulVec v (star v)
+def pureState {q : ℕ} (v : Fin q → ℂ) : Density q := vecMulVec v (star v)
 
-private theorem pure_act {q : ℕ} (A : Density q) (v : Fin q → ℂ) :
+theorem pure_act {q : ℕ} (A : Density q) (v : Fin q → ℂ) :
     A * pureState v * Aᴴ = pureState (A *ᵥ v) := by
   rw [pureState, pureState, mul_vecMulVec, vecMulVec_mul, star_mulVec]
 
-private theorem pure_start (r S : ℕ) :
+theorem pure_start (r S : ℕ) :
     pureState ((Wave.start r).restrict S) = zeroState r S := by
   have pad_iff (x : Bits S) : Wave.pad x = (fun _ => false) ↔ x = (fun _ => false) := by
     constructor
@@ -281,7 +281,7 @@ section Split
 omit [Fintype α]
 variable {d q o k : ℕ} {w : List α} (C : CappedInstrument α d q o k)
 
-private def atSite (i : Position w) (c : Fin d) (X : Density q) :
+def atSite (i : Position w) (c : Fin d) (X : Density q) :
     Position w → Ensemble d q := fun j b => if j = i then if b = c then X else 0 else 0
 
 private def arrives (i j : Position w) (b : Fin d) (r : Action d) : Prop :=
@@ -302,7 +302,7 @@ private theorem split_routed (s : Cell α) (r : Action d) (c : Fin d) (v : Fin q
   · intro b _ ne
     simp [ne]
 
-private theorem atSite_self (i : Position w) (c : Fin d) (X : Density q) :
+theorem atSite_self (i : Position w) (c : Fin d) (X : Density q) :
     atSite i c X i = fun b => if b = c then X else 0 := by funext b; simp [atSite]
 
 private theorem ite_sum {ι A : Type} [Fintype ι] [AddCommMonoid A] (p : Prop) [Decidable p]
@@ -329,10 +329,10 @@ private theorem step_atSite (i j : Position w) (c b : Fin d) (v : Fin q → ℂ)
     have z : atSite i c (pureState v) p = 0 := by funext x; simp [atSite, ne]
     simp [z]
 
-private def flux (X : Position w → Ensemble d q) : ℝ :=
+def flux (X : Position w → Ensemble d q) : ℝ :=
   ∑ i, C.exitTrace (Tape.symbol w i.val) (X i)
 
-private theorem flux_atSite (i : Position w) (c : Fin d) (v : Fin q → ℂ) :
+theorem flux_atSite (i : Position w) (c : Fin d) (v : Fin q → ℂ) :
     flux C (atSite i c (pureState v)) =
       ∑ a, ∑ l, if C.route (Tape.symbol w i.val) c a = .exit then
         (pureState (C.kraus (Tape.symbol w i.val) c a l *ᵥ v)).trace.re else 0 := by
@@ -353,30 +353,30 @@ private theorem step_sum {ι : Type} [Fintype ι] (X : ι → Position w → Ens
   intro i _
   simp only [sum_add_distrib, sum_ite_irrel, sum_const_zero]
 
-private theorem step_zero : C.step w 0 = 0 := by funext j; simp [step]
+theorem step_zero : C.step w 0 = 0 := by funext j; simp [step]
 
 end Split
 
 namespace Frame
 variable {M w} (z : M.Frame w) {S : ℕ} (c : Fin M.states) (e : M.Choice)
 
-private def pack (h : z.peak ≤ S) : M.Config S :=
+def pack (h : z.peak ≤ S) : M.Config S :=
   ((c,z.last), (⟨z.work,z.work_lt.trans_le h⟩, ⟨z.quantum,z.quantum_lt.trans_le h⟩),
     fun i => z.tape i.val)
 
-private def deposit (S : ℕ) : Position w → Ensemble (M.d S) (M.q S) :=
+def deposit (S : ℕ) : Position w → Ensemble (M.d S) (M.q S) :=
   if h : z.peak ≤ S then
     match z.control with
     | .active d => atSite z.input (M.encode S (z.pack d h)) (pureState (z.wave.restrict S))
     | .accept | .reject => 0
   else 0
 
-private theorem next_fits (h : z.peak ≤ S) :
+theorem next_fits (h : z.peak ≤ S) :
     (z.next c e).peak ≤ S ↔ advance z.work (z.command c e).work < S ∧
       advance z.quantum (z.command c e).quantum < S := by
   simp only [next, max_le_iff, h, true_and, Nat.succ_le_iff]
 
-private theorem next_wave (hS : 1 ≤ S) (h : z.peak ≤ S) :
+theorem next_wave (hS : 1 ≤ S) (h : z.peak ≤ S) :
     (M.cap S hS).kraus (Tape.symbol w z.input.val) (M.encode S (z.pack c h)) e.1 e.2 *ᵥ
       z.wave.restrict S = (z.next c e).wave.restrict S := by
   unfold pack
@@ -519,7 +519,7 @@ private theorem flux_deposit (hS : 1 ≤ S) :
 
 end Frame
 
-private theorem active_histories (S : ℕ) (hS : 1 ≤ S) (t : ℕ) :
+theorem active_histories (S : ℕ) (hS : 1 ≤ S) (t : ℕ) :
     (M.cap S hS).active w t = ∑ h : Fin t → M.Choice, (M.run w t h).deposit S := by
   induction t with
   | zero =>
