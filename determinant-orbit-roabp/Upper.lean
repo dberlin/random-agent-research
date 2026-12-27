@@ -1,6 +1,10 @@
-import Mathlib
-import Basic
-import Orbit
+module
+
+public import Mathlib
+public import Basic
+public import Orbit
+
+@[expose] public section
 
 /-!
 # The upper bound: the determinant in the row order (Proposition `pr:upper`)
@@ -93,11 +97,11 @@ lemma embMat_mul_transpose (α : Finset τ) (ι : α → Fin w)
     · simp only [hb, dite_true]
       by_cases hab : a = b
       · subst hab; simp
-      · rw [if_neg, if_neg hab]
+      · rw [ite_eq_right, ite_eq_right hab]
         intro h
         exact hab (congrArg Subtype.val (hι h.symm))
     · simp only [hb, dite_false]
-      rw [if_neg]
+      rw [ite_eq_right]
       rintro rfl
       exact hb ha
   · simp [ha]
@@ -398,13 +402,12 @@ lemma detVec_step (i j : Fin d) :
   have hA : (i.val + 1 = i.val) = False := by simp
   have hB : (i.val = i.val + 1) = False := by simp
   by_cases h1 : S'.card = i.val + 1
-  · have hne : ¬ (S'.card = i.val) := by omega
-    by_cases hj : j ∈ S'
+  · by_cases hj : j ∈ S'
     · have hce : (S'.erase j).card = i.val := by rw [Finset.card_erase_of_mem hj, h1]; rfl
       simp only [h1, hj, hce, hA, hB, true_or, ite_true, ite_false, false_and, and_self, j.2,
-        true_and, zero_add, mul_one, add_zero, zero_mul]
+        zero_add, mul_one, add_zero]
       ring
-    · simp [h1, hne, hj]
+    · simp [h1, hj]
   · by_cases h2 : S'.card = i.val
     · have hj : ¬ (j ∈ S' ∧ (S'.erase j).card = i.val) := by
         rintro ⟨hj, hce⟩
@@ -412,8 +415,8 @@ lemma detVec_step (i j : Fin d) :
         have : 0 < S'.card := Finset.card_pos.mpr ⟨j, hj⟩
         omega
       have hjd : (j.val + 1 ≠ d) ↔ j.val + 1 < d := by have := j.2; omega
-      simp only [h1, h2, hj, hA, hB, j.2, and_true, true_and, ite_false, false_or, add_zero,
-        mul_ite, mul_one, mul_zero, hjd]
+      simp only [h2, hj, hB, j.2, and_true, true_and, ite_false, false_or, add_zero,
+        mul_one, hjd]
       split_ifs <;> simp
     · have hj : ¬ (j ∈ S' ∧ (S'.erase j).card = i.val) := by
         rintro ⟨hj, hce⟩
@@ -455,7 +458,7 @@ lemma card_filter_two (a : ℕ) :
       intro b
       have : (Finset.univ : Finset (Finset (Fin d))).filter (fun S => S.card = b) =
           Finset.powersetCard b Finset.univ := by
-        ext S; simp [Finset.mem_powersetCard_univ]
+        ext S; simp
       rw [this, Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin]
     rw [h, h, Nat.choose_succ_succ']
   · rw [Finset.disjoint_filter]
@@ -485,13 +488,13 @@ theorem exists_roabp_det_rowOrder (hd : 1 ≤ d) :
   have hu : ∀ S, S ∉ α 0 → u0 S = 0 := by
     intro S hS
     simp only [u0]
-    rw [if_neg]
+    rw [ite_eq_right]
     rintro rfl
     exact hS (by simp [α])
   have hv : ∀ S, S ∉ α (Fin.last (d * d)) → v0 S = 0 := by
     intro S hS
     simp only [v0]
-    rw [if_neg]
+    rw [ite_eq_right]
     rintro rfl
     exact hS (by simp [α, Nat.mul_div_cancel _ hd0])
   have hN : ∀ k S S', N k S S' ≠ 0 → S ∈ α k.castSucc ∧ S' ∈ α k.succ := by
@@ -510,11 +513,11 @@ theorem exists_roabp_det_rowOrder (hd : 1 ≤ d) :
            rw [Finset.card_erase_of_mem hjm] at hce; omega)
     · rw [hq]
       split_ifs at hne with h1 h2 h3 h4 h3 h4 <;> simp_all
-      all_goals
-        first
-        | omega
-        | (rename_i hh; obtain ⟨hjm, hce⟩ := hh; have := Finset.card_pos.mpr ⟨_, hjm⟩
-           rw [Finset.card_erase_of_mem hjm] at hce; omega)
+      rename_i hh
+      obtain ⟨hjm, hce⟩ := hh
+      have := Finset.card_pos.mpr ⟨_, hjm⟩
+      rw [Finset.card_erase_of_mem hjm] at hce
+      omega
   have hdeg : ∀ k S S', (N k S S').natDegree ≤ 1 := by
     intro k S S'
     simp only [N, detStep, Matrix.of_apply]
@@ -537,7 +540,7 @@ theorem exists_roabp_det_rowOrder (hd : 1 ≤ d) :
     have e := detVec_step (F := F) k.divNat k.modNat
     simp only [Fin.coe_divNat, Fin.coe_modNat] at e
     simp only [vv, Fin.val_castSucc, Fin.val_succ, N, finProdFinEquiv_symm_apply,
-      Fin.coe_divNat, Fin.coe_modNat]
+      Fin.coe_divNat]
     rw [e]
     rcases succ_divmod hd0 k.val with ⟨-, hq, hr⟩ | ⟨he, hq, hr⟩
     · rw [hq, hr]
@@ -553,7 +556,7 @@ theorem exists_roabp_det_rowOrder (hd : 1 ≤ d) :
   rw [Finset.sum_eq_single Finset.univ]
   · simp only [ite_true, map_one, mul_one, detVec, Finset.card_univ, Fintype.card_fin, hd0,
       and_self, ite_true]
-    rw [if_neg (by omega), add_zero, rowMinor_univ]
+    rw [ite_eq_right (by omega), add_zero, rowMinor_univ]
   · intro S _ hS
     simp [hS]
   · simp

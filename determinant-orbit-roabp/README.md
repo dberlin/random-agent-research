@@ -1,12 +1,12 @@
 # The determinant and the Pfaffian in affine orbits of read-once oblivious algebraic branching programs
 
-[PDF](paper.pdf) · [LaTeX](main.tex) · [Lean: elementary bound, end to end](Orbit.lean) · [Lean: row-order upper bound](Upper.lean) · [Lean: Laplace test minor](Laplace.lean) · [Lean: compression](Compression.lean) · [Lean: band cells](Band.lean) · [Lean: Pfaffian counts](PfaffianCount.lean)
+[PDF](paper.pdf) · [LaTeX](main.tex) · [Lean: headline theorems](Headline.lean) · [Lean: main theorem](Sharp.lean) · [Lean: elementary bound](Orbit.lean) · [Lean: row-order upper bound](Upper.lean) · [Lean: Laplace test minor](Laplace.lean) · [Lean: compression](Compression.lean) · [Lean: band cells](Band.lean) · [Lean: Pfaffian counts](PfaffianCount.lean)
 
 ## Abstract
 
 Let $\mathrm{Det}_d$ be the determinant of a $d\times d$ matrix of independent variables. Over every field, every read-once oblivious algebraic branching program (ROABP) that computes $\mathrm{Det}_d(Ax+b)$ for an invertible affine change of variables, in any variable order, has width at least $B_{\lfloor d/2\rfloor}=\Omega(2^d/\sqrt d)$, where $B_t$ is an explicit count of pairs of subsets of $\{1,\ldots,t\}$. The bound survives any number of dummy variables added before the change of variables, and without dummy variables it holds for the Zariski closure of the union of these orbits in each space of bounded degree. The row order gives width $\binom{d+1}{\lfloor(d+1)/2\rfloor}$, so the minimum width over the affine orbit is $\Theta(2^d/\sqrt d)$; in the number $n=d^2$ of variables this is an explicit $2^{\Omega(\sqrt n)}$ lower bound for orbits of ROABPs. A shorter argument, a sharp simultaneous compression of matrix spaces, gives $\binom{2r}r$ with $r\approx(1-1/\sqrt2)d$. For $2\le d\le8$ a computer-assisted certificate gives the exact minimum of the cut rank over pairs of half-dimensional spaces: $2,4,6,18,20,68,70$.
 
-For the Pfaffian $\mathrm{Pf}_n$ of an $n\times n$ skew-symmetric matrix of variables, the least ROABP width over all affine orbits, orders and finite paddings is $\Theta(\phi^n/\sqrt n)$, $\phi$ the golden ratio, attained by the row order. Here the best single cut gives only $\Theta(2^{0.69202n}/\sqrt n)$; the width bound comes from three nested cuts. The constants in the Pfaffian bounds are absolute but astronomically small.
+For the Pfaffian $\mathrm{Pf}_n$ of an $n\times n$ skew-symmetric matrix of variables, the least ROABP width over all affine orbits, orders and finite paddings is $\Theta(\phi^n/\sqrt n)$, $\phi$ the golden ratio, attained by the row order. Here the best single cut gives only $\Theta(2^{0.692017\ldots n}/\sqrt n)$; the width bound comes from three nested cuts. The constants in the Pfaffian bounds are absolute but astronomically small.
 
 ## Coefficient rank and cuts
 
@@ -39,27 +39,29 @@ Ranks at one pseudo-random shift modulo $2^{61}-1$ and $2^{31}-1$ (for the exhau
 
 ## Formal proof
 
-The Lean files prove, with no `sorry`, `axiom` or `native_decide` (each theorem below depends only on `propext`, `Classical.choice` and `Quot.sound`, printed by `Headline.lean`):
+The Lean files prove every numbered theorem, proposition and lemma of the paper, except for the items listed under "Exceptions" below. There is no `sorry`, `axiom` or `native_decide`. Each headline theorem depends only on `propext`, `Classical.choice` and `Quot.sound`; `Headline.lean` prints the axioms for each of them. The paper's section "Formalization" lists every file and theorem.
 
 | Statement | Lean theorem | File |
 |---|---|---|
-| A nonsingular test minor of the coefficient matrix has at most $w$ rows if $g$ is a sum of $w$ separated products (any field) | `DetOrbit.Sep.card_le_of_testMinor` | `Basic.lean` |
-| Cut lemma: an ROABP of width $w$ is a sum of $w$ products across every prefix | `DetOrbit.Roabp.sep_cut`, `DetOrbit.Roabp.card_le_width_of_testMinor` | `Basic.lean` |
-| $\det(S+T)$ needs $\binom{2r}r$ separated products; an ROABP reading $S$ before $T$ has width $\ge\binom{2r}r$ (any field) | `DetOrbit.choose_le_of_sep_det_sumMat`, `DetOrbit.choose_le_width_det_sumMat` | `Laplace.lean` |
-| Simultaneous compression above $(r-1)(2d-r+1)$ (infinite field) | `DetOrbit.exists_compress`, `DetOrbit.exists_compress_one` | `Compression.lean` |
-| Band cells lie in every north-west diagram with $\ge dt$ cells; $2^t\le B_t\le\binom{2t}t$; matchings counted by $B_t$ use band cells only | `DetOrbit.mem_of_band`, `DetOrbit.two_pow_le_B`, `DetOrbit.B_le_choose`, `DetOrbit.bandPair_cells_mem` | `Band.lean` |
-| Substitutions that respect the cut preserve separated decompositions, also into an extension field | `DetOrbit.Sep.aeval` | `Orbit.lean` |
-| Proposition `pr:elementary`: if $\dim U,\dim V>(r-1)(2d-r+1)$, then the cut rank of $\det(Z+A+B)$, tested on families of $r^2$ matrices of $U$ and of $V$, is at least $\binom{2r}r$ (infinite field) | `DetOrbit.choose_le_of_cutRankLE` (with `DetOrbit.CutRankLE`) | `Orbit.lean` |
-| Choice of the cut, and every ROABP in any order computing $\det(Z_0+\sum_s x_sL_s)$ with the $L_s$ spanning $\mathrm{Mat}_d$ has width $\ge\binom{2r}r$ when $(r-1)(2d-r+1)<\lfloor d^2/2\rfloor$ (any field) | `DetOrbit.exists_prefix_finrank`, `DetOrbit.choose_le_width_detAff` | `Orbit.lean` |
-| **Theorem `th:elementary`**: every ROABP over any field, in any order, on $d^2+p$ variables computing $\mathrm{Det}_d(\rho(Ax+b))$ with $A$ invertible has width $\ge\binom{2r}r$, $r=d-\lfloor\sqrt{\lceil d^2/2\rceil}\rfloor$ | `DetOrbit.elementary_bound` | `Orbit.lean` |
-| Programs on a larger state space with small active sets are ROABPs; the recursive row minors are the minors on the first $i$ rows | `DetOrbit.Roabp.exists_of_supported`, `DetOrbit.rowMinor_eq_det`, `DetOrbit.rowMinor_univ` | `Upper.lean` |
-| **Proposition `pr:upper`**: over every field, $\mathrm{Det}_d$ ($d\ge1$) has an ROABP of width $\binom{d+1}{\lfloor(d+1)/2\rfloor}$ in the row order with factor entries of degree $\le1$ | `DetOrbit.exists_roabp_det_rowOrder` | `Upper.lean` |
-| Row-order register count $D_k$ for the Pfaffian, $\binom{n-k}k\le D_k\le2^{n-k}$, the values for $n=10$ by `decide` | `DetOrbit.card_states`, `DetOrbit.choose_le_D`, `DetOrbit.D_le_two_pow`, `DetOrbit.D_ten` | `PfaffianCount.lean` |
-| Disjointness on a deletion-closed family factors through inclusion matrices; shifted graphs and the dense criterion | `DetOrbit.disjoint_eq_sum_downset`, `DetOrbit.single_pair_block`, `DetOrbit.dense_iff` | `PfaffianCount.lean` |
+| **Theorem th:main**: width $\ge\max\{\binom{2r}r,B_{\lfloor d/2\rfloor}\}$, any field, order and padding; $B_t$ estimates; row-order upper bound; $\Theta(2^d/\sqrt d)$ as explicit inequalities | `main_theorem`, `main_theta` | `Sharp.lean` |
+| Theorem th:sharp; Lemmas le:torus, le:shear, le:nw, le:bandrank, le:count | `sharp`, `cutLE_lead`, `cutLE_rowMove`, `exists_nw`, `B_le_of_cutLE_NW`, `B_ge` | `Sharp.lean`, `Rank.lean`, `BandRank.lean`, `Count.lean` |
+| Theorem th:elementary, Proposition pr:elementary, Lemma le:compress, Proposition pr:upper | `elementary_bound`, `choose_le_of_cutRankLE`, `exists_compress`, `exists_roabp_det_rowOrder` | `Orbit.lean`, `Compression.lean`, `Upper.lean` |
+| Lemmas le:rank, le:R, le:translated (all $m$), le:sum | `exists_testMinor_of_not_sep`, `sep_map_eval_zero`, `CutLE.map_toLin'`, `exists_cut_pair`, `exists_nested_cuts`, `laplace_rank_eq` | `Rank.lean`, `Scan.lean`, `DetExtras.lean` |
+| **Theorem th:border** (Zariski closure), under the cited hypothesis `GrassmannElimination` | `border` | `Border.lean` |
+| Propositions pr:rows, pr:slice | `rows_rank_eq`, `slice_bound` | `DetExtras.lean` |
+| Proposition pr:small for $d\le6$ (kernel `decide`), Lemma le:identity | `small_exact`, `small_bound`, `small_identity` | `Small.lean` |
+| Proposition pr:small at $d=7$, $\mu_7=68$ | `small_exact_7`, `small_bound_7` | `SmallD7.lean`, `SmallCorner.lean` |
+| Lemma le:blocks, including the separated signs and coverage of all nonzero coefficients | `Block.Matching.entry`, `Block.Matching.covers` | `SmallLink.lean`, `SmallBlocks.lean` |
+| **Theorem th:pf** (A): half-cut and single-cut bounds $\Theta(\beta_n)$ | `pf_A_half_cut_lower`, `pf_A_max_cut_lower`, `prescribed_cut_upper_algClosed`, `half_cut_upper_algClosed` | `Headline.lean`, `PfLower.lean`, `PfExact.lean` |
+| **Theorem th:pf** (B): nested cuts on $J_3$, $\Theta(\phi^n/\sqrt n)$ | `pf_B_three_cuts_lower`, `pf_B_all_cuts_lower`, `pf_nested_upper` | `Headline.lean`, `PfLower.lean` |
+| **Theorem th:pf** (C): width $\Theta(\phi^n/\sqrt n)$ for every field and padding; top homogeneous component; border version | `pf_C_width_theta`, `pf_C_width_lower_top`, `pf_border_lower`, `pf_border_upper` | `Headline.lean`, `PfLower.lean`, `PfBorder.lean` |
+| Exact formula (pfexact); Lemmas le:pfshift, le:rim, le:strips; matching tests and counting | `pfexact_upper`, `pfexact_lower`, `pfshift_nested`, `card_le_of_admissible`, `strips_a`, `strips_b`, `mixedBound_holds`, `sparseBound_holds`, `denseBound_holds` | `PfExact.lean`, `PfShift.lean`, `PfRim.lean`, `PfStrips.lean`, `PfCount.lean` |
+| Pfaffian algebra: matching definition, which agrees with the permutation sign; transvection invariance; row-order program | `pfaff`, `sign_listing_eq`, `pfaff_transvection`, `exists_roabp_pf_upper` | `Pfaffian.lean`, `PfUpper.lean` |
 
-Together, `elementary_bound` and `exists_roabp_det_rowOrder` give the main theorem with the lower bound $\binom{2r}r$ in place of $\max\{\binom{2r}r,B_t\}$.
-
-Not formalized: the translated cut as a separate statement for every dimension $m\le\lfloor d^2/2\rfloor$ (only the cut needed for the elementary bound is proved, inside `choose_le_width_detAff`); the lower bound $B_t$, that is, the degeneration, the algebra of the band minor and the counting estimate; the upper end for row spaces (Proposition `pr:rows`); the small-case certificate; the border argument; and the Pfaffian itself beyond the combinatorial lemmas above. The Formalization section of the paper lists the exact statements.
+Exceptions:
+- The two border statements assume `GrassmannElimination K`, the main theorem of elimination theory for products of Grassmannians (Shafarevich, Ch. 1 §5.2, §4.1). It is passed in as an explicit hypothesis; it is neither an axiom nor proved in Lean.
+- Only $\mu_8=70$ in Proposition pr:small remains computer-assisted (`FerrersMin.py`), not kernel-checked.
+- The numbered remarks are not formalized.
 
 ## References
 

@@ -1,7 +1,11 @@
-import Mathlib
-import Basic
-import Laplace
-import Compression
+module
+
+public import Mathlib
+public import Basic
+public import Laplace
+public import Compression
+
+@[expose] public section
 
 /-!
 # The elementary bound, end to end (Theorem `th:elementary` of the paper)

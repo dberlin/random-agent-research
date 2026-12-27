@@ -9,4 +9,5 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "DeterminantOrbitRoabp"
-roots = ["Basic", "Laplace", "Compression", "Band", "PfaffianCount", "Orbit", "Upper", "Headline"]
+roots = ["Basic", "Laplace", "Compression", "Band", "PfaffianCount", "Orbit", "Upper", "Concentration", "Count", "Pfaffian", "Entropy", "CutDef", "Rank", "Scan", "BandRank", "PfUpper", "Sharp", "PfShift", "PfDefs", "PfRim", "PfStrips", "Border", "PfCountStmt", "PfCount", "PfLower", "PfExact", "PfBorder", "DetExtras", "Small", "SmallD7", "SmallCorner", "SmallLink", "SmallBlocks", "Headline"]
+leanOptions = { warningAsError = true }

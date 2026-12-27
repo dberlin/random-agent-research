@@ -1,5 +1,9 @@
-import Mathlib
-import Basic
+module
+
+public import Mathlib
+public import Basic
+
+@[expose] public section
 
 /-!
 # The coefficient rank of `det (S + T)`
