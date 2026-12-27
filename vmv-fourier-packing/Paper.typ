@@ -210,9 +210,9 @@ $ (2 gamma)^(2 k) <= 2^r sum_(s in {0, 1}^r) sum_(A in FF_2^(m times m)) hat(g)_
 
 *Step 3 (Anti-concentration of $U V^top$ around an arbitrary matrix $A$).* Fix any $A in FF_2^(m times m)$ with columns $a_1, dots, a_m in FF_2^m$. The columns of $U V^top$ are $U w_1, dots, U w_m$, where $w_1, dots, w_m in FF_2^k$ are the rows of $V$ (i.i.d. uniform on $FF_2^k$, independent of $U$).
 
-Whenever $d_H (U V^top, A) <= k t <= m^2 \/ 100$, strictly fewer than $(m^2 \/ 100) \/ (0.08 m) = m\/8$ columns $i in [m]$ can satisfy $d_H (U w_i, a_i) > 0.08 m$; equivalently, at least $ceil(7 m \/ 8) >= 0.875 m$ columns satisfy $d_H (U w_i, a_i) <= 0.08 m$.
+Whenever $d_H (U V^top, A) <= k t <= m^2 \/ 100$, strictly fewer than $(m^2 \/ 100) \/ (0.08 m) = m\/8$ columns $i in [m]$ can satisfy $d_H (U w_i, a_i) > 0.08 m$; in particular, at least $ceil(7 m \/ 8) >= 0.875 m$ columns satisfy $d_H (U w_i, a_i) <= 0.08 m$.
 
-Define the set of low-weight vectors in the column span of $U$ and its dimension:
+Define the set of low-weight preimages in $FF_2^k$ under $U$ and the dimension of its span:
 $ G(U) := {z in FF_2^k : wt(U z) <= 0.16 m}, quad j(U) := dim span(G(U)) in {0, 1, dots, k}. $
 We bound the distribution of $j(U)$ and the conditional ball probability given $U$ separately:
 1. *Tail bound on $j(U)$:* If $j(U) >= a$ ($0 <= a <= k$), then $G(U)$ contains $a$ linearly independent vectors $z_1, dots, z_a in FF_2^k$ with $wt(U z_ell) <= 0.16 m$ for all $ell in [a]$. For any fixed linearly independent tuple $(z_1, dots, z_a)$, the vectors $U z_1, dots, U z_a in FF_2^m$ are i.i.d. uniform on $FF_2^m$, so the probability that all $a$ have weight $<= 0.16 m$ is at most $(Vol_2 (m, floor(0.16 m)) \/ 2^m)^a <= 2^(-(1 - h_2 (0.16)) m a)$. There are at most $(2^k)^a = 2^(k a)$ tuples $(z_1, dots, z_a)$. Since $k <= m\/32 = 0.03125 m$ and $h_2 (0.16) = 0.634309 dots < 0.63435$, we have $1 - h_2 (0.16) - k\/m >= 1 - 0.63435 - 0.03125 = 0.3344$, whence
@@ -248,4 +248,4 @@ In particular, since $k >= 1$, we immediately have $r >= 0.048 m$ whenever $t <=
 
 \[1\] D. Chakraborty, L. Kamma, and K. G. Larsen. _Tight cell probe bounds for succinct Boolean matrix-vector multiplication._ Proceedings of the 50th Annual ACM SIGACT Symposium on Theory of Computing (STOC), 2018, pp. 1297–1306 (`arXiv:1711.04467`). \
 \[2\] S. Ramamoorthy and C. Rashtchian. _Equivalence of systematic linear data structures and matrix rigidity._ Proceedings of the 11th Innovations in Theoretical Computer Science Conference (ITCS), 2020, pp. 35:1–35:20 (`arXiv:1910.11921`). \
-\[3\] S. Garg, Z. He, X. Li, P. A. Papakonstantinou, and K. Yang. _Query-with-Sketch: A general framework for systematic data structures._ `arXiv:2609.18024`, 2026.
+\[3\] S. Garg, S. He, Y. Li, P. A. Papakonstantinou, and X. Yang. _Systematic Data Structure Lower Bounds via the Query-with-Sketch Model._ `arXiv:2609.18024`, 2026.
