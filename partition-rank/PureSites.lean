@@ -185,6 +185,47 @@ theorem exists_cut_sites :
     · apply site_eigen
       simp [U, hj, eigen]
 
+/-- Insert the two private identities, keeping the same product basis
+and the same distinguished half of its columns at every ordinary site. -/
+theorem exists_private_sites :
+    ∃ (A B : Fin n → Matrix (SiteWord n) (SiteWord n) F)
+      (a : SiteWord n → Option (Fin n) → F),
+      (∀ i j, i ≠ j → Commute (A i) (B j)) ∧
+      (∀ i, (A i * B i - B i * A i) ^ 2 = -1) ∧
+      (∀ l i, 2 ≤ (l i).val → a l (some i) = 0) ∧
+      ∀ X : Set (Fin n), ∃ C D : Matrix (SiteWord n) (SiteWord n) F,
+        ∀ i j : Option (Fin n), (∀ s, i = some s → s ∈ X) →
+          (∀ s, j = some s → s ∉ X) → ∀ u v,
+          (i.elim 1 A * j.elim 1 B) u v = ∑ l, a l i * a l j * C u l * D l v := by
+  classical
+  let A (i : Fin n) := site i (Matrix.diagonal (weight (F := F)))
+  let B (i : Fin n) := site i (Q (F := F))
+  let a (l : SiteWord n) (i : Option (Fin n)) : F := i.elim 1 (fun j => weight (l j))
+  refine ⟨A,B,a,fun i j h => site_commute i j h _ _,site_square,?_,?_⟩
+  · intro l i hi
+    change weight (l i) = (0:F)
+    generalize l i = x at *
+    fin_cases x <;> simp [weight] at hi ⊢
+  intro X
+  let U : Fin n → Matrix (Fin 4) (Fin 4) F := fun k => if k ∈ X then 1 else R
+  let V : Fin n → Matrix (Fin 4) (Fin 4) F := fun k => if k ∈ X then 1 else S
+  have huv : tensor U * tensor V = 1 := by
+    rw [tensor_mul, ← tensor_one (F := F) (n := n)]
+    congr 1
+    funext k
+    by_cases h : k ∈ X <;> simp [U,V,h,dual]
+  refine ⟨tensor U,tensor V,?_⟩
+  intro i j hi hj u v
+  apply factors _ _ _ _ (fun l => a l i) (fun l => a l j) huv
+  · cases i with
+    | none => simp [a]
+    | some k =>
+      exact site_eigen k _ U (by simp [U,hi k rfl])
+  · cases j with
+    | none => simp [a]
+    | some k =>
+      exact site_eigen k _ U (by simp [U,hj k rfl,eigen])
+
 end Sites
 
 /-- Four-dimensional sites over an arbitrary field, with actual pure factors on

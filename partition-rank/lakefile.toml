@@ -19,9 +19,15 @@ roots = ["PartitionRank", "RankPivot", "RankGraph", "RankTwo", "RankSpecialize",
          "RankRefine", "RankWeight", "RankWeightCenter", "RankHamming", "RankDrop", "RankCoefficient", "RankSchur",
          "RankCube", "RankRays", "RankJet",
          "RankSchurMixed", "RankOutput", "RankDual", "RankOutputInterpolation",
-         "RankTransfer", "RankCredits", "RankChain", "RankEnvelope",
+         "RankTransfer", "RankSequential", "RankPartial", "RankKernelCount", "RankBias", "RankAnalytic",
+         "RankReleaseCenter", "RankReleaseForms", "RankReleasePrice", "RankReleaseStep",
+         "RankReleaseRays", "RankReleaseBox", "RankEliminate", "RankSchedule", "RankIterate",
+         "RankApproximate", "RankFiniteUndo", "RankFiniteGraph",
+         "RankBernoulli", "RankTagged", "RankParallel", "RankIndependent", "RankUniform",
+         "RankCredits", "RankChain", "RankEnvelope", "AnchorModes",
          "PureSites", "PureLower", "PureWords",
-         "PureBorder", "PurePad", "Headline"]
+         "PureBorder", "PurePad", "PureFilter",
+         "AnchorBasis", "AnchorPrice", "AnchorCompletion", "AnchorLower", "AnchorSites", "Headline"]
 
 [leanOptions]
 warningAsError = true
