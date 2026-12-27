@@ -5,6 +5,10 @@ public import Theorem7
 public import AC0Family
 public import ConstMask
 public import Prop9
+public import SharedMod
+public import PrunedWeight
+public import RectangleBound
+public import UniformMachine
 
 @[expose] public section
 
@@ -12,19 +16,20 @@ public import Prop9
 Headline statements of the paper, collected.
 
 * `spec1_ac0`, `spec2_ac0`: both families have explicit constant-depth AND/OR circuits with
-  `O(N)` wires (`AC0Family.lean`).
+  `O(N)` wires. `Printer.uniform_transducer` prints them with logarithmic-width counters.
+* `three_words_literal`, `rectangle_rank`: restriction and dense-rectangle estimates.
 * `theorem1_tradeoff`, `theorem1`: Theorem 1.
 * `corollary2`, `corollary2_bottom`, `corollary2_const`: Corollary 2.
 * `theorem7`, `theorem7_union`, `theorem7_quadratic`: Theorem 7.
-* `corollary8`: Corollary 8.
-* `proposition9`: Proposition 9.
+* `corollary8`, `corollary8_mod6`: Corollary 8 and the shared-bank application.
+* `proposition9`, `proposition9_pruned`, `proposition9_polynomial`: weight recovery
+  with a bound on the union of the middle gates used by all scores.
 -/
 
 namespace VectorScores
 
-/-- The model is not vacuous: every Boolean function has a representation (with no bottom or
-middle gates and one ternary score per input), so the hypotheses of the lower bounds are
-satisfiable. -/
+/-- Direct representation with no bottom or middle gates and one ternary score per
+input. For a bounded number of scores use `exists_budget_rep` instead. -/
 theorem exists_rep {N : ℕ} (f : (Fin N → Bool) → Bool) :
     ∃ R : Rep (Fin N) Empty Empty Unit (Fin N), ∀ x, R.eval x = f x := by
   refine ⟨{ bottom := fun g => g.elim, midBot := fun _ _ => 0, midIn := fun _ _ => 0,
@@ -55,3 +60,13 @@ end VectorScores
 #print axioms VectorScores.corollary2_const
 #print axioms VectorScores.proposition9
 #print axioms VectorScores.exists_rep
+#print axioms VectorScores.Printer.uniform_transducer
+#print axioms VectorScores.three_words_literal
+#print axioms VectorScores.rectangle_rank
+#print axioms VectorScores.SharedMod6.scores_eval
+#print axioms VectorScores.corollary8_mod6
+#print axioms VectorScores.exists_budget_rep
+#print axioms VectorScores.exists_single_score
+#print axioms VectorScores.exists_mod6
+#print axioms VectorScores.proposition9_pruned
+#print axioms VectorScores.proposition9_polynomial

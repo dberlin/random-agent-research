@@ -449,15 +449,12 @@ private lemma pow_bound_aux : ∀ k : ℕ, 200 ≤ k → 200 * k ^ 3 ≤ 2 ^ k :
     have h2 : 2 ^ (k + 1) = 2 * 2 ^ k := by ring
     omega
 
-theorem three_words {k m' L d r : ℕ} {V Γ : Type} [Fintype V] [DecidableEq V] [Fintype Γ]
-    (bottom : Γ → BGate V) (ι : Var k (16 * m') L → V) (hι : Function.Injective ι)
-    (hk : 200 ≤ k) (hd : 1 ≤ d) (hdk : d ≤ 4 * k ^ 2) (hr : r = d * k) (hrm : r ≤ m')
-    (hG : 10 ^ 7 * d * Fintype.card Γ ≤ (4 ^ k) ^ 2) (σ : Fin L → Bool) :
-    ∃ e : BitWord (16 * r) → BitWord (16 * r) → BitWord (16 * r) → (Var k (16 * m') L → Bool),
-      (∀ x y z a, e x y z (.aux a) = σ a) ∧
-      (∀ x y z, xorWeight (e x y z) ≤ m' ↔ hammingDist (wordXor x y) z ≤ r) ∧
-      (∀ g, OneWord fun x y z => (bottom g).eval (ext ι (e x y z))) ∧
-      (∀ v, OneWord fun x y z => ext ι (e x y z) v) := by
+private theorem select_words {k m' L d r : ℕ} {V Γ : Type} [Fintype V] [DecidableEq V] [Fintype Γ]
+    (bottom : Γ → BGate V) (ι : Var k (16 * m') L → V)
+    (hk : 200 ≤ k) (hd : 1 ≤ d) (hdk : d ≤ 4 * k ^ 2) (hr : r = d * k)
+    (hG : 10 ^ 7 * d * Fintype.card Γ ≤ (4 ^ k) ^ 2) :
+    ∃ S : Sel k (16 * r), ∀ c c' i i', c ≠ c' →
+      ¬ adjR bottom (fun a : Site k => ι (Var.val a)) S.ρ (S.R c i) (S.R c' i') := by
   classical
   have hcard : Fintype.card (Site k) = 4 ^ k := by
     rw [Fintype.card_prod, Fintype.card_fin, ← mul_pow]; norm_num
@@ -539,13 +536,56 @@ theorem three_words {k m' L d r : ℕ} {V Γ : Type} [Fintype V] [DecidableEq V]
     · exact (hna i' i).2.1 (adjR_symm _ _ _ _ _ h)
     · exact (hna i' i).2.2 (adjR_symm _ _ _ _ _ h)
     · exact hne rfl
-  refine ⟨fun x y z => S.emb (m' - r) σ ![x, y, z], fun x y z a => rfl, fun x y z => ?_,
-    fun g => Sel.oneWord_gate bottom hι (m' - r) σ hna' g,
+  exact ⟨S, hna'⟩
+
+/-- Lemma 4 with an actual literal restriction. Each word bit has its own input;
+all other coordinates (including padding) are constant. -/
+theorem three_words_literal {k m' L d r : ℕ} {V Γ : Type} [Fintype V] [DecidableEq V] [Fintype Γ]
+    (bottom : Γ → BGate V) (ι : Var k (16 * m') L → V) (hι : Function.Injective ι)
+    (hk : 200 ≤ k) (hd : 1 ≤ d) (hdk : d ≤ 4 * k ^ 2) (hr : r = d * k) (hrm : r ≤ m')
+    (hG : 10 ^ 7 * d * Fintype.card Γ ≤ (4 ^ k) ^ 2) (σ : Fin L → Bool) :
+    ∃ (e : BitWord (16 * r) → BitWord (16 * r) → BitWord (16 * r) → (Var k (16 * m') L → Bool))
+      (f : Fin 3 × Fin (16 * r) ↪ V),
+      (∀ x y z c i, ext ι (e x y z) (f (c,i)) = ![x,y,z] c i) ∧
+      (∀ v, v ∉ Set.range f → ∃ b, ∀ x y z, ext ι (e x y z) v = b) ∧
+      (∀ x y z a, e x y z (.aux a) = σ a) ∧
+      (∀ x y z, xorWeight (e x y z) ≤ m' ↔ hammingDist (wordXor x y) z ≤ r) ∧
+      (∀ g, OneWord fun x y z => (bottom g).eval (ext ι (e x y z))) ∧
+      (∀ v, OneWord fun x y z => ext ι (e x y z) v) := by
+  obtain ⟨S, hna⟩ := select_words bottom ι hk hd hdk hr hG
+  let f : Fin 3 × Fin (16 * r) ↪ V :=
+    ⟨fun p => ι (Var.val (S.R p.1 p.2)), by
+      intro p q h
+      have h₁ := S.inj p.1 p.2 q.1 q.2
+        (congrArg Prod.fst (Sum.inl.inj (Sum.inl.inj (hι h))))
+      exact Prod.ext h₁.1 h₁.2⟩
+  refine ⟨fun x y z => S.emb (m' - r) σ ![x, y, z], f, ?_, ?_, fun x y z a => rfl, ?_,
+    fun g => Sel.oneWord_gate bottom hι (m' - r) σ hna g,
     fun v => Sel.oneWord_coord hι (m' - r) σ v⟩
+  · intro x y z c i
+    change ext ι _ (ι (Var.val (S.R c i))) = _
+    rw [ext_apply hι]
+    exact Sel.valOf_R c i
+  · intro v hv
+    refine ⟨ext ι (S.emb (m' - r) σ (fun _ _ => false)) v, fun _ _ _ => ?_⟩
+    exact Sel.ext_emb_congr hι fun c i h => (hv ⟨(c,i), h.symm⟩).elim
+  intro x y z
   have hw := Sel.xorWeight_emb (S := S) (N := 16 * m') (t := m' - r) (σ := σ) (w := ![x, y, z])
     (by omega)
   rw [hw]
   show hammingDist (wordXor x y) z + (m' - r) ≤ m' ↔ _
   omega
+
+theorem three_words {k m' L d r : ℕ} {V Γ : Type} [Fintype V] [DecidableEq V] [Fintype Γ]
+    (bottom : Γ → BGate V) (ι : Var k (16 * m') L → V) (hι : Function.Injective ι)
+    (hk : 200 ≤ k) (hd : 1 ≤ d) (hdk : d ≤ 4 * k ^ 2) (hr : r = d * k) (hrm : r ≤ m')
+    (hG : 10 ^ 7 * d * Fintype.card Γ ≤ (4 ^ k) ^ 2) (σ : Fin L → Bool) :
+    ∃ e : BitWord (16 * r) → BitWord (16 * r) → BitWord (16 * r) → (Var k (16 * m') L → Bool),
+      (∀ x y z a, e x y z (.aux a) = σ a) ∧
+      (∀ x y z, xorWeight (e x y z) ≤ m' ↔ hammingDist (wordXor x y) z ≤ r) ∧
+      (∀ g, OneWord fun x y z => (bottom g).eval (ext ι (e x y z))) ∧
+      (∀ v, OneWord fun x y z => ext ι (e x y z) v) := by
+  obtain ⟨e, _, _, _, h⟩ := three_words_literal bottom ι hι hk hd hdk hr hrm hG σ
+  exact ⟨e, h⟩
 
 end VectorScores

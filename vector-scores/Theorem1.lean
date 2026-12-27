@@ -34,7 +34,7 @@ private lemma aux_hG {k G : ℕ} (hk : 1 ≤ k) (hG : G ≤ 16 ^ k) :
     _ ≤ (4 ^ 16) ^ k := Nat.pow_le_pow_left (by norm_num) k
     _ = 4 ^ (16 * k) := (pow_mul _ _ _).symm
 
-private lemma exp_bound {s r : ℕ} (h1 : 128 * s ≤ r) (h2 : 400 ≤ r) :
+lemma exp_bound {s r : ℕ} (h1 : 128 * s ≤ r) (h2 : 400 ≤ r) :
     4 * (27 : ℝ) ^ s < Real.exp ((r : ℝ) / 32) := by
   have he : (13 / 8 : ℝ) ≤ Real.exp (1 / 2) := by
     have := Real.quadratic_le_exp_of_nonneg (x := 1 / 2) (by norm_num)

@@ -14,5 +14,8 @@ roots = ["ParityFiber", "VectorRank", "CollisionRect", "SupportRank", "VectorPac
   "Model", "Family", "AC0Model", "AC0Circuit", "AC0Family",
   "Cube", "Selection", "Restrict",
   "SepCircuit", "AuxStep", "Separate", "UnionBound",
-  "Theorem1", "Theorem7", "Prop9Lemmas", "ConstMask", "Prop9", "Headline"]
+  "Theorem1", "Theorem7", "Prop9Lemmas", "ConstMask", "Prop9",
+  "SharedMod", "PrunedWeight", "RectangleBound",
+  "UniformCounter", "UniformPrint", "UniformSpace", "UniformFamily", "UniformMachine",
+  "Headline"]
 leanOptions = { warningAsError = true }
