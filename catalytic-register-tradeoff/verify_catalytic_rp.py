@@ -7,7 +7,9 @@ Verifies over exact arithmetic (fractions.Fraction and Z/pZ):
   1. Theorem 1: Monomials x^{k(t-1)+1} and arbitrary dense degree-d polynomials
      using t registers and L = 2*ceil((d-1)/(t-1)) + 2 accesses.
   2. Theorem 2: Non-compositional monomial families L = 6 (x^{3t-2}) and
-     L = 8 (x^{4t-3}) for t = 2..6, plus sporadic prime check (p = 47 at t = 3).
+     L = 8 (x^{4t-3}) for t = 2..6, sporadic prime check (p = 47 at t = 3),
+     general L = 2k root-of-unity family (k = 3 over F_19 with zeta = 7,
+     k = 4 over F_17 with zeta = 4), and affine-rescaled k = 4 over F_47.
   3. Theorem 3: Converse Vandermonde walk for t = 2, L = 2..6 over Q and F_7,
      plus the sharp characteristic-p boundary (x^p in 2 accesses over F_p).
   4. Catalytic nesting: 2-level nesting of Vinciguerra's L = 4 program for
@@ -242,6 +244,168 @@ def verify_theorem_2(rng):
 
 
 # ==============================================================================
+# 2b. Literal Elementary-Instruction Simulator over F_p (Theorem 2(3) & Rescaling)
+# ==============================================================================
+
+def poly_mul_mod(p_poly, q_poly, p):
+    res = [0] * (len(p_poly) + len(q_poly) - 1)
+    for i, pi in enumerate(p_poly):
+        if pi == 0:
+            continue
+        for j, qj in enumerate(q_poly):
+            res[i + j] = (res[i + j] + pi * qj) % p
+    return res
+
+
+def poly_pow_mod(p_poly, e, p):
+    res = [1]
+    for _ in range(e):
+        res = poly_mul_mod(res, p_poly, p)
+    return res
+
+
+def poly_int_mod(p_poly, c0, p):
+    return [c0 % p] + [(p_poly[i] * pow(i + 1, p - 2, p)) % p for i in range(len(p_poly))]
+
+
+def poly_eval_mod(p_poly, u, p):
+    acc = 0
+    up = 1
+    for c in p_poly:
+        acc = (acc + c * up) % p
+        up = (up * u) % p
+    return acc
+
+
+def apply_psi_mod_p(R_vals, a, b, c_terms, t_cat, p, sign=+1):
+    R = [v % p for v in R_vals]
+    a_inv = pow(a % p, p - 2, p)
+    s_val = (-sign * R[0] * a_inv) % p
+
+    Z1_0 = R[0] if sign == +1 else 0
+    Z = [[Z1_0, a % p]]
+    for j in range(1, t_cat):
+        bZ = [(b * coeff) % p for coeff in Z[j - 1]]
+        Z.append(poly_int_mod(bZ, R[j], p))
+
+    dR0_poly = [0]
+    for coeff, factors in c_terms:
+        c_mod = coeff % p
+        if c_mod == 0:
+            continue
+        term = [c_mod]
+        for r_idx, pw in factors:
+            term = poly_mul_mod(term, poly_pow_mod(Z[r_idx], pw, p), p)
+        if len(term) > len(dR0_poly):
+            dR0_poly.extend([0] * (len(term) - len(dR0_poly)))
+        for i, v in enumerate(term):
+            dR0_poly[i] = (dR0_poly[i] + v) % p
+    Z0 = poly_int_mod(dR0_poly, R[t_cat], p)
+
+    new_R = list(R)
+    new_R[t_cat] = poly_eval_mod(Z0, s_val, p)
+    for j in range(t_cat - 1, 0, -1):
+        new_R[j] = poly_eval_mod(Z[j], s_val, p)
+    return new_R
+
+
+def run_literal_program_mod_p(R_init, x_val, steps, t_cat, p):
+    R = [v % p for v in R_init]
+    accesses = 0
+    for a, b, c_terms in steps:
+        assert a % p != 0, "Zero slope mod p!"
+        R = apply_psi_mod_p(R, a, b, c_terms, t_cat, p, sign=+1)
+        R[0] = (R[0] + a * x_val) % p
+        accesses += 1
+        R = apply_psi_mod_p(R, a, b, c_terms, t_cat, p, sign=-1)
+    return R, accesses
+
+
+def verify_theorem_2_finite_fields(rng):
+    print("=== 2b. Theorem 2(3) Root-of-Unity L=2k & Rescaled k=4 over F_47 ===")
+
+    # 1. Root-of-unity L = 2k family:
+    #    (a) k = 3 over F_19 with zeta = 7, t = 3 (d = 7, L = 6)
+    #    (b) k = 4 over F_17 with zeta = 4, t = 3 (d = 9, L = 8)
+    for k, p, zeta, t in [(3, 19, 7, 3), (4, 17, 4, 3)]:
+        assert pow(zeta, k, p) == 1
+        assert all(pow(zeta, r, p) != 1 for r in range(1, k))
+        m = t - 1
+        d = k * m + 1
+        # Compute I(C) mod p and pick C in F_p^* with I(C) != 0
+        def I_mod_p(C_val):
+            inv_denom = pow((factorial(m) ** k) * factorial(d), p - 2, p)
+            tot = 0
+            for q in range(1, k):
+                term = (comb(k, q) * (1 - pow(zeta, q, p)) * ((-1) ** (q * (m + 1)))
+                        * factorial(m * (k - q)) * factorial(m * q) * pow(C_val, k - q, p)) % p
+                tot = (tot + term) % p
+            return (k * inv_denom * tot) % p
+
+        C = next(c for c in range(1, p) if I_mod_p(c) != 0)
+        coeff = I_mod_p(C)
+        scale = pow(coeff, p - 2, p)
+
+        u = [(pow(zeta, j, p) - 1) % p for j in range(k)] + [0]
+        # Pick B in F_p so all 2k slopes are nonzero mod p
+        B = next(
+            b_val for b_val in range(p)
+            if all(((b_val + C * pow(zeta, j, p)) - u[j]) % p != 0
+                   and (u[j + 1] - (b_val + C * pow(zeta, j, p))) % p != 0
+                   for j in range(k))
+        )
+        s = [(B + C * pow(zeta, j, p)) % p for j in range(k)]
+        steps = []
+        for j in range(k):
+            steps.append(((s[j] - u[j]) % p, 1, [(scale, [(m - 1, k)])]))
+            steps.append(((u[j + 1] - s[j]) % p, p - 1, [(p - scale, [(m - 1, k)])]))
+
+        for _ in range(10):
+            R_init = [rng.randrange(p) for _ in range(t)]
+            x_val = rng.randrange(p)
+            R_end, acc = run_literal_program_mod_p(R_init, x_val, steps, m, p)
+            assert acc == 2 * k
+            assert R_end[:m] == R_init[:m]
+            assert (R_end[m] - R_init[m]) % p == pow(x_val, d, p)
+        print(f"  [PASS] Root-of-unity F_{p} (zeta={zeta}): k={k}, t={t}, L={2*k} -> x^{d} (B={B}, C={C}, 10 trials exact)")
+
+    # 2. Affine-rescaled k = 4 tuple over F_47 (eliminating sporadic prime p = 47 at t = 3!)
+    p, t, m, d = 47, 3, 2, 9
+    u8 = [0, -4, -3, 1, 0]
+    s8 = [2, -10, 10, 22]
+    inv_denom = pow((factorial(m) ** 4) * factorial(d), p - 2, p)
+
+    def I4_mod_p(C_val):
+        num = (((-1) ** (m + 1)) * (30720 * pow(C_val, 3, p) + 960 * C_val) * factorial(3 * m) * factorial(m)
+               + 11520 * pow(C_val, 2, p) * (factorial(2 * m) ** 2)) % p
+        return (num * inv_denom) % p
+
+    assert I4_mod_p(1) == 0, "Unscaled C=1 should degenerate mod 47"
+    C = next(c for c in range(1, p) if I4_mod_p(c) != 0)
+    scale = pow(I4_mod_p(C), p - 2, p)
+    B = next(
+        b_val for b_val in range(p)
+        if all(((b_val + C * s8[j]) - u8[j]) % p != 0
+               and (u8[j + 1] - (b_val + C * s8[j])) % p != 0
+               for j in range(4))
+    )
+    steps = []
+    for j in range(4):
+        sj = (B + C * s8[j]) % p
+        steps.append(((sj - u8[j]) % p, 1, [(scale, [(m - 1, 4)])]))
+        steps.append(((u8[j + 1] - sj) % p, p - 1, [(p - scale, [(m - 1, 4)])]))
+
+    for _ in range(10):
+        R_init = [rng.randrange(p) for _ in range(t)]
+        x_val = rng.randrange(p)
+        R_end, acc = run_literal_program_mod_p(R_init, x_val, steps, m, p)
+        assert acc == 8
+        assert R_end[:m] == R_init[:m]
+        assert (R_end[m] - R_init[m]) % p == pow(x_val, d, p)
+    print(f"  [PASS] Rescaled k=4 over F_47 (t=3, L=8 -> x^9): eliminates sporadic p=47 (B={B}, C={C}, 10 trials exact)")
+
+
+# ==============================================================================
 # 3. Verify Theorem 3 (t = 2 Converse Walk over Q and F_7 + char p Boundary)
 # ==============================================================================
 
@@ -407,6 +571,7 @@ def main():
     rng = random.Random(20261227)
     verify_theorem_1(rng)
     verify_theorem_2(rng)
+    verify_theorem_2_finite_fields(rng)
     verify_theorem_3(rng)
     verify_catalytic_nesting(rng)
     print("\nALL LITERAL ELEMENTARY-INSTRUCTION VERIFICATIONS PASSED.")
