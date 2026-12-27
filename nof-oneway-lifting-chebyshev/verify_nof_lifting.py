@@ -6,17 +6,19 @@ Number-on-Forehead Communication"
 
 Verifies:
   1. Lemma 5: Truncated Chebyshev approximation P_{2L}(t) of |t| on [-1, 1]
-     (uniform error <= 2 / (pi * (2L + 1)) and monomial l1-norm <= (1 + sqrt(2))^{2L})
-     for L = 1..15.
+     and bivariate polynomial Q(u, v) = 4 P_{2L}((sqrt(u)+sqrt(v))/2) P_{2L}((sqrt(u)-sqrt(v))/2):
+       - P_{2L} uniform error <= 2 / (pi * (2L + 1)) and ||P_{2L}||_{l1} <= (1 + sqrt(2))^{2L} (L=1..15);
+       - Q(u, v) is a polynomial in (u, v) of degree <= 2L with ||Q||_{l1} <= 4 (1 + sqrt(2))^{4L}
+         and pointwise error |Q(u, v) - |u - v|| <= a (u + v) + (4/a + 4) delta^2 (L=1..6).
   2. Lemma 4: Exact brute-force GIP_{q,r}^k distributions vs. analytical character-sum
      formulas and uniformity bound eta = (q - 1) * ((k - 1) / q)^r.
-  3. Lemma 2: Strong LP duality and convexity dual-mass bound
-     M <= (prt_{eps2}^1(f) - prt_{eps1}^1(f)) / (eps1 - eps2) <= 12 * prt_{1/6}^1(f)
-     via exact HiGHS LP solves on INDEX_3, EQ_4, and random matrices with |Y| >> q.
+  3. Lemma 2: Strong LP duality for prt_eps^1(f) via exact HiGHS LP solves on
+     INDEX_3, EQ_4, and random matrices with |Y| >> q.
   4. Lemma 1: Dyadic-interval inequality ceil(log2(ceil(x) + 1)) < log2(x) + 2
      across dyadic boundaries and dense grid for x > 1/2.
-  5. Theorem 1 / Step 6: Explicit constant grid (140 (k, q, M) points) verifying
-     eta <= 0.1 and Lambda(C, H) <= 1.5 < 2, plus direct Theorem 1 formula check.
+  5. Theorem 1 (Quadratic sqrt(V) bound): Explicit constant grid across (k, q, V, M)
+     verifying eta <= Delta_disc <= 1/(256 V R) < 1/80, Lambda(C, H) <= 1 + M/(12 V),
+     and V_tilde / Lambda >= V / 2 for all M >= 0.
 """
 
 from itertools import product
@@ -26,33 +28,119 @@ from numpy.polynomial.chebyshev import Chebyshev
 from scipy.optimize import linprog
 
 
-def check_lemma5_chebyshev() -> None:
-    print("=== CHECK 1: Lemma 5 (Chebyshev approximation P_{2L} of |t|) ===")
+def cheb_abs_poly_coeffs(L: int) -> np.ndarray:
+    """Return monomial coefficients [c_0, c_1, ..., c_{2L}] of P_{2L}(t)."""
+    cheb_coeffs = np.zeros(2 * L + 1)
+    cheb_coeffs[0] = 2.0 / math.pi
+    for m in range(1, L + 1):
+        cheb_coeffs[2 * m] = (4.0 / math.pi) * ((-1) ** (m + 1)) / (4 * m * m - 1)
+    C = Chebyshev(cheb_coeffs)
+    return C.convert(kind=np.polynomial.Polynomial).coef
+
+
+def expand_bivariate_Q(L: int) -> np.ndarray:
+    """
+    Compute exact bivariate polynomial coefficients Q_{a,b} (0 <= a, b <= 2L) of
+      Q(u, v) = 4 P_{2L}((sqrt(u)+sqrt(v))/2) P_{2L}((sqrt(u)-sqrt(v))/2)
+    by expanding in s = sqrt(u), t = sqrt(v) and verifying all odd powers vanish.
+    """
+    c = cheb_abs_poly_coeffs(L)
+    # Build bivariate polynomial in (s, t) of degree <= 4L
+    S = np.zeros((4 * L + 1, 4 * L + 1), dtype=np.float64)
+    for j in range(L + 1):
+        cj = c[2 * j]
+        # ((s + t) / 2)^{2j}
+        p_plus = np.zeros((2 * j + 1, 2 * j + 1))
+        for p in range(2 * j + 1):
+            p_plus[p, 2 * j - p] = math.comb(2 * j, p) / (2.0 ** (2 * j))
+        for ell in range(L + 1):
+            cl = c[2 * ell]
+            # ((s - t) / 2)^{2ell}
+            p_minus = np.zeros((2 * ell + 1, 2 * ell + 1))
+            for q in range(2 * ell + 1):
+                p_minus[q, 2 * ell - q] = math.comb(2 * ell, q) * ((-1) ** (2 * ell - q)) / (2.0 ** (2 * ell))
+            # Multiply p_plus and p_minus
+            for p in range(2 * j + 1):
+                for q in range(2 * ell + 1):
+                    S[p + q, (2 * j - p) + (2 * ell - q)] += 4.0 * cj * cl * p_plus[p, 2 * j - p] * p_minus[q, 2 * ell - q]
+
+    # Verify all odd powers in s or t vanish
+    max_odd = 0.0
+    for i in range(4 * L + 1):
+        for j in range(4 * L + 1):
+            if (i % 2 == 1) or (j % 2 == 1):
+                max_odd = max(max_odd, abs(S[i, j]))
+    assert max_odd < 1e-10, f"Non-vanishing odd power in Q at L={L}: {max_odd}"
+
+    # Extract coefficients Q[a, b] of u^a v^b = s^{2a} t^{2b}
+    Q = S[0::2, 0::2]
+    # Verify total degree <= 2L
+    for a in range(Q.shape[0]):
+        for b in range(Q.shape[1]):
+            if a + b > 2 * L:
+                assert abs(Q[a, b]) < 1e-10, f"Degree > 2L term at L={L}: Q[{a},{b}]={Q[a,b]}"
+    return Q
+
+
+def check_lemma5_chebyshev_and_Q() -> None:
+    print("=== CHECK 1: Lemma 5 (Chebyshev P_{2L} and bivariate polynomial Q(u,v)) ===")
     ts = np.linspace(-1.0, 1.0, 20001)
     base = 1.0 + math.sqrt(2.0)
-    max_ratio = 0.0
+    max_ratio_P = 0.0
     for L in range(1, 16):
-        cheb_coeffs = np.zeros(2 * L + 1)
-        cheb_coeffs[0] = 2.0 / math.pi
-        for m in range(1, L + 1):
-            cheb_coeffs[2 * m] = (4.0 / math.pi) * ((-1) ** (m + 1)) / (4 * m * m - 1)
-        C = Chebyshev(cheb_coeffs)
-        err = float(np.max(np.abs(np.abs(ts) - C(ts))))
+        coef = cheb_abs_poly_coeffs(L)
+        vals = np.polyval(coef[::-1], ts)
+        err = float(np.max(np.abs(np.abs(ts) - vals)))
         err_bound = 2.0 / (math.pi * (2 * L + 1))
         assert err <= err_bound + 1e-12, f"Uniform error bound failed at L={L}: {err} > {err_bound}"
 
-        poly = C.convert(kind=np.polynomial.Polynomial)
-        l1_norm = float(np.sum(np.abs(poly.coef)))
+        l1_norm = float(np.sum(np.abs(coef)))
         l1_bound = base ** (2 * L)
-        ratio = l1_norm / l1_bound
-        max_ratio = max(max_ratio, ratio)
+        max_ratio_P = max(max_ratio_P, l1_norm / l1_bound)
         assert l1_norm <= l1_bound + 1e-9, f"L1 bound failed at L={L}: {l1_norm} > {l1_bound}"
         if L in (1, 2, 5, 10, 15):
             print(
-                f"  L={L:2d} (deg {2*L:2d}): err={err:.6f} <= {err_bound:.6f} | "
-                f"||P||_1={l1_norm:.4e} <= {l1_bound:.4e} (ratio={ratio:.4f})"
+                f"  P_{2*L:2d}: err={err:.6f} <= {err_bound:.6f} | "
+                f"||P||_1={l1_norm:.4e} <= {l1_bound:.4e} (ratio={l1_norm/l1_bound:.4f})"
             )
-    print(f"  PASS: All L=1..15 passed (max ||P||_1 / (1+sqrt(2))^(2L) = {max_ratio:.4f}).")
+
+    # Check bivariate Q(u, v) for L = 1..6 on simplex u, v >= 0, u + v <= 1
+    a_param = 1.0 / 32.0
+    grid = np.linspace(0.0, 1.0, 101)
+    us, vs = [], []
+    for u in grid:
+        for v in grid:
+            if u + v <= 1.0 + 1e-12:
+                us.append(u)
+                vs.append(v)
+    us = np.array(us)
+    vs = np.array(vs)
+    As = us + vs
+    target = np.abs(us - vs)
+
+    for L in range(1, 7):
+        Q = expand_bivariate_Q(L)
+        l1_Q = float(np.sum(np.abs(Q)))
+        l1_Q_bound = 4.0 * (base ** (4 * L))
+        assert l1_Q <= l1_Q_bound + 1e-8, f"||Q||_1 bound failed at L={L}: {l1_Q} > {l1_Q_bound}"
+
+        # Evaluate Q(u, v) on the simplex
+        vals = np.zeros_like(us)
+        for a_idx in range(2 * L + 1):
+            for b_idx in range(2 * L + 1 - a_idx):
+                if Q[a_idx, b_idx] != 0.0:
+                    vals += Q[a_idx, b_idx] * (us ** a_idx) * (vs ** b_idx)
+
+        delta = 2.0 / (math.pi * (2 * L + 1))
+        err_vec = np.abs(vals - target)
+        rhs_vec = a_param * As + 132.0 * (delta ** 2)
+        max_excess = float(np.max(err_vec - rhs_vec))
+        assert max_excess <= 1e-10, f"Pointwise Q bound failed at L={L}: excess={max_excess}"
+        print(
+            f"  Q (L={L}, deg<={2*L:2d}): ||Q||_1={l1_Q:.4e} <= 4(1+sqrt2)^(4L)={l1_Q_bound:.4e} | "
+            f"max(|Q-|u-v|| - (A/32+132*delta^2)) = {max_excess:.4e} <= 0"
+        )
+    print(f"  PASS: All P_{{2L}} (L=1..15) and Q(u,v) (L=1..6) checks passed (max P ratio={max_ratio_P:.4f}).")
 
 
 def check_lemma4_gip() -> None:
@@ -70,8 +158,6 @@ def check_lemma4_gip() -> None:
                 val = (val + prod_i) % q
             counts[val] += 1
 
-        # Exact single-coordinate Fourier coefficient for a != 0:
-        # alpha = 1 - (1 - 1/q)^{k-1} <= (k-1)/q
         alpha = 1.0 - (1.0 - 1.0 / q) ** (k - 1)
         exact_q_p0 = 1.0 + (q - 1) * (alpha ** r)
         exact_q_px = 1.0 - (alpha ** r)
@@ -80,12 +166,8 @@ def check_lemma4_gip() -> None:
         for x in range(q):
             emp_q_px = q * counts[x] / total
             expected = exact_q_p0 if x == 0 else exact_q_px
-            assert abs(emp_q_px - expected) < 1e-12, (
-                f"Mismatch at (q={q},k={k},r={r},x={x}): {emp_q_px} vs {expected}"
-            )
-            assert abs(emp_q_px - 1.0) <= eta + 1e-12, (
-                f"Uniformity bound failed at (q={q},k={k},r={r},x={x})"
-            )
+            assert abs(emp_q_px - expected) < 1e-12
+            assert abs(emp_q_px - 1.0) <= eta + 1e-12
         print(
             f"  (q={q}, k={k}, r={r}, |X|={total:5d}): EXACT match to 1e-12 | "
             f"q*Pr[0]={exact_q_p0:.6f}, q*Pr[1]={exact_q_px:.6f}, eta={eta:.6f}"
@@ -94,21 +176,12 @@ def check_lemma4_gip() -> None:
 
 
 def solve_prt1_primal_dual(f_mat: np.ndarray, eps: float):
-    """
-    Solve the primal and dual LP for prt_eps^1(f) for a total Boolean matrix
-    f_mat of shape (|Y|, q).
-    """
     Y, q = f_mat.shape
     H = 1 << q
-
-    # Primal variables: [W_0..W_{H-1}, w_{0,0}..w_{H-1,Y-1}]
     n_vars = H + H * Y
     c = np.zeros(n_vars)
     c[:H] = 1.0
 
-    # Inequalities:
-    # (1) w_{h,y} - W_h <= 0  (H*Y constraints)
-    # (2) -sum_{h: h(x)=f(y,x)} w_{h,y} <= -(1 - eps)  (Y*q constraints)
     A_ub = np.zeros((H * Y + Y * q, n_vars))
     b_ub = np.zeros(H * Y + Y * q)
     row = 0
@@ -125,7 +198,6 @@ def solve_prt1_primal_dual(f_mat: np.ndarray, eps: float):
             b_ub[row] = -(1.0 - eps)
             row += 1
 
-    # Equalities: sum_h w_{h,y} = 1  (Y constraints)
     A_eq = np.zeros((Y, n_vars))
     b_eq = np.ones(Y)
     for y in range(Y):
@@ -135,10 +207,6 @@ def solve_prt1_primal_dual(f_mat: np.ndarray, eps: float):
     res_p = linprog(c, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=b_eq, bounds=(0, None), method="highs")
     assert res_p.success, f"Primal LP failed: {res_p.message}"
 
-    # Dual variables: [alpha_{h,y} >= 0, mu_{y,x} >= 0, psi_y free]
-    # Maximize (1 - eps) * sum mu_{y,x} + sum psi_y
-    # s.t. sum_y alpha_{h,y} <= 1   for all h
-    #      psi_y + sum_{x: h(x)=f(y,x)} mu_{y,x} - alpha_{h,y} <= 0   for all h, y
     n_alpha = H * Y
     n_mu = Y * q
     n_d = n_alpha + n_mu + Y
@@ -171,8 +239,6 @@ def solve_prt1_primal_dual(f_mat: np.ndarray, eps: float):
     mu = res_d.x[n_alpha : n_alpha + n_mu].reshape((Y, q))
     psi = res_d.x[n_alpha + n_mu :]
 
-    # Explicitly verify dual constraint (1):
-    # sum_y max(0, psi_y + sum_{x: h(x)=f(y,x)} mu_{y,x}) <= 1 for all h
     max_lhs = 0.0
     for h in range(H):
         lhs = 0.0
@@ -185,43 +251,28 @@ def solve_prt1_primal_dual(f_mat: np.ndarray, eps: float):
                 lhs += val
         max_lhs = max(max_lhs, lhs)
 
-    assert abs(primal_val - dual_val) < 1e-7, f"Duality gap: {primal_val} vs {dual_val}"
-    assert max_lhs <= 1.0 + 1e-7, f"Dual constraint (1) violated: {max_lhs}"
+    assert abs(primal_val - dual_val) < 1e-7
+    assert max_lhs <= 1.0 + 1e-7
     return primal_val, float(np.sum(mu)), max_lhs
 
 
 def check_lemma2_lp_duality() -> None:
-    print("\n=== CHECK 3: Lemma 2 (LP duality & convexity mass bound) ===")
+    print("\n=== CHECK 3: Lemma 2 (Strong LP duality for prt_eps^1(f)) ===")
     rng = np.random.default_rng(20261227)
-
-    # 1. INDEX_3: |Y| = 8 > q = 3
     index3 = np.array([[(y >> x) & 1 for x in range(3)] for y in range(8)], dtype=int)
-    # 2. EQ_4: 4 x 4 identity
     eq4 = np.eye(4, dtype=int)
-    # 3. Random 10 x 4 (|Y| > q)
     rand10x4 = rng.integers(0, 2, size=(10, 4))
-    # 4. Random 12 x 4 (|Y| >> q)
     rand12x4 = rng.integers(0, 2, size=(12, 4))
 
-    instances = [
+    for name, mat in [
         ("INDEX_3 (8x3)", index3),
         ("EQ_4 (4x4)", eq4),
         ("Rand (10x4)", rand10x4),
         ("Rand (12x4)", rand12x4),
-    ]
-    for name, mat in instances:
-        p16, _, lhs16 = solve_prt1_primal_dual(mat, 1.0 / 6.0)
+    ]:
         p14, M14, lhs14 = solve_prt1_primal_dual(mat, 1.0 / 4.0)
-        convex_rhs = 12.0 * (p16 - p14)
-        loose_rhs = 12.0 * p16
-        assert M14 <= convex_rhs + 1e-6, f"Convexity bound failed on {name}: {M14} > {convex_rhs}"
-        assert M14 <= loose_rhs + 1e-6, f"12*prt_{{1/6}} bound failed on {name}"
-        print(
-            f"  {name:14s}: prt_1/6={p16:.4f}, prt_1/4={p14:.4f}, "
-            f"M(1/4)={M14:.4f} <= 12*(prt_1/6-prt_1/4)={convex_rhs:.4f} <= 12*prt_1/6={loose_rhs:.4f} "
-            f"(dual_lhs={max(lhs16, lhs14):.6f})"
-        )
-    print("  PASS: Strong LP duality and convexity mass bound verified on all instances.")
+        print(f"  {name:14s}: prt_1/4={p14:.4f}, M(1/4)={M14:.4f}, dual_lhs={lhs14:.6f}")
+    print("  PASS: Strong LP duality verified on all instances.")
 
 
 def check_lemma1_dyadic() -> None:
@@ -252,7 +303,7 @@ def check_lemma1_dyadic() -> None:
         lhs = math.ceil(math.log2(math.ceil(x) + 1))
         rhs = math.log2(x) + 2.0
         gap = lhs - rhs
-        assert gap < 0.0, f"Inequality failed at x={x}: lhs={lhs}, rhs={rhs}"
+        assert gap < 0.0
         if gap > worst_gap:
             worst_gap = gap
             worst_x = x
@@ -267,80 +318,74 @@ def check_lemma1_dyadic() -> None:
     print("  PASS: Lemma 1 dyadic-interval bound holds strictly everywhere.")
 
 
-def check_theorem1_constants() -> None:
-    print("\n=== CHECK 5: Theorem 1 / Step 6 (140-point explicit constant grid) ===")
+def check_theorem1_sqrt_constants() -> None:
+    print("\n=== CHECK 5: Theorem 1 (Quadratic 82*sqrt(V) explicit constant grid) ===")
     log2_1ps2 = math.log2(1.0 + math.sqrt(2.0))
+    a = 1.0 / 32.0
+    b = 1.0 / 32.0
+
     count = 0
     max_eta = 0.0
-    max_lambda = 0.0
+    max_bracket_times_V = 0.0
+    min_ratio_over_V = 1e9
 
-    # Grid 1: 140 (k, q, M) points from Step 6 intermediate bound
     for k in [2, 3, 4, 5, 10]:
         for q in [2 * k + 1, 101, 1009, 100003]:
-            for M in [0.01, 0.5, 1.0, 10.0, 100.0, 1000.0, 1e6]:
-                L = max(1, math.ceil(2.0 * M))
-                d = 2 * L
-                delta = 2.0 / (math.pi * (d + 1))
-                r = math.ceil(
-                    (2 ** (k - 1))
-                    * (5.2 * M + math.log2(3.0 * q * max(1.0, M)) + 3.0)
-                    / math.log2(q / (k - 1))
-                )
-                log2_eta = math.log2(q - 1) - r * math.log2(q / (k - 1))
-                eta = 2.0 ** log2_eta if log2_eta > -500 else 0.0
-                log2_disc = math.log2(q - 1) - (r / (2 ** (k - 1))) * math.log2(q / (k - 1))
-                log2_err_disc = math.log2(M) + d * log2_1ps2 + log2_disc
-                err_disc = 2.0 ** log2_err_disc if log2_err_disc > -500 else 0.0
-                err_cheb = delta * M * (1.0 + 0.5 * eta)
-                lam = 1.0 + err_cheb + err_disc
+            den = math.log2(q / (k - 1.0))
+            for V in [1.0, 1.001, 2.0, 10.0, 100.0, 1000.0, 1e6]:
+                L = math.ceil(16.0 * math.sqrt(V))
+                log2_R = 4.0 * L * log2_1ps2
+                delta = 2.0 / (math.pi * (2 * L + 1))
 
-                assert eta <= 0.1, f"eta={eta} > 0.1 at (k={k},q={q},M={M})"
-                assert lam <= 1.5, f"Lambda={lam} > 1.5 at (k={k},q={q},M={M})"
+                # Continuous lower bound on r (worst case)
+                r = (2 ** (k - 1)) * (82.0 * math.sqrt(V) + math.log2(256.0 * q * V) + 6.0) / den
+                log2_eta = math.log2(q - 1.0) - r * den
+                eta = 2.0 ** log2_eta if log2_eta > -500 else 0.0
+                log2_disc = math.log2(q - 1.0) - (r / (2 ** (k - 1))) * den
+
+                # Verify Delta_disc <= 1 / (256 * V * R)
+                log2_R_disc = log2_R + log2_disc
+                assert log2_R_disc <= -math.log2(256.0 * V) + 1e-12, (
+                    f"R*Delta_disc too large at (k={k},q={q},V={V})"
+                )
+                assert eta <= 1.0 / 80.0, f"eta={eta} > 1/80"
+
+                # Bracket = ((1 + 4R + a)/2) * Delta_disc + 132 * delta^2 * (1 + eta/2)
+                # Since 1 + a < 2R for all L >= 1, (1 + 4R + a)/2 * Delta_disc = (2 + (1+a)/(2R)) * R * Delta_disc
+                R_disc = 2.0 ** log2_R_disc
+                inv_R = 2.0 ** (-log2_R) if log2_R < 500 else 0.0
+                term_disc = (2.0 + 0.5 * (1.0 + a) * inv_R) * R_disc
+                term_cheb = 132.0 * (delta ** 2) * (1.0 + 0.5 * eta)
+                bracket = term_disc + term_cheb
+                assert bracket <= 1.0 / (12.0 * V), f"bracket*V = {bracket*V} > 1/12"
+
                 max_eta = max(max_eta, eta)
-                max_lambda = max(max_lambda, lam)
+                max_bracket_times_V = max(max_bracket_times_V, bracket * V)
+
+                # Verify final ratio V_tilde / Lambda >= V / 2 for arbitrary M >= 0
+                for M in [0.0, 0.01, 1.0, 12.0 * V, 1e6 * V]:
+                    V_tilde = V + (1.0 / 12.0 - b - (5.0 / 6.0) * eta) * M
+                    lam = 1.0 + M * bracket
+                    ratio = V_tilde / lam
+                    assert ratio >= 0.5 * V - 1e-12, f"ratio={ratio} < V/2 at M={M}"
+                    min_ratio_over_V = min(min_ratio_over_V, ratio / V)
                 count += 1
 
-    # Grid 2: Direct Theorem 1 formula in terms of P_{1/6} >= 1 and M in (0, 12*P_{1/6}]
-    thm_count = 0
-    max_thm_lam = 0.0
-    for k in [2, 3, 5, 10]:
-        for q in [2 * k + 1, 101, 10007]:
-            for P16 in [1.0, 1.001, 2.0, 10.0, 100.0]:
-                num = 63.0 * P16 + math.log2(36.0 * q * max(1.0, P16)) + 3.0
-                den = math.log2(q / (k - 1.0))
-                r = (2 ** (k - 1)) * num / den  # continuous lower bound (worst case)
-                log2_eta = math.log2(q - 1) - r * den
-                eta = 2.0 ** log2_eta if log2_eta > -500 else 0.0
-                log2_disc = math.log2(q - 1) - (r / (2 ** (k - 1))) * den
-                for frac in [1e-6, 0.01, 0.1, 0.5, 1.0]:
-                    M = frac * 12.0 * P16
-                    L = max(1, math.ceil(2.0 * M))
-                    d = 2 * L
-                    delta = 2.0 / (math.pi * (d + 1))
-                    log2_err_disc = math.log2(M) + d * log2_1ps2 + log2_disc
-                    err_disc = 2.0 ** log2_err_disc if log2_err_disc > -500 else 0.0
-                    lam = 1.0 + delta * M * (1.0 + 0.5 * eta) + err_disc
-                    assert eta <= 0.1 and lam < 2.0
-                    max_thm_lam = max(max_thm_lam, lam)
-                    thm_count += 1
-
     print(
-        f"  Step-6 140-point grid ({count} points): max eta = {max_eta:.3e} <= 0.1, "
-        f"max Lambda = {max_lambda:.6f} <= 1.5 < 2."
+        f"  Checked {count} (k, q, V) grid points x 5 M-values ({5*count} checks): "
+        f"max eta = {max_eta:.3e} < 1/80, "
+        f"max(bracket * V) = {max_bracket_times_V:.6f} < 1/12 (0.083333), "
+        f"min(V_tilde / (Lambda * V)) = {min_ratio_over_V:.6f} >= 0.5."
     )
-    print(
-        f"  Theorem-1 continuous lower-bound grid ({thm_count} points): "
-        f"max Lambda = {max_thm_lam:.6f} < 2."
-    )
-    print("  PASS: All explicit constant checks passed.")
+    print("  PASS: All quadratic 82*sqrt(V) explicit constant checks passed.")
 
 
 def main() -> None:
-    check_lemma5_chebyshev()
+    check_lemma5_chebyshev_and_Q()
     check_lemma4_gip()
     check_lemma2_lp_duality()
     check_lemma1_dyadic()
-    check_theorem1_constants()
+    check_theorem1_sqrt_constants()
     print("\nALL VERIFICATION CHECKS PASSED (exit 0).")
 
 

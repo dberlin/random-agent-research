@@ -15,6 +15,7 @@
 #let calX = $cal(X)$
 #let calH = $cal(H)$
 #let calP = $cal(P)$
+#let calM = $cal(M)$
 #let GIP = $upright("GIP")$
 #let NOF = $upright("NOF")$
 #let prt = $op("prt")$
@@ -43,9 +44,9 @@
 
 #v(0.45em)
 
-*Abstract.* We prove a randomized lifting theorem from two-party public-coin one-way communication to $(k + 1)$-player public-coin one-way number-on-forehead (NOF) communication using the generalized inner product gadget $GIP_(q, r)^k : (FF_q^r)^k -> FF_q$ for any integer $k >= 2$ and prime $q > 2 k$. For any nonempty finite sender domain $calY$, any partial Boolean function $f : D -> {0, 1}$ with $D subset.eq calY times FF_q$, and any gadget dimension
-$ r >= 2^(k-1) dot (63 dot prt_(1\/6)^1 (f) + log_2 (36 q dot max{1, prt_(1\/6)^1 (f)}) + 3) / (log_2 (q \/ (k - 1))), $
-we prove $R_(1\/3)^1 (f) - 5 <= R_(1\/6)^(1, NOF) (f compose GIP_(q, r)^k) <= R_(1\/6)^1 (f)$, where $prt_epsilon^1 (f) <= min{abs(calY), 2^(R_epsilon^1 (f))}$ is the two-party one-way partition bound. Previous work by Wang (`arXiv:2609.32542`) established this lifting theorem on $D subset.eq FF_q times FF_q$ with gadget dimension $r = O_k (q \/ log q)$ by transferring a dual solution via Möbius inversion over $2^calY$, which incurs an exponential loss in $abs(calY)$ and requires $abs(calY) <= q$. We replace Möbius inversion with a degree-$O(M)$ truncated Chebyshev polynomial approximation to $abs(t)$ on $[-1, 1]$ paired with an LP-convexity bound $M <= 12 dot prt_(1\/6)^1 (f)$ on the dual $ell_1$-mass. This eliminates all direct dependence on $abs(calY)$: on Wang's domain $abs(calY) <= q$, our gadget dimension is never worse than $O_k (q \/ log q)$ up to constants and improves polynomially or exponentially whenever $prt_(1\/6)^1 (f) = o(q)$ (down to $O_k (polylog q)$ when $R_(1\/6)^1 (f) = O(log log q)$); on arbitrarily large sender domains $abs(calY) >> q$ (such as $abs(calY) = 2^q$ or $2^(2^q)$), lifting holds with small gadget dimension whenever $prt_(1\/6)^1 (f)$ is small. Every step of the proof is self-contained with explicit constants.
+*Abstract.* We prove a randomized lifting theorem from two-party public-coin one-way communication to $(k + 1)$-player public-coin one-way number-on-forehead (NOF) communication using the generalized inner product gadget $GIP_(q, r)^k : (FF_q^r)^k -> FF_q$ for any integer $k >= 2$ and prime $q > 2 k$. For any nonempty finite sender domain $calY$, any partial Boolean function $f : D -> {0, 1}$ with $D subset.eq calY times FF_q$, letting $V := prt_(1\/4)^1 (f) >= 1$ denote the two-party one-way partition bound at error $1\/4$, and requiring gadget dimension
+$ r >= 2^(k-1) dot (82 sqrt(V) + log_2 (256 q V) + 6) / (log_2 (q \/ (k - 1))), $
+we prove $R_(1\/3)^1 (f) - 5 <= R_(1\/6)^(1, NOF) (f compose GIP_(q, r)^k) <= R_(1\/6)^1 (f)$. Previous work by Wang (`arXiv:2609.32542`) established this lifting theorem on $D subset.eq FF_q times FF_q$ with gadget dimension $r = O_k (q \/ log q)$ by transferring a dual solution via Möbius inversion over $2^calY$, which incurs an exponential loss in $abs(calY)$ and requires $abs(calY) <= q$. We replace Möbius inversion with a degree-$2 L$ bivariate Chebyshev polynomial approximation $Q(u, v) := 4 P_(2 L) ((sqrt(u) + sqrt(v)) \/ 2) P_(2 L) ((sqrt(u) - sqrt(v)) \/ 2)$ to $abs(u - v)$ on ${u, v >= 0 : u + v <= 1}$ whose pointwise error is bounded by $a (u + v) + (4\/a + 4) delta^2$, paired with a matching linear shift of the lifted dual that cancels the $a (u + v)$ error term exactly. Because the residual error scales quadratically as $delta^2 = O(1\/L^2)$ and the dual $ell_1$-mass $M$ cancels unconditionally in the final ratio, $L = ceil(16 sqrt(V))$ suffices without any upper bound on $M$. Since $V <= min{abs(calY), 2^(R_(1\/4)^1 (f))}$, this achieves a *quadratic* $sqrt(q)$ improvement over Wang's $O_k (q \/ log q)$ down to $r = O_k (sqrt(q) \/ log q)$ even in the worst case on $abs(calY) <= q$, drops to $O_k (polylog q)$ when $R_(1\/4)^1 (f) = O(log log q)$, and eliminates all direct dependence on $abs(calY)$ for arbitrarily large sender domains. Every step of the proof is self-contained with explicit constants.
 
 = Introduction and main result
 
@@ -60,47 +61,48 @@ Let $k >= 2$ be an integer, let $q > 2 k$ be a prime, and let $calY$ be a finite
 - *Generalized inner product gadget:* For $r >= 1$, let $calX := (FF_q^r)^k$ and define $g := GIP_(q, r)^k : calX -> FF_q$ by
   $ GIP_(q, r)^k (x^((1)), dots, x^((k))) := sum_(i=1)^r product_(j=1)^k x_i^((j)) quad (mod q). $
 - *Lifted partial function:* Define $F := f compose GIP_(q, r)^k$ on $D' := {(y, bx) in calY times calX : (y, g(bx)) in D}$ by $F(y, bx) := f(y, g(bx))$.
-- *General $(k + 1)$-player one-way NOF communication:* The input is $(y, x^((1)), dots, x^((k))) in calY times calX$. For each $j in {1, dots, k}$, Player $j$ sees $(y, bx^((-j)))$ (all inputs except $x^((j))$), and Player $k + 1$ sees $bx = (x^((1)), dots, x^((k)))$ (the entire gadget input, but not $y$). Using shared public randomness, Players $1, dots, k$ each broadcast one message in order $1 -> 2 -> dots -> k$, and Player $k + 1$ outputs a bit. Let $R_epsilon^(1, NOF) (F)$ denote the minimum worst-case total communication (in bits) achieving error at most $epsilon$ on every $(y, bx) in D'$.
+- *General $(k + 1)$-player one-way NOF communication:* The input is $(y, x^((1)), dots, x^((k))) in calY times calX$. For each $j in {1, dots, k}$, Player $j$ sees $(y, bx^((-j)))$ (all inputs except $x^((j))$), and Player $k + 1$ sees $bx = (x^((1)), dots, x^((k)))$ (the entire gadget input, but not $y$). Using shared public randomness, Players $1, dots, k$ each broadcast one message in order $1 -> 2 -> dots -> k$ (with standard prefix-free transcript framing, or publicly determined per-player message lengths totaling at most $c$ bits), and Player $k + 1$ outputs a bit. Let $R_epsilon^(1, NOF) (F)$ denote the minimum worst-case total communication (in bits) achieving error at most $epsilon$ on every $(y, bx) in D'$.
 - *Two-party one-way partition bound:* Let $calH := {0, 1}^(FF_q)$. For $epsilon in [0, 1\/2)$, the *one-way partition bound* $prt_epsilon^1 (f)$ \[4\] is the optimal value of the linear program
   $ prt_epsilon^1 (f) := min sum_(h in calH) W_h $
-  subject to $0 <= w_h (y) <= W_h$ for all $y in calY, h in calH$; $sum_(h in calH) w_h (y) = 1$ for all $y in calY$; and $sum_(h in calH : h(x) = f(y, x)) w_h (y) >= 1 - epsilon$ for all $(y, x) in D$.
+  subject to $W_h >= 0$ for all $h in calH$; $0 <= w_h (y) <= W_h$ for all $y in calY, h in calH$; $sum_(h in calH) w_h (y) = 1$ for all $y in calY$; and $sum_(h in calH : h(x) = f(y, x)) w_h (y) >= 1 - epsilon$ for all $(y, x) in D$.
 
 == Main theorem and regime comparison
 
-*Theorem 1 (Domain-Independent, Complexity-Sensitive One-Way NOF Lifting).* _For every integer $k >= 2$, every prime $q > 2 k$, every finite set $calY$, every partial Boolean function $f : D -> {0, 1}$ with $D subset.eq calY times FF_q$, and every integer $r$ satisfying_
-$ r >= 2^(k-1) dot (63 dot prt_(1\/6)^1 (f) + log_2 (36 q dot max{1, prt_(1\/6)^1 (f)}) + 3) / (log_2 (q \/ (k - 1))), $
+*Theorem 1 (Domain-Independent, Complexity-Sensitive One-Way NOF Lifting).* _For every integer $k >= 2$, every prime $q > 2 k$ (in fact, $q > k - 1$ suffices), every nonempty finite set $calY$, every partial Boolean function $f : D -> {0, 1}$ with $D subset.eq calY times FF_q$, letting $V := prt_(1\/4)^1 (f) >= 1$, and every integer $r$ satisfying_
+$ r >= 2^(k-1) dot (82 sqrt(V) + log_2 (256 q V) + 6) / (log_2 (q \/ (k - 1))), $
 _we have_
 $ R_(1\/3)^1 (f) - 5 <= R_(1\/6)^(1, NOF) (f compose GIP_(q, r)^k) <= R_(1\/6)^1 (f). $
-_In particular, for any nonempty $calY$, since $1 <= prt_(1\/6)^1 (f) <= min{abs(calY), 2^(R_(1\/6)^1 (f))}$, the lifting theorem holds for_
-$ r = ceil(2^(k-1) dot (63 dot min{abs(calY), 2^(R_(1\/6)^1 (f))} + log_2 (36 q dot min{abs(calY), 2^(R_(1\/6)^1 (f))}) + 3) / (log_2 (q \/ (k - 1)))). $
+_(The empty case $calY = emptyset$ holds trivially with $R_(1\/3)^1 (f) = R_(1\/6)^(1, NOF) (F) = R_(1\/6)^1 (f) = 0$.) In particular, since $1 <= V <= min{abs(calY), 2^(R_(1\/4)^1 (f))}$, the lifting theorem holds with $V$ replaced by $min{abs(calY), 2^(R_(1\/4)^1 (f))}$._
 
-*Comparison with prior work and exact regime positioning.* Theorem 1 has *no direct dependence on $abs(calY)$*: the sender domain size $abs(calY)$ in the Möbius-inversion bottleneck of Wang \[1\] is replaced throughout by the function's own one-way partition bound $prt_(1\/6)^1 (f)$. This yields two distinct regimes:
-1. *Small sender domains ($abs(calY) <= q$, the domain of Wang \[1\]):* Since $prt_(1\/6)^1 (f) <= prt_0^1 (f) <= abs(calY) <= q$, our gadget dimension $r$ is never worse than $O_k (q \/ log q)$ up to constants (matching $O_k (q \/ log q)$ when $prt_(1\/6)^1 (f) = Theta(q)$), and improves polynomially or exponentially whenever $prt_(1\/6)^1 (f) = o(q)$. Specifically, when $R_(1\/6)^1 (f) = O(log log q)$, $r$ drops exponentially from $O_k (q \/ log q)$ to $O_k (polylog q)$; when $R_(1\/6)^1 (f) = alpha log_2 q$ for $alpha in (0, 1)$, $r$ improves by a polynomial factor $q^(1 - alpha)$ to $O_k (q^alpha \/ log q)$.
-2. *Large sender domains ($abs(calY) >> q$, e.g., $abs(calY) = 2^q$ or $2^(2^q)$):* Note that on unrestricted large domains there is no general $O(q)$ cap on $prt_(1\/6)^1 (f)$---for instance, the indexing function $INDEX$ with $calY = {0, 1}^q$ and receiver input $x in FF_q$ satisfies $R_(1\/3)^1 (INDEX) = Omega(q)$, which forces $prt_(1\/6)^1 (INDEX) = 2^(Omega(q))$ by Lemma 1. Rather, Theorem 1 shows that lifting holds with *small* gadget dimension on arbitrarily large sender domains $calY$ whenever the outer function's one-way partition bound $prt_(1\/6)^1 (f)$ is small, whereas Möbius inversion over $2^calY$ requires $r = Omega_k (abs(calY) \/ log q)$ even for low-complexity functions.
+*Comparison with prior work and exact regime positioning.* Theorem 1 has *no direct dependence on $abs(calY)$*: the sender domain size $abs(calY)$ in the Möbius-inversion bottleneck of Wang \[1\] is replaced by the *square root* $sqrt(prt_(1\/4)^1 (f))$ of the function's own one-way partition bound. This yields two distinct regimes:
+1. *Small sender domains ($abs(calY) <= q$, the domain of Wang \[1\]):* Since $V = prt_(1\/4)^1 (f) <= prt_0^1 (f) <= abs(calY) <= q$, our gadget dimension satisfies $r = O_k (sqrt(q) \/ log q)$ *even in the worst case* $V = Theta(q)$—a genuine polynomial $sqrt(q)$ improvement over Wang's $O_k (q \/ log q)$ across the entire domain $FF_q times FF_q$. When $V = o(q)$ the bound improves further: for $R_(1\/4)^1 (f) = alpha log_2 q$ ($alpha in (0, 1)$), $r = O_k (q^(alpha\/2) \/ log q)$ (a polynomial $q^(1 - alpha\/2)$ saving), and for $R_(1\/4)^1 (f) = O(log log q)$, $r$ drops exponentially to $O_k (polylog q)$.
+2. *Large sender domains ($abs(calY) >> q$, e.g., $abs(calY) = 2^q$ or $2^(2^q)$):* On unrestricted large domains there is no general $O(q)$ cap on $prt_(1\/4)^1 (f)$—for instance, the indexing function $INDEX$ with $calY = {0, 1}^q$ and receiver input $x in FF_q$ satisfies $R_(1\/3)^1 (INDEX) = Omega(q)$, which forces $prt_(1\/4)^1 (INDEX) = 2^(Omega(q))$ by Lemma 1. Rather, Theorem 1 shows that lifting holds with *small* gadget dimension on arbitrarily large sender domains $calY$ whenever $prt_(1\/4)^1 (f)$ is small, whereas Möbius inversion over $2^calY$ requires $r = Omega_k (abs(calY) \/ log q)$ even for low-complexity functions.
 
 #block(breakable: false)[
 #align(center)[
-#set text(size: 8.3pt)
+#set text(size: 8.2pt)
 #set par(justify: false)
 #table(
-  columns: (1.75in, 1.40in, 1.60in, 1.75in),
+  columns: (1.72in, 1.38in, 1.65in, 1.75in),
   align: (left, left, left, left),
   stroke: 0.4pt,
   inset: 3.5pt,
-  [*Regime*], [*Wang \[1\] (Möbius)*], [*Theorem 1 (Chebyshev)*], [*Notes*],
-  [$abs(calY) <= q$, $R_(1\/6)^1 (f) = O(log log q)$], [$O_k (q \/ log q)$], [$O_k (polylog q)$], [Exponential improvement in $q$],
-  [$abs(calY) <= q$, $R_(1\/6)^1 (f) = alpha log_2 q$], [$O_k (q \/ log q)$], [$O_k (q^alpha \/ log q)$], [Polynomial $q^(1-alpha)$ gain ($alpha < 1$)],
-  [$abs(calY) <= q$, $prt_(1\/6)^1 (f) = Theta(q)$], [$O_k (q \/ log q)$], [$O_k (q \/ log q)$], [Matches SOTA up to constants],
-  [$abs(calY) >> q$, small $prt_(1\/6)^1 (f)$], [N/A ($Omega_k (abs(calY)\/log q)$)], [$O_k ((prt_(1\/6)^1 (f) + log q)\/log q)$], [No direct dependence on $abs(calY)$],
+  [*Regime*], [*Wang \[1\] (Möbius)*], [*Theorem 1 (Bivariate Chebyshev)*], [*Notes*],
+  [$abs(calY) <= q$, $R_(1\/4)^1 (f) = O(log log q)$], [$O_k (q \/ log q)$], [$O_k (polylog q)$], [Exponential improvement in $q$],
+  [$abs(calY) <= q$, $R_(1\/4)^1 (f) = alpha log_2 q$], [$O_k (q \/ log q)$], [$O_k (q^(alpha\/2) \/ log q)$], [Polynomial $q^(1 - alpha\/2)$ gain],
+  [$abs(calY) <= q$, $prt_(1\/4)^1 (f) = Theta(q)$], [$O_k (q \/ log q)$], [$O_k (sqrt(q) \/ log q)$], [Quadratic $sqrt(q)$ worst-case gain],
+  [$abs(calY) >> q$, small $prt_(1\/4)^1 (f)$], [N/A ($Omega_k (abs(calY)\/log q)$)], [$O_k ((sqrt(prt_(1\/4)^1 (f)) + log q)\/log q)$], [No direct dependence on $abs(calY)$],
 )
 #v(0.15em)
 #text(size: 8.1pt)[*Table 1:* Gadget dimension $r$ (for fixed $k >= 2$, prime $q > 2 k$) across sender-domain and complexity regimes.]
 ]
 ]
 
-*Proof overview.* The upper bound $R_(1\/6)^(1, NOF) (F) <= R_(1\/6)^1 (f)$ is immediate: Player 1 sees $y$ and simulates Alice, while Player $k + 1$ sees $bx$, computes $g(bx)$, and simulates Bob. For the lower bound, we take an optimal dual solution $(mu, psi)$ to $prt_(1\/4)^1 (f)$ and bound its total $ell_1$-mass $M := sum_((y, x) in D) mu(y, x)$ by $12 dot prt_(1\/6)^1 (f)$ via a one-line convexity argument (Lemma 2). In the lifted dual objective, maximizing pointwise over Player $(k + 1)$'s Boolean output $H(bx) in {0, 1}$ introduces the nonlinearity $max(u, v) = (u + v + abs(u - v)) / 2$ applied to signed sums $Z_x (bx) = sum_(y in Y_+) (-1)^(f(y, x)) mu(y, x) C_y (bx)$ of cylinder intersections. Instead of expanding $Y_+$ into $2^(abs(calY))$ atoms via Möbius inversion, we normalize $Z_x (bx) \/ M_x in [-1, 1]$ and replace $abs(t)$ by its degree-$2 L$ truncated Chebyshev series $P_(2 L) (t)$ (Lemma 5) with $L = max{1, ceil(2 M)}$. Each monomial $(Z_x (bx) \/ M_x)^j$ expands into products of $j <= 2 L$ cylinder intersections---which remain cylinder intersections---with total $ell_1$-weight $M_x norm(P_(2 L))_(ell_1) <= M_x (1 + sqrt(2))^(2 L)$. Applying the Babai–Nisan–Szegedy discrepancy bound for $GIP_(q, r)^k$ (Lemma 4) to each product transfers the conditioned expectation to the unconditioned expectation, where outer dual feasibility caps the main term at $1$.
+*Proof overview.* The upper bound $R_(1\/6)^(1, NOF) (F) <= R_(1\/6)^1 (f)$ is immediate: Player 1 sees $y$ and simulates Alice, while Player $k + 1$ sees $bx$, computes $g(bx)$, and simulates Bob. For the lower bound, we take an optimal dual solution $(mu, psi)$ to $V = prt_(1\/4)^1 (f)$ with total mass $M := sum_((y, x) in D) mu(y, x) >= 0$. In the lifted dual, maximizing pointwise over Player $(k + 1)$'s Boolean output $H(bx) in {0, 1}$ introduces the nonlinearity $max(u_x, v_x) = (u_x + v_x + abs(u_x - v_x)) \/ 2$, where $u_x (bx), v_x (bx) >= 0$ satisfy $A_x := u_x + v_x <= 1$. A direct univariate Chebyshev approximation $P_(2 L) (u_x - v_x)$ incurs error $delta = O(1\/L)$, which would force $L = Theta(M)$ and require bounding $M$ via convexity. Instead, we exploit the identity $abs(u - v) = 4 abs((sqrt(u) + sqrt(v)) \/ 2) abs((sqrt(u) - sqrt(v)) \/ 2)$ and approximate $abs(u - v)$ by the *bivariate polynomial*
+$ Q(u, v) := 4 P_(2 L) ((sqrt(u) + sqrt(v)) / 2) P_(2 L) ((sqrt(u) - sqrt(v)) / 2) $
+(Lemma 5). Because $P_(2 L)$ is even, $Q$ is a genuine polynomial in $(u, v)$ of degree at most $2 L$ with monomial $ell_1$-norm at most $4 (1 + sqrt(2))^(4 L)$, and its pointwise error is at most $4 delta sqrt(A) + 4 delta^2 <= a A + (4\/a + 4) delta^2$ by AM-GM. Shifting the lifted dual $tilde(psi)$ by $-b sum_(x : (y, x) in D) mu(y, x) \/ abs(calX)$ with $b = a = 1\/32$ cancels the linear error term $+a M_x EE[A_x]$ *identically*, while the remaining error is quadratic in $delta$ ($O(M delta^2) = O(M \/ L^2)$). Choosing $L = ceil(16 sqrt(V))$ makes $Lambda(C, H) <= 1 + M \/ (12 V)$ and $tilde(V)_(1\/6) >= V + M \/ 24$, so $M$ cancels unconditionally in the ratio $tilde(V)_(1\/6) \/ Lambda(C, H) >= V (1 + t) \/ (1 + 2 t) >= V \/ 2$ for every $M >= 0$.
 
-= One-way partition bound, duality, and convexity
+= One-way partition bound and LP duality
 
 We first collect the self-contained properties of the two-party one-way partition bound $prt_epsilon^1 (f)$.
 
@@ -111,25 +113,18 @@ We first collect the self-contained properties of the two-party one-way partitio
 *Proof.*
 (1) Because $calY != emptyset$, pick any $y_0 in calY$; every feasible primal solution satisfies $sum_(h in calH) W_h >= sum_(h in calH) w_h (y_0) = 1$, so $prt_epsilon^1 (f) >= 1$. A public-coin one-way protocol of cost $c$ is a distribution ${p_pi}$ over deterministic protocols $pi$ of cost $c$, where each $pi$ maps $y in calY$ to a message $m_pi (y) in {0, 1}^c$ and assigns each $m in {0, 1}^c$ an output function $h_(pi, m) in calH$. Setting $w_h (y) := sum_pi p_pi ind[h_(pi, m_pi (y)) = h]$ and $W_h := sum_pi p_pi abs({m in {0, 1}^c : h_(pi, m) = h})$ yields a feasible primal solution with $sum_h W_h = 2^c$, proving $prt_epsilon^1 (f) <= 2^(R_epsilon^1 (f))$. For $epsilon = 0$, sending $y in calY$ deterministically assigns one function $h_y in calH$ per $y$ with $h_y (x) = f(y, x)$ on $(y, x) in D$, giving $prt_0^1 (f) <= abs(calY)$.
 
-(2) Let $(W_h, w_h (y))$ be an optimal primal solution for $prt_(epsilon')^1 (f)$ with $P := sum_(h in calH) W_h = prt_(epsilon')^1 (f) >= 1$. Set $delta := epsilon - epsilon' in (0, 1\/2)$, $x := P ln(1\/delta)$, and $T := ceil(x)$. Using public randomness, Alice and Bob draw $T$ i.i.d. pairs $(h_t, u_t)$ where $h_t$ is sampled from the distribution $W_h / P$ on $calH$ and $u_t ~ Unif[0, W_(h_t)]$. Given $y in calY$, Alice finds the smallest index $t in {1, dots, T}$ with $u_t <= w_(h_t) (y)$, sends $t$ (or $0$ if no such $t$ exists) using $ceil(log_2 (T + 1))$ bits, and Bob outputs $h_t (x)$ (or $0$ if $t = 0$). For a single draw,
-$ Pr[u_t <= w_(h_t) (y)] = sum_(h in calH) (W_h / P) dot ((w_h (y)) / W_h) = 1 / P, $
-and conditioned on acceptance, $h_t$ has distribution $w_dot (y)$, which errs on any $(y, x) in D$ with probability at most $epsilon'$. The probability that all $T$ draws fail is $(1 - 1\/P)^T <= e^(-T\/P) <= delta$, so the total error is at most $epsilon' + delta = epsilon$.
+(2) Let $(W_h, w_h (y))$ be an optimal primal solution for $prt_(epsilon')^1 (f)$ with $P := sum_(h in calH) W_h = prt_(epsilon')^1 (f) >= 1$. Set $delta_0 := epsilon - epsilon' in (0, 1\/2)$, $x := P ln(1\/delta_0)$, and $T := ceil(x)$. Using public randomness, Alice and Bob draw $T$ i.i.d. pairs $(h_t, u_t)$ where $h_t$ is sampled from the distribution $W_h \/ P$ on $calH$ and $u_t ~ Unif[0, W_(h_t)]$. Given $y in calY$, Alice finds the smallest index $t in {1, dots, T}$ with $u_t <= w_(h_t) (y)$, sends $t$ (or $0$ if no such $t$ exists) using $ceil(log_2 (T + 1))$ bits, and Bob outputs $h_t (x)$ (or $0$ if $t = 0$). For a single draw,
+$ Pr[u_t <= w_(h_t) (y)] = sum_(h in calH : W_h > 0) (W_h / P) dot ((w_h (y)) / W_h) = 1 / P, $
+(since $W_h = 0$ forces $w_h (y) = 0$), and conditioned on acceptance, $h_t$ has distribution $w_dot (y)$, which errs on any $(y, x) in D$ with probability at most $epsilon'$. The probability that all $T$ draws fail is $(1 - 1\/P)^T <= e^(-T\/P) <= delta_0$, so the total error is at most $epsilon' + delta_0 = epsilon$.
 
-To bound the message length $ceil(log_2 (T + 1))$, note that $P >= 1$ and $delta < 1\/2$ imply $x = P ln(1\/delta) > ln 2 > 1\/2$. Choose the unique integer $m >= 0$ such that $2^(m - 1) < x <= 2^m$. Then $T = ceil(x) <= 2^m$, so $T + 1 <= 2^m + 1 <= 2^(m + 1)$, and therefore
-$ ceil(log_2 (T + 1)) <= m + 1 < log_2 x + 2 = log_2 P + log_2 ln(1 / delta) + 2. $
-For $epsilon = 1\/3$ and $epsilon' = 1\/4$, we have $delta = 1\/12$ and $log_2 ln(12) + 2 approx 3.313 < 4$. #h(1fr) $square$
+To bound the message length $ceil(log_2 (T + 1))$, note that $P >= 1$ and $delta_0 < 1\/2$ imply $x = P ln(1\/delta_0) > ln 2 > 1\/2$. Choose the unique integer $m >= 0$ such that $2^(m - 1) < x <= 2^m$. Then $T = ceil(x) <= 2^m$, so $T + 1 <= 2^m + 1 <= 2^(m + 1)$, and therefore
+$ ceil(log_2 (T + 1)) <= m + 1 < log_2 x + 2 = log_2 P + log_2 ln(1 / delta_0) + 2. $
+For $epsilon = 1\/3$ and $epsilon' = 1\/4$, we have $delta_0 = 1\/12$ and $log_2 ln(12) + 2 approx 3.313 < 4$. #h(1fr) $square$
 
-*Lemma 2 (LP Dual and Convexity Mass Bound).* _For every $epsilon in [0, 1\/2)$, by strong LP duality, $prt_epsilon^1 (f)$ equals the maximum of $(1 - epsilon) sum_((y, x) in D) mu(y, x) + sum_(y in calY) psi(y)$ over all $mu : D -> RR_(>= 0)$ and $psi : calY -> RR$ satisfying, for every $h in calH$,_
+*Lemma 2 (LP Dual of $prt_epsilon^1 (f)$).* _For every $epsilon in [0, 1\/2)$, by strong LP duality, $prt_epsilon^1 (f)$ equals the maximum of $(1 - epsilon) sum_((y, x) in D) mu(y, x) + sum_(y in calY) psi(y)$ over all $mu : D -> RR_(>= 0)$ and $psi : calY -> RR$ satisfying, for every $h in calH$,_
 $ sum_(y in calY) max(0, psi(y) + sum_(x : (y, x) in D) mu(y, x) ind[h(x) = f(y, x)]) <= 1. #h(2em) (1) $
-_Moreover, for any $0 <= epsilon_2 < epsilon_1 < 1\/2$, every optimal dual solution $(mu, psi)$ for $prt_(epsilon_1)^1 (f)$ satisfies_
-$ M := sum_((y, x) in D) mu(y, x) <= (prt_(epsilon_2)^1 (f) - prt_(epsilon_1)^1 (f)) / (epsilon_1 - epsilon_2) <= (prt_(epsilon_2)^1 (f)) / (epsilon_1 - epsilon_2). $
-_In particular, for $epsilon_1 = 1\/4$ and $epsilon_2 = 1\/6$, we have $M <= 12 dot prt_(1\/6)^1 (f)$._
 
-*Proof.* The primal LP defining $prt_epsilon^1 (f)$ is finite, feasible (e.g., $w_h (y) = 1$ for a single $h$ matching $f(y, dot)$ on $D$), and bounded below by $0$, so strong duality holds. Introduce dual variables $alpha_(h, y) >= 0$ for $w_h (y) - W_h <= 0$, $psi(y) in RR$ for $sum_h w_h (y) = 1$, and $mu(y, x) >= 0$ for $sum_(h : h(x) = f(y, x)) w_h (y) >= 1 - epsilon$. The dual constraints are $sum_(y in calY) alpha_(h, y) <= 1$ (from $W_h >= 0$) and $alpha_(h, y) >= psi(y) + sum_(x : (y, x) in D) mu(y, x) ind[h(x) = f(y, x)]$ (from $w_h (y) >= 0$). Eliminating $alpha_(h, y) >= 0$ yields (1).
-
-Since the dual feasibility condition (1) is independent of $epsilon$, any optimal dual solution $(mu, psi)$ for $prt_(epsilon_1)^1 (f)$ is also dual-feasible for $prt_(epsilon_2)^1 (f)$. Evaluating the $epsilon_2$-dual objective on $(mu, psi)$ gives
-$ prt_(epsilon_2)^1 (f) >= (1 - epsilon_2) M + sum_(y in calY) psi(y) = prt_(epsilon_1)^1 (f) + (epsilon_1 - epsilon_2) M. $
-Rearranging yields $M <= (prt_(epsilon_2)^1 (f) - prt_(epsilon_1)^1 (f)) / (epsilon_1 - epsilon_2) <= (prt_(epsilon_2)^1 (f)) / (epsilon_1 - epsilon_2)$. Setting $epsilon_1 = 1\/4$ and $epsilon_2 = 1\/6$ gives $epsilon_1 - epsilon_2 = 1\/12$ and $M <= 12 dot prt_(1\/6)^1 (f)$. #h(1fr) $square$
+*Proof.* The primal LP defining $prt_epsilon^1 (f)$ is finite, feasible (e.g., $w_h (y) = 1$ for a single $h$ matching $f(y, dot)$ on $D$), and bounded below by $0$, so strong duality holds. Introduce dual variables $alpha_(h, y) >= 0$ for $w_h (y) - W_h <= 0$, $psi(y) in RR$ for $sum_h w_h (y) = 1$, and $mu(y, x) >= 0$ for $sum_(h : h(x) = f(y, x)) w_h (y) >= 1 - epsilon$. The dual constraints are $sum_(y in calY) alpha_(h, y) <= 1$ (from $W_h >= 0$) and $alpha_(h, y) >= psi(y) + sum_(x : (y, x) in D) mu(y, x) ind[h(x) = f(y, x)]$ (from $w_h (y) >= 0$). Eliminating $alpha_(h, y) >= 0$ yields (1). #h(1fr) $square$
 
 = One-way cylinder partition bound and gadget discrepancy
 
@@ -140,11 +135,11 @@ $ Lambda(C, H) := sum_((y, bx) in calY times calX) tilde(psi)(y, bx) C(y, bx) + 
 _for some $B > 0$. Then_
 $ 2^(R_epsilon^(1, NOF) (F)) >= 1 / B ( (1 - epsilon) sum_((y, bx) in D') tilde(mu)(y, bx) + sum_((y, bx) in calY times calX) tilde(psi)(y, bx) ). $
 
-*Proof.* A public-coin one-way $(k + 1)$-player NOF protocol of cost $c$ is a distribution ${p_pi}$ over deterministic protocols $pi$ of cost $c$. In each deterministic protocol $pi$, for each transcript $m = (m_1, dots, m_k) in {0, 1}^c$, the event that transcript $m$ is generated on input $(y, bx)$ has indicator
+*Proof.* A public-coin one-way $(k + 1)$-player NOF protocol of cost $c$ is a distribution ${p_pi}$ over deterministic protocols $pi$ of cost at most $c$. With standard prefix-free transcript framing (or publicly determined per-player message lengths totaling at most $c$ bits), each deterministic protocol $pi$ has a set $calM_pi$ of at most $2^c$ valid transcripts $m = (m_1, dots, m_k)$. For each $m in calM_pi$, the event that transcript $m$ is generated on input $(y, bx)$ has indicator
 $ C_(pi, m) (y, bx) = product_(j=1)^k ind[m_j^pi (y, bx^((-j)), m_1, dots, m_(j-1)) = m_j], $
-so $(C_(pi, m), H_(pi, m)) in calP$, where $H_(pi, m) (bx)$ is Player $(k + 1)$'s output bit upon seeing $bx$ and transcript $m$. Define $w(C, H) := sum_pi p_pi abs({m in {0, 1}^c : (C_(pi, m), H_(pi, m)) = (C, H)})$. Then $sum_((C, H) in calP) w(C, H) <= 2^c$, $sum_((C, H) in calP) w(C, H) C(y, bx) = 1$ for every $(y, bx) in calY times calX$, and $sum_((C, H) in calP) w(C, H) C(y, bx) ind[H(bx) = F(y, bx)] >= 1 - epsilon$ for every $(y, bx) in D'$. Multiplying $Lambda(C, H) <= B$ by $w(C, H) >= 0$ and summing over all $(C, H) in calP$ gives the stated bound. #h(1fr) $square$
+so $(C_(pi, m), H_(pi, m)) in calP$, where $H_(pi, m) (bx)$ is Player $(k + 1)$'s output bit upon seeing $bx$ and transcript $m$. Define $w(C, H) := sum_pi p_pi abs({m in calM_pi : (C_(pi, m), H_(pi, m)) = (C, H)})$. Then $sum_((C, H) in calP) w(C, H) <= 2^c$, $sum_((C, H) in calP) w(C, H) C(y, bx) = 1$ for every $(y, bx) in calY times calX$, and $sum_((C, H) in calP) w(C, H) C(y, bx) ind[H(bx) = F(y, bx)] >= 1 - epsilon$ for every $(y, bx) in D'$. Multiplying $Lambda(C, H) <= B$ by $w(C, H) >= 0$ and summing over all $(C, H) in calP$ gives the stated bound. #h(1fr) $square$
 
-*Lemma 4 (Babai–Nisan–Szegedy Discrepancy for $GIP_(q, r)^k$ \[3\]).* _Let $k >= 2$, prime $q > 2 k$, and $r >= 1$. With $bx$ drawn uniformly from $calX = (FF_q^r)^k$:_
+*Lemma 4 (Babai–Nisan–Szegedy Discrepancy for $GIP_(q, r)^k$ \[3\]).* _Let $k >= 2$, prime $q > k - 1$, and $r >= 1$. With $bx$ drawn uniformly from $calX = (FF_q^r)^k$:_
 1. _For every $x in FF_q$,_
    $ abs(q Pr_(bx ~ calX) [g(bx) = x] - 1) <= eta := (q - 1) ((k - 1) / q)^r. $
 2. _For every $k$-party cylinder intersection $C : calX -> {0, 1}$ and every $x in FF_q$,_
@@ -154,102 +149,103 @@ so $(C_(pi, m), H_(pi, m)) in calP$, where $H_(pi, m) (bx)$ is Player $(k + 1)$'
 
 For (1), on a single coordinate $i in [r]$ and any $a in FF_q^*$, the product $product_(j=1)^k x_i^((j))$ equals $0$ with probability $p_0 = 1 - (1 - 1\/q)^k$ and is uniformly distributed on $FF_q^*$ otherwise. Thus
 $ EE[omega^(a product_(j=1)^k x_i^((j)))] = p_0 - (1 - p_0) / (q - 1) = 1 - (1 - 1\/q)^(k-1) <= (k - 1) / q. $
-By independence across the $r$ coordinates, $abs(EE[omega^(a g(bx))]) <= ((k - 1) / q)^r$. Summing over the $q - 1$ elements $a in FF_q^*$ proves (1).
+By independence across the $r$ coordinates, $abs(EE[omega^(a g(bx))]) <= ((k - 1) \/ q)^r$. Summing over the $q - 1$ elements $a in FF_q^*$ proves (1).
 
 For (2), write $C(bx) = product_(j=1)^k phi_j (bx^((-j)))$ with $abs(phi_j) <= 1$, and fix $a in FF_q^*$. Applying the standard Babai–Nisan–Szegedy repeated Cauchy–Schwarz inequality $k - 1$ times to eliminate $phi_1, dots, phi_(k-1)$ in turn and then using $abs(phi_k) <= 1$ yields
 $ abs(EE_(bx)[omega^(a g(bx)) C(bx)])^(2^(k-1)) <= EE_(u^((1)), v^((1)), dots, u^((k-1)), v^((k-1)) in FF_q^r) [ EE_(x^((k)) in FF_q^r) [ omega^(a sum_(i=1)^r x_i^((k)) product_(j=1)^(k-1) (u_i^((j)) - v_i^((j)))) ] ]. $
-Because $q$ is prime and $a != 0$, the inner expectation over $x^((k))$ equals $product_(i=1)^r ind[product_(j=1)^(k-1) (u_i^((j)) - v_i^((j))) = 0]$. For each $i in [r]$ independently, $Pr[product_(j=1)^(k-1) (u_i^((j)) - v_i^((j))) = 0] = 1 - (1 - 1\/q)^(k-1) <= (k - 1) / q$. Taking the $2^(k-1)$-th root and summing over all $a in FF_q^*$ yields (2). #h(1fr) $square$
+Because $q$ is prime and $a != 0$, the inner expectation over $x^((k))$ equals $product_(i=1)^r ind[product_(j=1)^(k-1) (u_i^((j)) - v_i^((j))) = 0]$. For each $i in [r]$ independently, $Pr[product_(j=1)^(k-1) (u_i^((j)) - v_i^((j))) = 0] = 1 - (1 - 1\/q)^(k-1) <= (k - 1) \/ q$. Taking the $2^(k-1)$-th root and summing over all $a in FF_q^*$ yields (2). #h(1fr) $square$
 
-= Chebyshev approximation of $abs(t)$ and proof of Theorem 1
+= Bivariate Chebyshev approximation of $abs(u - v)$ and proof of Theorem 1
 
-*Lemma 5 (Explicit Truncated Chebyshev Approximation).* _For every integer $L >= 1$, let_
-$ P_(2 L) (t) := 2 / pi + 4 / pi sum_(m=1)^L ((-1)^(m+1)) / (4 m^2 - 1) T_(2 m) (t) = sum_(j=0)^(2 L) c_j t^j, $
-_where $T_n (t) = cos(n arccos t)$ is the $n$-th Chebyshev polynomial of the first kind. Then:_
-1. $sup_(t in [-1, 1]) abs(abs(t) - P_(2 L) (t)) <= 2 / (pi (2 L + 1))$.
-2. $norm(P_(2 L))_(ell_1) := sum_(j=0)^(2 L) abs(c_j) <= (1 + sqrt(2))^(2 L)$.
+*Lemma 5 (Bivariate Chebyshev Approximation of $abs(u - v)$).* _For every integer $L >= 1$, let_
+$ P_(2 L) (t) := 2 / pi + 4 / pi sum_(m=1)^L ((-1)^(m+1)) / (4 m^2 - 1) T_(2 m) (t) = sum_(j=0)^L c_(2 j) t^(2 j), $
+_where $T_n (t) = cos(n arccos t)$ is the $n$-th Chebyshev polynomial of the first kind, and set $delta := 2 / (pi (2 L + 1))$. Define_
+$ Q(u, v) := 4 P_(2 L) ((sqrt(u) + sqrt(v)) / 2) P_(2 L) ((sqrt(u) - sqrt(v)) / 2). $
+_Then:_
+1. $sup_(t in [-1, 1]) abs(abs(t) - P_(2 L) (t)) <= delta$ _and_ $norm(P_(2 L))_(ell_1) := sum_(j=0)^L abs(c_(2 j)) <= (1 + sqrt(2))^(2 L)$.
+2. _$Q(u, v) = sum_(a + b <= 2 L) q_(a, b) u^a v^b$ is a bivariate polynomial in $(u, v)$ of total degree at most $2 L$ with monomial $ell_1$-norm_
+   $ norm(Q)_(ell_1) := sum_(a + b <= 2 L) abs(q_(a, b)) <= 4 norm(P_(2 L))_(ell_1)^2 <= 4 (1 + sqrt(2))^(4 L). $
+3. _For every $u, v >= 0$ with $A := u + v <= 1$ and every $a > 0$,_
+   $ abs(Q(u, v) - abs(u - v)) <= 4 delta sqrt(A) + 4 delta^2 <= a A + (4 / a + 4) delta^2. $
 
 *Proof.*
-(1) The uniformly convergent Chebyshev series of $abs(t)$ on $[-1, 1]$ is
-$ abs(t) = 2 / pi + 4 / pi sum_(m=1)^infinity ((-1)^(m+1)) / (4 m^2 - 1) T_(2 m) (t). $
-Since $abs(T_(2 m) (t)) <= 1$ for all $t in [-1, 1]$, the truncation error is bounded by
-$ 4 / pi sum_(m=L+1)^infinity 1 / (4 m^2 - 1) = 2 / pi sum_(m=L+1)^infinity (1 / (2 m - 1) - 1 / (2 m + 1)) = 2 / (pi (2 L + 1)). $
-
-(2) The monomial coefficients of $T_(2 m) (t) = sum_(j=0)^m a_(m, j) t^(2 j)$ alternate in sign with $(-1)^(m - j) a_(m, j) >= 0$, so its monomial $ell_1$-norm equals
-$ norm(T_(2 m))_(ell_1) = abs(T_(2 m) (i)) = ((1 + sqrt(2))^(2 m) + (sqrt(2) - 1)^(2 m)) / 2 <= (1 + sqrt(2))^(2 m). $
-By the triangle inequality,
+(1) The uniformly convergent Chebyshev series of $abs(t)$ on $[-1, 1]$ is $abs(t) = 2\/pi + (4\/pi) sum_(m=1)^infinity ((-1)^(m+1)) / (4 m^2 - 1) T_(2 m) (t)$ \[5\]. Since $abs(T_(2 m) (t)) <= 1$ on $[-1, 1]$, the tail is bounded by
+$ 4 / pi sum_(m=L+1)^infinity 1 / (4 m^2 - 1) = 2 / pi sum_(m=L+1)^infinity (1 / (2 m - 1) - 1 / (2 m + 1)) = 2 / (pi (2 L + 1)) = delta. $
+The monomial coefficients of $T_(2 m) (t) = sum_(j=0)^m a_(m, j) t^(2 j)$ alternate in sign with $(-1)^(m - j) a_(m, j) >= 0$, so $norm(T_(2 m))_(ell_1) = abs(T_(2 m) (i)) = ((1 + sqrt(2))^(2 m) + (sqrt(2) - 1)^(2 m)) \/ 2 <= (1 + sqrt(2))^(2 m)$. By the triangle inequality,
 $ norm(P_(2 L))_(ell_1) <= 2 / pi + 4 / pi sum_(m=1)^L ((1 + sqrt(2))^(2 m)) / (4 m^2 - 1) <= (1 + sqrt(2))^(2 L) ( 2 / (pi (1 + sqrt(2))^2) + 4 / (3 pi) sum_(s=0)^(L-1) (1 + sqrt(2))^(-2 s) ). $
-Since $sum_(s=0)^infinity (1 + sqrt(2))^(-2 s) = (1 - (3 - 2 sqrt(2)))^(-1) = (sqrt(2) + 1) / 2$, the parenthesized factor is at most $(2 / pi)(3 - 2 sqrt(2)) + (2 (sqrt(2) + 1)) / (3 pi) < 0.63 < 1$. #h(1fr) $square$
+Since $sum_(s=0)^infinity (1 + sqrt(2))^(-2 s) = (sqrt(2) + 1) \/ 2$, the parenthesized factor is at most $(2\/pi)(3 - 2 sqrt(2)) + 2(sqrt(2) + 1)\/(3 pi) < 0.63 < 1$, giving $norm(P_(2 L))_(ell_1) <= (1 + sqrt(2))^(2 L)$.
 
-== Proof of Theorem 1 (Dual transfer without Möbius inversion)
+(2) Write $s := sqrt(u)$ and $t := sqrt(v)$. Expanding $P_(2 L)$ in its even monomials gives
+$ Q(u, v) = 4 sum_(j=0)^L sum_(ell=0)^L c_(2 j) c_(2 ell) ((s + t) / 2)^(2 j) ((s - t) / 2)^(2 ell), $
+which is a polynomial in $(s, t)$ of total degree at most $4 L$. Because $P_(2 L)$ is even, sending $s |-> -s$ maps $(s + t)\/2 |-> -(s - t)\/2$ and $(s - t)\/2 |-> -(s + t)\/2$, leaving $Q$ unchanged; similarly, sending $t |-> -t$ swaps $(s + t)\/2$ and $(s - t)\/2$, leaving $Q$ unchanged. Hence every monomial $s^p t^q$ with odd $p$ or odd $q$ cancels identically, so $Q(u, v)$ is a polynomial in $(s^2, t^2) = (u, v)$ of total degree at most $2 L$. Moreover, in the expansion of $((s + t)\/2)^(2 j) ((s - t)\/2)^(2 ell)$ into monomials $s^p t^q$, the sum of the absolute values of the coefficients is at most $((1 + 1)\/2)^(2 j) ((1 + 1)\/2)^(2 ell) = 1$. Collecting like terms and applying the triangle inequality gives $norm(Q)_(ell_1) <= 4 sum_(j, ell = 0)^L abs(c_(2 j)) abs(c_(2 ell)) = 4 norm(P_(2 L))_(ell_1)^2 <= 4 (1 + sqrt(2))^(4 L)$.
 
-*Edge case $calY = emptyset$ and upper bound.* If $calY = emptyset$, then $D = emptyset$ and $R_(1\/3)^1 (f) = R_(1\/6)^(1, NOF) (F) = R_(1\/6)^1 (f) = 0$, so Theorem 1 holds trivially. Assume henceforth that $calY != emptyset$, so $prt_(1\/6)^1 (f) >= 1$ by Lemma 1(1).
+(3) Set $alpha := (sqrt(u) + sqrt(v)) \/ 2$ and $beta := (sqrt(u) - sqrt(v)) \/ 2$. Since $u, v >= 0$ and $A = u + v <= 1$, Cauchy–Schwarz gives $0 <= alpha <= sqrt(A \/ 2) <= 1\/sqrt(2) < 1$ and $abs(beta) <= alpha < 1$. Observe that $4 abs(alpha) abs(beta) = abs(u - v)$ and $abs(alpha) + abs(beta) = max(sqrt(u), sqrt(v)) <= sqrt(A)$. Writing $P_(2 L) (alpha) = abs(alpha) + e_alpha$ and $P_(2 L) (beta) = abs(beta) + e_beta$ with $abs(e_alpha), abs(e_beta) <= delta$ by part (1), we obtain
+$ abs(Q(u, v) - abs(u - v)) = 4 abs(abs(alpha) e_beta + abs(beta) e_alpha + e_alpha e_beta) <= 4 delta (abs(alpha) + abs(beta)) + 4 delta^2 <= 4 delta sqrt(A) + 4 delta^2. $
+Finally, AM-GM gives $4 delta sqrt(A) <= a A + 4 delta^2 \/ a$ for every $a > 0$, proving (3). #h(1fr) $square$
+
+== Proof of Theorem 1 (Shifted dual transfer via $Q(u, v)$)
+
+*Edge case $calY = emptyset$ and upper bound.* If $calY = emptyset$, then $D = emptyset$ and $R_(1\/3)^1 (f) = R_(1\/6)^(1, NOF) (F) = R_(1\/6)^1 (f) = 0$. Assume henceforth that $calY != emptyset$, so $V := prt_(1\/4)^1 (f) >= 1$ by Lemma 1(1).
 
 For the upper bound $R_(1\/6)^(1, NOF) (F) <= R_(1\/6)^1 (f)$, Player 1 (who sees $y in calY$) ignores $bx^((-1))$ and broadcasts Alice's message from an optimal public-coin one-way protocol for $f$ with error $1\/6$ ($R_(1\/6)^1 (f)$ bits). Players $2, dots, k$ send nothing. Player $k + 1$ sees $bx$, computes $x = GIP_(q, r)^k (bx)$, and executes Bob's output rule.
 
-*Setup for the lower bound.* Let $(mu, psi)$ be an optimal dual solution to $prt_(1\/4)^1 (f)$ (Lemma 2), with value $V := prt_(1\/4)^1 (f) = (3\/4) M + Psi$, where $M := sum_((y, x) in D) mu(y, x)$ and $Psi := sum_(y in calY) psi(y)$. If $M = 0$, then applying dual feasibility (1) to any $h in calH$ gives $Psi <= sum_(y in calY) max(0, psi(y)) <= 1$, hence $V = Psi <= 1$; by Lemma 1(2), $R_(1\/3)^1 (f) <= 4$, so $R_(1\/3)^1 (f) - 5 < 0 <= R_(1\/6)^(1, NOF) (F)$ holds trivially. Assume henceforth that $M > 0$. By Lemma 2, $M <= 12 dot prt_(1\/6)^1 (f)$.
+*Setup and parameters.* Let $(mu, psi)$ be an optimal dual solution to $V = prt_(1\/4)^1 (f)$ (Lemma 2), with $V = (3\/4) M + Psi$, where $M := sum_((y, x) in D) mu(y, x) >= 0$ and $Psi := sum_(y in calY) psi(y)$. Set
+$ a := b := 1 / 32, quad L := ceil(16 sqrt(V)), quad R := (1 + sqrt(2))^(4 L), quad delta := 2 / (pi (2 L + 1)). $
+Note that $delta < 1 \/ (pi L) <= 1 \/ (16 pi sqrt(V))$, so $delta^2 < 1 \/ (256 pi^2 V) < 1 \/ (2304 V)$ (since $pi^2 > 9$). Because $L < 16 sqrt(V) + 1$ and $log_2 (1 + sqrt(2)) < 1.2716$, we have
+$ log_2 R = 4 L log_2 (1 + sqrt(2)) < (64 sqrt(V) + 4) dot 1.2716 < 82 sqrt(V) + 6. $
+Consequently, our hypothesis on $r$ implies
+$ log_2 disc = log_2 (q - 1) - r / (2^(k-1)) log_2 (q / (k - 1)) < log_2 q - (log_2 R + log_2 (256 q V)) = -log_2 (256 V R), $
+and hence $eta <= disc <= 1 \/ (256 V R)$. Since $V >= 1$ and $R >= (1 + sqrt(2))^64 > 1$, we have $eta < 1 \/ 80$.
 
-Define the lifted dual $(tilde(mu), tilde(psi))$ on $calY times calX$ by
-$ tilde(psi)(y, bx) := (psi(y)) / (abs(calX)), quad tilde(mu)(y, bx) := q / (abs(calX)) mu(y, g(bx)) quad "for " (y, bx) in D'. $
+Define the *shifted* lifted dual $(tilde(mu), tilde(psi))$ on $calY times calX$ by
+$ tilde(psi)(y, bx) := (psi(y) - b sum_(x : (y, x) in D) mu(y, x)) / (abs(calX)), quad tilde(mu)(y, bx) := q / (abs(calX)) mu(y, g(bx)) quad "for " (y, bx) in D'. $
 
-*Step 1: Lower bound on the lifted dual objective at $epsilon = 1\/6$.* Set $L := max{1, ceil(2 M)}$, so $2 L <= 4 M + 2$. Since $M <= 12 dot prt_(1\/6)^1 (f)$ and $5.2 dot 12 = 62.4 < 63$, our hypothesis on $r$ implies
-$ r >= 2^(k-1) dot (5.2 M + log_2 (3 q dot max{1, M}) + 3) / (log_2 (q \/ (k - 1))). #h(2em) (2) $
-In particular, $r log_2 (q \/ (k - 1)) >= log_2 (3 q) + 3 > log_2 (10 q)$, so $eta = (q - 1)((k - 1)\/q)^r <= 0.1$. By Lemma 4(1), $q Pr_(bx ~ calX) [g(bx) = x] >= 1 - eta >= 0.9$ for every $x in FF_q$. Therefore,
-$ tilde(V)_(1\/6) := 5 / 6 sum_((y, bx) in D') tilde(mu)(y, bx) + sum_((y, bx) in calY times calX) tilde(psi)(y, bx) = 5 / 6 sum_((y, x) in D) mu(y, x) dot q Pr_(bx)[g(bx) = x] + Psi >= 5 / 6 (0.9) M + Psi = 3 / 4 M + Psi = V. $
+*Step 1: Lower bound on the lifted dual objective at $epsilon = 1\/6$.* By Lemma 4(1), $q Pr_(bx ~ calX) [g(bx) = x] >= 1 - eta > 1 - 1\/80$ for every $x in FF_q$. Therefore,
+$ tilde(V)_(1\/6) &:= 5 / 6 sum_((y, bx) in D') tilde(mu)(y, bx) + sum_((y, bx) in calY times calX) tilde(psi)(y, bx) = 5 / 6 sum_((y, x) in D) mu(y, x) dot q Pr_(bx)[g(bx) = x] + Psi - b M \
+  &>= 5 / 6 (1 - 1 / 80) M + Psi - 1 / 32 M = (3 / 4 M + Psi) + (1 / 12 - 1 / 32 - 5 / 480) M = V + M / 24. $
 
-*Step 2: Upper bound on $Lambda(C, H)$ for every $(C, H) in calP$.* Fix any $(C, H) in calP$, and write $C_y (bx) := C(y, bx)$. Define the subset of positively contributing sender inputs
-$ Y_+ := { y in calY : psi(y) EE_(bx)[C_y (bx)] + sum_(x : (y, x) in D) mu(y, x) dot q EE_(bx)[ind[g(bx) = x] C_y (bx) ind[H(bx) = f(y, x)]] > 0 }. $
-Dropping all $y in.not Y_+$ can only increase $Lambda(C, H)$, and maximizing pointwise over $H(bx) in {0, 1}$ yields
-$ Lambda(C, H) &<= sum_(y in Y_+) psi(y) EE_(bx)[C_y (bx)] + sum_(x in FF_q) q EE_(bx) [ ind[g(bx) = x] max_(b in {0, 1}) sum_(y in Y_+ : (y, x) in D) mu(y, x) C_y (bx) ind[b = f(y, x)] ] \
-  &= sum_(y in Y_+) psi(y) EE_(bx)[C_y (bx)] + 1 / 2 sum_(x in FF_q) q EE_(bx) [ ind[g(bx) = x] (A_x (bx) + abs(Z_x (bx))) ], $
-where we used $max(u, v) = (u + v + abs(u - v)) / 2$ and defined, for each $x in FF_q$,
-$ A_x (bx) := sum_(y in Y_+ : (y, x) in D) mu(y, x) C_y (bx), quad Z_x (bx) := sum_(y in Y_+ : (y, x) in D) (-1)^(f(y, x)) mu(y, x) C_y (bx). $
-Set $M_x := sum_(y in Y_+ : (y, x) in D) mu(y, x)$, so $sum_(x in FF_q) M_x <= M$. Every $x in FF_q$ with $M_x = 0$ contributes $0$; for each $x in FF_q$ with $M_x > 0$, we have $Z_x (bx) \/ M_x in [-1, 1]$ for all $bx in calX$.
+*Step 2: Upper bound on $Lambda(C, H)$ for every $(C, H) in calP$.* Fix any $(C, H) in calP$, and write $C_y (bx) := C(y, bx)$. For each $x in FF_q$, let $EE_x [dot] := q EE_(bx ~ calX) [ind[g(bx) = x] dot]$, let $D_x^c := {y in calY : (y, x) in D, f(y, x) = c}$ for $c in {0, 1}$, and set $M_x := sum_(y : (y, x) in D) mu(y, x)$ (so $sum_(x in FF_q) M_x = M$). For every $x in FF_q$ with $M_x > 0$, define the normalized non-negative sums
+$ u_x (bx) := 1 / M_x sum_(y in D_x^0) mu(y, x) C_y (bx), quad v_x (bx) := 1 / M_x sum_(y in D_x^1) mu(y, x) C_y (bx), quad A_x (bx) := u_x (bx) + v_x (bx) <= 1. $
+Maximizing pointwise over $H(bx) in {0, 1}$ and using $max(u, v) = (u + v + abs(u - v)) \/ 2$ gives
+$ Lambda(C, H) <= sum_(y in calY) (psi(y) - b sum_(x : (y, x) in D) mu(y, x)) EE[C_y] + 1 / 2 sum_(x : M_x > 0) M_x (EE_x [A_x] + EE_x [abs(u_x - v_x)]). #h(1.5em) (2) $
 
-Let $delta := 2 / (pi (2 L + 1)) <= 1 / (2 pi M)$ be the uniform error bound of $P_(2 L)$ from Lemma 5(1). We bound the two terms for each $x$ with $M_x > 0$:
-- *Linear term $A_x$:* Applying Lemma 4(2) to each cylinder intersection $C_y$ and summing with weights $mu(y, x) >= 0$ gives
-  $ abs(q EE_(bx)[ind[g(bx) = x] A_x (bx)] - EE_(bx)[A_x (bx)]) <= M_x disc. $
-- *Absolute-value term $abs(Z_x)$:* By Lemma 5(1), $abs(Z_x (bx)) <= M_x P_(2 L) (Z_x (bx) \/ M_x) + delta M_x$, so
-  $ q EE_(bx)[ind[g(bx) = x] abs(Z_x (bx))] <= q EE_(bx)[ind[g(bx) = x] M_x P_(2 L) (Z_x (bx) \/ M_x)] + delta M_x dot q Pr_(bx)[g(bx) = x]. $
-  Expanding $P_(2 L) (t) = sum_(j=0)^(2 L) c_j t^j$ in the monomial basis yields
-  $ M_x P_(2 L) ( (Z_x (bx)) / M_x ) = sum_(j=0)^(2 L) (c_j) / (M_x^(j-1)) sum_(y_1, dots, y_j in Y_+ : (y_i, x) in D) ( product_(i=1)^j (-1)^(f(y_i, x)) mu(y_i, x) ) C_(y_1) (bx) dots.c C_(y_j) (bx). $
-  For $j = 0$, the empty product is the constant function $1$, which is a trivial $k$-party cylinder intersection; for every $j >= 1$, the product $C_(y_1) (bx) dots.c C_(y_j) (bx)$ of $j$ $k$-party cylinder intersections is again a $k$-party cylinder intersection. Thus Lemma 4(2) applies to every single term $j = 0, dots, 2 L$. The sum of the absolute values of all coefficients is
-  $ sum_(j=0)^(2 L) (abs(c_j)) / (M_x^(j-1)) ( sum_(y in Y_+ : (y, x) in D) mu(y, x) )^j = M_x sum_(j=0)^(2 L) abs(c_j) = M_x norm(P_(2 L))_(ell_1). $
-  Consequently,
-  $ abs(q EE_(bx)[ind[g(bx) = x] M_x P_(2 L) (Z_x (bx) \/ M_x)] - EE_(bx)[M_x P_(2 L) (Z_x (bx) \/ M_x)]) <= M_x norm(P_(2 L))_(ell_1) disc. $
-  In the unconditioned expectation, Lemma 5(1) gives $M_x P_(2 L) (Z_x (bx) \/ M_x) <= abs(Z_x (bx)) + delta M_x$, and Lemma 4(1) gives $q Pr_(bx)[g(bx) = x] <= 1 + eta$. Combining these bounds produces
-  $ 1 / 2 q EE_(bx)[ind[g(bx) = x] abs(Z_x (bx))] &<= 1 / 2 ( EE_(bx)[abs(Z_x (bx))] + delta M_x + M_x norm(P_(2 L))_(ell_1) disc + delta M_x (1 + eta) ) \
-    &= 1 / 2 EE_(bx)[abs(Z_x (bx))] + delta M_x (1 + eta / 2) + 1 / 2 M_x norm(P_(2 L))_(ell_1) disc. $
+Fix any $x in FF_q$ with $M_x > 0$. By Lemma 4(2) applied to each cylinder intersection $C_y$,
+$ EE_x [A_x] <= EE[A_x] + disc. $
+For the absolute-value term, write $Q(u, v) = sum_(a' + b' <= 2 L) q_(a', b') u^(a') v^(b')$ from Lemma 5. Expanding $Q(u_x (bx), v_x (bx))$ gives
+$ Q(u_x (bx), v_x (bx)) = sum_(a' + b' <= 2 L) (q_(a', b')) / (M_x^(a' + b')) sum_(y_1, dots, y_(a') in D_x^0 \ z_1, dots, z_(b') in D_x^1) (product_(i=1)^(a') mu(y_i, x)) (product_(j=1)^(b') mu(z_j, x)) C_(y_1) (bx) dots.c C_(y_(a')) (bx) C_(z_1) (bx) dots.c C_(z_(b')) (bx). $
+For $a' = b' = 0$, the empty product is the constant function $1$ (a trivial $k$-party cylinder intersection); for $a' + b' >= 1$, the product of $a' + b'$ cylinder intersections is again a $k$-party cylinder intersection. Writing $M_x^c := sum_(y in D_x^c) mu(y, x)$ (so $M_x^0 + M_x^1 = M_x$), the sum of the absolute values of all coefficients is
+$ sum_(a' + b' <= 2 L) abs(q_(a', b')) (M_x^0 / M_x)^(a') (M_x^1 / M_x)^(b') <= sum_(a' + b' <= 2 L) abs(q_(a', b')) = norm(Q)_(ell_1) <= 4 R. $
+Hence Lemma 4(2) yields $abs(EE_x [Q(u_x, v_x)] - EE[Q(u_x, v_x)]) <= 4 R disc$. Applying Lemma 5(3) with $a = 1\/32$ (so $4\/a + 4 = 132$) twice—first inside $EE_x$ (using $EE_x [1] = q Pr[g(bx) = x] <= 1 + eta$ by Lemma 4(1)), then inside $EE$—we obtain
+$ EE_x [abs(u_x - v_x)] &<= EE_x [Q(u_x, v_x) + a A_x + 132 delta^2] \
+  &<= EE[Q(u_x, v_x)] + 4 R disc + a (EE[A_x] + disc) + 132 delta^2 (1 + eta) \
+  &<= EE[abs(u_x - v_x)] + 2 a EE[A_x] + (4 R + a) disc + 132 delta^2 (2 + eta). $
 
-Adding the linear and absolute-value bounds and summing over all $x in FF_q$ (using $sum_x M_x <= M$) yields
-$ Lambda(C, H) <= EE_(bx) [ sum_(y in Y_+) psi(y) C_y (bx) + sum_(x in FF_q) (A_x (bx) + abs(Z_x (bx))) / 2 ] + delta M (1 + eta / 2) + 1 / 2 M (1 + norm(P_(2 L))_(ell_1)) disc. $
+Substituting the bounds on $EE_x [A_x]$ and $EE_x [abs(u_x - v_x)]$ into (2), the linear error term $+a sum_(x : M_x > 0) M_x EE[A_x] = a sum_(y in calY) (sum_(x : (y, x) in D) mu(y, x)) EE[C_y]$ *cancels identically* against the $-b$ shift in $tilde(psi)$ because $a = b = 1\/32$. Using $sum_x M_x = M$, we obtain
+$ Lambda(C, H) <= EE_(bx) [ sum_(y in calY) psi(y) C_y (bx) + sum_(x : M_x > 0) M_x (A_x (bx) + abs(u_x (bx) - v_x (bx))) / 2 ] + M [ (1 + 4 R + a) / 2 disc + 132 delta^2 (1 + eta / 2) ]. $
 
-For every fixed $bx in calX$, let $S(bx) := {y in Y_+ : C_y (bx) = 1}$ and define $h_(bx) in calH$ by
-$ h_(bx) (x) := argmax_(b in {0, 1}) sum_(y in S(bx) : (y, x) in D) mu(y, x) ind[b = f(y, x)]. $
+For every fixed $bx in calX$, let $S(bx) := {y in calY : C_y (bx) = 1}$ and define $h_(bx) in calH$ by
+$ h_(bx) (x) := argmax_(c in {0, 1}) sum_(y in S(bx) : (y, x) in D) mu(y, x) ind[c = f(y, x)]. $
 Then by outer dual feasibility (1) applied to $h_(bx)$,
-$ sum_(y in Y_+) psi(y) C_y (bx) + sum_(x in FF_q) (A_x (bx) + abs(Z_x (bx))) / 2 = sum_(y in S(bx)) ( psi(y) + sum_(x : (y, x) in D) mu(y, x) ind[h_(bx) (x) = f(y, x)] ) <= 1. $
-Taking expectations over $bx ~ calX$, the main term is at most $1$. For the two error terms:
-- First, $delta M (1 + eta \/ 2) <= (1 \/ (2 pi))(1.05) < 0.17$.
-- Second, by Lemma 5(2), $1 + norm(P_(2 L))_(ell_1) <= 2 (1 + sqrt(2))^(2 L)$. Using $log_2 (1 + sqrt(2)) < 1.2716$, $2 L <= 4 M + 2$, and (2), we obtain
-  $ log_2 ( M (1 + sqrt(2))^(2 L) (q - 1) ((k - 1) / q)^(r \/ 2^(k-1)) ) &<= log_2 (q M) + 1.2716 (4 M + 2) - (5.2 M + log_2 (3 q max{1, M}) + 3) \
-    &<= (5.0864 - 5.2) M + (2.5432 - 3) - log_2 3 < -log_2 3, $
-  so $(1\/2) M (1 + norm(P_(2 L))_(ell_1)) disc <= 1\/3$.
+$ sum_(y in calY) psi(y) C_y (bx) + sum_(x : M_x > 0) M_x (A_x (bx) + abs(u_x (bx) - v_x (bx))) / 2 &= sum_(y in S(bx)) ( psi(y) + sum_(x : (y, x) in D) mu(y, x) ind[h_(bx) (x) = f(y, x)] ) \
+  &<= sum_(y in calY) max(0, psi(y) + sum_(x : (y, x) in D) mu(y, x) ind[h_(bx) (x) = f(y, x)]) <= 1. $
+Taking expectations over $bx ~ calX$, the main term is at most $1$. For the bracket multiplying $M$: since $R >= 1$ and $a = 1\/32$, we have $(1 + 4 R + a)\/2 < 3 R$, so $((1 + 4 R + a)\/2) disc < 3 R \/ (256 V R) = 3 \/ (256 V)$; meanwhile $132 delta^2 (1 + eta\/2) < 132 (1 + 1\/160) \/ (9 dot 256 V) < 0.0577 \/ V$. Summing gives
+$ (1 + 4 R + a) / 2 disc + 132 delta^2 (1 + eta / 2) < (0.0118 + 0.0577) / V = 0.0695 / V < 1 / (12 V). $
+Therefore $Lambda(C, H) <= 1 + M \/ (12 V)$ for every $(C, H) in calP$.
 
-Thus $Lambda(C, H) <= 1 + 0.17 + 0.34 < 2$ for every $(C, H) in calP$.
-
-*Step 3: Conclusion.* Applying Lemma 3 with $B = 2$ and then Lemma 1(2) gives
-$ 2^(R_(1\/6)^(1, NOF) (F)) >= (tilde(V)_(1\/6)) / 2 >= (prt_(1\/4)^1 (f)) / 2 ==> R_(1\/6)^(1, NOF) (F) >= log_2 prt_(1\/4)^1 (f) - 1 >= R_(1\/3)^1 (f) - 5, $
-completing the proof of Theorem 1. #h(1fr) $square$
+*Step 3: Conclusion.* Applying Lemma 3 with $B := 1 + M \/ (12 V) > 0$ and setting $t := M \/ (24 V) >= 0$ gives, for *every* $M >= 0$,
+$ 2^(R_(1\/6)^(1, NOF) (F)) >= (tilde(V)_(1\/6)) / B >= (V + M \/ 24) / (1 + M \/ (12 V)) = V dot (1 + t) / (1 + 2 t) >= V / 2. $
+Taking base-$2$ logarithms and applying Lemma 1(2) yields $R_(1\/6)^(1, NOF) (F) >= log_2 V - 1 >= R_(1\/3)^1 (f) - 5$, completing the proof of Theorem 1. #h(1fr) $square$
 
 = Open problem and computational verification
 
-*Open problem (Polylogarithmic gadget dimension in $prt_(1\/6)^1 (f)$).* In Theorem 1, the gadget dimension $r$ depends *linearly* on $prt_(1\/6)^1 (f) <= 2^(R_(1\/6)^1 (f))$, which arises because the Chebyshev approximation $P_(2 L)$ of $abs(t)$ requires uniform error $delta = O(1\/M)$ to keep $delta M = O(1)$, forcing degree $2 L = Theta(M) = Theta(prt_(1\/6)^1 (f))$. A natural open question is whether this linear dependence on $prt_(1\/6)^1 (f)$ can be reduced to $poly(log prt_(1\/6)^1 (f)) = poly(R_(1\/6)^1 (f))$ (for example, $r = O_k (poly(R_(1\/6)^1 (f), log q))$). Achieving such a bound would bring even maximal-complexity functions on exponentially large sender domains $abs(calY) = 2^(poly(q))$ down to polynomial gadget dimension.
+*Open problem (Polylogarithmic gadget dimension in $prt_(1\/4)^1 (f)$).* Theorem 1 reduces the gadget dimension $r$ quadratically from linear in $prt^1 (f)$ down to $O_k (sqrt(prt_(1\/4)^1 (f)) \/ log q + 1)$, which arises because the bivariate Chebyshev approximation $Q(u, v)$ incurs quadratic residual error $O(delta^2) = O(1\/L^2)$ and requires $delta^2 = O(1\/V)$ to make $M delta^2 <= O(M\/V)$, forcing degree $2 L = Theta(sqrt(V))$. A natural open question is whether this square-root dependence on $prt_(1\/4)^1 (f)$ can be reduced further to $poly(log prt_(1\/4)^1 (f)) = poly(R_(1\/4)^1 (f))$ (for example, $r = O_k (poly(R_(1\/4)^1 (f), log q))$). Achieving such a bound would bring even maximal-complexity functions on exponentially large sender domains $abs(calY) = 2^(poly(q))$ down to polynomial gadget dimension.
 
 *Computational verification.* Every quantitative step of the proof was independently verified in Python (`verify_nof_lifting.py`, exiting with status `0`):
-- *Lemma 5 (Chebyshev approximation):* For all $L = 1, dots, 15$ on a 20,001-point grid in $[-1, 1]$, the uniform error matches $2 / (pi (2 L + 1))$ to $10^(-12)$ and $norm(P_(2 L))_(ell_1) / (1 + sqrt(2))^(2 L) <= 0.1820 < 1$.
+- *Lemma 5 (Chebyshev $P_(2 L)$ and bivariate $Q(u, v)$):* For $L = 1, dots, 15$ on a 20,001-point grid in $[-1, 1]$, $P_(2 L)$ matches error $2 \/ (pi (2 L + 1))$ to $10^(-12)$ and $norm(P_(2 L))_(ell_1) <= (1 + sqrt(2))^(2 L)$ (max ratio $0.1820$). For $L = 1, dots, 6$, exact bivariate expansion of $Q(u, v)$ confirms all odd powers of $(sqrt(u), sqrt(v))$ vanish ($< 10^(-10)$), total degree in $(u, v)$ is at most $2 L$, $norm(Q)_(ell_1) <= 4 (1 + sqrt(2))^(4 L)$, and $abs(Q(u, v) - abs(u - v)) <= (u + v)\/32 + 132 delta^2$ across the entire simplex ${u, v >= 0 : u + v <= 1}$.
 - *Lemma 4 (Exact $GIP_(q, r)^k$ distributions):* Brute-force enumeration over all $q^(k r)$ inputs for $(q, k, r) in {(5, 2, 2), (7, 2, 2), (5, 3, 1)}$ matches $q Pr[g = 0] = 1 + (q - 1)(1 - (1 - 1\/q)^(k-1))^r$ and $q Pr[g = x] = 1 - (1 - (1 - 1\/q)^(k-1))^r$ ($x != 0$) to $10^(-12)$, confirming $abs(q Pr[g = x] - 1) <= eta$.
-- *Lemma 2 (LP duality and convexity mass bound):* Exact primal and dual LP solves via HiGHS (`scipy.optimize.linprog`) on $INDEX_3$ ($8 times 3$, $abs(calY) > q$), $upright("EQ")_4$ ($4 times 4$), and random $10 times 4$ and $12 times 4$ matrices ($abs(calY) >> q$) confirm zero duality gap ($< 10^(-7)$), dual feasibility (1), and $M(1\/4) <= 12 (prt_(1\/6)^1 (f) - prt_(1\/4)^1 (f)) <= 12 dot prt_(1\/6)^1 (f)$ on all instances.
+- *Lemma 2 (Strong LP duality):* Exact primal and dual LP solves via HiGHS (`scipy.optimize.linprog`) on $INDEX_3$ ($8 times 3$, $abs(calY) > q$), $upright("EQ")_4$ ($4 times 4$), and random $10 times 4$ and $12 times 4$ matrices ($abs(calY) >> q$) confirm zero duality gap ($< 10^(-7)$) and dual feasibility (1).
 - *Lemma 1 (Dyadic-interval inequality):* Verified $ceil(log_2 (ceil(x) + 1)) < log_2 x + 2$ strictly across 10,070 test points $x > 1\/2$ including all dyadic boundaries $2^m plus.minus 10^(-12)$ (tightest gap $-1.44 times 10^(-12)$ at $x = 1 + 10^(-12)$).
-- *Theorem 1 / Step 6 (Explicit constant grid):* Verified in log-space across all $140$ grid points $k in {2, 3, 4, 5, 10}$, $q in {2 k + 1, 101, 1009, 100003}$, $M in {0.01, 0.5, 1, 10, 100, 10^3, 10^6}$ (plus $300$ continuous lower-bound points in $(k, q, prt_(1\/6)^1, M)$) that $eta <= 0.1$ and $Lambda(C, H) <= 1.5 < 2$ everywhere.
+- *Theorem 1 (Quadratic $82 sqrt(V)$ constant grid):* Verified in log-space across 140 $(k, q, V)$ grid points ($k in {2, 3, 4, 5, 10}$, $q in {2 k + 1, 101, 1009, 100003}$, $V in {1, 1.001, 2, 10, 100, 10^3, 10^6}$) times 5 dual-mass values $M in {0, 0.01, 1, 12 V, 10^6 V}$ (700 checks total) that $eta < 1\/80$ (max observed $2.55 times 10^(-59)$), the bracket is at most $0.0523 \/ V < 1 \/ (12 V)$, and $tilde(V)_(1\/6) \/ Lambda >= V \/ 2$ everywhere.
 
 = References
 
