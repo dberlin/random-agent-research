@@ -112,8 +112,9 @@ Because our zero-$p^k$-loss output-gate dichotomy bounds the gap $PP_X [C(X) >= 
    $ PP_((C, tau) tilde calR, space X) [C(X) >= tau] - PP_((C, tau) tilde calR, space Y) [C(Y) >= tau] <= 1 / 6. $
    _In particular, no randomized monotone real circuit of size $< S_0$ can compute $fGS$ with two-sided error $<= 1\/3$ (or even achieve advantage $> 1\/6$ between $X$ and $Y$), and its agreement with $fGS$ on $calD$ satisfies_
    $ PP_((C, tau) tilde calR, space Z tilde calD) [bold(1)[C(Z) >= tau] = fGS (Z)] <= 1 / 2 + 1 / 12 + o(1). $
-2. _(Arbitrarily small advantage): For every $delta in [1\/(8 ell), 1\/2]$ (including every constant $delta in (0, 1\/2]$ as well as vanishing $delta(N) -> 0$, e.g., $delta = (ln N)^(-1)$) and all sufficiently large $N$, setting $B := max(16, ceil(2\/delta))$ and $k := floor((16\/B) ell)$, every randomized monotone real circuit of size $S <= (delta\/2) B^k = exp(Omega((delta ln(1\/delta) N^(1\/4)) \/ sqrt(ln N)))$ satisfies_
+2. _(Arbitrarily small advantage): For every $delta in [1\/(8 ell), 1\/2]$ and all sufficiently large $N$, setting $B := max(16, ceil(2\/delta))$ and $k := floor((16\/B) ell)$, every randomized monotone real circuit of size $S <= (delta\/2) B^k$ satisfies_
    $ PP_((C, tau) tilde calR, space Z tilde calD) [bold(1)[C(Z) >= tau] = fGS (Z)] <= 1 / 2 + delta. $
+   _In particular, for every $delta in [1\/(4 ell), 1\/2]$ (including every constant $delta in (0, 1\/2]$ as well as vanishing $delta(N) -> 0$, e.g., $delta = (ln N)^(-1)$), the size threshold satisfies $(delta\/2) B^k = exp(Omega((delta ln(1\/delta) N^(1\/4)) \/ sqrt(ln N)))$._
 
 Applying Pudlák's monotone feasible interpolation for Cutting Planes \[21\] to a $y <= x <= z$ Tseitin monotonicity encoding of a deterministic $poly(N)$-size circuit for $fGS$ yields an immediate proof-complexity corollary.
 
@@ -292,7 +293,7 @@ $ PP_((C, tau), space Z tilde calD) [bold(1)[C(Z) >= tau] = fGS (Z)] <= 1 / 2 (1
 - For part (1), take $B = 16$ ($k = ell$) and $S < S_0 = (1\/10) dot 16^ell$: the $(X, Y)$-gap is at most $1\/15 + 1\/10 = 1\/6$, ruling out two-sided error $<= 1\/3$ (which requires gap $>= 1\/3 - eta_Q > 1\/6$), and the agreement on $calD$ is at most $1\/2 + 1\/12 + eta_Q\/2 = 1\/2 + 1\/12 + o(1)$.
 - For part (2), let $delta in [1\/(8 ell), 1\/2]$, set $B := max(16, ceil(2\/delta))$ (so $16 <= B <= 16 ell$ for large $Q$), and assume $S <= (delta\/2) B^k$. Using $B >= 2\/delta$ and $delta <= 1\/2$,
   $ 1 / (B - 1) + S B^(-k) <= delta / (2 - delta) + delta / 2 <= 2 / 3 delta + 1 / 2 delta = 7 / 6 delta. $
-  Thus the agreement on $calD$ is at most $1\/2 + (7\/12) delta + eta_Q\/2 < 1\/2 + delta$ for all sufficiently large $N$ (since $eta_Q = exp(-Omega(Q ln Q)) < (5\/6) delta$). Finally, $k = floor((16\/B) ell) = Omega(delta ell)$ and $ln B = Omega(ln(1\/delta))$, giving $(delta\/2) B^k = exp(Omega(delta ln(1\/delta) N^(1\/4) \/ sqrt(ln N)))$. #h(1fr) $square$
+  Thus the agreement on $calD$ is at most $1\/2 + (7\/12) delta + eta_Q\/2 < 1\/2 + delta$ for all sufficiently large $N$ (since $eta_Q = exp(-Omega(Q ln Q)) < (5\/6) delta$). Moreover, when $delta >= 1\/(4 ell)$, we have $B = max(16, ceil(2\/delta)) <= 8 ell$ (for large $Q$, since $16 <= 8 ell$ and $ceil(2\/delta) <= 8 ell$), hence $k = floor((16\/B) ell) >= 2$, $k - 1 >= k\/2 >= 4 ell \/ B$, and $delta\/2 >= 1\/B$ (for $delta <= 1\/8$, while for $delta > 1\/8$, $B = 16$ and $delta\/2 >= 1\/16 = 1\/B$). Therefore $(delta\/2) B^k >= B^(k - 1) >= B^(4 ell \/ B)$, and since $B <= 8\/delta$ and $ln B >= ln(2\/delta) >= ln(1\/delta)$, we obtain $(delta\/2) B^k = exp(Omega(delta ln(1\/delta) N^(1\/4) \/ sqrt(ln N)))$. #h(1fr) $square$
 
 = Cutting Planes application (Proof of Theorem 3)
 
