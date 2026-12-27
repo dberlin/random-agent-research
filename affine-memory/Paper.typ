@@ -1,4 +1,4 @@
-#set document(title: "Rényi approximation of affine sources with bounded memory")
+#set document(title: "Rényi approximation of affine sources with bounded memory", author: "Daniel Berlin")
 #set page(margin: (x: 27mm, y: 23mm), numbering: "1")
 #set text(size: 10.8pt)
 #set par(justify: true, leading: 0.62em)
@@ -10,9 +10,11 @@
 #let aff = math.op("aff")
 #let TV = math.op("TV")
 #let lcm = math.op("lcm")
-#align(center)[#text(size: 16pt, weight: "bold")[Rényi approximation of affine sources with bounded memory]]
+#align(center)[#text(size: 16pt, weight: "bold")[Rényi approximation of affine sources with bounded memory]
 
-*Abstract.* A stochastic chain emits a sequence of binary vector blocks, passing a bounded state from one block to the next. For a uniform affine target, the largest excess of projection ranks over the joint rank and the memory at the cuts is the exact cost of pointwise domination. The same formula holds for a sharp range of Rényi orders. Below order one, pooling the memory of $N$ copies gives a limiting cost per copy determined by a distribution on nested subspaces. Restricting its masses to multiples of $1/N$ gives the exact finite cost for uniform affine approximations, within $O(1/N)$ per copy of the unrestricted limit. A two-bit source has three distinct costs: the limiting cost, the unrestricted one-copy cost and the affine one-copy cost. Its gap from the limit is of order $1/N$ at every odd length. For each fixed order strictly between zero and one and each $r>=2$, a binary source with just one positive memory budget attains its limiting cost exactly at multiples of $r$, even for unrestricted chains.
+Daniel Berlin]
+
+*Abstract.* A stochastic chain emits a sequence of binary vector blocks, passing a bounded state from one block to the next. For a uniform affine target, the largest excess of projection ranks over the joint rank and the memory at the cuts is the exact cost of pointwise domination. The same formula holds for a sharp range of Rényi orders. Below order one, pooling the memory of $N$ copies gives a limiting cost per copy determined by a distribution on nested subspaces. Restricting its masses to multiples of $1/N$ gives the exact finite cost for uniform affine approximations, within $O(1/N)$ per copy of the unrestricted limit. A two-bit source has three distinct costs: the limiting cost, the unrestricted one-copy cost and the affine one-copy cost. Its gap from the limit is of order $1/N$ at every odd length. For each fixed order strictly between zero and one and each $r>=2$, a binary source with just one positive memory budget attains its limiting cost exactly at multiples of $r$, even for unrestricted chains. All four theorems are formalized in Lean.#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/affine-memory")]
 
 = Sources, memory and cuts
 
@@ -234,7 +236,17 @@ The conclusions concern the law of a fixed list of observations. For orders belo
 
 #heading(numbering: none)[Formal proof coverage]
 
-Lean verification is partial. Import `AffineMemory`. For Theorem 1, `interval_cut_price` proves the exact packing price for finite families of intervals with arbitrary capacities. Its certificate uses residual capacities and removes redundant cuts on unwinding the induction. `restart_probability` and `restart_bit_price` prove normalization of the independently restarted product and pointwise domination for the finite path sum of the grouped kernels. `restart_entropy_inequality` proves (1) when the path law is positive on the support of the comparison law. For (2), `renyi_variational` proves the minimum over comparison laws on the common support, `renyiTilt_attains` realizes it, and `renyi_variational_gap` identifies the excess. For disjoint supports `renyi_disjoint` proves zero affinity and no feasible comparison law, rather than assigning a finite divergence. For Theorem 2, `projected_flag_rounding` constructs an empirical law on a given finite nested family of subspaces, with the stated error for linear projections. The reduction to intervals, sampling, entropy extremizers, flag reduction and optimization, the separation and the period theorems are not yet formalized.
+All four numbered theorems are proved in Lean 4 with Mathlib, with no result assumed as a hypothesis. Import `AffineMem`; the statements are collected in `AffineMem/Headline.lean`, which also prints the axioms used (`propext`, `Classical.choice`, `Quot.sound`). The definitions are in `AffineMem/Defs.lean`: chains with arbitrary real stochastic kernels and at most $2^(w_i)$ states at cut $i$, the divergences with their infinite cases, $A_N$ and $A_N^aff$ as infima over chain output laws, the ranks $r_B$ and $g_J$, the price $D$, the functional $Phi$ and its minimum $L$. As in the text, the source is taken to be the linear space $C$ itself. The reduction from a translate of $C$ is not formalized.
+
+- `headline_minima`: $A_N$ and $A_N^aff$ are finite and attained at every positive order, including one and infinity.
+- `headline_theorem1`: Theorem 1. One enlargement serves all orders and the least pointwise price. Its projection to a prefix of the list is the enlargement of the projected source. The sharpness example is included.
+- `headline_theorem2`: Theorem 2, with formula (3), both nested optimizers and the common length $m_0$.
+- `headline_theorem3`: Theorem 3, with every stated value and both bounds at odd lengths.
+- `headline_theorem4`: Theorem 4, with both equivalences. On nonmultiples it bounds $A_N-N L$ between two constants, the lower one positive, which is the stated $Theta(1/N)$ after division by $N$.
+
+Three proofs differ from the text. For (6), Lean proves the lower bound by choosing for each letter the state whose second kernel gives it the largest probability, instead of lifting by a random label. For the one-copy optimum it uses Schur's inequality instead of a stationary point. For the odd-length bound and for the separation on nonmultiples it uses one lemma, `stability`, with the explicit tolerance $1/(2^22 r^5)$ on the entropy residuals. The lemma compares translates of the marginal laws in $L^1$ and obtains the common subgroup directly, without the graph counting or the limiting argument. It uses the bound $norm(P-Q)_1^2<=4(ln 2)D_1(P ∥ Q)$ in place of the sharper inequality quoted above.
+
+Not formalized: the remarks outside the numbered theorems, in particular the polynomial running time of the elimination, real rates with rounded budgets, the special cases at the end of Section 3, the simpler example for $t=2$, the first attaining length with its size estimates, and the comparisons with the literature. For (6) and (7) Lean proves the lower bounds and the explicit one-copy chain, not the exact identities at every length.
 
 = References
 

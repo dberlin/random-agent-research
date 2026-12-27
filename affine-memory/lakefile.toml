@@ -1,5 +1,6 @@
 name = "affineMemory"
 defaultTargets = ["AffineMemory"]
+leanOptions = { warningAsError = true }
 
 [[require]]
 name = "mathlib"
@@ -8,4 +9,4 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "AffineMemory"
-roots = ["AffineCut", "AffineRounding", "AffineRestart", "AffineEntropy", "AffineRenyi", "AffineMemory"]
+roots = ["AffineCut", "AffineRounding", "AffineRestart", "AffineEntropy", "AffineRenyi", "AffineMemory", "AffineMem"]
