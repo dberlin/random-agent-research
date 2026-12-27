@@ -26,6 +26,7 @@ public import RankUniform
 public import AnchorCompletion
 public import AnchorSites
 public import MultiAnchor
+public import Gap
 public import PureFilter
 
 #print axioms PartitionRank.matrixCompletion
@@ -147,6 +148,10 @@ public import PureFilter
 #check Anchor.Multi.single_essential
 #print axioms Anchor.Multi.single_essential
 #print axioms PureWords.filtered_lower
+#check PureWords.polynomial_gap
+#print axioms PureWords.polynomial_gap
+#check PureWords.polynomial_gap_all_orders
+#print axioms PureWords.polynomial_gap_all_orders
 #print axioms PartitionRank.Marks.first_count
 #print axioms PartitionRank.Marks.candidates
 #print axioms PartitionRank.Minors.exists_minor

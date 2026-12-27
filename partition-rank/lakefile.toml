@@ -34,7 +34,12 @@ roots = ["PartitionRank", "RankPivot", "RankGraph", "RankTwo", "RankSpecialize",
          "MultiAnchorFlats", "MultiAnchorFrame", "MultiAnchorLift", "MultiAnchorModel",
          "MultiAnchorPad", "MultiAnchorPaid", "MultiAnchorProjector", "MultiAnchorSchur",
          "MultiAnchorSeparate", "MultiAnchorSites", "MultiAnchorSum", "MultiAnchorTile",
-         "MultiAnchorUpper", "MultiAnchorWidth", "Headline"]
+         "MultiAnchorUpper", "MultiAnchorWidth",
+         "Gap", "GapBinary", "GapBridge", "GapBudget", "GapDescent",
+         "GapExchange", "GapExtend", "GapFilters", "GapGroup", "GapHybrid",
+         "GapLayer", "GapLetters", "GapMatch", "GapNumbers", "GapOdd",
+         "GapPairs", "GapParity", "GapPhase", "GapPrices", "GapRanks",
+         "GapRect", "GapRoot", "GapSigns", "GapTriples", "GapWeyl", "Headline"]
 
 [leanOptions]
 warningAsError = true
