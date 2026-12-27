@@ -98,12 +98,12 @@ $ sum_(|S| <= t) fhat(S)^2 log_2 (1 / fhat(S)^2) <= (3(t - 1) + 5.00835) I(f). $
 
 Combining Theorem 1 with Markov's inequality on the tail $|S| > t$ already yields a square-root FEI bound $H(fhat^2) <= (2 sqrt(3 M(f)) + 2.0084) I(f) approx (3.4641 sqrt(M(f)) + 2.0084) I(f)$ (Remark 3.1). Our second theorem cuts the leading constant by a full factor of $2$ and eliminates the additive constant asymptotically by pairing a size-biased hypercontractive MGF bound and an exact pointwise concave envelope with a truncated Gibbs reference measure.
 
-*Theorem 2 (Sharpened Square-Root FEI Bound via $M(f)$).* _For every nonconstant Boolean function $f : {-1, 1}^n -> {-1, 1}$, let $M(f) := max_(S subset.eq [n] : fhat(S) != 0) log_2 (1 / fhat(S)^2) >= 0$. Then:_
-1. _For all $M(f) >= 0$,_
-   $ H(fhat^2) <= (sqrt(2 / (ln 2) M(f)) + 1 / (ln 2)) I(f) <= (1.6987 sqrt(M(f)) + 1.4427) I(f). $
-2. _For all $M(f) > 0$ (zero additive constant asymptotically),_
-   $ H(fhat^2) <= (sqrt(2 / (ln 2) M(f)) + 3.20 / sqrt(M(f))) I(f), $
-   _where $sqrt(2 / (ln 2)) = 1.698643...$. Equivalently, in nats with $M' := M(f) ln 2$, $H_("nats")(fhat^2) <= (sqrt(2 M') + 1) I(f)$ for all $M' >= 0$ and $H_("nats")(fhat^2) <= (sqrt(2 M') + 1.85 / sqrt(M')) I(f)$ for all $M' > 0$._
+*Theorem 2 (Sharpened Square-Root FEI Bound via $M(f)$).* _For every nonconstant Boolean function $f : {-1, 1}^n -> {-1, 1}$, let $M(f) := max_(S subset.eq [n] : fhat(S) != 0) log_2 (1 / fhat(S)^2) >= 0$, and let $M >= M(f)$ be any upper bound on the maximum self-information. Then:_
+1. _For all $M >= 0$,_
+   $ H(fhat^2) <= (sqrt(2 / (ln 2) M) + 1 / (ln 2)) I(f) <= (1.6987 sqrt(M) + 1.4427) I(f). $
+2. _For all $M > 0$ (zero additive constant asymptotically),_
+   $ H(fhat^2) <= (sqrt(2 / (ln 2) M) + 3.20 / sqrt(M)) I(f), $
+   _where $sqrt(2 / (ln 2)) = 1.698643...$. Equivalently, in nats with $M' := M ln 2$, $H_("nats")(fhat^2) <= (sqrt(2 M') + 1) I(f)$ for all $M' >= 0$ and $H_("nats")(fhat^2) <= (sqrt(2 M') + 1.8446 / sqrt(M')) I(f)$ for all $M' > 0$._
 
 Recall that the *Fourier granularity* of $f$ is $g(f) := min {g in ZZ_(>= 0) : 2^g fhat(S) in ZZ "for all" S subset.eq [n]}$, so every nonzero Fourier coefficient satisfies $|fhat(S)| >= 2^(-g(f))$ and hence $M(f) <= 2 g(f)$.
 
@@ -205,7 +205,7 @@ On $S = emptyset$, $ln(1 / q'_emptyset) = 0 = min(M', 0)$; on nonempty $S in.not
 $ H_("nats")(fhat^2) <= T + I + p(A) <= (1 + 1 / M') T + I <= (1 + (1 + 1 / M') F(-c)) I. $
 
 We now split at $M' = 2$ (i.e., $M = 2 \/ ln 2 = 2.88539...$) to obtain both closed-form bounds:
-- *Regime $0 < M' <= 2$:* By the elementary bound, $H_("nats")(fhat^2) = p_emptyset ln(1 / p_emptyset) + sum_(S != emptyset) p_S ln(1 / p_S) <= Var(f) + M' Var(f) <= (M' + 1) I$. Since $0 < M' <= 2$ implies $M' <= sqrt(2 M')$ and $1 <= sqrt(2) \/ sqrt(M') < 1.85 \/ sqrt(M')$, we immediately obtain $H_("nats")(fhat^2) <= (sqrt(2 M') + 1) I$ and $H_("nats")(fhat^2) <= (sqrt(2 M') + 1.85 \/ sqrt(M')) I$.
+- *Regime $0 < M' <= 2$:* By the elementary bound, $H_("nats")(fhat^2) = p_emptyset ln(1 / p_emptyset) + sum_(S != emptyset) p_S ln(1 / p_S) <= Var(f) + M' Var(f) <= (M' + 1) I$. Since $0 < M' <= 2$ implies $M' <= sqrt(2 M')$ and $1 <= sqrt(2) \/ sqrt(M') < 1.8446 \/ sqrt(M')$, we immediately obtain $H_("nats")(fhat^2) <= (sqrt(2 M') + 1) I$ and $H_("nats")(fhat^2) <= (sqrt(2 M') + 1.8446 \/ sqrt(M')) I$.
 - *Regime $M' >= 2$:* Choose $h := kappa \/ sqrt(2 M')$. Since $c > 2$, we have $h sqrt(c M') > h sqrt(2 M') = kappa$ (so concavity holds) and $h^2 = 27 \/ (128 M') <= 27 \/ 256 < 0.1055$, whence $1 - h^2 > 0.8945$. Using $c = 2 sum_(m=0)^infinity h^(2 m) \/ (2 m + 1) <= 2 + 2 h^2 \/ (3 (1 - h^2))$, we obtain
   $ eta := c - 2 <= (2 h^2) / (3 (1 - h^2)) <= 0.1573 / M', quad c <= 2.0787. $
   Applying $sqrt(1 + u) <= 1 + u\/2$ ($u >= 0$) twice and dropping $-eta\/2 <= 0$ yields
@@ -214,16 +214,16 @@ We now split at $M' = 2$ (i.e., $M = 2 \/ ln 2 = 2.88539...$) to obtain both clo
   $ H_("nats")(fhat^2) <= (sqrt(2 M') + (sqrt(2) + A) / sqrt(M') - 1 / M' + A / (M')^(3\/2)) I. $
   Writing $x := 1 \/ sqrt(M') in (0, 1 \/ sqrt(2)]$ and $psi(x) := (sqrt(2) + A) x - x^2 + A x^3$:
   1. Since $psi'(x) = (sqrt(2) + A) - 2 x + 3 A x^2$ has discriminant $4 - 12 A (sqrt(2) + A) < -5.5 < 0$, $psi$ is strictly increasing on $(0, 1 \/ sqrt(2)]$, so $psi(x) <= psi(1 \/ sqrt(2)) = 1\/2 + 3 A \/ (2 sqrt(2)) < 0.9565 < 1$. Thus $H_("nats")(fhat^2) <= (sqrt(2 M') + 1) I$.
-  2. Since $A x <= A \/ sqrt(2) < 1$, we have $-x^2 + A x^3 = -x^2(1 - A x) < 0$, so $psi(x) <= (sqrt(2) + A) x < 1.8446 \/ sqrt(M') < 1.85 \/ sqrt(M')$.
+  2. Since $A x <= A \/ sqrt(2) < 1$, we have $-x^2 + A x^3 = -x^2(1 - A x) < 0$, so $psi(x) <= (sqrt(2) + A) x < 1.8446 \/ sqrt(M')$.
 
-Dividing both nats bounds by $ln 2$ (noting $1.8446 \/ (ln 2)^(3\/2) = 3.1964... < 3.20$) proves parts 1 and 2 for all $M >= 0$. #h(1fr) $square$
+Dividing both nats bounds by $ln 2$ (noting $1.8446 \/ (ln 2)^(3\/2) = 3.1964... < 3.20$) proves part 1 for all $M >= 0$ and part 2 for all $M > 0$. Notice that the entire proof uses $M'$ only as an upper cap $ln(1 / p_S) <= M'$ on nonzero Fourier weights (in Step 4 and in the regime $0 < M' <= 2$), so both parts hold verbatim for any upper bound $M >= M(f)$. #h(1fr) $square$
 
 *Remark 3.1 (Comparison with threshold splitting via Theorem 1).* Splitting $H(fhat^2)$ directly at degree $t >= 1$ using Theorem 1 (at $delta = 1\/2$) and Markov's inequality $sum_(|S| > t) p_S <= I(f)\/t$ gives $H(fhat^2) <= (2 sqrt(3 M(f)) + 2.0084) I(f) approx (3.4641 sqrt(M(f)) + 2.0084) I(f)$, and optimizing $delta = 1 - M(f)^(-1\/6)$ improves this only to $(sqrt(8 \/ (ln 2) M(f)) + O(M(f)^(1\/6))) I(f) approx (3.3973 sqrt(M(f)) + O(M(f)^(1\/6))) I(f)$. The size-biased MGF and Gibbs proof of Theorem 2 sharpens the leading constant by exactly $2 times$ (from $sqrt(8 \/ ln 2)$ to $sqrt(2 \/ ln 2)$) and eliminates the additive constant asymptotically.
 
 = Corollaries, granularity bounds, and regime comparisons
 
-*Proof of Corollary 2.1.* Since $M(f) <= 2 g(f)$, part 1 follows immediately from Theorem 2(1) with $sqrt(2 \/ (ln 2) dot 2 g) = (2 \/ sqrt(ln 2)) sqrt(g)$. Parts 2 and 3 follow from:
-- *Parity decision tree depth $D_xor >= 1$ implies $g(f) <= D_xor - 1$:* Each leaf $ell$ of a depth-$D_xor$ parity decision tree corresponds to an affine subspace $A_ell subset.eq FF_2^n$ of codimension $k_ell <= D_xor$, whose indicator $ind_(A_ell)$ has Fourier coefficients in $2^(-k_ell) ZZ subset.eq 2^(-D_xor) ZZ$. Writing $f = 1 - 2 sum_(ell : f(ell) = -1) ind_(A_ell)$ shows $fhat(S) in 2^(-(D_xor - 1)) ZZ$ for all $S subset.eq [n]$.
+*Proof of Corollary 2.1.* Since Theorem 2 holds for any upper cap $M >= M(f)$ (and $M(f) <= 2 g(f)$), setting $M := 2 g$, $M := 2(D_xor - 1)$, and $M := 2(ceil(log_2 s) - 1)$ directly in Theorem 2(1) (and in Theorem 2(2) whenever $M > 0$, without invoking monotonicity of $M |-> sqrt(2 M \/ ln 2) + 3.20 \/ sqrt(M)$) yields all three bounds with $sqrt(2 \/ (ln 2) dot 2 g) = (2 \/ sqrt(ln 2)) sqrt(g)$ and $3.20 \/ sqrt(2) = 2.2627... < 2.27$. Parts 2 and 3 use:
+- *Parity decision tree depth $D_xor >= 1$ implies $g(f) <= D_xor - 1$:* Each nonempty leaf $ell$ of a depth-$D_xor$ parity decision tree (ignoring unreachable empty leaves) corresponds to an affine subspace $A_ell subset.eq FF_2^n$ of codimension $k_ell <= D_xor$, whose indicator $ind_(A_ell)$ has Fourier coefficients in $2^(-k_ell) ZZ subset.eq 2^(-D_xor) ZZ$. Writing $f = 1 - 2 sum_(ell : f(ell) = -1) ind_(A_ell)$ shows $fhat(S) in 2^(-(D_xor - 1)) ZZ$ for all $S subset.eq [n]$.
 - *Fourier $s$-sparsity ($s >= 2$) implies $g(f) <= ceil(log_2 s) - 1$:* This is the granularity theorem of Gopalan, O'Donnell, Servedio, Shpilka, and Wimmer \[13\] (for $s = 1$, $f$ is a parity, so $g(f) = 0$ and $H(fhat^2) = 0$). #h(1fr) $square$
 
 == Quantitative crossovers and regime comparisons
