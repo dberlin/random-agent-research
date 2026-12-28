@@ -69,15 +69,17 @@ variable {I F R : Type*} [Fintype I] [Field F] {X : I → Type*} [∀ i, Fintype
   {s : ℝ} {ρ : I → ℝ} {a : ∀ i, Basis (X i) F (X i → F)}
   {T : R → (∀ i, X i) → F} {w : ∀ i, X i → ℝ}
 
-/-- A single choice of original coordinate works against every competing
-basis and simultaneous cover on the smaller family. -/
-theorem Optimum.coordinate_deletion (opt : Optimum s ρ T a w) (hs : 1 < s) (hs' : s ≤ 2)
+/-- One deleted coordinate works for every quotient competitor. In the common lifted
+basis the competitor covers all surviving coefficients and costs no more than downstairs. -/
+theorem Optimum.coordinate_lift (opt : Optimum s ρ T a w) (hs : 1 < s)
     (hr : ∀ k, 0 < ρ k) (i : I) [Nonempty (X i)] :
-    let M := pathEnergy s ρ w
-    let p := M/Fintype.card (X i)
     ∃ x : X i, ∀ (b : ∀ k, Basis (Retained i x k) F (Retained i x k → F)) v,
       Simultaneous b (fun r => deleteTable (T r) i x) v →
-      M-pathEnergy s ρ v ≤ min p (lossScale s ρ*p^2) := by
+      ∃ (c : ∀ k, Basis (X k) F (X k → F)) (z y : ∀ k, X k → ℝ),
+        (∀ k, Transport (a k) (w k) (c k) (z k)) ∧ (∀ k, 0 ≤ y k) ∧ y i x = 0 ∧
+        ρ i * (z i x)^(s-1) ≤ pathEnergy s ρ w / Fintype.card (X i) ∧
+        (∀ r e, coeff c (T r) e ≠ 0 → e i ≠ x → 1 ≤ ∑ k, y k (e k)) ∧
+        pathEnergy s ρ y ≤ pathEnergy s ρ v := by
   have sp : 0 < s := by linarith
   obtain ⟨x,d,hd,hle⟩ := opt.small_level hs (fun k => (hr k).le) i
   refine ⟨x,fun b v hv => ?_⟩
@@ -118,10 +120,25 @@ theorem Optimum.coordinate_deletion (opt : Optimum s ρ T a w) (hs : 1 < s) (hs'
       (fun _ hx => Real.rpow_nonneg hx.le _)).trans
     exact sum_le_sum_of_subset_of_nonneg (fun j _ => mem_univ j)
       (fun j _ _ => Real.rpow_nonneg (hv.1 k j) _)
-  have loss := (opt.changeBasis sp hz).aligned_loss hs hs' hr nn i x (atx i x pi).2 avoid
+  exact ⟨c, z, y, hz, nn, (atx i x pi).2, by rw [(atx i x pi).1]; exact hle, avoid, cost⟩
+
+/-- A single choice of original coordinate works against every competing
+basis and simultaneous cover on the smaller family. -/
+theorem Optimum.coordinate_deletion (opt : Optimum s ρ T a w) (hs : 1 < s) (hs' : s ≤ 2)
+    (hr : ∀ k, 0 < ρ k) (i : I) [Nonempty (X i)] :
+    let M := pathEnergy s ρ w
+    let p := M/Fintype.card (X i)
+    ∃ x : X i, ∀ (b : ∀ k, Basis (Retained i x k) F (Retained i x k → F)) v,
+      Simultaneous b (fun r => deleteTable (T r) i x) v →
+      M-pathEnergy s ρ v ≤ min p (lossScale s ρ*p^2) := by
+  have sp : 0 < s := by linarith
+  obtain ⟨x, lift⟩ := opt.coordinate_lift hs hr i
+  refine ⟨x, fun b v hv => ?_⟩
+  obtain ⟨c, z, y, hz, nn, yx, hle, avoid, cost⟩ := lift b v hv
+  have loss := (opt.changeBasis sp hz).aligned_loss hs hs' hr nn i x yx avoid
   dsimp only at loss
-  rw [change_energy sp ρ opt.cover.1 hz,(atx i x pi).1] at loss
-  have nonneg := mul_nonneg (hr i).le (Real.rpow_nonneg hd.nonneg (s-1))
+  rw [change_energy sp ρ opt.cover.1 hz] at loss
+  have nonneg := mul_nonneg (hr i).le (Real.rpow_nonneg ((opt.changeBasis sp hz).cover.1 i x) (s-1))
   exact (sub_le_sub_left cost _).trans (loss.trans (min_le_min hle
     (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ nonneg hle 2) (lossScale_nonneg hs hr))))
 
@@ -137,6 +154,7 @@ theorem Optimum.deleted_minimum (opt : Optimum s ρ T a w) (hs : 1 < s) (hs' : s
   obtain ⟨b,v,hv,_⟩ := exists_optimum hs (fun k => (hr k).le) (fun r => deleteTable (T r) i x)
   exact ⟨x,b,v,hv,loss b v hv.cover⟩
 
+#print axioms Optimum.coordinate_lift
 #check Optimum.coordinate_deletion
 #print axioms Optimum.coordinate_deletion
 #check Optimum.deleted_minimum
