@@ -19,7 +19,7 @@ roots = [
   "Reduction", "Headline", "Clone", "Selector", "Counting", "OrderedFamily", "Capacity", "Recovery",
   "OrderReversal", "Address", "Lexicode", "LabelOrder", "ParityEdges", "QueryTail", "BudgetPins",
   "TwistedLadder", "LadderConsequences", "BudgetFiber", "UnorderedGap", "UnorderedGraphTest",
-  "DepthLadder", "DepthBias", "DepthCost",
+  "DepthLadder", "DepthBias", "DepthCost", "DepthCutoff",
   "AdjacentReversal.Base", "AdjacentReversal.ExactGraph", "AdjacentReversal.Switching",
   "AdjacentReversal.Counting", "AdjacentReversal.WHT", "AdjacentReversal.HistogramInversion", "AdjacentReversal.ProbeCounts", "AdjacentReversal.JointProbe", "AdjacentReversal.Assembly", "AdjacentReversal.ProbeAssembly",
   "AdjacentReversal.UnorderedProbes",
