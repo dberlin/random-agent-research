@@ -17,6 +17,7 @@ roots = [
   "RawHistories", "HistoryFilter", "RowComparisons",
   "CylinderMixing", "CylinderSelection", "CylinderRank", "CylinderSyndrome", "CylinderWeighted", "FieldEnumeration", "BinaryRemainder", "BinaryProduct", "BinaryRow", "BinaryRadix", "BinaryVisitCost", "GrowingVisit", "VisitStorage", "IncrementCost", "RowRouter", "UnusedMap", "ErasureSource", "ErasureAddress",
   "ErasureActivation", "ErasureActivationFilter", "ErasureActivationTree", "ErasureActivationCost",
+  "ErasureTransport", "ErasureTransportFlat", "ErasureTransportTree",
   "NecessaryLoss", "Axioms"
 ]
 leanOptions = { warningAsError = true }
