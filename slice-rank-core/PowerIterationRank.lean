@@ -1,7 +1,6 @@
 module
 
-public import PowerIteration
-public import MinCost
+public import PowerShared
 
 /-! The starting potential, the largest rank on a valid box and the least
 rank of a single completion. Validity is quantified over tuples, so all
@@ -14,48 +13,16 @@ open Classical Finset Module TwoFlags PivotSchedule
 variable {I L F : Type} [Fintype I] [Field F] {X : I → Type} [∀ i, Fintype (X i)]
   {R : I → I → Prop} {label : ∀ i, X i → L} {s : ℝ}
 
-/-- A nonzero product coefficient must detect a singleton factor. -/
-private theorem detects {T : (∀ i, X i) → F} {k : ℕ} (D : Rect.Decomp T k)
-    (b : ∀ i, Basis (X i) F (X i → F)) (e : ∀ i, X i) (ne : coeff b T e ≠ 0) :
-    ∃ j, (b (D.slot j)).repr (D.factor j) (e (D.slot j)) ≠ 0 := by
-  let h := fun i (x : X i) => (b i).equivFun (Pi.basisFun F (X i) x) (e i)
-  have pairing (i : I) (v : X i → F) : v ⬝ᵥ h i = (b i).repr v (e i) := by
-    have eq := congrArg (fun f => (b i).equivFun f (e i)) ((Pi.basisFun F (X i)).sum_repr v)
-    simpa only [dotProduct,h,Pi.basisFun_repr,map_sum,Finset.sum_apply,map_smul,
-      Pi.smul_apply,smul_eq_mul,Basis.equivFun_apply] using eq
-  by_contra! kill
-  apply ne
-  rw [coeff,productBasis,Basis.map_repr,LinearEquiv.trans_apply,Pi.basisFun_repr]
-  change act (fun i => (b i).equivFun.toLinearMap) T e = 0
-  exact (Rect.uses_iff_vanishes T D.slot D.factor).mp ⟨D.rest,D.away,D.eq_sum⟩ h
-    (fun j => (pairing _ _).trans (kill j))
-
 variable [Nonempty I]
 
-/-- Transport the singleton factors, each with unit weight, to bases of the
-original function spaces. Dependent or zero factors can only lower cost. -/
+/-- The one-member case of the shared singleton bound. -/
 theorem energy_le_rank (hs : 1 < s) (T : (∀ i, X i) → F) :
     energy s (fun _ => 1) (fun _ : Unit => T) ≤ Rect.rank T := by
   obtain ⟨D⟩ := (Rect.has_rank T).1
-  choose b w _ tr _ using fun i => exists_common_transport (Pi.basisFun F (X i))
-    (D.factorsAt i) (fun _ => 1) (D.factorsAt i) (fun _ => 1)
-  have cov : Simultaneous b (fun _ : Unit => T) w := by
-    refine ⟨fun i => (tr i).nonneg,fun _ e ne => ?_⟩
-    obtain ⟨j,hj⟩ := detects D b e ne
-    have one : 1 ≤ w (D.slot j) (e (D.slot j)) :=
-      (tr (D.slot j)).le_of_repr_ne_zero (i:=⟨j,rfl⟩) hj
-    exact one.trans (single_le_sum (f:=fun i => w i (e i))
-      (fun i _ => (tr i).nonneg _) (mem_univ _))
-  refine (cov.energy_le hs (fun _ => zero_lt_one)).trans ?_
-  have cnt : (∑ i, Fintype.card {j // D.slot j = i}) = Rect.rank T := by
-    rw [← Fintype.card_sigma,Fintype.card_congr (Equiv.sigmaFiberEquiv D.slot),Fintype.card_fin]
-  rw [← cnt,Nat.cast_sum]
-  refine sum_le_sum fun i _ => ?_
-  have cost := (tr i).sum_le (fun _ => zero_le_one) (fun x => x^s)
-    (Real.zero_rpow (by linarith : s ≠ 0)) (fun x hx => Real.rpow_nonneg hx.le _)
-  simp only [Real.one_rpow,sum_const,nsmul_eq_mul,mul_one] at cost
-  simp only [one_mul]
-  exact cost.trans (Nat.cast_le.mpr (card_le_univ _))
+  have h : Shared (fun _ : Unit => T) (Rect.rank T) :=
+    ⟨D.slot,D.factor,fun _ => ⟨D.rest,D.away,D.eq_sum⟩⟩
+  obtain ⟨a,w,cov,price⟩ := h.cover
+  exact (cov.energy_le_mass hs).trans price
 
 def ValidBox (R : I → I → Prop) (label : ∀ i, X i → L) (S : ∀ i, Finset (X i)) : Prop :=
   ∀ x : ∀ i, S i, Valid R label (fun i => (x i).val)
