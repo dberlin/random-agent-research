@@ -1,4 +1,4 @@
-#set document(title: "Deterministic additive counting for polynomial thresholds")
+#set document(title: "Deterministic additive counting for polynomial thresholds", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.54em)
@@ -13,9 +13,9 @@
 
 #align(center)[#text(size: 19pt, weight: "bold", hyphenate: false)[Deterministic additive counting for polynomial thresholds]
 
-22 December 2026]
+Daniel Berlin \ 22 December 2026]
 
-*Abstract.* For an explicit list of polynomial thresholds on a product space we construct a uniform empirical list approximating the joint law of all answers in total variation. For fixed degree, time is polynomial in the input size, reciprocal error and product of the bit widths of the integer scores. Thus even a growing number of comparisons is possible at small magnitudes. We first compress products of local contractions by comparing prefixes under a common independent continuation. We then pack several Fourier progressions into the digits of one integer, paying only once for the desired precision. The argument treats ties exactly and extends to independent standard Gaussians by controlling both conventions for cumulative probabilities. For many separate families one list suffices with logarithmic dependence of its length on the number of families, without multiplying their width bounds. Given a mean estimator for bounded-read parity rotations, we also allow long parity summands together with local terms. Independently, a signed expansion over independent rows gives a margin-free counting algorithm for two layers of thresholds with a supplied low-rank plus row-sparse bottom matrix.
+*Abstract.* For an explicit list of polynomial thresholds on a product space we construct a uniform empirical list approximating the joint law of all answers in total variation. For fixed degree, time is polynomial in the input size, reciprocal error and product of the bit widths of the integer scores. Thus even a growing number of comparisons is possible at small magnitudes. We first compress products of local contractions by comparing prefixes under a common independent continuation. We then pack several Fourier progressions into the digits of one integer, paying only once for the desired precision. The argument treats ties exactly and extends to independent standard Gaussians by controlling both conventions for cumulative probabilities. For many separate families one list suffices with logarithmic dependence of its length on the number of families, without multiplying their width bounds. Given a mean estimator for bounded-read parity rotations, we also allow long parity summands together with local terms. Independently, a signed expansion over independent rows gives a margin-free counting algorithm for two layers of thresholds with a supplied low-rank plus row-sparse bottom matrix. The proofs are partly formalized in Lean.#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/threshold-counting")]
 
 = The counting problem
 
