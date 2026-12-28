@@ -42,6 +42,8 @@ roots = [
   "ApexSectionInterval", "ApexSectionReduction", "ApexSectionRegular",
   "ApexSectionSlice",
   "ApexUpper", "ApexUpperAngle",
+  "PachFloor", "PachFloorCube", "PachFloorDensity",
+  "PachFloorJensen", "PachFloorLayer", "PachFloorVariance",
   "PachRadial", "PachRayTransport", "PachFinite", "PachCapBasic",
   "PachCapMin", "PachCapTensor", "PachCapHull", "PachCapRows",
   "PachCapScale", "PachCapRadius", "PachCap", "PachCapPayment",
