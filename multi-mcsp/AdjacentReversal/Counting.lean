@@ -776,13 +776,38 @@ theorem log_factorial_ge (j n : ℕ) (hn : 1 ≤ n) :
       linarith
     linarith
 
+/-- All yes graphs containing the same labelled Hamiltonian cycle. -/
+def fixedCycleY (r : ℕ) (η : Bool) (d : ℕ) :=
+  (familyY r η d).filter fun G => ∀ i, cycleEdge (canonPos r η) i ∈ G
+
+/-- `Y` meets every isomorphism class represented in `X`; permutations need
+not preserve colours, and more than one representative is permitted. -/
+def Represents {V : Type} [Fintype V] [DecidableEq V]
+    (Y X : Finset (Finset (Finset V))) : Prop :=
+  ∀ G ∈ X, ∃ H ∈ Y, ∃ e : Equiv.Perm V, H.image (Finset.image e) = G
+
+private def touredY (r : ℕ) (η : Bool) (d : ℕ) :=
+  (familyY r η d).filter fun G => ∃ H ∈ fixedCycleY r η d,
+    ∃ e : Equiv.Perm (Vertex r η), H.image (Finset.image e) = G
+
+private theorem touredY_pos {r d : ℕ} {η : Bool} (hr : 4 ≤ r)
+    (hd : d < (4 * r + if η then 6 else 0) / 6) : 0 < (touredY r η d).card := by
+  have hp := exactGraph_props hr hd.le
+  have h : exactGraph hr hd.le ∈ familyY r η d := mem_filter.mpr
+    ⟨mem_univ _, hp.1, hp.2.1, hp.2.2.1, hp.2.2.2, exactGraph_cover hr hd.le⟩
+  refine card_pos.mpr ⟨_, mem_filter.mpr ⟨h, _, mem_filter.mpr ⟨h, fun i =>
+    mem_union_left _ (mem_image_of_mem _ (mem_univ i))⟩, Equiv.refl _, ?_⟩⟩
+  have hid : (Finset.image (id : Vertex r η → Vertex r η)) = id := by
+    funext e
+    exact Finset.image_id
+  simp only [Equiv.coe_refl, hid, Finset.image_id]
+
 set_option maxHeartbeats 4000000 in
-/-- Lower bound on `|familyY r η d|`: for `r ≥ 4` and `d < (4*r + if η then 6 else 0)/6`,
-`log₂ |familyY| ≥ B(n, d) * log₂ n - 80050 * n`. -/
-theorem familyY_card_lower {r : ℕ} {η : Bool} {d : ℕ} (hr : 4 ≤ r)
+/-- The counted graphs admit a relabelling onto the fixed cycle. -/
+private theorem touredY_card_lower {r : ℕ} {η : Bool} {d : ℕ} (hr : 4 ≤ r)
     (hd : d < (4 * r + if η then 6 else 0) / 6) :
     let n := 4 * r + if η then 6 else 0
-    B_bound n d * Real.logb 2 n - 80050 * (n : ℝ) ≤ Real.logb 2 ((familyY r η d).card : ℝ) := by
+    B_bound n d * Real.logb 2 n - 80050 * (n : ℝ) ≤ Real.logb 2 ((touredY r η d).card : ℝ) := by
   set b := if η then 6 else 0
   set n := 4 * r + b
   have hb6 : b = 0 ∨ b = 6 := by cases η <;> simp [b]
@@ -791,16 +816,16 @@ theorem familyY_card_lower {r : ℕ} {η : Bool} {d : ℕ} (hr : 4 ≤ r)
   have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hlogn_pos : 0 < Real.log n := Real.log_pos (by exact_mod_cast (by omega : 1 < n))
   -- Step 1: Any set `M_set` of valid matchings on `canonPos r η` with exact cover size `2*r + 3*η + d`
-  -- yields `(r!)^4 * M_set.card ≤ 3 * n * 2^n * (familyY r η d).card`.
+  -- yields `(r!)^4 * M_set.card ≤ 3 * n * 2^n * (touredY r η d).card`.
   have hlift : ∀ M_set : Finset (Equiv.Perm (Fin n)),
       (∀ σ ∈ M_set, ValidMatching (canonPos r η) σ ∧
         ExactCover (cycleMatchingGraph (canonPos r η) σ) (2 * r + (if η then 3 else 0) + d)) →
-      (r.factorial) ^ 4 * M_set.card ≤ 3 * n * 2 ^ n * (familyY r η d).card := by
+      (r.factorial) ^ 4 * M_set.card ≤ 3 * n * 2 ^ n * (touredY r η d).card := by
     intro M_set hM
     let Perms := (univ : Finset (Fin 4 → Equiv.Perm (Fin r)))
     let build (p : (Fin 4 → Equiv.Perm (Fin r)) × Equiv.Perm (Fin n)) : Finset (Finset (Vertex r η)) :=
       cycleMatchingGraph ((canonPos r η).trans (permVertex p.1)) p.2
-    have hbuild_mem : ∀ p ∈ Perms ×ˢ M_set, build p ∈ familyY r η d := by
+    have hbuild_mem : ∀ p ∈ Perms ×ˢ M_set, build p ∈ touredY r η d := by
       intro ⟨π, σ⟩ hp
       have hσ := hM σ (mem_product.mp hp).2
       have hvm : ValidMatching ((canonPos r η).trans (permVertex π)) σ :=
@@ -812,21 +837,21 @@ theorem familyY_card_lower {r : ℕ} {η : Bool} {d : ℕ} (hr : 4 ≤ r)
         intro i; simpa only [Equiv.trans_apply, colour_permVertex] using canonPos_cycle_proper (by omega : 1 ≤ r) i
       have hprops := cycleMatchingGraph_props (by omega : 3 ≤ n)
         ((canonPos r η).trans (permVertex π)) σ hcyc_prop hvm
+      let f := permVertex (r := r) (η := η) π
+      have hG_eq : build (π, σ) = (cycleMatchingGraph (canonPos r η) σ).image (Finset.image f) := by
+        ext e
+        simp only [build, cycleMatchingGraph, mem_union, mem_image, mem_univ, true_and,
+          cycleEdge, matchEdge, Equiv.trans_apply]
+        constructor
+        · rintro (⟨i, rfl⟩ | ⟨i, rfl⟩)
+          · exact ⟨{canonPos r η i, canonPos r η ⟨(i.val + 1) % n, Nat.mod_lt _ (by omega)⟩},
+              .inl ⟨i, rfl⟩, by simp only [Finset.image_insert, Finset.image_singleton, f]; rfl⟩
+          · exact ⟨{canonPos r η i, canonPos r η (σ i)}, .inr ⟨i, rfl⟩,
+              by simp only [Finset.image_insert, Finset.image_singleton, f]⟩
+        · rintro ⟨e', (⟨i, rfl⟩ | ⟨i, rfl⟩), rfl⟩
+          · left; exact ⟨i, by simp only [Finset.image_insert, Finset.image_singleton, f]⟩
+          · right; exact ⟨i, by simp only [Finset.image_insert, Finset.image_singleton, f]⟩
       have hcov_eq : ExactCover (build (π, σ)) (2 * r + (if η then 3 else 0) + d) := by
-        let f := permVertex (r := r) (η := η) π
-        have hG_eq : build (π, σ) = (cycleMatchingGraph (canonPos r η) σ).image (Finset.image f) := by
-          ext e
-          simp only [build, cycleMatchingGraph, mem_union, mem_image, mem_univ, true_and,
-            cycleEdge, matchEdge, Equiv.trans_apply]
-          constructor
-          · rintro (⟨i, rfl⟩ | ⟨i, rfl⟩)
-            · exact ⟨{canonPos r η i, canonPos r η ⟨(i.val + 1) % n, Nat.mod_lt _ (by omega)⟩},
-                .inl ⟨i, rfl⟩, by simp only [Finset.image_insert, Finset.image_singleton, f]; rfl⟩
-            · exact ⟨{canonPos r η i, canonPos r η (σ i)}, .inr ⟨i, rfl⟩,
-                by simp only [Finset.image_insert, Finset.image_singleton, f]⟩
-          · rintro ⟨e', (⟨i, rfl⟩ | ⟨i, rfl⟩), rfl⟩
-            · left; exact ⟨i, by simp only [Finset.image_insert, Finset.image_singleton, f]⟩
-            · right; exact ⟨i, by simp only [Finset.image_insert, Finset.image_singleton, f]⟩
         have hcov_iff : ∀ C : Finset (Vertex r η),
             Cover (cycleMatchingGraph (canonPos r η) σ) C ↔ Cover (build (π, σ)) (C.image f) := by
           intro C
@@ -855,11 +880,17 @@ theorem familyY_card_lower {r : ℕ} {η : Bool} {d : ℕ} (hr : 4 ≤ r)
             (hcov_iff _).mpr (hCeq ▸ hCcov)
           have h1 := hσ.2.2 _ hcov'
           rwa [card_image_of_injective C f.symm.injective] at h1
-      exact mem_filter.mpr ⟨mem_univ _, hprops.1, hprops.2.1, hprops.2.2.1, hprops.2.2.2, hcov_eq⟩
-    have hfibre : ∀ G ∈ familyY r η d,
+      have hcan := cycleMatchingGraph_props (by omega : 3 ≤ n) (canonPos r η) σ
+        (canonPos_cycle_proper (by omega)) hσ.1
+      have hfixed : cycleMatchingGraph (canonPos r η) σ ∈ fixedCycleY r η d :=
+        mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _, hcan.1, hcan.2.1, hcan.2.2.1,
+          hcan.2.2.2, hσ.2⟩, fun i => mem_union_left _ (mem_image_of_mem _ (mem_univ i))⟩
+      exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _, hprops.1, hprops.2.1, hprops.2.2.1,
+        hprops.2.2.2, hcov_eq⟩, _, hfixed, f, hG_eq.symm⟩
+    have hfibre : ∀ G ∈ touredY r η d,
         #{p ∈ Perms ×ˢ M_set | build p = G} ≤ 3 * n * 2 ^ n := by
       intro G hG
-      obtain ⟨hG_gr, _, _, hG_cub, _⟩ := (mem_filter.mp hG).2
+      obtain ⟨hG_gr, _, _, hG_cub, _⟩ := (mem_filter.mp (mem_filter.mp hG).1).2
       have hcardV : Fintype.card (Vertex r η) = n := card_vertex r η
       let Ham := univ.filter fun c : Fin n ≃ Vertex r η =>
         ∀ i : Fin n, ({c i, c ⟨(i.val + 1) % n, Nat.mod_lt _ (by omega)⟩} : Finset (Vertex r η)) ∈ G
@@ -918,10 +949,10 @@ theorem familyY_card_lower {r : ℕ} {η : Bool} {d : ℕ} (hr : 4 ≤ r)
       simp [Perms, Fintype.card_perm, Fintype.card_fin]
     calc (r.factorial) ^ 4 * M_set.card
         = (Perms ×ˢ M_set).card := by rw [card_product, hPerms_card]
-      _ = ∑ G ∈ familyY r η d, #{p ∈ Perms ×ˢ M_set | build p = G} :=
+      _ = ∑ G ∈ touredY r η d, #{p ∈ Perms ×ˢ M_set | build p = G} :=
           card_eq_sum_card_fiberwise hbuild_mem
-      _ ≤ ∑ _G ∈ familyY r η d, 3 * n * 2 ^ n := sum_le_sum hfibre
-      _ = 3 * n * 2 ^ n * (familyY r η d).card := by rw [sum_const, smul_eq_mul, mul_comm]
+      _ ≤ ∑ _G ∈ touredY r η d, 3 * n * 2 ^ n := sum_le_sum hfibre
+      _ = 3 * n * 2 ^ n * (touredY r η d).card := by rw [sum_const, smul_eq_mul, mul_comm]
   -- Step 2: Construct `M_set` in the switching regime (`3 * t_raw + 30000 ≤ r`) or cutoff regime.
   let e := min (if η then 1 else 0) d
   let D₀ := d - e
@@ -1572,25 +1603,25 @@ theorem familyY_card_lower {r : ℕ} {η : Bool} {d : ℕ} (hr : 4 ≤ r)
           _ = 18 * (R + 1) * M_set.card * (R.factorial) ^ 2 := by ring
       exact Nat.le_of_mul_le_mul_right h1 hRf2
     have hY_nat : (r.factorial) ^ 4 * (t.factorial) ^ 2 * (R.factorial) ^ 2 ≤
-        18 * (R + 1) * (3 * n * 2 ^ n) * (familyY r η d).card := by
+        18 * (R + 1) * (3 * n * 2 ^ n) * (touredY r η d).card := by
       have hl := hlift M_set hM_props
       calc (r.factorial) ^ 4 * (t.factorial) ^ 2 * (R.factorial) ^ 2
           = (r.factorial) ^ 4 * ((t.factorial) ^ 2 * (R.factorial) ^ 2) := by ring
         _ ≤ (r.factorial) ^ 4 * (18 * (R + 1) * M_set.card) := Nat.mul_le_mul_left _ hM_card'
         _ = 18 * (R + 1) * ((r.factorial) ^ 4 * M_set.card) := by ring
-        _ ≤ 18 * (R + 1) * (3 * n * 2 ^ n * (familyY r η d).card) := Nat.mul_le_mul_left _ hl
-        _ = 18 * (R + 1) * (3 * n * 2 ^ n) * (familyY r η d).card := by ring
-    have hY_pos : 0 < (familyY r η d).card := by
+        _ ≤ 18 * (R + 1) * (3 * n * 2 ^ n * (touredY r η d).card) := Nat.mul_le_mul_left _ hl
+        _ = 18 * (R + 1) * (3 * n * 2 ^ n) * (touredY r η d).card := by ring
+    have hY_pos : 0 < (touredY r η d).card := by
       by_contra h0
-      have h0' : (familyY r η d).card = 0 := by omega
+      have h0' : (touredY r η d).card = 0 := by omega
       rw [h0', mul_zero] at hY_nat
       have : 0 < (r.factorial) ^ 4 * (t.factorial) ^ 2 * (R.factorial) ^ 2 := by positivity
       omega
     have hlog_nat : 4 * Real.log (r.factorial : ℝ) + 2 * Real.log (t.factorial : ℝ) +
         2 * Real.log (R.factorial : ℝ) ≤
         Real.log (18 * (R + 1 : ℝ) * (3 * (n : ℝ) * (2 : ℝ) ^ n)) +
-        Real.log ((familyY r η d).card : ℝ) := by
-      generalize hYc : (familyY r η d).card = Yc at hY_nat hY_pos ⊢
+        Real.log ((touredY r η d).card : ℝ) := by
+      generalize hYc : (touredY r η d).card = Yc at hY_nat hY_pos ⊢
       have hreal : ((r.factorial : ℝ) ^ 4 * (t.factorial : ℝ) ^ 2 * (R.factorial : ℝ) ^ 2) ≤
           (18 * (R + 1 : ℝ) * (3 * (n : ℝ) * (2 : ℝ) ^ n)) * (Yc : ℝ) := by
         exact_mod_cast hY_nat
@@ -1672,7 +1703,7 @@ theorem familyY_card_lower {r : ℕ} {η : Bool} {d : ℕ} (hr : 4 ≤ r)
         linarith
       have hlog2_mul : (n : ℝ) * Real.log 2 ≤ n := mul_le_of_le_one_right hnpos.le hlog2
       linarith [h2, hlog54', h2logn, hlog2_mul, hn16]
-    have hlog_final : B_bound n d * Real.log n - 30 * (n : ℝ) ≤ Real.log ((familyY r η d).card : ℝ) := by
+    have hlog_final : B_bound n d * Real.log n - 30 * (n : ℝ) ≤ Real.log ((touredY r η d).card : ℝ) := by
       have hlogn_le_n : Real.log n ≤ n := by linarith [Real.log_le_sub_one_of_pos hnpos]
       have hsum_fac : (4 * r + 2 * t + 2 * R : ℝ) * Real.log n - 8 * (n : ℝ) ≤
           4 * Real.log (r.factorial : ℝ) + 2 * Real.log (t.factorial : ℝ) +
@@ -2380,20 +2411,20 @@ theorem familyY_card_lower {r : ℕ} {η : Bool} {d : ℕ} (hr : 4 ≤ r)
     have hM_card : M_set.card = (t'.factorial) ^ 2 := by
       rw [card_image_of_injective _ hmkM_inj, card_univ, Fintype.card_prod,
         Fintype.card_perm, Fintype.card_fin, sq]
-    have hY_nat : (r.factorial) ^ 4 * (t'.factorial) ^ 2 ≤ 3 * n * 2 ^ n * (familyY r η d).card := by
+    have hY_nat : (r.factorial) ^ 4 * (t'.factorial) ^ 2 ≤ 3 * n * 2 ^ n * (touredY r η d).card := by
       rw [← hM_card]
       exact hlift M_set fun M hM => by
         rcases mem_image.mp hM with ⟨⟨σ₁, σ₂⟩, _, rfl⟩
         exact hmkM_props σ₁ σ₂
-    have hY_pos : 0 < (familyY r η d).card := by
+    have hY_pos : 0 < (touredY r η d).card := by
       by_contra h0
-      have h0' : (familyY r η d).card = 0 := by omega
+      have h0' : (touredY r η d).card = 0 := by omega
       rw [h0', mul_zero] at hY_nat
       have : 0 < (r.factorial) ^ 4 * (t'.factorial) ^ 2 := by positivity
       omega
     have hlog_nat : 4 * Real.log (r.factorial : ℝ) + 2 * Real.log (t'.factorial : ℝ) ≤
-        Real.log (3 * (n : ℝ) * (2 : ℝ) ^ n) + Real.log ((familyY r η d).card : ℝ) := by
-      generalize hYc : (familyY r η d).card = Yc at hY_nat hY_pos ⊢
+        Real.log (3 * (n : ℝ) * (2 : ℝ) ^ n) + Real.log ((touredY r η d).card : ℝ) := by
+      generalize hYc : (touredY r η d).card = Yc at hY_nat hY_pos ⊢
       have hreal : ((r.factorial : ℝ) ^ 4 * (t'.factorial : ℝ) ^ 2) ≤
           (3 * (n : ℝ) * (2 : ℝ) ^ n) * (Yc : ℝ) := by exact_mod_cast hY_nat
       have h1 := Real.log_le_log (by positivity) hreal
@@ -2446,9 +2477,9 @@ theorem familyY_card_lower {r : ℕ} {η : Bool} {d : ℕ} (hr : 4 ≤ r)
       have h1 := Real.log_le_log hnpos hpow
       rwa [Real.log_pow] at h1
     have hlog_tight : (B_bound n d - 80000) * (Real.log n / Real.log 2) - 18 * (n : ℝ) ≤
-        Real.log ((familyY r η d).card : ℝ) / Real.log 2 := by
+        Real.log ((touredY r η d).card : ℝ) / Real.log 2 := by
       have h1 : (B_bound n d - 80000) * Real.log n - 9 * (n : ℝ) ≤
-          Real.log ((familyY r η d).card : ℝ) := by
+          Real.log ((touredY r η d).card : ℝ) := by
         have hsum_fac : (4 * r + 2 * t' : ℝ) * Real.log n - 6 * (n : ℝ) ≤
             4 * Real.log (r.factorial : ℝ) + 2 * Real.log (t'.factorial : ℝ) := by linarith
         have hB_mul : (B_bound n d - 80000) * Real.log n ≤ (4 * r + 2 * t' : ℝ) * Real.log n :=
@@ -2460,6 +2491,46 @@ theorem familyY_card_lower {r : ℕ} {η : Bool} {d : ℕ} (hr : 4 ≤ r)
         rw [div_le_iff₀ hlog2_pos]; nlinarith
       linarith
     nlinarith
+
+/-- Lower bound on `|familyY r η d|`: for `r ≥ 4` and `d < (4*r + if η then 6 else 0)/6`,
+`log₂ |familyY| ≥ B(n, d) * log₂ n - 80050 * n`. -/
+theorem familyY_card_lower {r : ℕ} {η : Bool} {d : ℕ} (hr : 4 ≤ r)
+    (hd : d < (4 * r + if η then 6 else 0) / 6) :
+    let n := 4 * r + if η then 6 else 0
+    B_bound n d * Real.logb 2 n - 80050 * (n : ℝ) ≤ Real.logb 2 ((familyY r η d).card : ℝ) := by
+  have h := touredY_card_lower hr hd
+  exact h.trans (Real.logb_le_logb_of_le (by norm_num)
+    (Nat.cast_pos.mpr (touredY_pos hr hd)) (Nat.cast_le.mpr (card_le_card (filter_subset _ _))))
+
+/-- A collection of representatives loses at most `log₂(n!) ≤ n log₂ n`. -/
+private theorem representatives_card_lower {r d : ℕ} {η : Bool} (hr : 4 ≤ r)
+    (hd : d < (4 * r + if η then 6 else 0) / 6)
+    (Y : Finset (Finset (Finset (Vertex r η))))
+    (rep : Represents Y (touredY r η d)) :
+    let n := 4 * r + if η then 6 else 0
+    0 < Y.card ∧ (B_bound n d - n) * Real.logb 2 n - 80050 * (n : ℝ) ≤ Real.logb 2 Y.card := by
+  intro n
+  let relabel := fun z : Finset (Finset (Vertex r η)) × Equiv.Perm (Vertex r η) =>
+    z.1.image (Finset.image z.2)
+  have sub : touredY r η d ⊆ (Y ×ˢ univ).image relabel := by
+    intro G hG
+    obtain ⟨H, hH, e, he⟩ := rep G hG
+    exact mem_image.mpr ⟨(H, e), mem_product.mpr ⟨hH, mem_univ _⟩, he⟩
+  have hcard := (card_le_card sub).trans card_image_le
+  rw [card_product, card_univ, Fintype.card_perm, card_vertex] at hcard
+  have hn : 0 < n := by dsimp [n]; omega
+  have ht := touredY_pos hr hd
+  have hY : 0 < Y.card := Nat.pos_of_ne_zero fun h => by rw [h, zero_mul] at hcard; omega
+  refine ⟨hY, ?_⟩
+  have hbound : (↑(touredY r η d).card : ℝ) ≤ (Y.card : ℝ) * (n : ℝ) ^ n := by
+    exact_mod_cast hcard.trans (Nat.mul_le_mul_left _ (Nat.factorial_le_pow n))
+  have hlog := Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) (Nat.cast_pos.mpr ht) hbound
+  have hy0 : (Y.card : ℝ) ≠ 0 := (Nat.cast_pos.mpr hY).ne'
+  have hn0 : (n : ℝ) ^ n ≠ 0 := pow_ne_zero _ (Nat.cast_pos.mpr hn).ne'
+  rw [Real.logb_mul hy0 hn0, Real.logb_pow] at hlog
+  have hlow : B_bound n d * Real.logb 2 n - 80050 * (n : ℝ) ≤
+      Real.logb 2 (touredY r η d).card := touredY_card_lower hr hd
+  linarith
 
 /-! ### 3.7 Single-Output Counting Bound and Lower Tail for `F_G` and `F_G^*` -/
 
@@ -2572,24 +2643,23 @@ theorem counting_single_log_le {D : Type} [Fintype D] (A : Finset (Table D))
     rw [div_le_iff₀ hlog2_pos]; nlinarith
   linarith
 
-/-- Lower tail for `F_G` and `F_G^*` on `familyY r η d`:
-at threshold `s ≤ B(n, d) - 80082 * n / log₂ n`, the fraction of graphs in `familyY r η d`
-for which either `edgeOr (label cell) G` or `maskedEdgeOr (label cell) G` has circuit size `≤ s`
-is at most `2 ^ (-n)`. -/
-theorem adjacent_lower_tail {r : ℕ} {η : Bool} {m d : ℕ}
-    (hr : 4 ≤ r) (hd : d < (4 * r + if η then 6 else 0) / 6)
+/-- Common two-encoding estimate for a subfamily with a logarithmic count. -/
+private theorem subfamily_tail {r : ℕ} {η : Bool} {m d : ℕ}
+    (hr : 4 ≤ r) (Y : Finset (Finset (Finset (Vertex r η)))) (sub : Y ⊆ familyY r η d)
+    (hY_pos : 0 < Y.card) (B : ℝ)
+    (hB_le : B ≤ (3 * ((4 * r + if η then 6 else 0 : ℕ) : ℝ)) / 2)
+    (hY_low : B * Real.logb 2 (4 * r + if η then 6 else 0 : ℕ) -
+      80050 * ((4 * r + if η then 6 else 0 : ℕ) : ℝ) ≤ Real.logb 2 Y.card)
     (hm_fit : 2 * Fintype.card (GridBit m) + 1 + 2 * (4 * r + if η then 6 else 0) ≤
       4 * (4 * r + if η then 6 else 0))
     (cell : Vertex r η → Grid m) (hcell : ValidCells cell)
-    (s : ℕ) (hs_le : (s : ℝ) ≤ B_bound (4 * r + if η then 6 else 0) d -
+    (s : ℕ) (hs_le : (s : ℝ) ≤ B -
       80082 * ((4 * r + if η then 6 else 0 : ℕ) : ℝ) /
         Real.logb 2 ((4 * r + if η then 6 else 0 : ℕ) : ℝ)) :
-    let Y := familyY r η d
     let Bad := Y.filter fun G =>
       Fits {edgeOr (label cell) G} s ∨ Fits {maskedEdgeOr (label cell) G} s
     (Bad.card : ℝ) ≤ (Y.card : ℝ) * (2 : ℝ) ^ (-((4 * r + if η then 6 else 0 : ℕ) : ℤ)) := by
   let n := 4 * r + if η then 6 else 0
-  let Y := familyY r η d
   let Bad1 := Y.filter fun G => Fits {edgeOr (label cell) G} s
   let Bad2 := Y.filter fun G => Fits {maskedEdgeOr (label cell) G} s
   let Bad := Y.filter fun G =>
@@ -2601,14 +2671,12 @@ theorem adjacent_lower_tail {r : ℕ} {η : Bool} {m d : ℕ}
   have hBad_card : Bad.card ≤ Bad1.card + Bad2.card :=
     (card_le_card hBad_sub).trans (card_union_le Bad1 Bad2)
   have hn16 : 16 ≤ n := by cases η <;> simp [n] <;> omega
+  change B ≤ (3 * (n : ℝ)) / 2 at hB_le
+  change B * Real.logb 2 n - 80050 * (n : ℝ) ≤ Real.logb 2 Y.card at hY_low
   have hlogb_pos : 0 < Real.logb 2 n :=
     Real.logb_pos (by norm_num) (by exact_mod_cast (by omega : 1 < n))
-  have hs_le' : (s : ℝ) ≤ B_bound n d - 80082 * (n : ℝ) / Real.logb 2 n := hs_le
+  have hs_le' : (s : ℝ) ≤ B - 80082 * (n : ℝ) / Real.logb 2 n := hs_le
   have hs_2n : s ≤ 2 * n := by
-    have hB_le : B_bound n d ≤ (3 * (n : ℝ)) / 2 := by
-      unfold B_bound
-      have : (0 : ℝ) ≤ max 0 ((d : ℝ) - (n : ℝ) / 25) := le_max_left _ _
-      linarith
     have hnonneg : (0 : ℝ) ≤ 80082 * (n : ℝ) / Real.logb 2 n := by positivity
     have hs_real : (s : ℝ) ≤ 2 * (n : ℝ) := by linarith
     exact_mod_cast hs_real
@@ -2619,8 +2687,8 @@ theorem adjacent_lower_tail {r : ℕ} {η : Bool} {m d : ℕ}
     · let A1 : Finset (Table (GridBit m)) := Bad1.image (edgeOr (label cell))
       have hA1_card : A1.card = Bad1.card := by
         refine card_image_of_injOn fun G₁ hG₁ G₂ hG₂ heq => ?_
-        have h1 := (mem_filter.mp (mem_filter.mp hG₁).1).2
-        have h2 := (mem_filter.mp (mem_filter.mp hG₂).1).2
+        have h1 := (mem_filter.mp (sub (mem_filter.mp hG₁).1)).2
+        have h2 := (mem_filter.mp (sub (mem_filter.mp hG₂).1)).2
         exact edgeOr_injective hsep h1.1 h1.2.2.1 h2.1 h2.2.2.1 heq
       have hA1_pos : 0 < A1.card := by rw [hA1_card]; exact Nat.pos_of_ne_zero hpos
       have hD1 : Fintype.card (GridBit m) + 1 + s ≤ 4 * n := by omega
@@ -2638,8 +2706,8 @@ theorem adjacent_lower_tail {r : ℕ} {η : Bool} {m d : ℕ}
     · let A2 : Finset (Table (GridBit m ⊕ GridBit m)) := Bad2.image (maskedEdgeOr (label cell))
       have hA2_card : A2.card = Bad2.card := by
         refine card_image_of_injOn fun G₁ hG₁ G₂ hG₂ heq => ?_
-        have h1 := (mem_filter.mp (mem_filter.mp hG₁).1).2
-        have h2 := (mem_filter.mp (mem_filter.mp hG₂).1).2
+        have h1 := (mem_filter.mp (sub (mem_filter.mp hG₁).1)).2
+        have h2 := (mem_filter.mp (sub (mem_filter.mp hG₂).1)).2
         exact maskedEdgeOr_injective hsep h1.1 h1.2.2.1 h2.1 h2.2.2.1 heq
       have hA2_pos : 0 < A2.card := by rw [hA2_card]; exact Nat.pos_of_ne_zero hpos
       have hD2 : Fintype.card (GridBit m ⊕ GridBit m) + 1 + s ≤ 4 * n := by
@@ -2652,21 +2720,15 @@ theorem adjacent_lower_tail {r : ℕ} {η : Bool} {m d : ℕ}
             (Real.rpow_logb (by norm_num) (by norm_num) (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hpos))).symm
         _ ≤ (2 : ℝ) ^ ((s : ℝ) * Real.logb 2 n + 30 * (n : ℝ)) :=
             Real.rpow_le_rpow_of_exponent_le (by norm_num) hlog
-  have hY_low := familyY_card_lower hr hd
-  have hY_pos : 0 < Y.card := by
-    have hprops := exactGraph_props hr (by omega : d ≤ n / 6)
-    have hcov := exactGraph_cover hr (by omega : d ≤ n / 6)
-    exact card_pos.mpr ⟨exactGraph hr (by omega : d ≤ n / 6),
-      mem_filter.mpr ⟨mem_univ _, hprops.1, hprops.2.1, hprops.2.2.1, hprops.2.2.2, hcov⟩⟩
-  have hY_rpow : (2 : ℝ) ^ (B_bound n d * Real.logb 2 n - 80050 * (n : ℝ)) ≤ (Y.card : ℝ) := by
-    calc (2 : ℝ) ^ (B_bound n d * Real.logb 2 n - 80050 * (n : ℝ))
+  have hY_rpow : (2 : ℝ) ^ (B * Real.logb 2 n - 80050 * (n : ℝ)) ≤ (Y.card : ℝ) := by
+    calc (2 : ℝ) ^ (B * Real.logb 2 n - 80050 * (n : ℝ))
         ≤ (2 : ℝ) ^ (Real.logb 2 (Y.card : ℝ)) :=
           Real.rpow_le_rpow_of_exponent_le (by norm_num) hY_low
       _ = (Y.card : ℝ) := Real.rpow_logb (by norm_num) (by norm_num) (Nat.cast_pos.mpr hY_pos)
   have hexp_le : (s : ℝ) * Real.logb 2 n + 30 * (n : ℝ) + 1 ≤
-      (B_bound n d * Real.logb 2 n - 80050 * (n : ℝ)) - (n : ℝ) := by
+      (B * Real.logb 2 n - 80050 * (n : ℝ)) - (n : ℝ) := by
     have hmul : (s : ℝ) * Real.logb 2 n ≤
-        (B_bound n d - 80082 * (n : ℝ) / Real.logb 2 n) * Real.logb 2 n :=
+        (B - 80082 * (n : ℝ) / Real.logb 2 n) * Real.logb 2 n :=
       mul_le_mul_of_nonneg_right hs_le' hlogb_pos.le
     rw [sub_mul, div_mul_cancel₀ _ hlogb_pos.ne'] at hmul
     have hn16' : (16 : ℝ) ≤ n := by exact_mod_cast hn16
@@ -2677,12 +2739,65 @@ theorem adjacent_lower_tail {r : ℕ} {η : Bool} {m d : ℕ}
     _ = (2 : ℝ) ^ ((s : ℝ) * Real.logb 2 n + 30 * (n : ℝ) + 1) := by
         rw [Real.rpow_add (by norm_num) ((s : ℝ) * Real.logb 2 n + 30 * (n : ℝ)) 1,
           Real.rpow_one]; ring
-    _ ≤ (2 : ℝ) ^ ((B_bound n d * Real.logb 2 n - 80050 * (n : ℝ)) - (n : ℝ)) :=
+    _ ≤ (2 : ℝ) ^ ((B * Real.logb 2 n - 80050 * (n : ℝ)) - (n : ℝ)) :=
         Real.rpow_le_rpow_of_exponent_le (by norm_num) hexp_le
-    _ = (2 : ℝ) ^ (B_bound n d * Real.logb 2 n - 80050 * (n : ℝ)) * (2 : ℝ) ^ (-(n : ℤ)) := by
+    _ = (2 : ℝ) ^ (B * Real.logb 2 n - 80050 * (n : ℝ)) * (2 : ℝ) ^ (-(n : ℤ)) := by
         rw [sub_eq_add_neg, Real.rpow_add (by norm_num), Real.rpow_neg (by norm_num),
           zpow_neg, zpow_natCast, Real.rpow_natCast]
     _ ≤ (Y.card : ℝ) * (2 : ℝ) ^ (-(n : ℤ)) := by gcongr
+
+/-- Lower tail for `F_G` and `F_G^*` on `familyY r η d`:
+at threshold `s ≤ B(n, d) - 80082 * n / log₂ n`, the fraction of graphs in `familyY r η d`
+for which either `edgeOr (label cell) G` or `maskedEdgeOr (label cell) G` has circuit size `≤ s`
+is at most `2 ^ (-n)`. -/
+theorem adjacent_lower_tail {r : ℕ} {η : Bool} {m d : ℕ}
+    (hr : 4 ≤ r) (hd : d < (4 * r + if η then 6 else 0) / 6)
+    (hm_fit : 2 * Fintype.card (GridBit m) + 1 + 2 * (4 * r + if η then 6 else 0) ≤
+      4 * (4 * r + if η then 6 else 0))
+    (cell : Vertex r η → Grid m) (hcell : ValidCells cell)
+    (s : ℕ) (hs_le : (s : ℝ) ≤ B_bound (4 * r + if η then 6 else 0) d -
+      80082 * ((4 * r + if η then 6 else 0 : ℕ) : ℝ) /
+        Real.logb 2 ((4 * r + if η then 6 else 0 : ℕ) : ℝ)) :
+    let Y := familyY r η d
+    let Bad := Y.filter fun G =>
+      Fits {edgeOr (label cell) G} s ∨ Fits {maskedEdgeOr (label cell) G} s
+    (Bad.card : ℝ) ≤ (Y.card : ℝ) * (2 : ℝ) ^ (-((4 * r + if η then 6 else 0 : ℕ) : ℤ)) := by
+  have sub : touredY r η d ⊆ familyY r η d := filter_subset _ _
+  have hpos := (touredY_pos hr hd).trans_le (card_le_card sub)
+  refine subfamily_tail (d := d) hr (familyY r η d) (fun _ h => h) hpos _ ?_ (familyY_card_lower hr hd)
+    hm_fit cell hcell s hs_le
+  unfold B_bound
+  exact sub_le_self _ (by positivity)
+
+/-- Both the canonical cycle and any set meeting every isomorphism class
+retain the two-encoding tail with coefficient `B(n,d) - n`. -/
+theorem adjacent_variant_tail {r : ℕ} {η : Bool} {m d : ℕ}
+    (hr : 4 ≤ r) (hd : d < (4 * r + if η then 6 else 0) / 6)
+    (hm_fit : 2 * Fintype.card (GridBit m) + 1 + 2 * (4 * r + if η then 6 else 0) ≤
+      4 * (4 * r + if η then 6 else 0))
+    (cell : Vertex r η → Grid m) (hcell : ValidCells cell)
+    (s : ℕ) (hs : (s : ℝ) ≤ B_bound (4 * r + if η then 6 else 0) d -
+      ((4 * r + if η then 6 else 0 : ℕ) : ℝ) -
+      80082 * ((4 * r + if η then 6 else 0 : ℕ) : ℝ) /
+        Real.logb 2 ((4 * r + if η then 6 else 0 : ℕ) : ℝ)) :
+    let n := 4 * r + if η then 6 else 0
+    let good := fun Y : Finset (Finset (Finset (Vertex r η))) =>
+      0 < Y.card ∧ (B_bound n d - n) * Real.logb 2 n - 80050 * (n : ℝ) ≤ Real.logb 2 Y.card ∧
+      (↑(Y.filter fun G => Fits {edgeOr (label cell) G} s ∨
+        Fits {maskedEdgeOr (label cell) G} s).card : ℝ) ≤ (Y.card : ℝ) * (2 : ℝ) ^ (-(n : ℤ))
+    good (fixedCycleY r η d) ∧
+      ∀ Y ⊆ familyY r η d, Represents Y (familyY r η d) → good Y := by
+  intro n good
+  have transfer (Y : Finset (Finset (Finset (Vertex r η)))) (sub : Y ⊆ familyY r η d)
+      (rep : Represents Y (touredY r η d)) : good Y := by
+    obtain ⟨pos, low⟩ := representatives_card_lower hr hd Y rep
+    refine ⟨pos, low, subfamily_tail hr Y sub pos (B_bound n d - n) ?_ low hm_fit cell hcell s hs⟩
+    exact (sub_le_self _ (Nat.cast_nonneg n)).trans (by unfold B_bound; exact sub_le_self _ (by positivity))
+  exact ⟨transfer _ (filter_subset _ _) (fun _ h => (mem_filter.mp h).2),
+    fun Y sub rep => transfer Y sub (fun G h => rep G (mem_filter.mp h).1)⟩
+
+#check adjacent_variant_tail
+#print axioms adjacent_variant_tail
 
 end
 end Multi.AdjacentReversal
