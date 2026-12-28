@@ -34,6 +34,7 @@ roots = [
   "CopyListing", "CopyUniform", "PrismWriterUniform",
   "BatchMasks", "TableAssembly", "BinaryTable", "LookupBudget", "PermuteSelector",
   "LookupGeneralWidth", "LookupAtLength",
+  "LadderRounding",
   "IntervalTable", "MonotoneLookup", "ReferenceSelector", "TypicalOrder", "ReferenceLists",
   "MachineLang", "Steps", "MaskProg", "LabelProg", "AuxProg", "GraphProg",
   "VerifyProg", "OrderedProg", "Enumerate", "EdgeProg", "OutputProg", "Execution",
