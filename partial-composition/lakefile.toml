@@ -50,6 +50,7 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "RankPairs", "RankOrder", "RankParity", "RankBucket", "RankMatrix", "RankCompact",
   "AffineFields", "AffinePack", "AffinePrivacy", "AffineRecord", "AffineThreshold",
   "BitRow", "BitLayout", "BitExpansion", "PrefixRank", "PrefixStore", "PrefixSound",
+  "PrefixBorrow",
   "PrefixCard", "PrefixReader", "PrefixBucket", "SweepCharacter", "SweepIndex", "IndexedBitTime",
   "SweepTie", "SweepMoment", "SweepRun", "SweepColumns", "PrefixGenerate",
   "SystemOrder", "SystemHigh", "SystemBank", "SystemInverse", "SystemSweep", "SystemGenerate",
