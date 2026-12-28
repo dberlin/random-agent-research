@@ -41,6 +41,7 @@ roots = [
   "ApexSection", "ApexSectionAll", "ApexSectionArea",
   "ApexSectionInterval", "ApexSectionReduction", "ApexSectionRegular",
   "ApexSectionSlice",
+  "ApexUpper", "ApexUpperAngle",
   "PachRadial", "PachRayTransport", "PachFinite", "PachCapBasic",
   "PachCapMin", "PachCapTensor", "PachCapHull", "PachCapRows",
   "PachCapScale", "PachCapRadius", "PachCap", "PachCapPayment",
