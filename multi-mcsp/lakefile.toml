@@ -29,6 +29,7 @@ roots = [
   "PrismModel", "PrismRecover", "PrismCover", "PrismDegree", "PrismConnect",
   "PrismMarks", "PrismPrice", "PrismFamilies", "PrismReversal", "PrismWriter",
   "PrismWriterSelector", "PrismWriterSelectorFamilies",
+  "PrismWriterDictionaryAffine", "PrismWriterDictionaryOrder", "PrismWriterDictionary",
   "BatchMasks", "TableAssembly", "BinaryTable", "LookupBudget", "PermuteSelector",
   "IntervalTable", "MonotoneLookup", "ReferenceSelector", "TypicalOrder", "ReferenceLists",
   "MachineLang", "Steps", "MaskProg", "LabelProg", "AuxProg", "GraphProg",
