@@ -1,4 +1,9 @@
-import Parity
+module
+
+public import Parity
+import Mathlib.Algebra.BigOperators.Field
+
+@[expose] public section
 
 /-! Relative to one true leaf, the two possible replies give opposite signed
 changes to the same quantity. The next round can choose a different path. -/

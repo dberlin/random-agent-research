@@ -1,6 +1,10 @@
-import SignChoice
-import Mathlib.Data.Nat.Choose.Bounds
-import Mathlib.Analysis.Complex.ExponentialBounds
+module
+
+public import SignChoice
+public import Mathlib.Data.Nat.Choose.Bounds
+public import Mathlib.Analysis.Complex.ExponentialBounds
+
+@[expose] public section
 
 namespace LeakyCovers.Promise
 open Finset

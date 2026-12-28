@@ -1,4 +1,8 @@
-import Parameters
+module
+
+public import Parameters
+
+@[expose] public section
 
 /-! Restrictions are functions on the original cube with their pinned coordinates
 silently overwritten. History is the list of whole certificates charged so far;

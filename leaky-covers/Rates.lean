@@ -1,6 +1,10 @@
-import Parameters
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.Complex.ExponentialBounds
+module
+
+public import Parameters
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.Complex.ExponentialBounds
+
+@[expose] public section
 
 /-! The numerical conclusions of Theorems 1 and 3, including zero leakage. -/
 namespace LeakyCovers

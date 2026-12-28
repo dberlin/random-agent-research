@@ -1,4 +1,8 @@
-import Parameters
+module
+
+public import Parameters
+
+@[expose] public section
 
 /-! A sensitive edge charges two orientations of each ordered pair of conflicting
 occurrences. Distinct coordinates cannot charge the same pair. -/

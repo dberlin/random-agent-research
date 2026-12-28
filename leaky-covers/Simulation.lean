@@ -1,4 +1,8 @@
-import Contraction
+module
+
+public import Contraction
+
+@[expose] public section
 
 /-! The same finite law works simultaneously on every input. Each round uses
 fresh uniform coefficients and reuses the remaining tape in the two subtrees. -/

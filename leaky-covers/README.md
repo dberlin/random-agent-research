@@ -19,6 +19,8 @@ The proof charges the cost of conflicting with a certificate rather than its len
 - `Promise.majority_obstruction` in `Expansion.lean` proves Theorem 5 for every `n ≥ 1`. On the full image of `16n` majorities of fifteen literals, total weight `8/3` and leakage `1/3` coexist with at least `2^(k+1)` reached leaves and more than `k = ⌊n/2^26⌋` distinct queries on every path reached. Trees see outputs only; a raw-input tree can read the header directly.
 - `MajorityImage.lean` uses eight matched addresses per gate to realize every prescription through `k` coordinates with either header. `SignChoice.lean` chooses signs simultaneously for all raw inputs. `Promise.lean` counts distinct questions and reached leaves even with repeated queries, and supplies the literal votes.
 
+- For growing-degree erasure, [`ErasureActivation.eventual_activation`](ErasureActivationCost.lean) adds parameter construction, low-bit-first [index generation](ErasureActivation.lean), [row filtering](ErasureActivationFilter.lean) and [site activation](ErasureActivationTree.lean) to the address cost. Including 23 gates per activated request, the charge remains at most `2^(w+12*l)` and `2^(removed C a l / 8)`, with the squared-cost saving for every `N ≥ 2^l`. This is not the full bit runtime: sequencing, modulus-search list generation, data movement, retained-view reads, replay and scoring remain separate.
+
 ## Checks
 
 Run `python -I Check.py` for finite controls, `lake build` for the Lean proofs and `Axioms.lean` dependency report, and `typst compile Paper.typ` for the paper. The controls do not certify asymptotic bounds.

@@ -1,4 +1,8 @@
-import MajorityImage
+module
+
+public import MajorityImage
+
+@[expose] public section
 
 namespace LeakyCovers.Promise
 open Finset

@@ -1,5 +1,9 @@
-import Promise
-import Mathlib.Combinatorics.Hall.Finite
+module
+
+public import Promise
+public import Mathlib.Combinatorics.Hall.Finite
+
+@[expose] public section
 
 namespace LeakyCovers.Promise
 open Finset

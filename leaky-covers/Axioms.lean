@@ -1,5 +1,7 @@
-import Simulation
-import Expansion
+module
+
+public import Simulation
+public import Expansion
 
 #check LeakyCovers.Promise.majority_obstruction
 #print axioms LeakyCovers.Promise.majority_obstruction

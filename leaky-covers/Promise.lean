@@ -1,4 +1,8 @@
-import Basic
+module
+
+public import Basic
+
+@[expose] public section
 
 namespace LeakyCovers.Promise
 open Finset

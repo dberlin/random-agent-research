@@ -1,6 +1,10 @@
-import Relevance
-import History
-import Rates
+module
+
+public import Relevance
+public import History
+public import Rates
+
+@[expose] public section
 
 /-! Binary assembly of a bit decision tree. A certificate operation charges the
 whole certificate before querying one free bit. No mismatch is needed for the
@@ -295,7 +299,7 @@ theorem expectedSearchWithFailures {Ω : Type*} [Fintype G] (R : Input I → G �
     ∃ t : Tree I G, (∀ x, t.run x = f x ∧ R x (t.run x)) ∧
       Real.logb 2 t.leaves ≤ 4655 * (Real.logb 2 (2+3/2*s))^3 ∧
       4655 * (Real.logb 2 (2+3/2*s))^3 ≤ 37240 * (Real.logb 2 (2+s))^3 := by
-  letI : Nonempty G := ⟨f (fun _ => false)⟩
+  let : Nonempty G := ⟨f (fun _ => false)⟩
   let g := Function.invFun encode
   have left : Function.LeftInverse g encode := Function.leftInverse_invFun encode.injective
   refine expectedSearch R valid (fun ω => (tree ω).relabel g) p hp law

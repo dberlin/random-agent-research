@@ -1,5 +1,9 @@
-import Subtree
-import Mathlib.Data.ZMod.Basic
+module
+
+public import Subtree
+public import Mathlib.Data.ZMod.Basic
+
+@[expose] public section
 
 /-! Five independent linear tests of a path, and their two-party implementation.
 Each round has one five-bit query batch and branches on a public comparison. -/

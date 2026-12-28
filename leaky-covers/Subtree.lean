@@ -1,4 +1,8 @@
-import Assembly
+module
+
+public import Assembly
+
+@[expose] public section
 
 /-! Disjoint leaf names, including unreachable leaves.  The tested path may even
 contain opposite literals; the parity check treats them as separate positions. -/
