@@ -79,5 +79,7 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "SequentialCountdown", "SequentialSweepOrder", "SequentialSweep", "SequentialSweepUpdate",
   "SequentialChoice", "SequentialChoiceRound", "SequentialChoiceLoop",
   "SequentialChoiceInit", "SequentialChoiceInitLoop",
+  "SequentialChoiceParamsLog", "SequentialChoiceParamsPower", "SequentialChoiceParams",
+  "SequentialChoiceParamsSweep",
   "SingletonMarkov", "PackingCoordinate", "PackingCopies", "PackingExperiment", "PackingSupport", "PackingOptimum"]
 leanOptions = { warningAsError = true }
