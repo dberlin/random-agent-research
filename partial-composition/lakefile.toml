@@ -82,5 +82,9 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "SequentialChoiceParamsLog", "SequentialChoiceParamsPower", "SequentialChoiceParams",
   "SequentialChoiceParamsSweep",
   "SequentialChoiceDirectoryPass", "SequentialChoiceDirectory", "SequentialChoiceDirectoryBinary",
+  "SequentialChoiceReadScan", "SequentialChoiceRead", "SequentialChoiceReadKids",
+  "SequentialChoiceReadFields", "SequentialChoiceReadBatch", "SequentialChoiceReadLayer",
+  "SequentialChoiceReadStack", "SequentialChoiceReadOutput", "SequentialChoiceReadCost",
+  "SequentialChoiceReadTemplates", "SequentialChoiceReadBinary",
   "SingletonMarkov", "PackingCoordinate", "PackingCopies", "PackingExperiment", "PackingSupport", "PackingOptimum"]
 leanOptions = { warningAsError = true }
