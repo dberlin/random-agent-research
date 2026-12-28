@@ -54,6 +54,7 @@ roots = [
   "PachLossJoint", "PachLossSingleton", "PachLossMinor",
   "PachLossMinorFrames",
   "PachHaarAvoid", "PachHaarTransversal",
+  "PachHaarMoments",
   "PachRadial", "PachRayTransport", "PachFinite", "PachCapBasic",
   "PachCapMin", "PachCapTensor", "PachCapHull", "PachCapRows",
   "PachCapScale", "PachCapRadius", "PachCap", "PachCapPayment",
