@@ -12,7 +12,7 @@ name = "PolynomialConcentration"
 roots = ["AllJump", "AllJumpBlocks", "AllJumpExpansion", "AllJumpIntegral",
          "AllJumpPairs", "AllJumpRetention", "AllJumpSample", "AllJumpSets",
          "AllJumpTail", "AllJumpTransfer", "AllJumpTrigger", "Confidence",
-         "ConfidenceMoment", "ConfidenceScore", "JointSharp", "JointSharpBand",
+         "ConfidenceMoment", "ConfidenceScore", "CorrelatedMask", "JointSharp", "JointSharpBand",
          "JointSharpBinomial", "JointSharpMovement", "JointSharpRadial", "JointSharpSingleton",
          "JointSharpSlice", "JointSharpWeight", "JumpCharge", "JumpModal",
          "LayerAtom", "LayerAtomScale", "LayerBins", "LayerEscape",

@@ -2,6 +2,7 @@ module
 
 public import AllJump
 public import Confidence
+public import CorrelatedMask
 public import JointSharp
 public import LayerOptimal
 public import MoveAll
@@ -74,6 +75,24 @@ public import MoveAll
 #print axioms Move.iid_fraction
 #check Move.iid_modal
 #print axioms Move.iid_modal
+#check CorrelatedMask.degree
+#print axioms CorrelatedMask.degree
+#check CorrelatedMask.mask
+#print axioms CorrelatedMask.mask
+#check CorrelatedMask.marginal
+#print axioms CorrelatedMask.marginal
+#check CorrelatedMask.joint_exterior
+#print axioms CorrelatedMask.joint_exterior
+#check CorrelatedMask.exterior_lower
+#print axioms CorrelatedMask.exterior_lower
+#check CorrelatedMask.fraction
+#print axioms CorrelatedMask.fraction
+#check CorrelatedMask.fraction_half
+#print axioms CorrelatedMask.fraction_half
+#check CorrelatedMask.modal_one
+#print axioms CorrelatedMask.modal_one
+#check CorrelatedMask.necessary_factor
+#print axioms CorrelatedMask.necessary_factor
 #print axioms Move.constant
 #print axioms Move.uniform_tail
 #print axioms Move.uniform_threshold
