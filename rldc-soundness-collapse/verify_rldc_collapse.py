@@ -25,15 +25,27 @@ Verifies:
      - End-to-end verification of the Katz-Trevisan greedy matching extraction,
        Walsh-Fourier expansion, sign alignment, and dummy-(+1) padding reduction
        to a q-uniform Normal LDC (AGKM STOC 2024 Definition 2.3).
-  3. Theorem 3 & Proposition 2 (Adaptive Nonlinear Average-Case Collapse to
-     c^2 * sigma^(-(q-1)) + Unconditional All-Light-Coordinates Barrier sigma^(-(q-2))):
+  3. Theorem 3 & Propositions 2-3 (Adaptive Nonlinear Average-Case Collapse:
+     General sigma-ary c^2 * sigma^(-(q-1)), Sharp Binary q=3 Crossing 1/3 to
+     41/120 with Linear-c Completeness, General Binary q >= 4 to
+     ((11-sqrt(13))/12)*2^(-(q-2))*c^2, All-Light Barrier sigma^(-(q-2)), and
+     Exact 3/8 Canonical Barrier):
      - Finite-instance stress tests on unbalanced adaptive decision trees across
        (q, sigma) in {(2,2), (3,2), (4,2), (2,3), (3,3)}, verifying factorization,
        Bayes decoder bound, and Err_swap + Delta_swap >= sigma^(-(q-1)) * c_bar^2.
+     - Exact Fraction verification of phi_1, phi_2, phi_3, supporting line L(x)
+       (578 > 576, 41/120 > 1/3), quadratic+linear Q(x), and q >= 4 constants
+       11/18 and (11 - sqrt(13))/12.
+     - Concrete adaptive binary stress tests: 384 instances across ALL 128
+       depth-3 topologies + early stopping + correlated nonlinear codewords,
+       plus 400 random mixed depth-4 and depth-5 trees (0 violations).
      - Exact verification of Proposition 2's unconditional all-light-coordinates
        barrier (|H_i| = q - 1, c = 1, exact joint TV = 0 across all sigma^(q-1)
        light coordinates simultaneously, worst-case heavy error = sigma^(-(q-2)))
        across (q, sigma) in {(3,2), (4,2), (5,2), (3,3), (4,3)}.
+     - Exact Fraction enumeration of Proposition 3's 50/50 mixture of T_1 (H-H-L)
+       and T_2 (L-L-H): c = 1, joint TV = 0 across all 6 light coordinates, and
+       Err_unif = Err_swap = Err_same = 3/8.
   4. Theorem 4 (Adaptive Linear q-RLDCs & q-RLCCs over Arbitrary Finite Fields F,
      linear-c completeness, zero exponential loss in q):
      - Full adaptive decision-tree verification across all 11 configurations
@@ -686,6 +698,261 @@ def verify_theorem_3_and_prop_2_exact() -> None:
     )
 
 
+def verify_theorem_3_binary_and_prop_3_exact() -> None:
+    print("[3b/4] Verifying Theorem 3(2)-(4) (sharp binary q=3 & q>=4 collapse) & Proposition 3 (exact 3/8 barrier)...")
+    # 3b-1. Exact Fraction identities for phi_1, phi_2, phi_3, L(x), Q(x), and q >= 4 constants
+    for num in range(0, 101):
+        x = Fraction(num, 100)
+        L = Fraction(9, 20) * x - Fraction(13, 240)
+        p1 = Fraction(3, 10) * x * x + Fraction(1, 5) * x
+        assert p1 - L == Fraction(3, 10) * (x - Fraction(5, 12)) ** 2 + Fraction(1, 480)
+        assert p1 > L
+        if x >= Fraction(1, 6):
+            p3 = Fraction(9, 20) * x * x + Fraction(3, 20) * x - Fraction(1, 240)
+            assert p3 - L == Fraction(9, 20) * (x - Fraction(1, 3)) ** 2
+            assert p3 >= L
+        p2_quad = Fraction(3, 5) * x * x + Fraction(1, 10) * x
+        assert p2_quad - L == Fraction(3, 5) * (x - Fraction(7, 24)) ** 2 + Fraction(3, 960)
+        assert p2_quad > L
+
+        Q = Fraction(1, 10) * x + Fraction(3, 10) * x * x
+        assert p1 >= Q
+        if x >= Fraction(1, 6):
+            p3 = Fraction(9, 20) * x * x + Fraction(3, 20) * x - Fraction(1, 240)
+            assert p3 - Q == Fraction(3, 20) * x * x + Fraction(1, 20) * x - Fraction(1, 240)
+            assert p3 > Q
+
+    assert 17 * 17 * 2 == 578 > 576 == 24 * 24
+    assert Fraction(9, 20) * 1 - Fraction(13, 120) == Fraction(41, 120) > Fraction(1, 3)
+    S0 = 1.0 - 1.0 / math.sqrt(2.0)
+    assert abs(4.0 * S0 - 2.0 * S0 * S0 - 1.0) < 1e-15
+
+    for num in range(0, 101):
+        t = Fraction(num, 100)
+        lhs = Fraction(2, 3) * (1 - Fraction(1, 2) * t) + Fraction(1, 3) * (
+            Fraction(1, 2) * (1 - t) ** 2 + t * t
+        )
+        assert lhs == Fraction(1, 2) * (t - Fraction(2, 3)) ** 2 + Fraction(11, 18)
+        assert lhs >= Fraction(11, 18)
+
+    alpha_opt = 1.0 - 1.0 / math.sqrt(13.0)
+    thresh_opt = (11.0 - math.sqrt(13.0)) / 12.0
+    for idx in range(1001):
+        t_val = idx / 1000.0
+        lhs_opt = alpha_opt * (1.0 - 0.5 * t_val) + (1.0 - alpha_opt) * (
+            0.5 * (1.0 - t_val) ** 2 + t_val * t_val
+        )
+        assert lhs_opt >= thresh_opt - 1e-14
+
+    # 3b-2. Concrete adaptive binary depth-3 (ALL 128 topologies + early stopping) and depth-4/5 stress tests
+    rng = random.Random(20261227)
+    H_coords = [0, 1, 2, 3, 4]
+    L_coords = [5, 6, 7, 8, 9, 10]
+    H_set = set(H_coords)
+
+    def build_topo_tree(root_type, d1_types, d2_types, allow_early_stop=False):
+        def build(depth, node_type, used_H, used_L, idx_d1=0, idx_d2=0):
+            if allow_early_stop and depth >= 1 and rng.random() < 0.15:
+                return ("leaf", rng.choice([0, 1, -1]))
+            if depth == 3:
+                return ("leaf", rng.choice([0, 1, -1]))
+            if node_type == "H":
+                c = rng.choice([j for j in H_coords if j not in used_H])
+                new_H, new_L = used_H | {c}, used_L
+            else:
+                c = rng.choice([j for j in L_coords if j not in used_L])
+                new_H, new_L = used_H, used_L | {c}
+            ch = {}
+            for bit in (0, 1):
+                if depth == 0:
+                    ch[bit] = build(1, d1_types[bit], new_H, new_L, idx_d1=bit)
+                elif depth == 1:
+                    ch[bit] = build(2, d2_types[2 * idx_d1 + bit], new_H, new_L, idx_d1=idx_d1, idx_d2=2 * idx_d1 + bit)
+                else:
+                    ch[bit] = build(3, None, new_H, new_L)
+            return ("node", c, ch)
+        return build(0, root_type, set(), set())
+
+    def build_random_depth_q(q_depth):
+        def build(depth, used_H, used_L):
+            if depth == q_depth or (depth >= 1 and rng.random() < 0.1):
+                return ("leaf", rng.choice([0, 1, -1]))
+            if rng.random() < 0.6:
+                c = rng.choice([j for j in H_coords if j not in used_H])
+                return ("node", c, {b: build(depth + 1, used_H | {c}, used_L) for b in (0, 1)})
+            else:
+                c = rng.choice([j for j in L_coords if j not in used_L])
+                return ("node", c, {b: build(depth + 1, used_H, used_L | {c}) for b in (0, 1)})
+        return build(0, set(), set())
+
+    def eval_binary_tree_metrics(tree, c0, c1):
+        leaves = []
+        def collect(node, h_req, l_req):
+            if node[0] == "leaf":
+                leaves.append((tuple(h_req), tuple(l_req), node[1]))
+                return
+            _, coord, ch = node
+            for b in (0, 1):
+                if coord in H_set:
+                    collect(ch[b], h_req + [(coord, b)], l_req)
+                else:
+                    collect(ch[b], h_req, l_req + [(coord, b)])
+        collect(tree, [], [])
+        N0, N1 = len(c0), len(c1)
+        c_bar = eu = du = es = ds = au = asw = 0.0
+        for h_req, l_req, out in leaves:
+            dH = len(h_req)
+            mL0 = [all(w[j] == v for j, v in l_req) for w in c0]
+            mL1 = [all(w[j] == v for j, v in l_req) for w in c1]
+            lam0 = sum(mL0) / N0
+            lam1 = sum(mL1) / N1
+            mH0 = [all(w[j] == v for j, v in h_req) for w in c0]
+            mH1 = [all(w[j] == v for j, v in h_req) for w in c1]
+            eta0 = sum(mH0) / N0
+            eta1 = sum(mH1) / N1
+            w_u = 2.0 ** (-dH)
+            if out == 0:
+                c_bar += 0.5 * sum(a and b for a, b in zip(mL0, mH0)) / N0
+                eu += 0.5 * lam1 * w_u
+                du += 0.5 * max(0.0, lam0 - lam1) * w_u
+                es += 0.5 * lam1 * eta0
+                ds += 0.5 * max(0.0, lam0 - lam1) * eta0
+            elif out == 1:
+                c_bar += 0.5 * sum(a and b for a, b in zip(mL1, mH1)) / N1
+                eu += 0.5 * lam0 * w_u
+                du += 0.5 * max(0.0, lam1 - lam0) * w_u
+                es += 0.5 * lam0 * eta1
+                ds += 0.5 * max(0.0, lam1 - lam0) * eta1
+            M_ell = max(lam0, lam1)
+            au += 0.5 * M_ell * w_u
+            asw += 0.25 * M_ell * (eta0 + eta1)
+        return c_bar, eu, du, es, ds, au, asw
+
+    total_3 = 0
+    for root in ("H", "L"):
+        for d1 in itertools.product(("H", "L"), repeat=2):
+            for d2 in itertools.product(("H", "L"), repeat=4):
+                for rep in range(3):
+                    c0 = [[rng.randrange(2) for _ in range(11)] for _ in range(32)]
+                    c1 = [[rng.randrange(2) for _ in range(11)] for _ in range(32)]
+                    if rep == 1:
+                        for w in c0:
+                            w[0] = 0
+                            w[5] = w[1] ^ w[2]
+                        for w in c1:
+                            w[0] = 1
+                            w[5] = w[1] ^ w[2] ^ 1
+                    tree = build_topo_tree(root, d1, d2, allow_early_stop=(rep == 2))
+                    c_bar, eu, du, es, ds, au, asw = eval_binary_tree_metrics(tree, c0, c1)
+                    assert au >= 0.5 + 0.5 * du - 1e-12
+                    assert asw >= 0.5 + 0.25 * ds - 1e-12
+                    lhs = 0.4 * (eu + du) + 0.6 * (es + ds)
+                    rhs = max(0.45 * c_bar - 13.0 / 120.0, 0.1 * c_bar + 0.15 * c_bar * c_bar)
+                    assert lhs >= rhs - 1e-11
+                    total_3 += 1
+
+    total_q = 0
+    for q_depth in (4, 5):
+        for rep in range(200):
+            c0 = [[rng.randrange(2) for _ in range(11)] for _ in range(32)]
+            c1 = [[rng.randrange(2) for _ in range(11)] for _ in range(32)]
+            if rep % 2 == 1:
+                for w in c0:
+                    w[0] = 0
+                for w in c1:
+                    w[0] = 1
+            tree = build_random_depth_q(q_depth)
+            c_bar, eu, du, es, ds, au, asw = eval_binary_tree_metrics(tree, c0, c1)
+            assert au >= 0.5 + 0.5 * du - 1e-12
+            assert asw >= 0.5 + 0.25 * ds - 1e-12
+            lhs_rat = (2.0 / 3.0) * (eu + du) + (1.0 / 3.0) * (es + ds)
+            rhs_rat = (11.0 / 18.0) * (2.0 ** (-(q_depth - 2))) * (c_bar * c_bar)
+            lhs_opt = alpha_opt * (eu + du) + (1.0 - alpha_opt) * (es + ds)
+            rhs_opt = thresh_opt * (2.0 ** (-(q_depth - 2))) * (c_bar * c_bar)
+            assert lhs_rat >= rhs_rat - 1e-11
+            assert lhs_opt >= rhs_opt - 1e-11
+            total_q += 1
+
+    # 3b-3. Exact Fraction enumeration of Proposition 3 (3/8 canonical barrier)
+    states = {0: [], 1: []}
+    for b in (0, 1):
+        for u0 in (0, 1):
+            for u1 in (2, 3):
+                for a_star in range(4):
+                    w = [0] * 12
+                    ub = u0 if b == 0 else u1
+                    w[0], w[1] = (ub >> 1) & 1, ub & 1
+                    for u in range(4):
+                        w[2 + u] = 0 if (u == u0 or u == u1) else 1
+                    w[6], w[7] = (a_star >> 1) & 1, a_star & 1
+                    for a in range(4):
+                        w[8 + a] = b if a == a_star else (1 - b)
+                    states[b].append(tuple(w))
+
+    L_all = [2, 3, 4, 5, 6, 7]
+    H_all = [0, 1, 8, 9, 10, 11]
+    assert sorted(tuple(w[j] for j in L_all) for w in states[0]) == sorted(
+        tuple(w[j] for j in L_all) for w in states[1]
+    )
+
+    def run_T1(w):
+        u = (w[0] << 1) | w[1]
+        return (0 if w[2 + u] == 0 else -1) if u < 2 else (1 if w[2 + u] == 0 else -1)
+
+    def run_T2(w):
+        return w[8 + ((w[6] << 1) | w[7])]
+
+    for b in (0, 1):
+        for w in states[b]:
+            assert run_T1(w) == b and run_T2(w) == b
+
+    def hybrid(w_L, w_H):
+        w = list(w_L)
+        for j in H_all:
+            w[j] = w_H[j]
+        return tuple(w)
+
+    err_swap_T1 = err_swap_T2 = err_same_T1 = err_same_T2 = Fraction(0)
+    for b in (0, 1):
+        for w in states[b]:
+            for wp in states[1 - b]:
+                y = hybrid(w, wp)
+                if run_T1(y) == 1 - b:
+                    err_swap_T1 += Fraction(1, 2 * 16 * 16)
+                if run_T2(y) == 1 - b:
+                    err_swap_T2 += Fraction(1, 2 * 16 * 16)
+            for wp in states[b]:
+                y = hybrid(w, wp)
+                if run_T1(y) == 1 - b:
+                    err_same_T1 += Fraction(1, 2 * 16 * 16)
+                if run_T2(y) == 1 - b:
+                    err_same_T2 += Fraction(1, 2 * 16 * 16)
+
+    err_unif_T1 = err_unif_T2 = Fraction(0)
+    for b in (0, 1):
+        for w in states[b]:
+            for v_bits in itertools.product((0, 1), repeat=6):
+                y = list(w)
+                for idx, j in enumerate(H_all):
+                    y[j] = v_bits[idx]
+                if run_T1(y) == 1 - b:
+                    err_unif_T1 += Fraction(1, 2 * 16 * 64)
+                if run_T2(y) == 1 - b:
+                    err_unif_T2 += Fraction(1, 2 * 16 * 64)
+
+    assert (err_unif_T1, err_swap_T1, err_same_T1) == (Fraction(1, 4), Fraction(1, 2), Fraction(0))
+    assert (err_unif_T2, err_swap_T2, err_same_T2) == (Fraction(1, 2), Fraction(1, 4), Fraction(3, 4))
+    assert (err_unif_T1 + err_unif_T2) / 2 == Fraction(3, 8)
+    assert (err_swap_T1 + err_swap_T2) / 2 == Fraction(3, 8)
+    assert (err_same_T1 + err_same_T2) / 2 == Fraction(3, 8)
+
+    print(
+        f"  PASS: exact Fraction identities (578>576, 41/120>1/3, 11/18) + "
+        f"{total_3} depth-3 (all 128 topologies) + {total_q} depth-4/5 adaptive binary trees + "
+        f"Proposition 3 exact 3/8 barrier."
+    )
+
+
 # =============================================================================
 # 4. Theorem 4: Adaptive Linear q-RLDCs & q-RLCCs over Arbitrary Finite Fields F
 # =============================================================================
@@ -1024,6 +1291,7 @@ def main() -> int:
     verify_theorem_1_exact()
     verify_theorem_2_exact()
     verify_theorem_3_and_prop_2_exact()
+    verify_theorem_3_binary_and_prop_3_exact()
     verify_theorem_4_exact()
     print("ALL CHECKS PASSED.")
     return 0
