@@ -14,7 +14,7 @@ variable {I K F : Type*} [Fintype I] [Field F] {X : I → Type*} {s A : ℝ}
 
 def pivotFactor (s : ℝ) (n : ℕ) := (n : ℝ)/(threshold s n)^(s-1)
 
-private theorem high_dimension {J Y : Type*} [Fintype J] [Fintype Y]
+theorem high_dimension {J Y : Type*} [Fintype J] [Fintype Y]
     (b : Basis J F (J → F)) (w : J → ℝ) (L : (J → F) →ₗ[F] (Y → F))
     (hs : 1 < s) (nn : ∀ j, 0 ≤ w j) {h : ℝ} (hh : 0 < h)
     (sum : (∑ j, (w j)^(s-1)) ≤ A) :
