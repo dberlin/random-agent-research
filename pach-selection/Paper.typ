@@ -10,7 +10,7 @@
 
 Daniel Berlin]
 
-*Abstract.* For $k+1$ finite point sets in $RR^k$, Pach’s selection constant is the largest universal fraction of each color one can retain so that all rainbow simplices have a point in common. We prove $c_k=(e/(2 pi k))^(k/2) exp(o(k))$. The lower bound holds also for arbitrary Borel probability measures. A capped power of the determinant selects a basis. We translate simplex-shaped replacement sets and compensate the cost of concentrating the translations by a radial volume integral. To handle arbitrary colors we complete a large partial determinant using aggregate isotropy and a rank-sensitive coefficient estimate. For the upper bound we prove that, among simplices, the regular simplex uniquely maximizes both the smallest solid angle and the geometric mean of all vertex solid angles. The product bound persists when all vertex cones are moved to a common apex anywhere in the unit ball, giving $c_k<=rho_k$, the regular vertex angle. We also prove that a spherical simplex of prescribed polar volume has greatest volume when regular. We obtain the minimum-angle comparison in codimension three, in codimension four for $k>=192$, and in every codimension for orthocentric simplices. Lean verifies the sharp asymptotic for the finite selection constant.#footnote[Expected sources: #link("https://github.com/dberlin/random-agent-research/tree/main/pach-selection")[github.com/dberlin/random-agent-research/pach-selection].]
+*Abstract.* For $k+1$ finite point sets in $RR^k$, Pach’s selection constant is the largest universal fraction of each color one can retain so that all rainbow simplices have a point in common. We prove $c_k=(e/(2 pi k))^(k/2) exp(o(k))$. The lower bound holds also for arbitrary Borel probability measures. A capped power of the determinant selects a basis. We translate simplex-shaped replacement sets and compensate the cost of concentrating the translations by a radial volume integral. To handle arbitrary colors we complete a large partial determinant using aggregate isotropy and a rank-sensitive coefficient estimate. For the upper bound we prove that, among simplices, the regular simplex uniquely maximizes both the smallest solid angle and the geometric mean of all vertex solid angles. The product bound persists when all vertex cones are moved to a common apex anywhere in the unit ball, giving $c_k<=rho_k$, the regular vertex angle. We also prove that a spherical simplex of prescribed polar volume has greatest volume when regular. We obtain the minimum-angle comparison in codimension three, in codimension four for $k>=139$, and in every codimension for orthocentric simplices. Lean verifies the sharp asymptotic for the finite selection constant.#footnote[Expected sources: #link("https://github.com/dberlin/random-agent-research/tree/main/pach-selection")[github.com/dberlin/random-agent-research/pach-selection].]
 
 = The selection constant
 
@@ -748,7 +748,7 @@ The argument does not show that an arbitrary simplex has a face with this simult
 
 *Theorem 13.* Put $n=k+1$ and $4<=q<=n-2$. Write $x_(i j)=-u_i dot u_j$ off the diagonal for the outward unit facet normals and $M=max_(i!=j) x_(i j)$. The smallest internal angle along codimension-$q$ faces is at most its regular counterpart, with equality only for the regular simplex, in each of the following cases:
 
-- $q=4$ and $n>=193$, with no other condition;
+- $q=4$ and $n>=140$, with no other condition;
 - $M<=1/(100 q^4)$, allowing either sign of the correlations;
 - all dihedral angles are nonobtuse and $k>=400 q^6$.
 
@@ -773,13 +773,15 @@ Bound the positive part sum $Y_I+D_I$ by $r U$, keep the negative part separatel
 $ -(epsilon r+frac(a_(r+1) r M,1-r M))U - frac(r(r-1) M,1-r M)P +(epsilon-frac(r M+2M(r-1)a_2,1-r M)) D_I. $
 The nonzero terminal coefficient $a_q$ keeps track even of a low-weight index added at the last step.
 
-For $q=4$, $n>=193$ and $M<=0.035$ we sharpen the average. Use the same construction with $epsilon=0.075$ and terminal coefficient $3/8$ instead of $1/5$, so $(a_2,a_3,a_4)=(2.525,1.45,0.375)$. Put $l=1/n$, $m=M/(1+M)$. Using $w_i<=m$ gives $P>=3.47 U$. Charge only the positive internal edges. Since $w_i=l+y_i/(1+s)$ and each positive edge is at most $M$, we have
-$ sum_(i<j in I)(w_i+w_j)H_(i j)<=2l B_I+r(r-1)M U. $
-Also $W_I=r l+Y_I/(1+s)$, so $W_I Y_I/(1-W_I)>=-r l D_I/(1-r l)$, by separating the two signs of $Y_I$. Substitution in the exact average bounds each increment below by
-$ -(epsilon r+frac(a_(r+1) r m+r(r-1)M,1-r m))U -frac(r(r-1)l,1-r m)P + (epsilon-frac(r l,1-r l)-frac(2l(r-1)a_2,1-r m)) D_I. $
-For $r=2,3$ the last coefficients are positive by $l<=1/193$, $m<=0.035/1.035$. The two steps cost at most $0.832 U+0.046P$. Removing $a_4 Y_I$ now yields, dropping subscripts,
-$ S>=0.25P+0.375D, quad B<=6P+3a_2 D, quad S>=B/24>0. $
-If two opposite centered edges are negative, at most four positive edges remain with maximum degree two, so $B<=4P+2a_2 D$ and $S>=B/16$.
+For $q=4$, $n>=140$ and $M<=c=0.051$ the following refinement keeps the signs of internal edges. Use $(a_2,a_3,a_4)=(2.78,1.70,0.60)$, so $epsilon_r=a_r-a_(r+1)-1$ equals $0.08,0.10$ respectively. Then $P>=3.66U$ and $0<P<0.335$ since $U<=M$. Write $l=1/n$, $T=sum_i w_i y_i=sum_i y_i^2/(1+s)$ and $V=sum_(i in I) w_i y_i$. Drop subscripts on the subset sums. The pair bound gives
+$ sum_(i<j in I)(w_i+w_j)H_(i j)<= (r-1) W P-a_2 ((r-2)V+W Y). $
+At $r=2$ use $V<=l Y+T$; at $r=3$ use $V>=l Y$ and $T>=0$. The exact average above gives an increase of at least
+$ -epsilon_r Y+frac(((1+a_2)W+b_r l)Y-(r-1) W P,1-W), quad (b_2,b_3)=(-1.70,2.18). $
+For $Y<=0$, $W<=r l$ and the coefficient of $Y$ is at most $-epsilon_r+((1+a_2)r+b_r)/(140-r)<0$. For $Y>=0$ substitute $W=r l+Y/(1+s)$. The coefficient $(1+a_2)r+b_r$ is positive. Complete the square in $((1+a_2)Y^2-(r-1)P Y)/(1+s)$. In either case the loss is at most
+$ epsilon_r r U+frac(r(r-1)/140+(r-1)^2 dot 0.335/(4 dot 3.78),1-3c) P. $
+Summing gives a loss below $0.33P$. Hence $S>=0.67P-0.60Y>0$ since $Y<=4U$. Let the positive centered edges have count $m>=1$ and degrees $d_i<=h$, using $h=3$ in general and $h=2$ if two opposite centered edges are negative. Then $B<=m P-2.78 sum_(i in I)d_i y_i$. For $delta_h=0.60/(2.78 h)$ it follows that
+$ S-delta_h B >= (0.67-m delta_h-(4h-2m)delta_h dot 2.78/3.66)P>0, $
+since the coefficient is smallest at $m=1$.
 
 == Four facets with small correlations
 
@@ -787,32 +789,31 @@ Let $p(x)$ be the negative orthant probability for four coordinates with correla
 $ -8 pi partial_e p=frac(1-(2/pi)arcsin z_e,sqrt(1-x_e^2)). $
 In particular $p$ decreases in the entries $x_e$ along any coordinatewise increasing segment of positive definite arrays.
 
-For $M<=c=0.035$ interpolate the selected set by $x_e(t)=s+t H_e$, $0<=t<=1$. Since $S>0$, the negative entries have total magnitude at most $5t c$ and all absolute entries are at most $0.175$. In conditioning on an edge, either explained variance and the absolute covariance correction are bounded respectively by
-$ L(t)=frac((2+25t^2)c^2,0.825)<0.0401, quad C(t)=frac((2+5t+25t^2/4)c^2,0.825). $
-For the variance use the inverse operator norm and bound the sum of squares of the two cross entries by $2c^2+(5t c)^2$. For the covariance each of the two pairings of the four cross entries is a sum of disjoint products. Bound each magnitude by $c$ plus its negative part; the products of negative parts sum to at most $(5t c)^2/4$. The two coefficients from the inverse conditioning block have absolute sum at most $1/0.825$.
+For $M<=c=0.051$ interpolate the selected set by $x_e(t)=s+t H_e$, $0<=t<=1$. Put $j=5$ for $h=3$ and $j=4$ for $h=2$. Since $S>0$ and $B<=j c$, the negative entries have total magnitude at most $j t c$. Positive entries are at most $c v$ for $v=0.15+0.85t$ since $s<=1/139$. In conditioning on an edge, either explained variance and the absolute covariance correction are bounded respectively by
+$ L(t)=frac(c^2(2v^2+j^2 t^2),1-j c), quad C(t)=frac(c^2(2v^2+j t v+j^2 t^2/4),1-j c). $
+For the variance use the inverse operator norm and the sum of squares of the two cross entries. For the covariance each of the two pairings of the four cross entries is a sum of disjoint products. Bound each magnitude by $c v$ plus its negative part; products of negative parts sum to at most $(j t c)^2/4$. The two coefficients from the inverse block have absolute sum at most $1/(1-j c)$.
 
-Thus $abs(z_e)<0.225$ and
-$ integral_0^1 abs(z_e-x_f) dif t <= integral_0^1 frac(C(t)+0.175L(t),1-0.0401) dif t <10.7c^2. $
-As $abs(arcsin z_e-z_e)<0.0021$, replacing $z_e$ by its arcsine raises the last bound to at most $12.5c^2$. In the signed derivative sum the inverse square root excess can hurt only where $H_e<0$. There its integrated cost per unit magnitude is below $0.525(1+0.64 dot 0.23)(1+25/3)c^2<5.7c^2$, since $(1-x^2)^(-1/2)-1<=0.525 x^2$ on this range and $x_e(t)^2<=(1+25t^2)c^2$. Hence, using $sum_e abs(H_e)<=2 B$, integration gives
-$ 8 pi(p(s)-p(x)) >= (1-2s/pi)S - (2/pi) sum_("opposite pairs") H_e H_f -21.7 c^2 B. $
-The sum is over three unordered pairs. Positive-positive contributions total at most $c B/2$. If opposite negative edges occur, the sum $N$ of negative magnitudes of $H$ is at most $B<=4c$, so their products total at most $N^2/4<=c B$. In the first case without such a pair and in the second case with one, respectively, strict positivity follows from
-$ (1-0.64/192)/24>21.7c^2+0.32c, quad (1-0.64/192)/16>21.7c^2+0.96c. $
+Thus $abs(z_e)<=(c max(v,j t)+C(t))/(1-L(1))$, a convex upper bound with endpoint bounds $(z_0,z_1)=(0.0087,0.333)$ for $j=5$ and $(0.0084,0.252)$ for $j=4$. By convexity of $arcsin x-x$ on the positive axis,
+$ integral_0^1 abs(arcsin z_e-x_f) dif t <= A:=frac(integral_0^1 (C(t)+j c L(t)) dif t,1-L(1))+frac(arcsin z_0-z_0+arcsin z_1-z_1,2). $
+The inverse square root excess hurts only for $H_e<0$, when $-j t c<=x_e(t)<=s$. As $(1-x^2)^(-1/2)-1<=0.55 x^2$ through $abs(x)=0.255$, its integrated cost per unit magnitude is at most $D'=0.55(1+0.64 arcsin z_1)(0.15^2+j^2/3)c^2$. Integrating with $sum_e abs(H_e)<=2B$ gives
+$ 8 pi(p(s)-p(x)) >= (1-2s/pi)S - (2/pi) sum_("opposite pairs") H_e H_f -(1.28 A+D') B. $
+The sum is over three unordered pairs. Positive-positive contributions total at most $c B/2$. For $h=2$ the negative magnitudes total at most $B<=4c$, so their pair products total at most $B^2/4<=c B$. For $h=3,2$ respectively, $1.28 A+D'$ plus $0.32c,0.96c$ respectively is below $0.070,0.082$, both strictly below the corresponding $(1-0.64/139)delta_h$.
 
 == Four facets with moderate correlations
 
-Suppose $0.035<=M<0.264$. Choose $x_(1 2)=M$. The weighted sum of $x_(1 j)+x_(2 j)$ outside this pair is $(w_1+w_2)(1-M)$, so some third index has nonnegative sum. Order the pair so that $a=x_(1 3)>=abs(x_(2 3))$. Some fourth index has $sum_(i<=3)x_(i 4)>=0$: its weighted average over candidates has numerator $sum_(i<=3)w_i(1-sum_(j<=3,j!=i)x_(i j))>=0$.
+Suppose $0.051<=M<0.275$. Choose $x_(1 2)=M$. The weighted sum of $x_(1 j)+x_(2 j)$ outside this pair is $(w_1+w_2)(1-M)$, so some third index has nonnegative sum. Order the pair so that $a=x_(1 3)>=abs(x_(2 3))$. Some fourth index has $sum_(i<=3)x_(i 4)>=0$: its weighted average over candidates has numerator $sum_(i<=3)w_i(1-sum_(j<=3,j!=i)x_(i j))>=0$.
 
-For an upper bound on the probability decrease $x_(2 3)$ to $-a$ and decrease the three entries to the fourth vertex to $b,c,d$ of sum zero. Here $d$ is a scalar, not the number of colors. This triple lies in the triangle with vertices the permutations of $M(-2,1,1)$. The resulting array and the interpolations below are positive definite by the Schur complement: the leading triangle has least eigenvalue at least $1-2M$, and the squared norm of the star vector is at most $6M^2<1-2M$. The segment from the original array to the decreased one is positive definite by convexity.
+For an upper bound on the probability decrease $x_(2 3)$ to $-a$ and decrease the three entries to the fourth vertex to $b,c,d$ of sum zero. Here $d$ is a scalar, not the number of colors. This triple lies in the triangle with vertices the permutations of $M(-2,1,1)$. The resulting array and the interpolations below are positive definite by the Schur complement: the leading triangle at scale $0<=u<=1$ has entries $r=u M,w=u a,-w$ in the $x$ convention. Its covariance has eigenvalue $1-r$ along $(1,-1,0)$; on the orthogonal complement subtracting $(1-r) I$ leaves diagonal $(2r,r)$ and determinant $2(r^2-w^2)>=0$. The squared norm of the star vector is at most $6M^2<1-M$. The segment from the original array to the decreased one is positive definite by convexity.
 
 Write $Delta=8 pi(1/16-p)$. Start with just the star $t=(b,c,d)$ at the fourth vertex. We claim
 $ Delta_"star">=-0.2 M^3. $
 By sign expansion $Delta_"star"=sum_i arcsin t_i-(pi/2)E_4$, where $E_4$ is the expected product of all four signs. Interpolate the star by $v t$ from $v=0$ to one. Differentiating the sign integral by summing the mixed spatial derivatives on the orthants gives, with $j,l$ complementary to $i$ in the triple,
 $ frac(dif E_4,dif v)=(2/pi)^2 sum_i frac(t_i,sqrt(1-v^2 t_i^2)) arcsin frac(v^2 t_j t_l,sqrt((1-v^2(t_i^2+t_j^2))(1-v^2(t_i^2+t_l^2)))). $
-Indeed the two differentiated signs give a factor four at zero, and the remaining conditional covariance is $-v^2 t_j t_l/(1-v^2 t_i^2)$, cancelling the sign from differentiating $-v t_i$. Each summand has the sign of $b c d$ and $E_4(0)=0$. With two negative entries every magnitude is at most $M$, $sum_i arcsin t_i>=0$ and $abs(b c d)<=M^3/4$. The inner argument has magnitude at most $M^2/(1-2M^2)<0.082$, so use $arcsin x<=1.01x$ for $0<=x<=0.082$. Since $1.01/(sqrt(1-M^2)(1-2M^2))<1.25$, integration gives $abs(E_4)<=(2/pi)^2 1.25 M^3/4$.
+Indeed the two differentiated signs give a factor four at zero, and the remaining conditional covariance is $-v^2 t_j t_l/(1-v^2 t_i^2)$, cancelling the sign from differentiating $-v t_i$. Each summand has the sign of $b c d$ and $E_4(0)=0$. With two negative entries every magnitude is at most $M$, $sum_i arcsin t_i>=0$ and $abs(b c d)<=M^3/4$. The inner argument has magnitude at most $M^2/(1-2M^2)<0.09$, so use $arcsin x<=1.01x$ for $0<=x<=0.09$. Since $1.01/(sqrt(1-M^2)(1-2M^2))<1.25$, integration gives $abs(E_4)<=(2/pi)^2 1.25 M^3/4$.
 
 With one negative entry write the triple as $(x,y,-x-y)$, $0<=x,y<=M$. The derivative gives $-E_4>=(2/pi)^2 x y(x+y)$. Also
 $ arcsin(x+y)-arcsin x-arcsin y=integral_0^x integral_0^y frac(u+v,(1-(u+v)^2)^(3/2)) dif v dif u <= (2/pi)x y(x+y). $
-Indeed $(1-t^2)^(-3/2)<=1+2.5t^2$ through $0.528$ by convexity in $t^2$ and the endpoint values. Integration gives coefficient $(1+1.25(x^2+x y+y^2))/2<2/pi$. Thus this case gives nonnegative star deficit. These bounds include zero entries by continuity.
+Indeed $(1-t^2)^(-3/2)<=1+2.4t^2$ through $0.55$ by convexity in $t^2$ and the endpoint values. Integration gives coefficient $(1+1.2(x^2+x y+y^2))/2<2/pi$. Thus this case gives nonnegative star deficit. These bounds include zero entries by continuity.
 
 Now grow the remaining triangle as $x_(1 2)=u M=r$, $x_(1 3)=u a=w$, $x_(2 3)=-w$, for $0<=u<=1$. Write $N_(i j)$ for minus the conditional covariance on the opposite pair. Two-dimensional elimination gives
 $ N_(1 2)=d+g(b-c), quad N_(1 3)=c+E b-F d, quad N_(2 3)=b+E c+F d, $
@@ -821,23 +822,27 @@ The products of conditional standard deviations for edges 12 and 13 are at least
 $ D_0=sqrt((1-2M^2)(1-5M^2)), quad D_1=sqrt((1-2M^2)(1-frac((5+4w)M^2,1-w^2))). $
 Indeed the variance explained in the remaining triangle coordinate is $2w^2/(1+r)$ or $(r^2+w^2-2r w^2)/(1-w^2)$, both at most $2M^2$ since $w<=r$. The variance explained at vertex four is a convex quadratic in the star, maximized at a vertex of its triangle. For a conditioning edge with entry $x=r,w$ the possibilities are $(5-4x)M^2/(1-x^2)$ and $2M^2/(1-x)$, at most $5M^2$. For edge 23 use $x=-w$, accounting for the weaker second bound.
 
-In the derivative the adverse arcsine terms, before multiplying by the common scale, are bounded by
-$ arcsin frac((N_(1 2))_+,D_0)+arcsin frac((N_(1 3))_+,D_0)+arcsin frac((-N_(2 3))_+,D_1). $
-This is convex on the star triangle: the positive parts of linear forms are convex and arcsine is convex increasing on the nonnegative interval. To check the domain and the bound, the three numerator triples in units of $M$, in order of the position of the $-2$, are
-$ ((1-3g)_+,(1-2E-F)_+,2-E-F), quad (1+3g,0,0), quad (0,1+E+2F,0). $
-In the first triple $E+F=(r+w)/(1+w)>=2w/(1+w)$. Also $(1+w)D_1>=D_0$: on squaring it suffices that $2w+w^2>=M^2 w(14+4w)/(1-w)$, true for $M,w<=0.264$. Thus with $z=M/D_0$ the sum is at most $arcsin(2z)+2 arcsin z$ at every vertex, with $2z<1$. The other two vertices have only one nonzero numerator, at most $2M$.
+For the third adverse term keep the dependence on the star. Let $alpha$ be the barycentric weight at $(-2,1,1)M$. The product of conditional standard deviations for edge 23 is concave in the star: a fixed positive factor times the square root of one minus a positive semidefinite quadratic form. At this vertex the explained variance at vertex four is $2M^2/(1+w)$, so the denominator is at least $1-2M^2>0.83$. At the other two vertices it is at least $D_1>0.65$. The numerator $-N_(2 3)$ in units of $M$ is $2-E-F<=2$ at the first and at most $-0.45$ at the others. Thus the positive part of the ratio is at most
+$ M frac((2alpha-0.45(1-alpha))_+,0.83alpha+0.65(1-alpha))<=2alpha M/0.83, $
+since $2(0.83-0.65)/0.83<0.45$. Its arcsine is at most $alpha arcsin(2M/0.83)$.
 
-The constant derivative terms on 13 and 23 cancel. Let $lambda=a/M$, so $w=lambda r$. As $w<=r$, at common scale $M/sqrt(1-r^2)$ we may weight the last two adverse arcsines by $lambda$. At the first vertex $g=lambda r/(1+r)$, $E>=r/(1+r)$ and $F>=0$. Using $arcsin'>=1$ on the first two arguments gives the bound
-$ arcsin z+lambda(arcsin(2z)+arcsin z-5r z/(1+r))<=2arcsin z+arcsin(2z)-5r z/(1+r). $
-The parenthesis is nonnegative, and the other two vertices also obey this last bound since $2arcsin z>=5r z/(1+r)$. Put $J(M)=1-(2/pi)(arcsin(2z)+2arcsin z)$, positive through $0.264$. Integrating the derivative using $r=u M$ and $1+r<=1+M$ yields
+The constant derivative terms on 13 and 23 cancel. Write $lambda=a/M$, so $w=lambda r$. At the common scale $M/sqrt(1-r^2)$, the adverse arcsine sum is at most
+$ arcsin frac((N_(1 2))_+,D_0)+lambda arcsin frac((N_(1 3))_+,D_0)+lambda alpha arcsin(2M/0.83). $
+This majorant is convex on the star triangle. In units of $M$ the first two positive-part numerators at the three vertices, in order of the position of the $-2$, are
+$ (1-3g,1-2E-F), quad (1+3g,0), quad (0,1+E+2F). $
+All are between zero and two; put $z=M/D_0$, so $2z<0.758$. At the first vertex $g=lambda r/(1+r)$ and $E>=r/(1+r)$. Using $arcsin'>=1$ gives
+$ arcsin z+lambda(arcsin(2M/0.83)+arcsin z-5r z/(1+r)) <= 2arcsin z+arcsin(2M/0.83)-5r z/(1+r). $
+The parenthesis is nonnegative since $D_0>0.72$. At the other vertices the sum is at most $arcsin(2z)$, which also suffices: $arcsin(2z)-arcsin(2M/0.83)<=1.54 dot 2z(1-0.72/0.83)$ by the derivative bound through $0.758$, and $2-5r/(1+r)>0.92$. Put $J(M)=1-(2/pi)(2arcsin z+arcsin(2M/0.83))$, decreasing and positive through $0.275$. Integrating with $r=u M$ and $1+r<=1+M$ gives
 $ Delta>=M(J(M)+(5/pi)z M/(1+M)-0.2 M^2). $
-At $M=0.04,0.05,0.125,0.2,0.25,0.264$ the decreasing function $J$ exceeds $0.895,0.870,0.659,0.390,0.135,0.040$ respectively. Split the range starting at $0.035$ at these endpoints. On the last two intervals the added positive term in parentheses exceeds $0.053$ and $0.102$ respectively. These bounds give $Delta>0.0313$ throughout. The decimals follow for example from the first twenty terms of the arcsine series, with omitted tail at most $x^41/(1-x^2)$ for $0<=x<=0.706$, and $3.14159<pi<3.14160$.
+On each consecutive interval $[a,b]$ with endpoints
+$ 0.051,0.054,0.06,0.085,0.15,0.2,0.24,0.26,0.27,0.273,0.274,0.2745,0.275, $
+the lower bound $a(J(b)+5 z(a)a/(pi(1+a))-0.2 b^2)$ exceeds $0.0433$. Here $z(a)$ denotes $z$ evaluated at $M=a$. For example, bound the square roots between adjacent multiples of $10^(-12)$ by squaring, use $3.14159<pi<3.14160$ and the first 23 terms of the arcsine series with tail at most $x^47/(1-x^2)$ through $0.758$. This gives lower bounds above $0.04339$ on the first interval and $0.04358$ on the last, and above $0.044$ on the others.
 
 == A large pair and completion of the comparison
 
-For $M>=0.264$ choose a maximizing pair and a third index as before. The triple formula gives probability at most $1/8-(arcsin M)/(4 pi)$ since $x_(1 3)+x_(2 3)>=0$. Work in the span of the three normals with one extra orthogonal dimension. Intersect its unit ball with the three inward halfspaces. The centroid $c$ lies in the three-span by reflection and $u_i dot c<0$ on each of the three indices. Hence $sum_j w_j u_j=0$ supplies an outside index with $u_j dot c>0$. We may now choose the extra dimension along the orthogonal component of this fourth normal: the centroid is unchanged. Its inward halfspace misses the centroid. By Grünbaum's centroid inequality \[Gr; TC, (1.1)\], the complementary halfspace takes at least $(4/5)^4$ of the body. Angular probabilities are volume fractions by radial integration. Thus
-$ Delta>=1.1808 arcsin(0.264)-0.0904 pi>0.0313, $
-using $arcsin x>=x+x^3/6$ and $pi<3.142$. At the regular array the conditional $z_e$ are nonnegative along the path from independence. For $n>=193$ its deficit is at most $6s/sqrt(1-s^2)<=6/sqrt(192^2-1)<0.0313$. This proves the first assertion in all ranges.
+For $M>=0.275$ choose a maximizing pair and a third index as before. The triple formula gives probability at most $1/8-(arcsin M)/(4 pi)$ since $x_(1 3)+x_(2 3)>=0$. Work in the span of the three normals with one extra orthogonal dimension. Intersect its unit ball with the three inward halfspaces. The centroid $c$ lies in the three-span by reflection and $u_i dot c<0$ on each of the three indices. Hence $sum_j w_j u_j=0$ supplies an outside index with $u_j dot c>0$. We may now choose the extra dimension along the orthogonal component of this fourth normal: the centroid is unchanged. Its inward halfspace misses the centroid. By Grünbaum's centroid inequality \[Gr; TC, (1.1)\], the complementary halfspace takes at least $(4/5)^4$ of the body. Angular probabilities are volume fractions by radial integration. Thus
+$ Delta>=1.1808 arcsin(0.275)-0.0904 pi>0.044, $
+using $arcsin x>=x+x^3/6$ and $pi<3.142$. At the regular array the conditional $z_e$ are nonnegative along the path from independence. For $n>=140$ its deficit is at most $6s/sqrt(1-s^2)<=6/sqrt(139^2-1)<0.0432$. This proves the first assertion in all ranges.
 
 == A growing range of codimensions
 
@@ -847,7 +852,7 @@ On the regular-to-selected segment the sum of the absolute pair entries is at mo
 
 Finally suppose all $x_(i j)>=0$ and $M>1/(100 q^4)$. Any $q$-set containing a maximizing pair has probability at most $2^(-q)(1-(2/pi)arcsin M)$ by setting all other correlations to zero. The same density comparison for the full regular orthant gives probability at least $2^(-q)exp(-2q^2 s)$ for $k>=400 q^6$. This is strictly larger, since $exp(-v)>=1-v$ and $2/pi>1/2$. The normal characterization in Theorem 11 gives uniqueness up to similarity. #h(1fr) $square$
 
-The unrestricted comparison remains open here in codimension four for $6<=n<193$ and in intermediate codimensions $q>=5$ outside the stated cases.
+The unrestricted comparison remains open here in codimension four for $6<=n<140$ and in intermediate codimensions $q>=5$ outside the stated cases.
 
 = Spherical vertex angles at prescribed volume
 
