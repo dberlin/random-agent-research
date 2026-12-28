@@ -49,6 +49,7 @@ roots = [
   "PachPlusCell",
   "PachPlusPermBound", "PachPlusPermMoments", "PachPlusPerm",
   "PachPlusDraw",
+  "PachPlusRay",
   "PachRadial", "PachRayTransport", "PachFinite", "PachCapBasic",
   "PachCapMin", "PachCapTensor", "PachCapHull", "PachCapRows",
   "PachCapScale", "PachCapRadius", "PachCap", "PachCapPayment",
