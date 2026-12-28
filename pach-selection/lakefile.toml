@@ -31,6 +31,8 @@ roots = [
   "PachUpperSample", "PachUpperBasis", "PachUpper",
   "ApexProductTree", "ApexProductContact", "ApexProductPower", "ApexProductReduction",
   "ApexProductRegular", "ApexProductOne", "ApexProduct",
+  "ApexSlope", "ApexSlopeMoment", "ApexSlopeRay",
+  "ApexSlopeSupport",
   "PachRadial", "PachRayTransport", "PachFinite", "PachCapBasic",
   "PachCapMin", "PachCapTensor", "PachCapHull", "PachCapRows",
   "PachCapScale", "PachCapRadius", "PachCap", "PachCapPayment",
