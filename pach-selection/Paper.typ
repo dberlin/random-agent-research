@@ -917,7 +917,7 @@ For arbitrary Borel probability laws, `exists_finite_grid` gives finite approxim
 
 For Theorem 1, `ballKappa_step` uses actual Euclidean ball volumes and `factorial_ball_log_bound` bounds the logarithmic error by a two-dimensional recurrence. `selectionConstant_lower`, `selectionConstant_log_rate` and `selectionConstant_limit` prove the sharp lower bound, quantitative log rate and normalized limit for the finite constant itself. The last two have no geometric hypotheses.
 
-For Theorems 8 and 10, `exists_polar_sections` constructs the common unit axis and identifies the sections. `det_contact_compensation` and `det_contact_compensation_eq_iff` give the normalized determinant bound and its equality case. Missing steps include mixed discriminants, the inverse-frame and high-moment refinements and the remaining Euclidean and spherical angle comparisons.
+For Theorems 8 and 10, `exists_polar_sections` constructs the common unit axis and identifies the sections. `det_contact_compensation` and `det_contact_compensation_eq_iff` give the normalized determinant bound and its equality case. For Theorem 10, `apexProduct_one` proves the interval case and `apexProduct_regular` proves regular attainment. `apexProduct_counterexample` reduces the remaining inequality and equality case to one cone: any failure gives a common contact system with a violating row for every $alpha>0$ and $0<r<=1/2$. The one-cone estimate is not yet formalized. Other missing steps include mixed discriminants, the inverse-frame and high-moment refinements and the remaining Euclidean and spherical angle comparisons.
 
 #heading(numbering: none)[References]
 #show link: underline

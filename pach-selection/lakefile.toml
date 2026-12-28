@@ -29,6 +29,8 @@ roots = [
   "PachUpperSupport", "PachUpperSimplex", "PachUpperTree", "PachUpperBall",
   "PachUpperBallProduct", "PachUpperRow", "PachUpperRowOpt", "PachUpperRowBound",
   "PachUpperSample", "PachUpperBasis", "PachUpper",
+  "ApexProductTree", "ApexProductContact", "ApexProductPower", "ApexProductReduction",
+  "ApexProductRegular", "ApexProductOne", "ApexProduct",
   "PachRadial", "PachRayTransport", "PachFinite", "PachCapBasic",
   "PachCapMin", "PachCapTensor", "PachCapHull", "PachCapRows",
   "PachCapScale", "PachCapRadius", "PachCap", "PachCapPayment",
