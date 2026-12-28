@@ -78,5 +78,6 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "ProductLawForward", "TailFilters", "ShiftComparison", "FractionalPacking", "CachedWiring", "CachedAddresses", "CachedConsumer", "StageSynthesis", "IndexConversion", "FlatBank", "FlatWrites", "FlatReads", "DecoderPosition", "DecoderStaging", "DecoderLayout", "DecoderPacking", "DecoderParser", "ReverseDecode", "WriterCharge", "SequentialBank", "SequentialArithmetic",
   "SequentialCountdown", "SequentialSweepOrder", "SequentialSweep", "SequentialSweepUpdate",
   "SequentialChoice", "SequentialChoiceRound", "SequentialChoiceLoop",
+  "SequentialChoiceInit", "SequentialChoiceInitLoop",
   "SingletonMarkov", "PackingCoordinate", "PackingCopies", "PackingExperiment", "PackingSupport", "PackingOptimum"]
 leanOptions = { warningAsError = true }
