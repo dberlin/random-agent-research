@@ -90,5 +90,11 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "SequentialChoiceReadTemplates", "SequentialChoiceReadBinary",
   "SequentialChoiceRoute", "SequentialChoiceRouteShape", "SequentialChoiceRouteLayout",
   "SequentialChoiceRouteFrame", "SequentialChoiceRouteBinary",
+  "UniformSpend", "UniformSeek", "UniformPlan",
+  "UniformHeader", "UniformLayer", "UniformWires",
+  "UniformDecoder", "UniformPrinted", "UniformPad",
+  "UniformInteger", "CircuitPredicates", "CircuitPayload",
+  "CircuitOperands", "CircuitPrinter", "CircuitBudget",
+  "CircuitFormat", "CircuitWalk", "UniformCircuit",
   "SingletonMarkov", "PackingCoordinate", "PackingCopies", "PackingExperiment", "PackingSupport", "PackingOptimum"]
 leanOptions = { warningAsError = true }
