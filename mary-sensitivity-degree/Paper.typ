@@ -1,5 +1,5 @@
 #let author = "Daniel Berlin"
-#let title = "Closing the m-ary Sensitivity-vs-Degree Gap via Hamming-Code Covering Lifts and Imbalanced m-ary Tribes"
+#let title = "Exact Sensitivity-vs-Degree Bounds on m-ary Product Domains via Fourier-Duplication Spectral Signings and Imbalanced m-ary Tribes"
 #set document(title: title, author: author)
 #set page(paper: "us-letter", margin: (x: 0.85in, y: 0.68in), numbering: "1")
 #set text(size: 9.6pt, font: "Libertinus Serif")
@@ -11,18 +11,22 @@
 #show heading.where(level: 3): set text(size: 10.0pt)
 
 #let RR = $bb(R)$
+#let CC = $bb(C)$
 #let FF = $bb(F)$
 #let ZZ = $bb(Z)$
 #let deg = $op("deg")$
 #let degvar = $op("deg")_"var"$
 #let Tr = $op("Tr")$
 #let wt = $op("wt")$
+#let ev = $op("ev")$
+#let opnorm = $op("op")$
+#let diag = $op("diag")$
 #let qed = [~#h(1fr)$square.filled$]
 
 #align(center)[
-  #text(size: 13.4pt, weight: "bold", hyphenate: false)[
-    Closing the $m$-ary Sensitivity-vs-Degree Gap via \
-    Hamming-Code Covering Lifts and Imbalanced $m$-ary Tribes
+  #text(size: 13.2pt, weight: "bold", hyphenate: false)[
+    Exact Sensitivity-vs-Degree Bounds on $m$-ary Product Domains via \
+    Fourier-Duplication Spectral Signings and Imbalanced $m$-ary Tribes
   ]
 
   #v(0.35em)
@@ -35,15 +39,15 @@
 
 *Abstract.* For finite sets $A, B subset RR$ with $|A| = m >= 2$, the sensitivity $s(f)$ of an $m$-ary function $f : A^n -> B$ is the maximum number of Hamming-graph neighbors of $x in A^n$ at which $f$ differs from $f(x)$, and $deg(f)$ is the minimum total degree of a real polynomial representing $f$ on $A^n$. Recently, Asensio, Filmus, García-Marco, and Knauer (_Journal of Graph Theory_, Vol. 112, no. 3, 2026, pp. 296–305; `arXiv:2505.08951v2`) proved the $m$-ary sensitivity lower bound $s(f) >= sqrt(deg(f)\/(m - 1))$ and constructed functions satisfying $s(F) <= sqrt((m - 1) deg(F))$, explicitly leaving open the multiplicative factor-$(m - 1)$ gap between these two bounds.
 
-We close this gap from *both* sides, eliminating the dependence on the alphabet size $m$ completely and establishing $s(f) = Theta(sqrt(deg(f)))$ with universal absolute constants independent of $m$ and $n$. On the lower-bound side (Theorem 1), for *every* heterogeneous product domain $Omega = A_1 times dots.c times A_n$ ($A_i subset RR$, $m_i := |A_i| >= 2$) and every finite $B subset RR$, we prove
-$ s(f) >= 1/2 sqrt(deg(f)) $
-for all $f : Omega -> B$, with strict inequality $s(f) > 1/2 sqrt(deg(f))$ whenever $f$ is non-constant ($deg(f) >= 1$). More sharply, setting $m'_i := 2^(floor(log_2 m_i))$, every Boolean-valued $f : Omega -> {0, 1}$ satisfies the asymmetric product bound $s_0 (f) s_1 (f) >= sum_(i in S) m'_i\/2$ for every nonzero monomial of $f$ with variable support $S subset.eq [n]$; on uniform domains $A^n$, this strengthens $deg(f)\/(m - 1)$ to the variable-support degree $degvar(f_b)$, yields $s(f) > (1\/sqrt(2)) sqrt(deg(f))$ for every non-constant function when $m = 2^k$, and recovers Huang's exact inequality $s(f) >= sqrt(deg(f))$ when $m = 2$. Our proof combines a support-preserving power-of-two subgrid reduction, a *Hamming-code covering lift* from $K_(m'_1) space square space dots.c space square space K_(m'_D)$ to a Boolean hypercube whose dual Simplex code guarantees zero Fourier cancellation and exact weight $m'_i\/2$ per block, and the known asymmetric refinement $s_0 (G) s_1 (G) >= deg(G)$ of Huang's theorem (for which we include a short self-contained spectral proof). On the upper-bound side (Theorem 2), for every $m >= 2$, every finite $A, B subset RR$ with $|A| = m$ and $|B| >= 2$, every $ell >= 1$, and every $n >= ell^2 (m - 1)$, we construct an *Imbalanced $m$-ary Tribes* function $F_(m, ell) : A^n -> B$ achieving exact equality $deg(F_(m, ell)) = ell^2 (m - 1)^2$ and $s(F_(m, ell)) = ell(m - 1) = sqrt(deg(F_(m, ell)))$, shrinking the multiplicative gap from $m - 1$ to a universal constant strictly less than $2$ ($< sqrt(2)$ for $m = 2^k$, and $1$ for $m = 2$).
+We close this gap *completely to exact constant $1$* from both sides, for every heterogeneous finite product domain $Omega = A_1 times dots.c times A_n subset RR^n$ ($m_i := |A_i| >= 2$) and every finite codomain $B subset RR$. On the lower-bound side (Theorem 1), for every $f : Omega -> B$, every coordinate weight vector $c = (c_1, dots, c_n) in RR^n$, and every nonzero monomial of $f$ (or of any value indicator $f_b$) with variable support $S subset.eq [n]$, the weighted spectral sensitivity $lambda_c (f) := ||A_c (f)||_opnorm$ satisfies
+$ lambda_c (f)^2 >= sum_(i in S) c_i^2 (m_i - 1). $
+Specializing to unit weights $c = (1, dots, 1)$ and choosing a *maximum-total-degree* nonzero monomial yields the exact Huang inequality $s(f) >= lambda(f) >= sqrt(deg(f))$ for all $f : Omega -> B$, and for Boolean-valued $f : Omega -> {0, 1}$ the asymmetric refinement $s_0 (f) s_1 (f) >= lambda(f)^2 >= sum_(i in S) (m_i - 1) >= deg(f)$. On uniform domains $A^n$, this further strengthens to $s(f) >= lambda(f) >= sqrt((m - 1) degvar(f)) >= sqrt(deg(f))$. The proof uses a *Fourier-duplication spectral construction*—originating from independent review (`side-notes/threshold-joins.md`, §84)—that duplicates intermediate symbols with opposite signs so that a mixed difference witness produces an exact signed count imbalance, a complex Fourier Dirac operator $D$ with $D^2 = (sum_(i in S) c_i^2 (m_i - 1)) I$ yields a cut submatrix of norm at least $sqrt(M)$, and fiber grouping exhibits every sensitive block as a partial matching. On the upper-bound side (Theorem 2), for every $m >= 2$, every finite $A, B subset RR$ ($|A| = m$, $|B| >= 2$), every $ell >= 1$, and every $n >= ell^2 (m - 1)$, our *Imbalanced $m$-ary Tribes* function $F_(m, ell) : A^n -> B$ achieves exact equality $deg(F_(m, ell)) = ell^2 (m - 1)^2$ and $s(F_(m, ell)) = lambda(F_(m, ell)) = ell(m - 1) = sqrt(deg(F_(m, ell)))$ (with $s_0 = s_1 = ell(m - 1)$ when $B = {0, 1}$), confirming that the worst-case constant is *identically $1$* for all $m >= 2$. Finally, we also retain a short, purely coding-theoretic alternative route (Theorem 3) via *Hamming-code covering lifts* that treats Huang's binary theorem as a black box to obtain $s_0 (f) s_1 (f) >= sum_(i in S) m'_i\/2 > (1\/4) deg(f)$ and $s(f) > (1\/2) sqrt(deg(f))$, and is strictly optimal among binary linear coverings by the Plotkin bound.
 
 = Introduction and main results
 
 The Sensitivity Conjecture of Nisan and Szegedy \[6\]—resolved in a celebrated two-page spectral proof by Huang \[3\]—asserts that every Boolean function $f : {0, 1}^n -> {0, 1}$ satisfies $s(f) >= sqrt(deg(f))$, where $s(f)$ is the sensitivity of $f$ and $deg(f)$ is the degree of its unique multilinear real polynomial representation. Together with the classical Boolean Tribes example showing $s(F) = sqrt(deg(F))$ for infinitely many degrees, this pinned down the worst-case Boolean sensitivity-vs-degree relationship with exact constant $1$.
 
-Following Huang's breakthrough, Asensio, García-Marco, and Knauer \[2\] (`arXiv:2409.16141`) initiated the systematic study of sensitivity and polynomial degree for *$m$-ary functions* $f : A^n -> B$, where $A, B subset RR$ are finite sets with $|A| = m >= 2$. In this setting, the natural underlying graph is the Hamming graph $H(n, m) = K_m^(square n)$ on $A^n$, where two inputs are adjacent if they differ in exactly one coordinate, and $deg(f)$ is the minimum total degree of a real polynomial agreeing with $f$ on $A^n$. In a recent follow-up paper, Asensio, Filmus, García-Marco, and Knauer \[1\] (_Journal of Graph Theory_, Vol. 112, no. 3, 2026, pp. 296–305; `arXiv:2505.08951v2`) disproved the *Strong $m$-ary Sensitivity Conjecture* via imbalanced low-degree partitions of $H(n, m)$ and proved the weaker $m$-ary Sensitivity Conjecture:
+Following Huang's breakthrough (and signed Cartesian-product generalizations such as Hong, Lai, and Liu \[9\]), Asensio, García-Marco, and Knauer \[2\] (`arXiv:2409.16141`) initiated the systematic study of sensitivity and polynomial degree for *$m$-ary functions* $f : A^n -> B$, where $A, B subset RR$ are finite sets with $|A| = m >= 2$. In this setting, the natural underlying graph is the Hamming graph $H(n, m) = K_m^(square n)$ on $A^n$, where two inputs are adjacent if they differ in exactly one coordinate (with all $m - 1$ symbol replacements allowed), and $deg(f)$ is the minimum total degree of a real polynomial agreeing with $f$ on $A^n$. In a recent follow-up paper, Asensio, Filmus, García-Marco, and Knauer \[1\] (_Journal of Graph Theory_, Vol. 112, no. 3, 2026, pp. 296–305; `arXiv:2505.08951v2`) disproved the *Strong $m$-ary Sensitivity Conjecture* via imbalanced low-degree partitions of $H(n, m)$ and proved the weaker $m$-ary Sensitivity Conjecture:
 - *Lower bound* (\[1, Theorem 1.2\]): For every $n >= 1$, finite $A, B subset RR$ with $|A| = m >= 2$, and $f : A^n -> B$,
   $ s(f) >= sqrt((deg(f)) / (m - 1)). $
 - *Upper bound* (\[1, Proposition 4.3\]): For every $m >= 2$ and $s >= 1$ (with $n >= s^2$), there exists $F : A^n -> B$ with
@@ -55,103 +59,80 @@ In Section 5 (_Questions and conjectures_) of \[1\], the authors explicitly high
 ]
 As the alphabet size $m$ grows, this multiplicative gap is $m - 1 -> infinity$: the lower bound decays as $1\/sqrt(m - 1) -> 0$ relative to $sqrt(deg(f))$, while the upper bound grows as $sqrt(m - 1) -> infinity$.
 
-In this paper, we completely eliminate the $m$-dependence from *both* sides of the inequality. We show that the true worst-case relationship between sensitivity and polynomial degree on arbitrary finite product grids is $s(f) = Theta(sqrt(deg(f)))$ with universal absolute constants independent of $m$, $n$, and the geometry of $A_1, dots, A_n subset RR$.
+In this paper, we completely close this gap to *exact constant $1$* from both sides, for arbitrary heterogeneous finite product domains $Omega = A_1 times dots.c times A_n subset RR^n$ ($|A_i| = m_i >= 2$) and arbitrary finite codomains $B subset RR$. Moreover, our lower bound holds at the stronger level of *weighted spectral sensitivity* on the original Hamming product graph, and our matching upper bound simultaneously attains exact equality for degree, spectral sensitivity, and combinatorial sensitivity.
 
 == Main theorems
 
-Throughout the paper, for an integer $m >= 2$ we denote by $m' := 2^(floor(log_2 m))$ the largest power of $2$ not exceeding $m$. For a Boolean-valued function $h : Omega -> {0, 1}$, we adopt the standard convention $s_b (h) := max_(x in h^(-1)(b)) s_x (h)$ with $max emptyset = 0$ (so $s_b (h) = 0$ whenever $h^(-1)(b) = emptyset$), and we write $degvar(h)$ for the *variable-support degree* of $h$—the maximum number of distinct variables appearing in a single nonzero monomial of the unique polynomial representation of $h$ (Section 2).
+Throughout the paper, for a function $f : Omega -> B$ on $Omega = A_1 times dots.c times A_n$ ($m_i := |A_i| >= 2$) and any real coordinate weight vector $c = (c_1, dots, c_n) in RR^n$, let $A_c (f)$ be the symmetric weighted adjacency matrix of differing-output Hamming neighbors—putting weight $|c_i|$ on every pair $(x, y) in Omega^2$ differing solely in coordinate $i$ with $f(x) != f(y)$—and define the *weighted spectral sensitivity* $lambda_c (f) := ||A_c (f)||_opnorm$ (with unit-weight *spectral sensitivity* $lambda(f) := lambda_(bold(1))(f)$). For a Boolean-valued function $h : Omega -> {0, 1}$, we adopt the standard convention $s_b (h) := max_(x in h^(-1)(b)) s_x (h)$ with $max emptyset = 0$, and we write $degvar(h)$ for the *variable-support degree* of $h$—the maximum number of distinct variables appearing in a single nonzero monomial of the unique polynomial representation of $h$ (Section 2).
 
-*Theorem 1 (Alphabet-Independent Sensitivity Lower Bound on Product Domains).*
-_Let $n >= 1$, let $A_1, dots, A_n, B subset RR$ be finite sets with $m_i := |A_i| >= 2$ for each $i in [n]$, set $Omega := A_1 times dots.c times A_n$, and let $m'_i := 2^(floor(log_2 m_i))$._
-1. _(Asymmetric sensitivity product for Boolean-valued functions)_ _If $f : Omega -> {0, 1}$, then for every monomial $product_(i=1)^n x_i^(mu_i)$ with nonzero coefficient in the unique polynomial representation of $f$ and variable support $S := {i in [n] : mu_i >= 1}$,_
-   $ s_0 (f) dot s_1 (f) >= sum_(i in S) (m'_i) / 2. $
-   _In particular, $s_0 (f) dot s_1 (f) >= 1/4 deg(f)$ for all $f : Omega -> {0, 1}$, with strict inequality $s_0 (f) dot s_1 (f) > 1/4 deg(f)$ whenever $f$ is non-constant ($deg(f) >= 1$)._
-2. _(General finite codomain)_ _For every $f : Omega -> B$, there exists $b in B$ whose indicator $f_b (x) := [f(x) = b]$ satisfies $deg(f_b) >= deg(f)$, and for every nonzero monomial of $f_b$ with support $S subset.eq [n]$,_
-   $ s(f) >= sqrt(sum_(i in S) (m'_i) / 2). $
-   _In particular, for every $f : Omega -> B$,_
-   $ s(f) >= 1/2 sqrt(deg(f)), $
-   _with strict inequality $s(f) > 1/2 sqrt(deg(f))$ whenever $f$ is non-constant ($deg(f) >= 1$)._
+*Theorem 1 (Exact Weighted Spectral Sensitivity Theorem on Product Domains).*
+_Let $n >= 1$, let $A_1, dots, A_n, B subset RR$ be finite sets with $m_i := |A_i| >= 2$ for each $i in [n]$, and set $Omega := A_1 times dots.c times A_n$. For every function $f : Omega -> B$ and every coordinate weight vector $c = (c_1, dots, c_n) in RR^n$:_
+1. _(Weighted spectral sensitivity)_ _For every monomial $product_(i=1)^n x_i^(mu_i)$ with nonzero coefficient in the unique polynomial representation of $f$ (or of any value indicator $f_b (x) := [f(x) = b]$, $b in B$), letting $S := {i in [n] : mu_i >= 1}$ be its variable support,_
+   $ lambda_c (f)^2 >= sum_(i in S) c_i^2 (m_i - 1). $
+2. _(Exact unweighted sensitivity lower bound)_ _Setting $c = (1, dots, 1)$ gives $s(f) >= lambda(f) >= sqrt(sum_(i in S) (m_i - 1))$ for every such support $S$. In particular, choosing a maximum-total-degree nonzero monomial of $f$ yields_
+   $ s(f) >= lambda(f) >= sqrt(deg(f)). $
+3. _(Asymmetric Boolean-valued refinement)_ _If $B = {0, 1}$, then for every nonzero monomial of $f$ with support $S subset.eq [n]$,_
+   $ s_0 (f) dot s_1 (f) >= lambda(f)^2 >= sum_(i in S) (m_i - 1), $
+   _and choosing a maximum-total-degree nonzero monomial of $f$ yields $s_0 (f) dot s_1 (f) >= lambda(f)^2 >= deg(f)$._
 
-Specializing Theorem 1 to uniform domains $Omega = A^n$ ($|A| = m >= 2$, $m' = 2^(floor(log_2 m))$) immediately yields a hierarchy of sharper bounds—strengthening $deg(f)\/(m - 1)$ to $degvar(f_b)$, improving the constant to $> 1\/sqrt(2)$ whenever $m$ is a power of $2$, and recovering Huang's exact theorem at $m = 2$.
+Specializing Theorem 1 to uniform domains $Omega = A^n$ ($|A| = m >= 2$) immediately strengthens $deg(f)$ to $(m - 1) degvar(f)$—which beats $sqrt(deg(f))$ by up to a factor of $sqrt(m - 1)$ on low-individual-degree functions (such as multilinear functions, where $degvar(f) = deg(f)$)—and recovers Huang's exact theorem \[3\] and its asymmetric refinement \[4, 5\] at $m = 2$.
 
-*Corollary 1 (Uniform Alphabets, Powers of Two, and Exact Huang Recovery).*
-_Let $n >= 1$, let $A, B subset RR$ be finite sets with $|A| = m >= 2$, and set $m' := 2^(floor(log_2 m))$. For every $f : A^n -> B$, there exists $b in B$ with $deg(f_b) >= deg(f)$ such that_
-$ s(f) >= sqrt((m') / 2 dot degvar(f_b)) >= sqrt((m') / 2 ceil((deg(f)) / (m - 1))) >= sqrt((m') / (2(m - 1)) deg(f)) >= 1/2 sqrt(deg(f)), $
-_with strict inequality $s(f) > 1/2 sqrt(deg(f))$ whenever $deg(f) >= 1$. If $B = {0, 1}$, then moreover_
-$ s_0 (f) dot s_1 (f) >= (m') / 2 degvar(f) >= (m') / 2 ceil((deg(f)) / (m - 1)). $
-_In particular:_
-- _Whenever $m = 2^k$ is a power of $2$, every non-constant $f : A^n -> B$ satisfies $s(f) >= sqrt((m \/ (2(m - 1))) deg(f)) > (1\/sqrt(2)) sqrt(deg(f))$._
-- _When $m = 2$, the bound simplifies to $s(f) >= sqrt(deg(f))$ (and $s_0 (f) s_1 (f) >= deg(f)$ for $B = {0, 1}$), recovering Huang's exact theorem \[3\] and its asymmetric refinement \[4, 5\]._
+*Corollary 1 (Uniform Alphabets and Variable-Support Strengthening).*
+_Let $n >= 1$ and let $A, B subset RR$ be finite sets with $|A| = m >= 2$. For every $f : A^n -> B$,_
+$ s(f) >= lambda(f) >= sqrt((m - 1) max_(b in B) degvar(f_b)) >= sqrt((m - 1) degvar(f)) >= sqrt((m - 1) ceil((deg(f)) / (m - 1))) >= sqrt(deg(f)). $
+_If $B = {0, 1}$, then moreover_
+$ s_0 (f) dot s_1 (f) >= lambda(f)^2 >= (m - 1) degvar(f) >= (m - 1) ceil((deg(f)) / (m - 1)) >= deg(f). $
 
-On the upper-bound side, we show that the $sqrt(m - 1)$ factor in \[1, Proposition 4.3\] can be removed entirely for *every* alphabet size $m >= 2$ and *every* choice of real sets $A, B subset RR$ ($|A| = m$, $|B| >= 2$).
+On the upper-bound side, we show that the $sqrt(m - 1)$ factor in \[1, Proposition 4.3\] can be removed entirely for *every* alphabet size $m >= 2$ and *every* choice of real sets $A, B subset RR$ ($|A| = m$, $|B| >= 2$), matching Theorem 1 with exact equality across degree, spectral sensitivity, and combinatorial sensitivity.
 
 *Theorem 2 (Exact Tight Upper Bound via Imbalanced $m$-ary Tribes).*
 _Let $m >= 2$, let $A subset RR$ be any finite set of size $|A| = m$, and let $B subset RR$ be any finite set of size $|B| >= 2$. For every integer $ell >= 1$ and every $n >= ell^2 (m - 1)$, there exists a function $F_(m, ell) : A^n -> B$ such that_
-$ deg(F_(m, ell)) = ell^2 (m - 1)^2 quad "and" quad s(F_(m, ell)) = ell(m - 1) = sqrt(deg(F_(m, ell))). $
+$ deg(F_(m, ell)) = ell^2 (m - 1)^2 quad "and" quad s(F_(m, ell)) = lambda(F_(m, ell)) = ell(m - 1) = sqrt(deg(F_(m, ell))). $
 _Moreover, when $B = {0, 1}$, both directional sensitivities attain this exact value: $s_0 (F_(m, ell)) = s_1 (F_(m, ell)) = ell(m - 1) = sqrt(deg(F_(m, ell)))$._
 
-== Comparison with prior work
+Finally, in Section 5 we retain a short, purely coding-theoretic alternative route to an alphabet-independent lower bound that requires *no* complex Fourier construction and invokes Huang's binary theorem solely as a black box.
 
-Table 1 summarizes how Theorems 1–2 and Corollary 1 compare against the prior state of the art from Asensio, Filmus, García-Marco, and Knauer \[1\]. Table 2 tabulates the explicit constant $c(m) := sqrt(2^(floor(log_2 m))\/(2(m - 1)))$ from Corollary 1 against the prior $1\/sqrt(m - 1)$ across representative alphabet sizes $m$.
+*Theorem 3 (Elementary Coding-Theoretic Route via Hamming-Code Covering Lifts).*
+_In the setting of Theorem 1, set $m'_i := 2^(floor(log_2 m_i))$. For every Boolean-valued $f : Omega -> {0, 1}$ and every nonzero monomial of $f$ with support $S subset.eq [n]$, $s_0 (f) s_1 (f) >= sum_(i in S) m'_i\/2$. Consequently, every $f : Omega -> B$ satisfies $s(f) >= 1/2 sqrt(deg(f))$ (strictly whenever $deg(f) >= 1$), and on uniform domains $A^n$ with $m = 2^k$, every non-constant $f$ satisfies $s(f) > (1\/sqrt(2)) sqrt(deg(f))$._
+
+== Comparison with prior work and attribution
+
+Table 1 summarizes how Theorems 1–3 and Corollary 1 compare against the prior state of the art from Asensio, Filmus, García-Marco, and Knauer \[1\].
 
 #block(breakable: false)[
 #align(center)[
-#set text(size: 8.1pt)
+#set text(size: 8.0pt)
 #set par(justify: false)
 #table(
-  columns: (auto, auto, auto),
-  inset: 4.5pt,
-  align: (left, left, left),
+  columns: (auto, auto, auto, auto),
+  inset: 4.3pt,
+  align: (left, left, left, left),
   stroke: 0.45pt + luma(160),
   fill: (x, y) => if y == 0 { luma(240) } else { none },
-  [*Quantity*], [*Asensio–Filmus–García-Marco–Knauer \[1\]*], [*This Work*],
-  [Lower bound on $s(f)\/sqrt(deg(f))$ (all $m >= 2$)], [$1\/sqrt(m - 1) -> 0$ as $m -> infinity$], [$c(m) = sqrt(m'\/(2(m-1))) > 1\/2$ (universal)],
-  [Lower bound when $m = 2^k$ (non-constant $f$)], [$1\/sqrt(m - 1)$], [$sqrt(m\/(2(m-1))) > 1\/sqrt(2)$ (exact $1$ at $m = 2$)],
-  [Upper bound construction $s(F)\/sqrt(deg(F))$], [$sqrt(m - 1) -> infinity$ as $m -> infinity$], [*$1$* (exact $s(F) = sqrt(deg(F))$ for all $m >= 2$)],
-  [Multiplicative gap between LB and UB], [$m - 1$ (unbounded in $m$)], [*$< 2$* for all $m >= 2$ ($< sqrt(2)$ for $m = 2^k$, $1$ at $m = 2$)],
-  [Heterogeneous domains $A_1 times dots.c times A_n$], [Not covered], [$s(f) >= 1/2 sqrt(deg(f))$, $s_0 s_1 >= sum_(i in S) m'_i\/2$],
-  [Variable-support refinement ($A^n$)], [Not covered], [$s(f) >= sqrt((m'\/2) degvar(f_b))$ (beats $sqrt(deg)$ on multilinear $f$)],
+  [*Quantity*], [*Asensio–Filmus–García-Marco–Knauer \[1\]*], [*Coding Lift (Theorem 3)*], [*Exact Spectral (Theorems 1–2)*],
+  [LB on $s(f)\/sqrt(deg(f))$ (all $m >= 2$)], [$1\/sqrt(m - 1) -> 0$], [$sqrt(m'\/(2(m-1))) > 1\/2$], [*$1$* (exact, via $lambda(f) >= sqrt(deg(f))$)],
+  [UB construction $s(F)\/sqrt(deg(F))$], [$sqrt(m - 1) -> infinity$], [*$1$* (Theorem 2)], [*$1$* ($s = lambda = sqrt(deg)$, Theorem 2)],
+  [Multiplicative gap (UB / LB)], [$m - 1$ (unbounded)], [$< 2$ ($< sqrt(2)$ for $m = 2^k$)], [*$1$* (exact closure for all $m >= 2$)],
+  [Heterogeneous $A_1 times dots.c times A_n$], [Not covered], [$s_0 s_1 >= sum_(i in S) m'_i\/2$], [$lambda_c (f)^2 >= sum_(i in S) c_i^2 (m_i - 1)$],
+  [Uniform $A^n$ variable-support LB], [Not covered], [$sqrt((m'\/2) degvar(f_b))$], [$sqrt((m - 1) degvar(f))$],
 )
 ]
 #v(0.2em)
 #align(center)[#text(size: 8.4pt)[*Table 1.* Comparison of sensitivity-vs-degree bounds on $m$-ary Hamming graphs and general product domains.]]
 ]
 
-#v(0.4em)
-
-#block(breakable: false)[
-#align(center)[
-#set text(size: 8.1pt)
-#set par(justify: false)
-#table(
-  columns: (auto, auto, auto, auto, auto, auto, auto, auto, auto, auto),
-  inset: 4.2pt,
-  align: (left, right, right, right, right, right, right, right, right, right),
-  stroke: 0.45pt + luma(160),
-  fill: (x, y) => if y == 0 { luma(240) } else { none },
-  [*Alphabet size $m$*], [*2*], [*3*], [*4*], [*5*], [*6*], [*7*], [*8*], [*15*], [*16*],
-  [$m' = 2^(floor(log_2 m))$], [2], [2], [4], [4], [4], [4], [8], [8], [16],
-  [Prior LB $1\/sqrt(m - 1)$], [1.0000], [0.7071], [0.5774], [0.5000], [0.4472], [0.4082], [0.3780], [0.2673], [0.2582],
-  [*Our LB $c(m)$*], [*1.0000*], [*0.7071*], [*0.8165*], [*0.7071*], [*0.6325*], [*0.5774*], [*0.7559*], [*0.5345*], [*0.7303*],
-  [Improvement factor], [$1.00 times$], [$1.00 times$], [$1.41 times$], [$1.41 times$], [$1.41 times$], [$1.41 times$], [$2.00 times$], [$2.00 times$], [$2.83 times$],
-)
-]
-#v(0.2em)
-#align(center)[#text(size: 8.4pt)[*Table 2.* Lower-bound constant $c(m) = sqrt(m'\/(2(m - 1)))$ versus prior $1\/sqrt(m - 1)$; for all $m >= 2$, $c(m) > 1\/2$ and $lim inf_(m -> infinity) c(m) = 1\/2$.]]
-]
-
-Notice also that Corollary 1 can beat $sqrt(deg(f))$ itself on low-individual-degree functions! For example, if $f : A^n -> {0, 1}$ is multilinear ($mu_i in {0, 1}$ for all $i$), then $degvar(f) = deg(f)$, and Corollary 1 gives $s(f) >= sqrt((m'\/2) deg(f))$, exceeding $sqrt(deg(f))$ by a factor of $sqrt(m'\/2) = Omega(sqrt(m))$.
+*Attribution.* In an earlier version of this manuscript, we introduced the Imbalanced $m$-ary Tribes construction (Theorem 2) and the Hamming-code covering lift (Theorem 3), closing the factor-$(m - 1)$ gap to $< 2$ and leaving open whether the remaining constant could be tightened to $1$. During independent review of that manuscript (`side-notes/threshold-joins.md`, §84), the doubled-alphabet Fourier-duplication spectral construction and its weighted original-graph strengthening were discovered, closing the gap completely to exact constant $1$ (Theorem 1). We incorporate that proof here in full detail with explicit credit alongside Theorems 2 and 3.
 
 == Proof overview
 
-Why did the previous lower bound \[1, Theorem 1.2\] lose a factor of $sqrt(m - 1)$? Reducing an $m$-ary function to a Boolean subcube by restricting each active coordinate to a $2$-element subset preserves sensitivity ($s(g) <= s(f)$), but collapses each coordinate's degree contribution from $m - 1$ down to $1$, discarding all $m - 2$ remaining neighbors along every coordinate fiber.
+Why did the previous lower bound \[1, Theorem 1.2\] lose a factor of $sqrt(m - 1)$? Restricting an $m$-ary function to a Boolean subcube preserves sensitivity ($s(g) <= s(f)$), but collapses each coordinate's degree contribution from $m - 1$ down to $1$, discarding all $m - 2$ remaining neighbors along every coordinate fiber.
 
-Our proof of Theorem 1 retains $Omega(m)$ neighbors per active coordinate via a three-step pipeline:
-1. *Support-preserving power-of-two subgrid reduction (Lemma 2):* Starting from any nonzero monomial $product_(i=1)^n x_i^(mu_i)$ of a Boolean-valued function $f : Omega -> {0, 1}$ with support $S = {i : mu_i >= 1}$ ($|S| = D$), we fix the variables outside $S$ to a point $c_(overline(S))$ where the coefficient polynomial $Q_(alpha^*)$ is nonzero (which exists because $c_mu != 0$ is literally its constant term), and inductively shrink each $A_r$ ($r in S$) to a subset $A'_r subset.eq A_r$ of power-of-two size $m'_r = 2^(floor(log_2 m_r)) >= 2$ containing two witnesses on which the univariate fiber polynomial is non-constant. This produces $g : product_(i in S) A'_i -> {0, 1}$ with $s_b (g) <= s_b (f)$ and a nonzero monomial involving *all* $D$ variables in $S$.
-2. *Hamming-code covering lift (Lemma 3):* Identifying each $A'_i$ bijectively with $FF_2^(k_i)$ ($m'_i = 2^(k_i)$), we lift $g$ to a Boolean function $G : {0, 1}^(sum_(i=1)^D (m'_i - 1)) -> {0, 1}$ via the parity-check matrices $H_i in FF_2^(k_i times (m'_i - 1))$ of binary Hamming codes: $G(z^((1)), dots, z^((D))) := tilde(g)(H_1 z^((1)), dots, H_D z^((D)))$. Because the columns of $H_i$ are all $m'_i - 1$ nonzero vectors of $FF_2^(k_i)$, flipping a single bit of $z^((i))$ moves $H_i z^((i))$ bijectively over all $m'_i - 1$ neighbors in $K_(m'_i)$, giving *exact* sensitivity preservation $s_0 (G) = s_0 (g)$ and $s_1 (G) = s_1 (g)$. Simultaneously, because $H_i$ has full row rank, $H_i^T$ is injective, so lifting the Fourier expansion of $tilde(g)$ over $product_i FF_2^(k_i)$ produces *zero cancellation* between distinct characters; any full-support nonzero Fourier character $u^* = (u_1^*, dots, u_D^*)$ (guaranteed to exist by the full-support monomial of $g$) lifts to a Boolean character $(H_1^T u_1^*, dots, H_D^T u_D^*)$ whose $i$-th block is a nonzero codeword of the dual *Simplex code*, which has exact Hamming weight $2^(k_i - 1) = m'_i\/2$. Hence $deg(G) >= sum_(i=1)^D m'_i\/2$.
-3. *Asymmetric Huang sensitivity theorem (Lemma 1):* Applying the known asymmetric refinement $s_0 (G) s_1 (G) >= deg(G)$ of Huang's theorem \[3, 4, 5\] yields $s_0 (f) s_1 (f) >= s_0 (G) s_1 (G) >= sum_(i in S) m'_i\/2$.
+Our headline proof of Theorem 1 retains *all* $m_i - 1$ neighbors per active coordinate without any rounding loss:
+1. *Indicator reduction and mixed difference witness:* Given a nonzero monomial of $f$ with support $S$, one Boolean indicator $f_b$ retains that monomial (with $lambda_c (f_b) <= lambda_c (f)$ by entrywise domination). Fixing off-support coordinates yields $g : product_(i in S) A_i -> {0, 1}$ with a full-support monomial. Applying the mixed difference operator $product_(i in S) (I - ev_(x_i = b_i))$ for arbitrary basepoints $b_i in A_i$ preserves every full-support monomial, so some point $a in product_(i in S) A_i$ (necessarily with $a_i != b_i$ for all $i in S$) achieves a nonzero mixed difference $delta != 0$. Crucially, we do *not* shrink the alphabets $A_i$ to ${a_i, b_i}$.
+2. *Doubled-alphabet complex Fourier Dirac operator:* Setting $q_i := m_i - 1$, we form $2 q_i$ signed vertices per coordinate: a $+$ copy of every symbol in $A_i without {b_i}$ and a $-$ copy of every symbol in $A_i without {a_i}$. Every intermediate symbol $x_i in A_i without {a_i, b_i}$ is duplicated once with $+$ and once with $-$. Putting $Z_i = diag(I_(q_i), -I_(q_i))$ and $D_i = mat(0, F_i; F_i^*, 0)$ where $(F_i)_(r s) = exp(2 pi i r s \/ q_i)$ is the unnormalized $q_i times q_i$ DFT matrix gives $D_i^2 = q_i I$ and $D_i Z_i = -Z_i D_i$. Taking the graded tensor sum $D = sum_(i in S) c_i Z_(<i) times.o D_i times.o I_(>i)$ yields $D^2 = M I$ and $D Z = -Z D$, where $M := sum_(i in S) c_i^2 (m_i - 1)$.
+3. *Signed cancellation and fiber-grouped partial matching:* Lifting $g$ to the doubled product by forgetting copy labels, all duplicated intermediate symbols cancel in the signed count of lifted $1$-inputs, leaving $|V_1^+| - |V_1^-| = delta != 0$. Assuming $|V_1^+| > |V_1^-|$ (swapping global signs if needed), the map $P_(V_1^-) D|_(CC^(V_1^+))$ has a nonzero kernel vector $v$, so $D v$ is supported entirely on $V_0^-$ with $||D v||_2 = sqrt(M) ||v||_2$. Thus the cut submatrix $C$ from $V_1^+$ to $V_0^-$ satisfies $||C||_opnorm >= sqrt(M)$. Grouping rows and columns of $C$ by original words $x in g^(-1)(0)$ and $y in g^(-1)(1)$, every block $C_(x, y)$ over a sensitive pair in coordinate $i$ is a *partial matching* whose nonzero entries all have modulus $|c_i|$ (since all other copy labels are fixed and at most one opposite-sign copy of $x_i$ or $y_i$ exists). Hence $||C_(x, y)||_opnorm <= A_c (g)_(x, y)$, giving $sqrt(M) <= ||C||_opnorm <= ||A_c (g)||_opnorm <= lambda_c (f)$.
 
-For the upper bound (Theorem 2), the standard Boolean Tribes function with $k = ell$ blocks of size $ell$ becomes severely unbalanced over an $m$-ary alphabet: a $0$-input has sensitivity at most $k = ell$ (only one value $a_0$ can complete a block), whereas a $1$-input with a unique all-$a_0$ block has sensitivity $ell(m - 1)$ (every coordinate in that block can be changed to any of $m - 1$ alternatives). Taking $k := ell(m - 1)$ disjoint blocks of size $ell$ equalizes the two sensitivities at $s_0 = s_1 = ell(m - 1)$ while achieving full individual degree $m - 1$ in all $k ell = ell^2(m - 1)$ variables, giving $deg(F_(m, ell)) = ell^2(m - 1)^2$ and $s(F_(m, ell)) = sqrt(deg(F_(m, ell)))$ with exact equality.
+For the upper bound (Theorem 2), the standard Boolean Tribes function with $k = ell$ blocks of size $ell$ becomes unbalanced over an $m$-ary alphabet ($s_0 = ell$ vs. $s_1 = ell(m - 1)$). Taking $k := ell(m - 1)$ disjoint blocks of size $ell$ equalizes both directional sensitivities at $s_0 = s_1 = ell(m - 1)$ while achieving full individual degree $m - 1$ in all $k ell = ell^2(m - 1)$ variables, giving $deg(F_(m, ell)) = ell^2(m - 1)^2$ and $s(F_(m, ell)) = lambda(F_(m, ell)) = sqrt(deg(F_(m, ell)))$ with exact equality.
 
 = Preliminaries and notation
 
@@ -161,218 +142,191 @@ Let $n >= 1$ be an integer, and let $[n] := {1, dots, n}$. Let $A_1, dots, A_n s
 
 By multivariate Lagrange interpolation on the finite grid $Omega$, every function $f : Omega -> RR$ admits a *unique* real polynomial representation
 $ f(x_1, dots, x_n) = sum_(mu in product_(i=1)^n {0, dots, m_i - 1}) c_mu (f) product_(i=1)^n x_i^(mu_i) $
-whose individual degree in each variable $x_i$ is at most $m_i - 1$. Moreover, because reducing any polynomial modulo the vanishing ideal $chevron.l product_(a in A_i) (x_i - a) : i in [n] chevron.r$ never increases total degree, this unique canonical polynomial achieves the minimum total degree among all real polynomials agreeing with $f$ on $Omega$.
+whose individual degree in each variable $x_i$ is at most $m_i - 1$. Because reducing any polynomial modulo the vanishing ideal $chevron.l product_(a in A_i) (x_i - a) : i in [n] chevron.r$ never increases total degree, this unique canonical polynomial achieves the minimum total degree among all real polynomials agreeing with $f$ on $Omega$.
 
 *Definition 1 (Degree and variable-support degree).*
 For any function $h : Omega -> RR$ with canonical coefficients $c_mu (h)$:
-1. The *(real polynomial) degree* of $h$ is
-   $ deg(h) := max{ sum_(i=1)^n mu_i : c_mu (h) != 0 }, $
-   with the convention $deg(0) = 0$ (so $deg(h) = 0$ if and only if $h$ is constant on $Omega$).
-2. The *variable-support degree* of $h$ is
-   $ degvar(h) := max{ |{ i in [n] : mu_i >= 1 }| : c_mu (h) != 0 }, $
-   with the convention $degvar(0) = 0$.
+1. The *(real polynomial) degree* of $h$ is $deg(h) := max{ sum_(i=1)^n mu_i : c_mu (h) != 0 }$, with $deg(0) = 0$.
+2. The *variable-support degree* of $h$ is $degvar(h) := max{ |{ i in [n] : mu_i >= 1 }| : c_mu (h) != 0 }$, with $degvar(0) = 0$.
 
-When $Omega = A^n$ is uniform ($|A| = m >= 2$), every nonzero monomial $product_(i=1)^n x_i^(mu_i)$ has $mu_i <= m - 1$ for all $i$, so $sum_(i=1)^n mu_i <= (m - 1) |{i in [n] : mu_i >= 1}|$; taking the maximum over nonzero monomials yields
-$ degvar(h) >= ceil((deg(h)) / (m - 1)). $
-For Boolean domains $Omega = {0, 1}^n$, every nonzero exponent is $mu_i = 1$, so $degvar(h) = deg(h)$ identically.
+When $Omega = A^n$ is uniform ($|A| = m >= 2$), every nonzero monomial $product_(i=1)^n x_i^(mu_i)$ has $mu_i <= m - 1$ for all $i$, so $sum_(i=1)^n mu_i <= (m - 1) |{i in [n] : mu_i >= 1}|$; taking the maximum over nonzero monomials yields $degvar(h) >= ceil(deg(h)\/(m - 1))$.
 
-*Remark 1 (Distinction between $degvar(h)$ and the number of influential variables).*
-It is crucial that $degvar(h)$ measures the maximum support size of a *single* nonzero monomial of $h$, and *not* the total number of influential variables (variables on which $h$ depends). Indeed, replacing $degvar(h)$ by the number of influential variables would make Corollary 1 false even for Boolean functions ($m = 2$): the Boolean address function $"ADDR"_6 : {0, 1}^(6 + 2^6) -> {0, 1}$ on $6$ address bits and $64$ data bits depends on all $70$ input variables, yet has $deg("ADDR"_6) = degvar("ADDR"_6) = 7$ and $s_0 ("ADDR"_6) = s_1 ("ADDR"_6) = s("ADDR"_6) = 7$, so $s_0 dot s_1 = 49 < 70$ while $s_0 dot s_1 = 49 >= 7 = degvar("ADDR"_6)$.
+*Remark 1 (Choice of monomial for degree comparison, and $degvar$ vs. influential variables).*
+Two elementary cautions deserve explicit mention:
+1. _Maximum-total-degree monomial required for $deg(f)$ comparison:_ Although Theorem 1 yields $lambda(f)^2 >= sum_(i in S) (m_i - 1)$ for *every* nonzero monomial support $S$ of $f$, deducing $sum_(i in S) (m_i - 1) >= deg(f)$ requires choosing a *maximum-total-degree* nonzero monomial (where $sum_(i in S) mu_i = deg(f)$ and $mu_i <= m_i - 1$). An arbitrary nonzero monomial cannot be used: for Boolean $"OR"_5 (x_1, dots, x_5) = 1 - product_(i=1)^5 (1 - x_i)$, the singleton monomial $x_1$ has nonzero coefficient $1$ and support $S = {1}$, giving $sum_(i in S) (m_i - 1) = 1 < 5 = deg("OR"_5)$.
+2. _Distinction between $degvar(h)$ and the number of influential variables:_ The quantity $degvar(h)$ measures the maximum support size of a *single* nonzero monomial, not the total number of variables on which $h$ depends. Indeed, the Boolean address function $"ADDR"_6 : {0, 1}^(6 + 2^6) -> {0, 1}$ depends on all $70$ input variables, yet has $deg("ADDR"_6) = degvar("ADDR"_6) = 7$ and $s_0 = s_1 = s = 7$, so $s_0 s_1 = 49 < 70$ while $s_0 s_1 = 49 >= 7 = degvar("ADDR"_6)$.
 
-== Sensitivity on Hamming product graphs
+== Combinatorial and weighted spectral sensitivity
 
 Equip $Omega = A_1 times dots.c times A_n$ with the Hamming distance $d_H (x, y) := |{i in [n] : x_i != y_i}|$, turning $Omega$ into the Cartesian product of complete graphs $K_(m_1) space square space dots.c space square space K_(m_n)$ (the Hamming graph $H(n, m)$ when $m_1 = dots.c = m_n = m$).
 
-*Definition 2 (Hamming-graph sensitivity).*
-For any function $f : Omega -> B$:
-1. The *local sensitivity* of $f$ at $x in Omega$ is
-   $ s_x (f) := |{ y in Omega : d_H (x, y) = 1 " and " f(y) != f(x) }|. $
-2. The *(global) sensitivity* of $f$ is $s(f) := max_(x in Omega) s_x (f)$.
-3. When $B = {0, 1}$, the *$0$-sensitivity* and *$1$-sensitivity* of $f$ are
-   $ s_0 (f) := max_(x in f^(-1)(0)) s_x (f), wide s_1 (f) := max_(x in f^(-1)(1)) s_x (f), $
-   with the explicit convention $s_b (f) := 0$ whenever $f^(-1)(b) = emptyset$ (i.e., $max emptyset = 0$). In particular, $s(f) = max{ s_0 (f), s_1 (f) }$ for all $f : Omega -> {0, 1}$, and if $f$ is constant then $s_0 (f) = s_1 (f) = s(f) = 0$.
+*Definition 2 (Combinatorial and weighted spectral sensitivity).*
+Let $f : Omega -> B$ and let $c = (c_1, dots, c_n) in RR^n$ be any real coordinate weight vector.
+1. The *local sensitivity* of $f$ at $x in Omega$ is $s_x (f) := |{ y in Omega : d_H (x, y) = 1 " and " f(y) != f(x) }|$, and the *(global) sensitivity* is $s(f) := max_(x in Omega) s_x (f)$. When $B = {0, 1}$, the *$0$-sensitivity* and *$1$-sensitivity* are $s_b (f) := max_(x in f^(-1)(b)) s_x (f)$ ($b in {0, 1}$), with $max emptyset = 0$.
+2. The *$c$-weighted sensitive adjacency matrix* $A_c (f) in RR^(Omega times Omega)$ is the symmetric nonnegative matrix with entries
+   $ A_c (f)_(x, y) := cases(|c_i| & "if" x "and" y "differ solely in coordinate" i "and" f(x) != f(y)\,, 0 & "otherwise." ) $
+   The *$c$-weighted spectral sensitivity* of $f$ is its operator $ell_2 -> ell_2$ norm $lambda_c (f) := ||A_c (f)||_opnorm$ (equivalently, its largest eigenvalue, since $A_c (f)$ is symmetric and entrywise nonnegative). For unit weights $c = bold(1) := (1, dots, 1)$, we write $A_(bold(1))(f)$ and $lambda(f) := lambda_(bold(1))(f)$.
 
-Observe that restricting $f : Omega -> B$ to any subgrid $Omega' = A'_1 times dots.c times A'_n subset.eq Omega$ (fixing some coordinates and shrinking others) can only remove Hamming neighbors of each $x in Omega'$, so $s_x (f|_(Omega')) <= s_x (f)$ for all $x in Omega'$. Consequently, $s(f|_(Omega')) <= s(f)$, and for Boolean-valued $f$, $s_b (f|_(Omega')) <= s_b (f)$ for each $b in {0, 1}$.
+The following elementary properties of $lambda_c (f)$ are used throughout:
+- *Entrywise monotonicity:* If $0 <= A_(x, y) <= B_(x, y)$ for all $x, y$ with $A, B$ real symmetric, then for any $v in CC^Omega$ (letting $|v|$ denote entrywise absolute value), $|v^* A v| <= |v|^T A |v| <= |v|^T B |v| <= ||B||_opnorm ||v||_2^2$, whence $||A||_opnorm <= ||B||_opnorm$. In particular, for every value indicator $f_b (x) := [f(x) = b]$ ($b in B$), $f_b (x) != f_b (y) => f(x) != f(y)$ implies $0 <= A_c (f_b) <= A_c (f)$ entrywise, so $lambda_c (f_b) <= lambda_c (f)$.
+- *Subgrid monotonicity:* Restricting $f$ to any subgrid $Omega' subset.eq Omega$ extracts a principal submatrix of $A_c (f)$ (and removes Hamming neighbors), so $lambda_c (f|_(Omega')) <= lambda_c (f)$, $s(f|_(Omega')) <= s(f)$, and (when $B = {0, 1}$) $s_b (f|_(Omega')) <= s_b (f)$.
+- *Comparison with combinatorial sensitivity:* At unit weights, every row sum of $A_(bold(1))(f)$ is $s_x (f) <= s(f)$, so $lambda(f) = ||A_(bold(1))(f)||_opnorm <= s(f)$. When $B = {0, 1}$, $A_(bold(1))(f) = mat(0, K; K^T, 0)$ is bipartite between $f^(-1)(0)$ and $f^(-1)(1)$, where $K$ has row sums at most $s_0 (f)$ and column sums at most $s_1 (f)$. By the rectangular Schur bound ($||K||_opnorm^2 <= ||K||_infinity ||K||_1 <= s_0 (f) s_1 (f)$), we have
+  $ lambda(f)^2 = ||K||_opnorm^2 <= s_0 (f) dot s_1 (f). $
 
-== Power-of-two rounding and binary Hamming/Simplex codes
+= Proof of Theorem 1: Exact Weighted Spectral Sensitivity
 
-For every integer $m >= 2$, let $m' := 2^(floor(log_2 m))$. Because $2^(floor(log_2 m) + 1) >= m + 1$, we have $m' >= (m + 1)\/2 > (m - 1)\/2$, and therefore
-$ (m') / (2(m - 1)) >= (m + 1) / (4(m - 1)) > 1/4. $
-When $m = 2^k$ is a power of $2$, $m' = m$, so $m'\/(2(m - 1)) = m\/(2(m - 1)) > 1\/2$ (and equals $1$ at $m = 2$).
-
-For any integer $k >= 1$, let $N := 2^k - 1$. The *binary Hamming code* of length $N$ and dimension $N - k$ has parity-check matrix $H in FF_2^(k times N)$ whose columns $h_1, dots, h_N$ are all $2^k - 1$ distinct nonzero vectors of $FF_2^k$ \[8\]. Since $H$ contains the $k$ standard basis vectors among its columns, $H$ has full row rank $k$, so the linear map $z |-> H z$ from $FF_2^N$ to $FF_2^k$ is surjective and its transpose $u |-> H^T u$ from $FF_2^k$ to $FF_2^N$ is injective. The image ${ H^T u : u in FF_2^k }$ is the binary *Simplex code* of length $2^k - 1$ and dimension $k$; every nonzero codeword $H^T u$ ($u in FF_2^k without {0}$) has constant Hamming weight exactly $2^(k - 1)$ \[8\].
-
-= Asymmetric Huang sensitivity theorem
-
-Our lower bound ultimately reduces to the following asymmetric refinement of Huang's Sensitivity Theorem \[3\] for Boolean functions. This inequality is a *known* result due to Laplante, Naserasr, and Sunny \[4\] (MFCS 2020; see also the journal version by Laplante, Naserasr, Sunny, and Wang \[5\]). For completeness and to make the manuscript entirely self-contained, we include a short spectral proof obtained by combining Huang's signed adjacency matrix \[3\] with a two-sided $ell_infinity$ eigenvector estimate on the induced bipartite graph.
-
-*Lemma 1 (Asymmetric Huang Sensitivity Theorem \[3, 4, 5\]).*
-_For every Boolean function $G : {0, 1}^N -> {0, 1}$,_
-$ s_0 (G) dot s_1 (G) >= deg(G). $
-
-*Proof.*
-If $deg(G) = 0$, the inequality $0 >= 0$ holds trivially. Assume $d := deg(G) >= 1$, and choose a monomial $product_(i in T) x_i$ of size $|T| = d$ with nonzero coefficient in the unique multilinear polynomial representation of $G$. Writing
-$ G(x_T, x_(overline(T))) = sum_(alpha subset.eq T) Q_alpha (x_(overline(T))) product_(i in alpha) x_i, $
-the polynomial $Q_T (x_(overline(T)))$ is not identically zero on ${0, 1}^(N - d)$ (if $T = [N]$, $Q_T$ is simply the nonzero scalar coefficient of $product_(i=1)^N x_i$). Pick $c in {0, 1}^(N - d)$ with $Q_T (c) != 0$, and define $G' : {0, 1}^d -> {0, 1}$ by $G'(x_T) := G(x_T, c)$. Then $deg(G') = d$, $s_0 (G') <= s_0 (G)$, and $s_1 (G') <= s_1 (G)$.
-
-Since $G'$ has full multilinear degree $d$, its top Fourier coefficient is nonzero: $sum_(x in {0, 1}^d) (-1)^(|x|) G'(x) != 0$, where $|x| := sum_(i=1)^d x_i$. Define the subset
-$ U := { x in {0, 1}^d : (-1)^(G'(x) + |x|) = +1 }. $
-Then
-$ 2|U| - 2^d = sum_(x in {0, 1}^d) (-1)^(G'(x) + |x|) = sum_(x in {0, 1}^d) (-1)^(|x|) (1 - 2 G'(x)) = -2 sum_(x in {0, 1}^d) (-1)^(|x|) G'(x) != 0, $
-using $sum_(x in {0, 1}^d) (-1)^(|x|) = 0$ (as $d >= 1$). Hence $|U| != 2^(d - 1)$. Replacing $G'$ by $1 - G'$ if necessary—which swaps $s_0 (G')$ and $s_1 (G')$, leaves $s_0 (G') s_1 (G')$ unchanged, and replaces $U$ by ${0, 1}^d without U$—we may assume $|U| > 2^(d - 1)$.
-
-Let $A_d in {-1, 0, 1}^(2^d times 2^d)$ be Huang's symmetric signing of the adjacency matrix of the $d$-dimensional hypercube $Q_d$ \[3\], defined recursively by
-$ A_1 = mat(0, 1; 1, 0), wide A_r = mat(A_(r-1), I; I, -A_(r-1)) quad (r >= 2). $
-Then $A_d$ is real symmetric, $A_d^2 = d I_(2^d)$, and $Tr(A_d) = 0$, so the eigenvalues of $A_d$ are $+sqrt(d)$ and $-sqrt(d)$, each with multiplicity $2^(d - 1)$. Because $|U| >= 2^(d - 1) + 1$, Cauchy's Interlacing Theorem implies that the principal submatrix $A_U$ of $A_d$ indexed by $U$ has maximum eigenvalue $lambda := lambda_max (A_U) >= sqrt(d) > 0$.
-
-Now consider any two vertices $x, y in U$ that are adjacent in $Q_d$ (so $d_H (x, y) = 1$ and $|x| equiv.not |y| space (mod 2)$). Since $(-1)^(G'(x) + |x|) = +1 = (-1)^(G'(y) + |y|)$, we must have $G'(x) != G'(y)$. Partition $U = U_0 union.sq U_1$ where $U_b := U inter (G')^(-1)(b)$. Then every nonzero entry $(A_U)_(x y)$ connects a vertex in $U_0$ to a vertex in $U_1$, and every such edge is a sensitive edge of $G'$.
-
-Let $v = (v_0, v_1) in RR^(U_0) plus.o RR^(U_1)$ be a nonzero eigenvector of $A_U$ with eigenvalue $lambda$. For every $x in U_0$,
-$ lambda |v_x| = abs(sum_(y in U_1 : y tilde x) (A_U)_(x y) v_y) <= sum_(y in U_1 : y tilde x) |v_y| <= s_x (G') ||v_1||_infinity <= s_0 (G') ||v_1||_infinity. $
-Taking the maximum over $x in U_0$ gives $lambda ||v_0||_infinity <= s_0 (G') ||v_1||_infinity$. Symmetrically, taking the maximum over $y in U_1$ gives $lambda ||v_1||_infinity <= s_1 (G') ||v_0||_infinity$. Since $v != 0$ and $lambda >= sqrt(d) > 0$, we must have $||v_0||_infinity > 0$ and $||v_1||_infinity > 0$: indeed, if $||v_1||_infinity = 0$, then $lambda ||v_0||_infinity <= s_0 (G') ||v_1||_infinity = 0$ implies $v_0 = 0$, contradicting $v != 0$ (and symmetrically if $||v_0||_infinity = 0$). Multiplying the two inequalities and dividing by $||v_0||_infinity ||v_1||_infinity > 0$ yields
-$ d <= lambda^2 <= s_0 (G') dot s_1 (G') <= s_0 (G) dot s_1 (G). #qed $
-
-= Power-of-two subgrid reduction and Hamming-code covering lift
-
-We now prove the two main structural lemmas and deduce Theorem 1 and Corollary 1.
-
-== Support-preserving power-of-two subgrid reduction
-
-*Lemma 2 (Power-of-Two Subgrid Reduction Preserving Full Variable Support).*
-_Let $f : A_1 times dots.c times A_n -> {0, 1}$ with $|A_i| = m_i >= 2$ for all $i in [n]$, and let $product_(i=1)^n x_i^(mu_i)$ be any monomial with nonzero coefficient $c_mu != 0$ in the unique polynomial representation of $f$. Let $S := {i in [n] : mu_i >= 1}$ and $D := |S|$. Then there exist constants $c_j in A_j$ ($j in.not S$) and subsets $A'_i subset.eq A_i$ of size $|A'_i| = m'_i := 2^(floor(log_2 m_i))$ ($i in S$) such that the restricted function $g : product_(i in S) A'_i -> {0, 1}$ defined by $g(x_S) := f(x_S, c_(overline(S)))$ satisfies $s_0 (g) <= s_0 (f)$, $s_1 (g) <= s_1 (f)$, and has a nonzero monomial $product_(i in S) x_i^(gamma_i)$ with $gamma_i >= 1$ for all $i in S$._
-
-*Proof.*
-If $D = 0$, then $S = emptyset$ and the claim is vacuous. Assume $D >= 1$, and relabel coordinates so that $S = {1, dots, D}$ and $overline(S) = {D + 1, dots, n}$.
-
-First, we fix the coordinates outside $S$. If $S = [n]$ (so $D = n$ and $overline(S) = emptyset$), no coordinates need to be fixed and we simply set $g_0 := f$, which already has the nonzero monomial $product_(i=1)^D x_i^(mu_i)$ with $mu_i >= 1$ for all $i in [D]$. Otherwise ($D < n$), group the unique polynomial representation of $f$ as
-$ f(x_1, dots, x_n) = sum_(alpha in product_(i=1)^D {0, dots, m_i - 1}) Q_alpha (x_(D+1), dots, x_n) product_(i=1)^D x_i^(alpha_i), $
-where each $Q_alpha$ is a polynomial of individual degree at most $m_j - 1$ in each $x_j$ ($j > D$). Let $alpha^* := (mu_1, dots, mu_D)$, so $alpha_i^* >= 1$ for every $i in [D]$. Because $mu_j = 0$ for all $j in.not S$, the nonzero coefficient $c_mu != 0$ is literally the constant term of $Q_(alpha^*) (x_(overline(S)))$. By uniqueness of polynomial representations on $product_(j=D+1)^n A_j$, $Q_(alpha^*)$ is not identically zero on $product_(j=D+1)^n A_j$; hence there exists $c_(overline(S)) = (c_(D+1), dots, c_n) in product_(j=D+1)^n A_j$ such that $Q_(alpha^*) (c_(overline(S))) != 0$. Setting $g_0 (x_1, dots, x_D) := f(x_1, dots, x_D, c_(overline(S)))$, the unique polynomial representation of $g_0$ on $A_1 times dots.c times A_D$ has nonzero coefficient $Q_(alpha^*) (c_(overline(S))) != 0$ on $product_(i=1)^D x_i^(alpha_i^*)$.
-
-Next, we inductively shrink each $A_r$ ($r = 1, dots, D$) to a subset $A'_r subset.eq A_r$ of size $m'_r$. Suppose for some $r in [D]$ we have already chosen subsets $A'_1 subset.eq A_1, dots, A'_(r-1) subset.eq A_(r-1)$ of sizes $m'_1, dots, m'_(r-1)$ such that the restricted function
-$ g_(r-1) : A'_1 times dots.c times A'_(r-1) times A_r times dots.c times A_D -> {0, 1} $
-has a nonzero monomial $product_(i=1)^D x_i^(gamma_i)$ with $gamma_i >= 1$ for all $i in [D]$. Write the unique polynomial representation of $g_(r-1)$ by factoring out the $r$-th variable:
-$ g_(r-1) (x_1, dots, x_D) = sum_beta x_(-r)^beta space P_beta (x_r), $
-where $beta$ ranges over $product_(i < r) {0, dots, m'_i - 1} times product_(i > r) {0, dots, m_i - 1}$, $x_(-r)^beta := product_(i != r) x_i^(beta_i)$, and each $P_beta (x_r)$ has degree at most $m_r - 1$. Let $beta^* := (gamma_i)_(i != r)$, so every entry of $beta^*$ is at least $1$. Since the coefficient of $x_r^(gamma_r)$ ($gamma_r >= 1$) in $P_(beta^*) (x_r)$ is nonzero, the polynomial $P_(beta^*)$ is not constant on $A_r$. Therefore there exist two distinct elements $a_r, b_r in A_r$ such that $P_(beta^*) (a_r) != P_(beta^*) (b_r)$.
-
-Because $m_r >= 2$, we have $2 <= m'_r <= m_r$, so we may choose any subset $A'_r subset.eq A_r$ of size $|A'_r| = m'_r$ containing ${a_r, b_r}$. Let $g_r$ be the restriction of $g_(r-1)$ to $x_r in A'_r$. Since the monomials $x_(-r)^beta$ form a linear basis for all real-valued functions on $product_(i < r) A'_i times product_(i > r) A_i$, the unique polynomial representation of $g_r$ is obtained by replacing each univariate polynomial $P_beta (x_r)$ with its unique interpolating polynomial $tilde(P)_beta (x_r)$ of degree at most $m'_r - 1$ on $A'_r$. Because $a_r, b_r in A'_r$, we have
-$ tilde(P)_(beta^*) (a_r) = P_(beta^*) (a_r) != P_(beta^*) (b_r) = tilde(P)_(beta^*) (b_r), $
-so $tilde(P)_(beta^*) (x_r)$ is non-constant on $A'_r$. Consequently, $tilde(P)_(beta^*) (x_r)$ has a nonzero coefficient on $x_r^(gamma'_r)$ for some $gamma'_r in {1, dots, m'_r - 1}$, which means $g_r$ has the nonzero monomial $x_(-r)^(beta^*) x_r^(gamma'_r)$ involving all $D$ variables.
-
-Setting $g := g_D$ completes the induction. Since $g$ is obtained from $f$ by restricting to a subgrid, $s_0 (g) <= s_0 (f)$ and $s_1 (g) <= s_1 (f)$. #qed
-
-== Hamming-code covering lift
-
-*Lemma 3 (Hamming-Code Covering Lift).*
-_Let $D >= 1$ and $k_1, dots, k_D >= 1$ be integers, and set $m'_i := 2^(k_i)$ and $N_i := m'_i - 1$ for each $i in [D]$. Let $g : product_(i=1)^D A'_i -> {0, 1}$ where $|A'_i| = m'_i$, and assume the unique polynomial representation of $g$ contains a nonzero monomial $product_(i=1)^D x_i^(gamma_i)$ with $gamma_i >= 1$ for all $i in [D]$. Then there exists a Boolean function $G : {0, 1}^(sum_(i=1)^D N_i) -> {0, 1}$ such that:_
-1. $s_0 (G) = s_0 (g)$ _and_ $s_1 (G) = s_1 (g)$ _(hence $s(G) = s(g)$); and_
-2. $deg(G) >= sum_(i=1)^D (m'_i) / 2.$
-
-*Proof.*
-For each $i in [D]$, fix an arbitrary bijection $tau_i : FF_2^(k_i) -> A'_i$, and transport $g$ to the elementary abelian $2$-group $Gamma := product_(i=1)^D FF_2^(k_i)$ via
-$ tilde(g)(y_1, dots, y_D) := g(tau_1 (y_1), dots, tau_D (y_D)). $
-Because $tau_1 times dots.c times tau_D$ is a coordinatewise bijection, it is a graph isomorphism from $K_(m'_1) space square space dots.c space square space K_(m'_D)$ on $Gamma$ to $K_(m'_1) space square space dots.c space square space K_(m'_D)$ on $product_(i=1)^D A'_i$, so $s_0 (tilde(g)) = s_0 (g)$ and $s_1 (tilde(g)) = s_1 (g)$.
-
-Expand $tilde(g)$ in the Fourier basis of $Gamma = product_(i=1)^D FF_2^(k_i)$:
-$ tilde(g)(y_1, dots, y_D) = sum_(u = (u_1, dots, u_D) in Gamma) hat(tilde(g))(u) product_(i=1)^D (-1)^(chevron.l u_i, y_i chevron.r), $
-where $chevron.l u_i, y_i chevron.r = sum_(t=1)^(k_i) (u_i)_t (y_i)_t in FF_2$ is the standard inner product on $FF_2^(k_i)$.
-
-*Claim.* _There exists $u^* = (u_1^*, dots, u_D^*) in Gamma$ with $u_i^* != 0$ for all $i in [D]$ such that $hat(tilde(g))(u^*) != 0$._
-
-_Proof of Claim._ Suppose for contradiction that every $u in Gamma$ with $hat(tilde(g))(u) != 0$ satisfies $u_j = 0$ for at least one index $j in [D]$. For any such $u$, the transported character
-$ h_u (x_1, dots, x_D) := product_(i=1)^D (-1)^(chevron.l u_i, tau_i^(-1)(x_i) chevron.r) $
-does not depend on the coordinate $x_j$; therefore, its unique polynomial representation on $product_(i=1)^D A'_i$ has degree $0$ in $x_j$ (every monomial of $h_u$ has exponent $0$ on $x_j$). Summing over all $u in Gamma$, the unique polynomial representation of $g = sum_u hat(tilde(g))(u) h_u$ would have coefficient $0$ on every monomial $product_(i=1)^D x_i^(gamma_i)$ with all $gamma_i >= 1$, contradicting the hypothesis on $g$. This proves the Claim.
-
-Now, for each $i in [D]$, let $H_i in FF_2^(k_i times N_i)$ be the parity-check matrix of the binary Hamming code of length $N_i = 2^(k_i) - 1 = m'_i - 1$, whose columns $h_(i, 1), dots, h_(i, N_i)$ are all $2^(k_i) - 1$ distinct nonzero vectors of $FF_2^(k_i)$. Define the $FF_2$-linear covering map $phi_i : FF_2^(N_i) -> FF_2^(k_i)$ by $phi_i (z^((i))) := H_i z^((i))$, and define the lifted Boolean function $G : product_(i=1)^D {0, 1}^(N_i) -> {0, 1}$ by
-$ G(z^((1)), dots, z^((D))) := tilde(g)(phi_1 (z^((1))), dots, phi_D (z^((D)))). $
-We verify both properties:
-
-1. *Exact sensitivity preservation:* Fix any $z = (z^((1)), dots, z^((D))) in product_(i=1)^D {0, 1}^(N_i)$ and set $y := (phi_1 (z^((1))), dots, phi_D (z^((D)))) in Gamma$. For each block $i in [D]$ and each bit position $r in [N_i]$, flipping bit $r$ of $z^((i))$ replaces $y_i = H_i z^((i))$ by $y_i plus.o h_(i, r)$ while leaving all other blocks $y_(i')$ ($i' != i$) unchanged. As $r$ ranges over $[N_i]$, the column $h_(i, r)$ ranges bijectively over $FF_2^(k_i) without {0}$, so $y_i plus.o h_(i, r)$ ranges bijectively over $FF_2^(k_i) without {y_i}$. Therefore, the map $phi_1 times dots.c times phi_D$ restricts to a bijection between the hypercube neighborhood of $z$ in $Q_(sum N_i)$ and the Hamming-graph neighborhood of $y$ in $K_(m'_1) space square space dots.c space square space K_(m'_D)$, preserving function values on every neighbor. Hence $s_z (G) = s_y (tilde(g))$. Because each $H_i$ has full row rank $k_i$, each $phi_i$ is surjective, so $phi_1 times dots.c times phi_D$ is surjective onto $Gamma$. It follows that $s_0 (G) = s_0 (tilde(g)) = s_0 (g)$ and $s_1 (G) = s_1 (tilde(g)) = s_1 (g)$.
-
-2. *Degree lower bound via the Simplex code:* Substituting $y_i = H_i z^((i))$ into the Fourier expansion of $tilde(g)$ and using $chevron.l u_i, H_i z^((i)) chevron.r = chevron.l H_i^T u_i, z^((i)) chevron.r$ yields
-   $ G(z^((1)), dots, z^((D))) = sum_(u = (u_1, dots, u_D) in Gamma) hat(tilde(g))(u) product_(i=1)^D (-1)^(chevron.l H_i^T u_i, z^((i)) chevron.r). $
-   Because each $H_i$ has full row rank $k_i$, the dual encoding map $u_i |-> H_i^T u_i$ is injective from $FF_2^(k_i)$ into $FF_2^(N_i)$. Consequently, the Boolean Fourier characters $product_(i=1)^D (-1)^(chevron.l H_i^T u_i, z^((i)) chevron.r)$ are *pairwise distinct* as $u$ ranges over $Gamma$. Hence the expression above is the *unique* Boolean Fourier expansion of $G$, with zero cancellation between distinct terms $u in Gamma$. In particular, the Fourier coefficient of $G$ at the character $w^* := (H_1^T u_1^*, dots, H_D^T u_D^*)$ is $hat(tilde(g))(u^*) != 0$.
-
-   For each $i in [D]$, since $u_i^* in FF_2^(k_i) without {0}$, the hyperplane ${v in FF_2^(k_i) : chevron.l u_i^*, v chevron.r = 0}$ has size $2^(k_i - 1)$ and contains $0$, so its complement ${v in FF_2^(k_i) : chevron.l u_i^*, v chevron.r = 1}$ consists of exactly $2^(k_i - 1) = m'_i\/2$ nonzero vectors of $FF_2^(k_i)$. Equivalently, the nonzero Simplex codeword $H_i^T u_i^* in FF_2^(N_i)$ has Hamming weight
-   $ wt(H_i^T u_i^*) = 2^(k_i - 1) = (m'_i) / 2. $
-   Summing over $i = 1, dots, D$, the character $w^*$ has total Hamming weight $wt(w^*) = sum_(i=1)^D m'_i\/2$. Since the real multilinear degree of a Boolean function equals the maximum Hamming weight of a nonzero Fourier coefficient (via the invertible affine substitution $z_r |-> (1 - (-1)^(z_r))\/2$), we conclude that
-   $ deg(G) >= wt(w^*) = sum_(i=1)^D (m'_i) / 2. #qed $
-
-== Proof of Theorem 1 and Corollary 1
+We now give the complete, self-contained proof of Theorem 1 and Corollary 1 using the Fourier-duplication spectral construction (`side-notes/threshold-joins.md`, §84).
 
 *Proof of Theorem 1.*
-We prove Part 1 first. Let $f : Omega -> {0, 1}$, and let $product_(i=1)^n x_i^(mu_i)$ be any nonzero monomial of $f$ with support $S = {i in [n] : mu_i >= 1}$. If $S = emptyset$, the right-hand side is $0$ and $s_0 (f) s_1 (f) >= 0$ holds trivially. Assume $S != emptyset$ (so $D = |S| >= 1$). By Lemma 2, restricting $f$ to $c_(overline(S))$ on $overline(S)$ and power-of-two subsets $A'_i subset.eq A_i$ ($|A'_i| = m'_i$) on $S$ yields $g : product_(i in S) A'_i -> {0, 1}$ with $s_0 (g) <= s_0 (f)$, $s_1 (g) <= s_1 (f)$, and a nonzero monomial involving all variables in $S$. By Lemma 3, the Hamming-code covering lift $G$ of $g$ satisfies $s_0 (G) = s_0 (g) <= s_0 (f)$, $s_1 (G) = s_1 (g) <= s_1 (f)$, and $deg(G) >= sum_(i in S) m'_i\/2$. Applying Lemma 1 to $G$ gives
-$ s_0 (f) dot s_1 (f) >= s_0 (G) dot s_1 (G) >= deg(G) >= sum_(i in S) (m'_i) / 2. $
-Now choose $mu$ to be a maximum-degree nonzero monomial of $f$, so $sum_(i in S) mu_i = deg(f)$ and $1 <= mu_i <= m_i - 1$ for every $i in S$. Since $m'_i >= (m_i + 1)\/2 > (m_i - 1)\/2$ for every integer $m_i >= 2$, each index $i in S$ satisfies
-$ (m'_i) / 2 > (m_i - 1) / 4 >= (mu_i) / 4. $
-Summing over $i in S$ yields $s_0 (f) s_1 (f) >= sum_(i in S) m'_i\/2 >= (1\/4) deg(f)$, with strict inequality $s_0 (f) s_1 (f) > (1\/4) deg(f)$ whenever $S != emptyset$ (i.e., $deg(f) >= 1$). This establishes Part 1.
+Fix $f : Omega -> B$, a weight vector $c = (c_1, dots, c_n) in RR^n$, and a nonzero monomial $product_(i=1)^n x_i^(mu_i)$ of $f$ (or of some indicator $f_b$) with support $S := {i in [n] : mu_i >= 1}$. Set
+$ M := sum_(i in S) c_i^2 (m_i - 1). $
+If $M = 0$, then $lambda_c (f)^2 >= 0 = M$ holds trivially. Assume henceforth that $M > 0$; in particular, $D := |S| >= 1$. Relabel coordinates so that $S = {1, dots, D}$ and $overline(S) = {D + 1, dots, n}$.
 
-For Part 2, let $f : Omega -> B$ be arbitrary. Decompose $f$ into its Boolean value indicators $f_b (x) := [f(x) = b] in {0, 1}$ ($b in B$):
-$ f(x) = sum_(b in B) b dot f_b (x). $
-Since total polynomial degree satisfies $deg(f) <= max_(b in B) deg(f_b)$, there exists $b in B$ with $deg(f_b) >= deg(f)$. Moreover, for every $x, y in Omega$, $f_b (x) != f_b (y)$ implies $f(x) != f(y)$, so $s_x (f_b) <= s_x (f)$ for all $x in Omega$, and thus
-$ s(f) >= s(f_b) = max{ s_0 (f_b), s_1 (f_b) } >= sqrt(s_0 (f_b) dot s_1 (f_b)). $
-Applying Part 1 to $f_b$ gives $s(f) >= sqrt(sum_(i in S) m'_i\/2)$ for every nonzero monomial of $f_b$ with support $S$. Choosing a maximum-degree monomial of $f_b$ gives $s(f) >= 1/2 sqrt(deg(f_b)) >= 1/2 sqrt(deg(f))$, with strict inequality $s(f) > 1/2 sqrt(deg(f))$ whenever $deg(f) >= 1$ (since then $deg(f_b) >= deg(f) >= 1$). #qed
+*Step 1: Reduction to a full-support Boolean indicator on $Omega_S$.*
+If the given nonzero monomial belongs to $f$, decompose $f(x) = sum_(b in B) b dot f_b (x)$, where $f_b (x) := [f(x) = b] in {0, 1}$. By linearity of canonical polynomial coefficients, $c_mu (f) = sum_(b in B) b dot c_mu (f_b) != 0$, so there exists $b in B$ such that $c_mu (f_b) != 0$. (If the monomial was already given for a specific indicator $f_b$, use that $f_b$ directly.) By entrywise monotonicity, $lambda_c (f_b) <= lambda_c (f)$.
+
+Next, fix the coordinates outside $S$. If $D = n$, set $g := f_b$ on $Omega_S := Omega$. Otherwise ($D < n$), write
+$ f_b (x_1, dots, x_n) = sum_(alpha in product_(i=1)^D {0, dots, m_i - 1}) Q_alpha (x_(D+1), dots, x_n) product_(i=1)^D x_i^(alpha_i), $
+where each $Q_alpha$ has individual degree at most $m_j - 1$ in each $x_j$ ($j > D$). For $alpha^* := (mu_1, dots, mu_D)$, the constant term of $Q_(alpha^*)$ is $c_mu (f_b) != 0$. By uniqueness of canonical polynomial representations on $product_(j=D+1)^n A_j$, there exists $c_(overline(S)) in product_(j=D+1)^n A_j$ with $Q_(alpha^*) (c_(overline(S))) != 0$. Define $g : Omega_S -> {0, 1}$ on $Omega_S := A_1 times dots.c times A_D$ by $g(x_1, dots, x_D) := f_b (x_1, dots, x_D, c_(overline(S)))$. Then $g$ has the nonzero full-support monomial $product_(i=1)^D x_i^(mu_i)$ (with $mu_i >= 1$ for all $i in [D]$), and by subgrid monotonicity,
+$ lambda_c (g) <= lambda_c (f_b) <= lambda_c (f), $
+where we abuse notation slightly by using the restricted weights $(c_1, dots, c_D)$ on $Omega_S$.
+
+*Step 2: Mixed difference witness $a_i != b_i$.*
+Choose arbitrary basepoints $b_i in A_i$ for each $i in [D]$. For each $i in [D]$, let $ev_(x_i = b_i)$ denote the linear evaluation operator on functions $h : Omega_S -> RR$ that substitutes $b_i$ into the $i$-th coordinate:
+$ (ev_(x_i = b_i) h)(x_1, dots, x_D) := h(x_1, dots, x_(i-1), b_i, x_(i+1), dots, x_D). $
+Because the operators $ev_(x_i = b_i)$ commute for distinct $i$, define the mixed difference function
+$ (Delta_b g)(x) := (product_(i=1)^D (I - ev_(x_i = b_i))) g(x) = sum_(T subset.eq [D]) (-1)^(|T|) g(x_([D] without T), b_T), $
+where $(x_([D] without T), b_T)$ replaces $x_i$ by $b_i$ for $i in T$ and keeps $x_i$ for $i in.not T$. Acting on any canonical monomial $product_(i=1)^D x_i^(alpha_i)$,
+$ (product_(i=1)^D (I - ev_(x_i = b_i))) product_(i=1)^D x_i^(alpha_i) = product_(i=1)^D (x_i^(alpha_i) - b_i^(alpha_i)). $
+If $alpha_i = 0$ for any $i$, then $x_i^0 - b_i^0 = 0$ and the monomial is annihilated. If $alpha_i >= 1$ for all $i in [D]$, expanding the product yields $product_(i=1)^D x_i^(alpha_i)$ plus terms in which at least one variable has exponent $0$. Consequently, the canonical polynomial representation of $Delta_b g$ has the *exact same* coefficient as $g$ on every full-support monomial—in particular, a nonzero coefficient on $product_(i=1)^D x_i^(mu_i)$. By uniqueness of canonical polynomial representations on $Omega_S$, $Delta_b g$ is not identically zero on $Omega_S$, so there exists $a = (a_1, dots, a_D) in Omega_S$ such that
+$ delta := (Delta_b g)(a) = sum_(T subset.eq [D]) (-1)^(|T|) g(a_([D] without T), b_T) != 0. $
+If $a_i = b_i$ for any $i in [D]$, then $(I - ev_(x_i = b_i)) h$ vanishes at $x_i = b_i$, forcing $delta = 0$, a contradiction. Thus $a_i != b_i$ for every $i in [D]$. Crucially, we do *not* shrink the alphabets $A_i$ to ${a_i, b_i}$.
+
+*Step 3: Doubled-alphabet complex Fourier Dirac operator.*
+For each $i in [D]$, set $q_i := m_i - 1 >= 1$, and define two $q_i$-element subsets of $A_i$:
+$ A_i^+ := A_i without {b_i}, wide A_i^- := A_i without {a_i}. $
+Note that $a_i$ belongs only to $A_i^+$, $b_i$ belongs only to $A_i^-$, and every intermediate symbol $x_i in A_i without {a_i, b_i}$ belongs to *both* $A_i^+$ and $A_i^-$. Form the $2 q_i$-element signed copy set
+$ V_i := (A_i^+ times {+}) union.sq (A_i^- times {-}). $
+Fix arbitrary bijections indexing $A_i^+ <-> {0, dots, q_i - 1}$ and $A_i^- <-> {0, dots, q_i - 1}$. On $CC^(V_i) tilde.equiv CC^(q_i) plus.o CC^(q_i)$, define the $2 q_i times 2 q_i$ Hermitian matrices
+$ Z_i := mat(I_(q_i), 0; 0, -I_(q_i)), wide D_i := mat(0, F_i; F_i^*, 0), wide (F_i)_(r, s) := exp((2 pi i r s) / q_i) quad (0 <= r, s < q_i). $
+By the geometric sum $sum_(s=0)^(q_i - 1) exp(2 pi i (r - r') s \/ q_i) = q_i delta_(r, r')$, we have $F_i F_i^* = F_i^* F_i = q_i I_(q_i)$, and therefore
+$ D_i^* = D_i, wide D_i^2 = q_i I_(2 q_i), wide D_i Z_i = mat(0, -F_i; F_i^*, 0) = -Z_i D_i. $
+Moreover, every entry of $F_i$ has unit modulus $|(F_i)_(r, s)| = 1$.
+
+Now form the product vertex set $V := V_1 times dots.c times V_D$, and on $CC^V tilde.equiv times.o.big_(i=1)^D CC^(V_i)$ define
+$ Z := times.o.big_(i=1)^D Z_i, wide D := sum_(i=1)^D c_i T_i, wide "where" quad T_i := Z_(<i) times.o D_i times.o I_(>i), $
+with $Z_(<i) := Z_1 times.o dots.c times.o Z_(i-1)$ and $I_(>i) := I_(2 q_(i+1)) times.o dots.c times.o I_(2 q_D)$. Each $T_i$ is Hermitian with $T_i^2 = I_(<i) times.o D_i^2 times.o I_(>i) = q_i I$. For $1 <= i < j <= D$,
+$ T_i T_j = I_(<i) times.o (D_i Z_i) times.o Z_((i, j)) times.o D_j times.o I_(>j) = -I_(<i) times.o (Z_i D_i) times.o Z_((i, j)) times.o D_j times.o I_(>j) = -T_j T_i, $
+so the summands pairwise anticommute. Hence $D$ is Hermitian and satisfies
+$ D^2 = sum_(i=1)^D c_i^2 T_i^2 = (sum_(i=1)^D c_i^2 q_i) I = M I, wide D Z = -Z D. $
+
+*Step 4: Signed-copy lifting, exact cancellation, and cut submatrix norm.*
+Let $pi : V -> Omega_S$ be the projection forgetting copy signs: $pi((x_1, sigma_1), dots, (x_D, sigma_D)) := (x_1, dots, x_D)$, and lift $g$ to $tilde(g) : V -> {0, 1}$ via $tilde(g)(v) := g(pi(v))$. Each vertex $v = ((x_1, sigma_1), dots, (x_D, sigma_D)) in V$ has global sign $sigma(v) := product_(i=1)^D sigma_i in {+, -}$, which is precisely the diagonal entry $Z_(v, v)$. Partition $V$ into four disjoint sets $V_b^sigma := {v in V : tilde(g)(v) = b " and " sigma(v) = sigma}$ for $b in {0, 1}$ and $sigma in {+, -}$. Grouping by fibers of $pi$,
+$ |V_1^+| - |V_1^-| = sum_(v in V) sigma(v) g(pi(v)) = sum_(x in Omega_S) g(x) product_(i=1)^D (sum_(sigma_i : (x_i, sigma_i) in V_i) sigma_i). $
+For each coordinate $i$, the inner sum equals $+1$ if $x_i = a_i$, $-1$ if $x_i = b_i$, and $+1 + (-1) = 0$ if $x_i in A_i without {a_i, b_i}$. Every word containing an intermediate symbol therefore cancels identically, leaving only $x in product_(i=1)^D {a_i, b_i}$:
+$ |V_1^+| - |V_1^-| = sum_(T subset.eq [D]) (-1)^(|T|) g(a_([D] without T), b_T) = delta != 0. $
+Replacing $Z$ by $-Z$ if necessary (which swaps the global labels $+$ and $-$ while preserving $D^2 = M I$ and $D Z = -Z D$), we may assume $|V_1^+| > |V_1^-|$.
+
+Since $D Z = -Z D$, the operator $D$ maps the $+1$-eigenspace $CC^(V_1^+ union.sq V_0^+)$ into the $-1$-eigenspace $CC^(V_1^- union.sq V_0^-)$. Consider the linear map $P_(V_1^-) D|_(CC^(V_1^+)) : CC^(V_1^+) -> CC^(V_1^-)$ obtained by applying $D$ and projecting onto $V_1^-$. Because $dim CC^(V_1^+) = |V_1^+| > |V_1^-| = dim CC^(V_1^-)$, there exists a nonzero kernel vector $v in CC^(V_1^+) without {0}$ such that $(D v)|_(V_1^-) = 0$. Consequently, $D v$ is supported entirely on $V_0^-$. Let $C in CC^(V_0^- times V_1^+)$ be the submatrix of $D$ with rows indexed by $V_0^-$ and columns indexed by $V_1^+$. Since $D$ is Hermitian and $D^2 = M I$,
+$ ||C v||_2^2 = ||D v||_2^2 = v^* D^* D v = v^* D^2 v = M ||v||_2^2, $
+and therefore $||C||_opnorm >= sqrt(M)$.
+
+*Step 5: Fiber-grouped partial-matching bound.*
+Group the rows $V_0^-$ by fibers $V_0^-(x) := {v in V_0^- : pi(v) = x}$ ($x in g^(-1)(0)$) and the columns $V_1^+$ by fibers $V_1^+(y) := {v' in V_1^+ : pi(v') = y}$ ($y in g^(-1)(1)$), and let $C_(x, y) in CC^(V_0^-(x) times V_1^+(y))$ be the corresponding block of $C$. Note that $x != y$ since $g(x) = 0 != 1 = g(y)$ (a same-symbol change never crosses the output cut).
+
+Consider any $v = ((x_1, sigma_1), dots, (x_D, sigma_D)) in V_0^-(x)$ and $v' = ((y_1, tau_1), dots, (y_D, tau_D)) in V_1^+(y)$. By definition of $D = sum_(i=1)^D c_i Z_(<i) times.o D_i times.o I_(>i)$, the entry $D_(v, v')$ can be nonzero only if $v$ and $v'$ agree in all coordinates $j != i$ (both symbol and sign: $(x_j, sigma_j) = (y_j, tau_j)$ for all $j != i$) for some $i in [D]$, and satisfy $sigma_i = -tau_i$ (as $D_i$ is purely off-diagonal between $+$ and $-$ copies). Therefore:
+- If $d_H (x, y) >= 2$, then $C_(x, y) = 0$.
+- If $d_H (x, y) = 1$, let $i in [D]$ be the unique coordinate with $x_i != y_i$. Only the $i$-th summand $c_i T_i$ can contribute. Given $v' in V_1^+(y)$, the copy labels $(sigma_j)_(j != i) = (tau_j)_(j != i)$ and $sigma_i = -tau_i$ are *uniquely determined*, so at most one $v in V_0^-(x)$ satisfies $(C_(x, y))_(v, v') != 0$ (namely, if and only if $(x_i, -tau_i) in V_i$). Symmetrically, given $v in V_0^-(x)$, at most one $v' in V_1^+(y)$ satisfies $(C_(x, y))_(v, v') != 0$. Hence $C_(x, y)$ is a *partial matching* (at most one nonzero entry per row and per column), and every nonzero entry has modulus
+  $ |(C_(x, y))_(v, v')| = |c_i| dot |(plus.minus 1)| dot |(F_i)_(r, s)| = |c_i| = A_c (g)_(x, y). $
+  For any vector $u_y in CC^(V_1^+(y))$, summing over matched pairs gives $||C_(x, y) u_y||_2^2 <= A_c (g)_(x, y)^2 ||u_y||_2^2$, so $||C_(x, y)||_opnorm <= A_c (g)_(x, y)$ for *every* pair $(x, y) in g^(-1)(0) times g^(-1)(1)$.
+
+Now let $w = (w_x)_(x in g^(-1)(0)) in CC^(V_0^-)$ and $u = (u_y)_(y in g^(-1)(1)) in CC^(V_1^+)$ be arbitrary vectors, and define nonnegative vectors $tilde(w), tilde(u) in RR_(>= 0)^(Omega_S)$ by $tilde(w)_x := ||w_x||_2$ for $x in g^(-1)(0)$ (else $0$) and $tilde(u)_y := ||u_y||_2$ for $y in g^(-1)(1)$ (else $0$). Then $||tilde(w)||_2 = ||w||_2$, $||tilde(u)||_2 = ||u||_2$, and
+$ |w^* C u| <= sum_(x in g^(-1)(0)) sum_(y in g^(-1)(1)) ||C_(x, y)||_opnorm ||w_x||_2 ||u_y||_2 <= sum_(x, y in Omega_S) A_c (g)_(x, y) tilde(w)_x tilde(u)_y = tilde(w)^T A_c (g) tilde(u) <= ||A_c (g)||_opnorm ||w||_2 ||u||_2. $
+Taking the supremum over unit vectors $w, u$ yields
+$ sqrt(M) <= ||C||_opnorm <= ||A_c (g)||_opnorm = lambda_c (g) <= lambda_c (f_b) <= lambda_c (f). $
+Squaring both sides establishes Part 1: $lambda_c (f)^2 >= sum_(i in S) c_i^2 (m_i - 1)$.
+
+*Step 6: Deduction of Parts 2 and 3.*
+Setting $c = bold(1)$ in Part 1 and combining with $lambda(f) <= s(f)$ gives $s(f) >= lambda(f) >= sqrt(sum_(i in S) (m_i - 1))$ for every nonzero monomial support $S$ of $f$ (or of any $f_b$). Choosing $mu$ to be a *maximum-total-degree* nonzero monomial of $f$ (so $sum_(i in S) mu_i = deg(f)$ and $1 <= mu_i <= m_i - 1$ for all $i in S$) gives
+$ sum_(i in S) (m_i - 1) >= sum_(i in S) mu_i = deg(f), $
+proving $s(f) >= lambda(f) >= sqrt(deg(f))$ (Part 2). When $B = {0, 1}$, combining Part 1 at $c = bold(1)$ with the rectangular Schur bound $s_0 (f) s_1 (f) >= lambda(f)^2$ yields $s_0 (f) s_1 (f) >= lambda(f)^2 >= sum_(i in S) (m_i - 1)$, and choosing a maximum-total-degree nonzero monomial gives $s_0 (f) s_1 (f) >= lambda(f)^2 >= deg(f)$ (Part 3). #qed
 
 *Proof of Corollary 1.*
-When $A_1 = dots.c = A_n = A$ ($|A| = m >= 2$, $m' = 2^(floor(log_2 m))$), choosing a nonzero monomial of $f_b$ (or of $f$ when $B = {0, 1}$) whose support $S$ attains $|S| = degvar(f_b)$ gives $sum_(i in S) m'_i\/2 = (m'\/2) degvar(f_b)$. Combining Theorem 1 with $degvar(f_b) >= ceil(deg(f_b)\/(m - 1)) >= ceil(deg(f)\/(m - 1)) >= deg(f)\/(m - 1)$ and $m'\/(2(m - 1)) > 1\/4$ yields the chain of inequalities in Corollary 1. When $m = 2^k$, $m' = m$, so $m'\/(2(m - 1)) = m\/(2(m - 1)) > 1\/2$ (giving $s(f) > (1\/sqrt(2)) sqrt(deg(f))$ for $deg(f) >= 1$), and at $m = 2$, $m'\/(2(m - 1)) = 1$, recovering $s(f) >= sqrt(deg(f))$ and $s_0 (f) s_1 (f) >= deg(f)$. #qed
-
-*Remark 2 (Optimality of Hamming-code lifts among binary linear coverings).*
-One may ask whether a different binary linear covering map $phi : {0, 1}^N -> FF_2^k$ could improve the constant $1\/sqrt(2)$ for $m = 2^k$. By the same argument as in Lemma 3, any $FF_2$-linear map $z |-> H z$ ($H in FF_2^(k times N)$) preserving $s(G) <= s(g)$ must be *locally injective* on the hypercube $Q_N$: no two columns of $H$ may be equal, and no column may be $0$ (otherwise two distinct bit-flips map to the same neighbor in $K_(2^k)$, or a bit-flip maps to the same vertex). Hence $N <= 2^k - 1$. By the classical Plotkin bound \[8\], the minimum nonzero weight of any $k$-dimensional linear code of length $N <= 2^k - 1$ is at most $floor(N dot 2^(k-1) \/ (2^k - 1)) <= 2^(k-1)$, with equality attained uniquely (up to column permutation) at $N = 2^k - 1$ by the Simplex code—the dual of the binary Hamming code. Thus Lemma 3 is *strictly optimal* among all binary linear covering lifts.
+When $A_1 = dots.c = A_n = A$ ($|A| = m >= 2$), for every $b in B$ choosing a nonzero monomial of $f_b$ whose support $S$ attains $|S| = degvar(f_b)$ gives $lambda(f)^2 >= (m - 1) degvar(f_b)$ by Theorem 1. Taking the maximum over $b in B$ and using $max_(b in B) degvar(f_b) >= degvar(f)$ (since $f = sum_(b in B) b dot f_b$) together with $degvar(f) >= ceil(deg(f)\/(m - 1)) >= deg(f)\/(m - 1)$ and $s(f) >= lambda(f)$ (resp. $s_0 (f) s_1 (f) >= lambda(f)^2$ for $B = {0, 1}$) yields both chains of inequalities. #qed
 
 = Tight upper bound: Imbalanced $m$-ary Tribes
 
-We now prove Theorem 2 by constructing, for every $m >= 2$ and every $ell >= 1$, an explicit function $F_(m, ell) : A^n -> B$ achieving exact equality $s(F_(m, ell)) = sqrt(deg(F_(m, ell)))$.
+We now prove Theorem 2 by constructing, for every $m >= 2$ and every $ell >= 1$, an explicit function $F_(m, ell) : A^n -> B$ achieving exact equality $s(F_(m, ell)) = lambda(F_(m, ell)) = sqrt(deg(F_(m, ell)))$.
 
 *Proof of Theorem 2.*
-Fix $m >= 2$, $ell >= 1$, $n >= ell^2(m - 1)$, an arbitrary distinguished element $a_0 in A$, and two distinct elements $b_0, b_1 in B$. Set
-$ k := ell(m - 1), $
-so that $k ell = ell^2(m - 1) <= n$. Partition the first $k ell$ coordinates ${1, dots, k ell}$ into $k$ pairwise disjoint blocks $P_1, dots, P_k$, each of size $|P_j| = ell$:
+Fix $m >= 2$, $ell >= 1$, $n >= ell^2(m - 1)$, an arbitrary distinguished element $a_0 in A$, and two distinct elements $b_0, b_1 in B$. Set $k := ell(m - 1)$, so that $k ell = ell^2(m - 1) <= n$. Partition the first $k ell$ coordinates ${1, dots, k ell}$ into $k$ pairwise disjoint blocks $P_1, dots, P_k$, each of size $|P_j| = ell$:
 $ P_j := { (j - 1) ell + 1, dots, j ell } quad (j in [k]). $
 Define the *Imbalanced $m$-ary Tribes* function $F_(m, ell) : A^n -> B$ by
 $ F_(m, ell)(x_1, dots, x_n) := cases(b_1 & "if" exists j in [k] "such that" x_i = a_0 "for all" i in P_j\,, b_0 & "otherwise." ) $
 (Any remaining coordinates $i > k ell$ are dummy variables.)
 
-1. *Exact polynomial degree:* For each coordinate $i in [k ell]$, the univariate indicator of $a_0$ on $A$ is the Lagrange basis polynomial
-   $ [x_i = a_0] = product_(a in A without {a_0}) (x_i - a) / (a_0 - a), $
-   which has degree $m - 1$ and nonzero leading coefficient $alpha := product_(a in A without {a_0}) (a_0 - a)^(-1) != 0$. For each block $j in [k]$, the block indicator
-   $ B_j (x) := product_(i in P_j) [x_i = a_0] $
-   has individual degree $m - 1$ in every $x_i$ ($i in P_j$), total degree $ell(m - 1)$, and unique maximum-degree term $alpha^ell product_(i in P_j) x_i^(m - 1)$. Because the blocks $P_1, dots, P_k$ are pairwise disjoint, the real polynomial
+1. *Exact polynomial degree:* For each coordinate $i in [k ell]$, the univariate indicator of $a_0$ on $A$ is the Lagrange basis polynomial $[x_i = a_0] = product_(a in A without {a_0}) (x_i - a)\/(a_0 - a)$, which has degree $m - 1$ and nonzero leading coefficient $alpha := product_(a in A without {a_0}) (a_0 - a)^(-1) != 0$. For each block $j in [k]$, the block indicator $B_j (x) := product_(i in P_j) [x_i = a_0]$ has individual degree $m - 1$ in every $x_i$ ($i in P_j$), total degree $ell(m - 1)$, and unique maximum-degree term $alpha^ell product_(i in P_j) x_i^(m - 1)$. Because the blocks $P_1, dots, P_k$ are pairwise disjoint, the real polynomial
    $ P(x) := b_0 + (b_1 - b_0) (1 - product_(j=1)^k (1 - B_j (x))) $
-   has individual degree at most $m - 1$ in every variable $x_1, dots, x_(k ell)$ (and degree $0$ in $x_i$ for $i > k ell$) and agrees with $F_(m, ell)$ at every point $x in A^n$. By uniqueness of canonical polynomial representations, $P$ is the unique polynomial representation of $F_(m, ell)$. Expanding the product $product_(j=1)^k (1 - B_j (x))$, the unique maximum-degree term of $P(x)$ comes from selecting $-B_j (x)$ in every factor $j in [k]$:
-   $ (-1)^(k - 1) (b_1 - b_0) product_(j=1)^k B_j (x) = (-1)^(k - 1) (b_1 - b_0) alpha^(k ell) product_(i=1)^(k ell) x_i^(m - 1) + ("lower-degree terms"). $
-   Since $b_1 != b_0$ and $alpha != 0$, this leading coefficient is nonzero. Therefore
+   has individual degree at most $m - 1$ in every variable and agrees with $F_(m, ell)$ on $A^n$, so $P$ is the unique canonical polynomial representation of $F_(m, ell)$. Expanding $product_(j=1)^k (1 - B_j (x))$, the unique maximum-degree term is $(-1)^(k - 1) (b_1 - b_0) alpha^(k ell) product_(i=1)^(k ell) x_i^(m - 1)$, whose coefficient is nonzero since $b_1 != b_0$ and $alpha != 0$. Therefore
    $ deg(F_(m, ell)) = k ell (m - 1) = ell^2 (m - 1)^2. $
 
-2. *Exact sensitivity:* Fix any input $x in A^n$. Changing any dummy coordinate $i > k ell$ never changes $F_(m, ell)(x)$. We consider the two possible output values:
-   - *Case 1: $F_(m, ell)(x) = b_0$.* Every block $P_j$ ($j in [k]$) contains at least one index $i in P_j$ with $x_i != a_0$. Changing a single coordinate $x_i$ ($i in P_j$) changes the output from $b_0$ to $b_1$ if and only if $i$ is the *unique* index in $P_j$ with $x_i != a_0$, *and* $x_i$ is changed to the *unique* value $a_0$. Hence each block $P_j$ contributes at most $1$ sensitive neighbor of $x$, giving
-     $ s_x (F_(m, ell)) <= k = ell(m - 1). $
-     Moreover, equality $s_x (F_(m, ell)) = ell(m - 1)$ is attained at every input $x in A^n$ having exactly one non-$a_0$ entry in each block $P_1, dots, P_k$ (which exists since $|A| = m >= 2$).
-   - *Case 2: $F_(m, ell)(x) = b_1$.* At least one block $P_j$ satisfies $x_i = a_0$ for all $i in P_j$. If two or more blocks are all-$a_0$, then modifying any single coordinate leaves at least one block all-$a_0$, so $s_x (F_(m, ell)) = 0$. If a *unique* block $P_(j^*)$ is all-$a_0$, then changing any coordinate outside $P_(j^*)$ preserves $P_(j^*)$ as all-$a_0$ (so the output stays $b_1$), while changing any coordinate $i in P_(j^*)$ from $a_0$ to any of the $m - 1$ distinct elements of $A without {a_0}$ breaks the unique all-$a_0$ block and flips the output to $b_0$. Hence
-     $ s_x (F_(m, ell)) = |P_(j^*)| (m - 1) = ell(m - 1), $
-     attained whenever $P_1$ is all-$a_0$ and each of $P_2, dots, P_k$ contains at least one entry from $A without {a_0}$ (possible since $m >= 2$).
+2. *Exact combinatorial and spectral sensitivity:* Fix any input $x in A^n$. Dummy coordinates $i > k ell$ never affect $F_(m, ell)(x)$.
+   - *Case 1: $F_(m, ell)(x) = b_0$.* Every block $P_j$ contains at least one index $i in P_j$ with $x_i != a_0$. Modifying a single coordinate $x_i$ ($i in P_j$) changes the output to $b_1$ if and only if $i$ is the *unique* index in $P_j$ with $x_i != a_0$ *and* $x_i$ is changed to the *unique* value $a_0$. Hence each block contributes at most $1$ sensitive neighbor, giving $s_x (F_(m, ell)) <= k = ell(m - 1)$, attained whenever each block has exactly one non-$a_0$ entry (possible since $m >= 2$).
+   - *Case 2: $F_(m, ell)(x) = b_1$.* If two or more blocks are all-$a_0$, then $s_x (F_(m, ell)) = 0$. If a *unique* block $P_(j^*)$ is all-$a_0$, then changing any coordinate $i in P_(j^*)$ to any of the $m - 1$ elements of $A without {a_0}$ flips the output to $b_0$, while changing any coordinate outside $P_(j^*)$ preserves $b_1$. Hence $s_x (F_(m, ell)) = |P_(j^*)|(m - 1) = ell(m - 1)$, attained when $P_1$ is all-$a_0$ and $P_2, dots, P_k$ each contain a non-$a_0$ entry.
 
-Combining both cases yields $s(F_(m, ell)) = ell(m - 1) = sqrt(deg(F_(m, ell)))$, and when $B = {0, 1}$ (with $b_0 = 0, b_1 = 1$), $s_0 (F_(m, ell)) = s_1 (F_(m, ell)) = ell(m - 1)$. #qed
+   Combining both cases gives $s(F_(m, ell)) = ell(m - 1) = sqrt(deg(F_(m, ell)))$, and when $B = {0, 1}$ (with $b_0 = 0, b_1 = 1$), $s_0 (F_(m, ell)) = s_1 (F_(m, ell)) = ell(m - 1)$. Finally, sandwiching Theorem 1 between $sqrt(deg(F_(m, ell)))$ and $s(F_(m, ell))$ forces $lambda(F_(m, ell)) = ell(m - 1)$ as well: all three quantities coincide identically. #qed
 
-*Remark 3 (Why balancing $s_0$ and $s_1$ closes the upper-bound gap).*
-In a balanced $m$-ary Tribes construction with $k = ell$ blocks of size $ell$ (as in \[1, Proposition 4.3\]), the $0$-sensitivity is $ell$ while the $1$-sensitivity is $ell(m - 1)$, and the total degree is $ell^2(m - 1)$, giving $s = ell(m - 1) = sqrt((m - 1) deg)$. Increasing the number of blocks by a factor of $m - 1$ to $k = ell(m - 1)$ raises the $0$-sensitivity from $ell$ to $ell(m - 1)$ *without* increasing the $1$-sensitivity (still $ell(m - 1)$), while multiplying the total degree by $m - 1$ to $ell^2(m - 1)^2$. Thus the ratio $s\/sqrt(deg)$ drops from $sqrt(m - 1)$ down to exactly $1$ for every $m >= 2$.
+*Remark 2 (Why balancing $s_0$ and $s_1$ closes the upper-bound gap).*
+In a balanced $m$-ary Tribes construction with $k = ell$ blocks of size $ell$ (as in \[1, Proposition 4.3\]), $s_0 = ell$, $s_1 = ell(m - 1)$, and $deg = ell^2(m - 1)$, giving $s = sqrt((m - 1) deg)$. Increasing the number of blocks to $k = ell(m - 1)$ raises $s_0$ to $ell(m - 1)$ without increasing $s_1$, while multiplying $deg$ by $m - 1$ to $ell^2(m - 1)^2$, dropping $s\/sqrt(deg)$ from $sqrt(m - 1)$ down to exactly $1$.
+
+= Elementary coding-theoretic route: Hamming-code covering lifts
+
+Although Theorem 1 achieves the exact constant $1$ directly via complex Fourier duplication, it is also instructive to record our purely coding-theoretic proof of Theorem 3, which eliminates the $m$-dependence using only binary Hamming/Simplex codes and Huang's binary theorem as a black box.
+
+*Lemma 1 (Asymmetric Huang Sensitivity Theorem \[3, 4, 5\]).*
+_For every Boolean function $G : {0, 1}^N -> {0, 1}$, $s_0 (G) dot s_1 (G) >= deg(G)$._
+
+(This is a special case of Theorem 1 at $m_i = 2$, and is also directly proved in two lines from Huang's signed hypercube matrix $A_d$ \[3\] via the two-sided $ell_infinity$ eigenvector estimate on $U = U_0 union.sq U_1$ \[4, 5\].)
+
+*Lemma 2 (Support-Preserving Power-of-Two Subgrid Reduction).*
+_Let $f : A_1 times dots.c times A_n -> {0, 1}$ ($|A_i| = m_i >= 2$) have a nonzero monomial $product_(i=1)^n x_i^(mu_i)$ with support $S = {i : mu_i >= 1}$ ($|S| = D >= 1$). Then there exist constants $c_j in A_j$ ($j in.not S$) and subsets $A'_i subset.eq A_i$ of size $m'_i := 2^(floor(log_2 m_i))$ ($i in S$) such that $g(x_S) := f(x_S, c_(overline(S)))$ on $product_(i in S) A'_i$ satisfies $s_0 (g) <= s_0 (f)$, $s_1 (g) <= s_1 (f)$, and has a nonzero full-support monomial $product_(i in S) x_i^(gamma_i)$ ($gamma_i >= 1$ for all $i in S$)._
+
+*Proof.*
+Relabel so $S = [D]$, and fix $c_(overline(S))$ exactly as in Step 1 of Theorem 1 to obtain $g_0 : product_(i=1)^D A_i -> {0, 1}$ with a full-support monomial. Inductively for $r = 1, dots, D$, write $g_(r-1) (x_1, dots, x_D) = sum_beta x_(-r)^beta P_beta (x_r)$. For $beta^* = (gamma_i)_(i != r)$ (all entries $>= 1$), $P_(beta^*) (x_r)$ has a nonzero term $x_r^(gamma_r)$ ($gamma_r >= 1$), so it is non-constant on $A_r$; pick distinct $a_r, b_r in A_r$ with $P_(beta^*) (a_r) != P_(beta^*) (b_r)$. Choose any $A'_r subset.eq A_r$ of size $m'_r >= 2$ containing ${a_r, b_r}$. The interpolating polynomial $tilde(P)_(beta^*)$ on $A'_r$ still separates $a_r$ and $b_r$, hence is non-constant, preserving a full-support monomial. Setting $g := g_D$ completes the induction. #qed
+
+*Lemma 3 (Hamming-Code Covering Lift).*
+_Let $m'_i := 2^(k_i)$ and $N_i := m'_i - 1$ ($k_i >= 1$, $i in [D]$), and let $g : product_(i=1)^D A'_i -> {0, 1}$ ($|A'_i| = m'_i$) have a nonzero full-support monomial. Then there exists $G : {0, 1}^(sum_(i=1)^D N_i) -> {0, 1}$ with $s_0 (G) = s_0 (g)$, $s_1 (G) = s_1 (g)$, and $deg(G) >= sum_(i=1)^D m'_i\/2$._
+
+*Proof.*
+Fix bijections $tau_i : FF_2^(k_i) -> A'_i$ and set $tilde(g)(y_1, dots, y_D) := g(tau_1 (y_1), dots, tau_D (y_D))$ on $Gamma := product_(i=1)^D FF_2^(k_i)$, preserving $s_0$ and $s_1$. Expand $tilde(g)(y) = sum_(u in Gamma) hat(tilde(g))(u) product_(i=1)^D (-1)^(chevron.l u_i, y_i chevron.r)$. Some $u^* = (u_1^*, dots, u_D^*)$ with all $u_i^* != 0$ must satisfy $hat(tilde(g))(u^*) != 0$: otherwise every nonzero term would omit at least one coordinate $x_j$ after transporting back via $tau_i^(-1)$, contradicting the full-support monomial of $g$.
+
+For each $i in [D]$, let $H_i in FF_2^(k_i times N_i)$ be the parity-check matrix of the binary Hamming code of length $N_i = 2^(k_i) - 1$ whose columns are all $2^(k_i) - 1$ nonzero vectors of $FF_2^(k_i)$ \[8\], and define $G(z^((1)), dots, z^((D))) := tilde(g)(H_1 z^((1)), dots, H_D z^((D)))$.
+- *Exact sensitivity preservation:* Flipping bit $r in [N_i]$ of $z^((i))$ shifts $H_i z^((i))$ by column $r$ of $H_i$, mapping the hypercube neighborhood of $z$ bijectively onto the Hamming-graph neighborhood of $(H_1 z^((1)), dots, H_D z^((D)))$. Since each $H_i$ has full row rank $k_i$, the map is surjective, so $s_0 (G) = s_0 (tilde(g)) = s_0 (g)$ and $s_1 (G) = s_1 (tilde(g)) = s_1 (g)$.
+- *Degree lower bound via the Simplex code:* Substituting $y_i = H_i z^((i))$ gives $G(z) = sum_(u in Gamma) hat(tilde(g))(u) product_(i=1)^D (-1)^(chevron.l H_i^T u_i, z^((i)) chevron.r)$. Since each $H_i^T$ is injective, the characters are pairwise distinct (zero cancellation), so the Fourier coefficient at $w^* := (H_1^T u_1^*, dots, H_D^T u_D^*)$ is $hat(tilde(g))(u^*) != 0$. Each $H_i^T u_i^*$ is a nonzero codeword of the dual *Simplex code*, which has exact Hamming weight $2^(k_i - 1) = m'_i\/2$ \[8\]. Hence $deg(G) >= wt(w^*) = sum_(i=1)^D m'_i\/2$. #qed
+
+*Proof of Theorem 3.*
+Combining Lemmas 1–3 gives $s_0 (f) s_1 (f) >= s_0 (G) s_1 (G) >= deg(G) >= sum_(i in S) m'_i\/2$ for every Boolean-valued $f : Omega -> {0, 1}$ and nonzero monomial support $S$. Choosing a *maximum-total-degree* nonzero monomial and using $m'_i >= (m_i + 1)\/2 > (m_i - 1)\/2$ yields $s_0 (f) s_1 (f) >= sum_(i in S) m'_i\/2 > (1\/4) deg(f)$ whenever $deg(f) >= 1$. For general $f : Omega -> B$, picking $b in B$ with $deg(f_b) >= deg(f)$ gives $s(f) >= sqrt(s_0 (f_b) s_1 (f_b)) > (1\/2) sqrt(deg(f))$ (and $> (1\/sqrt(2)) sqrt(deg(f))$ when $m_i = 2^k$). #qed
+
+*Remark 3 (Plotkin-bound barrier for binary linear coverings).*
+Any $FF_2$-linear covering map $z |-> H z$ ($H in FF_2^(k times N)$) preserving $s(G) <= s(g)$ must have distinct nonzero columns, so $N <= 2^k - 1$. By the classical Plotkin bound \[8\], the minimum nonzero weight of any $k$-dimensional binary linear code of length $N <= 2^k - 1$ is at most $2^(k - 1)$, attained uniquely by the Simplex code. Thus Lemma 3 is *strictly optimal* among binary linear coverings—explaining why reaching exact constant $1$ required moving beyond binary linear lifts to the complex Fourier-duplication signing of Theorem 1.
 
 = Computational verification and open problems
 
 == Computational verification
 
-The accompanying self-contained Python script `verify_mary_sensitivity.py` independently verifies every lemma, theorem, edge case, and constant in this paper using exact rational (`fractions.Fraction`) Vandermonde interpolation, exact integer Walsh–Hadamard transforms, and exact brute-force Hamming-graph sensitivity computation (running cleanly with zero warnings under `python -W error -B`):
+The accompanying self-contained Python script `verify_mary_sensitivity.py` independently verifies every theorem, algebraic identity, edge case, and remark in this paper using exact rational (`fractions.Fraction`) Vandermonde interpolation, exact integer Walsh–Hadamard transforms, and exact spectral / Hamming-graph computations (running cleanly with zero warnings under `python -W error -B`):
 
-1. *Hamming-code covering maps (Lemma 3):* Verifies for $k in {1, 2, 3, 4}$ ($m' in {2, 4, 8, 16}$, $N in {1, 3, 7, 15}$) that $H^T$ is injective, every nonzero Simplex codeword $H^T u$ has exact Hamming weight $2^(k-1) = m'\/2$, and $z |-> H z$ is locally bijective on $Q_N$ (exhaustively over all $2^N$ vertices for $k <= 3$ and on $500$ sampled vertices for $k = 4$).
-2. *Sensitivity preservation and lifted degree (Lemmas 1 and 3):* Tests $50$ random functions for each of $(k, D) in {(2, 1), (2, 2)}$, verifying $s_0 (G) = s_0 (g)$, $s_1 (G) = s_1 (g)$, and $s_0 (G) s_1 (G) >= deg(G)$ via exact integer Walsh–Hadamard transforms.
-3. *Exhaustive verification on small Hamming graphs:* Verifies *every* non-constant Boolean function on $H(2, 3)$ ($510$ functions) and $H(2, 4)$ (65,534 functions), confirming not only Theorem 1 but even the stronger inequality $s_0 (f) s_1 (f) >= deg(f)$ with minimum ratio exactly $1.000000$ in both cases.
-4. *Heterogeneous non-equally-spaced product domains (Theorem 1):* Uses exact rational (`Fraction`) tensor-product Vandermonde inversion on three heterogeneous, non-equally-spaced grids of sizes $[3, 5]$, $[3, 3, 3]$, and $[6, 6]$, testing both constant edge cases ($deg = 0, s_0 = s_1 = s = 0$) and $60$ random functions per grid ($|B| = 2$ and $|B| = 4$), verifying all inequalities of Theorem 1 with $0$ failures.
-5. *Imbalanced $m$-ary Tribes (Theorem 2):* Uses exact rational interpolation on non-equally-spaced rational alphabets $A = {(i^2 + i)\/m^2 : 0 <= i < m}$ for $(m, ell) in {(2, 1), (2, 2), (3, 1), (4, 1), (5, 1), (6, 1)}$, verifying exact equality $deg(F_(m, ell)) = ell^2(m - 1)^2$ and $s_0 = s_1 = s = ell(m - 1) = sqrt(deg)$ in every case.
-6. *Universal constant and $"ADDR"_6$ check:* Verifies $c(m) = sqrt(m'\/(2(m - 1))) > 1\/2$ for all $m in [2, 1000]$ (minimum $0.500979$ at $m = 511$), $c(m) > 1\/sqrt(2)$ for all powers of $2$, and the $"ADDR"_6$ parameters ($70$ influential variables, $degvar = 7$, $s_0 = s_1 = s = 7$, $49 < 70$).
+1. *Direct verification of the Fourier-duplication operator (Theorem 1):* Explicitly constructs $V_i, Z_i, D_i, Z, D$, and the cut submatrix $C$ on heterogeneous grids (`[3, 4]`, `[3, 5]`, `[2, 3, 4]`, `[3, 3, 3]`) with unit, mixed-sign, and zero-entry weights ($25$ full-support tests), verifying $D^* = D$, $D^2 = M I$, $D Z = -Z D$, exact integer cancellation $|V_1^+| - |V_1^-| = delta$, the fiber-grouped partial-matching property on every $(x, y)$ block, and $sqrt(M) <= ||C||_opnorm <= lambda_c (g)$.
+2. *Weighted and unweighted spectral sensitivity on heterogeneous non-equally-spaced grids (Theorem 1):* Uses exact rational (`Fraction`) tensor-product Vandermonde inversion on grids of sizes `[3, 5]`, `[3, 3, 3]`, and `[6, 6]`, testing constant edge cases ($deg = 0$, $lambda_c = s_0 = s_1 = s = 0$) and $50$ random functions per grid ($|B| = 2$ and $|B| = 4$) across multiple weight vectors and *every* nonzero monomial, confirming $lambda_c (f)^2 >= sum_(i in S) c_i^2 (m_i - 1)$, $s(f)^2 >= lambda(f)^2 >= deg(f)$, and (for $|B| = 2$) $s_0 (f) s_1 (f) >= lambda(f)^2 >= deg(f)$.
+3. *Exhaustive verification on small Hamming graphs:* Verifies *every* non-constant Boolean function on $H(2, 3)$ ($510$ functions, including full spectral check $lambda(f)^2\/deg(f)$) and $H(2, 4)$ (65,534 functions), confirming exact minimum ratio $1.000000$ in all cases.
+4. *Imbalanced $m$-ary Tribes (Theorem 2):* Verifies on non-equally-spaced rational alphabets for $(m, ell) in {(2, 1), (2, 2), (3, 1), (4, 1), (5, 1), (6, 1)}$ exact equality $deg(F_(m, ell)) = ell^2(m - 1)^2$ and $s_0 = s_1 = s = lambda = ell(m - 1) = sqrt(deg)$.
+5. *Hamming-code covering lifts (Theorem 3) and Remarks:* Verifies Simplex weights, injectivity of $H^T$, and local bijectivity for $k in {1, 2, 3, 4}$, $100$ random lifted functions, $c(m) > 1\/2$ for $m in [2, 1000]$, the $"ADDR"_6$ variable-support example ($49 < 70$), and the $"OR"_5$ singleton-monomial example ($M = 1 < 5 = deg("OR"_5)$).
 
 == Open problems
 
-1. *Closing the remaining constant factor from $1\/2$ to $1$:* Theorem 2 attains $s(F) = sqrt(deg(F))$ and $s_0 (F) s_1 (F) = deg(F)$ for all $m >= 2$, and our exhaustive checks on $H(2, 3)$ and $H(2, 4)$ found no Boolean function with $s_0 (f) s_1 (f) < deg(f)$. Does the exact Huang inequality $s(f) >= sqrt(deg(f))$—or even the asymmetric inequality $s_0 (f) s_1 (f) >= deg(f)$ for Boolean-valued $f$—hold for *every* $m >= 2$ and every $f : A^n -> B$? By Remark 2, closing the factor $sqrt(2)$ (for $m = 2^k$) or $2$ (for general $m$) requires moving beyond binary linear covering lifts, perhaps via direct spectral signings of $K_m^(square n)$ or non-binary covering maps.
-2. *Non-power-of-two alphabets without rounding loss:* Can one eliminate the power-of-two rounding $m' = 2^(floor(log_2 m))$ in Theorem 1 to obtain $s(f) >= c dot sqrt(deg(f))$ with $c >= 1\/sqrt(2)$ uniformly for all $m >= 2$ (including $m = 2^k - 1$)?
-3. *Other complexity measures on $m$-ary domains:* How does the Hamming-code covering lift interact with block sensitivity $op("bs")(f)$, certificate complexity $C(f)$, and approximate polynomial degree on $A_1 times dots.c times A_n$?
+1. *Large induced subgraphs of Hamming graphs:* While Theorem 1 completely resolves the sensitivity-vs-degree question in \[1, §5\], it makes no assertion about the separate induced-subgraph question of \[1, §5\] (determining the minimum maximum degree of induced subgraphs of $H(n, m)$ just above the imbalanced partition threshold of \[1\]). Can the Fourier-duplication method or signed-product techniques \[9\] shed light on that combinatorial threshold?
+2. *Extremal functions for weighted spectral sensitivity:* Theorem 2 shows exact tightness of Theorem 1 at unit weights on uniform alphabets $A^n$. Which functions achieve exact equality $lambda_c (f)^2 = sum_(i in S) c_i^2 (m_i - 1)$ for general unequal coordinate weights $c_i$ and unequal alphabet sizes $m_i$?
+3. *Other complexity measures on heterogeneous $m$-ary domains:* How do block sensitivity $op("bs")(f)$, certificate complexity $C(f)$, and approximate polynomial degree behave relative to $deg(f)$ and $degvar(f)$ on $A_1 times dots.c times A_n$?
 
 #v(0.6em)
 #heading(level: 1, numbering: none)[References]
@@ -394,3 +348,5 @@ The accompanying self-contained Python script `verify_mary_sensitivity.py` indep
 \[7\] H. Buhrman and R. de Wolf. _Complexity measures and decision tree complexity: a survey._ Theoretical Computer Science, 288(1):21–43, 2002.
 
 \[8\] F. J. MacWilliams and N. J. A. Sloane. _The Theory of Error-Correcting Codes._ North-Holland, Amsterdam, 1977.
+
+\[9\] Z.-M. Hong, H.-J. Lai, and J.-B. Liu. _Induced subgraphs of product graphs and a generalization of Huang's theorem._ Preprint, `arXiv:2001.00730`, Jan. 2020.
