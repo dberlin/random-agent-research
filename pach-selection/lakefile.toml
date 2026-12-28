@@ -44,6 +44,8 @@ roots = [
   "ApexUpper", "ApexUpperAngle",
   "PachFloor", "PachFloorCube", "PachFloorDensity",
   "PachFloorJensen", "PachFloorLayer", "PachFloorVariance",
+  "PachFloorSelectFiber", "PachFloorSelectAverage", "PachFloorSelectRay",
+  "PachFloorSelect",
   "PachRadial", "PachRayTransport", "PachFinite", "PachCapBasic",
   "PachCapMin", "PachCapTensor", "PachCapHull", "PachCapRows",
   "PachCapScale", "PachCapRadius", "PachCap", "PachCapPayment",
