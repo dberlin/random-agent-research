@@ -3,7 +3,7 @@ Standalone verification suite for:
   "Exact Sensitivity-vs-Degree Bounds on m-ary Product Domains via
    Fourier-Duplication Spectral Signings and Imbalanced m-ary Tribes"
 
-Verifies:
+Finite checks (floating-point spectral calculations and exhaustive-grid interpolation):
   1. Direct algebraic verification of the Fourier-duplication spectral operator
      (Theorem 1): D^* = D, D^2 = M*I, D*Z = -Z*D, exact cancellation
      |V_1^+| - |V_1^-| = delta, fiber-grouped partial-matching structure of the
@@ -12,8 +12,8 @@ Verifies:
      non-equally-spaced product domains A_1 x ... x A_n with exact rational
      (Fraction) Vandermonde interpolation (both |B|=2 and |B|=4):
        - weighted:   lambda_c(f)^2 >= sum_{i in S} c_i^2 (m_i - 1)
-       - unweighted: s(f)^2 >= lambda(f)^2 >= sum_{i in S} (m_i - 1) >= deg(f)
-       - Boolean:    s_0(f) s_1(f) >= lambda(f)^2 >= sum_{i in S} (m_i - 1) >= deg(f)
+       - unweighted: s(f)^2 >= lambda(f)^2 >= sum_{i in S} (m_i - 1) >= deg(f) for maximum-degree support S
+       - Boolean:    s_0(f) s_1(f) >= lambda(f)^2 >= sum_{i in S} (m_i - 1) >= deg(f) for maximum-degree support S
      plus constant-function edge cases (deg = 0, lambda_c = s_0 = s_1 = s = 0).
   3. Exhaustive check over all 510 non-constant Boolean functions on H(2, 3)
      (including spectral sensitivity lambda(f)) and all 65,534 non-constant
@@ -142,7 +142,7 @@ def compute_sens(sizes, vals):
 
 
 def compute_weighted_spectral_sens(sizes, vals, weights):
-    """Exact weighted spectral sensitivity lambda_c(f) = ||A_c(f)||_op."""
+    """Numerical weighted spectral sensitivity lambda_c(f) = ||A_c(f)||_op."""
     pts = list(itertools.product(*[range(s) for s in sizes]))
     idx_map = {p: i for i, p in enumerate(pts)}
     N = len(pts)
@@ -431,7 +431,7 @@ def main():
                         assert 4 * s0 * s1 > deg
         print(
             f"  sizes={sizes}: constant edge cases + 50 random tests (|B|=2, |B|=4), "
-            f"all nonzero monomials & {len(weight_sets[len(sizes)])} weight vectors exact Q PASS"
+            f"all nonzero monomials & {len(weight_sets[len(sizes)])} weight vectors (rational coefficients, numerical spectra) PASS"
         )
 
     # ------------------------------------------------------------------
@@ -493,7 +493,7 @@ def main():
     # ------------------------------------------------------------------
     # 4. Exact rational verification of Theorem 2 (Imbalanced m-ary Tribes)
     # ------------------------------------------------------------------
-    print("\n[4] Theorem 2 (Imbalanced m-ary Tribes): exact Q verification of s = lambda = sqrt(deg)")
+    print("\n[4] Theorem 2 (Imbalanced m-ary Tribes): exact degree and sensitivities, numerical or sandwiched spectrum")
     for m_val, ell in [(2, 1), (2, 2), (3, 1), (4, 1), (5, 1), (6, 1)]:
         k_blocks = ell * (m_val - 1)
         n_vars = k_blocks * ell
@@ -526,7 +526,7 @@ def main():
             lam_str = f"lambda={expected_s} (sandwiched)"
         print(
             f"  m={m_val}, ell={ell}, n={n_vars}: deg={deg:2d}, deg_var={deg_var}, "
-            f"s0={s0}, s1={s1}, s={s_all}, {lam_str} == sqrt(deg) EXACT Q PASS"
+            f"s0={s0}, s1={s1}, s={s_all}, {lam_str} PASS"
         )
 
     # ------------------------------------------------------------------
