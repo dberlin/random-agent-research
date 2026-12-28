@@ -52,19 +52,18 @@ private theorem survives {A V : Type*} [Fintype A] [Zero V] (f : A → V) {j : A
 
 /-- The comparison only controls reference levels on surviving basis
 positions. The assembled reference need not itself cover anything. -/
-theorem survivor_bound [Nonempty I] (hs : 1 < s) (hs' : s ≤ 2) (hr : ∀ i, 0 < ρ i)
-    (hw : 0 ≤ w) (hv : 0 ≤ v) (hc : ∀ r, Covers a (T r) w 1)
-    (M : ∀ i, (X i → F) →ₗ[F] (Y i → F)) (g : P → R) (hh : 0 ≤ h)
-    (cap : Fintype.card I*h ≤ allowance s)
+theorem survivor_payment [Nonempty I] (hs : 1 < s) (hs' : s ≤ 2) (hr : ∀ i, 0 < ρ i)
+    (hw : 0 ≤ w) (hv : 0 ≤ v)
+    {z : ∀ i, J i → ℝ} (hz : 0 ≤ z) (hc : ∀ r, Covers a (T r) z 1)
+    (M : ∀ i, (X i → F) →ₗ[F] (Y i → F)) (g : P → R)
+    (dom : ∀ i j, z i j ≤ trim s h (w i j))
     (low : ∀ i j, M i (a i j) ≠ 0 → v i j ≤ h) :
     energy s ρ (fun p => act M (T (g p))) ≤ payment s *
       ∑ i, ∑ j, ρ i*gap s (w i j) (v i j) := by
-  let z := fun i j => trim s h (w i j)
-  have hz : 0 ≤ z := fun i j => trim_nonneg _ _ (hw i j)
   choose b u _ hu _ using fun i => exists_common_transport (Pi.basisFun F (Y i))
     (M i ∘ a i) (z i) (M i ∘ a i) (z i)
   have cov : Simultaneous b (fun p => act M (T (g p))) u :=
-    ⟨fun i => (hu i).nonneg,fun p => ((trim_cover (hc (g p)) hs hs' hh cap).transport hu).2⟩
+    ⟨fun i => (hu i).nonneg,fun p => ((hc (g p)).transport hu).2⟩
   refine (cov.energy_le hs hr).trans ?_
   rw [Finset.mul_sum]
   refine sum_le_sum fun i _ => ?_
@@ -79,8 +78,20 @@ theorem survivor_bound [Nonempty I] (hs : 1 < s) (hs' : s ≤ 2) (hr : ∀ i, 0 
   have sp : 0 < s-1 := by linarith
   rw [mul_left_comm (payment s) (ρ i)]
   apply mul_le_mul_of_nonneg_left _ (hr i).le
+  refine (Real.rpow_le_rpow (hz i j) (dom i j) (by linarith : 0 ≤ s)).trans ?_
   rw [payment,div_mul_eq_mul_div,le_div_iff₀ (by positivity : 0 < s*(s-1)),mul_comm]
   exact point
+
+theorem survivor_bound [Nonempty I] (hs : 1 < s) (hs' : s ≤ 2) (hr : ∀ i, 0 < ρ i)
+    (hw : 0 ≤ w) (hv : 0 ≤ v) (hc : ∀ r, Covers a (T r) w 1)
+    (M : ∀ i, (X i → F) →ₗ[F] (Y i → F)) (g : P → R) (hh : 0 ≤ h)
+    (cap : Fintype.card I*h ≤ allowance s)
+    (low : ∀ i j, M i (a i j) ≠ 0 → v i j ≤ h) :
+    energy s ρ (fun p => act M (T (g p))) ≤ payment s *
+      ∑ i, ∑ j, ρ i*gap s (w i j) (v i j) := by
+  exact survivor_payment hs hs' hr hw hv (z:=fun i j => trim s h (w i j))
+    (fun i j => trim_nonneg _ _ (hw i j)) (fun r => trim_cover (hc r) hs hs' hh cap)
+    M g (fun _ _ => le_rfl) low
 
 #check allowance_pos
 #print axioms allowance_pos
