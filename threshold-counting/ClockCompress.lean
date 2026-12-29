@@ -1,6 +1,7 @@
 module
 
 public import ClockStep
+import CompressionArithmetic
 
 @[expose] public section
 
@@ -104,10 +105,27 @@ lemma single_length : (single : Roster Unit).items.length = 1 := rfl
 /-- The exponent constant of the node bound. -/
 abbrev KK : ℕ := 70
 
-set_option synthInstance.maxSize 100000 in
-set_option synthInstance.maxHeartbeats 2000000 in
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 1000000 in
+private lemma child_sizes {T n h len e R rb : ℕ} (big : 32 ≤ T) (hn : n ≤ T)
+    (hh : h ≤ T) (hl : len ≤ T) (he : e ≤ T) (hb : rb ≤ T)
+    (hpin : pinB n + (R + 3)^2 ≤ T) :
+    T ≤ T^2 ∧ 2 * len ≤ T^2 ∧ childE n e R ≤ T^2 ∧
+      2 * rb + 2 * n + h + 6 ≤ T^2 := by
+  have : 6 * T ≤ T^2 := by nlinarith
+  unfold childE
+  omega
+
+private lemma child_budget {T n h c c' : ℕ}
+    (hT : 32 * (n + 1)^2 * (h + 1) * c ≤ T)
+    (hc : c' ≤ 16 * h * (n + 1)^2 * c^2) :
+    32 * (n + 1)^2 * (1 + 1) * c' ≤ T^2 := by
+  calc
+    _ ≤ 32 * (n + 1)^2 * (1 + 1) * (16 * h * (n + 1)^2 * c^2) :=
+      Nat.mul_le_mul_left _ hc
+    _ = (32 * (n + 1)^2 * c)^2 * h := by ring
+    _ ≤ (32 * (n + 1)^2 * c)^2 * (h + 1)^2 := Nat.mul_le_mul_left _ (by nlinarith)
+    _ = (32 * (n + 1)^2 * (h + 1) * c)^2 := by ring
+    _ ≤ T^2 := Nat.pow_le_pow_left hT 2
+
 theorem ccompress_cost_aux (w : ∀ i, A i → ℚ) (letters : ∀ i, Roster (A i)) (order : Order I)
     {W alpha R : ℕ} (hW : ∀ i a, Fits (w i a) W) (ha : ∀ i, (letters i).items.length ≤ alpha)
     (d : ℕ) : ∀ (T : ℕ) (ρ : ℚ) (hp : 0 < ρ) {U : Type} (us : Roster U) (tests : U → CTest A)
@@ -135,6 +153,14 @@ theorem ccompress_cost_aux (w : ∀ i, A i → ℚ) (letters : ∀ i, Roster (A 
       Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by nlinarith))
     refine ⟨by omega, by omega, by omega, ?_⟩
     exact (count_le hp hn.le).trans (Nat.pow_le_pow_left (a4.trans hT) 2)
+  have param_bound {T rb n h : ℕ} {ρ : ℚ} (h32 : 32 ≤ T) (hρ : Fits ρ rb)
+      (hrb : rb ≤ T) (hnT : n ≤ T) (hhT : h ≤ T) : compressionSetup n h ρ ≤ T^20 := by
+    have h2T : 2 ≤ T := by omega
+    have hsq : 24*T ≤ T^2 := by nlinarith
+    have hp : paramB rb n h ≤ T * (T^2)^2 := by
+      unfold paramB
+      exact Nat.mul_le_mul (by omega) (Nat.pow_le_pow_left (by omega) 2)
+    exact CompressionArithmetic.setup h2T hnT hhT ((paramCost_le hρ).trans hp)
   induction d with
   | zero =>
     intro T ρ hp U us tests len e rb ht hρ hT ha' hl he hR hW' hrb hpin
@@ -143,64 +169,50 @@ theorem ccompress_cost_aux (w : ∀ i, A i → ℚ) (letters : ∀ i, Roster (A 
     have h1T : 1 ≤ T := by omega
     have a : T + 2 ≤ T^2 := by nlinarith
     have b : 1 ≤ T^2 := Nat.one_le_pow _ _ h1T
-    calc _ ≤ T^2 * (T + 1) + 1 :=
-          Nat.add_le_add_right (Nat.mul_le_mul hm (by rw [hn]; omega)) _
-      _ ≤ T^2 * (T + 2) := by nlinarith
-      _ ≤ T^2 * T^2 := Nat.mul_le_mul_left _ a
-      _ = T^4 := by ring
-      _ ≤ _ := Nat.pow_le_pow_right h1T (by decide)
+    have hparam := param_bound h32 hρ hrb (hn.le.trans hnT) hhT
+    refine (Nat.add_le_add hparam (show _ ≤ T^20 from ?_)).trans ?_
+    · calc
+        _ ≤ T^2 * (T + 1) + 1 := Nat.add_le_add_right (Nat.mul_le_mul hm (by rw [hn]; omega)) _
+        _ ≤ T^2 * (T + 2) := by nlinarith
+        _ ≤ T^2 * T^2 := Nat.mul_le_mul_left _ a
+        _ = T^4 := by ring
+        _ ≤ _ := Nat.pow_le_pow_right h1T (by decide)
+    · calc
+        T^20 + T^20 = T^20 * 2 := (mul_two _).symm
+        _ ≤ T^20 * T := Nat.mul_le_mul_left _ (by omega)
+        _ = T^21 := (pow_succ _ 20).symm
+        _ ≤ _ := Nat.pow_le_pow_right h1T (by decide)
   | succ d ih =>
     intro T ρ hp U us tests len e rb ht hρ hT ha' hl he hR hW' hrb hpin
     obtain ⟨h32, hnT, hhT, hm⟩ := base T ρ hp _ hT
-    have h2T : 2 ≤ T := by omega
-    have h1T : 1 ≤ T := by omega
-    have hTsq : T ≤ T^2 := by nlinarith
-    have h6T : 6 * T ≤ T^2 := by nlinarith
-    have hc : 1 ≤ ⌈1/ρ⌉₊ := Nat.ceil_pos.mpr (by positivity)
+    have h2T : 2 ≤ T := le_trans (by decide : 2 ≤ 32) h32
+    obtain ⟨hTsq, hlen, hentry, hbits⟩ := child_sizes h32 hnT hhT hl he hrb hpin
+    rw [← hn] at hbits
     set ρ' := budget order.items.length us.items.length ρ with hρ'
     have hp' : 0 < ρ' := budget_pos (roster_pos us) hp
     -- the child call satisfies the invariant with `T^2`
     have hT' : 32 * (Fintype.card I + 1)^2 * ((single : Roster Unit).items.length + 1) *
         ⌈1/ρ'⌉₊ ≤ T^2 := by
-      have b := budget_inv (h := us.items.length) hp hn.le
       rw [single_length]
-      calc 32 * (Fintype.card I + 1)^2 * (1 + 1) * ⌈1/ρ'⌉₊
-          ≤ 32 * (Fintype.card I + 1)^2 * (1 + 1) *
-            (16 * us.items.length * (Fintype.card I + 1)^2 * ⌈1/ρ⌉₊^2) :=
-            Nat.mul_le_mul_left _ b
-        _ = (32 * (Fintype.card I + 1)^2 * ⌈1/ρ⌉₊)^2 * us.items.length := by ring
-        _ ≤ (32 * (Fintype.card I + 1)^2 * ⌈1/ρ⌉₊)^2 * (us.items.length + 1)^2 :=
-            Nat.mul_le_mul_left _ (by nlinarith)
-        _ = (32 * (Fintype.card I + 1)^2 * (us.items.length + 1) * ⌈1/ρ⌉₊)^2 := by ring
-        _ ≤ T^2 := Nat.pow_le_pow_left hT 2
+      exact child_budget hT (budget_inv (h := us.items.length) hp hn.le)
     obtain ⟨-, -, -, hm'⟩ := base (T^2) ρ' hp' _ hT'
     have hm4 : count order.items.length (single : Roster Unit).items.length ρ' ≤ T^4 :=
       hm'.trans_eq (by ring)
     set m' := count order.items.length (single : Roster Unit).items.length ρ' with hm'def
     have hρfit : Fits ρ' (2 * rb + 2 * order.items.length + us.items.length + 6) := budget_fits hρ
     have hmean : meanB m' (2 * len) (childE (Fintype.card I) e R) R ≤ T^36 := by
-      have : Fact (2 ≤ T) := ⟨h2T⟩
-      have : Fact (1 ≤ 1) := ⟨le_rfl⟩
-      have : Pw T 1 m' 4 0 := ⟨by simpa using hm4⟩
-      have : Pw T 1 len 1 0 := ⟨by simpa using hl⟩
-      have : Pw T 1 e 1 0 := ⟨by simpa using he⟩
-      have : Pw T 1 R 1 0 := ⟨by simpa using hR⟩
-      have : Pw T 1 (Fintype.card I) 1 0 := ⟨by simpa using hnT⟩
-      exact Pw.bound1 T _ h2T (by decide)
+      exact CompressionArithmetic.mean h2T hnT hm4 hl he hR
     set Ec := (T^2) ^ (KK * (2^(d+1) - 1)) + meanB m' (2 * len) (childE (Fintype.card I) e R) R
       with hEc
     have hE : ∀ l', Bdd l' (2 * len) (childE (Fintype.card I) e R) R →
-        ((do
-          let sub ← ccompress w letters order d ρ' hp' single (fun _ => l')
-          crealMean l' sub : Counted ℚ)).cost ≤ Ec ∧
-        Fits ((do
-          let sub ← ccompress w letters order d ρ' hp' single (fun _ => l')
-          crealMean l' sub : Counted ℚ)).val (meanS m' (2 * len) R) := by
+        ((ccompress w letters order d ρ' hp' single (fun _ => l')).scan fun _ => crealMean l').cost ≤ Ec ∧
+        Fits ((ccompress w letters order d ρ' hp' single (fun _ => l')).scan fun _ => crealMean l').val (meanS m' (2 * len) R) := by
       intro l' hl'
+      simp only [SizedRun.scan_eq]
       have c1 := ih (T^2) ρ' hp' single (fun _ => l') (2 * len) (childE (Fintype.card I) e R)
         (2 * rb + 2 * order.items.length + us.items.length + 6) (fun _ => hl') hρfit hT'
-        (ha'.trans hTsq) (by nlinarith) (by unfold childE; omega) (hR.trans hTsq)
-        (hW'.trans hTsq) (by rw [hn]; omega) (hpin.trans hTsq)
+        (ha'.trans hTsq) hlen hentry (hR.trans hTsq)
+        (hW'.trans hTsq) hbits (hpin.trans hTsq)
       refine ⟨?_, crealMean_fits _ hl'⟩
       have c2 := crealMean_cost (ccompress w letters order d ρ' hp' single (fun _ => l')).val hl'
       simp only [bind_cost]
@@ -210,26 +222,8 @@ theorem ccompress_cost_aux (w : ∀ i, A i → ℚ) (letters : ∀ i, Roster (A 
     have hloop' : loopB (Fintype.card I) alpha us.items.length len
         (count order.items.length us.items.length ρ) W (meanS m' (2 * len) R) Ec ≤
         T^67 * (Ec + 1)^1 := by
-      have : Fact (2 ≤ T) := ⟨h2T⟩
-      have : Fact (1 ≤ Ec + 1) := ⟨Nat.le_add_left _ _⟩
-      have : Pw T (Ec+1) m' 4 0 := ⟨by simpa using hm4⟩
-      have : Pw T (Ec+1) len 1 0 := ⟨by simpa using hl⟩
-      have : Pw T (Ec+1) R 1 0 := ⟨by simpa using hR⟩
-      have : Pw T (Ec+1) W 1 0 := ⟨by simpa using hW'⟩
-      have : Pw T (Ec+1) alpha 1 0 := ⟨by simpa using ha'⟩
-      have : Pw T (Ec+1) (Fintype.card I) 1 0 := ⟨by simpa using hnT⟩
-      have : Pw T (Ec+1) us.items.length 1 0 := ⟨by simpa using hhT⟩
-      have : Pw T (Ec+1) (count order.items.length us.items.length ρ) 2 0 := ⟨by simpa using hm⟩
-      have : Pw T (Ec+1) Ec 0 1 := ⟨by simp⟩
-      exact Pw.bound T (Ec+1) _ h2T (Nat.le_add_left _ _) (by decide) (by decide)
-    have hparam : paramCost order.items.length us.items.length ρ ≤ T^20 := by
-      refine (paramCost_le hρ).trans ?_
-      have : Fact (2 ≤ T) := ⟨h2T⟩
-      have : Fact (1 ≤ 1) := ⟨le_rfl⟩
-      have : Pw T 1 rb 1 0 := ⟨by simpa using hrb⟩
-      have : Pw T 1 order.items.length 1 0 := ⟨by simpa [hn] using hnT⟩
-      have : Pw T 1 us.items.length 1 0 := ⟨by simpa using hhT⟩
-      exact Pw.bound1 T _ h2T (by decide)
+      exact CompressionArithmetic.loop h2T hnT ha' hhT hl hm hW' hm4 hR Ec
+    have hparam := param_bound h32 hρ hrb (hn.le.trans hnT) hhT
     have hpow : 2^(d+1+1) - 1 = 2 * (2^(d+1) - 1) + 1 := by
       have := Nat.one_le_two_pow (n := d+1)
       rw [pow_succ]; omega
