@@ -12,7 +12,8 @@ name = "PolynomialConcentration"
 roots = ["AllJump", "AllJumpBlocks", "AllJumpExpansion", "AllJumpIntegral",
          "AllJumpPairs", "AllJumpRetention", "AllJumpSample", "AllJumpSets",
          "AllJumpTail", "AllJumpTransfer", "AllJumpTrigger", "Confidence",
-         "ConfidenceMoment", "ConfidenceScore", "CorrelatedMask", "JointSharp", "JointSharpBand",
+         "ConfidenceMarks", "ConfidenceMoment", "ConfidenceScore", "ConfidenceSlice",
+         "CorrelatedMask", "JointSharp", "JointSharpBand",
          "JointSharpBinomial", "JointSharpMovement", "JointSharpRadial", "JointSharpSingleton",
          "JointSharpSlice", "JointSharpWeight", "JumpCharge", "JumpModal",
          "LayerAtom", "LayerAtomScale", "LayerBins", "LayerEscape",
@@ -31,7 +32,7 @@ roots = ["AllJump", "AllJumpBlocks", "AllJumpExpansion", "AllJumpIntegral",
          "SpectralTransport", "StablePack", "TernaryDerivative", "TransportBounds",
          "TransportCoupling", "TransportEstimates", "TransportGenerator", "TransportIncrement",
          "TransportLaw", "TransportPin", "TransportRate", "TransportSpectrum",
-         "Headline"]
+         "WeightedSpectrum", "Headline"]
 
 [leanOptions]
 warningAsError = true

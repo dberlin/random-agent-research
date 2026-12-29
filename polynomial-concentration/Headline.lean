@@ -1,11 +1,12 @@
 module
 
 public import AllJump
-public import Confidence
+public import ConfidenceMarks
 public import CorrelatedMask
 public import JointSharp
 public import LayerOptimal
 public import MoveAll
+public import WeightedSpectrum
 
 @[expose] public section
 
@@ -75,6 +76,10 @@ public import MoveAll
 #print axioms Move.iid_fraction
 #check Move.iid_modal
 #print axioms Move.iid_modal
+#check Move.weighted_first
+#print axioms Move.weighted_first
+#check Move.weighted_cap
+#print axioms Move.weighted_cap
 #check CorrelatedMask.degree
 #print axioms CorrelatedMask.degree
 #check CorrelatedMask.mask
@@ -108,6 +113,10 @@ public import MoveAll
 #print axioms AllJump.block_jumps
 #check Confidence.high_confidence
 #print axioms Confidence.high_confidence
+#check Confidence.site_marked
+#print axioms Confidence.site_marked
+#check Confidence.expected_marked
+#print axioms Confidence.expected_marked
 #check JointSharp.mass_bounds
 #print axioms JointSharp.mass_bounds
 #check JointSharp.degree
