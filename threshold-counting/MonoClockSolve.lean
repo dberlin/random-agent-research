@@ -2,6 +2,8 @@ module
 
 public import MonoClockCore
 public import ClockTheorem1
+import ClockPasses
+import FractionArithmetic
 
 @[expose] public section
 
@@ -22,11 +24,6 @@ summands per comparison, accuracy), with `V ≤ L²` and the per-summand charge 
 namespace ThresholdCounting
 open Counted Finset ProductPanel
 
-set_option synthInstance.maxSize 100000
-set_option synthInstance.maxHeartbeats 2000000
-set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
-
 /-- All polynomial bounds used in the final theorem, in one place; the twin of
 `ClockTheorem1.final_poly` with the per-summand charge `cq` abstract. -/
 lemma mono_poly (X n L kk len S V E B sε cB p h rc K' Q' lj Dr cq : ℕ) (hX : 2 ≤ X)
@@ -38,7 +35,7 @@ lemma mono_poly (X n L kk len S V E B sε cB p h rc K' Q' lj Dr cq : ℕ) (hX : 
     (hDr : Dr ≤ B^2 * ((4*(S+1)*(8*B^8*E)) *
       (32*((4*(S+1)*(8*B^8*E))+1)^2 * (32*(8*B^8*E)^2)))) :
     32 * (n+1)^2 * (h+1) * rc ≤ X^133 ∧
-    phaseEvalB kk S (CFrac.mevB V cq) (S+1) p + n * repB L L ≤ X^133 ∧
+    phaseEvalB kk S (CFrac.mevB kk V cq) (S+1) p + n * repB n L L ≤ X^133 ∧
     pinB n + (phaseR S (S+1) p + 3)^2 ≤ X^133 ∧
     sε + (4 + cB) ≤ X^133 ∧
     kk * (CFrac.mcompB V cq lj + 1) ≤ X^60 ∧
@@ -46,56 +43,15 @@ lemma mono_poly (X n L kk len S V E B sε cB p h rc K' Q' lj Dr cq : ℕ) (hX : 
     rosterB2 kk S B Dr K' Q' (sε + B^2 + S + kk + 1)
       (S + 32 * (K'+1)^2 + Q' + K' + 1) ≤ X^256 ∧
     kk * (CFrac.mcmpB V cq lj + 1) ≤ X^30 := by
-  have : Fact (2 ≤ X) := ⟨hX⟩
-  have : Fact (1 ≤ 1) := ⟨le_rfl⟩
-  have : Pw X 1 n 1 0 := ⟨by simpa using hn⟩
-  have : Pw X 1 L 1 0 := ⟨by simpa using hL⟩
-  have : Pw X 1 kk 1 0 := ⟨by simpa using hkk⟩
-  have : Pw X 1 len 1 0 := ⟨by simpa using hlen⟩
-  have : Pw X 1 lj 1 0 := ⟨by simpa using hlj⟩
-  have : Pw X 1 S 2 0 := ⟨by simpa using hS⟩
-  have : Pw X 1 V 2 0 := ⟨by simpa using hV⟩
-  have : Pw X 1 E 1 0 := ⟨by simpa using hE⟩
-  have : Pw X 1 B 1 0 := ⟨by simpa using hB⟩
-  have : Pw X 1 sε 1 0 := ⟨by simpa using hsε⟩
-  have : Pw X 1 cq 12 0 := ⟨by simpa using hcq⟩
-  have ip : Pw X 1 p _ _ := Pw.of_le hp
-  have ic : Pw X 1 cB _ _ := Pw.of_le hcB
-  have ih : Pw X 1 h _ _ := Pw.of_le (hh.trans hDr)
-  have iD : Pw X 1 Dr _ _ := Pw.of_le hDr
-  have irc : Pw X 1 rc _ _ := Pw.of_le hrc
-  have iK : Pw X 1 K' _ _ := Pw.of_le hK
-  have iQ : Pw X 1 Q' _ _ := Pw.of_le hQ
-  exact ⟨Pw.bound1 X _ hX (by decide), Pw.bound1 X _ hX (by decide),
-    Pw.bound1 X _ hX (by decide), Pw.bound1 X _ hX (by decide), Pw.bound1 X _ hX (by decide),
-    Pw.bound1 X _ hX (by decide), Pw.bound1 X _ hX (by decide), Pw.bound1 X _ hX (by decide)⟩
+  have prec := PhaseArithmetic.precision hX hlen hB hE hp
+  obtain ⟨u₁,u₄,u₆,u₇⟩ := RosterArithmetic.common hX hn hkk hlen hS hE hB hsε hcB hh hrc hK hQ hDr
+  obtain ⟨u₂,u₃,u₅,u₈⟩ := ExecutionArithmetic.fractions hX hn hL hkk hlj hS hV hcq prec
+  exact ⟨u₁,u₂,u₃,u₄,u₅,u₆,u₇,u₈⟩
 
 lemma mono_arith (X d : ℕ) (hX : 2 ≤ X) :
-    X^60 + (X^60 + (X^256 + ((X^133)^(KK*(2^(d+1)-1)) + (X^133)^2*(X^133+1) +
-      (X^133)^2 * X^30))) ≤ X^(18620 * 2^d) := by
-  have hq : 1 ≤ 2^(d+1) - 1 := by have := Nat.one_le_two_pow (n := d); rw [pow_succ]; omega
-  have hq2 : 9310 * (2^(d+1) - 1) + 3 ≤ 18620 * 2^d := by
-    have := Nat.one_le_two_pow (n := d); rw [pow_succ]; omega
-  generalize 2^(d+1) - 1 = q at hq hq2 ⊢
-  have h1 : 1 ≤ X := by omega
-  have a1 : X^60 ≤ X^(9310*q) := Nat.pow_le_pow_right h1 (by omega)
-  have a2 : X^256 ≤ X^(9310*q) := Nat.pow_le_pow_right h1 (by omega)
-  have a3 : (X^133)^(KK*q) = X^(9310*q) := by
-    simp only [KK]; rw [← pow_mul]; congr 1; ring
-  have a4 : (X^133)^2 * (X^133+1) ≤ X^(9310*q) := by
-    have h : X^133 + 1 ≤ X^134 := by
-      have := Nat.one_le_pow 133 X h1
-      calc X^133 + 1 ≤ X^133 * 2 := by omega
-        _ ≤ X^133 * X := Nat.mul_le_mul_left _ hX
-        _ = X^134 := by rw [← pow_succ]
-    exact (Nat.mul_le_mul_left _ h).trans (pow_two_mul_le X 133 134 _ h1 (by omega))
-  have a5 : (X^133)^2 * X^30 ≤ X^(9310*q) := pow_two_mul_le X 133 30 _ h1 (by omega)
-  have a6 : 6 * X^(9310*q) ≤ X^(18620 * 2^d) := by
-    calc 6 * X^(9310*q) ≤ X^3 * X^(9310*q) :=
-          Nat.mul_le_mul_right _ ((by decide : 6 ≤ 2^3).trans (Nat.pow_le_pow_left hX 3))
-      _ = X^(3 + 9310*q) := by rw [← pow_add]
-      _ ≤ _ := Nat.pow_le_pow_right h1 (by omega)
-  rw [a3]; omega
+    X^60 + (X^60 + (X^256 + (3 * X^1000 + (X^133)^(KK*(2^(d+1)-1)) + (X^133)^2*(X^133+1) +
+      (X^133)^2 * X^32))) ≤ X^(18620 * 2^d) :=
+  ClockTotals.total X d hX (j := 32) le_rfl
 
 namespace ProductPanel
 namespace CFrac
@@ -115,7 +71,7 @@ abbrev mcount : ℕ :=
 
 /-- The compiled, instrumented panel tests. -/
 abbrev ctests (u : Tests G.widths ε) : CTest A :=
-  ccompile ko (termOrder ko js) ε (clearFractions (withThreshold G.frac a)) G.cval u
+  ccompile ko (termOrder ko js) ε (clearFractions (withThreshold G.frac a)) (G.cval ko.items.length) u
 
 omit [Fintype K] [DecidableEq K] [Fintype I] [DecidableEq I] [∀ i, Fintype (A i)] [∀ i, DecidableEq (A i)] in
 /-- The widths passed to the parameter computation are the computed widths. -/
@@ -124,20 +80,28 @@ lemma csetup_widths :
   rw [G.csetup_val, List.map_map]; rfl
 
 /-- **The instrumented twin of `ProductPanel.solve`** for succinct summands. -/
-def ctables : Counted ((Fin (G.mcount io ko he) → Word A) ×
-    (Fin (G.mcount io ko he) → K → Bool)) := do
+def ctables : SizedRun (G.mcount io ko he) ((Fin (G.mcount io ko he) → Word A) ×
+    (Fin (G.mcount io ko he) → K → Bool)) :=
+  let compiled := G.scopedTerms ko js
   let st := G.csetup ko js
   let params := cparams ko js ε (st.val.map Prod.snd)
-  let rows := croster ko G.widths he
-  tick st.cost
-  tick params.cost
-  tick rows.cost
-  let D ← computedPanel w letters io ko (termOrder ko js) G.widths he
-    (clearFractions (withThreshold G.frac a)) G.cval params.val rows.val
-    (by unfold params st; rw [G.csetup_widths, cparams_val]) (croster_val ko G.widths he)
-  tick ((List.finRange (G.mcount io ko he)).map fun j =>
-    (ko.items.map fun i => (G.ccompare js (D j) i).cost + 1).sum).sum
-  pure (D, fun j i => (G.ccompare js (D j) i).val)
+  let data := scales ko st.val
+  let rows := croster ko (fun i => (data i).2) he
+  let panel := measuredPanel w letters io ko (termOrder ko js) G.widths he
+    (clearFractions (withThreshold G.frac a)) (G.cvalFrom (fun i => (data i).1) ko.items.length)
+    compiled.val (G.scopedTerms_val ko js)
+    (fun i => (data i).2) (by unfold data st; rw [G.csetup_val, scales_map])
+    params.val rows.val (croster_val ko _ he)
+    (by unfold params st; rw [G.csetup_widths, cparams_val])
+  let run : Counted ((Fin (G.mcount io ko he) → Word A) ×
+      (Fin (G.mcount io ko he) → K → Bool)) := do
+    tick (st.cost + compiled.cost)
+    tick params.cost
+    tick rows.cost
+    let D ← panel.toCounted
+    let bits ← panel.answers ko D (G.ccompare js)
+    pure (D, bits)
+  ⟨run, panel.size, panel.size_eq⟩
 
 omit [(i : I) → Fintype (A i)] in
 theorem ctables_val :
@@ -148,34 +112,39 @@ theorem ctables_val :
         ((solve w letters io ko js he G.frac a).1 j) i := by
   have h : (G.ctables w letters io ko js he).val.1 =
       (solve w letters io ko js he G.frac a).1 := by
-    simp only [ctables, bind_val, pure_val, computedPanel_eq, csupported_val]
+    simp only [ctables, bind_val, pure_val, measuredPanel_eq, csupported_val, G.csetup_val, scales_map]
     have e : (fun u => erase (G.ctests ko js u)) =
         compile ko (termOrder ko js) ε (clearFractions (withThreshold G.frac a)) :=
-      funext fun u => ccompile_erase ko (termOrder ko js) ε _ _ G.cval_val u
+      funext fun u => ccompile_erase ko (termOrder ko js) ε _ _ (G.cval_val ko.items.length) u
     rw [e]
     rfl
   refine ⟨h, fun j i => ?_⟩
   rw [← h]
-  simp only [ctables, bind_val, pure_val, G.ccompare_val]
+  simp only [ctables, bind_val, pure_val, SizedRun.answers_val, G.ccompare_val]
 
 omit [(i : I) → Fintype (A i)] in
 /-- The cost of `ctables`, split into its parts. -/
 lemma ctables_cost :
     (G.ctables w letters io ko js he).cost =
-      (G.csetup ko js).cost +
+      ((G.csetup ko js).cost + (G.scopedTerms ko js).cost) +
       ((cparams ko js ε (ko.items.map G.widths)).cost +
       ((croster ko G.widths he).cost +
       ((csupported w letters io d (precision G.widths ε) (precision_pos G.widths he)
         (panelRoster ko G.widths he) (G.ctests ko js)).cost +
-      ((List.finRange (G.mcount io ko he)).map fun j =>
-        (ko.items.map fun i => (G.ccompare js
+      (SizedRun.storeReads (G.mcount io ko he) + ((List.finRange (G.mcount io ko he)).map fun j =>
+        2 + (ko.items.map fun i => (G.ccompare js
           ((csupported w letters io d (precision G.widths ε) (precision_pos G.widths he)
             (panelRoster ko G.widths he) (G.ctests ko js)).val j) i).cost
-            + 1).sum).sum))) := by
-  simp only [ctables, bind_cost, tick_cost, pure_cost, Nat.add_zero, computedPanel_eq, G.csetup_widths]
+            + 2).sum).sum)))) := by
+  simp only [ctables, bind_cost, tick_cost, pure_cost, Nat.add_zero, SizedRun.answers_cost,
+    measuredPanel_eq]
+  have roster : (croster ko (fun i => (scales ko (G.csetup ko js).val i).2) he).cost =
+      (croster ko G.widths he).cost := by
+    apply congrArg (fun z : K → ℕ => (croster ko z he).cost)
+    rw [G.csetup_val, scales_map]
+  rw [G.csetup_widths, roster, G.csetup_val, scales_map]
 
 end run
-
 /-! ### The closed cost -/
 
 section cost
@@ -249,20 +218,21 @@ theorem cost_le (L : ℕ) (hL2 : 2 ≤ L) (hcard : Fintype.card I ≤ L)
     (precision_pos G.widths he) (panelRoster ko G.widths he) (G.ctests ko js)
     (termOrder ko js).items.length _ _
     (fun u => ccompile_bdd ko (termOrder ko js) ε (clearFractions (withThreshold G.frac a))
-      G.cval (fun r x => G.cval_cost r x) (fun r x => G.cval_abs r x) u)
+      (G.cval ko.items.length) (fun r x => G.cval_cost ko.items.length r x)
+      (fun r x => G.cval_abs ko.items.length r x) u)
     hρ hT hXL ((hlen.trans hLX).trans (Nat.le_self_pow (by decide) X)) p2 hRle hXL p4 p3
   have hcount : G.mcount io ko he ≤ (X^133)^2 :=
     count_le_T (precision_pos G.widths he) io.length.le hT
   have heval : ((List.finRange (G.mcount io ko he)).map fun j =>
-      (ko.items.map fun i => (G.ccompare js
+      2 + (ko.items.map fun i => (G.ccompare js
         ((csupported w letters io d (precision G.widths ε) (precision_pos G.widths he)
-          (panelRoster ko G.widths he) (G.ctests ko js)).val j) i).cost + 1).sum).sum ≤
-      (X^133)^2 * X^30 := by
-    refine (List.sum_map_le_mul _ _ (c := ko.items.length * (mcmpB V cq L + 1)) fun j _ =>
-      List.sum_map_le_mul _ _ fun i _ => Nat.add_le_add_right
-        (G.ccompare_cost js hjs _ i) 1).trans ?_
+          (panelRoster ko G.widths he) (G.ctests ko js)).val j) i).cost + 2).sum).sum ≤
+      (X^133)^2 * X^32 := by
+    refine (List.sum_map_le_mul _ _ (c := 2 + ko.items.length * (mcmpB V cq L + 2)) fun j _ =>
+      Nat.add_le_add le_rfl (List.sum_map_le_mul _ _ fun i _ => Nat.add_le_add_right
+        (G.ccompare_cost js hjs _ i) 2)).trans ?_
     rw [List.length_finRange]
-    exact Nat.mul_le_mul hcount p7
+    exact Nat.mul_le_mul hcount (store_row_le hX (by decide) p7)
   have hsetup : (G.csetup ko js).cost ≤ X^60 :=
     (G.csetup_cost ko js hjs).trans p5
   set B := PanelCost.size G.widths with hBdef
@@ -281,9 +251,12 @@ theorem cost_le (L : ℕ) (hL2 : 2 ≤ L) (hcard : Fintype.card I ≤ L)
     (G := scalarBits ε + B^2 + S + ko.items.length + 1)
     (by omega) (by omega) (hcB2.trans (pow_le_pow_of (by omega)))
     (Fits.ofBits (by omega))).trans p6
+  have hscope := (G.scopedTerms_cost ko js).trans (scope_pass_poly hX (hlen.trans hLX) hcqX)
+  have hload := SizedRun.storeReads_poly hX hcount
+  have hstore := SizedRun.storeReads_poly (m := (X^133)^2) hX le_rfl
   have hfin := mono_arith X d hX
   rw [G.ctables_cost]
-  omega
+  exact ClockTotals.passes hsetup hscope hparams hroster csup hstore hload heval hfin
 
 omit [(i : I) → DecidableEq (A i)] [(i : I) → Fintype (A i)] in
 /-- The number of output words is at most `(L + ⌈1/ε⌉ + B)^266`. -/

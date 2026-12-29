@@ -1,6 +1,8 @@
 module
 
 public import MonoClockSolve
+import ClockPasses
+import ExecutionArithmetic
 
 @[expose] public section
 
@@ -31,11 +33,6 @@ open Counted Finset
 
 namespace ProductPanel
 
-set_option synthInstance.maxSize 100000
-set_option synthInstance.maxHeartbeats 2000000
-set_option maxRecDepth 100000
-set_option maxHeartbeats 2000000
-
 /-! ### Scalar parameters of one `execute` run
 
 `Clock2Setup.cparams` computes the same quantities, but reads the number of compiled factors
@@ -48,6 +45,7 @@ variable {I K : Type} {A : I → Type} {J : K → Type} {d vb cq : ℕ} {ε : �
 factors: the number of boxes, the precision `ε / (4 · #boxes)`, the number of factors, the
 local accuracy and the phase precision `log₂ ⌈1/δ⌉ + 1`. -/
 def cparamsE {σ : Type} (ts : List σ) (ε : ℚ) (ws : List ℕ) : Counted (ℚ × ℕ) := do
+  tick (3 * ws.length + ts.length)
   let cb ← cprodM (fun w => do
     let x ← naddc w 2
     let y ← nmulc 2 x
@@ -62,7 +60,27 @@ def cparamsE {σ : Type} (ts : List σ) (ε : ℚ) (ws : List ℕ) : Counted (�
   let iδ ← cdiv 1 δ
   let c ← cceil iδ
   let lg ← clog2 c c
-  pure (_ρ, lg + 1)
+  let phaseBits ← naddc lg 1
+  pure (_ρ, phaseBits)
+
+/-- Read each width through the original dictionary once. Keep an ordered
+local dictionary for both the sampler and the phase computation. -/
+def widthStore (ko : Order K) (b : K → ℕ) (price : ℕ) :=
+  cmapM (fun i => (⟨(0, b i), price+2⟩ : Counted (ℕ × ℕ))) ko.items
+
+lemma widthStore_val (ko : Order K) (b : K → ℕ) (price : ℕ) :
+    (widthStore ko b price).val = ko.items.map fun i => (0,b i) := by
+  rw [widthStore, cmapM_val]
+
+lemma widthStore_cost {price X : ℕ} (ko : Order K) (b : K → ℕ) (hX : 2 ≤ X)
+    (hk : ko.items.length ≤ X) (hc : price ≤ X^12) :
+    (widthStore ko b price).cost ≤ X^60 := by
+  refine (cmapM_cost _ _ (c := price+2) (fun _ _ => le_rfl)).trans ?_
+  have : Fact (2 ≤ X) := ⟨hX⟩
+  have : Fact (1 ≤ 1) := ⟨le_rfl⟩
+  have : Pw X 1 ko.items.length 1 0 := ⟨by simpa using hk⟩
+  have : Pw X 1 price 12 0 := ⟨by simpa using hc⟩
+  exact Pw.bound1 X _ hX (by decide)
 
 variable [Fintype K] [DecidableEq K]
 
@@ -150,16 +168,18 @@ lemma cparamsE_cost {σ : Type} (ts : List σ) (ε : ℚ) (ko : Order K) (b : K 
     have := Nat.log_mono_right (b := 2) hc
     rwa [Nat.log_pow (by decide)] at this
   simp only [cparamsE, bind_cost, pure_cost, cmul_cost, cdiv_cost, cadd_cost, cmul_val,
-    cdiv_val, cadd_val, cceil_val]
-  change (cprodM g (ko.items.map b)).cost + _ ≤ _
-  rw [hcbv, hlv]
+    cdiv_val, cadd_val, cceil_val, tick_cost, List.length_map, naddc_cost]
+  change 3 * ko.items.length + ts.length + ((cprodM g (ko.items.map b)).cost + _) ≤ _
+  rw [hcbv, hlv, clog2_val _ _ le_rfl]
   have k10 : (Nat.log 2 ⌈(1 : ℚ) / (ε / (8 * cb * (len + 1)))⌉₊ + 1) *
-      (2 * opB ((3 * G + 5) + 1)) ≤ (3 * G + 7) * (2 * opB (3 * G + 6)) :=
+      (3 * opB ((3 * G + 5) + 1)) ≤ (3 * G + 7) * (3 * opB (3 * G + 6)) :=
     Nat.mul_le_mul_right _ (by omega)
   have k11 : opB ((3 * G + 5) + 1) = opB (3 * G + 6) := rfl
   rw [k11] at k9 k10
   have k12 : opB (3 * G + 5) = (4 * (3 * G + 5) + 5) ^ 2 := rfl
-  simp only [one_div] at k9 k10 k7 k8 ⊢
+  have k13 := opCost_nat (hlog.trans (Nat.lt_two_pow_self (n := 3 * G + 6)).le)
+    (Nat.one_le_two_pow (n := 3 * G + 6))
+  simp only [one_div] at k9 k10 k7 k8 k13 ⊢
   unfold paramsB
   omega
 
@@ -171,6 +191,13 @@ charge `cq`, and a bound `2 ^ vb` on the absolute value of a summand. -/
 structure CScore {I K : Type} (A : I → Type) (d : ℕ) (J : K → Type) (vb cq : ℕ) where
   /-- The integer summands themselves. -/
   score : ∀ i, J i → LocalScore A d
+  /-- Retrieval of the actual support used by phase compilation. -/
+  cscope : ∀ i, J i → Counted (Finset I)
+  scope_val : ∀ i j, (cscope i j).val = (score i j).scope
+  scope_cost : ∀ i j, (cscope i j).cost ≤ cq
+  /-- Upper price of retrieving one supplied width before compacting it. -/
+  widthPrice : ℕ
+  width_le : widthPrice ≤ cq
   /-- Instrumented evaluation of one summand on a word. -/
   cval : ∀ i, J i → Word A → Counted ℤ
   val_val : ∀ i j x, (cval i j x).val = (score i j).value x
@@ -179,7 +206,30 @@ structure CScore {I K : Type} (A : I → Type) (d : ℕ) (J : K → Type) (vb cq
 
 namespace CScore
 
-variable [∀ i, Fintype (J i)] (G : CScore A d J vb cq)
+variable (G : CScore A d J vb cq)
+
+/-- Load and retain the supports before making any phase tests. -/
+def loadScopes (t : Order (Σ i, J i)) :=
+  cmapM (fun r : Σ i, J i => do
+    tick 1
+    let s ← G.cscope r.1 r.2
+    pure (r, s)) t.items
+
+omit [Fintype K] [DecidableEq K] in
+lemma loadScopes_val (t : Order (Σ i, J i)) :
+    (G.loadScopes t).val = t.items.map fun r => (r, (G.score r.1 r.2).scope) := by
+  simp only [loadScopes, cmapM_val, bind_val, pure_val, G.scope_val]
+
+omit [Fintype K] [DecidableEq K] in
+lemma loadScopes_cost (t : Order (Σ i, J i)) :
+    (G.loadScopes t).cost ≤ t.items.length * ((1+cq)+1) := by
+  apply cmapM_cost
+  intro r _
+  simp only [bind_cost, pure_cost, Nat.add_zero, tick_cost]
+  exact Nat.add_le_add_left (G.scope_cost _ _) _
+
+
+variable [∀ i, Fintype (J i)]
 
 /-- The summand reads in the shape `ccompile` expects. -/
 def cvalS (r : Σ i, J i) (x : Word A) : Counted ℤ := G.cval r.1 r.2 x
@@ -197,6 +247,7 @@ lemma cvalS_abs (r : Σ i, J i) (x : Word A) : (G.cvalS r x).val.natAbs ≤ 2 ^ 
 
 /-- The rational value of one summand (the integer, read once). -/
 def cvalQ (i : K) (j : J i) (x : Word A) : Counted ℚ := do
+  tick 1
   let z ← G.cval i j x
   pure ((z : ℚ))
 
@@ -206,8 +257,9 @@ lemma cvalQ_val (i : K) (j : J i) (x : Word A) :
   simp only [cvalQ, bind_val, pure_val, G.val_val]
 
 omit [Fintype K] [DecidableEq K] [(i : K) → Fintype (J i)] in
-lemma cvalQ_cost (i : K) (j : J i) (x : Word A) : (G.cvalQ i j x).cost ≤ cq := by
-  simpa [cvalQ] using G.val_cost i j x
+lemma cvalQ_cost (i : K) (j : J i) (x : Word A) : (G.cvalQ i j x).cost ≤ 1 + cq := by
+  simp only [cvalQ, bind_cost, tick_cost, pure_cost, Nat.add_zero]
+  exact Nat.add_le_add_left (G.val_cost i j x) 1
 
 variable [Fintype I] [DecidableEq I] [∀ i, Fintype (A i)] [∀ i, Nonempty (A i)]
 
@@ -228,12 +280,12 @@ lemma canswer_val (js : ∀ i, Order (J i)) (x : Word A) (i : K) :
   exact decide_eq_decide.mpr (by exact_mod_cast Iff.rfl)
 
 /-- Charge of one final answer. -/
-abbrev eansB (vb cq lj : ℕ) : ℕ := sumB lj cq vb + opB ((vb + 1) * lj)
+abbrev eansB (vb cq lj : ℕ) : ℕ := sumB lj (1 + cq) vb + opB ((vb + 1) * lj)
 
 omit [Fintype K] [DecidableEq K] [(i : K) → Fintype (J i)] [Fintype I] [DecidableEq I] [(i : I) → Fintype (A i)] [∀ (i : I), Nonempty (A i)] in
 lemma canswer_cost {lj : ℕ} (js : ∀ i, Order (J i)) (hl : ∀ i, (js i).items.length ≤ lj)
     (x : Word A) (i : K) : (G.canswer js x i).cost ≤ eansB vb cq lj := by
-  have hc : ∀ j ∈ (js i).items, (G.cvalQ i j x).cost ≤ cq := fun j _ => G.cvalQ_cost i j x
+  have hc : ∀ j ∈ (js i).items, (G.cvalQ i j x).cost ≤ 1 + cq := fun j _ => G.cvalQ_cost i j x
   have hs : ∀ j ∈ (js i).items, Fits (G.cvalQ i j x).val vb := fun j _ => by
     rw [G.cvalQ_val]; exact Fits.int (G.val_abs i j x)
   have c1 := csum_cost' _ _ (hl i) hc hs
@@ -262,19 +314,29 @@ abbrev ctests (ko : Order K) (terms : Order (Σ i, J i)) (ε : ℚ) (b : K → �
 
 /-- **The instrumented twin of `ProductPanel.execute`**: the scalar parameters, the panel
 roster, the supported compression, and finally the original answers on every output word. -/
-def cexecute : Counted ((Fin (ecount io ko b he) → Word A) ×
-    (Fin (ecount io ko b he) → K → Bool)) := do
-  let ws := cmapM (fun i => (pure (b i) : Counted ℕ)) ko.items
-  let params := cparamsE terms.items ε ws.val
-  let rows := croster ko b he
-  tick ws.cost
-  tick params.cost
-  tick rows.cost
-  let D ← computedPanel w letters io ko terms b he G.score G.cvalS params.val rows.val
-    (by simp only [params, ws, cmapM_val, pure_val, cparamsE_val]) (croster_val ko b he)
-  tick ((List.finRange (ecount io ko b he)).map fun j =>
-    (ko.items.map fun i => (G.canswer js (D j) i).cost + 1).sum).sum
-  pure (D, fun j i => (G.canswer js (D j) i).val)
+def cexecute : SizedRun (ecount io ko b he) ((Fin (ecount io ko b he) → Word A) ×
+    (Fin (ecount io ko b he) → K → Bool)) :=
+  let ws := widthStore ko b G.widthPrice
+  let data := scales ko ws.val
+  let widths := fun i => (data i).2
+  have eq : widths = b := by
+    unfold widths data ws
+    rw [widthStore_val, scales_map]
+  let params := cparamsE terms.items ε (ws.val.map Prod.snd)
+  let rows := croster ko widths he
+  let loaded := G.loadScopes terms
+  let panel := measuredPanel w letters io ko terms b he G.score G.cvalS
+    loaded.val (G.loadScopes_val terms) widths eq params.val rows.val (croster_val ko widths he)
+    (by simp only [params, ws, widthStore_val, List.map_map, Function.comp_def, cparamsE_val])
+  let run : Counted ((Fin (ecount io ko b he) → Word A) ×
+      (Fin (ecount io ko b he) → K → Bool)) := do
+    tick (ws.cost + loaded.cost)
+    tick params.cost
+    tick rows.cost
+    let D ← panel.toCounted
+    let bits ← panel.answers ko D (G.canswer js)
+    pure (D, bits)
+  ⟨run, panel.size, panel.size_eq⟩
 
 omit [(i : I) → Fintype (A i)] [∀ (i : I), Nonempty (A i)] in
 theorem cexecute_val :
@@ -284,30 +346,35 @@ theorem cexecute_val :
       answers (scores G.score ((execute w letters io ko terms b he G.score).1 j)) i := by
   have h : (G.cexecute w letters io ko terms js b he).val.1 =
       (execute w letters io ko terms b he G.score).1 := by
-    simp only [cexecute, bind_val, pure_val, computedPanel_eq, csupported_val]
+    simp only [cexecute, bind_val, pure_val, measuredPanel_eq, csupported_val]
     have e : (fun u => erase (G.ctests ko terms ε b u)) = compile ko terms ε G.score :=
       funext fun u => ccompile_erase ko terms ε _ _ (fun r x => G.cvalS_val r x) u
     rw [e]
     rfl
   refine ⟨h, fun j i => ?_⟩
   rw [← h]
-  simp only [cexecute, bind_val, pure_val, G.canswer_val]
+  simp only [cexecute, bind_val, pure_val, SizedRun.answers_val, G.canswer_val]
 
 omit [(i : K) → Fintype (J i)] [(i : I) → Fintype (A i)] [∀ (i : I), Nonempty (A i)] in
 /-- The cost of `cexecute`, split into its parts. -/
 lemma cexecute_cost :
     (G.cexecute w letters io ko terms js b he).cost =
-      (cmapM (fun i => (pure (b i) : Counted ℕ)) ko.items).cost +
+      ((widthStore ko b G.widthPrice).cost + (G.loadScopes terms).cost) +
       ((cparamsE terms.items ε (ko.items.map b)).cost +
       ((croster ko b he).cost +
       ((csupported w letters io d (precision b ε) (precision_pos b he)
         (panelRoster ko b he) (G.ctests ko terms ε b)).cost +
-      ((List.finRange (ecount io ko b he)).map fun j =>
-        (ko.items.map fun i => (G.canswer js
+      (SizedRun.storeReads (ecount io ko b he) + ((List.finRange (ecount io ko b he)).map fun j =>
+        2 + (ko.items.map fun i => (G.canswer js
           ((csupported w letters io d (precision b ε) (precision_pos b he)
             (panelRoster ko b he) (G.ctests ko terms ε b)).val j) i).cost
-            + 1).sum).sum))) := by
-  simp only [cexecute, bind_cost, tick_cost, pure_cost, Nat.add_zero, computedPanel_eq, cmapM_val, pure_val]
+            + 2).sum).sum)))) := by
+  have roster : (croster ko (fun i => (scales ko (widthStore ko b G.widthPrice).val i).2) he).cost =
+      (croster ko b he).cost := by
+    apply congrArg (fun z : K → ℕ => (croster ko z he).cost)
+    rw [widthStore_val, scales_map]
+  simp only [cexecute, bind_cost, tick_cost, pure_cost, Nat.add_zero, SizedRun.answers_cost,
+    measuredPanel_eq, roster, widthStore_val, List.map_map, Function.comp_def]
 
 end run
 
@@ -329,37 +396,18 @@ lemma exec_poly (X n L kk len S vb E B sε cB p h rc K' Q' lj Dr cq : ℕ) (hX :
     (hDr : Dr ≤ B^2 * ((4*(S+1)*(8*B^8*E)) *
       (32*((4*(S+1)*(8*B^8*E))+1)^2 * (32*(8*B^8*E)^2)))) :
     32 * (n+1)^2 * (h+1) * rc ≤ X^133 ∧
-    phaseEvalB kk S cq vb p + n * repB L L ≤ X^133 ∧
+    phaseEvalB kk S cq vb p + n * repB n L L ≤ X^133 ∧
     pinB n + (phaseR S vb p + 3)^2 ≤ X^133 ∧
     sε + (4 + cB) ≤ X^133 ∧
     kk + 1 ≤ X^60 ∧
     paramsB kk len (sε + B^2 + len + S + 3) ≤ X^60 ∧
     rosterB2 kk S B Dr K' Q' (sε + B^2 + S + kk + 1)
       (S + 32 * (K'+1)^2 + Q' + K' + 1) ≤ X^256 ∧
-    kk * (eansB vb cq lj + 1) ≤ X^30 := by
-  have : Fact (2 ≤ X) := ⟨hX⟩
-  have : Fact (1 ≤ 1) := ⟨le_rfl⟩
-  have : Pw X 1 n 1 0 := ⟨by simpa using hn⟩
-  have : Pw X 1 L 1 0 := ⟨by simpa using hL⟩
-  have : Pw X 1 kk 1 0 := ⟨by simpa using hkk⟩
-  have : Pw X 1 len 1 0 := ⟨by simpa using hlen⟩
-  have : Pw X 1 lj 1 0 := ⟨by simpa using hlj⟩
-  have : Pw X 1 S 2 0 := ⟨by simpa using hS⟩
-  have : Pw X 1 vb 2 0 := ⟨by simpa using hvb⟩
-  have : Pw X 1 E 1 0 := ⟨by simpa using hE⟩
-  have : Pw X 1 B 1 0 := ⟨by simpa using hB⟩
-  have : Pw X 1 sε 1 0 := ⟨by simpa using hsε⟩
-  have : Pw X 1 cq 12 0 := ⟨by simpa using hcq⟩
-  have ip : Pw X 1 p _ _ := Pw.of_le hp
-  have ic : Pw X 1 cB _ _ := Pw.of_le hcB
-  have ih : Pw X 1 h _ _ := Pw.of_le (hh.trans hDr)
-  have iD : Pw X 1 Dr _ _ := Pw.of_le hDr
-  have irc : Pw X 1 rc _ _ := Pw.of_le hrc
-  have iK : Pw X 1 K' _ _ := Pw.of_le hK
-  have iQ : Pw X 1 Q' _ _ := Pw.of_le hQ
-  exact ⟨Pw.bound1 X _ hX (by decide), Pw.bound1 X _ hX (by decide),
-    Pw.bound1 X _ hX (by decide), Pw.bound1 X _ hX (by decide), Pw.bound1 X _ hX (by decide),
-    Pw.bound1 X _ hX (by decide), Pw.bound1 X _ hX (by decide), Pw.bound1 X _ hX (by decide)⟩
+    2 + kk * (eansB vb cq lj + 2) ≤ X^30 := by
+  have prec := PhaseArithmetic.precision hX hlen hB hE hp
+  obtain ⟨u₁,u₄,u₆,u₇⟩ := RosterArithmetic.common hX hn hkk hlen hS hE hB hsε hcB hh hrc hK hQ hDr
+  obtain ⟨u₂,u₃,u₅,u₈⟩ := ExecutionArithmetic.scores hX hn hL hkk hlj hS hvb hcq prec
+  exact ⟨u₁,u₂,u₃,u₄,u₅,u₆,u₇,u₈⟩
 
 omit [(i : K) → Fintype (J i)] [(i : I) → Fintype (A i)] [∀ (i : I), Nonempty (A i)] in
 /-- **The bit cost of the clocked `execute`**: for any `L` dominating the data of the run,
@@ -425,20 +473,16 @@ theorem cexecute_cost_le (L : ℕ) (hL2 : 2 ≤ L) (hcard : Fintype.card I ≤ L
   have hcount : ecount io ko b he ≤ (X^133)^2 :=
     count_le_T (precision_pos b he) io.length.le hT
   have heval : ((List.finRange (ecount io ko b he)).map fun j =>
-      (ko.items.map fun i => (G.canswer js
+      2 + (ko.items.map fun i => (G.canswer js
         ((csupported w letters io d (precision b ε) (precision_pos b he)
-          (panelRoster ko b he) (G.ctests ko terms ε b)).val j) i).cost + 1).sum).sum ≤
-      (X^133)^2 * X^30 := by
-    refine (List.sum_map_le_mul _ _ (c := ko.items.length * (eansB vb cq L + 1)) fun j _ =>
-      List.sum_map_le_mul _ _ fun i _ => Nat.add_le_add_right
-        (G.canswer_cost js hjs _ i) 1).trans ?_
+          (panelRoster ko b he) (G.ctests ko terms ε b)).val j) i).cost + 2).sum).sum ≤
+      (X^133)^2 * X^32 := by
+    refine (List.sum_map_le_mul _ _ (c := 2 + ko.items.length * (eansB vb cq L + 2)) fun j _ =>
+      Nat.add_le_add le_rfl (List.sum_map_le_mul _ _ fun i _ =>
+        Nat.add_le_add_right (G.canswer_cost js hjs _ i) 2)).trans ?_
     rw [List.length_finRange]
-    exact Nat.mul_le_mul hcount p7
-  have hread : (cmapM (fun i => (pure (b i) : Counted ℕ)) ko.items).cost ≤ X^60 := by
-    have h := cmapM_cost (fun i => (pure (b i) : Counted ℕ)) ko.items (c := 0)
-      (fun _ _ => le_rfl)
-    simp only [Nat.zero_add, mul_one] at h
-    omega
+    exact Nat.mul_le_mul hcount (p7.trans (Nat.pow_le_pow_right (by omega) (by decide)))
+  have hread := widthStore_cost ko b hX (hko.trans hLX) (G.width_le.trans hcqX)
   set B := PanelCost.size b with hBdef
   set S := ∑ i, b i with hSdef
   have hwS : ∀ i, b i ≤ S := fun i =>
@@ -455,9 +499,12 @@ theorem cexecute_cost_le (L : ℕ) (hL2 : 2 ≤ L) (hcard : Fintype.card I ≤ L
     (G := scalarBits ε + B^2 + S + ko.items.length + 1)
     (by omega) (by omega) (hcB2.trans (pow_le_pow_of (by omega)))
     (Fits.ofBits (by omega))).trans p6
+  have hscope := (G.loadScopes_cost terms).trans (scope_pass_poly hX (hlen.trans hLX) hcqX)
+  have hload := SizedRun.storeReads_poly hX hcount
+  have hstore := SizedRun.storeReads_poly (m := (X^133)^2) hX le_rfl
   have hfin := mono_arith X d hX
   rw [G.cexecute_cost]
-  omega
+  exact ClockTotals.passes hread hscope hparams hroster csup hstore hload heval hfin
 
 omit [(i : K) → Fintype (J i)] in
 /-- The number of output words is at most `(L + ⌈1/ε⌉ + B)^266`. -/

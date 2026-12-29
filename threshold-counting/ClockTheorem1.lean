@@ -1,6 +1,8 @@
 module
 
 public import Clock2Tables
+import ClockPasses
+import ExecutionArithmetic
 
 @[expose] public section
 
@@ -9,11 +11,6 @@ the same list (and all original comparisons on it) and is charged at most
 `(L + ⌈1/ε⌉ + B) ^ (18620 * 2^d)`. -/
 namespace ThresholdCounting
 open Counted Finset ProductPanel
-
-set_option synthInstance.maxSize 100000
-set_option synthInstance.maxHeartbeats 2000000
-set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
 
 lemma Pw.of_le {T E x y a b : ℕ} [inst : Pw T E y a b] (h : x ≤ y) : Pw T E x a b :=
   ⟨h.trans inst.le⟩
@@ -54,68 +51,51 @@ lemma final_poly (X n L kk len S V E B sε cB p h rc K' Q' lj Dr : ℕ) (hX : 2 
     (hDr : Dr ≤ B^2 * ((4*(S+1)*(8*B^8*E)) *
       (32*((4*(S+1)*(8*B^8*E))+1)^2 * (32*(8*B^8*E)^2)))) :
     32 * (n+1)^2 * (h+1) * rc ≤ X^133 ∧
-    phaseEvalB kk S (evB n L V) (S+1) p + n * repB L L ≤ X^133 ∧
+    phaseEvalB kk S (evB kk n L V) (S+1) p + n * repB n L L ≤ X^133 ∧
     pinB n + (phaseR S (S+1) p + 3)^2 ≤ X^133 ∧
     sε + (4 + cB) ≤ X^133 ∧
-    kk * (compB lj n L V + 1) ≤ X^60 ∧
+    kk * (compB lj n L V + 2) ≤ X^60 ∧
     paramsB kk len (sε + B^2 + len + S + 3) ≤ X^60 ∧
     rosterB2 kk S B Dr K' Q' (sε + B^2 + S + kk + 1)
       (S + 32 * (K'+1)^2 + Q' + K' + 1) ≤ X^256 ∧
     kk * (cmpB n L V lj + 1) ≤ X^21 := by
-  have : Fact (2 ≤ X) := ⟨hX⟩
-  have : Fact (1 ≤ 1) := ⟨le_rfl⟩
-  have : Pw X 1 n 1 0 := ⟨by simpa using hn⟩
-  have : Pw X 1 L 1 0 := ⟨by simpa using hL⟩
-  have : Pw X 1 kk 1 0 := ⟨by simpa using hkk⟩
-  have : Pw X 1 len 1 0 := ⟨by simpa using hlen⟩
-  have : Pw X 1 lj 1 0 := ⟨by simpa using hlj⟩
-  have : Pw X 1 S 2 0 := ⟨by simpa using hS⟩
-  have : Pw X 1 V 2 0 := ⟨by simpa using hV⟩
-  have : Pw X 1 E 1 0 := ⟨by simpa using hE⟩
-  have : Pw X 1 B 1 0 := ⟨by simpa using hB⟩
-  have : Pw X 1 sε 1 0 := ⟨by simpa using hsε⟩
-  have ip : Pw X 1 p _ _ := Pw.of_le hp
-  have ic : Pw X 1 cB _ _ := Pw.of_le hcB
-  have ih : Pw X 1 h _ _ := Pw.of_le (hh.trans hDr)
-  have iD : Pw X 1 Dr _ _ := Pw.of_le hDr
-  have irc : Pw X 1 rc _ _ := Pw.of_le hrc
-  have iK : Pw X 1 K' _ _ := Pw.of_le hK
-  have iQ : Pw X 1 Q' _ _ := Pw.of_le hQ
-  exact ⟨Pw.bound1 X _ hX (by decide), Pw.bound1 X _ hX (by decide),
-    Pw.bound1 X _ hX (by decide), Pw.bound1 X _ hX (by decide), Pw.bound1 X _ hX (by decide),
-    Pw.bound1 X _ hX (by decide), Pw.bound1 X _ hX (by decide), Pw.bound1 X _ hX (by decide)⟩
+  have prec := PhaseArithmetic.precision hX hlen hB hE hp
+  obtain ⟨u₁,u₄,u₆,u₇⟩ := RosterArithmetic.common hX hn hkk hlen hS hE hB hsε hcB hh hrc hK hQ hDr
+  obtain ⟨u₂,u₃,u₅,u₈⟩ := ExecutionArithmetic.tables hX hn hL hkk hlj hS hV prec
+  exact ⟨u₁,u₂,u₃,u₄,u₅,u₆,u₇,u₈⟩
 
 lemma pow_two_mul_le (X a b c : ℕ) (h1 : 1 ≤ X) (h : a * 2 + b ≤ c) :
     (X^a)^2 * X^b ≤ X^c := by
   rw [← pow_mul, ← pow_add]; exact Nat.pow_le_pow_right h1 h
 
+/-- Add one visit and one write per answer and per row. Even a row of
+zero comparisons still occupies a cell. -/
+lemma store_row_le {X k c e : ℕ} (hx : 2 ≤ X) (he : 1 ≤ e) (h : k * (c+1) ≤ X^e) :
+    2 + k * (c+2) ≤ X^(e+2) := by
+  have h2 : 2 ≤ X^e := hx.trans (Nat.le_self_pow (by omega) X)
+  have h4 : 4 ≤ X^2 := by nlinarith
+  rw [pow_add]
+  refine le_trans ?_ (Nat.mul_le_mul_left _ h4)
+  have hk : k ≤ k * (c+1) := Nat.le_mul_of_pos_right _ (by omega)
+  rw [show k * (c+2) = k * (c+1) + k by ring]
+  omega
+
+lemma scope_pass_poly {X n c : ℕ} (hX : 2 ≤ X) (hn : n ≤ X) (hc : c ≤ X^12) :
+    n*((1+c)+1) ≤ X^1000 := by
+  have : Fact (2 ≤ X) := ⟨hX⟩
+  have : Fact (1 ≤ 1) := ⟨le_rfl⟩
+  have : Pw X 1 n 1 0 := ⟨by simpa using hn⟩
+  have : Pw X 1 c 12 0 := ⟨by simpa using hc⟩
+  exact Pw.bound1 X _ hX (by decide)
+
+lemma SizedRun.storeReads_poly {X m : ℕ} (hX : 2 ≤ X) (hm : m ≤ (X^133)^2) :
+    SizedRun.storeReads m ≤ X^1000 :=
+  ClockTotals.reads hX hm
+
 lemma tables_arith (X d : ℕ) (hX : 2 ≤ X) :
-    X^60 + (X^60 + (X^256 + ((X^133)^(KK*(2^(d+1)-1)) + (X^133)^2*(X^133+1) + (X^133)^2 * X^21))) ≤
-      X^(18620 * 2^d) := by
-  have hq : 1 ≤ 2^(d+1) - 1 := by have := Nat.one_le_two_pow (n := d); rw [pow_succ]; omega
-  have hq2 : 9310 * (2^(d+1) - 1) + 3 ≤ 18620 * 2^d := by
-    have := Nat.one_le_two_pow (n := d); rw [pow_succ]; omega
-  generalize 2^(d+1) - 1 = q at hq hq2 ⊢
-  have h1 : 1 ≤ X := by omega
-  have a1 : X^60 ≤ X^(9310*q) := Nat.pow_le_pow_right h1 (by omega)
-  have a2 : X^256 ≤ X^(9310*q) := Nat.pow_le_pow_right h1 (by omega)
-  have a3 : (X^133)^(KK*q) = X^(9310*q) := by
-    simp only [KK]; rw [← pow_mul]; congr 1; ring
-  have a4 : (X^133)^2 * (X^133+1) ≤ X^(9310*q) := by
-    have : X^133 + 1 ≤ X^134 := by
-      have := Nat.one_le_pow 133 X h1
-      calc X^133 + 1 ≤ X^133 * 2 := by omega
-        _ ≤ X^133 * X := Nat.mul_le_mul_left _ hX
-        _ = X^134 := by rw [← pow_succ]
-    exact (Nat.mul_le_mul_left _ this).trans (pow_two_mul_le X 133 134 _ h1 (by omega))
-  have a5 : (X^133)^2 * X^21 ≤ X^(9310*q) := by
-    exact pow_two_mul_le X 133 21 _ h1 (by omega)
-  have a6 : 6 * X^(9310*q) ≤ X^(18620 * 2^d) := by
-    calc 6 * X^(9310*q) ≤ X^3 * X^(9310*q) :=
-          Nat.mul_le_mul_right _ ((by decide : 6 ≤ 2^3).trans (Nat.pow_le_pow_left hX 3))
-      _ = X^(3 + 9310*q) := by rw [← pow_add]
-      _ ≤ _ := Nat.pow_le_pow_right h1 (by omega)
-  rw [a3]; omega
+    X^60 + (X^60 + (X^256 + (3 * X^1000 + (X^133)^(KK*(2^(d+1)-1)) + (X^133)^2*(X^133+1) + (X^133)^2 * X^23))) ≤
+      X^(18620 * 2^d) :=
+  ClockTotals.total X d hX (j := 23) (by decide)
 
 namespace ProductPanel
 
@@ -285,23 +265,23 @@ theorem tables_bit_cost (w : ∀ i, A i → ℚ) (letters : ∀ i, Roster (A i))
     (precision_pos (widths f a) he) (panelRoster ko (widths f a) he) (ctests letters io ko js ε f a)
     (termOrder ko js).items.length _ _
     (fun u => ccompile_bdd ko (termOrder ko js) ε (clearFractions (frac f a))
-      (cval letters io f a) (fun r x => cval_cost ha io f a r x)
-      (fun r x => cval_abs letters io f a r x) u)
+      (cval ko.items.length letters io f a) (fun r x => cval_cost ko.items.length ha io f a r x)
+      (fun r x => cval_abs ko.items.length letters io f a r x) u)
     hρ hT hXL (((tis_len w letters io ko js f a ε).trans hLX).trans
       (Nat.le_self_pow (by decide) X)) p2 hRle hXL p4 p3
   have hcount : outCount io ko he f a ≤ (X^133)^2 :=
     count_le_T (precision_pos (widths f a) he) io.length.le hT
   have heval : ((List.finRange (outCount io ko he f a)).map fun j =>
-      (ko.items.map fun i => (ccompare letters io js f a
+      2 + (ko.items.map fun i => (ccompare letters io js f a
         ((csupported w letters io d (precision (widths f a) ε) (precision_pos (widths f a) he)
-          (panelRoster ko (widths f a) he) (ctests letters io ko js ε f a)).val j) i).cost + 1).sum).sum ≤
-      (X^133)^2 * X^21 := by
-    refine (List.sum_map_le_mul _ _ (c := ko.items.length *
-      (cmpB (Fintype.card I) L (tableBits f a) L + 1)) fun j _ =>
-      List.sum_map_le_mul _ _ fun i _ => Nat.add_le_add_right
-        (ccompare_cost ha io js (fun i => tis_js w letters io ko js f a ε i) f a _ i) 1).trans ?_
+          (panelRoster ko (widths f a) he) (ctests letters io ko js ε f a)).val j) i).cost + 2).sum).sum ≤
+      (X^133)^2 * X^23 := by
+    refine (List.sum_map_le_mul _ _ (c := 2 + ko.items.length *
+      (cmpB (Fintype.card I) L (tableBits f a) L + 2)) fun j _ =>
+      Nat.add_le_add le_rfl (List.sum_map_le_mul _ _ fun i _ => Nat.add_le_add_right
+        (ccompare_cost ha io js (fun i => tis_js w letters io ko js f a ε i) f a _ i) 2)).trans ?_
     rw [List.length_finRange]
-    exact Nat.mul_le_mul hcount p7
+    exact Nat.mul_le_mul hcount (store_row_le hX (by decide) p7)
   -- the setup
   have hsetup : (csetup io.items.length letters io ko js f a).cost ≤ X^60 :=
     (csetup_cost letters io ko js f a (alpha := L) (lj := L) ha
@@ -322,9 +302,12 @@ theorem tables_bit_cost (w : ∀ i, A i → ℚ) (letters : ∀ i, Roster (A i))
   -- the roster
   have hroster := (croster_cost ko (widths f a) he (G := scalarBits ε + B^2 + S + ko.items.length + 1)
     (by omega) (by omega) (hcB2.trans (pow_le_pow_of (by omega))) (Fits.ofBits (by omega))).trans p6
+  have hscope := scope_pass_poly hX ((tis_len w letters io ko js f a ε).trans hLX) (Nat.zero_le _)
+  have hload := SizedRun.storeReads_poly hX hcount
+  have hstore := SizedRun.storeReads_poly (m := (X^133)^2) hX le_rfl
   have hfin := tables_arith X d hX
   rw [ctables_cost]
-  omega
+  exact ClockTotals.passes hsetup hscope hparams hroster csup hstore hload heval hfin
 
 omit [(i : I) → DecidableEq (A i)] in
 /-- The number of output words of `tables` is at most `(L + ⌈1/ε⌉ + B) ^ 266`. -/
