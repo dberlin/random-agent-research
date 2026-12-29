@@ -151,7 +151,13 @@ lemma variation {a : ℕ → ℂ} {m : ℕ} {δ : ℝ} (hd : 0 ≤ δ)
     refine (norm_le_norm_sub_add _ w).trans ?_
     rw [Nat.cast_succ]; unfold w at *; linarith
 
-set_option maxHeartbeats 800000 in
+private lemma grid_tail {z d t m : ℝ} (hz : 0 ≤ z) (hm : 0 < m) (hd : 0 < d)
+    (hb : d ≤ t * m) (hv : z * t ≤ 3) : z / m ≤ 4 / d := by
+  rw [div_le_div_iff₀ hm hd]
+  refine (mul_le_mul_of_nonneg_left hb hz).trans ?_
+  rw [← mul_assoc]
+  exact mul_le_mul_of_nonneg_right (hv.trans (by norm_num)) hm.le
+
 private lemma coeff_grid {m : ℕ} {a : ℕ → ℂ} {y : ℝ} (hy : 0 ≤ y) (hy' : y < 1)
     (ha : ∀ i, i < m → ‖a i‖ ≤ 1 / 2)
     (hdiff : ∀ i, i+1 < m → ‖a (i+1) - a i‖ ≤ 2 / m) (u : Fin m) :
@@ -191,19 +197,24 @@ private lemma coeff_grid {m : ℕ} {a : ℕ → ℂ} {y : ℝ} (hy : 0 ≤ y) (h
       have hu2 : (2 : ℝ) ≤ u.val := by
         have h3 : ¬ u.val ≤ 1 := by exact_mod_cast small
         exact_mod_cast (show 2 ≤ u.val by omega)
-      nlinarith [mul_le_mul_of_nonneg_right t hm.le]
+      have ht := mul_le_mul_of_nonneg_right t hm.le
+      rw [mul_assoc, neg_mul, hx] at ht
+      linarith only [ht, hy', hu2]
     refine le_add_of_le_of_nonneg ?_ (by positivity)
-    rw [← div_eq_mul_inv, div_le_div_iff₀ hm (by positivity)]
-    nlinarith [mul_le_mul_of_nonneg_left b (norm_nonneg z), mul_le_mul_of_nonneg_right v hm.le]
+    rw [← div_eq_mul_inv]
+    exact grid_tail (norm_nonneg z) hm (by positivity) b v
   · have t := turn_lower (x+1) (by rw [abs_le]; constructor <;> linarith)
     rw [abs_of_nonneg (by linarith : 0 ≤ x + 1), turn_add, show turn 1 = 1 by simpa using turn_nat 1,
       mul_one] at t
     have b : (m : ℝ) - u.val ≤ ‖turn x - 1‖ * m := by
-      nlinarith [mul_le_mul_of_nonneg_right t hm.le]
+      have ht := mul_le_mul_of_nonneg_right t hm.le
+      rw [mul_assoc, add_mul, hx, one_mul] at ht
+      linarith only [ht, hy, hu]
     refine le_add_of_nonneg_of_le (by positivity) ?_
-    rw [← div_eq_mul_inv, div_le_div_iff₀ hm (by positivity), Nat.cast_sub (by omega : u.val ≤ m-1),
-      Nat.cast_sub (by omega : 1 ≤ m), Nat.cast_one]
-    nlinarith [mul_le_mul_of_nonneg_left b (norm_nonneg z), mul_le_mul_of_nonneg_right v hm.le]
+    rw [← div_eq_mul_inv, Nat.cast_sub (by omega : u.val ≤ m-1),
+      Nat.cast_sub (by omega : 1 ≤ m), Nat.cast_one,
+      show (m : ℝ) - 1 - u.val + 1 = (m : ℝ) - u.val by ring]
+    exact grid_tail (norm_nonneg z) hm (sub_pos.mpr hu) b v
 
 lemma turn_mod_nat (n m : ℕ) (h : 0 < m) (j : ℕ) :
     turn (((n % m : ℕ) : ℝ) * j / m) = turn ((n : ℝ) * j / m) := by
