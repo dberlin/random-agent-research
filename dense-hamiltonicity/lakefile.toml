@@ -1,0 +1,26 @@
+name = "denseHamiltonicity"
+defaultTargets = ["DenseHC"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "DenseHC"
+roots = [
+  "DenseHCPacking", "DenseHCParameters", "DenseHCShape", "DenseHCGraph",
+  "DenseHCCircuit", "DenseHCUniform", "DenseHCXor", "DenseHCExpand", "DenseHCMarks",
+  "DenseHCSlots", "DenseHCLogic", "DenseHCPorts", "DenseHCSearch", "DenseHCDegrees",
+  "DenseHCCompile", "DenseHCSpine", "DenseHCController", "DenseHCEncode", "DenseHCGates",
+  "DenseHCMasks", "DenseHCDecoder", "DenseHCLayout", "DenseHCFactored", "DenseHCEconomical",
+  "DenseHCTriple", "DenseHCTable", "DenseHCRate", "DenseHCHeadline", "DenseHCReduction",
+  "DenseHCUndirected", "DenseHCPad", "DenseHCOrder", "DenseHCFamily", "DenseHCSensitive",
+  "DenseHCDensity", "DenseHCScale", "DenseHCEdges", "DenseHCVolumeBound", "DenseHCMain",
+  "DenseHCRigid", "DenseHCSwitchCount",
+  "DenseHCJoinScale", "DenseHCJoin", "DenseHCJoinTriangle", "DenseHCJoinDegree",
+  "DenseHCOpen", "DenseHCJoinStable", "DenseHCJoinCut", "DenseHCJoinPromise",
+  "DenseHCJoinConnected", "DenseHCJoinExact", "DenseHCPath", "DenseHCJoinTour",
+  "DenseHCJoinLabels", "DenseHCJoinFamily", "DenseHCJoinBound", "DenseHCJoinMain"
+]
+leanOptions = { warningAsError = true }
