@@ -9,12 +9,12 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \hypersetup{pdftitle={Polynomial vertex bounds for sums and hulls in three dimensions}}
 \title{Polynomial vertex bounds for sums and hulls in three dimensions}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
-Starting with $n$ points in three dimensions, combine them in a binary tree by Minkowski sum and convex hull of union, in any order. The result has at most $3(n^{16}+1)^{32}$ vertices. In particular the worst case is polynomial even with no bound on the number of alternations. The proof counts how many different answers a minimum-and-addition formula can return. Two medians and a comparison of two further medians find a quarter of the witness directions on which a quarter of the ready comparisons have fixed outcomes. We also bound the number of strict winners in a two-parameter binary optimization problem by $(n4^d+1)^{32}$, where $d$ is the tree-depth of the interaction graph.
+Starting with $n$ points in three dimensions, combine them in a binary tree by Minkowski sum and convex hull of union, in any order. The result has at most $3(n^{16}+1)^{32}$ vertices. In particular the worst case is polynomial even with no bound on the number of alternations. The proof counts how many different answers a minimum-and-addition formula can return. Two medians and a comparison of two further medians find a quarter of the witness directions on which a quarter of the ready comparisons have fixed outcomes. We also bound the number of strict winners in a two-parameter binary optimization problem by $(n4^d+1)^{32}$, where $d$ is the tree-depth of the interaction graph.\footnote{\raggedright The extreme-point bound in Theorem 1 is formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/cut-separators}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/cut-separators}}.}
 \end{abstract}
 
 \section{Two operations}
