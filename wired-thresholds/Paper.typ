@@ -1,4 +1,4 @@
-#set document(title: "Real thresholds of modular sums of tables on parities")
+#set document(title: "Real thresholds of modular sums of tables on parities", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.54em)
@@ -17,6 +17,7 @@
 
 #align(center)[#text(size: 19pt, weight: "bold", hyphenate: false)[Real thresholds of modular sums of tables on parities]
 
+Daniel Berlin#footnote[Both lower bounds in Theorem 1 are formalized in Lean. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/wired-thresholds")[github.com/dberlin/random-agent-research/tree/main/wired-thresholds].] \
 22 December 2026]
 
 *Abstract.* Consider a real threshold of tests modulo six. Each test sums integer tables of bounded arity, each argument of a table being an arbitrary affine parity of the input. Computing divisibility of Hamming weight by five requires cost at least $n^(4\/3) exp(-O(sqrt(ln(n+2))))$. The cost counts each parity's support at every port of every distinct wired table, together with table-to-test incidences and the number of tests. The proof forces a column decoder by matching expectations exactly on opposite sides of the threshold. A correlation estimate allows its linear sketch to enter as a bounded weight, without enumerating the sketch values. We also bound the gap between uniform product fibers in $A_5$ for a binary phase of bounded degree times an odd-prime phase of bounded total Walsh read. Both arguments remove long parities together and retain independent coordinates for the short ones.
