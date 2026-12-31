@@ -10,7 +10,7 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \setlength{\emergencystretch}{3em}
 \title{Boolean polynomial systems of density $2^{-a}$\\ shatter $n-O_d(a)$ coordinates}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
@@ -21,7 +21,7 @@ Let $Z\subseteq\mathbb F_2^n$ be the common zero set of $m$ polynomials of degre
 
 For comparison, the sharp Sauer--Shelah bound for arbitrary sets of density $1/2$ guarantees only $\lfloor n/2\rfloor$ shattered coordinates. Applying Chang and Fang's support theorem to the exact indicator gives $n-md$. For multilinear equations on $k$ fixed blocks, Mili\'cevi\'c's theorem gives $n-O_k(a+1)$ via a contained multilinear variety. Our bound allows arbitrarily many equations and does not require a block structure.
 
-We prove more: for every $A\subseteq Z$ of ambient density at least $2^{-a}$, some polynomial of degree at most $K_da$ vanishes off $Z$ but not everywhere on $A$. The proof passes to one finite difference and recovers an exact certificate from a bound on rare output values. A second proof gives degree at most $(q-1)2^{d^2/2+O(d\log d)}a$ over $\mathbb F_q$ at density $q^{-a}$.
+We prove more: for every $A\subseteq Z$ of ambient density at least $2^{-a}$, some polynomial of degree at most $K_da$ vanishes off $Z$ but not everywhere on $A$. The proof passes to one finite difference and recovers an exact certificate from a bound on rare output values. A second proof gives degree at most $(q-1)2^{d^2/2+O(d\log d)}a$ over $\mathbb F_q$ at density $q^{-a}$.\footnote{\raggedright The finite-difference argument is formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/repair-coordinates}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/repair-coordinates}}.}
 \end{abstract}
 
 \section{Introduction}
