@@ -20,7 +20,7 @@
   #text(size: 18pt, weight: "bold", hyphenate: false)[Quadratic Boolean circuits for Hamiltonicity \
     with a hidden dense regular factor]
 
-  #author#footnote[Expected source location: #link(repo)[github.com/dberlin/random-agent-research/dense-regular-hamiltonicity].] \
+  #author#footnote[Theorems 1 and 2 are formalized in Lean, assuming the two cited graph theorems of Lo, Patel and Yıldız. Lean source: #link(repo)[github.com/dberlin/random-agent-research/tree/main/dense-regular-hamiltonicity].] \
   30 December 2026
 ]
 
