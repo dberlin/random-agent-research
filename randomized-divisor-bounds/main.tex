@@ -7,14 +7,14 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \title{Superlinear randomized branching-program time\\ for bounded divisibility and primality}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
 Let $S=o(n)$ and $L=\log_2(n/S)$. A randomized branching program of width at most $2^S$ needs $\Omega(n\sqrt L/(\log L)^{3/2})$ bit queries to decide, with error at most $1/3$, whether an $n$-bit integer has a divisor in $[2,2^{\lfloor n/6\rfloor}]$. The same lower bound holds for primality and for separating numbers with such a divisor from products of two primes whose smaller factor has between $n/3$ and $n/2$ bits. The program can choose each query from the answers to earlier queries and can revisit any bit.
 
-Beame, Saks, Sun and Vee obtained the same randomized time bound for an explicit Boolean quadratic-form problem. The companion deterministic arithmetic bound is $\Omega(n\sqrt{L/\log L})$. To handle errors on arithmetic inputs, we multiply a centered divisibility test by a Selberg square. This reduces the mass that can be lost to false acceptances from order one to within a polynomial in the time ratio of the density of the required acceptances. A high-moment estimate permits the positions of both varying sets of digits to depend on the execution.
+Beame, Saks, Sun and Vee obtained the same randomized time bound for an explicit Boolean quadratic-form problem. The companion deterministic arithmetic bound is $\Omega(n\sqrt{L/\log L})$. To handle errors on arithmetic inputs, we multiply a centered divisibility test by a Selberg square. This reduces the mass that can be lost to false acceptances from order one to within a polynomial in the time ratio of the density of the required acceptances. A high-moment estimate permits the positions of both varying sets of digits to depend on the execution.\footnote{\raggedright The finite weighted-rectangle argument is formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/randomized-divisor-bounds}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/randomized-divisor-bounds}}.}
 \end{abstract}
 
 \section{The promise and the computational model}
