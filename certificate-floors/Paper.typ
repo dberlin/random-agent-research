@@ -1,4 +1,4 @@
-#set document(title: "When even the cheapest certificate is expensive")
+#set document(title: "When even the cheapest certificate is expensive", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.02in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.55em)
@@ -10,6 +10,7 @@
 #let wt = math.op("wt")
 #align(center)[#text(size: 19pt, weight: "bold")[When even the cheapest certificate is expensive]
 
+Daniel Berlin#footnote[The separation and gate product bound are formalized in Lean. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/certificate-floors")[github.com/dberlin/random-agent-research/tree/main/certificate-floors].] \
 23 December 2026]
 
 *Abstract.* A total Boolean function can have fractional certificates of cost at most $B$ on every input, yet require $Omega(B^(3/2))$ fixed bits to certify _any_ input. We construct a family with this property. On the same family the maximum certificate cost is quadratic in $B$, and both real degree and deterministic decision-tree depth equal the number of variables. A greedy row construction supplies the entire family without any premise about codes.
