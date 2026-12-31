@@ -4,7 +4,7 @@
 
 ## Abstract
 
-For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)b(g))$, where $b$ is constant-error approximate degree with a bound on the entire Boolean cube. For the upper bound we approximate a coordinatewise smooth rounding of a degree-$d$ polynomial to constant error in degree $O(d)$, uniformly on the whole real cube. For the lower bound we compress the spectral construction of Pednekar and Podder to the two legal output sets. A signed extension of the low-degree moments permits this compression with constant loss. As an application, for each $\epsilon>0$ we obtain partial functions of bounded approximate degree $\Omega(n^{1-\epsilon})$ with a unique constant-width certificate on every legal input, for both outputs. Without the global bound these functions have constant exact degree on the promise. Lifted by Sherstov's pattern matrix method, they give communication problems with unambiguous nondeterministic complexity $O(\log n)$ for both outputs and bounded-error quantum communication complexity $\Omega(n^{1-\epsilon})$. Allowing width $w=\exp(O((\log\log n)^2))$, we obtain linear bounded approximate degree and linear quantum communication complexity, with unambiguous cost $O(w)$. Both output indicators extend to total functions of linear approximate degree computed by polynomial-size monotone circuits of depth $O(\log\log n)$.
+For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)b(g))$, where $b$ is constant-error approximate degree with a bound on the entire Boolean cube. For total $f$ and $2^{-\deg(f)}\le\epsilon\le1/3$, we obtain $b_\epsilon(f\circ g)=\Theta(b_\epsilon(f)b(g))$ for ordinary composition. For the upper bound we approximate a coordinatewise smooth rounding of a degree-$d$ polynomial to constant error in degree $O(d)$, uniformly on the whole real cube. For the lower bound we compress the spectral construction of Pednekar and Podder to the two legal output sets. A signed extension of the low-degree moments permits this compression with constant loss. As an application, for each $\epsilon>0$ we obtain partial functions of bounded approximate degree $\Omega(n^{1-\epsilon})$ with a unique constant-width certificate on every legal input, for both outputs. Without the global bound these functions have constant exact degree on the promise. Lifted by Sherstov's pattern matrix method, they give communication problems with unambiguous nondeterministic complexity $O(\log n)$ for both outputs and bounded-error quantum communication complexity $\Omega(n^{1-\epsilon})$. Allowing width $w=\exp(O((\log\log n)^2))$, we obtain linear bounded approximate degree and linear quantum communication complexity, with unambiguous cost $O(w)$. Both output indicators extend to total functions of linear approximate degree computed by polynomial-size monotone circuits of depth $O(\log\log n)$.
 
 Without a global bound, exact degree on the promise composes multiplicatively. Constant-error degree $u$ admits no composition upper bound in terms of the two degrees alone. We prove $u(f\circ g)=\Omega(u(f)^2u(g)/n)$ for every partial outer function on $n$ bits and every partial inner function, and a lower bound for unequal blocks that lets us omit any set of inner degrees at a cost of one outer degree each. Thus $u$ composes multiplicatively up to constants when $u(f)$ is linear in $n$. For the two central layers on $2m-1$ bits the composition degree is within a factor of three of the inner degree at error $1/(6m)$.
 
@@ -255,7 +255,7 @@ This proves the lower bound. Enlarging the promise by the wildcard rule cannot d
 
 $\square$
 
-## 5. An upper bound for small error
+## 5. Composition at small error
 
 Write $b_\epsilon$ for the same measure with margin $1-2\epsilon$ and the same global bound. In ordinary composition every block is legal whenever small error is required. This permits a sharper estimate near the corners than on the rest of the cube.
 
@@ -310,6 +310,38 @@ The product converges, so $D=C(d+\log(1/\epsilon))$ with sufficiently large abso
 After substituting the inner approximants of margin $1/3$ we have range in $[-33/32,33/32]$ and distance at most $3\epsilon$ from the correct sign on legal inputs. The cubic $V(t)=(3t-t^3)/2$ maps $[-2,2]$ into $[-1,1]$ and $1-V(t)=(1-t)^2(t+2)/2$. By oddness the resulting error from either sign is at most $18\epsilon^2\le2\epsilon$, as required.
 
 $\square$
+
+**Corollary 9′ (small-error composition).**
+Fix $A>0$. For ordinary composition on $n\ge1$ blocks let $0<\epsilon\le1/3$, $d=b_\epsilon(f)$ and $\log(1/\epsilon)\le Ad$. Then
+
+$$
+ c_A d\min_i b(g_i)\le b_\epsilon\bigl(f\circ(g_1,\ldots,g_n)\bigr)
+ \le C_A' d\max_i b(g_i).
+$$
+
+In particular $b_\epsilon(f\circ g)=\Theta_A(b_\epsilon(f)b(g))$. For total $f$ all these bounds hold with absolute constants throughout $2^{-\deg(f)}\le\epsilon\le1/3$, where $\deg(f)$ is exact multilinear degree.
+
+**Proof.**
+Proposition 9 gives the upper bound with $C_A'=(1+A)K$ for its absolute constant $K$. If $d=0$ or all inner degrees vanish, the composition is constant or empty. If $b_*=\min_i b(g_i)=0$ the lower bound is trivial. Otherwise write $D$ for the degree of the composition and take
+
+$$
+ c_A=\min\left\{\frac{c}{81},\frac{5e^{-3A}}{108e C_{1/8}}\right\},
+$$
+
+where $c$ is the lower constant of Theorem 1. For $\epsilon\ge1/9$, majority of 81 independent signs of mean equal to a constant-error approximant has wrong-sign probability at most $9/81$ by the variance bound. Thus $d\le81b(f)$ and $D\ge c b(f)b_*$.
+
+Now let $\epsilon<1/9$. Apply the averaging argument of Section 4 to an optimal degree-$D$ approximant. The legal average $L$ is still globally bounded by one, now with margin $1-2\epsilon$. If $D<c_A d b_*$, then for $j\ge m=\lceil d/3\rceil$ we have
+
+$$
+ \frac{eD}{j\lambda_*}\le\frac{54e C_{1/8}D}{5d b_*}\le q:=e^{-3A}/2.
+$$
+
+By Lemma 8, deleting these degrees changes $L$ uniformly on the Boolean cube by at most $q^m/(1-q)\le e^{-Ad}\le\epsilon$. The truncation therefore lies in $[-2,2]$ and is within $3\epsilon$ of the correct sign on the promise. The cubic $V$ from Proposition 9 restores the unit bound and reduces this distance to at most $18\epsilon^2\le2\epsilon$, in degree at most $3(m-1)<d$, a contradiction.
+
+Finally let $f$ be total. If $d=\deg(f)$ the stated range gives $\log(1/\epsilon)\le d\log 2$. Otherwise choose $d+1$ coordinates of a highest-degree monomial. The alternating sum of $f$ over these coordinates is not identically zero in the remaining variables, since the chosen monomial survives with nonzero coefficient. Fix the remaining signs to make the sum nonzero. Its magnitude is at least two by parity, whereas the same sum for a degree-$d$ approximant vanishes. Thus $2\le 2^{d+1}\cdot 2\epsilon$, so $\log(1/\epsilon)\le(d+1)\log 2\le 2d\log 2$ for nonconstant $f$. Constant outer functions have empty stated range.
+$\square$
+
+The inner factor cannot in general be replaced by $b_\epsilon(g)$ in the lower bound. For $k\ge2$ take $f=g=\mathrm{OR}_k$ and $\epsilon=2^{-k}$. The ordinary zero-one error-$\epsilon$ degree of $\mathrm{OR}_k$ is $\Theta(k)$ by [11, Theorem 1 and Section 2.2]. It lower bounds $b_\epsilon$ by affine recoding, and exact degree gives the reverse order. Yet the composition is $\mathrm{OR}_{k^2}$ and has bounded degree $\Theta(k^{3/2})$ at this error by the total case above and $b(\mathrm{OR}_k)=\Theta(\sqrt k)$. For the latter upper bound, rescale an ordinary zero-one error-$1/6$ approximant $p$ to $(2p-1)/(1+2/6)$, using the same estimate for $k\ge3$ and exact degree for $k=2$.
 
 ## 6. Isolating and coloring a DNF witness
 
@@ -465,6 +497,7 @@ The Lean 4 project in this folder, built on Mathlib, checks the results listed b
 | Unequal margins, complete layers | `Weighted.Known.lower`, `Weighted.weighted_margins`, `Weighted.intermediate_margins` (WeightedConverse.lean, WeightedOptimum.lean) | For ratios sorted in decreasing order and margins at most one, the weak and certified minima are attained. The formula is at most $8\,\text{lowerPrice}^2$ times the weak minimum (margin $1/3$ on fully known legal signs); the certified minimum is at most $38600\cdot307200$ times the formula. The lower bound needs only the indicated complete layers. |
 | Alternative walk test | `Weighted.reflectionWalk_test` (WeightedReflections.lean) | Given the witness and subspace conditions, one cutoff works for every phase, with value in $[0,1]$ everywhere, at least $4/5$ on positives and below $1/5$ on negatives. |
 | Lemmas 3–8 | `Ellipse.growth`, `Smooth.smooth`, `Round.sequence`, `Witness.signed`, `Spectral.coupled`, `Spectral.pair`, Evolution.lean, `Spectral.polytorus`, `Spectral.annulus_bound`, `Spectral.extract` | The ingredients of `upper` and `lower`. Lemma 4 is proved through a polynomial spline cutoff. Lemma 5 uses the threshold $3^{12}d$. Lemma 8 is proved through an annulus maximum-modulus bound. The margin change uses the cubic $(3t-t^3)/2$ instead of $M_k$. |
+| Proposition 9 | [`SmallError.small_composition`](SmallComposition.lean) | One constant works for all finite block families and all $0<\epsilon\le1/3$, for ordinary composition. The matching lower bound and total case of Corollary 9′ are not formalized. |
 | Theorem 2 | `Secret.Printed.certificates` (Certificates.lean), with `emit_bounds` and `exact_signed` | Checked in the stronger form of Theorem 2′ above, with exactly those constants. The existential and seeded versions of Theorem 2, which use Sherstov's DNF theorem, and the Iteration paragraph are not formalized. |
 | Proposition 10 | `color_energy`, `isolated_color`, `isolate` (PartialComposition.lean) | Only the three finite inequalities: the masked Bessel bound, the isolated coefficient bound and the factorial-moment estimate. The proposition itself is not formalized. |
 | Proposition 13 | `Unbounded.exact_composition` (ExactComposition.lean) | $u_0(f\circ g)=u_0(f)\,u_0(g)$ for nonconstant $f,g$. The duality characterization is in `dual_of_lt` and `lt_of_dual`. |
@@ -523,7 +556,6 @@ For [finite quantum bit queries](QueryModel.lean) at error $1/3$, [`Quantum.quer
 
 The following are not formalized:
 - Theorem 1″, the communication consequences of Theorem 2″, and the separate logarithmic-width quantum query proposition;
-- Proposition 9;
 - Proposition 10, beyond its three finite inequalities;
 - Propositions 11 and 12, including the values $M_{11}(1/8)$ and $M_{13}(1/8)$;
 - Proposition 14(3);
