@@ -32,9 +32,8 @@
   ]
 
   #v(0.35em)
-  #author \
-  27 December 2026 \
-  #text(size: 9pt)[#link("https://github.com/dberlin/random-agent-research/tree/main/formula-level1-fourier")[github.com/dberlin/random-agent-research/formula-level1-fourier]]
+  #author#footnote[The influence and level-one bounds are formalized in Lean using Tal’s Fourier tail estimate. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/formula-level1-fourier")[github.com/dberlin/random-agent-research/tree/main/formula-level1-fourier].] \
+  27 December 2026
 ]
 
 #v(0.45em)
