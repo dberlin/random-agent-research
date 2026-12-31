@@ -1,4 +1,4 @@
-#set document(title: "Inverse-polynomial false acceptance in linear-time nondeterministic primality tests")
+#set document(title: "Inverse-polynomial false acceptance in linear-time nondeterministic primality tests", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.61em)
@@ -8,7 +8,9 @@
 #let ex = math.bb("E")
 #let pr = math.op("Pr")
 #let endproof = h(1fr) + $square$
-#align(center)[#text(size: 18pt, weight: "bold")[Inverse-polynomial false acceptance in linear-time \ nondeterministic primality tests]]
+#align(center)[#text(size: 18pt, weight: "bold")[Inverse-polynomial false acceptance in linear-time \ nondeterministic primality tests]
+
+Daniel Berlin#footnote[Theorem 1 and the inverse-polynomial bounds are formalized in Lean. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/local-acceptance")[github.com/dberlin/random-agent-research/tree/main/local-acceptance].]]
 
 *Abstract.* A polynomial-size nondeterministic Boolean branching program accepting a constant fraction of the primes in $[2^m,2^(m+1))$ within $K m$ bit tests, for fixed $K$, accepts at least $2^m/m^(O(1))$ composites within the same deadline. Moreover, for almost every accepted prime, flipping a random set of $Theta(lg m)$ digits reaches an accepted composite with inverse-polynomial probability. The zero-error bound in [1] gives exponential size when the program rejects every integer with a small prime divisor. We quantify the error forced by small size, even when a random seed selects a nondeterministic program. The proof tests an entire family of possible path segments against the original column of the input, rather than counting the points in overlapping accepted rectangles.
 
