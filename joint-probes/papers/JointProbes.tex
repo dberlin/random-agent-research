@@ -7,14 +7,14 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \title{Constant-round range avoidance comparisons\\ with polynomial probes require $2^{n/2}/\operatorname{poly}(n)$ key bits}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
 Let a table map $n$ bits to $n+1$ bits. Its least key in a strict linear order must decode a value missing from the table. Each key first queries the table privately, without knowing its rival. With polynomial query budgets and constantly many additional joint batches per comparison, the keys require at least $2^{n/2}/\operatorname{poly}(n)$ bits. With polynomial key length the same argument gives $\Omega(n/\log n)$ joint batches. Only the least key on each input is charged for private queries.
 
-Korten and Pitassi compare two nodes of a depth-$D$ forest in $O(\log D)$ predecessor steps in their reduction to the linear ordering principle. With no joint queries, a companion restriction bound requires $\Omega(2^{n/3})$ private queries independently of key length. We allow the joint addresses to depend on both private transcripts and on preceding batches. Pooling several comparisons into a single record lets us count the changes discovered by all comparisons on one final table.
+Korten and Pitassi compare two nodes of a depth-$D$ forest in $O(\log D)$ predecessor steps in their reduction to the linear ordering principle. With no joint queries, a companion restriction bound requires $\Omega(2^{n/3})$ private queries independently of key length. We allow the joint addresses to depend on both private transcripts and on preceding batches. Pooling several comparisons into a single record lets us count the changes discovered by all comparisons on one final table.\footnote{\raggedright The disjoint-patch averaging bound is formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/joint-probes}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/joint-probes}}.}
 \end{abstract}
 
 \section{The model and the bound}
