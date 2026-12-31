@@ -1,4 +1,4 @@
-#set document(title: "Distinct threshold queries attain the feedback list rate for the adversarial Z-channel")
+#set document(title: "Distinct threshold queries attain the feedback list rate for the adversarial Z-channel", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.61em)
@@ -6,6 +6,7 @@
 #show heading.where(level: 1): set text(size: 14pt)
 #align(center)[#text(size: 19pt, weight: "bold")[Distinct threshold queries attain the feedback list rate \ for the adversarial Z-channel]
 
+Daniel Berlin#footnote[The pivot and contraction estimates are formalized in Lean. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/ordered-thresholds")[github.com/dberlin/random-agent-research/tree/main/ordered-thresholds].] \
 17 December 2026]
 
 *Abstract.* A hidden letter lies in an ordered alphabet of size $M$. We ask whether it exceeds a threshold, and an adversary may change up to $t$ YES answers to NO. With $Q$ questions, the list of queried thresholds contains every consistent letter whenever $log_2 M < Q R(t/Q)$, where $R(rho)=(1+rho)log_2(2/(1+rho))+rho log_2 rho$. Deppe, Lebedev, Maringer and Polyanskii attained this rate with unique decoding and unrestricted feedback encoding. We attain it using distinct thresholds and a list of at most $Q$ letters. At any fixed positive error fraction, even the all-NO path requires at least $min(M,t+1)$ letters for distinct thresholds. For a $q$-bit target, $ceil(4q/epsilon^2)$ questions suffice even when a $1-epsilon$ fraction of the answers may be false negatives.
