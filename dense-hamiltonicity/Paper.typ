@@ -18,7 +18,7 @@
   #text(size: 19pt, weight: "bold", hyphenate: false)[Dense Hamiltonicity requires \
     $Omega(V^2 (log V)^sigma)$ Boolean gates]
 
-  #author \
+  #author#footnote[Theorem 1 is formalized in Lean, assuming the stated element-distinctness inequality. Lean source: #link(repo)[github.com/dberlin/random-agent-research/tree/main/dense-hamiltonicity].] \
   29 December 2026
 ]
 #v(0.45em)
@@ -157,7 +157,6 @@ This argument is for ordinary decision circuits. Although the count identity als
 
 == Scope of the formal statements
 
-#text(size: 9pt)[Source: #link(repo)[github.com/dberlin/random-agent-research/tree/main/dense-hamiltonicity]]
 
 The formalization use a successor function on a finite vertex set. A tour follows allowed edges and has no nonempty proper successor-closed set. The range is a nonempty closed set whenever the vertex set is nonempty, so the function is surjective and hence a permutation. The single-cycle condition is therefore exactly the ordinary tour condition. In the symmetric case orientation is immaterial for decision.
 
