@@ -1,4 +1,4 @@
-#set document(title: "The first 2⁻ᵏ fraction of a succinct order determines a hard truth table of length Θ(k)")
+#set document(title: "The first 2⁻ᵏ fraction of a succinct order determines a hard truth table of length Θ(k)", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.61em)
@@ -6,6 +6,7 @@
 #show heading.where(level: 1): set text(size: 14pt)
 #align(center)[#text(size: 19pt, weight: "bold")[The first $2^(-k)$ fraction of a succinct order determines \ a hard truth table of length $Theta(k)$]
 
+Daniel Berlin#footnote[The two-factor rank formula and forced prefix inequality are formalized in Lean. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/rank-prefixes")[github.com/dberlin/random-agent-research/tree/main/rank-prefixes].] \
 17 December 2026]
 
 *Abstract.* Korten and Pitassi [2] obtain hard Boolean functions from exact minima of efficiently comparable orders. We construct a uniform family of orders on $Theta(N)$-bit keys in which every key in the first $2^(-k)$ fraction determines the same truth table of length $b=Theta(k)$ requiring more than $b/log b$ gates over the full binary basis. One order works for every sufficiently large $k<=N$. We take a lexicographic product of the range-avoidance orders of [1]. Their linear key length lets us force all the components through length $b$ with $4b+O((log b)^2)$ bits of prefix. If a randomized polynomial-time sampler reaches the first $2^(-N^epsilon)$ fraction with inverse-polynomial probability at every sufficiently large power of two $N$, for fixed rational $0<epsilon<=1$, a language in BPE requires more than $2^m/m$ gates at every sufficiently large input length $m$.
