@@ -1,4 +1,4 @@
-#set document(title: "Selecting a low-correlation restriction without summing over all label sets")
+#set document(title: "Selecting a low-correlation restriction without summing over all label sets", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.61em)
@@ -8,7 +8,9 @@
 #let ex = math.bb("E")
 #let tc = math.op("TC")
 #let endproof = h(1fr) + $square$
-#align(center)[#text(size: 18pt, weight: "bold")[Selecting a low-correlation restriction \ without summing over all label sets]]
+#align(center)[#text(size: 18pt, weight: "bold")[Selecting a low-correlation restriction \ without summing over all label sets]
+
+Daniel Berlin#footnote[The encoding and compression bounds for Theorem 6 are formalized in Lean. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/restriction-envelope")[github.com/dberlin/random-agent-research/tree/main/restriction-envelope].]]
 
 *Abstract.* Suppose the normalized residual entropy of some tuple of labels is at least $lambda$ after a random restriction. For $0<delta<=1$, among the next $O(delta^(-1) lg(1/lambda)+1)$ doublings of the retention probability, if available, we can choose a maximizing tuple whose conditional total correlation is at most $delta$ times its residual entropy. The bound is independent of the number of tuples. For $r$ labels of total normalized cost $U$, a binary tree supplies a tuple omitting $O(U)$ labels in $2^(O(U^2 lg^2(2r)))$ scales, in place of the $O(2^r/tau)$ scales used to force absolute normalized correlation below $tau$ for every subset. We give an example of width-bounded decision lists for which the absolute normalized correlation is at least $c/J$ throughout $J$ scales for an absolute $c>0$.
 
