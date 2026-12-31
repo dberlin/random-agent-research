@@ -8,12 +8,12 @@
 \newtheorem{lemma}{Lemma}
 \hypersetup{pdftitle={Square-root memory is optimal for causal smoothing at the entropy threshold}}
 \title{Square-root memory is optimal for causal smoothing at the entropy threshold}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
-A causal encoder needs just $\Theta(\sqrt n)$ bits of memory to match, up to constant factors, the best relative entropy attainable with the entire input history. Before seeing each biased bit the encoder decides whether to complement it. An independent channel reveals each transmitted bit with probability equal to the source entropy in bits. Sending the input unchanged gives relative entropy linear in $n$ against the erased fair source. We prove that the minimum over deterministic $W$-state encoders is of order $\sqrt n+n/(1+\log W)$, uniformly in $W$. If $B=\log W$ tends to infinity and $B^2=o(n)$, the minimum is asymptotic to $n\sigma^2/(2B)$, where $\sigma^2$ is the one-step information variance. The encoder never observes the erasures.
+A causal encoder needs just $\Theta(\sqrt n)$ bits of memory to match, up to constant factors, the best relative entropy attainable with the entire input history. Before seeing each biased bit the encoder decides whether to complement it. An independent channel reveals each transmitted bit with probability equal to the source entropy in bits. Sending the input unchanged gives relative entropy linear in $n$ against the erased fair source. We prove that the minimum over deterministic $W$-state encoders is of order $\sqrt n+n/(1+\log W)$, uniformly in $W$. If $B=\log W$ tends to infinity and $B^2=o(n)$, the minimum is asymptotic to $n\sigma^2/(2B)$, where $\sigma^2$ is the one-step information variance. The encoder never observes the erasures.\footnote{The uniform memory bound in Theorem 1 is formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/critical-memory}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/critical-memory}}.}
 \end{abstract}
 
 \section{A causal permutation with limited memory}
