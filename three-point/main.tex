@@ -7,12 +7,12 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newcommand{\ind}{\mathbf 1}
 \title{The exact binary circuit size of three- and four-point sets}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
-We determine the exact cost of accepting any three or four vertices of the Boolean cube, with arbitrary binary gates, unrestricted sharing and free negations. For three vertices varying in $S$ coordinates the answer is $n+S-3$ if one lies on a shortest path between the other two, and $n+S-2$ otherwise. For four vertices it is $\max(0,n+S-5+f)$, where $f$ is an integer from zero to four determined by the distinct ways the coordinates split the vertices. The lower bounds track the types of intermediate signals as well as inputs. For four vertices we charge the savings from unused and single-use inputs to pairs of vertices that no other signal type distinguishes.
+We determine the exact cost of accepting any three or four vertices of the Boolean cube, with arbitrary binary gates, unrestricted sharing and free negations. For three vertices varying in $S$ coordinates the answer is $n+S-3$ if one lies on a shortest path between the other two, and $n+S-2$ otherwise. For four vertices it is $\max(0,n+S-5+f)$, where $f$ is an integer from zero to four determined by the distinct ways the coordinates split the vertices. The lower bounds track the types of intermediate signals as well as inputs. For four vertices we charge the savings from unused and single-use inputs to pairs of vertices that no other signal type distinguishes.\footnote{The finite circuit argument is formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/three-point}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/three-point}}.}
 \end{abstract}
 
 \section{The two prices}
