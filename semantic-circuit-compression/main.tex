@@ -7,12 +7,12 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \title{Counting binary circuits with at most $s$ gates in $s\log_2 s+1.806s+o(s)$ bits}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
-Let $M(n,s)$ count the Boolean functions of $n$ variables computable with at most $s$ gates over the full binary basis. For $n=O(\log s)$ we prove $\log_2 M(n,s)\le s\log_2 s+1.806s+o(s)$. The stack-program count of Frandsen and Miltersen \cite{1} gives $(s+1)(7+\log_2(n+s))$ bits. Counting ordered descriptions and removing the order of the two inputs of each gate gives a linear coefficient $\log_2(10/e)$. We reduce this coefficient by more than $0.073$ by excluding a local configuration in minimum circuits. The descriptions admit a decoder running in time polynomial in the truth-table length $N=2^n$. For all sufficiently large $n$, its $N-1$ input bits suffice to cover every function of circuit size at most $\lfloor N/(n-\log_2 n+1.806)\rfloor$.
+Let $M(n,s)$ count the Boolean functions of $n$ variables computable with at most $s$ gates over the full binary basis. For $n=O(\log s)$ we prove $\log_2 M(n,s)\le s\log_2 s+1.806s+o(s)$. The stack-program count of Frandsen and Miltersen \cite{1} gives $(s+1)(7+\log_2(n+s))$ bits. Counting ordered descriptions and removing the order of the two inputs of each gate gives a linear coefficient $\log_2(10/e)$. We reduce this coefficient by more than $0.073$ by excluding a local configuration in minimum circuits. The descriptions admit a decoder running in time polynomial in the truth-table length $N=2^n$. For all sufficiently large $n$, its $N-1$ input bits suffice to cover every function of circuit size at most $\lfloor N/(n-\log_2 n+1.806)\rfloor$.\footnote{The finite counting bounds are formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/semantic-circuit-compression}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/semantic-circuit-compression}}.}
 
 \end{abstract}
 
