@@ -7,14 +7,14 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \title{Exponential size for nondeterministic Boolean\\ branching programs testing primality in $(1+c)n$ queries}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
 For some absolute $c>0$, a nondeterministic Boolean branching program for primality with an accepting path of at most $(1+c)n$ tests on every $n$-bit prime must have $2^{\Omega(n)}$ nodes. This includes semantic read-once programs. There is no limit on ambiguity. It suffices to forbid acceptance on inputs with a prime divisor at most $2^{\lfloor n/6\rfloor}$. At any fixed linear deadline we obtain a tradeoff between size, the density of inputs accepted by the deadline and the number of distinct vectors of read counts.
 
-Cook, Edmonds, Medabalimi and Pitassi proved an exponential semantic read-once lower bound over a three-symbol alphabet, improving the earlier alphabet size $2^{13}$. The issue for two symbols is that the locations of the tested bits may themselves encode the input. We select the first consistent path in each of a constant number of segments. Decision-list compression controls these labels. At a common restriction scale, conditioning on any subset of the labels leaves little dependence among the remaining bits, as measured by total correlation per bit. An entropy calculation with independent bit flips shows that combining labels determines few extra bits beyond those already nearly determined by individual labels. This gives two large sets of variations through the same accepted input. A common vector of read counts permits the variations to be combined.
+Cook, Edmonds, Medabalimi and Pitassi proved an exponential semantic read-once lower bound over a three-symbol alphabet, improving the earlier alphabet size $2^{13}$. The issue for two symbols is that the locations of the tested bits may themselves encode the input. We select the first consistent path in each of a constant number of segments. Decision-list compression controls these labels. At a common restriction scale, conditioning on any subset of the labels leaves little dependence among the remaining bits, as measured by total correlation per bit. An entropy calculation with independent bit flips shows that combining labels determines few extra bits beyond those already nearly determined by individual labels. This gives two large sets of variations through the same accepted input. A common vector of read counts permits the variations to be combined.\footnote{The subcube bound for avoiding multiples of three is formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/semantic-primality}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/semantic-primality}}.}
 \end{abstract}
 
 \section{Model and result}
