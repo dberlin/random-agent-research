@@ -11,12 +11,12 @@
 \newcommand{\F}{\mathbb F}
 \newcommand{\rank}{\operatorname{rank}}
 \title{Both colors of a balanced degree-five polynomial require exponential size for linear-time nondeterministic Boolean branching programs}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
-We give a single balanced Boolean family in logspace-uniform $\mathrm{AC}^0[2]$, of algebraic degree at most five, for which every nondeterministic bit-query program accepting density $\rho>0$ inside either color within $Kn$ tests has log size plus $\log(1/\rho)$ at least $n2^{-2^{O(K\log^2(2K))}}$. In particular both colors require $2^{\Omega_K(n)}$ nodes for fixed $K$. The companion $2^{\Omega_K(n)}$ bound for primality applies in one direction, and the exponential semantic read-once lower bound of Cook, Edmonds, Medabalimi and Pitassi uses three symbols. Here a cubic in the data bits has two additional field inputs. For all but an exponentially small fraction of their settings, every nonzero difference supported off any $a\ge16\sqrt m$ of the $m$ data bits induces a quadratic of rank at least $a/4$ there. This controls unequal embedded rectangles on which even high-rank quadratic forms can be constant. We also give a transfer from explicit sumset extractors.
+We give a single balanced Boolean family in logspace-uniform $\mathrm{AC}^0[2]$, of algebraic degree at most five, for which every nondeterministic bit-query program accepting density $\rho>0$ inside either color within $Kn$ tests has log size plus $\log(1/\rho)$ at least $n2^{-2^{O(K\log^2(2K))}}$. In particular both colors require $2^{\Omega_K(n)}$ nodes for fixed $K$. The companion $2^{\Omega_K(n)}$ bound for primality applies in one direction, and the exponential semantic read-once lower bound of Cook, Edmonds, Medabalimi and Pitassi uses three symbols. Here a cubic in the data bits has two additional field inputs. For all but an exponentially small fraction of their settings, every nonzero difference supported off any $a\ge16\sqrt m$ of the $m$ data bits induces a quadratic of rank at least $a/4$ there. This controls unequal embedded rectangles on which even high-rank quadratic forms can be constant. We also give a transfer from explicit sumset extractors.\footnote{The list transfer and the application of the entropy bound are formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/boolean-transfer}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/boolean-transfer}}.}
 \end{abstract}
 
 \section{The program model and the rectangle input}
