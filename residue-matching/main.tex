@@ -7,14 +7,14 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \title{Exact residue matching up to the square root\\ divided by a cubic logarithm}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
 Let $X=2^n$. There is a probability measure on the integers in $[X/2,X)$ which agrees exactly with the uniform measure on every residue class modulo every $d\le 2^{-16}\sqrt X/n^3$, yet assigns mass $1-O(n^{-3})$ to the multiples of a single prescribed prime near $\sqrt X$. The remaining mass is supported on multiples of small prime squares. One can instead spread the mass over a band of primes, keeping the density relative to uniform at $O(n)$ and assigning zero mass to every semiprime with a prime factor at most $X^{1/6}$.
 
-Positive quadrature gives a general support bound of order $Q^2$ for moduli through $Q$ but does not specify the nodes. Here the allowed support is prescribed and the residue counts are those of the original interval, including its endpoints. The exponent $1/2$ is sharp: the classical dimension formula for sums of periodic functions puts the threshold for uniqueness at $Q\sim\pi\sqrt{X/6}$. The proof uses a separate correcting progression for each rational frequency. Weighting coefficients by the inverse three-halves power of the denominator makes the resulting system diagonally dominant.
+Positive quadrature gives a general support bound of order $Q^2$ for moduli through $Q$ but does not specify the nodes. Here the allowed support is prescribed and the residue counts are those of the original interval, including its endpoints. The exponent $1/2$ is sharp: the classical dimension formula for sums of periodic functions puts the threshold for uniqueness at $Q\sim\pi\sqrt{X/6}$. The proof uses a separate correcting progression for each rational frequency. Weighting coefficients by the inverse three-halves power of the denominator makes the resulting system diagonally dominant.\footnote{The reduced-denominator identity for prime-power shifts is formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/residue-matching}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/residue-matching}}.}
 \end{abstract}
 
 \section{Matching uniform residues with prescribed support}
