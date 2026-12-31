@@ -1,4 +1,4 @@
-#set document(title: "One wire can make Resolution proofs exponentially longer")
+#set document(title: "One wire can make Resolution proofs exponentially longer", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.61em)
@@ -7,6 +7,7 @@
 
 #align(center)[#text(size: 19pt, weight: "bold")[One wire can make Resolution proofs \ exponentially longer]
 
+Daniel Berlin#footnote[The separation for every positive integer parameter is formalized in Lean. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/wire-criticality")[github.com/dberlin/random-agent-research/tree/main/wire-criticality].] \
 19 December 2026]
 
 *Abstract.* Redirecting one input of a NOT gate can change the shortest Resolution refutation from linear to exponential without changing the Boolean function of any wire. Both encodings are minimally unsatisfiable: deleting any one clause, even a single gate clause, makes the formula satisfiable. Before the final assertion, both admit the same unique assignment. We prove a transfer theorem: any minimally unsatisfiable CNF can be recovered by restriction after the edit, while the original encoding has a linear refutation. The circuit uses two layers of unbounded fan-in gates followed by the inverter. The external constraints are common to both encodings.
