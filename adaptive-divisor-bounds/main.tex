@@ -7,14 +7,14 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \title{Exponential size for linear-time adaptive branching programs testing bounded divisibility or primality}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
 A deterministic branching program on $n$-bit integers accepts all products of two distinct $\lceil n/2\rceil$-bit primes and rejects every integer with a divisor in $[2,2^{\lfloor n/6\rfloor}]$. It may answer arbitrarily elsewhere. In space $S=o(n)$ it needs $\Omega(n\sqrt{\log(n/S)/\log\log(n/S)})$ bit queries, even if time is bounded only on the required acceptances. In particular, linear time requires exponential size. The same bounds hold for primality. The next query can depend on the state, and there is no restriction on repeated queries.
 
-Beame, Saks, Sun and Vee obtained this deterministic tradeoff for a Boolean family based on quadratic forms. For bounded divisibility, a companion profile count gives $\Omega(n^2/\log^2 n)$ nodes without a time bound. Here we use the decision forests of Beame et al. and a high moment of a centered divisibility test. It bounds the fraction of inputs on which even one of the possible choices of two sets of free digits gives a large operator norm.
+Beame, Saks, Sun and Vee obtained this deterministic tradeoff for a Boolean family based on quadratic forms. For bounded divisibility, a companion profile count gives $\Omega(n^2/\log^2 n)$ nodes without a time bound. Here we use the decision forests of Beame et al. and a high moment of a centered divisibility test. It bounds the fraction of inputs on which even one of the possible choices of two sets of free digits gives a large operator norm.\footnote{The prime-divisor bound and collision sum are formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/adaptive-divisor-bounds}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/adaptive-divisor-bounds}}.}
 \end{abstract}
 
 \section{A promise with an unrestricted gap}
