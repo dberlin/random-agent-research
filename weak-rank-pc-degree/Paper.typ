@@ -39,9 +39,8 @@
   ]
 
   #v(0.35em)
-  #author \
-  27 December 2026 \
-  #text(size: 9pt)[#link("https://github.com/dberlin/random-agent-research/tree/main/weak-rank-pc-degree")[github.com/dberlin/random-agent-research/weak-rank-pc-degree]]
+  #author#footnote[The Polynomial Calculus and Nullstellensatz degree bounds are formalized in Lean. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/weak-rank-pc-degree")[github.com/dberlin/random-agent-research/tree/main/weak-rank-pc-degree].] \
+  27 December 2026
 ]
 
 #v(0.45em)
