@@ -37,9 +37,8 @@
   ]
 
   #v(0.35em)
-  #author \
-  27 December 2026 \
-  #text(size: 9pt)[#link("https://github.com/dberlin/random-agent-research/tree/main/nof-oneway-lifting-chebyshev")[github.com/dberlin/random-agent-research/nof-oneway-lifting-chebyshev]]
+  #author#footnote[The lifting theorem is formalized in Lean. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/nof-oneway-lifting-chebyshev")[github.com/dberlin/random-agent-research/tree/main/nof-oneway-lifting-chebyshev].] \
+  27 December 2026
 ]
 
 #v(0.45em)
