@@ -1,4 +1,4 @@
-#set document(title: "Adjacent certificate sizes characterize heuristic NP algorithms and one-way functions")
+#set document(title: "Adjacent certificate sizes characterize heuristic NP algorithms and one-way functions", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.61em)
@@ -11,6 +11,7 @@
 #let sat = math.upright("SAT")
 #align(center)[#text(size: 19pt, weight: "bold")[Adjacent certificate sizes characterize\ heuristic NP algorithms and one-way functions]
 
+Daniel Berlin#footnote[The certificate complexity bound under the hypotheses of Section 2 is formalized in Lean. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/adjacent-budgets")[github.com/dberlin/random-agent-research/tree/main/adjacent-budgets].] \
 16 December 2026]
 
 *Abstract.* For every $epsilon>0$ we construct a polynomial-time Boolean family on $N$ bits with worst-case certificate complexity $K<=N^(1/2+epsilon)$. Consider randomized polynomial-time algorithms that find a certificate on a uniform input with inverse-polynomial probability at every sufficiently large length. At budget $K$ such an algorithm exists exactly when every NP problem under every polynomial-time samplable distribution admits a randomized heuristic scheme. At $K+1$ it exists exactly when infinitely-often one-way functions do not exist. Requiring success at just infinitely many lengths at $K+1$ characterizes the absence of ordinary one-way functions. At $K+2$ a deterministic algorithm succeeds on every input. Hirahara and Nanashima related the two average-case questions to approximation factors $ell/upright("polylog")(ell)$ and $O(ell)$ for minimum program length in agnostic learning, where $ell$ measures the advice needed for sampling. Here the two questions concern one fixed family and certificate budgets one coordinate apart.
