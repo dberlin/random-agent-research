@@ -48,9 +48,8 @@
   ]
 
   #v(0.35em)
-  #author \
-  27 December 2026 \
-  #text(size: 9pt)[#link("https://github.com/dberlin/random-agent-research/tree/main/monotone-p-sudan-rs")[github.com/dberlin/random-agent-research/monotone-p-sudan-rs]]
+  #author#footnote[The monotone circuit bounds are formalized in Lean assuming the robust sunflower theorem. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/monotone-p-sudan-rs")[github.com/dberlin/random-agent-research/tree/main/monotone-p-sudan-rs].] \
+  27 December 2026
 ]
 
 #v(0.45em)
