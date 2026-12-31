@@ -8,14 +8,14 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
 \title{Range avoidance by separate comparisons\\ requires $\Omega(N^{1/3})$ queries by the winner}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
 Consider a finite set of keys ordered by deterministic comparisons. Each key queries an $N$-row table before learning its rival's identity. Only the two keys and their private transcripts determine their comparison. If the order is strict and linear on every table and the least key must decode a missing value, that key must read $\Omega(N^{1/3})$ distinct rows in the worst case. There is no bound on the number of keys or the cost of losing keys.
 
-Korten and Pitassi reduce ordinary range avoidance to the linear ordering principle using a comparison that locates the divergence of two paths in $O(\log D)$ predecessor steps for a depth-$D$ forest. We show why the information used in a comparison cannot always be gathered separately. If the winner reads at most $t$ free rows throughout a subcube, fixing at most $100t(t+1)(t+2)/3+t(t+1)$ more rows makes both the winner and its output constant. A finite game on disjoint changes gives this restriction without assuming that the output is correct.
+Korten and Pitassi reduce ordinary range avoidance to the linear ordering principle using a comparison that locates the divergence of two paths in $O(\log D)$ predecessor steps for a depth-$D$ forest. We show why the information used in a comparison cannot always be gathered separately. If the winner reads at most $t$ free rows throughout a subcube, fixing at most $100t(t+1)(t+2)/3+t(t+1)$ more rows makes both the winner and its output constant. A finite game on disjoint changes gives this restriction without assuming that the output is correct.\footnote{Theorem 1 and Corollary 2 are formalized in Lean for the stated rank model. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/separate-probes}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/separate-probes}}.}
 \end{abstract}
 
 \section{Introduction}
