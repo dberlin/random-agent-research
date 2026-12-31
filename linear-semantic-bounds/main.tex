@@ -7,14 +7,14 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \title{Exponential size for linear-time nondeterministic\\ Boolean branching programs testing primality}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
 For each fixed $K\ge1$, every nondeterministic Boolean branching program accepting every $n$-bit prime within $Kn$ tests and rejecting every composite requires $2^{\Omega_K(n)}$ nodes. It suffices to reject numbers with a prime divisor at most $2^{\lfloor n/6\rfloor}$ by the deadline. No restriction is placed on the number of witnesses or the number of tests of any one bit. In particular this covers semantic read-$k$ programs for every fixed $k$.
 
-Cook, Edmonds, Medabalimi and Pitassi proved an exponential semantic read-once lower bound over three symbols. A companion argument for binary inputs gives the bound at $(1+c)n$ tests for an absolute $c>0$, and at $Kn$ tests if the number of read-count vectors is subexponential. Here we remove the latter hypothesis. We group path segments at two scales, perturb only bits whose values are uncertain in each group and extract an accepted rectangle with unequal sides. A product of centered divisibility tests measures the loss of density separately on the two sides.
+Cook, Edmonds, Medabalimi and Pitassi proved an exponential semantic read-once lower bound over three symbols. A companion argument for binary inputs gives the bound at $(1+c)n$ tests for an absolute $c>0$, and at $Kn$ tests if the number of read-count vectors is subexponential. Here we remove the latter hypothesis. We group path segments at two scales, perturb only bits whose values are uncertain in each group and extract an accepted rectangle with unequal sides. A product of centered divisibility tests measures the loss of density separately on the two sides.\footnote{The finite classifier and mask selection estimates are formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/linear-semantic-bounds}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/linear-semantic-bounds}}.}
 \end{abstract}
 
 \section{The deadline and the obstruction to combining paths}
