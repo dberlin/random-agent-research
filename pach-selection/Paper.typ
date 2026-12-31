@@ -1,4 +1,4 @@
-#set document(title: "The sharp exponential rate in Pach’s selection theorem", author: "Daniel Berlin")
+#set document(title: "Sharp Bounds for Pach’s Selection Theorem and Extremal Solid Angles of Simplices", author: "Daniel Berlin")
 #set page(margin: (x: 27mm, y: 23mm), numbering: "1")
 #set text(size: 10.8pt)
 #set par(justify: true, leading: 0.62em)
@@ -6,7 +6,8 @@
 #let EE = $bb(E)$
 #let tr = math.op("tr")
 #let conv = math.op("conv")
-#align(center)[#text(size: 16pt, weight: "bold")[The sharp exponential rate in Pach’s selection theorem]
+#align(center)[#text(size: 16pt, weight: "bold")[Sharp Bounds for Pach’s Selection Theorem \
+and Extremal Solid Angles of Simplices]
 
 Daniel Berlin]
 
