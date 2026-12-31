@@ -7,14 +7,14 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \title{Nondeterministic primality tests need\\ exponential size or quadratic discovery span}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
 Fix the leading bit of an integer and let $m$ bits vary. For some $\epsilon,\delta>0$, every nondeterministic Boolean branching program for primality with at most $2^{\delta m}$ nodes has the following property. On all but at most $2^{(1-\delta)m}$ primes, every accepting path has at least $\epsilon m^2$ pairs of distinct bits $i,j$ for which the first test of $j$ falls between the first and last tests of $i$. There is no time bound. The result holds within any prescribed set of at least $\alpha m$ bits, with constants depending on $\alpha>0$.
 
-Jukna \cite{5} proves exponential size for deterministic programs computing a graph function even with a small linear number of repeated bits. Cook, Edmonds, Medabalimi and Pitassi \cite{6} give an exponential nondeterministic semantic read-once bound over three symbols. For Boolean primality the companion bound \cite{1} requires at most $(1+c)m$ tests on one witness per prime, or $Km$ tests and subexponentially many read-count vectors. Here all bits may be repeated arbitrarily often if the repetitions are sufficiently local. At a linear deadline we also prove a tradeoff allowing exponentially many vectors: log size plus advice, path selection and input sparsity costs is $\Omega(m/(1+C))$ when the numbers of reads have local certificates of total size at most $Cm$.
+Jukna \cite{5} proves exponential size for deterministic programs computing a graph function even with a small linear number of repeated bits. Cook, Edmonds, Medabalimi and Pitassi \cite{6} give an exponential nondeterministic semantic read-once bound over three symbols. For Boolean primality the companion bound \cite{1} requires at most $(1+c)m$ tests on one witness per prime, or $Km$ tests and subexponentially many read-count vectors. Here all bits may be repeated arbitrarily often if the repetitions are sufficiently local. At a linear deadline we also prove a tradeoff allowing exponentially many vectors: log size plus advice, path selection and input sparsity costs is $\Omega(m/(1+C))$ when the numbers of reads have local certificates of total size at most $Cm$.\footnote{The triangular crossing and summation bounds are formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/read-span-bounds}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/read-span-bounds}}.}
 \end{abstract}
 
 \section{Discovery span}
