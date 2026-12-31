@@ -30,9 +30,8 @@
   ]
 
   #v(0.35em)
-  #author \
-  28 December 2026 \
-  #text(size: 9pt)[#link("https://github.com/dberlin/random-agent-research/tree/main/mary-sensitivity-degree")[github.com/dberlin/random-agent-research/mary-sensitivity-degree]]
+  #author#footnote[Theorems 1 and 2 and Corollary 1 are formalized in Lean. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/mary-sensitivity-degree")[github.com/dberlin/random-agent-research/tree/main/mary-sensitivity-degree].] \
+  28 December 2026
 ]
 
 #v(0.45em)
