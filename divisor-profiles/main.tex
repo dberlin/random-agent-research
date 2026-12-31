@@ -9,14 +9,14 @@
 \newtheorem*{corollary}{Corollary}
 \newtheorem*{theorema}{Theorem 2a}
 \title{Near-quadratic formula size and exponential approximate rank for bounded divisibility}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
 On $n$-bit integers, deciding whether some divisor lies in $[2,2^{\lfloor n/6\rfloor}]$ requires $\Omega(n^2/\log n)$ leaves in Boolean formulas over arbitrary binary gates and $\Omega(n^2/\log^2 n)$ nodes in deterministic branching programs. The bounds persist under a promise separating products of two balanced primes from integers with a prime divisor at most $n^5$. They reach the respective ceilings of the Ne\v{c}iporuk method, previously attained by indirect storage access and element distinctness. For the total bounded-divisor predicate and for primality, real approximate rank is $2^{\Omega(n)}$ and bounded-error public-coin communication costs $\Omega(n)$ bits across every balanced partition of the binary digits.
 
-Elsholtz bounded the number of translates below $X$ making at least $(\log X)^6$ prescribed offsets simultaneously prime by $O_\epsilon(X^{9/14+\epsilon})$. We count profiles without requiring simultaneous primality, even allowing a fixed fraction of erroneous acceptances. For approximate rank we use a signed divisibility test, a bound on pairs of paths through complementary sets of digits, and a Selberg sieve weight.
+Elsholtz bounded the number of translates below $X$ making at least $(\log X)^6$ prescribed offsets simultaneously prime by $O_\epsilon(X^{9/14+\epsilon})$. We count profiles without requiring simultaneous primality, even allowing a fixed fraction of erroneous acceptances. For approximate rank we use a signed divisibility test, a bound on pairs of paths through complementary sets of digits, and a Selberg sieve weight.\footnote{\raggedright The finite missing-class estimate is formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/divisor-profiles}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/divisor-profiles}}.}
 \end{abstract}
 
 \section{Two different measures of dependence on the bits}
