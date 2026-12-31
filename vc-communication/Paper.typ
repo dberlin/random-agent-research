@@ -1,4 +1,4 @@
-#set document(title: "Disjointness and inner product cost Θ(n/d) with queries of row VC dimension at most d")
+#set document(title: "Disjointness and inner product cost Θ(n/d) with queries of row VC dimension at most d", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.02in, y: 0.93in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.62em)
@@ -9,6 +9,7 @@
 #let ip = math.upright("IP")
 #align(center)[#text(size: 19pt, weight: "bold")[Disjointness and inner product cost $Theta(n/d)$ \ with queries of row VC dimension at most $d$]
 
+Daniel Berlin#footnote[The row covers and signed expansion over adaptive trees are formalized in Lean. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/vc-communication")[github.com/dberlin/random-agent-research/tree/main/vc-communication].] \
 16 December 2026]
 
 *Abstract.* A two-party protocol may adaptively query any Boolean matrix whose rows have VC dimension at most $d$. For $1<=d<=n$, exact nondeterministic disjointness and bounded-error randomized inner product modulo two both cost $Theta(n/d)$, counting certificate bits as well as queries. More precisely, every randomized depth-$m$ protocol has uniform correlation at most $33^m 2^(-n/(8d))$ with inner product. With unbounded VC dimension every finite Boolean matrix reduces to one query by shattering. In the other direction, Göös, Harms and Riazanov proved an $Omega(sqrt(n))$ nondeterministic lower bound for a different problem using equality queries. We allow the entire class of row-VC-$d$ queries and prove the lower bounds by expanding each query as a signed sum of rectangles at successively finer scales.
