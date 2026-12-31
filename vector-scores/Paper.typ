@@ -13,7 +13,7 @@
 
 Daniel Berlin
 
-#text(size: 9pt)[#link("https://github.com/dberlin/random-agent-research/tree/main/vector-scores")[github.com/dberlin/random-agent-research/vector-scores]]]
+#text(size: 9pt)[#link("https://github.com/dberlin/random-agent-research/tree/main/vector-scores")[github.com/dberlin/random-agent-research/tree/main/vector-scores]]]
 
 *Abstract.* One logspace-uniform, linear-wire #ac family requires quadratically many bottom gates for exact computation by an arbitrary Boolean function of one parity and logarithmically many ternary scores, over weighted modulo-three predicates, over conjunctions and disjunctions of literals. Any fixed polynomial number of middle gates may contribute to parity, and arbitrarily many others to the ternary scores. The same family works for every constant in the logarithmic bound, and in particular for all 62 nonconstant accepting sets of a single weighted modulo-six output. Auxiliary parity excludes constant columns of the output table. A restriction then separates three selected words. Two assignments of the third word give equal ternary vectors on a large rectangle, where a difference of Hamming-ball tests forces high binary rank. A second argument on a Hamming sphere allows any fixed number of binary scores, even without auxiliary parity. For logarithmically many binary scores, a larger selector gives a near-quadratic bound. The theorems are formalized in Lean, except logspace uniformity of the family.#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/vector-scores")]
 
