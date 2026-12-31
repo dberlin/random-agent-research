@@ -8,7 +8,7 @@
 \newtheorem{lemma}{Lemma}
 \hypersetup{pdftitle={Exponential third moments with a running count and bounded moments with full history}}
 \title{Exponential third moments with a running count and bounded moments with full history}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
@@ -17,7 +17,7 @@ Before transmitting each biased bit, an encoder can either keep it or complement
 \[
   \frac{4d^2}{1+3d^2}<p\leq\frac{3d}{2+d},
 \]
-that bound decays. We prove that the moment nevertheless grows exponentially for every encoder that sees the time and the exact number of preceding ones. A deterministic encoder with access to the full prefix attains a bound independent of length. The interval is nonempty for every $0<d<3/5$. Both statements hold unchanged for independent bit flips of probability $e$ when $p=4e(1-e)$.
+that bound decays. We prove that the moment nevertheless grows exponentially for every encoder that sees the time and the exact number of preceding ones. A deterministic encoder with access to the full prefix attains a bound independent of length. The interval is nonempty for every $0<d<3/5$. Both statements hold unchanged for independent bit flips of probability $e$ when $p=4e(1-e)$.\footnote{The lower bound and deterministic selection argument are formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/count-erasure}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/count-erasure}}.}
 \end{abstract}
 
 \section{A restriction on causal encoders}
