@@ -7,14 +7,14 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \title{Finding a missing rowwise XOR word\\ costs $\Theta(\sqrt N)$ qubits}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
 Alice and Bob each hold $N=2^n$ words of $n+1$ bits. They must output any word absent from the $N$ XORs of corresponding entries. For every fixed $1/2<s<1$, success at least $s$ on every input costs $\Theta_s(\sqrt N)$ qubits. The lower bound allows arbitrary prior entanglement. More generally, any family of nonnegative answer matrices with pointwise sum at most one and valid mass at least $s$ has a member of factorization norm $2^{\Omega_s(\sqrt N)}$. A uniform guess has worst-case success $1/2$.
 
-For testing a candidate, the symmetric composition bounds of Chakraborty et al. and Suruga give $O(\sqrt N\log N)$ qubits by charging exact equality on each word. We obtain $O_s(\sqrt N)$ for the search problem, including the cost of preparing the entanglement, by combining noisy equality tests with a distributed reflection. For the lower bound we vary the number of occurrences of a proposed answer and use two specially weighted multiplicities to force a polynomial degree of $\Omega_s(\sqrt N)$.
+For testing a candidate, the symmetric composition bounds of Chakraborty et al. and Suruga give $O(\sqrt N\log N)$ qubits by charging exact equality on each word. We obtain $O_s(\sqrt N)$ for the search problem, including the cost of preparing the entanglement, by combining noisy equality tests with a distributed reflection. For the lower bound we vary the number of occurrences of a proposed answer and use two specially weighted multiplicities to force a polynomial degree of $\Omega_s(\sqrt N)$.\footnote{The kernel identity and coefficient budget are formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/xor-avoid}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/xor-avoid}}.}
 \end{abstract}
 
 \section{The problem and the bounds}
