@@ -1,4 +1,4 @@
-#set document(title: "XOR range avoidance requires Ω(√N) bits for the winning key and its private transcript")
+#set document(title: "XOR range avoidance requires Ω(√N) bits for the winning key and its private transcript", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.61em)
@@ -6,6 +6,7 @@
 #show heading.where(level: 1): set text(size: 14pt)
 #align(center)[#text(size: 19pt, weight: "bold")[XOR range avoidance requires $Omega(sqrt(N))$ bits \ for the winning key and its private transcript]
 
+Daniel Berlin#footnote[Lemma 2 and Theorem 3 are formalized in Lean. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/rectangle-orders")[github.com/dberlin/random-agent-research/tree/main/rectangle-orders].] \
 17 December 2026]
 
 *Abstract.* Suppose $k>=2$ parties hold XOR shares of a table of $N$ words. Each of at most $2^m$ keys runs its own deterministic communication protocol before learning the identity of its rival. A comparison sees only the keys and their transcripts. If the winning record always identifies a word missing from the table and every winning run uses at most $t$ bits, then $2N<=(m+t)(m+t+1)$. The proof finds a rectangle with a constant winner among $2^h$ possible winning records. Applied to the two-party comparison tree, the AND-protocol bound of Impagliazzo and Williams [5] gives a loss of $O(h^2)$ bits. We retain at least a $2^(-h(h+1)/2)$ fraction of each party's inputs for every $k$, using only asymmetry and the existence of a key beating all others.
