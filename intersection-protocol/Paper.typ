@@ -1,4 +1,4 @@
-#set document(title: "Learning an intersection with O(log² d) bits, where d is the number of possible answers")
+#set document(title: "Learning an intersection with O(log² d) bits, where d is the number of possible answers", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.54em)
@@ -16,6 +16,7 @@
 
 #align(center)[#text(size: 19pt, weight: "bold", hyphenate: false)[Learning an intersection with $O(log^2 d)$ bits, \ where $d$ is the number of possible answers]
 
+Daniel Berlin \
 22 December 2026]
 
 *Abstract.* Alice holds a set $x$ from a finite family $X$ and Bob a set $y$ from a finite family $Y$. Both must learn $x inter y$. Let $d$ count the distinct intersections on $X times Y$ and $b = ceil(log_2 d)$. We give a deterministic protocol using at most $30 b^2 + 6$ bits, independent of the ground set and the sizes of the families. Each phase costs at most $5 b$ bits and reduces the number of possible answers by a factor of at least $8\/7$. Known results give $O(b^3)$ bits. Encoding a partition into $chi$ monochromatic rectangles as an intersection problem recovers the classical $O(log^2 chi)$ bound of Aho, Ullman and Yannakakis with a worse constant; the separation of Ambainis, Kokainis and Kothari shows that the exponent $2$ cannot be lowered.
