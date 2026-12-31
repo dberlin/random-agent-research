@@ -8,12 +8,12 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \hypersetup{pdftitle={Linear-bit data for every cut to win in two-parameter minimum cut}}
 \title{Linear-bit data for every cut to win in two-parameter minimum cut}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
-A directed network with $n$ internal vertices has $2^n$ source--sink cuts. We give positive integral coefficients on the two parameters of each source arc and fixed nonnegative integral capacities elsewhere so that every cut is uniquely optimal somewhere in the open unit square. Each datum uses $O(n)$ bits, improving the known $O(n\log n)$ bound. All witnesses lie on the same dyadic grid. Conversely, two different cuts that win strictly must have different pairs of slopes, so the largest integer coefficient needs at least $n/2-O(\log n)$ bits. The construction uses two geometric scales: each new vertex translates one parameter or the other, and a single set of fixed arcs cancels the effect of either translation on the old comparison problem.
+A directed network with $n$ internal vertices has $2^n$ source--sink cuts. We give positive integral coefficients on the two parameters of each source arc and fixed nonnegative integral capacities elsewhere so that every cut is uniquely optimal somewhere in the open unit square. Each datum uses $O(n)$ bits, improving the known $O(n\log n)$ bound. All witnesses lie on the same dyadic grid. Conversely, two different cuts that win strictly must have different pairs of slopes, so the largest integer coefficient needs at least $n/2-O(\log n)$ bits. The construction uses two geometric scales: each new vertex translates one parameter or the other, and a single set of fixed arcs cancels the effect of either translation on the old comparison problem.\footnote{\raggedright The slope obstruction and bit bound are formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/linear-cut-data}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/linear-cut-data}}.}
 \end{abstract}
 
 \section{The precision question}
