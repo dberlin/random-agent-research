@@ -7,14 +7,14 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \title{Range avoidance with polynomial keys and probes\\ requires $n/10-O(\log n)$ joint rounds}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
 For a table from $n$ bits to $n+1$ bits, suppose the least key of a strict linear order must decode a value outside the range. Each key first queries the table without knowing its rival. A comparison may then use both private transcripts and further queries in parallel batches. With polynomial key length, polynomial private cost for the least key and polynomial batch width, the number $R$ of joint batches satisfies $R\ge n/10-O(\log n)$ and $\liminf R/n\ge(\ln 2)/5$.
 
-The companion comparison bound gives $\Omega(n/\log n)$ batches by recording an entire set of changed rows at each discovery. We record one address at a time. A potential keeps every subset of later changes sufficiently unlikely under earlier comparison distributions. This gives the tradeoff $K+n(t+1)=\Omega(n\,2^{n/10-R})$ for $K$ key bits, $t$ private queries by the winner and polynomial $t$ and polynomial total joint cost per comparison.
+The companion comparison bound gives $\Omega(n/\log n)$ batches by recording an entire set of changed rows at each discovery. We record one address at a time. A potential keeps every subset of later changes sufficiently unlikely under earlier comparison distributions. This gives the tradeoff $K+n(t+1)=\Omega(n\,2^{n/10-R})$ for $K$ key bits, $t$ private queries by the winner and polynomial $t$ and polynomial total joint cost per comparison.\footnote{The finite deletion, insertion and potential bounds are formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/linear-depth}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/linear-depth}}.}
 \end{abstract}
 
 \section{The comparison problem}
