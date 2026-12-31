@@ -156,7 +156,7 @@ roots = ["Model", "Support", "Antichain", "Covers", "GuardFrame", "GuardEdges",
  "RandomDenseExposure", "RandomDense", "SparsePower", "SparseBlock", "SparseUnion",
  "TupleBudget", "RandomMatch", "SmallNormalCount", "SmallNormal",
  "JointLawPeak", "BoxPhase", "BoxProjection", "PartitionBias",
- "Headline"]
+ "Headline", "RankCutJoint", "RankCutHigher"]
 
 [leanOptions]
 warningAsError = true
