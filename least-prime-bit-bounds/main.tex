@@ -8,14 +8,14 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
 \title{Exponential size for linear-time branching programs\\ computing one bit of the least prime factor}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
 On an odd $n$-bit integer, consider the second least significant bit of its least prime factor. A deterministic branching program with space $S=o(n)$ needs $\Omega(n\sqrt{L/\log L})$ bit queries, where $L=\log_2(n/S)$. Queries may be adaptive and repeated. Even on squarefree inputs congruent to $1$ modulo $4$, linear time requires exponential size. It suffices to allow more than two prime factors in just one output class. With pointwise error at most $1/3$ the time bound is $\Omega(n\sqrt L/(\log L)^{3/2})$.
 
-Beame, Saks, Sun and Vee obtained this time bound for a Boolean quadratic form. A companion bound for the same factor bit gives $\exp(\Omega((n^{1/4}/\log n)^{1/(D-1)}))$ gates for depth-$D$ modular circuits on a different promise, with least prime near $\sqrt n$. Here both classes have a least prime of the same prescribed bit length, which can be $\Theta(n/\log n)$ for polynomial-size programs. A signed sieve compares the two prime classes on accepted rectangles. Compensating shifts of pairs of frequencies give a norm bound simultaneous over the possible choices of free digits.
+Beame, Saks, Sun and Vee obtained this time bound for a Boolean quadratic form. A companion bound for the same factor bit gives $\exp(\Omega((n^{1/4}/\log n)^{1/(D-1)}))$ gates for depth-$D$ modular circuits on a different promise, with least prime near $\sqrt n$. Here both classes have a least prime of the same prescribed bit length, which can be $\Theta(n/\log n)$ for polynomial-size programs. A signed sieve compares the two prime classes on accepted rectangles. Compensating shifts of pairs of frequencies give a norm bound simultaneous over the possible choices of free digits.\footnote{\raggedright The finite compensation estimate is formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/least-prime-bit-bounds}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/least-prime-bit-bounds}}.}
 \end{abstract}
 
 \section{The bit and a narrow promise}
