@@ -1,4 +1,4 @@
-#set document(title: "Subexponential lists preserve the zero-error capacity of the adversarial Z-channel with feedback")
+#set document(title: "Subexponential lists preserve the zero-error capacity of the adversarial Z-channel with feedback", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.61em)
@@ -8,6 +8,7 @@
 #let cap = math.cal("M")
 #align(center)[#text(size: 19pt, weight: "bold")[Subexponential lists preserve the zero-error capacity \ of the adversarial Z-channel with feedback]
 
+Daniel Berlin#footnote[The finite converse is formalized in Lean. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/feedback-converse")[github.com/dberlin/random-agent-research/tree/main/feedback-converse].] \
 17 December 2026]
 
 *Abstract.* In $n$ binary transmissions an adversary may change at most $t$ ones to zeros, and the sender learns each received bit before sending the next. For $t/n -> tau in [0,1]$, Deppe, Lebedev, Maringer and Polyanskii [1] achieved the unique-decoding rate
