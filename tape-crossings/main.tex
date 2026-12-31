@@ -9,14 +9,14 @@
 \newtheorem*{corollary}{Corollary}
 \newtheorem*{theorema}{Theorem 2a}
 \title{Quadratic time for prime factor recovery on one tape, even with errors and unordered output}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
 Let $N$ be uniform among the $n$-bit products of two distinct $\lceil n/2\rceil$-bit primes. A randomized one-head, one-tape machine has probability at most $2^{-\Omega_\delta(n)}$ of both finishing within $c_\delta n^2$ steps and predicting a word that agrees with either factor in at least a $1/2+\delta$ fraction of its positions. The machine can choose the factor, the emission times and, for locally framed records, the order of the positions. The work tape initially contains the input and has no space bound.
 
-Hennie's crossing sequences give quadratic lower bounds for one-tape recognition problems. For approximate factor recovery, the companion parity-query bound $T(S+\log b)=\Omega(b^2)$ gives $\Omega(b^2/\log b)$ queries in logarithmic space, where $b$ is the factor length. Here the quadratic cost comes from head travel, not a space restriction. We count successful inputs without requiring that a crossing transcript determine the output.
+Hennie's crossing sequences give quadratic lower bounds for one-tape recognition problems. For approximate factor recovery, the companion parity-query bound $T(S+\log b)=\Omega(b^2)$ gives $\Omega(b^2/\log b)$ queries in logarithmic space, where $b$ is the factor length. Here the quadratic cost comes from head travel, not a space restriction. We count successful inputs without requiring that a crossing transcript determine the output.\footnote{The bucket-injectivity and finite transcript bounds are formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/tape-crossings}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/tape-crossings}}.}
 \end{abstract}
 
 \section{The output need not cross the cut}
