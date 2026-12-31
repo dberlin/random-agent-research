@@ -1,4 +1,4 @@
-#set document(title: "Simultaneous cyclic restrictions of finite monoid programs")
+#set document(title: "Simultaneous cyclic restrictions of finite monoid programs", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.54em)
@@ -9,6 +9,7 @@
 #align(center)[#text(size: 19pt, weight: "bold", hyphenate: false)[Simultaneous cyclic restrictions \
 of finite monoid programs]
 
+Daniel Berlin#footnote[Theorem 1 and the power-law implication are formalized in Lean. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/monoid-restrictions")[github.com/dberlin/random-agent-research/tree/main/monoid-restrictions].] \
 24 December 2026]
 
 *Abstract.* A tuple of words over a finite monoid reads each of $m$ bits at most $t$ times in total. We find a subcube on which the entire tuple factors through few cyclic sums of subsets of the free bits. For a fixed monoid and any fixed positive integer $L$, the cube has dimension at least $m exp(-O(t^2))$ and needs at most one sum per $L$ free bits, provided $m$ exceeds the number of words by an appropriate $exp(O(t^2))$ factor. The moduli divide a common exponent of the local groups. We deduce a read bound for nonconstant predicates of products in finite simple groups with a missing prime. In particular, deterministic next-layer programs of width four need $Omega(n sqrt(ln n))$ levels for every nonconstant bit of the ordered $A_5$ product, even with a different address at each vertex.
