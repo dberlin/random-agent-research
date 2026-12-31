@@ -10,7 +10,7 @@
 
 Daniel Berlin \ 27 December 2026]
 
-*Abstract.* Let $S$ be an $m$ by $n$ sign matrix. Put $D=frac(m n,gamma_2^*(S))$, where $gamma_2^*$ is the dual of the factorization norm. Project the columns of any real matrix with signed margins at least one off any $d$-dimensional subspace. Its trace norm, divided by $sqrt(m n)$, remains at least $D-frac(9d,4)$. We give a positive bound throughout $d<D$, with no weights on the trace norm. This answers the dual-norm question in Werby's robust Forster theorem. The point is to keep track of how much of the projection diagonal has already been spent on the rows that were rescaled.#footnote[Sources: #link("https://github.com/dberlin/random-agent-research/tree/main/mixed-margin")[github.com/dberlin/random-agent-research/mixed-margin].]
+*Abstract.* Let $S$ be an $m$ by $n$ sign matrix. Put $D=frac(m n,gamma_2^*(S))$, where $gamma_2^*$ is the dual of the factorization norm. Project the columns of any real matrix with signed margins at least one off any $d$-dimensional subspace. Its trace norm, divided by $sqrt(m n)$, remains at least $D-frac(9d,4)$. We give a positive bound throughout $d<D$, with no weights on the trace norm. This answers the dual-norm question in Werby's robust Forster theorem. The point is to keep track of how much of the projection diagonal has already been spent on the rows that were rescaled.#footnote[The projection argument of Lemma 2 is formalized in Lean. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/mixed-margin")[github.com/dberlin/random-agent-research/tree/main/mixed-margin].]
 
 = Results
 
