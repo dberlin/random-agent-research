@@ -9,14 +9,14 @@
 \newtheorem*{corollary}{Corollary}
 \newtheorem*{theorema}{Theorem 2a}
 \title{Predicting prime factor bits on input-dependent positions\\ requires superlinear wires in bounded-depth threshold circuits}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
 A depth-$d$ threshold circuit receives the product of two independent uniform $b$-bit primes. It chooses which positions to predict and may abstain elsewhere. If it predicts $t>0$ bits, we bound the probability that its agreement with either factor exceeds $t/2$ by at least $\sqrt{Rt}$. For every fixed $d$, some $C,\epsilon,c>0$ give a bound of $\exp(-R^c)$ for circuits with at most $bR^\epsilon$ wires whenever $(\log b)^C\le R\le b$. In particular, $R=b^\alpha$ with $0<\alpha<1$ gives a superlinear wire bound even though the required fractional advantage on a full word tends to zero.
 
-For comparison, Chen, Santhanam and Srinivasan proved correlation at most $\exp(-n^{\epsilon_d})$ for the generalized Andreev function against depth-$d$ threshold circuits with $n^{1+\epsilon_d}$ wires. Their test is one fixed Boolean function. Here both the tested coordinates and their number may depend on the input. The main arithmetic estimate bounds mean-square discrepancy for weighted prime divisibility by $O(b(8/9)^s)$ on cells with a fixed set of $s$ nonadjacent free binary positions. Simply restricting an ambient translation estimate to the cell anchors gives only $O(b)$.
+For comparison, Chen, Santhanam and Srinivasan proved correlation at most $\exp(-n^{\epsilon_d})$ for the generalized Andreev function against depth-$d$ threshold circuits with $n^{1+\epsilon_d}$ wires. Their test is one fixed Boolean function. Here both the tested coordinates and their number may depend on the input. The main arithmetic estimate bounds mean-square discrepancy for weighted prime divisibility by $O(b(8/9)^s)$ on cells with a fixed set of $s$ nonadjacent free binary positions. Simply restricting an ambient translation estimate to the cell anchors gives only $O(b)$.\footnote{The signed-digit bounds and uniqueness argument are formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/aligned-cell-sieve}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/aligned-cell-sieve}}.}
 \end{abstract}
 
 \section{Introduction}
