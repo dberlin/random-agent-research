@@ -8,14 +8,14 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem*{corollary}{Corollary}
 \title{Success below $2^{-n^{1/6}}$ for approximate\\prime factor recovery in $\mathrm{AC}^0[p]$}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
 Let $N$ be uniform among $n$-bit semiprimes whose smaller prime factor has $k=\lfloor n^{1/3}\rfloor$ bits. Fix $\epsilon>0$, a prime $p$ and a depth $d\ge2$. To agree with the smaller factor on at least a $1/2+\epsilon$ fraction of its bits with probability at least $2^{-n^{1/6}}$, an $\mathrm{AC}^0[p]$ circuit needs $\exp(\Omega(n^{1/(6(d-1))}))$ gates. For success $n^{-A}$, even exact recovery of just $\lceil(A+5)\log_2 n\rceil$ prescribed bits requires $\exp(\Omega((n^{1/3}/\log n)^{1/(d-1)}))$ gates. The circuit receives only the binary digits of $N$.
 
-Allender's worst-case exclusion of the indexed factorization language from $\mathrm{AC}^0[p]$ uses divisibility by 3 or 5. Allender, Saks and Shparlinski proved size $\exp(\Omega(n^c))$ for some $c>0$ at fixed depth for exact primality, square-freeness and GCD. Neither test requires an answer on just a small fraction of a semiprime promise. Here a random substitution of literals makes one Hamming layer sample multiples of a hidden prime, while on every other layer the input is nearly independent of that prime.
+Allender's worst-case exclusion of the indexed factorization language from $\mathrm{AC}^0[p]$ uses divisibility by 3 or 5. Allender, Saks and Shparlinski proved size $\exp(\Omega(n^c))$ for some $c>0$ at fixed depth for exact primality, square-freeness and GCD. Neither test requires an answer on just a small fraction of a semiprime promise. Here a random substitution of literals makes one Hamming layer sample multiples of a hidden prime, while on every other layer the input is nearly independent of that prime.\footnote{\raggedright The finite arithmetic of Lemma 2 is formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/modular-factor-bounds}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/modular-factor-bounds}}.}
 \end{abstract}
 
 \section{The promise and the bounds}
