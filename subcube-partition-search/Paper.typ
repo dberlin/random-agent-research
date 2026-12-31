@@ -1,4 +1,4 @@
-#set document(title: "A partition of the cube into m subcubes can be searched by a decision tree with m^(O(log m)) leaves")
+#set document(title: "A partition of the cube into m subcubes can be searched by a decision tree with m^(O(log m)) leaves", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.54em)
@@ -8,6 +8,7 @@
 
 #align(center)[#text(size: 19pt, weight: "bold", hyphenate: false)[A partition of the cube into $m$ subcubes can be searched \ by a decision tree with $m^(O(log m))$ leaves]
 
+Daniel Berlin \
 21 December 2026]
 
 *Abstract.* Let the Boolean cube ${0,1}^n$ be partitioned into $m$ subcubes. There is a decision tree that queries one variable per node and on every input names the cell containing the input, with at most
