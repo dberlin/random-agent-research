@@ -53,9 +53,8 @@
   ]
 
   #v(0.35em)
-  #author \
-  27 December 2026 \
-  #text(size: 9pt)[#link("https://github.com/dberlin/random-agent-research/tree/main/formula-composition")[github.com/dberlin/random-agent-research/formula-composition]]
+  #author#footnote[The nine main lower bounds are formalized in Lean with the stated external hypotheses. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/formula-composition")[github.com/dberlin/random-agent-research/tree/main/formula-composition].] \
+  27 December 2026
 ]
 
 #v(0.45em)
