@@ -9,7 +9,7 @@
 \newcommand{\E}{\mathbb E}
 \newcommand{\TC}{\operatorname{TC}}
 \title{A superlinear time bound for polynomial-size nondeterministic Boolean branching programs testing primality}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
@@ -18,7 +18,7 @@ To accept the $n$-bit primes while rejecting numbers having a prime factor at mo
 \[
  \Omega\!\left(n\,\frac{\log\log n}{(\log\log\log n)^2}\right)
 \]
-bit tests. Only one short witness is needed per prime. At a deadline of $Kn$ tests we give a lower bound of $n2^{-2^{O(K\log^2(2K))}}$ on log size plus log inverse acceptance density. The fixed-$K$ Boolean bound for this problem gives $\Omega_K(n)$ without a rate in $K$. Jukna's nondeterministic linear-code bound uses an alphabet of size at least $2^{3K+10}$; Cook, Edmonds, Medabalimi and Pitassi treat semantic read-once over three symbols. We obtain the rate for bit tests by propagating conditional minority probabilities through a binary tree of path segments. The two child costs enter additively, so a coordinate is charged only at the nodes that must be opened.
+bit tests. Only one short witness is needed per prime. At a deadline of $Kn$ tests we give a lower bound of $n2^{-2^{O(K\log^2(2K))}}$ on log size plus log inverse acceptance density. The fixed-$K$ Boolean bound for this problem gives $\Omega_K(n)$ without a rate in $K$. Jukna's nondeterministic linear-code bound uses an alphabet of size at least $2^{3K+10}$; Cook, Edmonds, Medabalimi and Pitassi treat semantic read-once over three symbols. We obtain the rate for bit tests by propagating conditional minority probabilities through a binary tree of path segments. The two child costs enter additively, so a coordinate is charged only at the nodes that must be opened.\footnote{The restricted-law estimate and rectangle lemma are formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/growing-budget}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/growing-budget}}.}
 \end{abstract}
 
 \section{Deadlines and the quantitative statement}
