@@ -12,12 +12,12 @@
 \newcommand{\TV}{\mathrm{TV}}
 \hypersetup{pdftitle={Prefix bounds for entropy and overlap under a shared erasure mask}}
 \title{Prefix bounds for entropy and overlap under a shared erasure mask}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
-We compare the erased output of a causal permutation with erased fair bits. The expected maximum prefix score determines minimum relative entropy to within $\log(n+1)$, and a prefix packing determines maximum overlap to within a factor $4(n+1)$. Both bounds allow arbitrary independent input biases and any reveal mask independent of the input. For identically distributed biased bits revealed independently at the entropy threshold, the minimum relative entropy falls below the expected maximum prefix score by $\gamma\log n+o(\log n)$. The maximum overlap is asymptotic to $\sqrt{2/\pi}\,\gamma(\log n)/(\sigma\sqrt n)$, where $\sigma$ is the standard deviation of a score increment. We identify the common coefficient $\gamma$ through the relative entropy of a mixture of Bessel and Brownian increments.
+We compare the erased output of a causal permutation with erased fair bits. The expected maximum prefix score determines minimum relative entropy to within $\log(n+1)$, and a prefix packing determines maximum overlap to within a factor $4(n+1)$. Both bounds allow arbitrary independent input biases and any reveal mask independent of the input. For identically distributed biased bits revealed independently at the entropy threshold, the minimum relative entropy falls below the expected maximum prefix score by $\gamma\log n+o(\log n)$. The maximum overlap is asymptotic to $\sqrt{2/\pi}\,\gamma(\log n)/(\sigma\sqrt n)$, where $\sigma$ is the standard deviation of a score increment. We identify the common coefficient $\gamma$ through the relative entropy of a mixture of Bessel and Brownian increments.\footnote{Theorem 3 is formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/critical-overlap}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/critical-overlap}}.}
 \end{abstract}
 
 \section{The observation shared by two paths}
