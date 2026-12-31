@@ -7,14 +7,14 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \title{Randomized rectangle orders for missing XOR words\\ require $B\log^2(2T/B)=\Omega(N)$}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
 Two parties must name a word missing from the $N$ aligned XORs of their two lists of $(n+1)$-bit words, where $N=2^n$. A public seed selects at most $T$ labeled rectangles. On every input and seed at most $B$ are active; fixed pairwise comparisons order the active records and the first gives the answer. Success at least a fixed $p>1/2$ on every input requires $B\log^2(2T/B)=\Omega_p(N)$, even when different seeds give different valid answers.
 
-Podolskii and Proskurin approximate a modified decision list of length $T$ to constant error in degree $O(\sqrt T)$. We instead weight all active labels simultaneously using degree $O_p(\sqrt B)$ in the number of earlier active records. A factorization norm bound then transfers the $2^{\Omega(\sqrt N)}$ answer-matrix lower bound for missing XOR words to these orders. Expected overlap behaves differently: $3/2$ suffices for success $3/4$, whereas a single valid label recurring with probability at least $p$ on each input forces maximum expected overlap $\Omega(p\sqrt{N/\log(2T/p)})$ even without an order.
+Podolskii and Proskurin approximate a modified decision list of length $T$ to constant error in degree $O(\sqrt T)$. We instead weight all active labels simultaneously using degree $O_p(\sqrt B)$ in the number of earlier active records. A factorization norm bound then transfers the $2^{\Omega(\sqrt N)}$ answer-matrix lower bound for missing XOR words to these orders. Expected overlap behaves differently: $3/2$ suffices for success $3/4$, whereas a single valid label recurring with probability at least $p$ on each input forces maximum expected overlap $\Omega(p\sqrt{N/\log(2T/p)})$ even without an order.\footnote{The factorization cost rules and telescoping estimate are formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/overlap-orders}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/overlap-orders}}.}
 \end{abstract}
 
 \section{The model and the bound}
