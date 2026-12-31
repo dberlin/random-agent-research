@@ -1,4 +1,4 @@
-#set document(title: "One bit of a product in S4 needs nearly quadratic wires in three layers of composite modular gates")
+#set document(title: "One bit of a product in S4 needs nearly quadratic wires in three layers of composite modular gates", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.54em)
@@ -8,6 +8,7 @@
 
 #align(center)[#text(size: 19pt, weight: "bold", hyphenate: false)[One bit of a product in $S_4$ needs nearly quadratic wires \ in three layers of composite modular gates]
 
+Daniel Berlin \
 20 December 2026]
 
 *Abstract.* Let $B(g) = [g(0) in {1,3}]$ for a permutation $g$ of ${0,1,2,3}$. For every $n >= 1$ the bit $B(w_1 w_2 dots.c w_n)$ of a product of $n$ elements of the symmetric group $S_4$ is computed by a circuit of three layers of gates that sum modulo $6$ with exactly $n^2 + 3n$ wires. Fix a modulus $m >= 2$ and $d >= 1$, and let $f : S_4 -> {0,1}$ be any function that is not constant on some coset of the Klein four-group, for example $f = B$. Every circuit with at most three layers of gates that sum modulo $m$, in which every input wire carries an arbitrary function of $d$ letters, wires may skip layers and the output gate tests one residue, needs at least $c n^2 \/ 2^(C sqrt(log_2 n))$ wires to compute $f(w_1 dots.c w_n)$, for all $n >= n_0$; here $C$ is an absolute constant, any $C > 2 sqrt(2) log_2 6 = 7.31...$ will do, and $c > 0$ and $n_0$ depend only on $m$, $d$ and $C$. So for the solvable group $S_4$ and the modulus $6$ one fixed property of the product has depth-three circuits of quadratic size and needs $n^(2-o(1))$ wires at depth three. This answers a question of the companion paper \[1, Problem 5\]. The functions $f$ that are constant on all cosets of the Klein four-group are properties of a product in $S_3$, and for these we give circuits over $ZZ_6$ with $O(n^(3\/2))$ wires. The bounds concern three layers only and separate no complexity classes; the lower bound is asymptotic and is nontrivial only for $n$ beyond about $2^(98)$. Theorem 1, the general lower bound with the constant $7.31...$, the $O(n^(3\/2))$ bound for $S_3$ and the numbers of the effective range have been formalized in Lean.#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/solvable-wires")]
