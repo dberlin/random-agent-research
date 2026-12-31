@@ -8,12 +8,12 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \hypersetup{pdftitle={A cubic bit lower bound for internal capacities in two-parameter minimum cut}}
 \title{A cubic bit lower bound for internal capacities in two-parameter minimum cut}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
-In a two-parameter network with $n$ internal vertices, suppose each of the $2^n$ cuts is uniquely cheapest somewhere. We prove that $\Omega(n^2)$ internal arcs each require $\Omega(n)$ bits of capacity, even if the terminal data are arbitrary reals and cost nothing to specify. The resulting $\Omega(n^3)$ bound matches the total cost of the known construction with $O(n)$ bits per entry. We assume fixed integer internal capacities, fixed sink capacities and linear source capacities with a common direction of strict increase. We pair vertices in slope order to select a family of cuts. Submodularity forces their witnesses to give distinct answers to single-vertex marginal comparisons. Counting those answers bounds the number of large entries.
+In a two-parameter network with $n$ internal vertices, suppose each of the $2^n$ cuts is uniquely cheapest somewhere. We prove that $\Omega(n^2)$ internal arcs each require $\Omega(n)$ bits of capacity, even if the terminal data are arbitrary reals and cost nothing to specify. The resulting $\Omega(n^3)$ bound matches the total cost of the known construction with $O(n)$ bits per entry. We assume fixed integer internal capacities, fixed sink capacities and linear source capacities with a common direction of strict increase. We pair vertices in slope order to select a family of cuts. Submodularity forces their witnesses to give distinct answers to single-vertex marginal comparisons. Counting those answers bounds the number of large entries.\footnote{The finite capacity bound under the stated hypotheses is formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/cut-capacity-tail}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/cut-capacity-tail}}.}
 \end{abstract}
 
 \section{What must be large?}
