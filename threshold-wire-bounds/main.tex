@@ -9,14 +9,14 @@
 \newtheorem*{corollary}{Corollary}
 \newtheorem*{theorema}{Theorem 2a}
 \title{A $b^{8/7-o(1)}$ wire lower bound for approximate\\ prime factor recovery by depth-three threshold circuits}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
 Given the product of two independent uniform $b$-bit primes, a circuit succeeds if its output agrees with either prime on at least a $1/2+\delta$ fraction of the bits, for fixed $\delta>0$. At depth three we prove that $O(b^{8/7-\eta})$ wires give success probability at most $\exp(-b^{\eta/8})$ for each $0<\eta<1/7$. At depth two the corresponding wire exponent is $4/3-\eta$. We give explicit superlinear exponents at every fixed depth. Internal gates are real threshold gates with unrestricted sharing; each output gate may compute any Boolean function of its incoming bits.
 
-Chen, Santhanam and Srinivasan bounded correlation with parity and the generalized Andreev function by $n^{-\epsilon_d}$ and $\exp(-n^{\epsilon_d})$, respectively, for depth-$d$ threshold circuits with $n^{1+\epsilon_d}$ wires. Those are single-output bounds under uniform inputs. The proof combines a packing bound in short intervals with random restrictions.
+Chen, Santhanam and Srinivasan bounded correlation with parity and the generalized Andreev function by $n^{-\epsilon_d}$ and $\exp(-n^{\epsilon_d})$, respectively, for depth-$d$ threshold circuits with $n^{1+\epsilon_d}$ wires. Those are single-output bounds under uniform inputs. The proof combines a packing bound in short intervals with random restrictions.\footnote{The cofactor uniqueness and collision encoding arguments are formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/threshold-wire-bounds}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/threshold-wire-bounds}}.}
 \end{abstract}
 
 \section{Introduction}
