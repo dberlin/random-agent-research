@@ -1,4 +1,4 @@
-#set document(title: "Geodesic instability of binary consensus grows with the radius")
+#set document(title: "Geodesic instability of binary consensus grows with the radius", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.54em)
@@ -8,6 +8,7 @@
 #set math.equation(supplement: none)
 #align(center)[#text(size: 19pt, weight: "bold", hyphenate: false)[Geodesic instability of binary consensus grows with the radius]
 
+Daniel Berlin#footnote[The finite lower-bound certificate is formalized in Lean. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/geodesic-consensus")[github.com/dberlin/random-agent-research/tree/main/geodesic-consensus].] \
 23 December 2026]
 
 *Abstract.* Colour a Boolean cube so that the balls of radius $T$ about its two constant words have opposite colours. From a uniform word, choose the order of the bit flips to maximize the number of colour changes, using each bit once. We prove a lower bound of order $T^(1/5)\/log^(2/5)(2T)$ on the expected maximum, independent of the dimension. The bound also holds on each sufficiently central weight layer. The proof controls the lower tail by projecting a family of starting words through a sequence of restrictions. A resampling argument keeps one colour present while the projections grow. For a band of $H-1$ free layers we also bound the cost of flips that do not change the colour. The conjectured worst-case value is correct to leading order when $H=o(T^(1/5))$. On one or two free layers the worst deficit in mean over uniform starts has square-root order. For one free layer in dimensions 12, 14 and 16 we obtain the exact minimum of the best-start maximum.
