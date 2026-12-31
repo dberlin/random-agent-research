@@ -1,4 +1,4 @@
-#set document(title: "Range avoidance reduces to linear ordering on 2n + O(log n)-bit keys")
+#set document(title: "Range avoidance reduces to linear ordering on 2n + O(log n)-bit keys", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.61em)
@@ -15,6 +15,7 @@
 #let leaf = math.op("leaf")
 #align(center)[#text(size: 19pt, weight: "bold")[Range avoidance reduces to linear ordering \ on $2n+O(lg n)$-bit keys]
 
+Daniel Berlin#footnote[The diagonal improvement and recovery argument are formalized in Lean. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/linear-avoid")[github.com/dberlin/random-agent-research/tree/main/linear-avoid].] \
 17 December 2026]
 
 *Abstract.* Korten and Pitassi [1] reduce range avoidance to the linear ordering principle using a postorder traversal whose explicit transcript stores $Theta(n^2)$ bits for doubling stretch. For any oracle mapping $n$ bits to $n+1$ bits, we construct a strict linear order on $2n+O(lg n)$-bit keys whose least key contains a string outside the range. Comparison takes polynomial time and $O(n^2)$ oracle calls. We store the head of a linked stack in place of the full list of subtree labels and use partial inversions as keys. Each preimage of the answer in a valid key gives a distinct earlier key, so the answer at rank $i$ has at most $i-1$ preimages. We also prove a $2n-O(lg n)$ lower bound for representations required to recover both pair labels after the first four leaves of the traversal.
