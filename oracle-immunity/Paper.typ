@@ -1,4 +1,4 @@
-#set document(title: "Immunity at every level of the polynomial hierarchy relative to polynomial-space random oracles")
+#set document(title: "Immunity at every level of the polynomial hierarchy relative to polynomial-space random oracles", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.03in, y: 0.93in), numbering: "1")
 #set text(font: "Libertinus Serif", size: 11pt, lang: "en")
 #set par(justify: true, leading: 0.64em)
@@ -14,6 +14,7 @@
 #align(center)[#text(size: 18pt, weight: "bold")[Immunity at every level of the polynomial hierarchy \ relative to polynomial-space random oracles]
 
 #v(0.35em)
+Daniel Berlin#footnote[The conditional expectations and betting identities are formalized in Lean. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/oracle-immunity")[github.com/dberlin/random-agent-research/tree/main/oracle-immunity].] \
 #text(size: 10pt)[16 December 2026]]
 #v(0.4em)
 #block(inset: (x: 1.4em))[
