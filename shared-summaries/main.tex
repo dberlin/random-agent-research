@@ -9,14 +9,14 @@
 \newtheorem*{corollary}{Corollary}
 \newtheorem*{theorema}{Theorem 2a}
 \title{Lower bounds on shared information and AND gates\\ for prime factor recovery}
-\author{}
+\author{Daniel Berlin}
 \date{\vspace{-3em}}
 \begin{document}
 \maketitle
 \begin{abstract}
 Let $N$ be the product of two independent uniform $b$-bit primes. Each output bit may read an arbitrary common $r$-bit summary of $N$ and ask up to $t$ adaptive parity queries about its binary digits. Agreement with either prime on a $1/2+\delta$ fraction of the bits with inverse-polynomial probability requires $r\ge c_\delta b\log(t+2)/(t+1)-O(\log b)$ for fixed $\delta>0$. For nonadaptive raw-bit queries the lower bound is $\Omega_\delta((b/t)\log^2(t+2))-O(\log b)$ for $1\le t\le b/2$.
 
-In a separate model, exact recovery with inverse-polynomial probability requires at least $1.1942b-O(\log b)$ binary AND gates at arbitrary depth, even with free XOR and negation. Boyar and Find proved $2n-3$ AND gates for an explicit multi-output function; a preprint of Braulov et al. gives $5n/2-O(\log n)$ for a different $n$-input, $n$-output family. Those bounds concern exact computation of specified total functions. Our input length is $2b$, and the output may be either of two $b$-bit words on a promise distribution.
+In a separate model, exact recovery with inverse-polynomial probability requires at least $1.1942b-O(\log b)$ binary AND gates at arbitrary depth, even with free XOR and negation. Boyar and Find proved $2n-3$ AND gates for an explicit multi-output function; a preprint of Braulov et al. gives $5n/2-O(\log n)$ for a different $n$-input, $n$-output family. Those bounds concern exact computation of specified total functions. Our input length is $2b$, and the output may be either of two $b$-bit words on a promise distribution.\footnote{\raggedright The three bounds in the abstract are formalized in Lean. Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/shared-summaries}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/shared-summaries}}.}
 
 \end{abstract}
 
