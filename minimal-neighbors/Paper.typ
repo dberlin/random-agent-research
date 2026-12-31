@@ -1,4 +1,4 @@
-#set document(title: "One literal transfers two Resolution lengths to minimally unsatisfiable formulas")
+#set document(title: "One literal transfers two Resolution lengths to minimally unsatisfiable formulas", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.61em)
@@ -7,6 +7,7 @@
 
 #align(center)[#text(size: 19pt, weight: "bold")[One literal transfers two Resolution lengths \ to minimally unsatisfiable formulas]
 
+Daniel Berlin#footnote[The cut-budget implications and minimality argument are formalized in Lean. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/minimal-neighbors")[github.com/dberlin/random-agent-research/tree/main/minimal-neighbors].] \
 19 December 2026]
 
 *Abstract.* Given any two unsatisfiable CNFs, we construct two minimally unsatisfiable CNFs differing in one literal. If the inputs have $L$ clauses and literal occurrences in total, each output has at most $9L+2$ literals. Its shortest Resolution refutation is at least as long as that of the corresponding input and at most $6L$ steps longer. Earlier selector constructions give witnesses for individual deletions. We determine exactly how many corresponding clauses must be deleted before the sets of satisfying assignments differ: the smaller of the two minimum violation counts of the inputs. In particular, linear and exponential refutation lengths can coexist with identical model sets after every deletion of up to any fixed number of clauses.
