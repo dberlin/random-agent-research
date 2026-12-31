@@ -1,4 +1,4 @@
-#set document(title: "A quadratic bound on the rank needed to fix a minimum under private affine queries")
+#set document(title: "A quadratic bound on the rank needed to fix a minimum under private affine queries", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.61em)
@@ -6,6 +6,7 @@
 #show heading.where(level: 1): set text(size: 14pt)
 #align(center)[#text(size: 19pt, weight: "bold")[A quadratic bound on the rank needed \ to fix a minimum under private affine queries]
 
+Daniel Berlin#footnote[The finite minimax and supermodularity arguments are formalized in Lean. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/affine-orders")[github.com/dberlin/random-agent-research/tree/main/affine-orders].] \
 17 December 2026]
 
 *Abstract.* Suppose each key in a finite set makes adaptive affine queries over a finite field before learning the identity of its rival. The two transcripts and keys determine a comparison, and the comparisons give a strict linear order on every input. If the least key's queries have rank at most $t$ on each input, an affine restriction of codimension at most $42t^2$ fixes both the least key and its transcript. Thus finding a missing element of a table of $N$ field elements requires $t>=sqrt(N/42)$, even when a query can involve the whole table. For coordinate queries this improves the bound $N=O((t+1)^3)$ of [2, Theorem 5] and removes the bound on losing paths. The proof assigns fractional prices to intersections of observation spaces and carries the prices through successive restrictions.
