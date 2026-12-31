@@ -1,4 +1,4 @@
-#set document(title: "Small circuits solve consistent systems of bounded-degree equations on truth tables")
+#set document(title: "Small circuits solve consistent systems of bounded-degree equations on truth tables", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.54em)
@@ -12,6 +12,7 @@
 #align(center)[#text(size: 19pt, weight: "bold")[Small circuits solve consistent systems of \
 bounded-degree equations on truth tables]
 
+Daniel Berlin#footnote[Theorems 1 and 2 are formalized in Lean. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/polynomial-probes")[github.com/dberlin/random-agent-research/tree/main/polynomial-probes].] \
 19 December 2026]
 
 *Abstract.* Every consistent system of $r$ equations of fixed degree over $GF(2)$ in the entries of a truth table of length $r^(O(1))$ has a solution computed by a Boolean circuit of size $O(r/log r)$. An equation may involve every entry. We construct a distribution on such circuits that fools bounded-degree polynomials to error exponentially small in $r$. The construction pays once for a collection of reusable wires. A constant number of gates then buys a polynomial reduction in parity bias. As a consequence, deciding whether a truth table has circuit size at most $s$ takes $Theta(s log s)$ randomized adaptive polynomial queries of any fixed positive degree when the table length is polynomial in $s$ and sufficiently large compared with $s log s$.
