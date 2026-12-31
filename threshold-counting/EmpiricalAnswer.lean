@@ -1,7 +1,7 @@
 module
 
 public import RationalInput
-public import ClockList
+public import ClockStep
 
 @[expose] public section
 
@@ -83,14 +83,14 @@ theorem run_spec (hm : 0 < m) (D : Fin m → Word A) (f : Word A → Bool)
 
 /-- Bind a single-comparison solver once, then read only its already charged
 answers. A lookup visits at most `m` rows and one column in the unique row type. -/
-def single [Unique K] (solve : Counted ((Fin m → Word A) × (Fin m → K → Bool))) : Counted ℚ := do
-  let out ← solve
-  run fun j => do
-    tick (m + 1)
-    pure (out.2 j default)
+def single [Unique K] (solve : SizedRun m ((Fin m → Word A) × (Fin m → K → Bool))) : Counted ℚ :=
+  solve.readout fun n out =>
+    run fun j => do
+      tick (n + 1)
+      pure (out.2 j default)
 
 theorem single_spec [Unique K] (hm : 0 < m) (D : Fin m → Word A) (f : Word A → Bool)
-    (solve : Counted ((Fin m → Word A) × (Fin m → K → Bool)))
+    (solve : SizedRun m ((Fin m → Word A) × (Fin m → K → Bool)))
     (hv : ∀ j, solve.val.2 j default = f (D j)) {p ε : ℚ} (he : |eventFrequency D f - p| ≤ ε) :
     (single solve).val = eventFrequency D f ∧ (single solve).val ∈ Set.Icc (0 : ℚ) 1 ∧
     |(single solve).val - p| ≤ ε ∧ (single solve).cost ≤ solve.cost + runB m (m + 1) := by
@@ -99,6 +99,7 @@ theorem single_spec [Unique K] (hm : 0 < m) (D : Fin m → Word A) (f : Word A �
     pure (solve.val.2 j default)
   obtain ⟨h, hi, ha, hb⟩ := run_spec hm D f read hv (c := m + 1)
     (fun _ => by simp [read]) he
+  rw [single, SizedRun.readout_eq]
   exact ⟨h, hi, ha, Nat.add_le_add_left hb _⟩
 
 #print axioms run_val

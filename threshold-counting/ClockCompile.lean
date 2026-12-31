@@ -97,11 +97,17 @@ lemma cslot_cost (p : Box b) {τ : ℕ} (hb : ∀ i, b i ≤ τ) (l : List K) (t
       simp only [cslot, bind_cost, tick_cost, h, ite_true, ite_false, pure_cost,
         List.length_cons] <;> rw [Nat.succ_mul] <;> omega
 
+/-- The k digit visits and the terminal frequency each look up a block.
+Read the scale row (at most 3k+1 cells), and allow the same price for each
+digit's width lookup. A dyadic start and half are binary strings with one
+set bit (or zero); each needs at most s+2 bit writes. -/
+abbrev phaseReads (k s : ℕ) := k + (k + 1) * (k + (3*k + 1)) + 2 * (s + 2)
+
 /-- One evaluation of a compiled local phase. -/
 def cphaseEval (order : List K) (precision : ℕ) (p : Box b) (t : ℕ) (cv : Counted ℤ) (i : K) :
     Counted (ℚ × ℚ) := do
   let s ← cslot p order t i
-  tick (b i + 1)
+  tick (phaseReads order.length (b i))
   let fq ← cfreq (p i) s
   let v ← cv
   let y ← cmul fq v
@@ -114,7 +120,7 @@ lemma cphaseEval_val (order : List K) (precision : ℕ) (p : Box b) (t : ℕ) (c
 
 abbrev phaseX (S vb : ℕ) : ℕ := freqS S + vb
 abbrev phaseEvalB (kk S ev vb p : ℕ) : ℕ :=
-  kk * (S + 2 + (4 * S + 5)^2) + (S + 1) + 6 * (4 * freqS S + 5)^2 + ev +
+  kk * (S + 2 + (4 * S + 5)^2) + phaseReads kk S + 6 * (4 * freqS S + 5)^2 + ev +
     (4 * phaseX S vb + 5)^2 + turnB p (phaseX S vb)
 abbrev phaseR (S vb p : ℕ) : ℕ := 4 * (turnS p (phaseX S vb) + 1)
 
@@ -137,7 +143,7 @@ lemma cphaseEval_spec (order : List K) (precision : ℕ) (p : Box b) {S : ℕ}
   have h3 := hb i
   simp only [cphaseEval, bind_cost, tick_cost, cmul_cost, bind_val, cmul_val, cslot_val,
     cfreq_val] at fc c2 ⊢
-  exact ⟨by unfold phaseEvalB; omega, c4⟩
+  exact ⟨by unfold phaseEvalB phaseReads; omega, c4⟩
 
 end slot
 

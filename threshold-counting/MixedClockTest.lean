@@ -110,11 +110,11 @@ def cchi (a : Finset I) (y : Bits I) : Counted ℤ :=
   ⟨chi a y, io.items.length * (io.items.length + 1)⟩
 
 /-- Instrumented child: per term two pinned words and two unions (`4 n (n+1) + 2` cell
-operations), per rotation the two characters, the intersection and difference of masks, and two
+operations), per rotation a visit, an indexed fetch, a write, the two characters, the intersection and difference of masks, and two
 arithmetic operations. -/
 def cchild (t : MT R0 I M) (S : Finset I) (p q : Bits I) : Counted (MT R0 I M) :=
   ⟨tchild t S p q,
-    t.terms.length * (4 * io.items.length * (io.items.length + 1) + 2) +
+    mo.items.length * (mo.items.length + 2) + t.terms.length * (4 * io.items.length * (io.items.length + 1) + 2) +
     (mo.items.map fun a =>
       (cchi io ((t.rots a).mask ∩ S) p).cost + (cchi io ((t.rots a).mask ∩ S) q).cost +
       2 * io.items.length * (io.items.length + 1) +
@@ -127,6 +127,7 @@ def cangle (reval : R0 → J → Bits I → Counted ℚ) (t : MT R0 I M) (y : Bi
       tick (io.items.length * (io.items.length + 1))
       let v ← csum (fun j => reval t.root j (pin τ.2.1 τ.2.2 y)) jo.items
       cmul (sg τ.1) v) t.terms
+  tick (mo.items.length * mo.items.length)
   let r ← csum (fun a => do
       let c ← cchi io (t.rots a).mask y
       let h ← cdiv (t.rots a).u 2
@@ -183,7 +184,7 @@ lemma MBd.child {t : MT R0 I M} {len e : ℕ} (h : MBd t len e) (S : Finset I) (
 
 abbrev chiB (n : ℕ) : ℕ := n * (n + 1)
 abbrev tchildB (n nm len e : ℕ) : ℕ :=
-  len * (4 * n * (n + 1) + 2) + nm * (4 * chiB n + 2 * opB (e + 1))
+  nm * (nm + 2) + len * (4 * n * (n + 1) + 2) + nm * (4 * chiB n + 2 * opB (e + 1))
 
 omit [Fintype I] [Fintype M] in
 lemma cchild_val (t : MT R0 I M) (S : Finset I) (p q : Bits I) :
@@ -215,7 +216,7 @@ abbrev tangV (nj e0 : ℕ) : ℕ := (e0 + 1) * nj
 abbrev tangS (nj nm len e e0 : ℕ) : ℕ := (tangV nj e0 + 1) * len + (e + 2) * nm + 1
 abbrev tangB (n nj nm len e c0 e0 : ℕ) : ℕ :=
   sumB len (chiB n + sumB nj c0 e0 + opB (tangV nj e0)) (tangV nj e0) +
-    sumB nm (chiB n + 2 * opB (e + 1)) (e + 1) + opB (tangS nj nm len e e0)
+    nm * nm + sumB nm (chiB n + 2 * opB (e + 1)) (e + 1) + opB (tangS nj nm len e e0)
 
 section angle
 variable {reval : R0 → J → Bits I → Counted ℚ} {c0 e0 : ℕ}
@@ -233,7 +234,7 @@ lemma cangle_spec (hc : ∀ r j y, (reval r j y).cost ≤ c0) (hf : ∀ r j y, F
     Fits (cangle io jo mo reval t y).val (tangS jo.items.length mo.items.length len e e0) := by
   set n := io.items.length with hn
   set nj := jo.items.length
-  set nm := mo.items.length
+  set nm := mo.items.length with hnm
   have inner := fun (τ : Bool × Finset I × Bits I) =>
     csum_fits' (fun j => reval t.root j (pin τ.2.1 τ.2.2 y)) jo.items (L := nj) le_rfl
       (fun j _ => hf _ _ _)
@@ -275,7 +276,7 @@ lemma cangle_spec (hc : ∀ r j y, (reval r j y).cost ≤ c0) (hf : ∀ r j y, F
     (rfits'.mono (by have e2 : (e + 1 + 1) * nm = (e+2)*nm := by ring
                      unfold tangS; omega : (e + 1 + 1) * nm ≤ tangS nj nm len e e0))
   constructor
-  · simp only [cangle, bind_cost, cadd_cost, tangB, ← hn]
+  · simp only [cangle, bind_cost, tick_cost, cadd_cost, tangB, ← hn, ← hnm]
     have := Nat.add_le_add (Nat.add_le_add scost rcost') ac
     simp only [tf, rf] at this
     omega

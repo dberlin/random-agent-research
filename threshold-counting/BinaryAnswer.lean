@@ -18,8 +18,8 @@ def length (io : Order I) (ko : Order K) (js : ∀ i, Order (J i))
   monoInputSize io ko js f a ε + inputSize ko js f
 
 omit [Fintype K] [Fintype I] [DecidableEq I] [∀ i, Fintype (J i)] in
-lemma size_eq : monoInputSize io ko js (run c ko js f).val a ε = monoInputSize io ko js f a ε := by
-  simp only [monoInputSize, run_val, normalize, List.length_map]
+lemma size_le : monoInputSize io ko js (run c ko js f).val a ε ≤ monoInputSize io ko js f a ε :=
+  input_le c io ko js _ f a ε (run_val c ko js f)
 
 omit [Fintype K] [∀ i, Fintype (J i)] in
 lemma degree (hd : ∀ i j, ((f i j).support c).card ≤ d) (i : K) (j : J i) :
@@ -50,7 +50,7 @@ theorem estimate_spec (he : 0 < ε) (hr : ε ≤ 1) :
   · exact (run_cost c ko js f).trans (Nat.add_le_add_left
       (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by unfold N length; omega) _)) _)
   · refine hc.trans (Nat.pow_le_pow_left ?_ _)
-    rw [size_eq]
+    have := size_le (ε := ε) c io ko js f a
     unfold N length
     omega
 

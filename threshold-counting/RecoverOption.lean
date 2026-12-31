@@ -28,7 +28,7 @@ noncomputable def csolveOption (A : Matrix (Fin n) (Fin n) ℚ) (f : Fin n → �
     pure (some x)
   else pure none
 
-private theorem rowTest_iff (A : Matrix (Fin n) (Fin n) ℚ) :
+theorem rowTest_iff (A : Matrix (Fin n) (Fin n) ℚ) :
     (crowIndependent A).val = true ↔ A.det ≠ 0 := by
   rw [crowIndependent_val, linearIndependent_row_iff_isUnit, isUnit_iff_isUnit_det,
     isUnit_iff_ne_zero]
@@ -152,6 +152,11 @@ theorem csolveOption_polynomial (hA : ∀ i j, Fits (A i j) B) (hf : ∀ i, Fits
   have hp := candidate_poly (n := n) (B := B) (T := B + n + n + 2) (by omega) (by omega) (by omega)
   exact fun i => ((csolveOption_fits hA hf hy i).mono hp.2).bits
 
+theorem rejectCost_square_poly {T : ℕ} (h : B + n + n + 2 ≤ T) : rejectCost B n n ≤ T ^ 155 :=
+  (Nat.le_add_right _ _).trans (optionSolveCost_poly h)
+
+#print axioms rowTest_iff
+#print axioms rejectCost_square_poly
 #print axioms csolveOption_of_det_ne
 #print axioms csolveOption_none_iff
 #print axioms csolveOption_some_iff

@@ -9,8 +9,8 @@ public import RecoverFit
 /-!
 # The instrumented pool extraction (`predictorBasis`, `extractPredictors`, `poolList`)
 
-Index sets are stored as duplicate-free lists. A Gram determinant is computed from a stored
-table by expansion. The extraction loop runs at most `2u+1` rounds and stops at the first
+Index sets are stored as duplicate-free lists. Test the stored Gram table by charged
+row elimination. The extraction loop runs at most `2u+1` rounds and stops at the first
 empty round, so at most `m+1` rounds are performed even when `u` is large in binary.
 -/
 
@@ -20,99 +20,121 @@ open Counted Finset Matrix ThresholdCounting.ImplicitRecovery
 
 variable {m t : ℕ}
 
-/-! ### Gram determinants of listed rows -/
+/-! ### Independence of listed rows -/
 
-/-- The stored Gram table of the rows listed by `L`. -/
+/-- The stored Gram table of the rows listed by `L`. Each summand pays
+for constructing and visiting one column index, as well as both pairs of reads. -/
 def cgramTable (M : Matrix (Fin m) (Fin t) ℚ) (L : List (Fin m)) :
     Counted (Fin L.length → Fin L.length → ℚ) :=
   cmat fun k l => csum (fun c : Fin t => do
-    tick (2 * L.length + 2 * (m * t))
+    tick (2 * L.length + 2 * (m * t) + indexStep t)
     cmul (M (L.get k) c) (M (L.get l) c)) (List.finRange t)
 
-/-- The Gram determinant of the rows listed by `L`. -/
-def cgramDet (M : Matrix (Fin m) (Fin t) ℚ) (L : List (Fin m)) : Counted ℚ := do
+/-- Test the stored Gram table by elimination, including the branch on the result. -/
+noncomputable def cgramIndependent (M : Matrix (Fin m) (Fin t) ℚ) (L : List (Fin m)) : Counted Bool := do
   let G ← cgramTable M L
-  cdet (L.length * L.length) L.length G
+  let ok ← crowIndependent G
+  tick 1
+  pure ok
 
 /-- The listed rows, reindexed. -/
 def listEquiv (L : List (Fin m)) (hL : L.Nodup) : Fin L.length ≃ {y // y ∈ L.toFinset} :=
   (List.Nodup.getEquiv L hL).trans (Equiv.subtypeEquivRight fun _ => List.mem_toFinset.symm)
 
-lemma cgramDet_val (M : Matrix (Fin m) (Fin t) ℚ) (L : List (Fin m)) (hL : L.Nodup) :
-    (cgramDet M L).val = predictorGram M L.toFinset := by
-  rw [predictorGram, ← det_submatrix_equiv_self (listEquiv L hL)]
-  simp only [cgramDet, bind_val]
-  refine (cdet_val _ _ _).trans ?_
-  congr 1
-  ext k l
-  simp only [cgramTable, cmat_val, csum_val, bind_val, cmul_val, list_sum_finRange, submatrix_apply,
-    Matrix.mul_apply, transpose_apply, id]
-  rfl
+lemma cgramIndependent_val (M : Matrix (Fin m) (Fin t) ℚ) (L : List (Fin m)) (hL : L.Nodup) :
+    (cgramIndependent M L).val = true ↔ predictorGram M L.toFinset ≠ 0 := by
+  let G : Matrix (Fin L.length) (Fin L.length) ℚ := (cgramTable M L).val
+  have heq : G.det = predictorGram M L.toFinset := by
+    rw [predictorGram, ← det_submatrix_equiv_self (listEquiv L hL)]
+    congr 1
+    ext k l
+    simp only [G, cgramTable, cmat_val, csum_val, bind_val, cmul_val, list_sum_finRange,
+      submatrix_apply, Matrix.mul_apply, transpose_apply, id]
+    rfl
+  rw [← heq]
+  exact rowTest_iff G
 
 lemma gramList_fits {M : Matrix (Fin m) (Fin t) ℚ} {e : ℕ} (hM : ∀ i k, Fits (M i k) e)
     (L : List (Fin m)) (k l : Fin L.length) :
     Fits ((cgramTable M L).val k l) (gramBits t e) := by
   simp only [cgramTable, cmat_val]
   have := csum_fits (fun c : Fin t => do
-      tick (2 * L.length + 2 * (m * t))
+      tick (2 * L.length + 2 * (m * t) + indexStep t)
       cmul (M (L.get k) c) (M (L.get l) c)) (List.finRange t) (s := 2 * e)
     (fun c _ => by simpa [two_mul] using (hM _ c).mul (hM _ c))
   simpa [gramBits] using this
 
-lemma cgramDet_fits {M : Matrix (Fin m) (Fin t) ℚ} {e : ℕ} (hM : ∀ i k, Fits (M i k) e)
-    (L : List (Fin m)) : Fits (cgramDet M L).val (detBits L.length (gramBits t e)) := by
-  simp only [cgramDet, bind_val]
-  exact cdet_fits _ _ _ (gramList_fits hM L)
+/-- Charge for the Gram table, the full independence scan and the branch. -/
+abbrev gramTestB (m t e : ℕ) : ℕ :=
+  (t + 1) * ((t + 1) * (sumB t (2 * (t + 1) + 2 * (m * t) + indexStep t + (4 * e + 5) ^ 2) (2 * e) + 1) + 1) +
+  (rejectCost (gramBits t e) (t + 1) (t + 1) + 1)
 
-/-- Explicit bound for one Gram determinant of at most `t+1` rows. -/
-abbrev gramDetB (m t e G : ℕ) : ℕ :=
-  (t + 1) * ((t + 1) * (sumB t (2 * (t + 1) + 2 * (m * t) + (4 * G + 5) ^ 2) (2 * e) + 1) + 1) +
-  (t + 2) ^ (t + 2) * ((t + 1) * (t + 1) + 3 * detOver (t + 1) (gramBits t e))
-
-lemma cgramDet_cost {M : Matrix (Fin m) (Fin t) ℚ} {e G : ℕ} (hM : ∀ i k, Fits (M i k) e)
-    (heG : e ≤ G) (L : List (Fin m)) (hn : L.length ≤ t + 1) :
-    (cgramDet M L).cost ≤ gramDetB m t e G := by
-  have h1 : (cgramTable M L).cost ≤ L.length * (L.length * (sumB t (2 * (t + 1) + 2 * (m * t) + (4 * G + 5) ^ 2) (2 * e) + 1) + 1) := cmat_cost _
-    (c := sumB t (2 * (t + 1) + 2 * (m * t) + (4 * G + 5) ^ 2) (2 * e)) (fun k l => by
+lemma cgramIndependent_cost {M : Matrix (Fin m) (Fin t) ℚ} {e : ℕ} (hM : ∀ i k, Fits (M i k) e)
+    (L : List (Fin m)) (hn : L.length ≤ t + 1) :
+    (cgramIndependent M L).cost ≤ gramTestB m t e := by
+  have h1 : (cgramTable M L).cost ≤ L.length * (L.length * (sumB t (2 * (t + 1) + 2 * (m * t) + indexStep t + (4 * e + 5) ^ 2) (2 * e) + 1) + 1) := cmat_cost _
+    (c := sumB t (2 * (t + 1) + 2 * (m * t) + indexStep t + (4 * e + 5) ^ 2) (2 * e)) (fun k l => by
       have := csum_cost (fun c : Fin t => do
-          tick (2 * L.length + 2 * (m * t))
+          tick (2 * L.length + 2 * (m * t) + indexStep t)
           cmul (M (L.get k) c) (M (L.get l) c)) (List.finRange t)
-        (c := 2 * (t + 1) + 2 * (m * t) + (4 * G + 5) ^ 2) (s := 2 * e)
+        (c := 2 * (t + 1) + 2 * (m * t) + indexStep t + (4 * e + 5) ^ 2) (s := 2 * e)
         (fun c _ => by
           simp only [bind_cost, tick_cost, cmul_cost]
-          have := opCost_le' (hM (L.get k) c) (hM (L.get l) c) heG heG
+          have := opCost_le' (hM (L.get k) c) (hM (L.get l) c) le_rfl le_rfl
           omega)
         (fun c _ => by simpa [two_mul] using (hM _ c).mul (hM _ c))
       simpa using this)
-  have h2 := cdet_cost (L.length * L.length) (n0 := t + 1) L.length (cgramTable M L).val
-    (gramList_fits hM L) hn
-  have h3 : (L.length + 1) ^ (L.length + 1) ≤ (t + 2) ^ (t + 2) :=
-    (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) (by omega))
-  have h4 : L.length * L.length ≤ (t + 1) * (t + 1) := Nat.mul_le_mul hn hn
-  simp only [cgramDet, bind_cost, gramDetB]
-  have h5 : L.length * (L.length * (sumB t (2 * (t + 1) + 2 * (m * t) + (4 * G + 5) ^ 2) (2 * e) + 1) + 1)
-      ≤ (t + 1) * ((t + 1) * (sumB t (2 * (t + 1) + 2 * (m * t) + (4 * G + 5) ^ 2) (2 * e) + 1) + 1) := by
-    gcongr
-  have h6 : (L.length + 1) ^ (L.length + 1) * (L.length * L.length + 3 * detOver (t + 1) (gramBits t e))
-      ≤ (t + 2) ^ (t + 2) * ((t + 1) * (t + 1) + 3 * detOver (t + 1) (gramBits t e)) := by
-    gcongr
-  omega
+  have h2 := (crowIndependent_cost (cgramTable M L).val (gramList_fits hM L)).trans
+    (rejectCost_mono le_rfl hn hn)
+  simp only [cgramIndependent, bind_cost, tick_cost, pure_cost, Nat.add_zero, gramTestB]
+  refine Nat.add_le_add (h1.trans ?_) (Nat.add_le_add_right h2 1)
+  gcongr
+
+/-- Even a failed extension costs only polynomially many bits, without the search multiplier. -/
+theorem cgramIndependent_polynomial {M : Matrix (Fin m) (Fin t) ℚ} {e : ℕ}
+    (hM : ∀ i k, Fits (M i k) e) (L : List (Fin m)) (hn : L.length ≤ t + 1) :
+    (cgramIndependent M L).cost ≤ (gramBits t e + (t+1) + (t+1) + 2 + m + e)^160 := by
+  set T := gramBits t e + (t+1) + (t+1) + 2 + m + e
+  have ht : 2 ≤ T := by omega
+  have : Fact (2 ≤ T) := ⟨ht⟩
+  have : Fact (1 ≤ 1) := ⟨le_rfl⟩
+  have : Pw T 1 m 1 0 := ⟨by simpa using (show m ≤ T by omega)⟩
+  have : Pw T 1 e 1 0 := ⟨by simpa using (show e ≤ T by omega)⟩
+  have : Pw T 1 t 1 0 := ⟨by simpa using (show t ≤ T by omega)⟩
+  have : Pw T 1 (rejectCost (gramBits t e) (t+1) (t+1)) 155 0 := ⟨by
+    rw [one_pow, mul_one]
+    exact rejectCost_square_poly (by omega)⟩
+  refine (cgramIndependent_cost hM L hn).trans ?_
+  have : Pw T 1 (indexStep t) 11 0 := ⟨by
+    rw [one_pow, mul_one]
+    unfold indexStep
+    exact Pw.bound1 T _ ht (by decide)⟩
+  unfold gramTestB
+  exact Pw.bound1 T _ ht (by decide)
+
+#print axioms cgramIndependent_val
+#print axioms cgramIndependent_polynomial
 
 /-! ### The basis scan -/
 
-/-- Membership in a stored list, one cell per comparison. -/
-def cmem (i : Fin m) (L : List (Fin m)) : Counted Bool := ⟨decide (i ∈ L), L.length + 1⟩
+/-- Each comparison reads a stored index. Reserve a visit to the input and
+space for its possible insertion in the output, even for a failed test. -/
+abbrev memberB (m k : ℕ) := k * (1 + (4 * m + 5)^2) + 2
+
+lemma memberB_mono (m : ℕ) {a b : ℕ} (h : a ≤ b) : memberB m a ≤ memberB m b :=
+  Nat.add_le_add (Nat.mul_le_mul_right _ h) le_rfl
+
+def cmem (i : Fin m) (L : List (Fin m)) : Counted Bool := ⟨decide (i ∈ L), memberB m L.length⟩
 
 /-- The counted `predictorBasis`, returning a duplicate-free list. -/
-def cbasis (M : Matrix (Fin m) (Fin t) ℚ) : List (Fin m) → Counted (List (Fin m))
+noncomputable def cbasis (M : Matrix (Fin m) (Fin t) ℚ) : List (Fin m) → Counted (List (Fin m))
   | [] => pure []
   | i :: is => do
     let L ← cbasis M is
     let b ← cmem i L
     let L' := if b then L else i :: L
-    let g ← cgramDet M L'
-    let z ← cisZero g
-    pure (if z then L else L')
+    let ok ← cgramIndependent M L'
+    pure (if ok then L' else L)
 
 theorem cbasis_spec (M : Matrix (Fin m) (Fin t) ℚ) :
     ∀ is : List (Fin m), (cbasis M is).val.Nodup ∧ (cbasis M is).val.toFinset = predictorBasis M is
@@ -129,19 +151,13 @@ theorem cbasis_spec (M : Matrix (Fin m) (Fin t) ℚ) :
         rw [← heq, Finset.insert_eq_of_mem (List.mem_toFinset.mpr hi)]
       · simp only [hi, decide_false, Bool.false_eq_true, ite_false]
         exact ⟨List.nodup_cons.mpr ⟨hi, hnd⟩, by rw [List.toFinset_cons, heq]⟩
-    have key : (cisZero (cgramDet M (if decide (i ∈ (cbasis M is).val) = true then (cbasis M is).val
-        else i :: (cbasis M is).val)).val).val =
-        decide (predictorGram M (insert i (predictorBasis M is)) = 0) := by
-      rw [cisZero_val, cgramDet_val M _ hL'.1, hL'.2]
+    have key := cgramIndependent_val M _ hL'.1
+    rw [hL'.2] at key
     rw [cbasis, predictorBasis]
-    simp only [bind_val, pure_val, cmem]
-    simp only [key]
-    by_cases hz : predictorGram M (insert i (predictorBasis M is)) = 0
-    · simp only [hz, decide_true, ite_true, ne_eq, not_true_eq_false, ite_false]
-      exact ⟨hnd, heq⟩
-    · simp only [hz, decide_false, Bool.false_eq_true, ite_false, ne_eq, not_false_eq_true,
-        ite_true]
-      exact hL'
+    simp only [bind_val, pure_val, cmem, key]
+    split
+    · exact hL'
+    · exact ⟨hnd, heq⟩
 
 lemma cbasis_val (M : Matrix (Fin m) (Fin t) ℚ) (is : List (Fin m)) :
     (cbasis M is).val.toFinset = predictorBasis M is := (cbasis_spec M is).2
@@ -169,26 +185,22 @@ lemma cbasis_sub (M : Matrix (Fin m) (Fin t) ℚ) (is : List (Fin m)) :
   exact this (List.mem_toFinset.mpr hi)
 
 /-- Explicit bound for one step of the basis scan. -/
-abbrev basisStepB (m t e G : ℕ) : ℕ := t + 1 + gramDetB m t e G + (4 * G + 5) ^ 2
+abbrev basisStepB (m t e : ℕ) : ℕ := memberB m t + gramTestB m t e
 
-theorem cbasis_cost (M : Matrix (Fin m) (Fin t) ℚ) {e G : ℕ} (hM : ∀ i k, Fits (M i k) e)
-    (heG : e ≤ G) (hG : detBits (t + 1) (gramBits t e) ≤ G) :
-    ∀ is : List (Fin m), (cbasis M is).cost ≤ is.length * basisStepB m t e G
+theorem cbasis_cost (M : Matrix (Fin m) (Fin t) ℚ) {e : ℕ} (hM : ∀ i k, Fits (M i k) e) :
+    ∀ is : List (Fin m), (cbasis M is).cost ≤ is.length * basisStepB m t e
   | [] => by simp [cbasis]
   | i :: is => by
-    have ih := cbasis_cost M hM heG hG is
+    have ih := cbasis_cost M hM is
     have hlen := cbasis_length M is
     set L := (cbasis M is).val
     have hL' : (if decide (i ∈ L) = true then L else i :: L).length ≤ t + 1 := by
       split
       · omega
       · simp only [List.length_cons]; omega
-    have hg := cgramDet_cost hM heG _ hL'
-    have hgf := cgramDet_fits hM (if decide (i ∈ L) = true then L else i :: L)
-    have hz : opCost (cgramDet M (if decide (i ∈ L) = true then L else i :: L)).val 0 ≤
-        (4 * G + 5) ^ 2 :=
-      opCost_le' hgf Fits.zero ((detBits_mono hL' le_rfl).trans hG) (Nat.zero_le _)
-    simp only [cbasis, bind_cost, cisZero_cost, pure_cost, cmem, List.length_cons, basisStepB]
+    have hm := memberB_mono m hlen
+    have hg := cgramIndependent_cost hM _ hL'
+    simp only [cbasis, bind_cost, pure_cost, cmem, List.length_cons, basisStepB]
     rw [← show L = (cbasis M is).val from rfl] at *
     simp only [basisStepB] at ih
     nlinarith
@@ -197,10 +209,10 @@ theorem cbasis_cost (M : Matrix (Fin m) (Fin t) ℚ) {e G : ℕ} (hM : ∀ i k, 
 
 /-- Remove the listed indices, one membership test per item. -/
 def cfilterOut (is L : List (Fin m)) : Counted (List (Fin m)) :=
-  ⟨is.filter fun i => decide (i ∉ L), is.length * (L.length + 1)⟩
+  ⟨is.filter fun i => decide (i ∉ L), is.length * memberB m L.length⟩
 
 /-- The counted `extractPredictors`. Each round decrements the binary round counter. -/
-def cextract (M : Matrix (Fin m) (Fin t) ℚ) : ℕ → List (Fin m) → Counted (List (Fin m))
+noncomputable def cextract (M : Matrix (Fin m) (Fin t) ℚ) : ℕ → List (Fin m) → Counted (List (Fin m))
   | 0, _ => pure []
   | n + 1, is => do
     let _ ← cnat (· - ·) (n + 1) 1
@@ -209,7 +221,7 @@ def cextract (M : Matrix (Fin m) (Fin t) ℚ) : ℕ → List (Fin m) → Counted
     if L = [] then pure [] else do
       let rest ← cfilterOut is L
       let P ← cextract M n rest
-      tick L.length
+      tick (2 * L.length)
       pure (L ++ P)
 
 theorem cextract_spec (M : Matrix (Fin m) (Fin t) ℚ) :
@@ -256,22 +268,21 @@ lemma cextract_length_le (M : Matrix (Fin m) (Fin t) ℚ) (n : ℕ) (is : List (
   simpa using this
 
 /-- Explicit bound for one extraction round on at most `m` listed indices. -/
-abbrev roundB (m t e G : ℕ) : ℕ := (4 * G + 5) ^ 2 + m * basisStepB m t e G + 1 + m * (t + 1) + t
+abbrev roundB (m t e G : ℕ) : ℕ := (4 * G + 5) ^ 2 + m * basisStepB m t e + 1 + m * memberB m t + 2 * t
 
-theorem cextract_cost (M : Matrix (Fin m) (Fin t) ℚ) {e G : ℕ} (hM : ∀ i k, Fits (M i k) e)
-    (heG : e ≤ G) (hG : detBits (t + 1) (gramBits t e) ≤ G) :
+theorem cextract_cost (M : Matrix (Fin m) (Fin t) ℚ) {e G : ℕ} (hM : ∀ i k, Fits (M i k) e) :
     ∀ (n : ℕ) (is : List (Fin m)), is.length ≤ m → n ≤ 2 ^ G →
       (cextract M n is).cost ≤ (is.length + 1) * roundB m t e G
   | 0, is, _, _ => by simp [cextract]
   | n + 1, is, hlen, hn => by
-    have hb := cbasis_cost M hM heG hG is
+    have hb := cbasis_cost M hM is
     have hbl := cbasis_length M is
     have hop : opCost ((n + 1 : ℕ) : ℚ) ((1 : ℕ) : ℚ) ≤ (4 * G + 5) ^ 2 :=
       opCost_nat_le hn (Nat.one_le_two_pow)
     simp only [cextract, bind_cost, cnat_cost, tick_cost]
-    have hb' : (cbasis M is).cost ≤ m * basisStepB m t e G :=
+    have hb' : (cbasis M is).cost ≤ m * basisStepB m t e :=
       hb.trans (Nat.mul_le_mul_right _ hlen)
-    have hR : (4 * G + 5) ^ 2 + m * basisStepB m t e G + 1 + m * (t + 1) + t = roundB m t e G := rfl
+    have hR : (4 * G + 5) ^ 2 + m * basisStepB m t e + 1 + m * memberB m t + 2 * t = roundB m t e G := rfl
     have hdist : (is.length + 1) * roundB m t e G = is.length * roundB m t e G + roundB m t e G := by
       ring
     by_cases hL : (cbasis M is).val = []
@@ -287,8 +298,9 @@ theorem cextract_cost (M : Matrix (Fin m) (Fin t) ℚ) {e G : ℕ} (hM : ∀ i k
           exact (List.length_filter_lt_length_iff_exists (p := fun i => decide (i ∉ L))
             (l := is)).mpr ⟨a, hai, by simp [ha]⟩
         omega
-      have ih := cextract_cost M hM heG hG n rest (by omega) (by omega)
-      have hfo : is.length * (L.length + 1) ≤ m * (t + 1) := Nat.mul_le_mul hlen (by omega)
+      have ih := cextract_cost (G := G) M hM n rest (by omega) (by omega)
+      have hfo : is.length * memberB m L.length ≤ m * memberB m t :=
+        Nat.mul_le_mul hlen (memberB_mono m hbl)
       have hih : (rest.length + 1) * roundB m t e G ≤ is.length * roundB m t e G :=
         Nat.mul_le_mul_right _ (by omega)
       omega
@@ -297,12 +309,13 @@ theorem cextract_cost (M : Matrix (Fin m) (Fin t) ℚ) {e G : ℕ} (hM : ∀ i k
 
 /-- Keep the listed indices, one membership test per item. -/
 def cfilterIn (is P : List (Fin m)) : Counted (List (Fin m)) :=
-  ⟨is.filter fun i => decide (i ∈ P), is.length * (P.length + 1)⟩
+  ⟨is.filter fun i => decide (i ∈ P), is.length * memberB m P.length⟩
 
 /-- The counted `poolList A u`: the extraction with `2u+1` rounds, then the indices in order. -/
-def cpoolList (A : Matrix (Fin m) (Fin t) ℚ) (u : ℕ) : Counted (List (Fin m)) := do
+noncomputable def cpoolList (A : Matrix (Fin m) (Fin t) ℚ) (u : ℕ) : Counted (List (Fin m)) := do
   let u2 ← cnat (· * ·) 2 u
   let n ← cnat (· + ·) u2 1
+  tick (2 * (m * indexStep m))
   let P ← cextract A n (List.finRange m)
   cfilterIn (List.finRange m) P
 
@@ -315,10 +328,11 @@ theorem cpoolList_val (A : Matrix (Fin m) (Fin t) ℚ) (u : ℕ) :
   simp only [← h, List.mem_toFinset]
 
 /-- Explicit bound for the pool. -/
-abbrev poolB (m t e G : ℕ) : ℕ := 2 * (4 * G + 5) ^ 2 + (m + 1) * roundB m t e G + m * (m + 1)
+abbrev poolB (m t e G : ℕ) : ℕ := 2 * (4 * G + 5) ^ 2 + 2 * (m * indexStep m) +
+  (m + 1) * roundB m t e G + m * memberB m m
 
 theorem cpoolList_cost (A : Matrix (Fin m) (Fin t) ℚ) (u : ℕ) {e G : ℕ}
-    (hM : ∀ i k, Fits (A i k) e) (heG : e ≤ G) (hG : detBits (t + 1) (gramBits t e) ≤ G)
+    (hM : ∀ i k, Fits (A i k) e)
     (hu : scalarBits u + 1 ≤ G) :
     (cpoolList A u).cost ≤ poolB m t e G := by
   have hub : u + 1 ≤ 2 ^ scalarBits (u : ℚ) := by
@@ -333,12 +347,12 @@ theorem cpoolList_cost (A : Matrix (Fin m) (Fin t) ℚ) (u : ℕ) {e G : ℕ}
                       simpa using this) (by omega)
   have h2 : opCost ((2 * u : ℕ) : ℚ) ((1 : ℕ) : ℚ) ≤ (4 * G + 5) ^ 2 :=
     opCost_nat_le (by omega) Nat.one_le_two_pow
-  have h3 := cextract_cost A hM heG hG (2 * u + 1) (List.finRange m) (by simp) h2u
+  have h3 := cextract_cost A hM (2 * u + 1) (List.finRange m) (by simp) h2u
   have h4 := cextract_length_le A (2 * u + 1) (List.finRange m)
-  simp only [cpoolList, bind_cost, cnat_cost, cnat_val, cfilterIn, List.length_finRange, poolB]
+  simp only [cpoolList, bind_cost, cnat_cost, cnat_val, tick_cost, cfilterIn, List.length_finRange, poolB]
   simp only [List.length_finRange] at h3
-  have h5 : m * ((cextract A (2 * u + 1) (List.finRange m)).val.length + 1) ≤ m * (m + 1) :=
-    Nat.mul_le_mul_left _ (by omega)
+  have h5 : m * memberB m (cextract A (2 * u + 1) (List.finRange m)).val.length ≤ m * memberB m m :=
+    Nat.mul_le_mul_left _ (memberB_mono m (by omega))
   omega
 
 lemma poolList_length_le (A : Matrix (Fin m) (Fin t) ℚ) (u : ℕ) : (poolList A u).length ≤ m := by

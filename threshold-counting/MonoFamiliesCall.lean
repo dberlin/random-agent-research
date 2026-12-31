@@ -162,12 +162,12 @@ lemma lawAt_valid (hr : τ ≤ 1) :
 /-- Conditional call, including the frequency table consumed in the score. -/
 def ccall : Counted ((K → Bool) → ℚ) := do
   let μ ← cpin io s x
-  let r ← (monoG c io ko js f hd a τ).ctables μ (fun _ => boolRoster) io ko js hτ
-  cread ko po r.2
+  ((monoG c io ko js f hd a τ).ctables μ (fun _ => boolRoster) io ko js hτ).readout fun _ r => do
+    cread ko po r.2
 
 lemma ccall_val : (ccall c io ko js po f hd a hτ s x).val = lawAt c io ko js f hd a hτ s x := by
   unfold lawAt
-  simp only [ccall, bind_val, cpin_val]
+  simp only [ccall, SizedRun.readout_eq, bind_val, cpin_val]
   refine cread_val ko po _ (solve (Families.pin fairLaw s x) (fun _ => boolRoster) io ko js hτ
     (encodeMonomials c f hd) a).1 (comparisons (Monomial.value c) f a) ?_
   intro j
@@ -217,7 +217,7 @@ theorem ccall_cost :
     have ho := (Nat.add_le_add (cpin_cost io s x) hr).trans hor
     have hpow : X ^ 1000 ≤ X ^ (18620 * 2 ^ d) :=
       Nat.pow_le_pow_right (by omega) (by have := Nat.one_le_two_pow (n := d); omega)
-    simp only [ccall, bind_cost, cpin_val]
+    simp only [ccall, SizedRun.readout_eq, bind_cost, cpin_val]
     rw [pow_succ, add_left_comm]
     exact (Nat.add_le_add hc (ho.trans hpow)).trans
       (by rw [← mul_two]; exact Nat.mul_le_mul_left _ hX)

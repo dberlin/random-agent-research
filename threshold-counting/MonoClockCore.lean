@@ -35,6 +35,10 @@ structure CFrac {I K : Type} (A : I → Type) (d : ℕ) (J : K → Type) [∀ i,
     (a : K → ℚ) (V cq : ℕ) where
   /-- The summands themselves. -/
   frac : ∀ i, J i → LocalFraction A d
+  /-- Build the scope even when the factor is discarded before evaluation. -/
+  cscope : ∀ i, J i → Counted (Finset I)
+  scope_val : ∀ i j, (cscope i j).val = (frac i j).num.scope
+  scope_cost : ∀ i j, (cscope i j).cost ≤ cq
   /-- Instrumented denominator of a summand. -/
   cden : ∀ i, J i → Counted ℕ
   /-- Instrumented numerator cap of a summand. -/
@@ -55,6 +59,36 @@ namespace CFrac
 
 variable {I K : Type} {A : I → Type} {J : K → Type} {d V cq : ℕ} {a : K → ℚ} {ε : ℚ}
 variable [∀ i, Fintype (J i)] (G : CFrac A d J a V cq)
+
+/-- Compute each support once in term order, including the constant
+threshold slot. The value read by the compiler is the stored set. -/
+def readScope (r : Σ i, Option (J i)) : Counted ((Σ i, Option (J i)) × Finset I) := do
+  tick 1
+  let s ← match r.2 with
+    | none => pure ∅
+    | some j => G.cscope r.1 j
+  pure (r,s)
+
+abbrev scopedTerms (ko : Order K) (js : ∀ i, Order (J i)) :=
+  cmapM G.readScope (termOrder ko js).items
+
+lemma scopedTerms_val (ko : Order K) (js : ∀ i, Order (J i)) :
+    (G.scopedTerms ko js).val = (termOrder ko js).items.map fun r =>
+      (r,(clearFractions (withThreshold G.frac a) r.1 r.2).scope) := by
+  rw [scopedTerms, cmapM_val]
+  refine List.map_congr_left fun r _ => ?_
+  rcases r with ⟨i,_ | j⟩
+  · rfl
+  · simp only [readScope,bind_val,pure_val,G.scope_val]
+    rfl
+
+lemma scopedTerms_cost (ko : Order K) (js : ∀ i, Order (J i)) :
+    (G.scopedTerms ko js).cost ≤ (termOrder ko js).items.length * ((1+cq)+1) := by
+  refine cmapM_cost _ _ fun r _ => ?_
+  rcases r with ⟨i,_ | j⟩
+  · simp [readScope]
+  · simp only [readScope, bind_cost, tick_cost, pure_cost, Nat.add_zero]
+    exact Nat.add_le_add_left (G.scope_cost i j) _
 
 /-- The computed widths (the paper's `b i` is this plus two). -/
 abbrev widths : K → ℕ := inputBits (withThreshold G.frac a)
@@ -117,28 +151,32 @@ lemma cvalue_cost (i : K) (j : J i) (x : Word A) :
 
 /-- The charged value of one *cleared* integer summand: the numerator times the quotient of the
 common denominator by the summand's denominator.  Summand `none` is the threshold. -/
-def cval : (r : Σ i, Option (J i)) → Word A → Counted ℤ
+def cvalFrom (den : K → ℕ) (k : ℕ) : (r : Σ i, Option (J i)) → Word A → Counted ℤ
   | ⟨i, none⟩, _ => do
-      let q ← ndivc (commonDen (withThreshold G.frac a) i) (a i).den
+      tick (3*k+1 + opCost ((a i).num : ℚ) 0)
+      let q ← ndivc (den i) (a i).den
       imulc (-(a i).num) (q : ℤ)
   | ⟨i, some j⟩, x => do
+      tick (3*k+1)
       let z ← G.cnum i j x
       let dn ← G.cden i j
-      let q ← ndivc (commonDen (withThreshold G.frac a) i) dn
+      let q ← ndivc (den i) dn
       imulc z (q : ℤ)
 
-lemma cval_val (r : Σ i, Option (J i)) (x : Word A) :
-    (G.cval r x).val = (clearFractions (withThreshold G.frac a) r.1 r.2).value x := by
+abbrev cval (k : ℕ) := G.cvalFrom (commonDen (withThreshold G.frac a)) k
+
+lemma cval_val (k : ℕ) (r : Σ i, Option (J i)) (x : Word A) :
+    (G.cval k r x).val = (clearFractions (withThreshold G.frac a) r.1 r.2).value x := by
   rcases r with ⟨i, _ | j⟩
   · rfl
-  · simp only [cval, bind_val, imulc_val, ndivc_val, G.num_val, G.den_val]
+  · simp only [cval, cvalFrom, bind_val, imulc_val, ndivc_val, G.num_val, G.den_val]
     rfl
 
 /-- Charge of one cleared summand. -/
-abbrev mevB (V cq : ℕ) : ℕ := 2 * cq + 2 * opB V
+abbrev mevB (k V cq : ℕ) : ℕ := 3*k + 1 + 2 * cq + 3 * opB V
 
-lemma cval_cost (r : Σ i, Option (J i)) (x : Word A) :
-    (G.cval r x).cost ≤ mevB V cq := by
+lemma cval_cost (k : ℕ) (r : Σ i, Option (J i)) (x : Word A) :
+    (G.cval k r x).cost ≤ mevB k V cq := by
   rcases r with ⟨i, _ | j⟩
   · have h1 : opCost ((commonDen (withThreshold G.frac a) i : ℕ) : ℚ)
         (((a i).den : ℕ) : ℚ) ≤ opB V := opCost_nat (G.cd_le i) (qden_le (G.thrBits i))
@@ -147,7 +185,8 @@ lemma cval_cost (r : Σ i, Option (J i)) (x : Word A) :
       refine opCost_fits (Fits.int ?_) (Fits.int ?_)
       · rw [Int.natAbs_neg]; exact qnum_le (G.thrBits i)
       · rw [Int.natAbs_natCast]; exact (Nat.div_le_self _ _).trans (G.cd_le i)
-    simp only [cval, bind_cost, ndivc_cost, imulc_cost, ndivc_val]
+    have h3 := opCost_fits (Fits.int (qnum_le (G.thrBits i))) Fits.zero
+    simp only [cval, cvalFrom, bind_cost, tick_cost, ndivc_cost, imulc_cost, ndivc_val]
     unfold mevB
     omega
   · have h1 := G.num_cost i j x
@@ -161,12 +200,12 @@ lemma cval_cost (r : Σ i, Option (J i)) (x : Word A) :
       refine opCost_fits (Fits.int (G.num_abs i j x)) (Fits.int ?_)
       rw [Int.natAbs_natCast]
       exact (Nat.div_le_self _ _).trans (G.cd_le i)
-    simp only [cval, bind_cost, ndivc_cost, imulc_cost, ndivc_val]
+    simp only [cval, cvalFrom, bind_cost, tick_cost, ndivc_cost, imulc_cost, ndivc_val]
     unfold mevB
     omega
 
-lemma cval_abs [Fintype K] [DecidableEq K] (r : Σ i, Option (J i)) (x : Word A) :
-    (G.cval r x).val.natAbs ≤ 2 ^ ((∑ i, G.widths i) + 1) := by
+lemma cval_abs (k : ℕ) [Fintype K] [DecidableEq K] (r : Σ i, Option (J i)) (x : Word A) :
+    (G.cval k r x).val.natAbs ≤ 2 ^ ((∑ i, G.widths i) + 1) := by
   rw [G.cval_val]
   have h1 : ((clearFractions (withThreshold G.frac a) r.1 r.2).value x).natAbs ≤
       scoreBound (withThreshold G.frac a) r.1 := by
@@ -274,7 +313,7 @@ lemma ccompSetup_val (js : ∀ i, Order (J i)) (i : K) :
 /-- Charge of the preparation of one comparison. -/
 abbrev mcompB (V cq lj : ℕ) : ℕ :=
   lj * (2 * cq + 1) + lj * opB V + 3 * opB V + lj * (3 * opB V) + opB V +
-    (V + 1) * (2 * opB V) + (V + 2) * (opB (V + 3) + 1)
+    (V + 1) * (3 * opB V) + (V + 2) * (opB (V + 3) + 1)
 
 lemma ccompSetup_cost {lj : ℕ} (js : ∀ i, Order (J i)) (i : K)
     (hl : (js i).items.length ≤ lj) : (G.ccompSetup js i).cost ≤ mcompB V cq lj := by
@@ -332,7 +371,7 @@ lemma ccompSetup_cost {lj : ℕ} (js : ∀ i, Order (J i)) (i : K)
     rw [Nat.log_pow (by decide)] at h
     exact h
   have c4 : ∀ sb, sb = scoreBound (withThreshold G.frac a) i →
-      (clog2 sb sb).cost ≤ (V + 1) * (2 * opB V) := by
+      (clog2 sb sb).cost ≤ (V + 1) * (3 * opB V) := by
     rintro sb rfl
     refine (clog2_cost _ _ hsb).trans (Nat.mul_le_mul_right _ ?_)
     have := Nat.log_mono_right (b := 2) hsb

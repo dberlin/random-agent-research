@@ -28,10 +28,11 @@ variable (io : Order I) (ko : Order K) (js : ∀ k, Order (J k)) (he : 0 < ε)
 
 def collect : Counted (Sample I K) := do
   let g ← cgrid (Fintype.card I) (Fintype.card K) d he
-  let T ← ctabs g io ko js f hd
-  let D ← ctables g.weights (fun _ => Roster.indices g.size_pos) io ko js
-    (ε := ε/2) (by positivity) T a
-  pure ⟨_, g, _, D.1, D.2⟩
+  let T := ctabs g io ko js f hd
+  gridReadout T.cost (opCost ε 2)
+    (ctables g.weights (fun _ => Roster.indices g.size_pos) io ko js
+      (ε := ε/2) (by positivity) T.val a) fun _ D => do
+    pure ⟨_, g, _, D.1, D.2⟩
 
 omit [DecidableEq I] [Fintype I] [Fintype K] [DecidableEq K] [∀ k, Fintype (J k)]
   [∀ k, DecidableEq (J k)] in
@@ -44,8 +45,9 @@ lemma collect_eq (event : (K → Bool) → Bool) :
     evaluate (collect io ko js he f hd a) event = cestimate io ko js he f hd a event := by
   apply countedExt
   · rfl
-  · simp only [evaluate, collect, cestimate, bind_cost, bind_val, pure_val, pure_cost,
+  · simp only [evaluate, collect, cestimate, gridReadout_cost, bind_cost, bind_val, pure_cost,
       Nat.add_zero, Nat.add_assoc]
+    rw [gridReadout_val, pure_val]
 
 /-- Feed both projections of the stored pair to the next stage. Only the degree proof
 uses the specification; in particular the automatic multiplier need not be passed as data. -/
@@ -126,35 +128,41 @@ def Correct (f : ∀ k, J k → Monomial I) (a : K → ℚ) (ε : ℚ) (D : Coun
     |(∫ x : I → ℝ, Independent.query f a event x ∂MeasureTheory.Measure.pi (fun _ => standard)) -
       ((evaluate D event).val : ℝ)| ≤ 13 * (ε : ℝ) / 32
 
-set_option maxHeartbeats 2000000 in
+omit [∀ k, DecidableEq (J k)] in
+private lemma samples {n : ℕ} (g : Grid n) (hp : 0 < ε/2) (hr : ε ≤ 1) :
+    let T := g.localTables f hd
+    let D := ctables g.weights (fun _ => Roster.indices g.size_pos) io ko js hp T a
+    0 < outCount io ko hp T a ∧ (∀ j, 0 < wordMass g.weights (D.val.1 j)) ∧
+    ∀ event j, Independent.query f a event (g.lift (D.val.1 j)) =
+      if event (D.val.2 j) then 1 else 0 := by
+  intro T D
+  have s := tables_spec g.weights (fun _ => Roster.indices g.size_pos) io ko js hp
+    (by linarith) T a (fun _ => g.nonneg) (fun _ => g.mass)
+  have t := ctables_val g.weights (fun _ => Roster.indices g.size_pos) io ko js hp T a
+  unfold D
+  rw [t.1]
+  refine ⟨count_pos (roster_pos (panelRoster ko (widths T a) hp)) (precision_pos _ hp),
+    s.2.1,fun event j => ?_⟩
+  rw [show (ctables g.weights (fun _ => Roster.indices g.size_pos) io ko js hp T a).val.2 j = _
+    from funext (t.2 j)]
+  exact g.query_value f hd a event _
+
 lemma collect_correct (hr : ε ≤ 1) : Correct f a ε (collect io ko js he f hd a) := by
   let g := theGrid (Fintype.card I) (Fintype.card K) d he
   let T := g.localTables f hd
   have hp : 0 < ε / 2 := by positivity
-  have s := tables_spec g.weights (fun _ => Roster.indices g.size_pos) io ko js hp
-    (by linarith) T a (fun _ => g.nonneg) (fun _ => g.mass)
-  have t := ctables_val g.weights (fun _ => Roster.indices g.size_pos) io ko js hp T a
   let D := ctables g.weights (fun _ => Roster.indices g.size_pos) io ko js hp T a
   have eq : (collect io ko js he f hd a).val = ⟨_, g, _, D.val.1, D.val.2⟩ := by
-    simp only [collect, bind_val, pure_val]
+    simp only [collect, gridReadout_val, bind_val, pure_val]
     rw [cgrid_val, ctabs_val]
+  obtain ⟨len,pos,correct⟩ := samples io ko js f hd a g hp hr
   refine ⟨?_, ?_, ?_, fun event => ?_⟩
-  · rw [eq]
-    exact count_pos (roster_pos (panelRoster ko (widths T a) hp)) (precision_pos _ hp)
-  · rw [eq]
-    change ∀ j, 0 < wordMass g.weights (D.val.1 j)
-    rw [show D.val.1 = _ from t.1]
-    exact s.2.1
-  · rw [eq]
-    change ∀ event j, Independent.query f a event (g.lift (D.val.1 j)) =
-      if event (D.val.2 j) then 1 else 0
-    unfold D
-    rw [t.1]
-    intro event j
-    rw [show (ctables g.weights (fun _ => Roster.indices g.size_pos) io ko js hp T a).val.2 j = _
-      from funext (t.2 j)]
-    exact g.query_value f hd a event _
-  · rw [collect_eq, cestimate_val]
+  · rw [eq]; exact len
+  · rw [eq]; exact pos
+  · rw [eq]; exact correct
+  · have s := tables_spec g.weights (fun _ => Roster.indices g.size_pos) io ko js hp
+      (by linarith) T a (fun _ => g.nonneg) (fun _ => g.mass)
+    rw [collect_eq, cestimate_val]
     exact ⟨(s.2.2.1 event).1, estimate_spec io ko js he hr f hd a event⟩
 
 omit [DecidableEq I] [DecidableEq K] [∀ k, DecidableEq (J k)] in

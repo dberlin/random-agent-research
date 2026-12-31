@@ -112,6 +112,7 @@ pure program. -/
 def cfirstMinimum (cost : P → Counted ℚ) (p : P) : List P → Counted P
   | [] => pure p
   | q :: qs => do
+    tick 1
     let r ← cfirstMinimum cost q qs
     let a ← cost p
     let b ← cost r
@@ -126,7 +127,7 @@ lemma cfirstMinimum_val (cost : P → Counted ℚ) (p : P) (l : List P) :
 
 lemma cfirstMinimum_cost (cost : P → Counted ℚ) (p : P) (l : List P) {c s : ℕ}
     (hc : ∀ p, (cost p).cost ≤ c) (hs : ∀ p, Fits (cost p).val s) :
-    (cfirstMinimum cost p l).cost ≤ l.length * (2 * c + (4 * s + 5)^2) := by
+    (cfirstMinimum cost p l).cost ≤ l.length * (2 * c + (4 * s + 5)^2 + 1) := by
   induction l generalizing p with
   | nil => simp [cfirstMinimum]
   | cons q qs ih =>
@@ -134,7 +135,7 @@ lemma cfirstMinimum_cost (cost : P → Counted ℚ) (p : P) (l : List P) {c s : 
     have h2 := hc p
     have h3 := hc (cfirstMinimum cost q qs).val
     have h4 := opCost_le' (hs p) (hs (cfirstMinimum cost q qs).val) le_rfl le_rfl
-    simp only [cfirstMinimum, bind_cost, cle_cost, pure_cost, List.length_cons]
+    simp only [cfirstMinimum, bind_cost, tick_cost, cle_cost, pure_cost, List.length_cons]
     rw [Nat.succ_mul]
     omega
 

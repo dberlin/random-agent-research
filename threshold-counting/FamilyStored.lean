@@ -109,7 +109,9 @@ theorem run_empty [IsEmpty F] (he : 0 < ε) :
   rw [hN, Nat.add_zero] at hc
   rw [run_split]
   simp only [Close45.cfamList, hm, Families.clist, Families.croot, hfo, Families.crun,
-    Families.cones, Families.cfillD, bind_cost, pure_cost, bind_val, pure_val, Nat.add_zero]
+    Families.cones, Families.cfillD, bind_cost, pure_cost, bind_val, pure_val, Nat.add_zero,
+    Families.readCharge, Families.listReads, tick_cost, List.map_nil, List.sum_nil,
+    Nat.zero_mul]
   exact ⟨by trivial, hc⟩
 
 lemma combine {Y H d : ℕ} (hY : 2 ≤ Y) :

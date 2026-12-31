@@ -60,7 +60,7 @@ set_option synthInstance.maxHeartbeats 4000000 in
 set_option maxHeartbeats 4000000 in
 /-- The charge of the answer-law readout of one call. -/
 lemma read_arith {X m : ℕ} (hX : 2 ≤ X) (hm : m ≤ X ^ 266) :
-    X * (m * ((X + 1) + ThresholdCounting.opB m) + ThresholdCounting.opB m + 1) ≤ X ^ 1000 := by
+    X * (m * (patternReads m X + ThresholdCounting.opB m) + ThresholdCounting.opB m + 1) ≤ X ^ 1000 := by
   have : Fact (2 ≤ X) := ⟨hX⟩
   have : Fact (1 ≤ 1) := ⟨le_rfl⟩
   have : Pw X 1 m 266 0 := ⟨by simpa using hm⟩
@@ -211,22 +211,22 @@ lemma cans_cost {alpha lj : ℕ} (ha : ∀ i, (letters i).items.length ≤ alpha
 
 /-- **One Theorem 1 call with the answer-law readout.**  The clocked Theorem 1 solver
 `ctables` returns the list of words together with all answers of family `i` on them; for every
-answer pattern the matching words are counted (one step per comparison and word) and the count
+answer pattern the matching words are counted (including row and bit reads) and the count
 is divided by the length of the list. -/
 def ccall {τ : ℚ} (hτ : 0 < τ) (μ : ∀ i, A i → ℚ) (i : F) : Counted ((K i → Bool) → ℚ) := do
-  let R ← ctables μ letters io (ko i) (js i) hτ (f i) (a i)
-  cfillD (Q := fun _ : K i → Bool => ℚ) (fun o => do
-      let c ← csumN (fun j => do
-        tick (Fintype.card (K i) + 1)
-        pure (if R.2 j = o then 1 else 0))
-        (List.finRange (outCount io (ko i) hτ (f i) (a i)))
-      cdiv (c : ℚ) ((outCount io (ko i) hτ (f i) (a i) : ℕ) : ℚ)) (fun _ => 0) (po i).items
+  (ctables μ letters io (ko i) (js i) hτ (f i) (a i)).readout fun m R => do
+    cfillD (Q := fun _ : K i → Bool => ℚ) (fun o => do
+        let c ← csumN (fun j => do
+          tick (patternReads m (Fintype.card (K i)))
+          pure (if R.2 j = o then 1 else 0))
+          (List.finRange m)
+        cdiv (c : ℚ) ((m : ℕ) : ℚ)) (fun _ => 0) (po i).items
 
 omit [Fintype F] [DecidableEq F] in
 lemma ccall_val {τ : ℚ} (hτ : 0 < τ) (μ : ∀ i, A i → ℚ) (i : F) :
     (ccall letters io ko js po f a hτ μ i).val = callLaw letters io ko js f a hτ μ i := by
   have hv := (ctables_val μ letters io (ko i) (js i) hτ (f i) (a i)).2
-  simp only [ccall, bind_val, cfillD_val, csumN_val, pure_val, cdiv_val]
+  simp only [ccall, SizedRun.readout_eq, bind_val, cfillD_val, csumN_val, pure_val, cdiv_val]
   funext o
   exact pattern_read (solverCall letters io ko js f a hτ μ i).1 (Families.answers f a i)
     (ctables μ letters io (ko i) (js i) hτ (f i) (a i)).val.2 o (fun j => funext (hv j))
@@ -263,25 +263,26 @@ theorem ccall_cost {τ : ℚ} (hτ : 0 < τ) (μ : ∀ i, A i → ℚ) (i : F) :
   have hone : ∀ (As : Fin m → K i → Bool) (o : K i → Bool),
       ((do
         let c ← csumN (fun j => do
-          tick (Fintype.card (K i) + 1)
+          tick (patternReads m (Fintype.card (K i)))
           pure (if As j = o then 1 else 0)) (List.finRange m)
         cdiv (c : ℚ) ((m : ℕ) : ℚ)) : Counted ℚ).cost ≤
-        m * ((X + 1) + ThresholdCounting.opB m) + ThresholdCounting.opB m := by
+        m * (patternReads m X + ThresholdCounting.opB m) + ThresholdCounting.opB m := by
     intro As o
     have hsum : ((List.finRange m).map fun j => ((do
-        tick (Fintype.card (K i) + 1)
+        tick (patternReads m (Fintype.card (K i)))
         pure (if As j = o then 1 else 0) : Counted ℕ)).val).sum ≤ m := by
       simp only [bind_val, pure_val]
       have h := sum_ite_le_length' o ((List.finRange m).map As)
       rw [List.map_map] at h
       simpa [Function.comp_def] using h
     have h1 := csumN_cost (fun j => (do
-        tick (Fintype.card (K i) + 1)
-        pure (if As j = o then 1 else 0) : Counted ℕ)) (List.finRange m) (c := X + 1)
-      (G := m) (fun j _ => by simp only [bind_cost, tick_cost, pure_cost]; omega)
+        tick (patternReads m (Fintype.card (K i)))
+        pure (if As j = o then 1 else 0) : Counted ℕ)) (List.finRange m) (c := patternReads m X)
+      (G := m) (fun _ _ => by
+        simpa only [bind_cost, tick_cost, pure_cost, Nat.add_zero] using patternReads_le m hcard)
       (hsum.trans (le_two_pow_self m))
     have h2 : opCost (((csumN (fun j => (do
-        tick (Fintype.card (K i) + 1)
+        tick (patternReads m (Fintype.card (K i)))
         pure (if As j = o then 1 else 0) : Counted ℕ)) (List.finRange m)).val : ℕ) : ℚ)
         ((m : ℕ) : ℚ) ≤ ThresholdCounting.opB m :=
       opCost_fits (Fits.natLe (by rw [csumN_val]; exact hsum)) (Fits.natSelf m)
@@ -291,15 +292,15 @@ theorem ccall_cost {τ : ℚ} (hτ : 0 < τ) (μ : ∀ i, A i → ℚ) (i : F) :
   have c2 : ∀ As : Fin m → K i → Bool,
       (cfillD (Q := fun _ : K i → Bool => ℚ) (fun o => (do
         let c ← csumN (fun j => do
-          tick (Fintype.card (K i) + 1)
+          tick (patternReads m (Fintype.card (K i)))
           pure (if As j = o then 1 else 0)) (List.finRange m)
         cdiv (c : ℚ) ((m : ℕ) : ℚ) : Counted ℚ)) (fun _ => 0) (po i).items).cost ≤
-        X * (m * ((X + 1) + ThresholdCounting.opB m) + ThresholdCounting.opB m + 1) := fun As =>
+        X * (m * (patternReads m X + ThresholdCounting.opB m) + ThresholdCounting.opB m + 1) := fun As =>
     (cfillD_cost _ _ _ fun o => hone As o).trans (Nat.mul_le_mul_right _ hpo)
   have hread := read_arith hX2 hmX
   have total : (ccall letters io ko js po f a hτ μ i).cost ≤
       X ^ (18620 * 2 ^ d) + X ^ 1000 := by
-    simp only [ccall, bind_cost]
+    simp only [ccall, SizedRun.readout_eq, bind_cost]
     exact (Nat.add_le_add c1 ((c2 _).trans hread))
   refine total.trans (pow_add_pow_le' hX2 ?_ (by norm_num))
   have : 1 ≤ 2 ^ d := Nat.one_le_two_pow

@@ -16,7 +16,7 @@ variable {I K M : Type} [Fintype K] [DecidableEq K] [DecidableEq M]
 
 def rotateTerm (u : Tests b ε) (a : M) (i : K) : Counted ℚ := do
   let j ← cslot u.1 ko.items u.2.val.val i
-  tick (b i + 1)
+  tick (phaseReads ko.items.length (b i))
   let y ← cfreq (u.1 i) j
   tick (ko.items.length + mo.items.length)
   cmul y (coef i a)
@@ -45,7 +45,7 @@ lemma rotateBank_val (us : Roster (Tests b ε)) :
     cslot_val, cfreq_val, Order.sum_eq']
 
 abbrev rotCharge (k m S L : ℕ) :=
-  k * (S + 2 + (4 * S + 5)^2) + (S + 1) + 6 * (4 * freqS S + 5)^2 +
+  k * (S + 2 + (4 * S + 5)^2) + phaseReads k S + 6 * (4 * freqS S + 5)^2 +
     (k + m) + (2 * (freqS S + 1) + 2 * (3 * L + 1) + 1)^2
 
 abbrev rowCharge (k m S L : ℕ) :=
@@ -68,7 +68,7 @@ lemma rotateTerm_spec {S L : ℕ} (hb : ∀ i, b i ≤ S)
   have hi := hb i
   simp only [rotateTerm, bind_cost, tick_cost, cmul_cost, bind_val, cmul_val, cslot_val]
   refine ⟨?_, ff.mul (Fits.int (hc i a))⟩
-  unfold rotCharge
+  unfold rotCharge phaseReads
   omega
 
 omit [DecidableEq M] in

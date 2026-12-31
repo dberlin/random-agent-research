@@ -18,6 +18,7 @@ variable {ι D : Type} [Fintype ι] [DecidableEq ι] [Fintype D] [DecidableEq D]
 
 /-- Test the new row against its residual after subtracting the old projection. -/
 def trial (L : ι → D → ℚ) (R : Finset ι) (i : ι) : Counted Bool := do
+  tick (32 * (Fintype.card ι + Fintype.card D + 1)^3)
   let st ← gsolve L R.toList
   let γ ← cgam L i
   let u ← cu L R st i γ
@@ -77,8 +78,8 @@ lemma trial_val (h : LinearIndependent ℝ (fun j : R => realRows L j)) (hi : i 
 abbrev trialB (b m v : ℕ) :=
   let g := allBits b m v
   let q := chg g m
-  m * stepBits b m v + (m * (v * (chg g v + chg g v) + 1) +
-    (v * (m * (q + q) + q + 1) + (sumB v ((4*g+5)^2) (2*g) + (4*((2*g+1)*v)+5)^2)))
+  32 * (m + v + 1)^3 + (m * stepBits b m v + (m * (v * (chg g v + chg g v) + 1) +
+    (v * (m * (q + q) + q + 1) + (sumB v ((4*g+5)^2) (2*g) + (4*((2*g+1)*v)+5)^2))))
 
 lemma trial_cost {b : ℕ} (hL : ∀ p k, Fits (L p k) b)
     (h : LinearIndependent ℝ (fun j : R => realRows L j)) :
@@ -95,6 +96,7 @@ lemma trial_cost {b : ℕ} (hL : ∀ p k, Fits (L p k) b)
   have hγ : ∀ p, Fits (L p ⬝ᵥ L i) (gamB b v) := fun p => dot_fits (hL p) (hL i)
   have hb : ∀ p k, Fits (L p k) g := fun p k => (hL p k).mono (by omega)
   unfold trial trialB
+  refine bind_add_le _ _ le_rfl ?_
   refine bind_add_le _ _ ((gsolve_cost hL _ (nodup_toList R) hs).trans
     (Nat.mul_le_mul_right _ (by rw [length_toList]; exact hl))) ?_
   refine bind_add_le _ _ (cgam_cost hL hg le_rfl) ?_

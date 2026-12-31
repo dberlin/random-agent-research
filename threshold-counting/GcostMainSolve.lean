@@ -247,6 +247,8 @@ theorem cupd2_val (R : Finset ι) (st : State ι D) (i : ι) (η : ι → ℚ) (
 /-- The clocked elimination step. -/
 noncomputable def gstep (L : ι → D → ℚ) (R : Finset ι) (st : State ι D) (i : ι) :
     Counted (State ι D) := do
+  -- Two-level solver tables, intermediate vectors, row membership and final reads.
+  tick (32 * (Fintype.card ι + Fintype.card D + 1)^3)
   let γ ← cgam L i
   let u ← cu L R st i γ
   let uc ← cuc L R st i γ
@@ -695,7 +697,7 @@ def stepUnit (b m dc : ℕ) : ℕ :=
   (m + dc + 1) * ((m + dc + 1) * (2 * chg (allBits b m dc) (m + dc) + 2)
     + 2 * chg (allBits b m dc) (m + dc) + 2)
 
-def stepBits (b m dc : ℕ) : ℕ := 9 * stepUnit b m dc
+def stepBits (b m dc : ℕ) : ℕ := 32 * (m + dc + 1)^3 + 9 * stepUnit b m dc
 
 /-! Cost of each phase. -/
 
@@ -859,8 +861,8 @@ theorem gstep_cost (hL : ∀ i k, Fits (L i k) b)
       a * x ≤ stepUnit b m dc := fun a x ha hx => Nat.mul_le_mul ha hx
   have hmul : ∀ a y : ℕ, a ≤ M → y ≤ 2 * Q + 2 → a * y ≤ M * (2 * Q + 2) :=
     fun a y ha hy => Nat.mul_le_mul ha hy
-  show (gstep L R st i).cost ≤ 9 * stepUnit b m dc
-  rw [gstep]
+  rw [gstep, stepBits]
+  refine bind_add_le _ _ le_rfl ?_
   refine bind_step (k := 8) _ _ ?_ ?_
   · refine le_trans (cgam_cost hL hb hdW) (hunit _ _ hmM ?_)
     simp only [← hdc0, ← hQ]

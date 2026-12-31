@@ -21,6 +21,11 @@ variable (G : Source A d (fun i => Option (J i)) L c) (D : K → ℕ)
 def integer (hD : ∀ i, scalarBits (D i : ℚ) ≤ L) :
     CScore A d (fun i => Option (J i)) (L + L) (c + L + (4 * L + 5)^2 + 2 * (L + L + 1)) where
   score := cleared G.data D
+  cscope i j := ⟨(G.data i j).num.scope, 2 * (L + L + 1)⟩
+  scope_val _ _ := rfl
+  scope_cost _ _ := Nat.le_add_left _ _
+  widthPrice := L
+  width_le := by omega
   cval := scaledRead G D
   val_val := scaledRead_val G D
   val_cost i j x := (scaledRead_bounds G D hD i j x).1

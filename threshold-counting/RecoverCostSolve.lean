@@ -18,6 +18,9 @@ Entry reads from a stored table are charged its size.
 namespace ThresholdCounting.Recover
 open Counted Finset Matrix ThresholdCounting.ImplicitRecovery
 
+/-- Construct one list cell, increment its counter and visit the cell. -/
+abbrev indexStep (n : ℕ) := 2 + (4 * (n + 1) + 5)^2
+
 lemma list_sum_finRange {n : ℕ} (g : Fin n → ℚ) : ((List.finRange n).map g).sum = ∑ i, g i := by
   rw [← List.ofFn_eq_map, List.sum_ofFn]
 
@@ -29,7 +32,7 @@ variable {m t : ℕ}
 def cresidual (M : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (x : Fin t → ℚ) :
     Counted (Fin m → ℚ) :=
   cvec fun i => do
-    let r ← csum (fun k => do tick (m * t + t); cmul (M i k) (x k)) (List.finRange t)
+    let r ← csum (fun k => do tick (m * t + t + indexStep t); cmul (M i k) (x k)) (List.finRange t)
     tick m
     csub r (f i)
 
@@ -52,16 +55,16 @@ lemma cresidual_cost {M : Matrix (Fin m) (Fin t) ℚ} {f : Fin m → ℚ} {x : F
     (hM : ∀ i k, Fits (M i k) e) (hf : ∀ i, Fits (f i) e) (hx : ∀ k, Fits (x k) D)
     (hG : resBits t e D + D ≤ G) :
     (cresidual M f x).cost ≤
-      m * (sumB t (m * t + t + (4 * G + 5) ^ 2) (e + D) + m + (4 * G + 5) ^ 2 + 1) := by
+      m * (sumB t (m * t + t + indexStep t + (4 * G + 5) ^ 2) (e + D) + m + (4 * G + 5) ^ 2 + 1) := by
   have heG : e ≤ G := by simp only [resBits] at hG; omega
   have hDG : D ≤ G := by omega
   apply cvec_cost
   intro i
-  have hsum := csum_fits (fun k => do tick (m * t + t); cmul (M i k) (x k)) (List.finRange t)
+  have hsum := csum_fits (fun k => do tick (m * t + t + indexStep t); cmul (M i k) (x k)) (List.finRange t)
     (s := e + D) (fun k _ => by simpa using (hM i k).mul (hx k))
   simp only [List.length_finRange] at hsum
-  have h1 := csum_cost (fun k => do tick (m * t + t); cmul (M i k) (x k)) (List.finRange t)
-    (c := m * t + t + (4 * G + 5) ^ 2) (s := e + D)
+  have h1 := csum_cost (fun k => do tick (m * t + t + indexStep t); cmul (M i k) (x k)) (List.finRange t)
+    (c := m * t + t + indexStep t + (4 * G + 5) ^ 2) (s := e + D)
     (fun k _ => by
       simp only [bind_cost, tick_cost, cmul_cost]
       have := opCost_le' (hM i k) (hx k) heG hDG
@@ -76,7 +79,7 @@ lemma cresidual_cost {M : Matrix (Fin m) (Fin t) ℚ} {f : Fin m → ℚ} {x : F
 def cpass (M : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u : ℕ) (x : Fin t → ℚ) :
     Counted Bool := do
   let res ← cresidual M f x
-  let h ← chamming res
+  let h ← chamming m res
   cle (h : ℚ) (u : ℚ)
 
 theorem cpass_val (M : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u : ℕ) (x : Fin t → ℚ) :
@@ -86,8 +89,8 @@ theorem cpass_val (M : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u : ℕ)
 
 /-- Explicit bound for the residual check, all operands of size at most `G`. -/
 abbrev passB (m t e D G : ℕ) : ℕ :=
-  m * (sumB t (m * t + t + (4 * G + 5) ^ 2) (e + D) + m + (4 * G + 5) ^ 2 + 1) +
-    m * (2 * (4 * G + 5) ^ 2) + (4 * G + 5) ^ 2
+  m * (sumB t (m * t + t + indexStep t + (4 * G + 5) ^ 2) (e + D) + m + (4 * G + 5) ^ 2 + 1) +
+    m * (m + 2 + 2 * (4 * G + 5) ^ 2) + (4 * G + 5) ^ 2
 
 theorem cpass_cost (M : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u : ℕ) (x : Fin t → ℚ)
     {e D G : ℕ} (hM : ∀ i k, Fits (M i k) e) (hf : ∀ i, Fits (f i) e) (hx : ∀ k, Fits (x k) D)
@@ -95,10 +98,10 @@ theorem cpass_cost (M : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u : ℕ
     (cpass M f u x).cost ≤ passB m t e D G := by
   have h1 := cresidual_cost (G := G) hM hf hx (by omega)
   have hm2 : m ≤ 2 ^ G := (show m ≤ G by omega).trans Nat.lt_two_pow_self.le
-  have h2 := chamming_cost _ (cresidual_fits hM hf hx) (G := G) (by omega) hm2
-  have hc : (chamming (cresidual M f x).val).val ≤ m := by
+  have h2 := chamming_cost m _ (cresidual_fits hM hf hx) (G := G) (by omega) hm2
+  have hc : (chamming m (cresidual M f x).val).val ≤ m := by
     rw [chamming]; exact (ccount_le _ _).trans (by simp)
-  have h3 : opCost ((chamming (cresidual M f x).val).val : ℚ) (u : ℚ) ≤ (4 * G + 5) ^ 2 :=
+  have h3 : opCost ((chamming m (cresidual M f x).val).val : ℚ) (u : ℚ) ≤ (4 * G + 5) ^ 2 :=
     opCost_le' (Fits.natLe hc) (Fits.of_bits (u : ℚ)) (by omega) (by omega)
   simp only [cpass, bind_cost, cle_cost, passB]
   omega
@@ -109,7 +112,7 @@ theorem cpass_cost (M : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u : ℕ
 def cgram (M : Matrix (Fin m) (Fin t) ℚ) (idx : Fin (Fintype.card (Fin t)) → Fin m) :
     Counted (Fin t → Fin t → ℚ) :=
   cmat fun k l => csum (fun i => do
-    tick (2 * (m * t + t))
+    tick (2 * (m * t + t) + indexStep t)
     cmul (M (idx i) k) (M (idx i) l)) (List.finRange (Fintype.card (Fin t)))
 
 lemma cgram_val (M : Matrix (Fin m) (Fin t) ℚ) (idx : Fin (Fintype.card (Fin t)) → Fin m) :
@@ -123,7 +126,7 @@ lemma cgram_val (M : Matrix (Fin m) (Fin t) ℚ) (idx : Fin (Fintype.card (Fin t
 def crhs (M : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (idx : Fin (Fintype.card (Fin t)) → Fin m) :
     Counted (Fin t → ℚ) :=
   cvec fun k => csum (fun i => do
-    tick (m * t + t + m)
+    tick (m * t + t + m + indexStep t)
     cmul (M (idx i) k) (f (idx i))) (List.finRange (Fintype.card (Fin t)))
 
 lemma crhs_val (M : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ)
@@ -210,28 +213,34 @@ theorem walkCandidate_fits {M : Matrix (Fin m) (Fin t) ℚ} {f : Fin m → ℚ} 
     · cases h
 
 /-- Explicit bound for one candidate (entries of size `e`, all operands of size `≤ G`). -/
-abbrev candB (m t e G : ℕ) : ℕ :=
-  t * (t * (sumB t (2 * (m * t + t) + (4 * G + 5) ^ 2) (2 * e) + 1) + 1) +
-  t * (sumB t (m * t + t + m + (4 * G + 5) ^ 2) (2 * e) + 1) +
-  optionSolveCost t (gramBits t e) + passB m t e (solBits t e) G
+abbrev candidateBound (m t e D G : ℕ) : ℕ :=
+  t * (t * (sumB t (2 * (m * t + t) + indexStep t + (4 * G + 5) ^ 2) (2 * e) + 1) + 1) +
+  t * (sumB t (m * t + t + m + indexStep t + (4 * G + 5) ^ 2) (2 * e) + 1) +
+  optionSolveCost t (gramBits t e) + passB m t e D G
+
+/-- Envelope used by the aggregate search bound. -/
+abbrev candB (m t e G : ℕ) := candidateBound m t e (solBits t e) G
 
 /-- The operand bound used for one candidate. -/
 abbrev candG (m t e U : ℕ) : ℕ := resBits t e (solBits t e) + solBits t e + m + U
 
-theorem cwalkCandidate_cost (M : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u : ℕ)
-    (idx : Fin (Fintype.card (Fin t)) → Fin m) {e G : ℕ} (hM : ∀ i k, Fits (M i k) e)
-    (hf : ∀ i, Fits (f i) e) (hG : candG m t e (scalarBits u) ≤ G) :
-    (cwalkCandidate M f u idx).cost ≤ candB m t e G := by
+private theorem charge_candidate (M : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u : ℕ)
+    (idx : Fin (Fintype.card (Fin t)) → Fin m) {e D G : ℕ} (hM : ∀ i k, Fits (M i k) e)
+    (hf : ∀ i, Fits (f i) e) (hG : resBits t e D + D + m + scalarBits u ≤ G)
+    (solution : ∀ B : Matrix (Fin t) (Fin t) ℚ, ∀ b x : Fin t → ℚ,
+      (∀ i j, Fits (B i j) (gramBits t e)) → (∀ i, Fits (b i) (gramBits t e)) →
+      (csolveOption B b).val = some x → ∀ k, Fits (x k) D) :
+    (cwalkCandidate M f u idx).cost ≤ candidateBound m t e D G := by
   have hc : Fintype.card (Fin t) = t := Fintype.card_fin t
-  have heG : e ≤ G := by simp only [candG, resBits] at hG; omega
+  have heG : e ≤ G := by simp only [resBits] at hG; omega
   -- the stored normal-equation table
-  have hgram : (cgram M idx).cost ≤ t * (t * (sumB t (2 * (m * t + t) + (4 * G + 5) ^ 2) (2 * e) + 1) + 1) := by
+  have hgram : (cgram M idx).cost ≤ t * (t * (sumB t (2 * (m * t + t) + indexStep t + (4 * G + 5) ^ 2) (2 * e) + 1) + 1) := by
     apply cmat_cost
     intro k l
     have := csum_cost (fun i => do
-        tick (2 * (m * t + t))
+        tick (2 * (m * t + t) + indexStep t)
         cmul (M (idx i) k) (M (idx i) l)) (List.finRange (Fintype.card (Fin t)))
-      (c := 2 * (m * t + t) + (4 * G + 5) ^ 2) (s := 2 * e)
+      (c := 2 * (m * t + t) + indexStep t + (4 * G + 5) ^ 2) (s := 2 * e)
       (fun i _ => by
         simp only [bind_cost, tick_cost, cmul_cost]
         have := opCost_le' (hM (idx i) k) (hM (idx i) l) heG heG
@@ -240,13 +249,13 @@ theorem cwalkCandidate_cost (M : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ)
     simpa [hc] using this
   have hBe : ∀ k l, Fits ((cgram M idx).val k l) (gramBits t e) := by
     intro k l; rw [cgram_val]; exact gram_fits hM k l
-  have hrhs : (crhs M f idx).cost ≤ t * (sumB t (m * t + t + m + (4 * G + 5) ^ 2) (2 * e) + 1) := by
+  have hrhs : (crhs M f idx).cost ≤ t * (sumB t (m * t + t + m + indexStep t + (4 * G + 5) ^ 2) (2 * e) + 1) := by
     apply cvec_cost
     intro k
     have := csum_cost (fun i => do
-        tick (m * t + t + m)
+        tick (m * t + t + m + indexStep t)
         cmul (M (idx i) k) (f (idx i))) (List.finRange (Fintype.card (Fin t)))
-      (c := m * t + t + m + (4 * G + 5) ^ 2) (s := 2 * e)
+      (c := m * t + t + m + indexStep t + (4 * G + 5) ^ 2) (s := 2 * e)
       (fun i _ => by
         simp only [bind_cost, tick_cost, cmul_cost]
         have := opCost_le' (hM (idx i) k) (hf (idx i)) heG heG
@@ -256,19 +265,65 @@ theorem cwalkCandidate_cost (M : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ)
   have hbe : ∀ k, Fits ((crhs M f idx).val k) (gramBits t e) := by
     intro k; rw [crhs_val]; exact rhs_fits hM hf k
   have hs := csolveOption_cost (A := (cgram M idx).val) (f := (crhs M f idx).val) hBe hbe
-  simp only [cwalkCandidate, bind_cost, candB]
+  simp only [cwalkCandidate, bind_cost, candidateBound]
   split
   · simp only [pure_cost]; omega
   · next x hx =>
-    have hxfits : ∀ k, Fits (x k) (solBits t e) := by
-      have hv := (csolveOption_val (n := t) (cgram M idx).val (crhs M f idx).val).symm.trans hx
-      split at hv
-      · cases hv
-      · cases hv
-        exact normalized_fits hBe hbe
+    have hxfits := solution _ _ x hBe hbe hx
     have hpass := cpass_cost M f u x hM hf hxfits (G := G) hG
     simp only [bind_cost, pure_cost]
     omega
+
+theorem cwalkCandidate_cost (M : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u : ℕ)
+    (idx : Fin (Fintype.card (Fin t)) → Fin m) {e G : ℕ} (hM : ∀ i k, Fits (M i k) e)
+    (hf : ∀ i, Fits (f i) e) (hG : candG m t e (scalarBits u) ≤ G) :
+    (cwalkCandidate M f u idx).cost ≤ candB m t e G := by
+  apply charge_candidate M f u idx hM hf (D := solBits t e) hG
+  intro B b x hB hb hx
+  rw [csolveOption_val] at hx
+  split at hx
+  · cases hx
+  · cases hx
+    exact normalized_fits hB hb
+
+set_option synthInstance.maxSize 16000 in
+/-- For a given sampled tuple, both solving and the entire residual check have
+absolute polynomial cost. No assumption that a solution passes either test;
+construction and enumeration of the sample space are separate operations. -/
+theorem cwalkCandidate_polynomial (M : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u : ℕ)
+    (idx : Fin (Fintype.card (Fin t)) → Fin m) {e : ℕ} (hM : ∀ i k, Fits (M i k) e)
+    (hf : ∀ i, Fits (f i) e) :
+    (cwalkCandidate M f u idx).cost ≤ (gramBits t e + t + t + 2 + m + e + scalarBits u) ^ 200 := by
+  set T := gramBits t e + t + t + 2 + m + e + scalarBits u
+  have ht : 2 ≤ T := by omega
+  have he : e ≤ T := by omega
+  have hm : m ≤ T := by omega
+  have hn : t ≤ T := by omega
+  have hu : scalarBits u ≤ T := by omega
+  have hg : gramBits t e + t + t + 2 ≤ T := by omega
+  let D := T ^ 16
+  let G := resBits t e D + D + m + scalarBits u
+  refine (charge_candidate M f u idx hM hf (D := D) (G := G) le_rfl ?_).trans ?_
+  · intro B b x hB hb hx k
+    exact (csolveOption_fits hB hb hx k).mono (candidate_poly ht hn (show gramBits t e ≤ T by omega)).2
+  · have : Fact (2 ≤ T) := ⟨ht⟩
+    have : Fact (1 ≤ 1) := ⟨le_rfl⟩
+    have : Pw T 1 m 1 0 := ⟨by simpa using hm⟩
+    have : Pw T 1 e 1 0 := ⟨by simpa using he⟩
+    have : Pw T 1 t 1 0 := ⟨by simpa using hn⟩
+    have : Pw T 1 (scalarBits u) 1 0 := ⟨by simpa using hu⟩
+    have : Pw T 1 D 16 0 := ⟨by simp [D]⟩
+    have : Pw T 1 G 30 0 := ⟨by
+      rw [one_pow, mul_one]
+      unfold G resBits
+      exact Pw.bound1 T _ ht (by decide)⟩
+    have : Pw T 1 (optionSolveCost t (gramBits t e)) 155 0 :=
+      ⟨by simpa using optionSolveCost_poly hg⟩
+    unfold candidateBound passB
+    exact Pw.bound1 T _ ht (by decide)
+
+#check cwalkCandidate_polynomial
+#print axioms cwalkCandidate_polynomial
 
 #print axioms cwalkCandidate_val
 #print axioms cwalkCandidate_cost

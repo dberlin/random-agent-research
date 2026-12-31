@@ -25,9 +25,10 @@ open Counted Finset ProductPanel
 
 variable {I U T : Type} {A : I → Type} [DecidableEq I] [∀ i, DecidableEq (A i)] {m : ℕ}
 
-/-- Instrumented Gram kernel: one child and one estimate per panel test, a sum and a division. -/
+/-- Instrumented Gram kernel: one test-table lookup, child and estimate per row, a sum and a division. -/
 def cgkernel (cchd : T → Finset I → Word A → Word A → Counted T) (cest : T → Counted ℚ)
     (us : Roster U) (tests : U → T) (S : Finset I) (x y : Word A) : Counted ℚ := do
+  tick (lengthScan us.items.length + us.items.length * us.items.length)
   let s ← csum (fun u => do
     let c ← cchd (tests u) S y x
     cest c) us.items
@@ -49,14 +50,13 @@ def cgstep (cchd : T → Finset I → Word A → Word A → Counted T) (cest : T
     (w : ∀ i, A i → ℚ) (letters : ∀ i, Roster (A i)) (us : Roster U) (tests : U → T)
     (S : Finset I) (i : I) (hm : 0 < m) (D : Fin m → Word A) : Counted (Fin m → Word A) := do
   let a := (Roster.indices hm).pairs (letters i)
-  tick (a.items.length + 1)
+  tick (2 * lengthScan m + 2 * a.items.length + 1)
   let x := extend D i
   let K ← ccache a fun p => ccache a fun q => do
-    tick (2 * (Fintype.card I + 1))
+    tick (2 * (m + Fintype.card I + 1))
     cgkernel cchd cest us tests (insert i S) (x p) (x q)
   let J ← crationalDraws a K (cweight w letters i m) m
-  tick (m * (Fintype.card I + 2))
-  pure (fun j => x (J.2 j))
+  selectedWords hm D i J.2
 
 lemma cgstep_val (C : Tester A T) (cchd : T → Finset I → Word A → Word A → Counted T)
     (hc : ∀ t S x y, (cchd t S x y).val = C.chd t S x y) (cest : T → Counted ℚ)
@@ -64,7 +64,7 @@ lemma cgstep_val (C : Tester A T) (cchd : T → Finset I → Word A → Word A �
     (S : Finset I) (i : I) (hm : 0 < m) (D : Fin m → Word A) :
     (cgstep cchd cest w letters us tests S i hm D).val =
       gstep C w letters us tests (fun t => (cest t).val) S i hm D := by
-  simp only [cgstep, gstep, bind_val, pure_val, ccache_val, crationalDraws_val, cweight_val,
+  simp only [cgstep, gstep, bind_val, selectedWords_val, ccache_val, crationalDraws_val, cweight_val,
     cgkernel_val C cchd hc]
 
 /-- Instrumented selection loop. -/
@@ -152,7 +152,7 @@ end congr
 /-! ### Cost -/
 
 abbrev kerS (h Ks : ℕ) : ℕ := (Ks + 1) * h + h
-abbrev kerB (h Ks Cc Ec : ℕ) : ℕ := sumB h (Cc + Ec) Ks + (4 * kerS h Ks + 5)^2
+abbrev kerB (h Ks Cc Ec : ℕ) : ℕ := (lengthScan h + h * h) + (sumB h (Cc + Ec) Ks + (4 * kerS h Ks + 5)^2)
 
 section cost
 variable {cchd : T → Finset I → Word A → Word A → Counted T} {cest : T → Counted ℚ}
@@ -188,15 +188,16 @@ lemma cgkernel_cost (hh : us.items.length ≤ h)
     (fun u _ => by simpa using (hE u S y x).2)
   have d := opCost_le' s (Fits.natLe hh) (G := kerS h Ks) (Nat.le_add_right _ _)
     (Nat.le_add_left _ _)
-  simp only [cgkernel, bind_cost, cdiv_cost]
-  exact Nat.add_le_add c d
+  simp only [cgkernel, bind_cost, tick_cost, cdiv_cost]
+  have hs : lengthScan us.items.length ≤ lengthScan h := by unfold lengthScan; gcongr
+  exact Nat.add_le_add (Nat.add_le_add hs (Nat.mul_le_mul hh hh)) (Nat.add_le_add c d)
 
-abbrev gcellB (n h Ks Cc Ec : ℕ) : ℕ := 2 * (n + 1) + kerB h Ks Cc Ec
+abbrev gcellB (m n h Ks Cc Ec : ℕ) : ℕ := 2 * (m + n + 1) + kerB h Ks Cc Ec
 
 abbrev gstepB (n alpha h m W Ks Cc Ec : ℕ) : ℕ :=
-  (m * alpha + 1) + (m * alpha) * ((m * alpha) * (gcellB n h Ks Cc Ec + 1) + 1) +
-    m * drawB (m * alpha) m (alpha + (4 * (W + m) + 5)^2) (W + m) (kerS h Ks) +
-    m * (n + 2)
+  (2 * lengthScan m + 2 * (m * alpha) + 1) + (m * alpha) * ((m * alpha) * (gcellB m n h Ks Cc Ec + 1) + 1) +
+    m * drawB (m * alpha) m (weightReads n alpha + (4 * (W + m) + 5)^2) (W + m) (kerS h Ks) +
+    m * (2*m + 2 + 1)
 
 variable {w : ∀ i, A i → ℚ} {letters : ∀ i, Roster (A i)} {alpha W : ℕ}
 
@@ -208,34 +209,34 @@ lemma cgstep_cost (ha : ∀ i, (letters i).items.length ≤ alpha) (hW : ∀ i a
     (S : Finset I) (i : I) (hm : 0 < m) (D : Fin m → Word A) :
     (cgstep cchd cest w letters us tests S i hm D).cost ≤
       gstepB (Fintype.card I) alpha h m W Ks Cc Ec := by
-  simp only [cgstep, bind_cost, tick_cost, pure_cost, gstepB]
+  simp only [cgstep, bind_cost, tick_cost, selectedWords_cost, gstepB]
   set a := (Roster.indices hm).pairs (letters i) with ha'
   have hL : a.items.length ≤ m * alpha := by
     rw [ha', Roster.pairs_length, Roster.indices_length]
     exact Nat.mul_le_mul_left _ (ha i)
   have c1 : ∀ p q, (do
-      tick (2 * (Fintype.card I + 1))
+      tick (2 * (m + Fintype.card I + 1))
       cgkernel cchd cest us tests (insert i S) (extend D i p) (extend D i q) : Counted ℚ).cost ≤
-      gcellB (Fintype.card I) h Ks Cc Ec := fun p q => by
+      gcellB m (Fintype.card I) h Ks Cc Ec := fun p q => by
     have := cgkernel_cost hh hC hE (insert i S) (extend D i p) (extend D i q)
     simp only [bind_cost, tick_cost, gcellB]; omega
   have c2' : ∀ p, (ccache a (fun q => (do
-      tick (2 * (Fintype.card I + 1))
+      tick (2 * (m + Fintype.card I + 1))
       cgkernel cchd cest us tests (insert i S) (extend D i p) (extend D i q) : Counted ℚ))).cost ≤
-      (m * alpha) * (gcellB (Fintype.card I) h Ks Cc Ec + 1) := fun p =>
+      (m * alpha) * (gcellB m (Fintype.card I) h Ks Cc Ec + 1) := fun p =>
     (ccache_cost a _ (c1 p)).trans (Nat.mul_le_mul_right _ hL)
   have c3 := (ccache_cost a _ c2').trans (Nat.mul_le_mul_right _ hL)
   have kf : ∀ p q, Fits ((ccache a fun p => ccache a fun q => (do
-      tick (2 * (Fintype.card I + 1))
+      tick (2 * (m + Fintype.card I + 1))
       cgkernel cchd cest us tests (insert i S) (extend D i p) (extend D i q) : Counted ℚ)).val p q)
       (kerS h Ks) := fun p q => by
     simp only [ccache_val]
     exact cgkernel_fits hh (fun u S x y => (hE u S x y).2) _ _ _
-  have wc : ∀ p, (cweight w letters i m p).cost ≤ alpha + (4 * (W + m) + 5)^2 := fun p => by
+  have wc : ∀ p, (cweight w letters i m p).cost ≤ weightReads (Fintype.card I) alpha + (4 * (W + m) + 5)^2 := fun p => by
     have := opCost_le' (hW i p.2) (Fits.natSelf m) (G := W + m) (Nat.le_add_right _ _)
       (Nat.le_add_left _ _)
     have := ha i
-    simp only [cweight, bind_cost, tick_cost, cdiv_cost]; omega
+    simp only [cweight, bind_cost, tick_cost, cdiv_cost, weightReads]; omega
   have wf : ∀ p, Fits (cweight w letters i m p).val (W + m) := fun p =>
     (hW i p.2).div (Fits.natSelf m)
   have c4 := crationalDraws_cost hL wc wf kf m (le_refl m)

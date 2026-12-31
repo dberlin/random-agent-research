@@ -20,4 +20,80 @@ roots = [
   "GaussianWidth", "SelectionWidth", "PhaseWidth", "BudgetWidth", "CompiledWidth", "InvocationWidth",
   "SamplingWidth", "PanelCost", "ParityScope", "ProjectionGuard", "SignedLaw",
   "GuardPerturb", "GuardSpan", "GuardJoint", "GuardSparse", "GuardPanel", "GuardList", "ImplicitRecovery", "FitCore", "FitPool", "FitWalk", "FitAssignment", "Axioms",
+  # helper-owned lines below: each helper edits only its own line
+  "PhaseArithmetic", "RosterArithmetic", "ExecutionArithmetic", "FractionArithmetic", "ClockTotals", "ClockPasses",
+  "ClockModel", "ClockList", "ClockProduct", "ClockStep", "CompressionArithmetic", "ClockCompress", "ClockTheorem3", "ClockPhase", "ClockSupport", "ClockCompile", "ClockSampler", "ClockTables", "ClockTheorem1",  # CLOCK
+  "SketchFourier", "SketchRank", "SketchSearch", "SketchElim", "SketchEstimate", "SketchMain", "SketchClock", "SketchHeadline",  # SKETCH
+  "FamiliesWeights", "FamiliesSearch", "FamiliesList", "FamiliesTables", "FamiliesClock", "FamiliesCost", "FamiliesRemarks",  # FAMILIES
+  "MixedHypothesis", "MixedNormal", "MixedPanel", "MixedSelect", "MixedEstimate", "MixedMain", "MixedClockSel", "MixedClockTest", "MixedClockEst", "MixedClockRec", "MixedClockCost", "MixedClockPrep", "MixedClockRoot", "MixedClockEval", "MixedFamilies", "MixedSketchInput", "MixedSketchEst", "MixedSketchMain", "MixedSketchSize", "MixedSketchClock", "MixedWitness",  # MIXED
+  "Guard7Poly", "Guard7Solve", "Guard7Proj", "Guard7List", "Guard7Count", "Guard7Families", "Guard7Enum", "Guard7Headline",  # GUARD
+  "RecoverNormalize", "RecoverGraph", "RecoverFit", "RecoverMain", "RecoverCostDet", "RecoverCostSolve", "RecoverCostPool", "RecoverCostNat", "RecoverCostWalk", "RecoverCount", "RecoverCostWalkCost", "RecoverCostFit", "RecoverCostFitPw", "RecoverCostMain", "RecoverCostFinal",  # RECOVER
+  "Clock2Basic", "Clock2Setup", "Clock2Roster", "Clock2Tables", "Clock2Corollary", "GaussClock", "GaussClockGrow",  # CLOCK2
+  "GuardSparse2Core", "GuardSparse2", "GuardSparse2Main",  # GUARD2
+  "Close45Families", "Close45Sketch", "Close45Clock", "Close45Headline",  # CLOSE45
+  "MonoClockCore", "MonoClockSolve", "MonoInput", "MonoTheorem1", "MonoSketch", "MonoSketchClock", "MonoHeadline",  # MONO
+  "RecoverConverseCore", "RecoverConverseSpec", "RecoverConverseSpace", "RecoverConverseFibre", "RecoverConverseBlock", "RecoverConverseProj", "RecoverConverseMain", "RecoverConverseAxioms", "RecoverConverseDim",  # RECOVER2
+  "GcostMainDet", "GcostMainSolve", "GcostMainPoly", "GcostMainPatch", "GcostMainEst", "GcostEntries", "GcostMainAudit",  # GCOSTB
+  "GcostExecCore", "GcostExecGuard", "GcostExecAudit",  # GCOSTA
+  "GcostFinalGuard", "GcostFinalEst",  # GCOSTC
+  "AnsweringTape", "AnsweringTapePrinter", "BinaryAnswer", "BinaryPowers", "BinarySketch",
+  "CertifiedRun", "CertifiedScore", "CertifiedTables", "ClockComputedPanel", "ClockFeed",
+  "EmpiricalAnswer", "ExactPanel", "FamiliesNecessary", "FamilySetup", "FamilyStored",
+  "GaussRational", "GaussRationalCost", "GaussRationalList", "GaussianClear", "GaussianFamily",
+  "GcostBudget", "GcostCoarse", "GcostData", "GcostDraw", "GcostEstimate", "GcostExact",
+  "GcostFamily", "GcostFamilyParams", "GcostFinal", "GcostGrowth", "GcostList", "GcostMix",
+  "GcostPanel", "GcostKeys", "GcostPrecision", "GcostRoster", "GcostSetup", "GcostVector", "GuardSparse2Bank",
+  "GuardSparse2BankBound", "GuardSparse2Bounds", "GuardSparse2Cache", "GuardSparse2Centre",
+  "GuardSparse2Clock", "GuardSparse2Compiled", "GuardSparse2Entry", "GuardSparse2Estimate",
+  "GuardSparse2Exec", "GuardSparse2Explicit", "GuardSparse2Family", "GuardSparse2Gram",
+  "GuardSparse2Keys", "GuardSparse2List", "GuardSparse2Mask", "GuardSparse2Mix",
+  "GuardSparse2Offset", "GuardSparse2Orient", "GuardSparse2Panel", "GuardSparse2Patch",
+  "GuardSparse2Poly", "GuardSparse2Prefix", "GuardSparse2Prepare", "GuardSparse2Rows",
+  "GuardSparse2Run", "GuardSparse2Scan", "GuardSparse2Scope", "GuardSparse2SetupBound",
+  "GuardSparse2Signs", "GuardSparse2Tables", "GuardSparse2Vector", "GuardSparse2Weight",
+  "GuardSparse2Words", "LiteralClock", "LiteralProduct", "LiteralScan", "MixedRotations",
+  "MonoFamilies", "MonoFamiliesCall", "MonoFamiliesList", "PatternRead", "RecoverCandidate",
+  "RecoverClean", "RecoverCompose", "RecoverExact", "RecoverField", "RecoverHeight", "RecoverSampleHeight",
+  "RecoverRowHeight",
+  "RecoverImplicit", "RecoverLength", "RecoverOption", "RecoverOutput", "RecoverReject",
+  "RecoverScaling", "SharpSelection", "SingleAnswer", "SketchCoordinates", "TapeConsumer",
+  "TapeConsumerStored", "TapeConsumerVerify",
+  "BinaryBasisDegree", "BinaryBasisPrint", "BinaryBasisRead", "CertifiedAutoRange",
+  "CertifiedAutoStore", "CertifiedDecode", "CertifiedEvent", "CertifiedFamilyEvent",
+  "CertifiedFamilyFraction", "CertifiedFamilyGrowth", "CertifiedFamilyPrint", "CertifiedFamilyResponse",
+  "CertifiedGrowth", "CertifiedJoint", "CertifiedJointClock", "CertifiedMonomialAnswer",
+  "CertifiedMonomialCall", "CertifiedMonomialClock", "CertifiedMonomialFamilies", "CertifiedMonomialGrowth",
+  "CertifiedMonomialRun", "CertifiedMonomialScore", "CertifiedMonomialSize", "CertifiedMonomialSource",
+  "CertifiedMonomialTape", "CertifiedPrefix", "CertifiedPrefixCost", "CertifiedPrepared",
+  "CertifiedPreparedFamily", "CertifiedPrint", "CertifiedRawAnswer", "CertifiedRawBank",
+  "CertifiedRawFamilies", "CertifiedRawGrowth", "CertifiedRawRange", "CertifiedRawSetup",
+  "CertifiedRawTape", "CertifiedRecords", "CertifiedRecovery", "CertifiedReplyGrowth",
+  "CertifiedResponse", "CertifiedScale", "CertifiedWidthCache", "GaussFamilyBank",
+  "GaussFamilyBudget", "GaussFamilyClock", "GaussFamilyHeader", "GaussFamilyPrint",
+  "GaussFamilyRun", "GaussFamilyScan", "GaussPointBit", "GaussPointBudget",
+  "GaussPointQuery", "GaussPointResponse", "GuardCertifiedBank", "GuardCertifiedBudget",
+  "GuardCertifiedClock", "GuardCertifiedDifference", "GuardCertifiedFamilies", "GuardCertifiedInput",
+  "GuardCertifiedLoop", "GuardCertifiedScale", "GuardCertifiedWidth", "GuardDifferenceBank",
+  "GuardDifferenceFamilies", "GuardFamilyPrice", "GuardFamilyResponse", "GuardMaskCalls",
+  "GuardMaskComputed", "GuardMaskDictionary", "GuardMaskOutput", "GuardMaskPrice",
+  "GuardMaskResponse", "GuardMaskTariff", "GuardPinRows", "GuardQuery",
+  "GuardQueryCost", "GuardReadBudget", "GuardResponse", "GuardResponseGrowth",
+  "MixedCertified", "MixedCertifiedClock", "MixedCertifiedDouble", "MixedCertifiedDoubleSize",
+  "MixedCertifiedEstimate", "MixedCertifiedEval", "MixedCertifiedFamilies", "MixedCertifiedFamilyClock",
+  "MixedCertifiedFlags", "MixedCertifiedGrowth", "MixedCertifiedMerge", "MixedCertifiedPin",
+  "MixedCertifiedPrep", "MixedCertifiedQuery", "MixedCertifiedRead", "MixedCertifiedReplies",
+  "MixedCertifiedResponse", "MixedCertifiedRoot", "MixedCertifiedRun", "MixedCertifiedScore",
+  "MixedCertifiedSketch", "MixedCertifiedSketchClock", "MixedCertifiedSlice", "MixedCertifiedSliceCost",
+  "MixedEmpiricalAnswer", "MixedLabelOutput", "MixedLabelRead", "MixedLabelTape",
+  "MixedMaskCensus", "MixedMeanInputs", "MixedMeanPacket", "MixedPivot",
+  "MixedPivotBasis", "MixedPivotRead", "MixedRawDecoder", "MixedRawFamilies",
+  "MixedRawFamilyResponse", "MixedRawGrowth", "MixedRawLabels", "MixedRawList",
+  "MixedRawPromise", "MixedRawQuery", "MixedRawQueryCost", "MixedRawReads",
+  "MixedRawResponse", "MixedRawSketch", "MixedRawTransport", "MonoPacketAnswer",
+  "MonoPacketCost", "MonoPacketRead", "MonoPacketResult", "ObservedBank",
+  "ObservedBankPrice", "ObservedBankResult", "ObservedCircuit", "ObservedJoint",
+  "ObservedPrices", "ObservedRead", "ObservedResponse", "TableBasisPrint",
+  "TableBasisRead", "TapeInspection", "TapeMaximum", "TapeSchedule",
+  "TapeValidatedRun", "TapeValidation", "TapeWidth",
 ]
+leanOptions = { warningAsError = true }

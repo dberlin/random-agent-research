@@ -52,7 +52,7 @@ lemma czpow_cost (x : ZMod q) (hq : q * q ≤ 2 ^ G) : ∀ k, (czpow x k).cost �
     nlinarith
 
 /-- Explicit bound for one step of the walk. -/
-abbrev stepB (ℓ G : ℕ) : ℕ := ℓ * (ℓ * (2 * (4 * G + 5) ^ 2) + 4 * (4 * G + 5) ^ 2 + 1)
+abbrev stepB (ℓ G : ℕ) : ℕ := ℓ * (ℓ * (2 * (4 * G + 5) ^ 2) + 4 * (4 * G + 5) ^ 2 + ℓ + 1)
 
 lemma cstep_cost (ℓ : ℕ) (v : Fin ℓ → ZMod q) (g : ZMod q × ZMod q) (hq : q * q + 2 * q ≤ 2 ^ G) :
     (cstep q ℓ v g).cost ≤ stepB ℓ G := by
@@ -63,7 +63,7 @@ lemma cstep_cost (ℓ : ℕ) (v : Fin ℓ → ZMod q) (g : ZMod q × ZMod q) (hq
     Nat.mul_le_mul_right _ j.isLt.le
   have h2 := czmul_cost g.1 (czpow g.2 j).val (G := G) (by omega)
   have h3 := czadd_cost (v j) (czmul g.1 (czpow g.2 j).val).val (G := G) (by omega)
-  simp only [bind_cost]
+  simp only [bind_cost, tick_cost]
   omega
 
 end Field
@@ -72,7 +72,7 @@ end Field
 
 lemma cnsum_cost {α : Type} (g : α → Counted ℕ) (l : List α) {c G : ℕ}
     (hc : ∀ a ∈ l, (g a).cost ≤ c) (hs : (l.map fun a => (g a).val).sum ≤ 2 ^ G) :
-    (cnsum g l).cost ≤ l.length * (c + (4 * G + 5) ^ 2) := by
+    (cnsum g l).cost ≤ l.length * (c + (4 * G + 5) ^ 2 + 1) := by
   induction l with
   | nil => simp [cnsum]
   | cons a as ih =>
@@ -81,7 +81,7 @@ lemma cnsum_cost {α : Type} (g : α → Counted ℕ) (l : List α) {c G : ℕ}
     have h2 := ih (fun b hb => hc b (List.mem_cons_of_mem _ hb)) (by omega)
     have h3 : opCost ((g a).val : ℚ) ((cnsum g as).val : ℚ) ≤ (4 * G + 5) ^ 2 :=
       opCost_nat_le (by omega) (by rw [cnsum_val]; omega)
-    simp only [cnsum, bind_cost, cnat_cost, List.length_cons]
+    simp only [cnsum, bind_cost, tick_cost, cnat_cost, List.length_cons]
     nlinarith
 
 section Coding
@@ -122,12 +122,17 @@ lemma cdecodeW_cost (k r : ℕ) (hr : r < (q * q) ^ k) (hG : (q * q) ^ k + q * q
   simp only [bind_cost, tick_cost, pure_cost]
   omega
 
+/-- Arithmetic, one vertex read and two index-list charges per digit. -/
+abbrev encodeB (ℓ G : ℕ) : ℕ := ℓ * (ℓ * (4 * G + 5) ^ 2 + 2 * (4 * G + 5) ^ 2 + ℓ + 2)
+
 lemma cencodeV_cost {ℓ : ℕ} (v : Fin ℓ → ZMod q) (hG : q ^ ℓ + q ≤ 2 ^ G) :
-    (cencodeV q v).cost ≤ ℓ * (ℓ * (4 * G + 5) ^ 2 + 2 * (4 * G + 5) ^ 2) := by
+    (cencodeV q v).cost ≤ encodeB ℓ G := by
   have hq1 : 1 ≤ q := Nat.one_le_iff_ne_zero.mpr (NeZero.ne q)
   have := cnsum_cost (fun j : Fin ℓ => do
+      tick (ℓ + 1)
       let pj ← cpowN q j
-      cnat (· * ·) (v j).val pj) (List.finRange ℓ) (c := ℓ * (4 * G + 5) ^ 2 + (4 * G + 5) ^ 2)
+      cnat (· * ·) (v j).val pj) (List.finRange ℓ)
+    (c := ℓ * (4 * G + 5) ^ 2 + (4 * G + 5) ^ 2 + ℓ + 1)
     (G := G) (fun j _ => by
       have hpj : q ^ (j : ℕ) ≤ 2 ^ G := (pow_le_of_lt hq1 j.isLt.le).trans (by omega)
       have h1 := cpowN_cost q j hpj (by omega)
@@ -142,7 +147,7 @@ lemma cencodeV_cost {ℓ : ℕ} (v : Fin ℓ → ZMod q) (hG : q ^ ℓ + q ≤ 2
         omega
       have h2 : opCost ((v j).val : ℚ) ((cpowN q j).val : ℚ) ≤ (4 * G + 5) ^ 2 :=
         opCost_nat_le (val_le_two_pow _ (by omega)) (by rw [cpowN_val]; exact hpj)
-      simp only [bind_cost, cnat_cost]
+      simp only [bind_cost, tick_cost, cnat_cost]
       omega)
     (by
       have h := cencodeV_val q v
@@ -150,14 +155,13 @@ lemma cencodeV_cost {ℓ : ℕ} (v : Fin ℓ → ZMod q) (hG : q ^ ℓ + q ≤ 2
       rw [h]
       exact (encodeV_lt q v).le.trans (by omega))
   simp only [List.length_finRange] at this
-  rw [cencodeV]
+  rw [cencodeV, encodeB]
   refine this.trans (le_of_eq ?_)
   ring
 
 lemma cidx_cost {m : ℕ} (pl : List (Fin m)) (hpl : 0 < pl.length) {ℓ : ℕ} (v : Fin ℓ → ZMod q)
     (hG : q ^ ℓ + q + pl.length ≤ 2 ^ G) :
-    (cidx q pl hpl v).cost ≤
-      ℓ * (ℓ * (4 * G + 5) ^ 2 + 2 * (4 * G + 5) ^ 2) + (4 * G + 5) ^ 2 + pl.length := by
+    (cidx q pl hpl v).cost ≤ encodeB ℓ G + (4 * G + 5) ^ 2 + pl.length := by
   have h1 := cencodeV_cost (G := G) v (by omega)
   have h2 : opCost ((cencodeV q v).val : ℚ) (pl.length : ℚ) ≤ (4 * G + 5) ^ 2 :=
     opCost_nat_le (by rw [cencodeV_val]; exact (encodeV_lt q v).le.trans (by omega)) (by omega)
@@ -173,17 +177,17 @@ variable {m t : ℕ}
 /-- Explicit bound for the bookkeeping of one walk (without the solve). -/
 abbrev walkB (t ℓ M G : ℕ) : ℕ :=
   ℓ * (ℓ * (4 * G + 5) ^ 2 + 2 * (4 * G + 5) ^ 2 + 1) +
-  t * (t * (4 * G + 5) ^ 2 + 4 * (4 * G + 5) ^ 2 + 1) + t * stepB ℓ G +
-  t * (ℓ * (ℓ * (4 * G + 5) ^ 2 + 2 * (4 * G + 5) ^ 2) + (4 * G + 5) ^ 2 + M + 1)
+  t * (t * (4 * G + 5) ^ 2 + 4 * (4 * G + 5) ^ 2 + 1) + t * (t + 1 + stepB ℓ G) +
+  t * (t + (encodeB ℓ G + (4 * G + 5) ^ 2 + M) + 1)
 
 /-- The natural numbers met in the walk phase are at most this. -/
 abbrev natB (q ℓ t M : ℕ) : ℕ := q ^ ℓ + (q * q) ^ t + q * q + 2 * q + M
 
-lemma cwalkOne_cost (A : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u : ℕ) (pl : List (Fin m))
-    (hpl : 0 < pl.length) (q ℓ n r : ℕ) [NeZero q] {e G : ℕ} (hn : n < q ^ ℓ)
-    (hr : r < (q * q) ^ t) (hM : ∀ i k, Fits (A i k) e) (hf : ∀ i, Fits (f i) e)
-    (hG : candG m t e (scalarBits u) ≤ G) (hN : natB q ℓ t pl.length ≤ 2 ^ G) :
-    (cwalkOne A f u pl hpl q ℓ (q * q) n r).cost ≤ walkB t ℓ pl.length G + candB m t e G := by
+lemma charge_walk (A : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u : ℕ) (pl : List (Fin m))
+    (hpl : 0 < pl.length) (q ℓ n r : ℕ) [NeZero q] {G C : ℕ} (hn : n < q ^ ℓ)
+    (hr : r < (q * q) ^ t) (price : ∀ idx, (cwalkCandidate A f u idx).cost ≤ C)
+    (hN : natB q ℓ t pl.length ≤ 2 ^ G) :
+    (cwalkOne A f u pl hpl q ℓ (q * q) n r).cost ≤ walkB t ℓ pl.length G + C := by
   have hc : Fintype.card (Fin t) = t := Fintype.card_fin t
   have h1 := cdecodeV_cost (G := G) ℓ n hn (by simp only [natB] at hN; omega)
   have h2 := cdecodeW_cost (G := G) (Fintype.card (Fin t)) r (by rw [hc]; exact hr)
@@ -191,28 +195,37 @@ lemma cwalkOne_cost (A : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u : �
   have h3 := cdest_cost (cstep q ℓ) (c := stepB ℓ G)
     (fun v g => cstep_cost ℓ v g (by simp only [natB] at hN; omega)) (Fintype.card (Fin t))
     (cdecodeV q ℓ n).val (cdecodeW q (q * q) (Fintype.card (Fin t)) r).val
-  have h4 := cvec_cost (fun k => cidx q pl hpl ((cdest (cstep q ℓ) (Fintype.card (Fin t))
-      (cdecodeV q ℓ n).val (cdecodeW q (q * q) (Fintype.card (Fin t)) r).val).val k))
-    (c := ℓ * (ℓ * (4 * G + 5) ^ 2 + 2 * (4 * G + 5) ^ 2) + (4 * G + 5) ^ 2 + pl.length)
-    (fun k => cidx_cost pl hpl _ (by simp only [natB] at hN; omega))
-  have h5 := cwalkCandidate_cost A f u (cvec fun k => cidx q pl hpl ((cdest (cstep q ℓ)
-      (Fintype.card (Fin t)) (cdecodeV q ℓ n).val
-      (cdecodeW q (q * q) (Fintype.card (Fin t)) r).val).val k)).val hM hf hG
+  have h4 (path : Fin (Fintype.card (Fin t)) → Fin ℓ → ZMod q) :
+      (cvec fun k => do
+        tick (Fintype.card (Fin t))
+        cidx q pl hpl (path k)).cost ≤
+        t * (t + (encodeB ℓ G + (4 * G + 5) ^ 2 + pl.length) + 1) := by
+    refine (cvec_cost _ (c := t + (encodeB ℓ G + (4 * G + 5) ^ 2 + pl.length)) ?_).trans ?_
+    · intro k
+      simp only [bind_cost, tick_cost, hc]
+      exact Nat.add_le_add_left (cidx_cost pl hpl _ (by simp only [natB] at hN; omega)) _
+    · rw [hc]
   have h2' := h2.trans (le_of_eq (show Fintype.card (Fin t) *
       (Fintype.card (Fin t) * (4 * G + 5) ^ 2 + 4 * (4 * G + 5) ^ 2 + 1) =
       t * (t * (4 * G + 5) ^ 2 + 4 * (4 * G + 5) ^ 2 + 1) by rw [hc]))
-  have h3' := h3.trans (le_of_eq (show Fintype.card (Fin t) * stepB ℓ G = t * stepB ℓ G by rw [hc]))
-  have h4' := h4.trans (le_of_eq (show Fintype.card (Fin t) *
-      (ℓ * (ℓ * (4 * G + 5) ^ 2 + 2 * (4 * G + 5) ^ 2) + (4 * G + 5) ^ 2 + pl.length + 1) =
-      t * (ℓ * (ℓ * (4 * G + 5) ^ 2 + 2 * (4 * G + 5) ^ 2) + (4 * G + 5) ^ 2 + pl.length + 1) by
-        rw [hc]))
+  have h3' := h3.trans (le_of_eq (show Fintype.card (Fin t) *
+      (Fintype.card (Fin t) + 1 + stepB ℓ G) = t * (t + 1 + stepB ℓ G) by rw [hc]))
   simp only [cwalkOne, bind_cost, walkB]
-  omega
+  rw [← Nat.add_assoc, ← Nat.add_assoc, ← Nat.add_assoc]
+  exact Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add h1 h2') h3') (h4 _)) (price _)
+
+lemma cwalkOne_cost (A : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u : ℕ) (pl : List (Fin m))
+    (hpl : 0 < pl.length) (q ℓ n r : ℕ) [NeZero q] {e G : ℕ} (hn : n < q ^ ℓ)
+    (hr : r < (q * q) ^ t) (hM : ∀ i k, Fits (A i k) e) (hf : ∀ i, Fits (f i) e)
+    (hG : candG m t e (scalarBits u) ≤ G) (hN : natB q ℓ t pl.length ≤ 2 ^ G) :
+    (cwalkOne A f u pl hpl q ℓ (q * q) n r).cost ≤ walkB t ℓ pl.length G + candB m t e G :=
+  charge_walk A f u pl hpl q ℓ n r hn hr (fun idx => cwalkCandidate_cost A f u idx hM hf hG) hN
 
 /-- Explicit bound for the enumeration. -/
 abbrev enumB (q ℓ t m M e G : ℕ) : ℕ :=
   ℓ * (4 * G + 5) ^ 2 + (4 * G + 5) ^ 2 + t * (4 * G + 5) ^ 2 +
-    (q ^ ℓ + (q * q) ^ t) + q ^ ℓ * ((q * q) ^ t * (walkB t ℓ M G + candB m t e G + 1) + 1)
+    counterB (q ^ ℓ) G + counterB ((q * q) ^ t) G +
+    q ^ ℓ * ((q * q) ^ t * (walkB t ℓ M G + candB m t e G + 1) + 1)
 
 lemma cwalkEnum_cost (A : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u : ℕ) (pl : List (Fin m))
     (hpl : 0 < pl.length) (q ℓ : ℕ) [NeZero q] {e G : ℕ}
@@ -239,6 +252,8 @@ lemma cwalkEnum_cost (A : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u : �
       simpa [hc] using this)
   simp only [List.length_range, hc] at h4
   rw [hc] at h3
+  have hstarts := counterCost_le (show q ^ ℓ ≤ 2 ^ G by simp only [natB] at hN; omega)
+  have hwords := counterCost_le (show (q * q) ^ t ≤ 2 ^ G by simp only [natB] at hN; omega)
   simp only [cwalkEnum, bind_cost, cnat_cost, cnat_val, cpowN_val, tick_cost, hc, enumB]
   omega
 

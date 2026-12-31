@@ -116,6 +116,7 @@ lemma cfindSome_cost {α β : Type} (f : α → Counted (Option β)) (l : List �
 def ccount {α : Type} (p : α → Counted Bool) : List α → Counted ℕ
   | [] => pure 0
   | a :: as => do
+    tick 1
     let b ← p a
     let n ← ccount p as
     cnat (· + ·) n (if b then 1 else 0)
@@ -133,7 +134,7 @@ lemma ccount_le {α : Type} (p : α → Counted Bool) (l : List α) : (ccount p 
 
 lemma ccount_cost {α : Type} (p : α → Counted Bool) (l : List α) {c G : ℕ}
     (h : ∀ a ∈ l, (p a).cost ≤ c) (hG : l.length ≤ 2 ^ G) :
-    (ccount p l).cost ≤ l.length * (c + (4 * G + 5) ^ 2) := by
+    (ccount p l).cost ≤ l.length * (1 + c + (4 * G + 5) ^ 2) := by
   induction l with
   | nil => simp [ccount]
   | cons a as ih =>
@@ -148,7 +149,7 @@ lemma ccount_cost {α : Type} (p : α → Counted Bool) (l : List α) {c G : ℕ
         (by split <;> simp [Nat.one_le_two_pow])
       convert this using 2
       split <;> simp
-    simp only [ccount, bind_cost, cnat_cost, List.length_cons]
+    simp only [ccount, bind_cost, tick_cost, cnat_cost, List.length_cons]
     nlinarith
 
 /-- The number of nonzero entries, as a list count. -/
@@ -159,25 +160,26 @@ lemma hammingNorm_eq_count {a : ℕ} (x : Fin a → ℚ) :
   ext i
   simp
 
-/-- Count the nonzero entries with one comparison each. -/
-def chamming {a : ℕ} (x : Fin a → ℚ) : Counted ℕ :=
-  ccount (fun i => do let b ← cisZero (x i); pure (!b)) (List.finRange a)
+/-- Charge each stored entry at the size of its backing table, plus index creation.
+The count itself charges each visit and increment. -/
+def chamming {a : ℕ} (rd : ℕ) (x : Fin a → ℚ) : Counted ℕ :=
+  ccount (fun i => do tick (rd + 1); let b ← cisZero (x i); pure (!b)) (List.finRange a)
 
-lemma chamming_val {a : ℕ} (x : Fin a → ℚ) : (chamming x).val = hammingNorm x := by
+lemma chamming_val {a : ℕ} (rd : ℕ) (x : Fin a → ℚ) : (chamming rd x).val = hammingNorm x := by
   rw [chamming, ccount_val, hammingNorm_eq_count]
   simp
 
-lemma chamming_cost {a : ℕ} (x : Fin a → ℚ) {e G : ℕ} (hx : ∀ i, Fits (x i) e) (he : e ≤ G)
-    (ha : a ≤ 2 ^ G) : (chamming x).cost ≤ a * (2 * (4 * G + 5) ^ 2) := by
-  have := ccount_cost (fun i => do let b ← cisZero (x i); pure (!b)) (List.finRange a)
-    (c := (4 * G + 5) ^ 2) (G := G) (fun i _ => by
-      simp only [bind_cost, cisZero_cost, pure_cost, add_zero]
-      exact opCost_le' (hx i) Fits.zero he (Nat.zero_le _))
+lemma chamming_cost {a : ℕ} (rd : ℕ) (x : Fin a → ℚ) {e G : ℕ} (hx : ∀ i, Fits (x i) e) (he : e ≤ G)
+    (ha : a ≤ 2 ^ G) : (chamming rd x).cost ≤ a * (rd + 2 + 2 * (4 * G + 5) ^ 2) := by
+  have := ccount_cost (fun i => do tick (rd + 1); let b ← cisZero (x i); pure (!b)) (List.finRange a)
+    (c := rd + 1 + (4 * G + 5) ^ 2) (G := G) (fun i _ => by
+      simp only [bind_cost, tick_cost, cisZero_cost, pure_cost, add_zero]
+      exact Nat.add_le_add_left (opCost_le' (hx i) Fits.zero he (Nat.zero_le _)) _)
     (by simpa using ha)
   simp only [List.length_finRange] at this
   rw [chamming]
   calc _ ≤ _ := this
-    _ = a * (2 * (4 * G + 5) ^ 2) := by ring
+    _ = a * (rd + 2 + 2 * (4 * G + 5) ^ 2) := by ring
 
 /-! ### Determinants by Laplace expansion -/
 

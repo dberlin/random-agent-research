@@ -80,7 +80,20 @@ private lemma charge {X b u v w z : ℕ} (hx : 2 ≤ X) (hu : u ≤ X ^ 20)
 variable [∀ k, DecidableEq (J k)]
   (io : Order I) (ko : Order K) (js : ∀ k, Order (J k))
 
-set_option maxHeartbeats 3000000 in
+private lemma scaled_solver {β X : ℕ} (le : L + ⌈1/ε⌉₊ ≤ X)
+    (size : gaussInputSize io ko js (scaledF (factor I K d ε) f)
+      (scaledA (factor I K d ε) a) ε + ⌈1/ε⌉₊ ≤ X^6)
+    (hb : β = 2 * Fintype.card K ∨
+      PanelCost.size (gridWidths he f hd a) ≤ (L + ⌈1/ε⌉₊) ^ β)
+    (event : (K → Bool) → Bool) :
+    (evaluate (collect io ko js he (scaledF (factor I K d ε) f)
+      (scaledF_degree _ hd) (scaledA (factor I K d ε) a)) event).cost ≤ (X^6)^gaussE2 β d := by
+  rw [collect_eq]
+  rcases hb with rfl | panel
+  · exact (gauss_bit_cost io ko js he _ (scaledF_degree (factor I K d ε) hd) _ event).2.trans
+      (Nat.pow_le_pow_left size _)
+  · exact gauss_bit_cost_gen io ko js he _ (scaledF_degree (factor I K d ε) hd) _ event _ _ size
+      (panel.trans (Nat.pow_le_pow_left (le.trans (Nat.le_self_pow (by decide : 6 ≠ 0) X)) _))
 /-- Charge the original clearing, construction of the grid scale, rescaling of the
 stored integer data and the entire estimate. The integer length only has an upper
 bound. In particular it need not dominate the rational length. -/
@@ -116,18 +129,9 @@ lemma integer_cost (hL : 2 ≤ L) (hv : Fintype.card I ≤ L) (hk : Fintype.card
   have hw := (cscale_cost io ko js f a ε hs).trans
     (Nat.pow_le_pow_left ((Nat.le_add_right _ ⌈1/ε⌉₊).trans r2) 20)
   have hs' := (Nat.add_le_add_right (gis_scaled io ko js f a ε hs) ⌈1/ε⌉₊).trans r2
-  have hz : (cestimate io ko js he (scaledF σ f) (scaledF_degree _ hd) (scaledA σ a) event).cost ≤
-      (X ^ 6) ^ gaussE2 β d := by
-    rcases hb with rfl | hb
-    · exact (gauss_bit_cost io ko js he _ (scaledF_degree σ hd) _ event).2.trans
-        (Nat.pow_le_pow_left hs' _)
-    · have hx6 : X ≤ X ^ 6 := (pow_one X).symm.le.trans
-        (Nat.pow_le_pow_right (by omega) (by decide))
-      exact gauss_bit_cost_gen io ko js he _ (scaledF_degree σ hd) _ event _ _ hs'
-        (hb.trans (Nat.pow_le_pow_left (hyx.trans hx6) _))
+  have hz := scaled_solver he f hd a io ko js hyx hs' hb event
   rw [integer_eq, exponent, pow_mul]
   have h := charge hx hu hh hw hz
-  rw [← collect_eq] at h
   simp only [evaluate, bind_cost, bind_val, tick_cost, Nat.add_assoc] at h ⊢
   exact h
 

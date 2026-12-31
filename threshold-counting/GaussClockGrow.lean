@@ -26,8 +26,6 @@ lemma sum_three_le' {Y β : ℕ} (hY : 3 ≤ Y) {a b c : ℕ} (ha : a ≤ Y) (hb
   have h3 : 3 * Y ≤ Y * Y := Nat.mul_le_mul_right _ hY
   nlinarith
 
-set_option exponentiation.threshold 4000 in
-set_option maxHeartbeats 8000000 in
 /-- **Theorem 2, bit time, general form.** For any `Ω` bounding `L + ⌈1/ε⌉` and any bound
 `Ω ^ β` on the product `B` of the widths of the grid tables, the twin `cestimate` is charged at
 most `Ω ^ gaussE2 β d`. -/
@@ -38,149 +36,9 @@ theorem gauss_bit_cost_gen [∀ k, DecidableEq (J k)] (io : Order I) (ko : Order
     (hB : PanelCost.size (widths ((theGrid (Fintype.card I) (Fintype.card K) d he).localTables
       f hd) a) ≤ Ω ^ β) :
     (cestimate io ko js he f hd a event).cost ≤ Ω ^ gaussE2 β d := by
-  simp only [cestimate, bind_cost, cgrid_val]
-  rw [ctabs_val]
-  refine le_trans (Nat.add_le_add_left (Nat.add_le_add_left
-    (Nat.add_le_add_left (freq_cost (Fintype.card K) _ event) _) _) _) ?_
-  rw [cgrid_cost, Nat.add_assoc, Nat.add_assoc]
-  obtain ⟨L, hL⟩ : ∃ L, L = gaussInputSize io ko js f a ε := ⟨_, rfl⟩
-  obtain ⟨E, hE⟩ : ∃ E, E = ⌈1/ε⌉₊ := ⟨_, rfl⟩
-  rw [← hL, ← hE] at hΩ
-  have hL2 : 2 ≤ L := hL ▸ gis_two io ko js f a ε
-  have hE1 : 1 ≤ E := by rw [hE]; exact Nat.ceil_pos.mpr (by positivity)
-  obtain ⟨Λ, hΛ⟩ : ∃ Λ, Λ = Ω := ⟨_, rfl⟩
-  rw [← hΛ] at hB hΩ ⊢
-  have hΛ3 : 3 ≤ Λ := by omega
-  have hΛ2 : 2 ≤ Λ := by omega
-  have hv : Fintype.card I ≤ L := by rw [hL, ← io.length]; exact gis_io io ko js f a ε
-  have hk : Fintype.card K ≤ L := by rw [hL, ← ko.length]; exact gis_ko io ko js f a ε
-  have hkk : ko.items.length ≤ L := hL ▸ gis_ko io ko js f a ε
-  have hsε : scalarBits ε ≤ L := hL ▸ gis_eps io ko js f a ε
-  set v := Fintype.card I
-  set k := Fintype.card K
-  -- the radius
-  have hA0 := radius_pos (tolerance_pos v k d he)
-  set A := radius (Grid.tolerance v k d ε) with hAdef
-  have hAb : A ≤ 256 * max 1 (v * k * d) * E := by
-    have := radius_le_bound (v := v) (k := k) (d := d) he
-    rw [hE, one_div]; exact this
-  have hd1 : d + 1 ≤ Λ ^ d := succ_le_pow_self hΛ2 d
-  have h256 : 256 ≤ Λ ^ 8 := (by decide : 256 ≤ 2 ^ 8).trans (Nat.pow_le_pow_left hΛ2 8)
-  have hM : max 1 (v * k * d) ≤ Λ * Λ * Λ ^ d := by
-    have h1 : v * k * d ≤ Λ * Λ * Λ ^ d := Nat.mul_le_mul (Nat.mul_le_mul (by omega) (by omega))
-      (by omega)
-    have h2 : 1 ≤ Λ * Λ * Λ ^ d := Nat.one_le_iff_ne_zero.mpr (by positivity)
-    omega
-  have hAΛ : A ≤ Λ ^ (d + 11) := by
-    calc A ≤ 256 * max 1 (v * k * d) * E := hAb
-      _ ≤ Λ ^ 8 * (Λ * Λ * Λ ^ d) * Λ := Nat.mul_le_mul (Nat.mul_le_mul h256 hM) (by omega)
-      _ = Λ ^ (d + 11) := by ring
-  have hmΛ : mS A ≤ Λ ^ (3 * d + 37) := by
-    calc mS A = 16 * A ^ 3 := rfl
-      _ ≤ Λ ^ 4 * (Λ ^ (d + 11)) ^ 3 :=
-          Nat.mul_le_mul ((by decide : 16 ≤ 2 ^ 4).trans (Nat.pow_le_pow_left hΛ2 4))
-            (Nat.pow_le_pow_left hAΛ 3)
-      _ = Λ ^ (3 * d + 37) := by rw [← pow_mul, ← pow_add]; congr 1; ring
-  set Q := (d + 1) * (3 * d + 37) with hQ
-  set X := Λ ^ Q with hX
-  have hΛX : ∀ e, e ≤ Q → Λ ^ e ≤ X := fun e he => Nat.pow_le_pow_right (by omega) he
-  have hX1 : Λ ≤ X := (pow_one Λ).symm.le.trans (hΛX 1 (by rw [hQ]; nlinarith))
-  have hX2 : 2 ≤ X := by omega
-  have hX3 : 3 ≤ X := by omega
-  have hAX : A ≤ X := hAΛ.trans (hΛX _ (by rw [hQ]; nlinarith))
-  have hdX : d ≤ X := (show d ≤ Λ ^ d by omega).trans (hΛX _ (by rw [hQ]; nlinarith))
-  have hWX : mS A ^ d ≤ X := (Nat.pow_le_pow_left hmΛ d).trans
-    ((pow_mul Λ (3 * d + 37) d).symm.le.trans (hΛX _ (by rw [hQ]; nlinarith)))
-  obtain ⟨q1, q2, q3, q4⟩ := gauss_poly X L A d (mS A ^ d) v k (scalarBits ε) ko.items.length hX2
-    (by omega) hAX hdX hWX (by omega) (by omega) (by omega) (by omega)
-  -- the individual charges
-  set g := theGrid v k d he with hg
-  have c1 := ctol_cost v k d ε
-  have c2 := cradius_cost (fits_tol v k d ε)
-  have c3 := cweights_cost A hA0
-  have c4 := ctabs_cost g io ko js f hd (S := midS A) (L := L) (fits_point hA0)
-    (fun k j => by rw [hL]; have := gis_mono io ko js f a ε k j; omega)
-    (fun k j => by rw [hL]; have := gis_mono io ko js f a ε k j; omega)
-    (fun k => hL ▸ gis_js io ko js f a ε k)
-  have hT := tables_bit_cost g.weights (fun _ => Roster.indices g.size_pos) io ko js
-    (ε := ε/2) (by positivity) (g.localTables f hd) a
-  have hO := outCount_le g.weights (fun _ => Roster.indices g.size_pos) io ko js
-    (ε := ε/2) (by positivity) (g.localTables f hd) a
-  have hL' := tis_grid_le hA0 io ko js f hd a ε
-  rw [← hL] at hL'
-  set L' := tableInputSize g.weights (fun _ => Roster.indices g.size_pos) io ko js
-    (g.localTables f hd) a (ε / 2)
-  set B := PanelCost.size (widths (g.localTables f hd) a)
-  set E' := ⌈1 / (ε / 2)⌉₊
-  have hE' : E' ≤ 2 * E := by
-    rw [hE, Nat.ceil_le]
-    have := Nat.le_ceil (1 / ε)
-    push_cast
-    calc 1 / (ε / 2) = 2 * (1 / ε) := by field_simp
-      _ ≤ _ := by linarith
-  set Y := X ^ 64 with hY
-  have hXY : X ≤ Y := (pow_one X).symm.le.trans (Nat.pow_le_pow_right (by omega) (by omega))
-  have hY3 : 3 ≤ Y := by omega
-  have hL'Y : L' ≤ Y := hL'.trans q4
-  have hE'Y : E' ≤ Y := by
-    have : 2 * E ≤ X * X := Nat.mul_le_mul (by omega) (by omega)
-    have h2 : X * X ≤ Y := by
-      rw [hY, ← pow_two]; exact Nat.pow_le_pow_right (by omega) (by omega)
-    omega
-  have hBY : B ≤ Y ^ β := hB.trans (Nat.pow_le_pow_left (hX1.trans hXY) β)
-  set R := Y ^ (β + 2) with hR
-  have hbase : L' + E' + B ≤ R := sum_three_le' hY3 hL'Y hE'Y hBY
-  have hYR : Y ≤ R := (pow_one Y).symm.le.trans (Nat.pow_le_pow_right (by omega) (by omega))
-  have hR2 : 2 ≤ R := by omega
-  have hct : (ctables g.weights (fun _ => Roster.indices g.size_pos) io ko js (ε := ε/2)
-      (by positivity) (g.localTables f hd) a).cost ≤ R ^ (18620 * 2 ^ d) :=
-    hT.2.trans (Nat.pow_le_pow_left hbase _)
-  have hOR : outCount io ko (ε := ε/2) (by positivity) (g.localTables f hd) a ≤ R ^ 266 :=
-    hO.trans (Nat.pow_le_pow_left hbase _)
-  set O := outCount io ko (ε := ε/2) (by positivity) (g.localTables f hd) a
-  have hkR : k ≤ R := by omega
-  have hfreq := freq_poly R O k hR2 hOR hkR
-  have h6 : O * ((k + 1) + opB O) + opB O ≤ R ^ 1100 := hfreq
-  -- assemble
-  have hXR : X ≤ R := hXY.trans hYR
-  have f1 : X ^ 128 ≤ R ^ 128 := Nat.pow_le_pow_left hXR _
-  have f2 : X ^ 64 ≤ X ^ 128 := Nat.pow_le_pow_right (by omega) (by omega)
-  have hTt : 18620 * 2 ^ d + 1102 = 18620 * 2 ^ d + 1100 + 2 := by ring
-  have g1 : R ^ 128 ≤ R ^ (18620 * 2 ^ d + 1100) := Nat.pow_le_pow_right (by omega) (by omega)
-  have g2 : R ^ 1100 ≤ R ^ (18620 * 2 ^ d + 1100) := Nat.pow_le_pow_right (by omega) (by omega)
-  have g3 : R ^ (18620 * 2 ^ d) ≤ R ^ (18620 * 2 ^ d + 1100) :=
-    Nat.pow_le_pow_right (by omega) (by omega)
-  have g4 : 5 * R ^ (18620 * 2 ^ d + 1100) ≤ R ^ (18620 * 2 ^ d + 1102) := by
-    have h5 : 5 ≤ R ^ 2 := (by decide : 5 ≤ 3 ^ 2).trans (Nat.pow_le_pow_left (by omega) 2)
-    rw [hTt, pow_add R (18620 * 2 ^ d + 1100) 2, mul_comm (R ^ (18620 * 2 ^ d + 1100))]
-    exact Nat.mul_le_mul_right _ h5
-  have hfin : R ^ (18620 * 2 ^ d + 1102) = Λ ^ gaussE2 β d := by
-    rw [hR, hY, hX, ← pow_mul, ← pow_mul, ← pow_mul]
-    congr 1
-    simp only [gaussE2, hQ]; ring
-  rw [← hfin]
-  have hc5 : (cweights (cradius (ctol v k d ε).val).val).cost ≤ weightsB A := by
-    rw [ctol_val, cradius_val]; exact c3
-  have hc2 : (cradius (ctol v k d ε).val).cost ≤ opB (2 * tolG v k d ε + 2) +
-      (8 * (2 * tolG v k d ε + 2) + 13) ^ 2 := by rw [ctol_val]; exact c2
-  have hc4 : (ctabs g io ko js f hd).cost ≤
-      ko.items.length * (2 * ko.items.length + L * (L + tableB' v (mS A ^ d) (mS A) (midS A) d L L + 2) + 2) := by
-    rw [io.length] at c4; exact c4
-  have q1' : 5 * opB (2 * tolG v k d ε) + (opB (2 * tolG v k d ε + 2) +
-      (8 * (2 * tolG v k d ε + 2) + 13) ^ 2) ≤ X ^ 64 := q1
-  have hR128 : X ^ 128 ≤ R ^ (18620 * 2 ^ d + 1100) := f1.trans g1
-  have hfront : (ctol v k d ε).cost + (cradius (ctol v k d ε).val).cost ≤
-      R ^ (18620 * 2 ^ d + 1100) := by omega
-  have hw' : (cweights (cradius (ctol v k d ε).val).val).cost ≤ R ^ (18620 * 2 ^ d + 1100) := by
-    omega
-  have ht' : (ctabs g io ko js f hd).cost ≤ R ^ (18620 * 2 ^ d + 1100) := by omega
-  have hct' : (ctables g.weights (fun _ => Roster.indices g.size_pos) io ko js (ε := ε/2)
-      (by positivity) (g.localTables f hd) a).cost ≤ R ^ (18620 * 2 ^ d + 1100) := hct.trans g3
-  have h6' : O * ((k + 1) + opB O) + opB O ≤ R ^ (18620 * 2 ^ d + 1100) := h6.trans g2
-  rw [← Nat.add_assoc]
-  refine le_trans (Nat.add_le_add hfront (Nat.add_le_add hw' (Nat.add_le_add ht'
-    (Nat.add_le_add hct' h6')))) ?_
-  omega
+  refine grid_price io ko js he f hd a event Ω β hΩ ?_
+  intro _ _ _ up _
+  exact hB.trans (Nat.pow_le_pow_left up β)
 
 /-! ### Clearing the grid scores by `m ^ d` -/
 
@@ -700,10 +558,6 @@ lemma grid_param_bounds {v k : ℕ} (he : 0 < ε) {L E : ℕ} (hv : v ≤ L) (hk
           (Nat.pow_le_pow_left hAΛ 3)
     _ = Λ ^ (3 * d + 37) := by rw [← pow_mul, ← pow_add]; congr 1; ring
 
-set_option synthInstance.maxSize 100000 in
-set_option synthInstance.maxHeartbeats 4000000 in
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 lemma grow_poly (X L A m d sε v k E : ℕ) (hX : 2 ≤ X) (hL : L ≤ X) (hA : A ≤ X) (hm : m ≤ X)
     (hd : d ≤ X) (hsε : sε ≤ X) (hv : v ≤ X) (hk : k ≤ X) (hE : E ≤ X) :
     5 * opB (2 * (sε + v * k * d + v * k + v + k + d + 8)) +
@@ -717,18 +571,74 @@ lemma grow_poly (X L A m d sε v k E : ℕ) (hX : 2 ≤ X) (hL : L ≤ X) (hA : 
   have : Pw X 1 A 1 0 := ⟨by simpa using hA⟩
   have : Pw X 1 m 1 0 := ⟨by simpa using hm⟩
   have : Pw X 1 d 1 0 := ⟨by simpa using hd⟩
-  have : Pw X 1 sε 1 0 := ⟨by simpa using hsε⟩
-  have : Pw X 1 v 1 0 := ⟨by simpa using hv⟩
-  have : Pw X 1 k 1 0 := ⟨by simpa using hk⟩
   have : Pw X 1 E 1 0 := ⟨by simpa using hE⟩
-  exact ⟨Pw.bound1 X _ hX (by decide), Pw.bound1 X _ hX (by decide)⟩
+  have scale : 3 * opB (A * 3) + (opB (A * 3 + 4) + d * opB (m * d)) ≤ X^40 :=
+    Pw.bound1 X _ hX (by decide)
+  refine ⟨(Nat.add_le_add (tolerance_price hX hv hk hd hsε) scale).trans ?_,
+    Pw.bound1 X _ hX (by decide)⟩
+  rw [← mul_two]
+  exact (Nat.mul_le_mul_left _ hX).trans
+    ((pow_succ X 40).symm.le.trans (Nat.pow_le_pow_right (by omega) (by decide)))
 
 /-- The exponent of the growing-combinations bound. -/
 abbrev growE (c c' d : ℕ) : ℕ :=
   (d + 1) * (3 * d + 37) * (6 * gaussE2 (growG ((4 * d + 48) * d + c) c') d + 1)
 
-set_option exponentiation.threshold 4000 in
-set_option maxHeartbeats 8000000 in
+private lemma grow_panel (io : Order I) (ko : Order K) (js : ∀ k, Order (J k)) (he : 0 < ε)
+    (f : ∀ k, J k → Monomial I) (hd : ∀ k j, (f k j).degree ≤ d) (a : K → ℚ)
+    (c c' : ℕ) (hint : ∀ k j, (f k j).coeff.den = 1) (hai : ∀ k, (a k).den = 1)
+    (hS : ∀ k, (a k).num.natAbs + ∑ j, (f k j).coeff.num.natAbs ≤
+      gaussInputSize io ko js f a ε ^ c)
+    (hk : Fintype.card K * Nat.log 2 (Nat.log 2 (gaussInputSize io ko js f a ε)) ≤
+      c' * Nat.log 2 (gaussInputSize io ko js f a ε)) :
+    let A := radius (Grid.tolerance (Fintype.card I) (Fintype.card K) d ε)
+    let σ := ((mS A ^ d : ℕ) : ℚ)
+    let g := theGrid (Fintype.card I) (Fintype.card K) d he
+    PanelCost.size (widths (g.localTables (scaledF σ f) (scaledF_degree _ hd)) (scaledA σ a)) ≤
+      (gaussInputSize io ko js f a ε + ⌈1/ε⌉₊) ^ growG ((4 * d + 48) * d + c) c' := by
+  intro A σ g
+  let L := gaussInputSize io ko js f a ε
+  let Λ := L + ⌈1/ε⌉₊
+  let N := (4*d+48)*d+c
+  have l : 2 ≤ L := gis_two io ko js f a ε
+  have e : 1 ≤ ⌈1/ε⌉₊ := Nat.ceil_pos.mpr (by positivity)
+  have hv := io.length.ge.trans (gis_io io ko js f a ε)
+  have hkL := ko.length.ge.trans (gis_ko io ko js f a ε)
+  have hA := radius_pos (tolerance_pos (Fintype.card I) (Fintype.card K) d he)
+  obtain ⟨r,m⟩ := grid_param_bounds (d:=d) he hv hkL le_rfl (Nat.add_le_add l e)
+  have product : A * cells A ≤ Λ ^ (4*d+48) := by
+    refine (Nat.mul_le_mul r m).trans_eq ?_
+    rw [← pow_add]
+    congr 1
+    ring
+  refine le_trans ?_ (growth L _ _ N c' l e hkL hk)
+  unfold PanelCost.size
+  conv_rhs => rw [← card_univ (α:=K),← prod_const]
+  refine prod_le_prod fun i _ => ?_
+  have score : scoreBound (frac (g.localTables (scaledF σ f) (scaledF_degree _ hd))
+      (scaledA σ a)) i ≤ Λ ^ N := by
+    refine (grow_scoreBound (d:=d) hA f (scaledF_degree _ hd) a hint hai i).trans ?_
+    rw [show N = (4*d+48)*d+c from rfl,pow_add,pow_mul]
+    exact Nat.mul_le_mul (Nat.pow_le_pow_left product d) ((hS i).trans
+      (Nat.pow_le_pow_left (Nat.le_add_right _ _) c))
+  refine (Nat.add_le_add_right (log_le_of_le_pow score) 2).trans ?_
+  rw [Nat.add_mul N 2 (Nat.log 2 Λ + 1)]
+  exact Nat.add_le_add_left (Nat.le_mul_of_pos_right 2 (Nat.succ_pos (Nat.log 2 Λ))) _
+
+private lemma grow_total {X u v w p : ℕ} (big : 2 ≤ X) (hp : 121 ≤ 6*p)
+    (a : u ≤ X^64) (b : v ≤ (X^6)^20) (e : w ≤ (X^6)^p) :
+    u + (v + w) ≤ X^(6*p+1) := by
+  have pos : 1 ≤ X := by omega
+  rw [← pow_mul] at b e
+  have u' := a.trans (Nat.pow_le_pow_right pos (by decide : 64 ≤ 6*20))
+  have uv : u + v ≤ X^(6*p) := by
+    refine (Nat.add_le_add u' b).trans ?_
+    rw [← mul_two]
+    exact (Nat.mul_le_mul_left _ big).trans
+      ((pow_succ X (6*20)).symm.le.trans (Nat.pow_le_pow_right pos hp))
+  rw [← Nat.add_assoc,pow_succ]
+  exact (Nat.add_le_add uv e).trans ((mul_two _).symm.le.trans (Nat.mul_le_mul_left _ big))
+
 /-- **Growing Gaussian combinations.** Suppose every coefficient and threshold is an integer
 (the scores after clearing), the absolute coefficient sum of every score, constant included, is
 at most `L ^ c`, and `k * log log L ≤ c' * log L` (`k = O(log L / log log L)`), `L` the input
@@ -747,113 +657,44 @@ theorem grow_bit_cost [∀ k, DecidableEq (J k)] (io : Order I) (ko : Order K) (
     (cestimateGrow io ko js he f hd a event).cost ≤
       (gaussInputSize io ko js f a ε + ⌈1/ε⌉₊) ^ growE c c' d := by
   refine ⟨cestimateGrow_val io ko js he f hd a event, ?_⟩
-  have p2 := cscale_cost io ko js f a ε (σ := ((mS (radius (Grid.tolerance (Fintype.card I)
-    (Fintype.card K) d ε)) ^ d : ℕ) : ℚ)) (s := mS (radius (Grid.tolerance (Fintype.card I)
-    (Fintype.card K) d ε)) * d) (by
-      rw [Nat.cast_pow]; exact (Fits.nat (le_two_pow_self _)).pow d)
-  have hgis := gis_scaled io ko js f a ε (σ := ((mS (radius (Grid.tolerance (Fintype.card I)
-    (Fintype.card K) d ε)) ^ d : ℕ) : ℚ)) (s := mS (radius (Grid.tolerance (Fintype.card I)
-    (Fintype.card K) d ε)) * d) (by
-      rw [Nat.cast_pow]; exact (Fits.nat (le_two_pow_self _)).pow d)
-  have hσv : (cgrowScale (Fintype.card I) (Fintype.card K) d ε).val =
-      ((mS (radius (Grid.tolerance (Fintype.card I) (Fintype.card K) d ε)) ^ d : ℕ) : ℚ) := by
-    rw [cgrowScale_val]; rfl
-  have hv : Fintype.card I ≤ gaussInputSize io ko js f a ε := by
-    rw [← io.length]; exact gis_io io ko js f a ε
-  have hkL : Fintype.card K ≤ gaussInputSize io ko js f a ε := by
-    rw [← ko.length]; exact gis_ko io ko js f a ε
-  have hsε := gis_eps io ko js f a ε
-  have hL2 := gis_two io ko js f a ε
-  have hE1 : 1 ≤ ⌈1/ε⌉₊ := Nat.ceil_pos.mpr (by positivity)
-  -- the widths of the cleared tables
-  have hBΛ : PanelCost.size (widths ((theGrid (Fintype.card I) (Fintype.card K) d he).localTables
-      (scaledF ((mS (radius (Grid.tolerance (Fintype.card I) (Fintype.card K) d ε)) ^ d : ℕ) : ℚ)
-        f) (scaledF_degree _ hd))
-      (scaledA ((mS (radius (Grid.tolerance (Fintype.card I) (Fintype.card K) d ε)) ^ d : ℕ) : ℚ)
-        a)) ≤ (gaussInputSize io ko js f a ε + ⌈1/ε⌉₊) ^ growG ((4 * d + 48) * d + c) c' := by
-    refine le_trans ?_ (growth _ _ _ ((4 * d + 48) * d + c) c' hL2 hE1 hkL hk)
-    obtain ⟨hA1, hA2⟩ := grid_param_bounds (d := d) he hv hkL le_rfl (by omega)
-    unfold PanelCost.size
-    rw [← card_univ (α := K), ← prod_const]
-    refine prod_le_prod fun i _ => ?_
-    set Λ := gaussInputSize io ko js f a ε + ⌈1 / ε⌉₊
-    set A := radius (Grid.tolerance (Fintype.card I) (Fintype.card K) d ε)
-    have hsb := grow_scoreBound (d := d) (radius_pos (tolerance_pos (Fintype.card I)
-      (Fintype.card K) d he)) f (scaledF_degree _ hd) a hint hai i
-    have hAm : A * cells A ≤ Λ ^ (4 * d + 48) := by
-      calc A * cells A ≤ Λ ^ (d + 11) * Λ ^ (3 * d + 37) := Nat.mul_le_mul hA1 hA2
-        _ = Λ ^ (4 * d + 48) := by rw [← pow_add]; congr 1; ring
-    have hU : scoreBound (frac ((theGrid (Fintype.card I) (Fintype.card K) d he).localTables
-        (scaledF ((mS A ^ d : ℕ) : ℚ) f) (scaledF_degree _ hd)) (scaledA ((mS A ^ d : ℕ) : ℚ) a)) i
-        ≤ Λ ^ ((4 * d + 48) * d + c) := by
-      refine hsb.trans ?_
-      rw [pow_add, pow_mul]
-      exact Nat.mul_le_mul (Nat.pow_le_pow_left hAm d) ((hS i).trans
-        (Nat.pow_le_pow_left (by omega) c))
-    have hw := log_le_of_le_pow hU
-    refine (Nat.add_le_add_right hw 2).trans ?_
-    rw [Nat.add_mul ((4 * d + 48) * d + c) 2 (Nat.log 2 Λ + 1)]
-    exact Nat.add_le_add_left (Nat.le_mul_of_pos_right 2 (Nat.succ_pos (Nat.log 2 Λ))) _
-  -- the bounds in terms of `X = (L + E) ^ ((d + 1) (3 d + 37))`
-  obtain ⟨L, hL⟩ : ∃ L, L = gaussInputSize io ko js f a ε := ⟨_, rfl⟩
-  obtain ⟨E, hE⟩ : ∃ E, E = ⌈1/ε⌉₊ := ⟨_, rfl⟩
-  rw [← hL, ← hE] at hBΛ ⊢
-  rw [← hL] at p2 hgis hv hkL hsε hL2
-  rw [← hE] at hE1
-  obtain ⟨hA1, hA2⟩ := grid_param_bounds (d := d) he hv hkL hE.symm.le (by omega)
-  obtain ⟨Λ, hΛ⟩ : ∃ Λ, Λ = L + E := ⟨_, rfl⟩
-  rw [← hΛ] at hBΛ hA1 hA2 ⊢
-  set A := radius (Grid.tolerance (Fintype.card I) (Fintype.card K) d ε) with hAdef
-  have hΛ2 : 2 ≤ Λ := by omega
-  set Q := (d + 1) * (3 * d + 37) with hQ
-  set X := Λ ^ Q with hX
-  have hΛX : ∀ e, e ≤ Q → Λ ^ e ≤ X := fun e he => Nat.pow_le_pow_right (by omega) he
-  have hX1 : Λ ≤ X := (pow_one Λ).symm.le.trans (hΛX 1 (by rw [hQ]; nlinarith only [Nat.zero_le d]))
-  have hX2 : 2 ≤ X := by omega
-  have hAX : A ≤ X := hA1.trans (hΛX _ (by rw [hQ]; nlinarith only [Nat.zero_le d]))
-  have hmX : mS A ≤ X := hA2.trans (hΛX _ (by rw [hQ]; nlinarith only [Nat.zero_le d]))
-  have hdX : d ≤ X := (show d ≤ Λ ^ d from (succ_le_pow_self hΛ2 d).trans' (by omega)).trans
-    (hΛX _ (by rw [hQ]; nlinarith only [Nat.zero_le d]))
-  obtain ⟨r1, r2⟩ := grow_poly X L A (mS A) d (scalarBits ε) (Fintype.card I) (Fintype.card K) E
-    hX2 (by omega) hAX hmX hdX (by omega) (by omega) (by omega) (by omega)
-  have p1 : (cgrowScale (Fintype.card I) (Fintype.card K) d ε).cost ≤
-      5 * opB (2 * (scalarBits ε + Fintype.card I * Fintype.card K * d + Fintype.card I *
-        Fintype.card K + Fintype.card I + Fintype.card K + d + 8)) +
-      (opB (2 * (scalarBits ε + Fintype.card I * Fintype.card K * d + Fintype.card I *
-        Fintype.card K + Fintype.card I + Fintype.card K + d + 8) + 2) +
-        (8 * (2 * (scalarBits ε + Fintype.card I * Fintype.card K * d + Fintype.card I *
-          Fintype.card K + Fintype.card I + Fintype.card K + d + 8) + 2) + 13) ^ 2) +
-      (3 * opB (A * 3) + (opB (A * 3 + 4) + d * opB (mS A * d))) :=
-    cgrowScale_cost _ _ d ε
-  set g := growG ((4 * d + 48) * d + c) c'
-  have hX6 : X ≤ X ^ 6 := (pow_one X).symm.le.trans (Nat.pow_le_pow_right (by omega) (by omega))
-  have hΩ : gaussInputSize io ko js (scaledF ((mS A ^ d : ℕ) : ℚ) f) (scaledA ((mS A ^ d : ℕ) : ℚ) a)
-      ε + ⌈1/ε⌉₊ ≤ X ^ 6 := by
-    rw [← hE]
-    exact (Nat.add_le_add_right hgis E).trans r2
-  have hBΩ := hBΛ.trans (Nat.pow_le_pow_left (hX1.trans hX6) g)
-  have p3 := gauss_bit_cost_gen io ko js he (scaledF ((mS A ^ d : ℕ) : ℚ) f)
-    (scaledF_degree _ hd) (scaledA ((mS A ^ d : ℕ) : ℚ) a) event (X ^ 6) g hΩ hBΩ
-  rw [← pow_mul] at p3
-  have hp2 := p2.trans (Nat.pow_le_pow_left ((Nat.le_add_right _ E).trans r2) 20)
-  rw [← pow_mul] at hp2
-  simp only [cestimateGrow, bind_cost, tick_cost, estimateStored_eq, hσv]
-  have hfin : Λ ^ growE c c' d = X ^ (6 * gaussE2 g d + 1) := by
-    rw [hX, ← pow_mul]
-  rw [hfin]
-  have hE2 : gaussE2 g d = 64 * ((d + 1) * (3 * d + 37) * (g + 2) * (18620 * 2 ^ d + 1102)) := by
-    unfold gaussE2; ring
-  have hP : 0 < (d + 1) * (3 * d + 37) * (g + 2) * (18620 * 2 ^ d + 1102) := by positivity
-  have h64 : X ^ 64 ≤ X ^ (6 * 20) := Nat.pow_le_pow_right (by omega) (by decide)
-  have h120 : X ^ (6 * 20) + X ^ (6 * 20) ≤ X ^ (6 * gaussE2 g d) := by
-    rw [← two_mul, mul_comm 2]
-    refine (Nat.mul_le_mul_left _ hX2).trans ?_
-    rw [← pow_succ]
-    exact Nat.pow_le_pow_right (by omega) (by rw [hE2]; omega)
-  have h2 : 2 * X ^ (6 * gaussE2 g d) ≤ X ^ (6 * gaussE2 g d + 1) := by
-    rw [pow_succ, mul_comm 2]; exact Nat.mul_le_mul_left _ hX2
-  omega
-
+  let L := gaussInputSize io ko js f a ε
+  let E := ⌈1/ε⌉₊
+  let Λ := L+E
+  let X := Λ ^ ((d+1)*(3*d+37))
+  let A := radius (Grid.tolerance (Fintype.card I) (Fintype.card K) d ε)
+  let σ := ((mS A ^ d : ℕ) : ℚ)
+  let g := growG ((4*d+48)*d+c) c'
+  have l : L ≤ Λ := Nat.le_add_right _ _
+  have e : E ≤ Λ := Nat.le_add_left _ _
+  have big : 3 ≤ Λ := Nat.add_le_add (gis_two io ko js f a ε)
+    (show 1 ≤ E from Nat.ceil_pos.mpr (by positivity))
+  have hv := io.length.ge.trans ((gis_io io ko js f a ε).trans l)
+  have hkL := ko.length.ge.trans ((gis_ko io ko js f a ε).trans l)
+  obtain ⟨up,ha,hdx,hm,_⟩ := grid_dimensions (d:=d) he big hv hkL e
+  have bigX := (show 2 ≤ 3 by decide).trans (big.trans up)
+  have fit : Fits σ (mS A * d) := by
+    unfold σ
+    rw [Nat.cast_pow]
+    exact (Fits.nat (le_two_pow_self _)).pow d
+  obtain ⟨r1,r2⟩ := grow_poly X L A (mS A) d (scalarBits ε) (Fintype.card I)
+    (Fintype.card K) E bigX (l.trans up) ha hm hdx
+    ((gis_eps io ko js f a ε).trans (l.trans up)) (hv.trans up) (hkL.trans up) (e.trans up)
+  have hΩ := (Nat.add_le_add_right (gis_scaled io ko js f a ε fit) E).trans r2
+  have hB := (grow_panel io ko js he f hd a c c' hint hai hS hk).trans
+    (Nat.pow_le_pow_left (up.trans (Nat.le_self_pow (by decide : 6 ≠ 0) X)) g)
+  have solver := gauss_bit_cost_gen io ko js he (scaledF σ f) (scaledF_degree σ hd)
+    (scaledA σ a) event (X^6) g hΩ hB
+  have scale := (cscale_cost io ko js f a ε fit).trans
+    (Nat.pow_le_pow_left ((Nat.le_add_right _ E).trans r2) 20)
+  have hσ : (cgrowScale (Fintype.card I) (Fintype.card K) d ε).val = σ :=
+    cgrowScale_val _ _ _ _
+  have room : 121 ≤ 6 * gaussE2 g d := by
+    have hu : 0 < (d+1)*(3*d+37)*64*(g+2) := by positivity
+    have p : 1102 ≤ gaussE2 g d := (Nat.le_add_left _ _).trans (Nat.le_mul_of_pos_left _ hu)
+    omega
+  simp only [cestimateGrow,bind_cost,tick_cost,estimateStored_eq,hσ]
+  rw [growE,pow_mul Λ ((d+1)*(3*d+37))]
+  exact grow_total bigX room ((cgrowScale_cost _ _ _ ε).trans r1) scale solver
 
 #print axioms gauss_bit_cost_gen
 #print axioms estimateGrow_spec

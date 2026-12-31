@@ -40,14 +40,14 @@ lemma scalarBits_fair (i : I) (x : Bool) : scalarBits (fairLaw i x) = 3 := by
 lemma two_le_scalarBits (q : ℚ) : 2 ≤ scalarBits q := by unfold scalarBits; omega
 
 /-- **The monomial input length.**  One cell per coordinate (`v`), one per comparison with its
-threshold, one per monomial with its exponent list and the binary length of its coefficient,
+threshold, one per monomial with its binary exponent list and the binary length of its coefficient,
 the tolerance, and two. -/
 def monoInputSize (io : Order I) (ko : Order K) (js : ∀ i, Order (J i))
     (f : ∀ i, J i → Monomial I) (a : K → ℚ) (ε : ℚ) : ℕ :=
   io.items.length + ko.items.length +
     (ko.items.map fun i => 1 + scalarBits (a i) +
       ((js i).items.map fun j =>
-        1 + (f i j).powers.length + scalarBits (f i j).coeff).sum).sum +
+        1 + (f i j).powerSize + scalarBits (f i j).coeff).sum).sum +
     scalarBits ε + 2
 
 section Size
@@ -76,15 +76,15 @@ lemma mis_eps : scalarBits ε ≤ monoInputSize io ko js f a ε := by unfold mon
 omit [DecidableEq I] [Fintype I] [Fintype K] [DecidableEq K] [(i : K) → Fintype (J i)] in
 lemma mis_js (i : K) : (js i).items.length ≤ monoInputSize io ko js f a ε := by
   have h1 := List.length_le_sum_map (js i).items
-    (fun j => (f i j).powers.length + scalarBits (f i j).coeff)
+    (fun j => (f i j).powerSize + scalarBits (f i j).coeff)
   have h2 := List.mem_le_sum_map ko.items (fun i => 1 + scalarBits (a i) +
     ((js i).items.map fun j =>
-      1 + (f i j).powers.length + scalarBits (f i j).coeff).sum) (ko.all i)
+      1 + (f i j).powerSize + scalarBits (f i j).coeff).sum) (ko.all i)
   unfold monoInputSize
   have e : ((js i).items.map fun j =>
-      1 + ((f i j).powers.length + scalarBits (f i j).coeff)).sum =
+      1 + ((f i j).powerSize + scalarBits (f i j).coeff)).sum =
       ((js i).items.map fun j =>
-      1 + (f i j).powers.length + scalarBits (f i j).coeff).sum := by
+      1 + (f i j).powerSize + scalarBits (f i j).coeff).sum := by
     refine congrArg List.sum (List.map_congr_left fun j _ => ?_); omega
   rw [e] at h1
   omega
@@ -94,13 +94,13 @@ lemma mis_len : (termOrder ko js).items.length ≤ monoInputSize io ko js f a ε
   rw [termOrder_length]
   have h := List.sum_map_mono ko.items (fun i => (js i).items.length + 1)
     (fun i => 1 + scalarBits (a i) + ((js i).items.map fun j =>
-      1 + (f i j).powers.length + scalarBits (f i j).coeff).sum) (fun i _ => by
+      1 + (f i j).powerSize + scalarBits (f i j).coeff).sum) (fun i _ => by
       have h1 := List.length_le_sum_map (js i).items
-        (fun j => (f i j).powers.length + scalarBits (f i j).coeff)
+        (fun j => (f i j).powerSize + scalarBits (f i j).coeff)
       have e : ((js i).items.map fun j =>
-          1 + ((f i j).powers.length + scalarBits (f i j).coeff)).sum =
+          1 + ((f i j).powerSize + scalarBits (f i j).coeff)).sum =
           ((js i).items.map fun j =>
-          1 + (f i j).powers.length + scalarBits (f i j).coeff).sum := by
+          1 + (f i j).powerSize + scalarBits (f i j).coeff).sum := by
         refine congrArg List.sum (List.map_congr_left fun j _ => ?_); omega
       rw [e] at h1
       omega)
@@ -108,31 +108,31 @@ lemma mis_len : (termOrder ko js).items.length ≤ monoInputSize io ko js f a ε
 
 omit [DecidableEq I] [Fintype I] [Fintype K] [DecidableEq K] [(i : K) → Fintype (J i)] in
 lemma mis_pow (i : K) (j : J i) :
-    (f i j).powers.length ≤ monoInputSize io ko js f a ε := by
+    (f i j).powerSize ≤ monoInputSize io ko js f a ε := by
   have h1 := List.mem_le_sum_map (js i).items
-    (fun j => 1 + (f i j).powers.length + scalarBits (f i j).coeff) ((js i).all j)
+    (fun j => 1 + (f i j).powerSize + scalarBits (f i j).coeff) ((js i).all j)
   have h2 := List.mem_le_sum_map ko.items (fun i => 1 + scalarBits (a i) +
     ((js i).items.map fun j =>
-      1 + (f i j).powers.length + scalarBits (f i j).coeff).sum) (ko.all i)
+      1 + (f i j).powerSize + scalarBits (f i j).coeff).sum) (ko.all i)
   unfold monoInputSize; omega
 
 omit [DecidableEq I] [Fintype I] [Fintype K] [DecidableEq K] [(i : K) → Fintype (J i)] in
 lemma mis_coeff (i : K) (j : J i) :
     scalarBits (f i j).coeff ≤ monoInputSize io ko js f a ε := by
   have h1 := List.mem_le_sum_map (js i).items
-    (fun j => 1 + (f i j).powers.length + scalarBits (f i j).coeff) ((js i).all j)
+    (fun j => 1 + (f i j).powerSize + scalarBits (f i j).coeff) ((js i).all j)
   have h2 := List.mem_le_sum_map ko.items (fun i => 1 + scalarBits (a i) +
     ((js i).items.map fun j =>
-      1 + (f i j).powers.length + scalarBits (f i j).coeff).sum) (ko.all i)
+      1 + (f i j).powerSize + scalarBits (f i j).coeff).sum) (ko.all i)
   unfold monoInputSize; omega
 
 omit [DecidableEq I] [Fintype I] [DecidableEq K] in
 lemma mis_bits : monoBits f a ≤ monoInputSize io ko js f a ε := by
   have h := List.sum_map_mono ko.items (monoV f a)
     (fun i => 1 + scalarBits (a i) + ((js i).items.map fun j =>
-      1 + (f i j).powers.length + scalarBits (f i j).coeff).sum) (fun i _ => by
+      1 + (f i j).powerSize + scalarBits (f i j).coeff).sum) (fun i _ => by
       have h1 := List.sum_map_mono (js i).items (fun j => scalarBits (f i j).coeff)
-        (fun j => 1 + (f i j).powers.length + scalarBits (f i j).coeff) (fun j _ => by omega)
+        (fun j => 1 + (f i j).powerSize + scalarBits (f i j).coeff) (fun j _ => by omega)
       have h2 := Order.sum_eq (js i) (fun j => scalarBits (f i j).coeff)
       unfold monoV; omega)
   have e : monoBits f a = (ko.items.map (monoV f a)).sum := (Order.sum_eq ko _).symm
@@ -170,6 +170,11 @@ theorem monoSolve_spec (c : Cube) (io : Order I) (ko : Order K) (js : ∀ i, Ord
   rw [e] at h
   exact h
 
+private lemma summand_length {D : Type} [Fintype D] (o : Order D) :
+    o.items.length = Fintype.card D := by
+  classical
+  exact o.length
+
 /-- The `CFrac` of the run, at the input length `L = monoInputSize`. -/
 def monoG (c : Cube) (io : Order I) (ko : Order K) (js : ∀ i, Order (J i))
     (f : ∀ i, J i → Monomial I) (hd : ∀ i j, ((f i j).support c).card ≤ d) (a : K → ℚ)
@@ -177,6 +182,8 @@ def monoG (c : Cube) (io : Order I) (ko : Order K) (js : ∀ i, Order (J i))
     (monoCq (monoInputSize io ko js f a ε)) :=
   monoCFrac c f hd a io (monoInputSize io ko js f a ε)
     (by rw [io.length]; exact mis_io io ko js f a ε)
+    (by rw [← summand_length ko]; exact mis_ko io ko js f a ε)
+    (fun i => by rw [← summand_length (js i)]; exact mis_js io ko js f a ε i)
     (fun i j => mis_pow io ko js f a ε i j) (fun i j => mis_coeff io ko js f a ε i j)
 
 omit [DecidableEq K] in

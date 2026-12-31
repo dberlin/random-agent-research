@@ -61,10 +61,42 @@ lemma cprodZ_cost : ∀ (l : List ℤ), (∀ z ∈ l, z.natAbs ≤ 1) →
 
 variable {I K : Type} {J : K → Type} {d : ℕ} [DecidableEq I] [Fintype I]
 
+/-- Each literal exponent is read in binary, with a coordinate and a
+constant number of cells for the low-bit or nonzero test and its update. -/
+def Monomial.powerSize (m : Monomial I) : ℕ :=
+  (m.powers.map fun p => Nat.log 2 p.2 + 5).sum
+
+/-- Repeated variables require one bit of state. No natural-number sum of
+exponents is computed: signs toggle, bits accumulate by disjunction. -/
+def activeScan (c : Cube) (i : I) : List (I × ℕ) → Bool
+  | [] => false
+  | (k,n) :: xs =>
+    let r := activeScan c i xs
+    if i = k then
+      if c.active n then match c with
+        | .signs => !r
+        | .bits => true
+      else r
+    else r
+
+omit [Fintype I] in
+lemma activeScan_eq (c : Cube) (i : I) (xs : List (I × ℕ)) :
+    activeScan c i xs = c.active (totalExponent xs i) := by
+  induction xs with
+  | nil => cases c <;> simp [activeScan, totalExponent, Cube.active]
+  | cons p xs ih =>
+    obtain ⟨k,n⟩ := p
+    by_cases h : i = k
+    · simp only [activeScan, totalExponent, ite_eq_left h, ih]
+      apply Bool.eq_iff_iff.mpr
+      split <;> cases c <;> simp [Cube.active] at * <;> omega
+    · simp [activeScan, totalExponent, h, ih]
+
 /-- The support of a monomial, listed in the coordinate order. -/
 def monoList (c : Cube) (io : Order I) (m : Monomial I) : List I :=
-  io.items.filter fun i => decide (i ∈ m.support c)
+  io.items.filter fun i => activeScan c i m.powers
 
+omit [Fintype I] in
 lemma monoList_nodup (c : Cube) (io : Order I) (m : Monomial I) :
     (monoList c io m).Nodup := io.unique.filter _
 
@@ -73,16 +105,36 @@ lemma monoList_prod (c : Cube) (io : Order I) (m : Monomial I) (x : I → Bool) 
   rw [← List.prod_toFinset _ (monoList_nodup c io m)]
   refine prod_congr ?_ fun _ _ => rfl
   ext i
-  simp [monoList, io.all i]
+  simp [monoList, io.all i, activeScan_eq, Monomial.support]
 
+omit [Fintype I] in
 lemma monoList_length (c : Cube) (io : Order I) (m : Monomial I) :
     (monoList c io m).length ≤ io.items.length := List.length_filter_le _ _
 
+/-- Compute the actual set used in a compiled factor. The quadratic
+coordinate allowance covers deduplication; the filter only tests bits. -/
+def scannedScope (c : Cube) (io : Order I) (m : Monomial I) : Counted (Finset I) :=
+  ⟨(monoList c io m).toFinset, io.items.length * (m.powerSize + 1) +
+    io.items.length * io.items.length + io.items.length * (8 * (m.powerSize + 1)^2)⟩
+
+lemma scannedScope_val (c : Cube) (io : Order I) (m : Monomial I) :
+    (scannedScope c io m).val = m.support c := by
+  ext i
+  simp [scannedScope, monoList, io.all i, activeScan_eq, Monomial.support]
+
+omit [Fintype I] in
+lemma scannedScope_cost (c : Cube) (io : Order I) (m : Monomial I) {L : ℕ}
+    (hn : io.items.length ≤ L) (hp : m.powerSize ≤ L) :
+    (scannedScope c io m).cost ≤ L*(L+1) + L*L + L*(8*(L+1)^2) := by
+  simp only [scannedScope]
+  gcongr
+
 /-- Reading the reduced product of a monomial on a word: the support is recomputed from the
-exponent list (one test per coordinate and factor), then the letters on the support are
-multiplied. -/
+exponent list. Per coordinate the sum of the squared digit-test budgets is at most
+eight times the square of the padded total length. Charge one dictionary lookup per letter. -/
 def creduce (c : Cube) (io : Order I) (m : Monomial I) (x : I → Bool) : Counted ℤ := do
-  tick (io.items.length * (m.powers.length + 1))
+  tick (io.items.length * (m.powerSize + 1) + io.items.length * io.items.length +
+      io.items.length * (8 * (m.powerSize + 1)^2))
   cprodZ ((monoList c io m).map fun i => c.letter (x i))
 
 lemma creduce_val (c : Cube) (io : Order I) (m : Monomial I) (x : I → Bool) :
@@ -96,9 +148,11 @@ lemma creduce_abs (c : Cube) (io : Order I) (m : Monomial I) (x : I → Bool) :
     (creduce c io m x).val.natAbs ≤ 1 := by
   rw [creduce_val]; exact m.reduced_bound c x
 
+omit [Fintype I] in
 lemma creduce_cost (c : Cube) (io : Order I) (m : Monomial I) (x : I → Bool) :
     (creduce c io m x).cost ≤
-      io.items.length * (m.powers.length + 1) + io.items.length * 25 := by
+      io.items.length * (m.powerSize + 1) + io.items.length * io.items.length +
+      io.items.length * (8 * (m.powerSize + 1)^2) + io.items.length * 25 := by
   have h := cprodZ_cost ((monoList c io m).map fun i => c.letter (x i)) (fun z hz => by
     obtain ⟨i, _, rfl⟩ := List.mem_map.mp hz
     exact letter_abs c (x i))
@@ -204,27 +258,38 @@ lemma mono_widths_sum_le :
   sum_le_sum fun i _ => mono_widths_le c f hd a i
 
 /-- The per-summand charge of the monomial model. -/
-def monoCq (L : ℕ) : ℕ := L * (L + 1) + L * 25 + opB (L ^ 2)
+def monoCq (L : ℕ) : ℕ := L * (L + 1) + L * L + L * 25 + opB (L ^ 2) + L * (8 * (L + 1)^2) + 2*L + (L+1)*opB L
 
 lemma monoCq_le (L : ℕ) (h : 2 ≤ L) : monoCq L ≤ L ^ 12 := by
-  have : Fact (2 ≤ L) := ⟨h⟩
-  have : Fact (1 ≤ 1) := ⟨le_rfl⟩
-  have : Pw L 1 L 1 0 := ⟨by simp⟩
-  have e : monoCq L = L * (L + 1) + L * 25 + (4 * L ^ 2 + 5) ^ 2 := rfl
-  rw [e]
-  exact Pw.bound1 L _ h (by decide)
+  obtain ⟨u,rfl⟩ := Nat.exists_eq_add_of_le h
+  unfold monoCq opB
+  ring_nf
+  omega
 
 /-- **The monomial input as a `CFrac`.** -/
 def monoCFrac (io : Order I) (L : ℕ) (hio : io.items.length ≤ L)
-    (hpow : ∀ i j, (f i j).powers.length ≤ L)
+    (hk : Fintype.card K ≤ L) (hj : ∀ i, Fintype.card (J i) ≤ L)
+    (hpow : ∀ i j, (f i j).powerSize ≤ L)
     (hco : ∀ i j, scalarBits (f i j).coeff ≤ L) :
     CFrac (fun _ : I => Bool) d J a (monoBits f a) (monoCq L) where
   frac := encodeMonomials c f hd
-  cden i j := ⟨(f i j).coeff.den, scalarBits (f i j).coeff⟩
-  ccap i j := ⟨(f i j).coeff.num.natAbs, scalarBits (f i j).coeff⟩
+  cscope i j := do
+    tick (Fintype.card K + Fintype.card (J i))
+    scannedScope c io (f i j)
+  scope_val i j := scannedScope_val c io (f i j)
+  scope_cost i j := by
+    have := scannedScope_cost c io (f i j) hio (hpow i j)
+    have := hj i
+    simp only [bind_cost, tick_cost]
+    unfold monoCq
+    omega
+  cden i j := ⟨(f i j).coeff.den, Fintype.card K + Fintype.card (J i) + scalarBits (f i j).coeff⟩
+  ccap i j := ⟨(f i j).coeff.num.natAbs, Fintype.card K + Fintype.card (J i) + scalarBits (f i j).coeff⟩
   cnum i j x := do
-    let r ← creduce c io (f i j) x
-    imulc (f i j).coeff.num r
+    tick (Fintype.card K + Fintype.card (J i))
+    let m := f i j
+    let r ← creduce c io m x
+    imulc m.coeff.num r
   den_val _ _ := rfl
   cap_val _ _ := rfl
   num_val i j x := by
@@ -232,25 +297,31 @@ def monoCFrac (io : Order I) (L : ℕ) (hio : io.items.length ≤ L)
     rfl
   den_cost i j := by
     have := hco i j
-    have : L ≤ monoCq L := by unfold monoCq; nlinarith
+    have := hj i
+    have : 3 * L ≤ monoCq L := by unfold monoCq; omega
     simp only
     omega
   cap_cost i j := by
     have := hco i j
-    have : L ≤ monoCq L := by unfold monoCq; nlinarith
+    have := hj i
+    have : 3 * L ≤ monoCq L := by unfold monoCq; omega
     simp only
     omega
   num_cost i j x := by
     have h1 := creduce_cost c io (f i j) x
-    have h2 : io.items.length * ((f i j).powers.length + 1) ≤ L * (L + 1) :=
+    have h2 : io.items.length * ((f i j).powerSize + 1) ≤ L * (L + 1) :=
       Nat.mul_le_mul hio (Nat.add_le_add_right (hpow i j) 1)
+    have hreads := Nat.mul_le_mul hio hio
+    have access := hj i
+    have dig := Nat.mul_le_mul hio (Nat.mul_le_mul_left 8
+      (Nat.pow_le_pow_left (Nat.add_le_add_right (hpow i j) 1) 2))
     have h3 : io.items.length * 25 ≤ L * 25 := Nat.mul_le_mul_right _ hio
     have h4 : opCost (((f i j).coeff.num : ℤ) : ℚ) (((creduce c io (f i j) x).val : ℤ) : ℚ) ≤
         opB (L ^ 2) := by
       refine opCost_fits (Fits.int ?_) (Fits.int ?_)
       · exact (rat_num_le _).trans (two_pow_mono ((hco i j).trans (Nat.le_self_pow (by decide) L)))
       · exact (creduce_abs c io (f i j) x).trans Nat.one_le_two_pow
-    simp only [bind_cost, imulc_cost]
+    simp only [bind_cost, tick_cost, imulc_cost]
     unfold monoCq
     omega
   thrBits i := by
@@ -262,9 +333,10 @@ def monoCFrac (io : Order I) (L : ℕ) (hio : io.items.length ≤ L)
 
 omit [DecidableEq K] in
 @[simp] lemma monoCFrac_frac (io : Order I) (L : ℕ) (hio : io.items.length ≤ L)
-    (hpow : ∀ i j, (f i j).powers.length ≤ L)
+    (hk : Fintype.card K ≤ L) (hj : ∀ i, Fintype.card (J i) ≤ L)
+    (hpow : ∀ i j, (f i j).powerSize ≤ L)
     (hco : ∀ i j, scalarBits (f i j).coeff ≤ L) :
-    (monoCFrac c f hd a io L hio hpow hco).frac = encodeMonomials c f hd := rfl
+    (monoCFrac c f hd a io L hio hk hj hpow hco).frac = encodeMonomials c f hd := rfl
 
 end Frac
 

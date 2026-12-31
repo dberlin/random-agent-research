@@ -72,9 +72,6 @@ theorem cfitSearch_cost (A : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u 
     (cfitSearch A f u).cost ≤ Z ^ 400 * K ^ 400 := by
   have hK1 : 1 ≤ K := le_trans (Nat.one_le_pow _ _ (by omega)) hK
   have hT1 : (t + 1) ^ (t + 1) ≤ K := le_trans (Nat.pow_le_pow_left (by omega) _) hK
-  have hT2 : (t + 2) ^ (t + 2) ≤ Z ^ 2 * K := by
-    rw [pow_succ, mul_comm]
-    exact Nat.mul_le_mul (by nlinarith) hK
   set G := 2 ^ 10 * K * Z ^ 4 with hGdef
   have hZ4 : 16 ≤ Z ^ 4 := le_trans (by norm_num) (Nat.pow_le_pow_left hZ 4)
   have hZZ : Z ≤ Z ^ 4 := Nat.le_self_pow (by norm_num) Z
@@ -96,12 +93,6 @@ theorem cfitSearch_cost (A : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u 
       nlinarith [Nat.one_le_pow 2 Z (by omega), Nat.one_le_pow 3 Z (by omega)]
     rw [hGdef]
     omega
-  have hD : detBits (t + 1) (gramBits t e) ≤ G := by
-    simp only [detBits, gramBits]
-    have : (2 * e + 1) * t + 1 ≤ 4 * Z ^ 2 := by nlinarith
-    calc (t + 1 + 1) ^ (t + 1 + 1) * ((2 * e + 1) * t + 1) ≤ (Z ^ 2 * K) * (4 * Z ^ 2) := by
-          gcongr
-      _ ≤ G := by rw [hGdef]; nlinarith
   have huG : scalarBits u + 1 ≤ G := by rw [hG']; omega
   have htG : t + m ≤ G := by rw [hG']; omega
   -- the pool size
@@ -121,19 +112,23 @@ theorem cfitSearch_cost (A : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u 
     refine hb.trans ((pow_le_two_pow Z K 30 30).trans (Nat.pow_le_pow_right (by norm_num) ?_))
     rw [hG']
     omega
-  have hc := cfitSearch_cost' A f u hA hf hcand hD huG htG hN
+  have hc := cfitSearch_cost' A f u hA hf hcand huG htG hN
   refine hc.trans ?_
   have : Fact (2 ≤ Z) := ⟨hZ⟩
   have : Fact (1 ≤ K) := ⟨hK1⟩
   have : Pw Z K t 1 0 := ⟨by simpa using ht⟩
   have : Pw Z K m 1 0 := ⟨by simpa using hm⟩
   have : Pw Z K e 1 0 := ⟨by simpa using heZ⟩
+  have : Pw Z K (indexStep m) 11 0 := ⟨by
+    unfold indexStep
+    exact Pw.bound Z K _ hZ hK1 (by decide) (by decide)⟩
+  have : Pw Z K (indexStep t) 11 0 := ⟨by
+    unfold indexStep
+    exact Pw.bound Z K _ hZ hK1 (by decide) (by decide)⟩
   have : Pw Z K (poolList A u).length 1 0 := ⟨by simpa using hMm.trans hm⟩
   have : Pw Z K Z 1 0 := ⟨by simp⟩
   have : Pw Z K K 0 1 := ⟨by simp⟩
   have : Pw Z K ((t + 1) ^ (t + 1)) 0 1 := ⟨by simpa using hT1⟩
-  have : Pw Z K ((t + 1 + 1) ^ (t + 1 + 1)) 2 1 := ⟨by simpa using hT2⟩
-  have : Pw Z K ((t + 2) ^ (t + 2)) 2 1 := ⟨by simpa using hT2⟩
   have : Pw Z K G 14 1 := ⟨by
     rw [hGdef]
     have : 2 ^ 10 ≤ Z ^ 10 := Nat.pow_le_pow_left hZ 10
@@ -144,20 +139,65 @@ theorem cfitSearch_cost (A : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u 
   have : Pw Z K (phaseL t (poolList A u).length) 1 0 := ⟨by simpa using hl⟩
   have : Pw Z K (phaseQ t (poolList A u).length ^ phaseL t (poolList A u).length) 11 0 := ⟨by simpa using hql⟩
   have : Pw Z K ((phaseQ t (poolList A u).length * phaseQ t (poolList A u).length) ^ t) 3 22 := ⟨hw⟩
-  have hsize : gramBits t e + t + t + 2 ≤ Z ^ 2 * K ^ 2 := by
+  have hsize : gramBits t e + (t+1) + (t+1) + 2 ≤ Z ^ 2 * K ^ 2 := by
     have hk : t + 2 ≤ K := (Nat.le_self_pow (Nat.succ_ne_zero _) _).trans hK
     have hz : 2 * e + 3 ≤ 2 * Z ^ 2 := by nlinarith only [hZ, heZ]
     calc
-      gramBits t e + t + t + 2 = (2 * e + 3) * t + 2 := by unfold gramBits; ring
-      _ ≤ 2 * Z ^ 2 * t + 2 := Nat.add_le_add_right (Nat.mul_le_mul_right t hz) 2
+      gramBits t e + (t+1) + (t+1) + 2 = (2 * e + 3) * t + 4 := by unfold gramBits; ring
+      _ ≤ 2 * Z ^ 2 * t + 4 := Nat.add_le_add_right (Nat.mul_le_mul_right t hz) 4
       _ ≤ Z ^ 2 * (t + 2) ^ 2 := by
         have : 4 ≤ Z ^ 2 := by nlinarith only [hZ]
         nlinarith only [this, Nat.zero_le (Z ^ 2 * t), Nat.zero_le (Z ^ 2 * t ^ 2)]
       _ ≤ Z ^ 2 * K ^ 2 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hk 2)
   have : Pw Z K (optionSolveCost t (gramBits t e)) 310 310 := ⟨by
-    refine (optionSolveCost_poly hsize).trans ?_
+    refine (optionSolveCost_poly (T := Z ^ 2 * K ^ 2) (by omega)).trans ?_
+    rw [mul_pow, ← pow_mul, ← pow_mul]⟩
+  have : Pw Z K (rejectCost (gramBits t e) (t+1) (t+1)) 310 310 := ⟨by
+    refine (rejectCost_square_poly hsize).trans ?_
     rw [mul_pow, ← pow_mul, ← pow_mul]⟩
   exact Pw.bound Z K _ hZ hK1 (by decide) (by decide)
+/-- Binary width of both enumeration ranges and all natural-number operands
+of the decoder. This does not price the number of iterations as a polynomial. -/
+theorem walk_index_bound {Z : ℕ} (t M : ℕ) (hZ : 2 ≤ Z) (ht : t ≤ Z) (hM : M ≤ Z) :
+    natB (phaseQ t M) (phaseL t M) t M ≤ 2 ^ (20*Z^2 + 3) := by
+  obtain ⟨_,_,hq,_,hV,_⟩ := phase_bounds t M hZ ht hM le_rfl
+  let q := phaseQ t M
+  have sq : q*q ≤ Z^20 := by
+    calc q*q ≤ Z^10 * Z^10 := Nat.mul_le_mul hq hq
+         _ = _ := by rw [← pow_add]
+  have hp : Z^20 ≤ 2^(20*Z) := by simpa using pow_le_two_pow Z 1 20 0
+  have hsq : q*q ≤ 2^(20*Z) := sq.trans hp
+  have hW : (q*q)^t ≤ 2^(20*Z^2) := calc
+    _ ≤ (2^(20*Z))^t := Nat.pow_le_pow_left hsq _
+    _ ≤ (2^(20*Z))^Z := Nat.pow_le_pow_right (by positivity) ht
+    _ = _ := by rw [← pow_mul, mul_assoc, ← pow_two]
+  have h20 : Z^20 ≤ 2^(20*Z^2) := hp.trans (Nat.pow_le_pow_right (by decide : 0 < 2) (by nlinarith))
+  have hh := hV.trans ((Nat.pow_le_pow_right (by omega : 0 < Z) (by decide : 11 ≤ 20)).trans h20)
+  have hm := hM.trans ((show Z ≤ Z^20 by simpa only [pow_one] using Nat.pow_le_pow_right (by omega : 0 < Z) (by decide : 1 ≤ 20)).trans h20)
+  have hd : 2*q ≤ q*q := Nat.mul_le_mul_right _ (phaseQ_two_le ..)
+  have bound := sq.trans h20
+  rw [pow_add]
+  change phaseQ t M ^ phaseL t M + (q*q)^t + q*q + 2*q + M ≤ 2^(20*Z^2) * 8
+  omega
+
+/-- Cost of any enumerated word, including decoding and unsuccessful solves.
+The aggregate FPT multiplier belongs to the enclosing enumeration only. -/
+theorem walk_one_polynomial (A : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u : ℕ)
+    (pl : List (Fin m)) (hpl : 0 < pl.length) {e Z : ℕ} (hZ : 2 ≤ Z) (ht : t ≤ Z)
+    (hp : pl.length ≤ Z) (hA : ∀ i j, Fits (A i j) e) (hf : ∀ i, Fits (f i) e)
+    (n r : ℕ) (hn : n < phaseQ t pl.length ^ phaseL t pl.length)
+    (hr : r < (phaseQ t pl.length * phaseQ t pl.length)^t) :
+    let q := phaseQ t pl.length
+    let ℓ := phaseL t pl.length
+    (cwalkOne A f u pl hpl q ℓ (q*q) n r).cost ≤ walkB t ℓ pl.length (20*Z^2+3) +
+      (gramBits t e + t + t + 2 + m + e + scalarBits u)^200 := by
+  have := phaseQ_two_le t pl.length
+  have : NeZero (phaseQ t pl.length) := ⟨by omega⟩
+  exact charge_walk A f u pl hpl _ _ n r hn hr (fun idx => cwalkCandidate_polynomial A f u idx hA hf)
+    (walk_index_bound t pl.length hZ ht hp)
+
+#print axioms walk_index_bound
+#print axioms walk_one_polynomial
 
 #print axioms cfitSearch_cost
 

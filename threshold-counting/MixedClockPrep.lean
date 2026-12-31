@@ -101,6 +101,7 @@ def cfilterM (pr : α → Counted Bool) : List α → Counted (List α)
   | x :: xs => do
     let b ← pr x
     let r ← cfilterM pr xs
+    tick 2
     pure (if b then x :: r else r)
 
 @[simp] lemma cfilterM_val (pr : α → Counted Bool) (l : List α) :
@@ -112,13 +113,13 @@ def cfilterM (pr : α → Counted Bool) : List α → Counted (List α)
     by_cases h : (pr x).val <;> simp [h]
 
 lemma cfilterM_cost (pr : α → Counted Bool) (l : List α) {c : ℕ} (h : ∀ x ∈ l, (pr x).cost ≤ c) :
-    (cfilterM pr l).cost ≤ l.length * c := by
+    (cfilterM pr l).cost ≤ l.length * (c + 2) := by
   induction l with
   | nil => simp [cfilterM]
   | cons x xs ih =>
     have h1 := h x (by simp)
     have h2 := ih fun y hy => h y (List.mem_cons_of_mem _ hy)
-    simp only [cfilterM, bind_cost, pure_cost, List.length_cons]
+    simp only [cfilterM, bind_cost, tick_cost, pure_cost, List.length_cons]
     rw [Nat.succ_mul]; omega
 
 lemma sum_map_ite (l : List α) (pr : α → Prop) [DecidablePred pr] (g : α → ℤ) :
@@ -205,17 +206,21 @@ variable {I K : Type} [Fintype I] [DecidableEq I] [Fintype K] [DecidableEq K]
   {J : K → Type} [∀ i, Fintype (J i)] {d : ℕ} (P : MixedInput I K J d)
 variable (io : Order I) (ko : Order K) (js : ∀ i, Order (J i))
 
+def tablePairs (i : K) : List (ℕ × ℕ) :=
+  (js i).items.map fun j => ((P.tab i j).den, (P.tab i j).fraction.cap)
+
 /-- The clearing multiple `den i`: table denominators (with caps) by `ctableSetup`, then the
 products. -/
-def cden (i : K) : Counted ℕ := do
+def cden (i : K) : Counted (ℕ × List (ℕ × ℕ)) := do
   let ps ← cmapM (fun j => ctableSetup io.items.length (fun _ => mbools) io (P.tab i j)) (js i).items
   let D1 ← cprodM (fun p => pure p.1) ps
   let D2 ← nmulc D1 (P.thr i).den
   let D3 ← cprodM (fun t => pure t.2.den) (P.par i)
-  nmulc D2 D3
+  let D ← nmulc D2 D3
+  pure (D, ps)
 
 omit [Fintype I] [Fintype K] [DecidableEq K] in
-lemma cden_val (i : K) : (P.cden io js i).val = P.den i := by
+lemma cden_val (i : K) : (P.cden io js i).val = (P.den i, P.tablePairs js i) := by
   have hP : (((js i).items.map fun j => ((P.tab i j).den, (P.tab i j).fraction.cap)).map
       fun p => p.1).prod = ∏ j, (P.tab i j).den := by
     simp only [List.map_map, Function.comp_def]; exact Order.prod_eq _ _
@@ -242,27 +247,32 @@ lemma cconst_val (i : K) : (P.cconst io i).val = P.constant i := by
     (fun t _ => by by_cases h : t.1 = ∅ <;> simp [h]), sum_map_ite]
   rfl
 
+/-- Charge each comparison visit, projection (read and write), and
+source visit during concatenation. `cflatMapM` pays the output write. -/
+def projectedMasks (i : K) : Counted (List (Finset I)) :=
+  ⟨(P.par i).map Prod.fst, 1 + 3 * (P.par i).length⟩
+
 /-- The distinct nonempty masks. -/
 def cmasks : Counted (List (Finset I)) := do
-  let all ← cflatMapM (fun i => pure ((P.par i).map Prod.fst)) ko.items
+  let all ← cflatMapM P.projectedMasks ko.items
   let ne ← cfilterM (cnonempty io.items.length) all
   cdedup (cmaskEq io.items.length) ne
 
 omit [Fintype I] [Fintype K] [DecidableEq K] [(i : K) → Fintype (J i)] in
 lemma cmasks_val : (P.cmasks io ko).val = P.maskList ko := by
-  simp only [cmasks, bind_val, cflatMapM_val, pure_val, cfilterM_val, cnonempty_val]
+  simp only [cmasks, bind_val, cflatMapM_val, projectedMasks, cfilterM_val, cnonempty_val]
   rw [cdedup_val _ (fun _ _ => rfl)]
   rfl
 
 /-- The merged coefficient of mask `a` in comparison `i` (the mask is looked up in the list). -/
-def ccoefFrom (den : K → ℕ) (keys : P.Mk ko → Finset I) (i : K) (a : P.Mk ko) : Counted ℤ := do
-  tick (P.maskList ko).length
+def ccoefFrom (len : ℕ) (den : K → ℕ) (keys : P.Mk ko → Finset I) (i : K) (a : P.Mk ko) : Counted ℤ := do
+  tick len
   cisum (fun t => do
     let e ← cmaskEq io.items.length t.1 (keys a)
     if e then cscale t.2 (den i) else pure 0) (P.par i)
 
 def ccoef (i : K) (a : P.Mk ko) : Counted ℤ :=
-  P.ccoefFrom io ko P.den (P.mask ko) i a
+  P.ccoefFrom io ko (P.maskList ko).length P.den (P.mask ko) i a
 
 omit [Fintype I] [Fintype K] [DecidableEq K] in
 lemma ccoef_val (i : K) (a : P.Mk ko) : (P.ccoef io ko i a).val = P.coef ko i a := by
@@ -271,19 +281,25 @@ lemma ccoef_val (i : K) (a : P.Mk ko) : (P.ccoef io ko i a).val = P.coef ko i a 
     (fun t _ => by by_cases h : t.1 = P.mask ko a <;> simp [h]), sum_map_ite]
   rfl
 
+private lemma sumN_map {α β : Type} (g : β → Counted ℕ) (f : α → β) (xs : List α) :
+    csumN g (xs.map f) = csumN (fun x => g (f x)) xs := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih => simp only [List.map_cons, csumN, ih]
+
 /-- The score bound and the width of comparison `i`. -/
-def cwidthFrom (den : K → ℕ) (ct : K → ℤ) (cf : K → P.Mk ko → ℤ) (i : K) : Counted ℕ := do
-  let s ← csumN (fun j => do
-    let q ← ndivc (den i) (P.tab i j).den
-    nmulc (P.tab i j).fraction.cap q) (js i).items
+def cwidthFrom (ps : K → List (ℕ × ℕ)) (mo : Order (P.Mk ko)) (den : K → ℕ) (ct : K → ℤ) (cf : K → P.Mk ko → ℤ) (i : K) : Counted ℕ := do
+  let s ← csumN (fun z => do
+    let q ← ndivc (den i) z.1
+    nmulc z.2 q) (ps i)
   let c0 ← nabsc (ct i)
-  let cs ← csumN (fun a => nabsc (cf i a)) (maskOrder (P.maskList ko).length).items
+  let cs ← csumN (fun a => nabsc (cf i a)) mo.items
   let t1 ← naddc c0 s
   let bd ← naddc t1 cs
   clog2 bd bd
 
 def cwidth (i : K) : Counted ℕ :=
-  P.cwidthFrom ko js P.den P.constant (P.coef ko) i
+  P.cwidthFrom ko (P.tablePairs js) (maskOrder (P.maskList ko).length) P.den P.constant (P.coef ko) i
 
 omit [Fintype I] [Fintype K] [DecidableEq K] in
 lemma cwidth_val (i : K) : (P.cwidth ko js i).val = P.width ko i := by
@@ -291,7 +307,7 @@ lemma cwidth_val (i : K) : (P.cwidth ko js i).val = P.width ko i := by
       ∑ j, (P.tab i j).fraction.cap * (P.den i / (P.tab i j).den) := Order.sum_eq' _ _
   have h2 : ((maskOrder (P.maskList ko).length).items.map fun a => (P.coef ko i a).natAbs).sum =
       ∑ a : P.Mk ko, (P.coef ko i a).natAbs := Order.sum_eq' _ _
-  simp only [cwidth, cwidthFrom, bind_val, csumN_val, ndivc_val, nmulc_val, nabsc_val, naddc_val, h1, h2]
+  simp only [cwidth, cwidthFrom, tablePairs, sumN_map, bind_val, csumN_val, ndivc_val, nmulc_val, nabsc_val, naddc_val, h1, h2]
   rw [clog2_val _ _ le_rfl]
   rfl
 
@@ -564,6 +580,7 @@ end bounds
 /-- Tables passed to the mixed solver. The index type fixes only the number
 of distinct masks. All masks, coefficients and decisions are stored values. -/
 structure Prepared (I K M : Type) where
+  order : Order M
   den : K → ℕ
   ct : K → ℤ
   mask : M → Finset I
@@ -572,7 +589,7 @@ structure Prepared (I K M : Type) where
   free : M → Bool
 
 def reference (q : ℕ) : Prepared I K (P.Mk ko) :=
-  ⟨P.den, P.constant, P.mask ko, P.coef ko, P.width ko, fun a => decide (a ∈ P.exempt ko q)⟩
+  ⟨maskOrder (P.maskList ko).length, P.den, P.constant, P.mask ko, P.coef ko, P.width ko, fun a => decide (a ∈ P.exempt ko q)⟩
 
 def keysOf (l : List (Finset I)) (a : P.Mk ko) : Finset I := l[a.val]?.getD ∅
 
@@ -583,24 +600,45 @@ lemma keysOf_val : P.keysOf ko (P.maskList ko) = P.mask ko := by
   rw [List.getElem?_eq_getElem a.isLt]
   rfl
 
+/-- Relabel the computed enumeration; only the result type uses the specification. -/
+def measuredOrder (m : ℕ) {n : ℕ} (h : m = n) : Order (Fin n) :=
+  h ▸ maskOrder m
+
+private lemma measuredOrder_eq (m : ℕ) {n : ℕ} (h : m = n) :
+    measuredOrder m h = maskOrder n := by
+  subst n
+  rfl
+
+/-- Traverse the returned mask list to count it and materialize its index order once. -/
+def indexedMasks : Counted (List (Finset I) × Order (P.Mk ko)) :=
+  let ms := P.cmasks io ko
+  let n := ms.val.length
+  ⟨(ms.val, measuredOrder n (congrArg List.length (P.cmasks_val io ko))), ms.cost + (n + n)⟩
+
+omit [Fintype I] [Fintype K] [DecidableEq K] [(i : K) → Fintype (J i)] in
+lemma indexedMasks_val : (P.indexedMasks io ko).val =
+    (P.maskList ko, maskOrder (P.maskList ko).length) := by
+  simp only [indexedMasks, measuredOrder_eq, cmasks_val]
+
 /-- Build indexed tables, consuming the earlier results at each step. -/
 def cprep (q : ℕ) : Counted (Prepared I K (P.Mk ko)) := do
-  let den ← Families.cfillD (Q := fun _ => ℕ) (P.cden io js) (fun _ => 1) ko.items
+  let scales ← Families.cfillD (Q := fun _ => ℕ × List (ℕ × ℕ)) (P.cden io js) (fun _ => (1, [])) ko.items
+  let den := fun i => (scales i).1
   let ct ← Families.cfillD (Q := fun _ => ℤ) (P.cconstFrom io den) (fun _ => 0) ko.items
-  let l ← P.cmasks io ko
-  let keys := P.keysOf ko l
-  let mo := maskOrder (P.maskList ko).length
+  let masks ← P.indexedMasks io ko
+  let keys := P.keysOf ko masks.1
+  let mo := masks.2
   let cf ← Families.cfillD (Q := fun _ => P.Mk ko → ℤ) (fun i =>
-    Families.cfillD (Q := fun _ => ℤ) (P.ccoefFrom io ko den keys i) (fun _ => 0) mo.items)
+    Families.cfillD (Q := fun _ => ℤ) (P.ccoefFrom io ko masks.1.length den keys i) (fun _ => 0) mo.items)
       (fun _ _ => 0) ko.items
-  let b ← Families.cfillD (Q := fun _ => ℕ) (P.cwidthFrom ko js den ct cf) (fun _ => 0) ko.items
+  let b ← Families.cfillD (Q := fun _ => ℕ) (P.cwidthFrom ko (fun i => (scales i).2) mo den ct cf) (fun _ => 0) ko.items
   let ex ← Families.cfillD (Q := fun _ => Bool) (P.cexemptFrom ko b cf q) (fun _ => false) mo.items
-  pure ⟨den,ct,keys,cf,b,ex⟩
+  pure ⟨mo,den,ct,keys,cf,b,ex⟩
 
 omit [Fintype I] in
 lemma cprep_val (q : ℕ) : (P.cprep io ko js q).val = P.reference ko q := by
-  simp only [cprep, bind_val, pure_val, Families.cfillD_val, cden_val, cmasks_val, keysOf_val,
-    show P.cconstFrom io P.den = P.cconst io from rfl, cconst_val, show P.ccoefFrom io ko P.den (P.mask ko) = P.ccoef io ko from rfl, ccoef_val, show P.cwidthFrom ko js P.den P.constant (P.coef ko) = P.cwidth ko js from rfl, cwidth_val, show P.cexemptFrom ko (P.width ko) (P.coef ko) = P.cexempt ko from rfl, cexempt_val]
+  simp only [cprep, bind_val, pure_val, Families.cfillD_val, cden_val, indexedMasks_val, keysOf_val,
+    show P.cconstFrom io P.den = P.cconst io from rfl, cconst_val, show P.ccoefFrom io ko (P.maskList ko).length P.den (P.mask ko) = P.ccoef io ko from rfl, ccoef_val, show P.cwidthFrom ko (P.tablePairs js) (maskOrder (P.maskList ko).length) P.den P.constant (P.coef ko) = P.cwidth ko js from rfl, cwidth_val, show P.cexemptFrom ko (P.width ko) (P.coef ko) = P.cexempt ko from rfl, cexempt_val]
   rfl
 
 /-! ### Cost of the normalization twin -/
@@ -684,7 +722,7 @@ lemma cden_cost (i : K) : (P.cden io js i).cost ≤
   have c5 : opCost (((∏ j, (P.tab i j).den) * (P.thr i).den : ℕ) : ℚ)
       ((((P.par i).map fun t => t.2.den).prod : ℕ) : ℚ) ≤ opB (16 * L) :=
     opCost_nat hD2 (hPd.trans hLG)
-  simp only [cden, bind_cost, nmulc_cost, hps, cprodM_val, nmulc_val]
+  simp only [cden, bind_cost, nmulc_cost, hps, cprodM_val, nmulc_val, pure_cost, add_zero]
   rw [hTl]
   simp only [pure_val] at c3 ⊢
   rw [List.length_map] at c2
@@ -770,10 +808,12 @@ lemma cconst_cost (i : K) : (P.cconst io i).cost ≤
 
 omit [DecidableEq K] in
 lemma cmasks_cost : (P.cmasks io ko).cost ≤
-    L * L + L * (io.items.length + 1) + L * (L * (io.items.length + 1) + 1) := by
+    L * (1 + 4 * L) + L * (io.items.length + 1 + 2) + L * (L * (io.items.length + 1 + 1) + 2) := by
   have hk : ko.items.length ≤ L := ko.unique.length_le_card.trans (P.nL_card_K hL)
-  have c1 := cflatMapM_cost (fun i => (pure ((P.par i).map Prod.fst) : Counted (List (Finset I))))
-    ko.items (c := L) fun i _ => by simpa using P.nL_par hL i
+  have c1 := cflatMapM_cost P.projectedMasks ko.items (c := 1 + 4 * L) fun i _ => by
+    simp only [projectedMasks, List.length_map]
+    have := P.nL_par hL i
+    omega
   have hall : (ko.items.flatMap fun i => (P.par i).map Prod.fst).length ≤ L := by
     rw [List.length_flatMap]
     simp only [List.length_map]
@@ -789,16 +829,16 @@ lemma cmasks_cost : (P.cmasks io ko).cost ≤
     ((ko.items.flatMap fun i => (P.par i).map Prod.fst).filter
       fun a => (cnonempty io.items.length a).val) (c := io.items.length + 1)
     fun a _ b _ => le_of_eq (cmaskEq_cost _ _ _)
-  simp only [cmasks, bind_cost, cflatMapM_val, pure_val, cfilterM_val]
-  have m1 : ko.items.length * L ≤ L * L := Nat.mul_le_mul_right _ hk
-  have m2 : (ko.items.flatMap fun i => (P.par i).map Prod.fst).length * (io.items.length + 1) ≤
-      L * (io.items.length + 1) := Nat.mul_le_mul_right _ hall
+  simp only [cmasks, bind_cost, cflatMapM_val, projectedMasks, cfilterM_val]
+  have m1 : ko.items.length * (1 + 4 * L) ≤ L * (1 + 4 * L) := Nat.mul_le_mul_right _ hk
+  have m2 : (ko.items.flatMap fun i => (P.par i).map Prod.fst).length * (io.items.length + 1 + 2) ≤
+      L * (io.items.length + 1 + 2) := Nat.mul_le_mul_right _ hall
   have m3 : ((ko.items.flatMap fun i => (P.par i).map Prod.fst).filter
       fun a => (cnonempty io.items.length a).val).length *
       (((ko.items.flatMap fun i => (P.par i).map Prod.fst).filter
-      fun a => (cnonempty io.items.length a).val).length * (io.items.length + 1) + 1) ≤
-      L * (L * (io.items.length + 1) + 1) :=
-    Nat.mul_le_mul hne (Nat.add_le_add_right (Nat.mul_le_mul_right _ hne) 1)
+      fun a => (cnonempty io.items.length a).val).length * (io.items.length + 1 + 1) + 2) ≤
+      L * (L * (io.items.length + 1 + 1) + 2) :=
+    Nat.mul_le_mul hne (Nat.add_le_add_right (Nat.mul_le_mul_right _ hne) 2)
   omega
 
 omit [DecidableEq K] in
@@ -830,7 +870,7 @@ lemma nL_bound_parts (i : K) :
 omit [DecidableEq K] in
 lemma cwidth_cost (i : K) : (P.cwidth ko js i).cost ≤
     L * (3 * opB (16 * L)) + opB (16 * L) + L * (2 * opB (16 * L)) + 2 * opB (16 * L) +
-      (5 * L + 1) * (2 * opB (16 * L)) := by
+      (5 * L + 1) * (3 * opB (16 * L)) := by
   have hJ : (js i).items.length ≤ L := (js i).unique.length_le_card.trans (P.nL_J hL i)
   have hm := P.nL_masks ko hL
   have hd := P.nL_den hL i
@@ -862,7 +902,7 @@ lemma cwidth_cost (i : K) : (P.cwidth ko js i).cost ≤
     opCost_fits (Fits.int ((P.nL_const hL i).trans (pow_le_pow_of (by omega)))) Fits.zero
   have hml : (maskOrder (P.maskList ko).length).items.length ≤ L := by
     simp only [maskOrder, List.length_finRange]; exact hm
-  simp only [cwidth, cwidthFrom, bind_cost, nabsc_cost, naddc_cost, csumN_val, bind_val, ndivc_val,
+  simp only [cwidth, cwidthFrom, tablePairs, sumN_map, bind_cost, nabsc_cost, naddc_cost, csumN_val, bind_val, ndivc_val,
     nmulc_val, nabsc_val, naddc_val]
   rw [hS, hC]
   set bd := (P.constant i).natAbs + (∑ j, (P.tab i j).fraction.cap * (P.den i / (P.tab i j).den)) +
@@ -876,7 +916,7 @@ lemma cwidth_cost (i : K) : (P.cwidth ko js i).cost ≤
   have c6 := clog2_cost bd bd (G := 16 * L) (by omega)
   have hlog : Nat.log 2 bd ≤ 5 * L :=
     (Nat.log_mono_right hb).trans_eq (Nat.log_pow (by decide) _)
-  have c6' : (clog2 bd bd).cost ≤ (5 * L + 1) * (2 * opB (16 * L)) :=
+  have c6' : (clog2 bd bd).cost ≤ (5 * L + 1) * (3 * opB (16 * L)) :=
     c6.trans (Nat.mul_le_mul_right _ (by omega))
   have m1 : (js i).items.length * (2 * opB (16 * L) + opB (16 * L)) ≤ L * (3 * opB (16 * L)) :=
     Nat.mul_le_mul hJ (by omega)
@@ -933,10 +973,10 @@ lemma cexempt_cost (a : P.Mk ko) : (P.cexempt ko q a).cost ≤
 abbrev prepB (n L : ℕ) : ℕ :=
   L * ((L * (tabB n 2 L + 1) + (2 * L + 2) * opB (16 * L)) + 1) +
   L * ((L * ((n + 1) + 2 * opB L + opB (16 * L)) + 6 * opB (16 * L)) + 1) +
-  (L * L + L * (n + 1) + L * (L * (n + 1) + 1)) +
+  (L * (1 + 4 * L) + L * (n + 1 + 2) + L * (L * (n + 1 + 1) + 2) + (L + L)) +
   L * (L * ((L + L * ((n + 1) + 2 * opB L + opB (16 * L))) + 1) + 1) +
   L * ((L * (3 * opB (16 * L)) + opB (16 * L) + L * (2 * opB (16 * L)) + 2 * opB (16 * L) +
-      (5 * L + 1) * (2 * opB (16 * L))) + 1) +
+      (5 * L + 1) * (3 * opB (16 * L))) + 1) +
   L * ((L * (2 * ((5 * L + 1) * opB (16 * L)) + 5 * opB (16 * L) + (26 * L + 10) + 1) + L) + 1)
 
 theorem cprep_cost : (P.cprep io ko js q).cost ≤ prepB io.items.length L := by
@@ -944,11 +984,15 @@ theorem cprep_cost : (P.cprep io ko js q).cost ≤ prepB io.items.length L := by
   have hml : (maskOrder (P.maskList ko).length).items.length ≤ L := by
     simp only [maskOrder, List.length_finRange]; exact P.nL_masks ko hL
   let mo := maskOrder (P.maskList ko).length
-  have c1 := Families.cfillD_cost (Q := fun _ => ℕ) (P.cden io js) (fun _ => 1) ko.items
+  have c1 := Families.cfillD_cost (Q := fun _ => ℕ × List (ℕ × ℕ)) (P.cden io js) (fun _ => (1, [])) ko.items
     (P.cden_cost io js hL)
   have c2 := Families.cfillD_cost (Q := fun _ => ℤ) (P.cconst io) (fun _ => 0) ko.items
     (P.cconst_cost io hL)
-  have c3 := P.cmasks_cost io ko hL
+  have c3 : (P.indexedMasks io ko).cost ≤ L * (1 + 4 * L) + L * (io.items.length + 1 + 2) +
+      L * (L * (io.items.length + 1 + 1) + 2) + (L + L) := by
+    simp only [indexedMasks, cmasks_val]
+    have hlen := P.nL_masks ko hL
+    exact Nat.add_le_add (P.cmasks_cost io ko hL) (Nat.add_le_add hlen hlen)
   have c4 := Families.cfillD_cost (Q := fun _ => P.Mk ko → ℤ) (fun i =>
     Families.cfillD (Q := fun _ => ℤ) (P.ccoef io ko i) (fun _ => 0) mo.items)
     (fun _ _ => 0) ko.items fun i => (Families.cfillD_cost _ _ _ (P.ccoef_cost io ko hL i)).trans
@@ -957,8 +1001,8 @@ theorem cprep_cost : (P.cprep io ko js q).cost ≤ prepB io.items.length L := by
     (P.cwidth_cost ko js hL)
   have c6 := Families.cfillD_cost (Q := fun _ => Bool) (P.cexempt ko q) (fun _ => false) mo.items
     (P.cexempt_cost ko hL)
-  simp only [cprep, bind_cost, pure_cost, Families.cfillD_val, cden_val, cmasks_val, keysOf_val,
-    show P.cconstFrom io P.den = P.cconst io from rfl, cconst_val, show P.ccoefFrom io ko P.den (P.mask ko) = P.ccoef io ko from rfl, ccoef_val, show P.cwidthFrom ko js P.den P.constant (P.coef ko) = P.cwidth ko js from rfl, cwidth_val, show P.cexemptFrom ko (P.width ko) (P.coef ko) = P.cexempt ko from rfl]
+  simp only [cprep, bind_cost, pure_cost, Families.cfillD_val, cden_val, indexedMasks_val, keysOf_val,
+    show P.cconstFrom io P.den = P.cconst io from rfl, cconst_val, show P.ccoefFrom io ko (P.maskList ko).length P.den (P.mask ko) = P.ccoef io ko from rfl, ccoef_val, show P.cwidthFrom ko (P.tablePairs js) (maskOrder (P.maskList ko).length) P.den P.constant (P.coef ko) = P.cwidth ko js from rfl, cwidth_val, show P.cexemptFrom ko (P.width ko) (P.coef ko) = P.cexempt ko from rfl]
   dsimp only [mo] at c4 c6
   refine le_trans ?_ (le_of_eq (by unfold prepB; rfl))
   have m1 := Nat.mul_le_mul_right ((L * (tabB io.items.length 2 L + 1) + (2 * L + 2) * opB (16 * L)) + 1) hk
@@ -967,7 +1011,7 @@ theorem cprep_cost : (P.cprep io ko js q).cost ≤ prepB io.items.length L := by
   have m4 := Nat.mul_le_mul_right (L * ((L + L * ((io.items.length + 1) + 2 * opB L +
     opB (16 * L))) + 1) + 1) hk
   have m5 := Nat.mul_le_mul_right ((L * (3 * opB (16 * L)) + opB (16 * L) + L * (2 * opB (16 * L)) +
-    2 * opB (16 * L) + (5 * L + 1) * (2 * opB (16 * L))) + 1) hk
+    2 * opB (16 * L) + (5 * L + 1) * (3 * opB (16 * L))) + 1) hk
   have m6 := Nat.mul_le_mul_right ((L * (2 * ((5 * L + 1) * opB (16 * L)) + 5 * opB (16 * L) +
     (26 * L + 10) + 1) + L) + 1) hml
   omega

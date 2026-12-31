@@ -11,6 +11,22 @@ namespace ThresholdCounting
 open Counted Finset
 namespace ProductPanel
 
+/-- Each of the two lengths is a scan, not an input field. At step i
+both i and 1 fit the scan length plus one. Include one visited cell per
+increment, then the arithmetic on the retained lengths. -/
+abbrev lengthScan (n : ℕ) := n * (1 + (4 * (n + 1) + 5)^2)
+
+end ProductPanel
+
+namespace SizedRun
+/-- Construct the row index list and fetch each stored input row once.
+The dictionary read is shared across all columns of that row. -/
+abbrev storeReads (m : ℕ) := ProductPanel.lengthScan m + m * m
+
+end SizedRun
+
+namespace ProductPanel
+
 variable {I : Type} {A : I → Type}
 
 /-- A factor together with the charge of each of its evaluations. -/
@@ -271,6 +287,7 @@ omit [Fintype I] [DecidableEq I] in
 /-- Instrumented `realMean`: every list word is visited, the product is evaluated factor by
 factor, the real parts are added and the sum is divided by the length. -/
 def crealMean {m : ℕ} (l : CTest A) (D : Fin m → Word A) : Counted ℚ := do
+  tick (SizedRun.storeReads m)
   let s ← csum (fun i => do
     tick 1
     let z ← ceval (D i) l
@@ -285,7 +302,7 @@ lemma crealMean_val {m : ℕ} (l : CTest A) (D : Fin m → Word A) :
 abbrev meanS (m len R : ℕ) : ℕ := ((2*R+1) * len + 1) * m + m
 
 abbrev meanB (m len e R : ℕ) : ℕ :=
-  sumB m (1 + evalB len e R) ((2*R+1) * len) + (4 * (meanS m len R) + 5)^2
+  SizedRun.storeReads m + (sumB m (1 + evalB len e R) ((2*R+1) * len) + (4 * (meanS m len R) + 5)^2)
 
 omit [Fintype I] [DecidableEq I] in
 lemma crealMean_fits {m : ℕ} {l : CTest A} (D : Fin m → Word A) {len e R : ℕ}
@@ -307,8 +324,8 @@ lemma crealMean_cost {m : ℕ} {l : CTest A} (D : Fin m → Word A) {len e R : �
   rw [List.length_finRange] at s c
   have d := opCost_le' s (Fits.natSelf m) (G := meanS m len R) (Nat.le_add_right _ _)
     (Nat.le_add_left _ _)
-  simp only [crealMean, bind_cost, cdiv_cost]
-  exact Nat.add_le_add c d
+  simp only [crealMean, bind_cost, tick_cost, cdiv_cost]
+  exact Nat.add_le_add le_rfl (Nat.add_le_add c d)
 
 end ProductPanel
 end ThresholdCounting

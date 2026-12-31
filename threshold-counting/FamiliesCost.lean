@@ -1,6 +1,7 @@
 module
 
 public import FamiliesClock
+public import ClockSupport
 
 @[expose] public section
 
@@ -40,7 +41,7 @@ def cshareRow (Z : ℚ) (u : Ω → ℚ) (a : Ω) : Counted ℚ := do
   let q ← cadd 1 (u a)
   cdiv n q
 
-/-- `u a (1 + η 1{y = a})`, with one step for the test `y = a`. -/
+/-- `u a (1 + η 1{y = a})`, with a branch step; `readCharge` pays the full key comparison. -/
 def cadvRow [DecidableEq Ω] (η : ℚ) (u : Ω → ℚ) (y a : Ω) : Counted ℚ := do
   tick 1
   let e ← cmul η (if y = a then 1 else 0)
@@ -167,8 +168,43 @@ def croot : Counted (Weights Ω) :=
   cfillD (Q := fun i => Ω i → ℚ) (fun i => cest ∅ (fun i => (letters i).head) i)
     (fun _ _ => 0) fo.items
 
+/-- One complete pass through a family row, including the outer and
+inner successive-update lookups. A key is a listed symbol or a Boolean
+pattern. For k bits the n = 2^k patterns satisfy k ≤ n, so the inner
+lookup pays n full comparisons of two indexed patterns, not one bit test. -/
+abbrev rowReads (H n : ℕ) := (n + 1) * (H + 1 + (n + 1) * (n * (2*n + 3) + 1))
+
+/-- Pay for the initial bank, then for the two inputs of `inter`, the
+product, both share inputs and the update with its equality test. Each
+candidate contributes at most two scores, each reading two pattern tables.
+The coordinate term covers the law, roster and prefix lookups. -/
+abbrev listReads (rows v candidates m : ℕ) :=
+  rows + m * ((8 + 4*candidates) * rows + (v + candidates) * (4*v + candidates + 4))
+
+def readCharge (m : ℕ) :=
+  listReads (fo.items.map fun i => rowReads fo.items.length (po i).items.length).sum
+    io.items.length (io.items.map fun i => (letters i).tail.length + 1).sum m
+
+omit [Fintype F] [DecidableEq F] [(i : F) → Fintype (Ω i)] [∀ i, DecidableEq (Ω i)]
+    [DecidableEq I] [(i : I) → DecidableEq (A i)] in
+lemma readCharge_le {N al : ℕ} (hN : ∀ i, (po i).items.length ≤ N)
+    (hl : ∀ i, (letters i).tail.length + 1 ≤ al) (m : ℕ) :
+    readCharge fo po letters io m ≤ listReads (fo.items.length * rowReads fo.items.length N)
+      io.items.length (io.items.length * al) m := by
+  have hrow : (fo.items.map fun i => rowReads fo.items.length (po i).items.length).sum ≤
+      fo.items.length * rowReads fo.items.length N := by
+    refine List.sum_map_le_mul _ _ fun i _ => ?_
+    have := hN i
+    unfold rowReads
+    gcongr
+  have hletters := List.sum_map_le_mul io.items (fun i => (letters i).tail.length + 1)
+    (fun i _ => hl i)
+  unfold readCharge listReads
+  gcongr
+
 /-- Twin of `list`: the `m` words, latest first. -/
 def clist (m : ℕ) : Counted (List (Word A)) := do
+  tick (readCharge fo po letters io m)
   let μ ← croot fo letters cest
   let r ← crun fo po w letters io cest cout η μ m
   pure r.1
@@ -305,7 +341,7 @@ abbrev gG (g sη e N H sw : ℕ) : ℕ :=
 one family's answers on a word. -/
 abbrev roundB (H N v al c q Q : ℕ) : ℕ :=
   H * (N * (3 * Q + 1) + 1) + H * (N * (2 * Q) + N * (3 * Q + 1) + 1) +
-    v * (al * (Q + 1) + al * (2 * (H * (c + N * (Q + Q) + Q)) + Q) + 1) +
+    v * (al * (Q + 1) + al * (2 * (H * (c + N * (Q + Q) + Q)) + Q + 1) + 1) +
     H * (q + N * (3 * Q + 1 + 1) + 1)
 
 section Costs
@@ -460,7 +496,7 @@ abbrev gR (sη e : ℕ) : ℕ := 2 * sη + e + 2
 
 /-- Charge of everything except the estimator calls. -/
 abbrev arithB (H N v al m q Q : ℕ) : ℕ :=
-  H + H * (N * (0 + 1) + 1) + m * (roundB H N v al 0 q Q + 1)
+  listReads (H * rowReads H N) v (v * al) m + H + H * (N * (0 + 1) + 1) + m * (roundB H N v al 0 q Q + 1)
 
 section Total
 variable (fo : Order F) (po : ∀ i, Order (Ω i)) (w : ∀ i, A i → ℚ)
@@ -542,8 +578,9 @@ theorem clist_cost (hη : Fits η sη) (hw : ∀ i a, Fits (w i a) sw)
     exact hν _ _ i a
   have run := (crun_cost fo po w letters io (cest := cest) (cout := cout)
     (croot fo letters cest).val hη hμ hw hν hc hq hN hl m (le_refl _) m le_rfl).2
-  simp only [clist, bind_cost, pure_cost]
-  refine (Nat.add_le_add (Nat.add_le_add root run) (le_refl 0)).trans (le_of_eq ?_)
+  conv_lhs => simp only [clist, bind_cost, pure_cost, tick_cost, Nat.add_assoc, Nat.add_zero]
+  refine (Nat.add_le_add (readCharge_le fo po letters io hN hl m)
+    (Nat.add_le_add root run)).trans (le_of_eq ?_)
   unfold arithB roundB
   ring
 
@@ -578,6 +615,8 @@ theorem arith_poly {T H N v al m q sη e sw : ℕ} (hT : 2 ≤ T) (hH : H ≤ T)
   have hQ : opB G ≤ T ^ 44 := Pw.bound1 T _ hT (by decide)
   generalize opB G = Q at hQ ⊢
   have : Pw T 1 Q 44 0 := ⟨by simpa using hQ⟩
+  unfold arithB roundB
+  rw [Nat.add_assoc (2 * (H * (0 + N * (Q + Q) + Q))) Q 1]
   exact Pw.bound1 T _ hT (by decide)
 
 /-! ### The rational-table families -/

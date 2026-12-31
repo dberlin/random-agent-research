@@ -30,7 +30,7 @@ def readTable (i : K) : Option (J i) → Word A → Counted ℚ
     cneg (a i)
   | some j, x => do
     let q := (f i j).value x
-    tick (addrCost letters io (f i j).scope + scalarBits q)
+    tick (wordAddr letters io (f i j).scope + scalarBits q)
     pure q
 
 lemma readTable_val (i : K) (j : Option (J i)) (x : Word A) :
@@ -61,8 +61,9 @@ lemma read_bounds (hI : Fintype.card I ≤ L)
     have hd := (bits_le_tableV f a i j).trans hi
     have hq : scalarBits ((f i j).value x) ≤ L :=
       (entry_bits_le (f i j) (fun k => x k)).trans (by omega)
-    have haddr := (addrCost_le ha io (f i j).scope).trans
-      (Nat.add_le_add_right (Nat.mul_le_mul_right _ hI) 1)
+    have haddr := (wordAddr_le ha io (f i j).scope).trans
+      (Nat.add_le_add (Nat.mul_le_mul hI hI) (Nat.add_le_add_right (Nat.mul_le_mul_right _ hI) 1))
+    have : L * L ≤ (L + 3)^2 := by nlinarith
     simp only [readTable, bind_cost, bind_val, tick_cost, pure_val, pure_cost]
     exact ⟨by omega, Fits.ofBits hq⟩
 

@@ -63,8 +63,10 @@ def cfloor (x : ℚ) : Counted ℤ := ⟨x.num / (x.den : ℤ), opCost x.num x.d
 
 lemma cfloor_val (x : ℚ) : (cfloor x).val = ⌊x⌋ := Rat.floor_def'.symm
 
-/-- Ceiling (in `ℕ`) of a rational: one integer division, as `-⌊-x⌋`, clipped at zero. -/
-def cceil (x : ℚ) : Counted ℕ := ⟨(-((-x).num / ((-x).den : ℤ))).toNat, opCost (-x).num (-x).den⟩
+/-- Pay for signed numerator negation, floor division, quotient negation
+and clipping. The absolute ceiling cannot exceed the absolute input
+numerator, since the denominator is a positive integer. -/
+def cceil (x : ℚ) : Counted ℕ := ⟨(-((-x).num / ((-x).den : ℤ))).toNat, 4 * opCost x.num x.den⟩
 
 lemma cceil_val (x : ℚ) : (cceil x).val = ⌈x⌉₊ := by
   have h : -((-x).num / ((-x).den : ℤ)) = ⌈x⌉ := by
@@ -83,9 +85,10 @@ where
     (Nat.le_mul_of_pos_right _ (Nat.succ_pos _)).trans (scalarBits_bound q)
 
 lemma cceil_cost_le {x : ℚ} {G : ℕ} (hx : Fits x G) : (cceil x).cost ≤ (8 * G + 13) ^ 2 := by
-  have h := opCost_numden_le (-x)
-  have hb := hx.neg.bits
-  exact h.trans (Nat.pow_le_pow_left (by omega) 2)
+  have h := opCost_le' (fitsInt hx.reduced.1) (Fits.nat hx.reduced.2) (G := G) le_rfl le_rfl
+  refine (Nat.mul_le_mul_left 4 h).trans ?_
+  rw [show 4 * (4 * G + 5)^2 = (2 * (4 * G + 5))^2 by ring]
+  exact Nat.pow_le_pow_left (by omega) 2
 
 lemma cfloor_cost_le {x : ℚ} {G : ℕ} (hx : Fits x G) : (cfloor x).cost ≤ (8 * G + 13) ^ 2 := by
   have h := opCost_numden_le x
@@ -94,57 +97,53 @@ lemma cfloor_cost_le {x : ℚ} {G : ℕ} (hx : Fits x G) : (cfloor x).cost ≤ (
 
 /-! ### Binary logarithm by repeated halving -/
 
-/-- `Nat.log 2 n` by halving, with fuel; each halving is one charged division. -/
+/-- Stop before dividing a one-bit input. Each recursive level pays for
+    the comparison, the halving and the increment of the returned logarithm. -/
 def clog2 : ℕ → ℕ → Counted ℕ
   | 0, _ => pure 0
   | f+1, n => do
-    let t ← neqc (n / 2) 0
-    if t then pure 0 else do
-      let h ← ndivc n 2
-      let r ← clog2 f h
-      pure (r + 1)
+      tick (opCost n 1)
+      if n ≤ 1 then pure 0 else do
+        let h ← ndivc n 2
+        let r ← clog2 f h
+        naddc r 1
 
 lemma clog2_val (f n : ℕ) (hn : n ≤ f) : (clog2 f n).val = Nat.log 2 n := by
   induction f generalizing n with
   | zero => simp [show n = 0 by omega, clog2]
   | succ f ih =>
-    by_cases h : n / 2 = 0
-    · have : n < 2 := by omega
-      simp [clog2, h, Nat.log_of_lt this]
-    · have h2 : 2 ≤ n := by omega
-      simp only [clog2, bind_val, neqc_val, h, decide_false, Bool.false_eq_true, ite_false,
-        ndivc_val, pure_val]
-      rw [ih (n / 2) (by omega), Nat.log_of_one_lt_of_le (by decide) h2]
+    by_cases h : n ≤ 1
+    · simp [clog2, h, Nat.log_of_lt (show n < 2 by omega)]
+    · simp only [clog2, bind_val, h, ite_false, ndivc_val, naddc_val]
+      rw [ih (n / 2) (by omega), Nat.log_of_one_lt_of_le (by decide) (show 2 ≤ n by omega)]
 
-lemma clog2_cost (f n : ℕ) {G : ℕ} (hn : n ≤ 2^G) :
-    (clog2 f n).cost ≤ (Nat.log 2 n + 1) * (2 * opB G) := by
+private lemma clog2_le_input (f n : ℕ) : (clog2 f n).val ≤ n := by
   induction f generalizing n with
   | zero => simp [clog2]
   | succ f ih =>
-    have h2 : (2:ℕ) ≤ 2^G ∨ G = 0 := by
-      rcases Nat.eq_zero_or_pos G with h | h
-      · exact Or.inr h
-      · exact Or.inl (by calc (2:ℕ) = 2^1 := rfl
-          _ ≤ 2^G := pow_le_pow_of h)
-    have c1 : opCost ((n / 2 : ℕ) : ℚ) ((0 : ℕ) : ℚ) ≤ opB G :=
-      opCost_nat ((Nat.div_le_self _ _).trans hn) (Nat.zero_le _)
-    by_cases h : n / 2 = 0
-    · simp only [clog2, bind_cost, neqc_cost, neqc_val, h, decide_true, ite_true, pure_cost]
-      have : opB G ≤ (Nat.log 2 n + 1) * (2 * opB G) := by nlinarith
-      rw [h] at c1; simp only [Nat.cast_zero] at c1 ⊢; omega
+    by_cases h : n ≤ 1
+    · simp [clog2, h]
+    · simp only [clog2, bind_val, h, ite_false, ndivc_val, naddc_val]
+      have := ih (n / 2)
+      omega
+
+lemma clog2_cost (f n : ℕ) {G : ℕ} (hn : n ≤ 2^G) :
+    (clog2 f n).cost ≤ (Nat.log 2 n + 1) * (3 * opB G) := by
+  induction f generalizing n with
+  | zero => simp [clog2]
+  | succ f ih =>
+    have c1 : opCost n 1 ≤ opB G := opCost_fits (Fits.nat hn) (Fits.one.mono (Nat.zero_le _))
+    by_cases h : n ≤ 1
+    · simp only [clog2, bind_cost, tick_cost, h, ite_true, pure_cost, Nat.add_zero]
+      exact c1.trans (by nlinarith)
     · have hn2 : 2 ≤ n := by omega
-      have c2 : opCost (n : ℚ) ((2 : ℕ) : ℚ) ≤ opB G := by
-        refine opCost_nat hn ?_
-        rcases h2 with h2 | h2
-        · exact h2
-        · subst h2; simp at hn; omega
-      have c3 := ih (n / 2) ((Nat.div_le_self _ _).trans hn)
-      have e : Nat.log 2 n = Nat.log 2 (n / 2) + 1 := Nat.log_of_one_lt_of_le (by decide) hn2
-      simp only [clog2, bind_cost, neqc_cost, neqc_val, h, decide_false, Bool.false_eq_true,
-        ite_false, ndivc_cost, pure_cost, Nat.add_zero]
-      rw [e]
-      push_cast at c2 c1
-      have : (clog2 f (ndivc n 2).val).cost ≤ (Nat.log 2 (n / 2) + 1) * (2 * opB G) := c3
+      have c2 := opCost_nat hn (hn2.trans hn)
+      have half := (Nat.div_le_self n 2).trans hn
+      have c3 := ih (n / 2) half
+      have c4 := opCost_nat ((clog2_le_input f (n / 2)).trans half) (Nat.one_le_two_pow (n := G))
+      simp only [clog2, bind_cost, tick_cost, h, ite_false, ndivc_cost, ndivc_val, naddc_cost]
+      rw [Nat.log_of_one_lt_of_le (by decide) hn2]
+      push_cast at c2 c4 ⊢
       nlinarith
 
 /-! ### Counted maps and folds over lists -/
@@ -312,6 +311,7 @@ lemma foldr_max_eq_sup {T : Type} [DecidableEq T] (g : T → ℕ) (l : List T) :
 def cmem (ceq : α → α → Counted Bool) (x : α) : List α → Counted Bool
   | [] => pure false
   | y :: ys => do
+    tick 1
     let t ← ceq x y
     let r ← cmem ceq x ys
     pure (t || r)
@@ -324,13 +324,13 @@ lemma cmem_val [DecidableEq α] (ceq : α → α → Counted Bool)
   | cons y ys ih => simp [cmem, ih, hc]
 
 lemma cmem_cost (ceq : α → α → Counted Bool) (x : α) (l : List α) {c : ℕ}
-    (h : ∀ y ∈ l, (ceq x y).cost ≤ c) : (cmem ceq x l).cost ≤ l.length * c := by
+    (h : ∀ y ∈ l, (ceq x y).cost ≤ c) : (cmem ceq x l).cost ≤ l.length * (c + 1) := by
   induction l with
   | nil => simp [cmem]
   | cons y ys ih =>
     have h1 := h y (by simp)
     have h2 := ih fun z hz => h z (List.mem_cons_of_mem _ hz)
-    simp only [cmem, bind_cost, pure_cost, List.length_cons]
+    simp only [cmem, bind_cost, tick_cost, pure_cost, List.length_cons]
     rw [Nat.succ_mul]; omega
 
 /-- Instrumented `List.dedup` (keeps the last occurrence, as `List.dedup` does). -/
@@ -339,7 +339,7 @@ def cdedup (ceq : α → α → Counted Bool) : List α → Counted (List α)
   | x :: xs => do
     let r ← cdedup ceq xs
     let m ← cmem ceq x r
-    tick 1
+    tick 2
     pure (if m then r else x :: r)
 
 lemma cdedup_val [DecidableEq α] (ceq : α → α → Counted Bool)
@@ -361,7 +361,7 @@ lemma cdedup_sub [DecidableEq α] (ceq : α → α → Counted Bool)
 lemma cdedup_cost [DecidableEq α] (ceq : α → α → Counted Bool)
     (hc : ∀ x y, (ceq x y).val = decide (x = y)) (l : List α) {c : ℕ}
     (h : ∀ x ∈ l, ∀ y ∈ l, (ceq x y).cost ≤ c) :
-    (cdedup ceq l).cost ≤ l.length * (l.length * c + 1) := by
+    (cdedup ceq l).cost ≤ l.length * (l.length * (c + 1) + 2) := by
   induction l with
   | nil => simp [cdedup]
   | cons x xs ih =>
@@ -370,8 +370,8 @@ lemma cdedup_cost [DecidableEq α] (ceq : α → α → Counted Bool)
       rw [cdedup_val ceq hc]; exact (List.dedup_sublist xs).length_le
     have h3 := cmem_cost ceq x (cdedup ceq xs).val (c := c) fun y hy =>
       h x (by simp) y (List.mem_cons_of_mem _ (cdedup_sub ceq hc xs y hy))
-    have h4 : (cdedup ceq xs).val.length * c ≤ (xs.length + 1) * c := Nat.mul_le_mul_right _ (by omega)
-    have h5 : xs.length * (xs.length * c + 1) ≤ xs.length * ((xs.length + 1) * c + 1) := by
+    have h4 : (cdedup ceq xs).val.length * (c + 1) ≤ (xs.length + 1) * (c + 1) := Nat.mul_le_mul_right _ (by omega)
+    have h5 : xs.length * (xs.length * (c + 1) + 2) ≤ xs.length * ((xs.length + 1) * (c + 1) + 2) := by
       gcongr; omega
     simp only [cdedup, bind_cost, tick_cost, pure_cost, List.length_cons]
     rw [Nat.succ_mul]; omega

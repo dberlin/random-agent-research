@@ -232,6 +232,10 @@ lemma ctol_cost (v k d : ℕ) (ε : ℚ) : (ctol v k d ε).cost ≤ 5 * opB (2 *
     cmul_val]
   omega
 
+lemma half_cost_tol (v k d : ℕ) (ε : ℚ) : opCost ε 2 ≤ opB (2 * tolG v k d ε) := by
+  unfold tolG
+  exact opCost_le' (Fits.ofBits le_rfl) Fits.two (by omega) (by omega)
+
 lemma fits_tol (v k d : ℕ) (ε : ℚ) : Fits (Grid.tolerance v k d ε) (2 * tolG v k d ε) := by
   have hG : scalarBits ε + v * k * d + v * k + v + k + d + 8 = tolG v k d ε := rfl
   have fM : Fits ((max 1 (v * k * d) : ℕ) : ℚ) (tolG v k d ε) := Fits.natLe (by omega)
@@ -452,7 +456,7 @@ lemma rowOrder_indices_length {n : ℕ} [DecidableEq I] (hn : 0 < n) (io : Order
   exact Nat.pow_le_pow_right hn hs
 
 abbrev tableB' (v W n S d sc len : ℕ) : ℕ :=
-  len * (len + 1) + (v * (d + 1) + (v + 1) * (W * (v + 1)) + W * (d + 1) +
+  len * (len + 1) + (v * (d + 2) + (v + 1) * (W * (v + 6)) + W * (d + 2) +
     W * (entryB n S d len sc + 2))
 
 abbrev tableB (v n S d sc len : ℕ) : ℕ := tableB' v (n ^ d) n S d sc len
@@ -470,12 +474,12 @@ lemma cmonoTable_cost {n : ℕ} [DecidableEq I] (g : Grid n) (io : Order I) (mo 
     (fun x => (cmonoEntry_fits_cost g.point mo x hpt hd hsc hlen).2)
   rw [crowList_val] at c2
   set R := (rowOrder (fun _ => Roster.indices g.size_pos) io (Grid.used mo.powers)).items.length
-  have e1 : io.items.length * ((Grid.used mo.powers).card + 1) ≤ io.items.length * (d + 1) :=
+  have e1 : io.items.length * ((Grid.used mo.powers).card + 2) ≤ io.items.length * (d + 2) :=
     Nat.mul_le_mul_left _ (by omega)
-  have e2 : (io.items.length + 1) * (R * (io.items.length + 1)) ≤
-      (io.items.length + 1) * (n ^ d * (io.items.length + 1)) :=
+  have e2 : (io.items.length + 1) * (R * (io.items.length + 6)) ≤
+      (io.items.length + 1) * (n ^ d * (io.items.length + 6)) :=
     Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ hR)
-  have e3 : R * ((Grid.used mo.powers).card + 1) ≤ n ^ d * (d + 1) := Nat.mul_le_mul hR (by omega)
+  have e3 : R * ((Grid.used mo.powers).card + 2) ≤ n ^ d * (d + 2) := Nat.mul_le_mul hR (by omega)
   have e4 : R * (entryB n S d len sc + 2) ≤ n ^ d * (entryB n S d len sc + 2) :=
     Nat.mul_le_mul_right _ hR
   simp only [cmonoTable, bind_cost, tick_cost, pure_cost, add_zero, crowList_val]
@@ -523,6 +527,46 @@ lemma ctabs_cost {n : ℕ} (g : Grid n) (io : Order I) (ko : Order K) (js : ∀ 
   refine Nat.add_le_add le_rfl ((Clear.build_cost _ _ _ fun j => ?_).trans
     (Nat.mul_le_mul_right _ (hj k)))
   exact Nat.add_le_add (hj k) (cmonoTable_cost g io (f k j) hpt (hd k j) (hsc k j) (hlen k j))
+
+/- The full update chain and the generation cost at one key are
+both paid by a `build`, even for the last stored key. -/
+omit [DecidableEq I] [Fintype I] [Fintype K] [DecidableEq K] [∀ k, Fintype (J k)] [∀ k, DecidableEq (J k)] in
+private lemma built_depth {α : Type} [DecidableEq α] {β : α → Type} (z : ∀ i, β i)
+    (v : ∀ i, Counted (β i)) (l : List α) :
+    l.length ≤ (Clear.build z v l).cost ∧
+      ∀ i ∈ l, l.length + (v i).cost ≤ (Clear.build z v l).cost := by
+  induction l with
+  | nil => simp [Clear.build]
+  | cons j l ih =>
+    simp only [Clear.build, bind_cost, tick_cost, pure_cost, List.length_cons, List.mem_cons]
+    refine ⟨by omega, fun i hi => ?_⟩
+    rcases hi with rfl | hi
+    · omega
+    · have := ih.2 i hi; omega
+
+omit [Fintype I] [Fintype K] [∀ k, Fintype (J k)] in
+/-- A grid read can go through three successive-update dictionaries:
+comparison, summand and entry. Their combined depth is bounded by the
+actual one-time construction charge, not by the address length. -/
+theorem ctabs_depth {n : ℕ} (g : Grid n) (io : Order I) (ko : Order K)
+    (js : ∀ k, Order (J k)) (f : ∀ k, J k → Monomial I) (hd : ∀ k j, (f k j).degree ≤ d)
+    (k : K) (j : J k) :
+    ko.items.length + (js k).items.length +
+        (crowList io.items.length (fun _ => Roster.indices g.size_pos) io
+          (Grid.used (f k j).powers)).val.length ≤ (ctabs g io ko js f hd).cost := by
+  unfold ctabs
+  refine le_trans ?_ ((built_depth _ _ _).2 k (ko.all k))
+  rw [Nat.add_assoc]
+  apply Nat.add_le_add_left
+  simp only [bind_cost, tick_cost]
+  refine le_trans ?_ (Nat.le_add_left _ _)
+  refine le_trans ?_ ((built_depth _ _ _).2 j ((js k).all j))
+  apply Nat.add_le_add_left
+  simp only [cmonoTable, bind_cost, tick_cost, pure_cost, Nat.add_zero]
+  refine le_trans ?_ (Nat.le_add_left _ _)
+  refine le_trans ?_ (Nat.le_add_left _ _)
+  refine le_trans ?_ (Nat.le_add_left _ _)
+  exact (built_depth _ _ _).1
 
 end Stored
 
@@ -664,10 +708,110 @@ abbrev gridSizeB' (L A d W : ℕ) : ℕ :=
   L + L * (mS A * (2 * wS A + 3)) + L +
     L * (1 + L + L * (1 + (d + W * (2 * entryF L A d + 2)))) + (2 * L + 4) + 2
 
-set_option synthInstance.maxSize 100000 in
-set_option synthInstance.maxHeartbeats 4000000 in
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
+/- The grid uses only a few operand widths. Bound each once, then treat its
+value as an independent variable in the tariffs that consume it. -/
+private lemma mesh_sizes {X A : ℕ} (hX : 2 ≤ X) (hA : A ≤ X) :
+    mS A ≤ X^7 ∧ pS A ≤ X^6 ∧ midS A ≤ X^10 := by
+  have : Fact (2 ≤ X) := ⟨hX⟩
+  have : Fact (1 ≤ 1) := ⟨le_rfl⟩
+  have : Pw X 1 A 1 0 := ⟨by simpa using hA⟩
+  exact ⟨Pw.bound1 X _ hX (by decide), Pw.bound1 X _ hX (by decide),
+    Pw.bound1 X _ hX (by decide)⟩
+
+private lemma weight_sizes {X m p t : ℕ} (hX : 2 ≤ X)
+    (hm : m ≤ X^7) (hp : p ≤ X^6) (ht : t ≤ X^10) :
+    let r := (2*t+p+3)*(2*p)
+    let s := (r+1)*m
+    r ≤ X^20 ∧ s ≤ X^28 ∧ r+s ≤ X^29 := by
+  intro r s
+  have : Fact (2 ≤ X) := ⟨hX⟩
+  have : Fact (1 ≤ 1) := ⟨le_rfl⟩
+  have : Pw X 1 m 7 0 := ⟨by simpa using hm⟩
+  have : Pw X 1 p 6 0 := ⟨by simpa using hp⟩
+  have : Pw X 1 t 10 0 := ⟨by simpa using ht⟩
+  have hr : r ≤ X^20 := Pw.bound1 X _ hX (by decide)
+  have hs : s ≤ X^28 := Pw.bound1 X _ hX (by decide)
+  exact ⟨hr,hs,Pw.bound1 X _ hX (by decide)⟩
+
+private lemma point_price {X t p r : ℕ} (hX : 2 ≤ X)
+    (ht : t ≤ X^10) (hp : p ≤ X^6) (hr : r ≤ X^20) :
+    6 * opB t + (7 * opB r + 2 * p * opB r) ≤ X^64 := by
+  have : Fact (2 ≤ X) := ⟨hX⟩
+  have : Fact (1 ≤ 1) := ⟨le_rfl⟩
+  have : Pw X 1 t 10 0 := ⟨by simpa using ht⟩
+  have : Pw X 1 p 6 0 := ⟨by simpa using hp⟩
+  have : Pw X 1 r 20 0 := ⟨by simpa using hr⟩
+  exact Pw.bound1 X _ hX (by decide)
+
+private lemma weights_price {X m b s w : ℕ} (hX : 2 ≤ X)
+    (hm : m ≤ X^7) (hb : b ≤ X^64) (hs : s ≤ X^28) (hw : w ≤ X^29) :
+    4 * opB m + (m + (m * (b + 2) + (m * (m + 2) +
+      (m * opB s + m * (m + opB w + 2))))) ≤ X^128 := by
+  have : Fact (2 ≤ X) := ⟨hX⟩
+  have : Fact (1 ≤ 1) := ⟨le_rfl⟩
+  have : Pw X 1 m 7 0 := ⟨by simpa using hm⟩
+  have : Pw X 1 b 64 0 := ⟨by simpa using hb⟩
+  have : Pw X 1 s 28 0 := ⟨by simpa using hs⟩
+  have : Pw X 1 w 29 0 := ⟨by simpa using hw⟩
+  exact Pw.bound1 X _ hX (by decide)
+
+private lemma entry_price {X m t d L : ℕ} (hX : 2 ≤ X)
+    (hm : m ≤ X^7) (ht : t ≤ X^10) (hd : d ≤ X) (hL : L ≤ X) :
+    entryB m t d L L ≤ X^50 ∧ L + (t*d+1)*L ≤ X^14 := by
+  have : Fact (2 ≤ X) := ⟨hX⟩
+  have : Fact (1 ≤ 1) := ⟨le_rfl⟩
+  have : Pw X 1 m 7 0 := ⟨by simpa using hm⟩
+  have : Pw X 1 t 10 0 := ⟨by simpa using ht⟩
+  have : Pw X 1 d 1 0 := ⟨by simpa using hd⟩
+  have : Pw X 1 L 1 0 := ⟨by simpa using hL⟩
+  exact ⟨Pw.bound1 X _ hX (by decide),Pw.bound1 X _ hX (by decide)⟩
+
+private lemma tables_price {X kk L v W d b : ℕ} (hX : 2 ≤ X) (hkk : kk ≤ X)
+    (hL : L ≤ X) (hv : v ≤ X) (hW : W ≤ X) (hd : d ≤ X) (hb : b ≤ X^50) :
+    let t := L * (L + 1) + (v * (d + 2) + (v + 1) * (W * (v + 6)) + W * (d + 2) +
+      W * (b + 2))
+    kk * (2 * kk + L * (L + t + 2) + 2) ≤ X ^ 128 := by
+  intro t
+  have : Fact (2 ≤ X) := ⟨hX⟩
+  have : Fact (1 ≤ 1) := ⟨le_rfl⟩
+  have : Pw X 1 kk 1 0 := ⟨by simpa using hkk⟩
+  have : Pw X 1 L 1 0 := ⟨by simpa using hL⟩
+  have : Pw X 1 v 1 0 := ⟨by simpa using hv⟩
+  have : Pw X 1 W 1 0 := ⟨by simpa using hW⟩
+  have : Pw X 1 d 1 0 := ⟨by simpa using hd⟩
+  have : Pw X 1 b 50 0 := ⟨by simpa using hb⟩
+  exact Pw.bound1 X _ hX (by decide)
+
+private lemma grid_encoding {X L d W m w b : ℕ} (hX : 2 ≤ X)
+    (hL : L ≤ X) (hd : d ≤ X) (hW : W ≤ X) (hm : m ≤ X^7) (hw : w ≤ X^29)
+    (hb : b ≤ X^14) :
+    L + L * (m * (2 * w + 3)) + L +
+      L * (1 + L + L * (1 + (d + W * (2 * b + 2)))) + (2 * L + 4) + 2 ≤ X^64 := by
+  have : Fact (2 ≤ X) := ⟨hX⟩
+  have : Fact (1 ≤ 1) := ⟨le_rfl⟩
+  have : Pw X 1 L 1 0 := ⟨by simpa using hL⟩
+  have : Pw X 1 W 1 0 := ⟨by simpa using hW⟩
+  have : Pw X 1 d 1 0 := ⟨by simpa using hd⟩
+  have : Pw X 1 m 7 0 := ⟨by simpa using hm⟩
+  have : Pw X 1 w 29 0 := ⟨by simpa using hw⟩
+  have : Pw X 1 b 14 0 := ⟨by simpa using hb⟩
+  exact Pw.bound1 X _ hX (by decide)
+
+lemma tolerance_price {X v k d s : ℕ} (hX : 2 ≤ X)
+    (hv : v ≤ X) (hk : k ≤ X) (hd : d ≤ X) (hs : s ≤ X) :
+    let t := s + v*k*d + v*k + v + k + d + 8
+    5*opB (2*t) + (opB (2*t+2) + (8*(2*t+2)+13)^2) ≤ X^40 := by
+  intro t
+  have : Fact (2 ≤ X) := ⟨hX⟩
+  have : Fact (1 ≤ 1) := ⟨le_rfl⟩
+  have : Pw X 1 v 1 0 := ⟨by simpa using hv⟩
+  have : Pw X 1 k 1 0 := ⟨by simpa using hk⟩
+  have : Pw X 1 d 1 0 := ⟨by simpa using hd⟩
+  have : Pw X 1 s 1 0 := ⟨by simpa using hs⟩
+  have ht : t ≤ X^9 := Pw.bound1 X _ hX (by decide)
+  have : Pw X 1 t 9 0 := ⟨by simpa using ht⟩
+  exact Pw.bound1 X _ hX (by decide)
+
 /-- All fixed-degree polynomial bounds of the Gaussian front end, in one place. -/
 lemma gauss_poly (X L A d W v k sε kk : ℕ) (hX : 2 ≤ X) (hL : L ≤ X) (hA : A ≤ X) (hd : d ≤ X)
     (hW : W ≤ X) (hv : v ≤ X) (hk : k ≤ X) (hsε : sε ≤ X) (hkk : kk ≤ X) :
@@ -677,18 +821,12 @@ lemma gauss_poly (X L A d W v k sε kk : ℕ) (hX : 2 ≤ X) (hL : L ≤ X) (hA 
     weightsB A ≤ X ^ 128 ∧
     kk * (2 * kk + L * (L + tableB' v W (mS A) (midS A) d L L + 2) + 2) ≤ X ^ 128 ∧
     gridSizeB' L A d W ≤ X ^ 64 := by
-  have : Fact (2 ≤ X) := ⟨hX⟩
-  have : Fact (1 ≤ 1) := ⟨le_rfl⟩
-  have : Pw X 1 L 1 0 := ⟨by simpa using hL⟩
-  have : Pw X 1 A 1 0 := ⟨by simpa using hA⟩
-  have : Pw X 1 d 1 0 := ⟨by simpa using hd⟩
-  have : Pw X 1 W 1 0 := ⟨by simpa using hW⟩
-  have : Pw X 1 v 1 0 := ⟨by simpa using hv⟩
-  have : Pw X 1 k 1 0 := ⟨by simpa using hk⟩
-  have : Pw X 1 sε 1 0 := ⟨by simpa using hsε⟩
-  have : Pw X 1 kk 1 0 := ⟨by simpa using hkk⟩
-  exact ⟨Pw.bound1 X _ hX (by decide), Pw.bound1 X _ hX (by decide),
-    Pw.bound1 X _ hX (by decide), Pw.bound1 X _ hX (by decide)⟩
+  obtain ⟨hm,hp,ht⟩ := mesh_sizes hX hA
+  obtain ⟨hr,hs,hw⟩ := weight_sizes hX hm hp ht
+  obtain ⟨eb,ef⟩ := entry_price hX hm ht hd hL
+  exact ⟨(tolerance_price hX hv hk hd hsε).trans (Nat.pow_le_pow_right (by omega) (by decide)),
+    weights_price hX hm (point_price hX ht hp hr) hs hw, tables_price hX hkk hL hv hW hd eb,
+    grid_encoding hX hL hd hW hm hw ef⟩
 
 /-- The grid of the algorithm. -/
 abbrev theGrid (v k d : ℕ) (he : 0 < ε) := grid (radius_pos (tolerance_pos v k d he))
@@ -726,10 +864,16 @@ lemma cgrid_cost (v k d : ℕ) (he : 0 < ε) :
   simp only [cgrid, cgridData, feed_cost, bind_cost, Nat.add_assoc]
   rw [ctol_val, cradius_val]
 
+/-- Enumerate the measured row indices; for each row fetch its answer
+dictionary once. Allow a sequential search through all event-table rows,
+including all coordinate lookups, even for the one empty pattern. -/
+abbrev eventRead (m k : ℕ) := m + 1 + 2^k * (k * (2*k + 3) + 2)
+
 /-- Read the computed Boolean table, counting every occurrence. -/
 def cfrequency {n : ℕ} (k : ℕ) (D : Fin n → K → Bool) (event : (K → Bool) → Bool) : Counted ℚ := do
+  tick (lengthScan n)
   let cnt ← csumN (fun j => do
-    tick (k + 1)
+    tick (eventRead n k)
     pure (if event (D j) then 1 else 0)) (List.finRange n)
   cdiv (cnt : ℚ) n
 
@@ -742,6 +886,43 @@ lemma cfrequency_val {n : ℕ} {A : I → Type} (k : ℕ) (D : Fin n → K → B
   refine Finset.sum_congr rfl fun j _ => ?_
   cases he : event (f (W j)) <;> simp [he]
 
+omit [DecidableEq I] [Fintype I] [Fintype K] [DecidableEq K] [∀ k, Fintype (J k)] in
+private lemma depth_at {R c e : ℕ} (hr : 2 ≤ R) (hc : c ≤ R^128) (he : 129 ≤ e) :
+    c+1 ≤ R^e := by
+  have h1 : 1 ≤ R := by omega
+  have hp : 1 ≤ R^128 := Nat.one_le_pow _ _ h1
+  have h : c+1 ≤ R^128 * R := (show c+1 ≤ R^128 * 2 by omega).trans
+    (Nat.mul_le_mul_left _ hr)
+  rw [← pow_succ] at h
+  exact h.trans (Nat.pow_le_pow_right h1 he)
+
+omit [DecidableEq I] [Fintype I] [Fintype K] [DecidableEq K] [∀ k, Fintype (J k)] in
+lemma grid_depth {R c : ℕ} (hr : 2 ≤ R) (hc : c ≤ R^128) : c+1 ≤ R^1100 :=
+  depth_at (e := 1100) hr hc (by decide)
+
+section Meter
+omit [DecidableEq I] [Fintype I] [Fintype K] [DecidableEq K] [∀ k, Fintype (J k)]
+variable {n : ℕ} {A B C : Type} (depth fee : ℕ)
+  (run : SizedRun n ((Fin n → A) × (Fin n → B)))
+  (k : ∀ m, ((Fin m → A) × (Fin m → B)) → Counted C)
+
+/-- Pay once for the dictionaries and the division by two, then charge
+one dictionary traversal per elementary solver operation. The consumer
+runs at the measured size and does not read these dictionaries. -/
+def gridReadout : Counted C := do
+  tick (depth + fee)
+  tick (depth * run.cost)
+  run.readout k
+
+lemma gridReadout_val : (gridReadout depth fee run k).val = (k n run.val).val := by
+  simp only [gridReadout, SizedRun.readout_eq, bind_val]
+
+lemma gridReadout_cost : (gridReadout depth fee run k).cost =
+    depth + fee + ((depth + 1) * run.cost + (k n run.val).cost) := by
+  simp only [gridReadout, SizedRun.readout_eq, bind_cost, tick_cost, Nat.add_mul, Nat.one_mul,
+    Nat.add_assoc]
+end Meter
+
 section Execution
 variable [∀ k, DecidableEq (J k)]
 
@@ -750,10 +931,11 @@ def cestimate (io : Order I) (ko : Order K) (js : ∀ k, Order (J k)) (he : 0 < 
     (f : ∀ k, J k → Monomial I) (hd : ∀ k j, (f k j).degree ≤ d) (a : K → ℚ)
     (event : (K → Bool) → Bool) : Counted ℚ := do
   let g ← cgrid (Fintype.card I) (Fintype.card K) d he
-  let T ← ctabs g io ko js f hd
-  let D ← ctables g.weights (fun _ => Roster.indices g.size_pos) io ko js
-    (ε := ε/2) (by positivity) T a
-  cfrequency (Fintype.card K) D.2 event
+  let T := ctabs g io ko js f hd
+  gridReadout T.cost (opCost ε 2)
+    (ctables g.weights (fun _ => Roster.indices g.size_pos) io ko js
+      (ε := ε/2) (by positivity) T.val a) fun _ D => do
+    cfrequency (Fintype.card K) D.2 event
 
 theorem cestimate_val (io : Order I) (ko : Order K) (js : ∀ k, Order (J k)) (he : 0 < ε)
     (f : ∀ k, J k → Monomial I) (hd : ∀ k j, (f k j).degree ≤ d) (a : K → ℚ)
@@ -766,8 +948,8 @@ theorem cestimate_val (io : Order I) (ko : Order K) (js : ∀ k, Order (J k)) (h
         ((theGrid (Fintype.card I) (Fintype.card K) d he).localTables f hd) a).1 (event ∘ comparisons RationalTable.value ((theGrid (Fintype.card I) (Fintype.card K) d he).localTables f hd) a) :=
     rfl
   rw [e]
-  simp only [cestimate, bind_val, cgrid_val]
-  rw [ctabs_val]
+  simp only [cestimate, bind_val, gridReadout_val]
+  rw [cgrid_val, ctabs_val]
   exact cfrequency_val (Fintype.card K) _ event _ _ (fun j => funext (hv.2 j))
 
 end Execution
@@ -800,34 +982,30 @@ lemma sum_three_le {Y k : ℕ} (hY : 3 ≤ Y) {a b c : ℕ} (ha : a ≤ Y) (hb :
   have h3 : 3 * Y ≤ Y * Y := Nat.mul_le_mul_right _ hY
   nlinarith
 
-set_option synthInstance.maxSize 100000 in
-set_option synthInstance.maxHeartbeats 4000000 in
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
-set_option exponentiation.threshold 4000 in
-lemma freq_poly (R O k : ℕ) (hR : 2 ≤ R) (hO : O ≤ R ^ 266) (hk : k ≤ R) :
-    O * ((k + 1) + opB O) + opB O ≤ R ^ 1100 := by
+lemma freq_poly (R O k : ℕ) (hR : 2 ≤ R) (hO : O ≤ R ^ 266) (hk : k ≤ R) (ht : 2^k ≤ R) :
+    lengthScan O + (O * (eventRead O k + opB O) + opB O) ≤ R ^ 1100 := by
   have : Fact (2 ≤ R) := ⟨hR⟩
   have : Fact (1 ≤ 1) := ⟨le_rfl⟩
-  have : Pw R 1 O 266 0 := ⟨by simpa using hO⟩
+  have : Pw R 1 O 266 0 := ⟨by simpa only [pow_zero,mul_one] using hO⟩
   have : Pw R 1 k 1 0 := ⟨by simpa using hk⟩
+  have : Pw R 1 (2^k) 1 0 := ⟨by simpa using ht⟩
   exact Pw.bound1 R _ hR (by decide)
 
 omit [Fintype K] [DecidableEq K] in
 lemma freq_cost {n : ℕ} (k : ℕ) (D2 : Fin n → K → Bool) (event : (K → Bool) → Bool) :
     (cfrequency k D2 event).cost ≤
-    n * ((k + 1) + opB n) + opB n := by
-  simp only [cfrequency, bind_cost, cdiv_cost]
+    lengthScan n + (n * (eventRead n k + opB n) + opB n) := by
+  simp only [cfrequency, bind_cost, tick_cost, cdiv_cost]
   have hv : ((List.finRange n).map fun j => ((do
-      tick (k + 1)
+      tick (eventRead n k)
       pure (if event (D2 j) then 1 else 0) : Counted ℕ)).val).sum ≤ n := by
     refine (List.sum_map_le_mul _ _ (c := 1) fun j _ => ?_).trans ?_
     · simp only [bind_val, tick, pure_val]; split <;> omega
     · rw [List.length_finRange, mul_one]
   set F : Fin n → Counted ℕ := fun j => (do
-      tick (k + 1)
+      tick (eventRead n k)
       pure (if event (D2 j) then 1 else 0) : Counted ℕ) with hF
-  have c6 := csumN_cost F (List.finRange n) (c := k + 1) (G := n)
+  have c6 := csumN_cost F (List.finRange n) (c := eventRead n k) (G := n)
     (fun j _ => by simp only [hF, bind_cost, tick_cost, pure_cost]; omega)
     (hv.trans (le_two_pow_self n))
   rw [List.length_finRange] at c6
@@ -839,8 +1017,173 @@ lemma freq_cost {n : ℕ} (k : ℕ) (D2 : Fin n → K → Bool) (event : (K → 
 /-- The exponent of Theorem 2. -/
 abbrev gaussE (k d : ℕ) : ℕ := (d + 1) * (3 * d + 37) * 64 * (2 * k + 2) * (18620 * 2 ^ d + 1102)
 
-set_option exponentiation.threshold 4000 in
-set_option maxHeartbeats 8000000 in
+/-- A single envelope for the work preceding the finite-table solver. -/
+abbrev gridBudget (Ω d : ℕ) := (Ω^((d+1)*(3*d+37)))^64
+
+lemma grid_dimensions {Ω v k d : ℕ} (he : 0 < ε) (big : 3 ≤ Ω)
+    (hv : v ≤ Ω) (hk : k ≤ Ω) (inv : ⌈1/ε⌉₊ ≤ Ω) :
+    let X := Ω^((d+1)*(3*d+37))
+    let A := radius (Grid.tolerance v k d ε)
+    Ω ≤ X ∧ A ≤ X ∧ d ≤ X ∧ mS A ≤ X ∧ mS A ^ d ≤ X := by
+  intro X A
+  have two : 2 ≤ Ω := by omega
+  have hd : d ≤ Ω^d := (Nat.le_succ _).trans (succ_le_pow_self two d)
+  have scale : max 1 (v*k*d) ≤ Ω*Ω*Ω^d :=
+    max_le (Nat.one_le_iff_ne_zero.mpr (by positivity)) (Nat.mul_le_mul (Nat.mul_le_mul hv hk) hd)
+  have r : A ≤ Ω^(d+11) := by
+    have b : 256 ≤ Ω^8 := (show 256 ≤ 2^8 by decide).trans (Nat.pow_le_pow_left two _)
+    rw [one_div] at inv
+    exact (radius_le_bound (v:=v) (k:=k) (d:=d) he).trans
+      ((Nat.mul_le_mul (Nat.mul_le_mul b scale) inv).trans_eq (by ring))
+  have m : mS A ≤ Ω^(3*d+37) := by
+    have b : 16 ≤ Ω^4 := (show 16 ≤ 2^4 by decide).trans (Nat.pow_le_pow_left two _)
+    exact (Nat.mul_le_mul b (Nat.pow_le_pow_left r 3)).trans_eq
+      (by rw [← pow_mul,← pow_add]; congr 1; ring)
+  have up (i : ℕ) (h : i ≤ (d+1)*(3*d+37)) : Ω^i ≤ X :=
+    Nat.pow_le_pow_right (by omega) h
+  have large : 3*d+37 ≤ (d+1)*(3*d+37) := Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
+  have rows : (3*d+37)*d ≤ (d+1)*(3*d+37) := by
+    rw [Nat.mul_comm (3*d+37)]
+    exact Nat.mul_le_mul_right _ (Nat.le_succ _)
+  exact ⟨(pow_one Ω).symm.le.trans (up 1 (by omega)),r.trans (up _ (by omega)),
+    hd.trans (up d (by omega)),m.trans (up _ large),
+    (Nat.pow_le_pow_left m d).trans ((pow_mul _ _ _).symm.le.trans (up _ rows))⟩
+
+private lemma double_inv (he : 0 < ε) : ⌈1/(ε/2)⌉₊ ≤ 2*⌈1/ε⌉₊ := by
+  rw [Nat.ceil_le]
+  have h := Nat.le_ceil (1/ε)
+  push_cast
+  calc 1/(ε/2) = 2*(1/ε) := by field_simp
+       _ ≤ _ := mul_le_mul_of_nonneg_left h (by norm_num)
+
+omit [∀ k, Fintype (J k)] in
+private lemma front [∀ k, DecidableEq (J k)] (io : Order I) (ko : Order K)
+    (js : ∀ k, Order (J k)) (he : 0 < ε) (f : ∀ k, J k → Monomial I)
+    (hd : ∀ k j, (f k j).degree ≤ d) (a : K → ℚ) {Ω : ℕ}
+    (hΩ : gaussInputSize io ko js f a ε + ⌈1/ε⌉₊ ≤ Ω) :
+    let Y := gridBudget Ω d
+    let g := theGrid (Fintype.card I) (Fintype.card K) d he
+    3 ≤ Y ∧ Ω ≤ Y ∧ Fintype.card K ≤ Y ∧
+    (cgrid (Fintype.card I) (Fintype.card K) d he).cost ≤ Y^3 ∧
+    (ctabs g io ko js f hd).cost ≤ Y^2 ∧ opCost ε 2 ≤ Y ∧
+    tableInputSize g.weights (fun _ => Roster.indices g.size_pos) io ko js
+      (g.localTables f hd) a (ε/2) ≤ Y ∧ ⌈1/(ε/2)⌉₊ ≤ Y := by
+  intro Y g
+  let v := Fintype.card I
+  let k := Fintype.card K
+  let L := gaussInputSize io ko js f a ε
+  let X := Ω^((d+1)*(3*d+37))
+  let A := radius (Grid.tolerance v k d ε)
+  have big : 3 ≤ Ω := (Nat.add_le_add (gis_two io ko js f a ε)
+    (show 1 ≤ ⌈1/ε⌉₊ from Nat.ceil_pos.mpr (by positivity))).trans hΩ
+  have l : L ≤ Ω := (Nat.le_add_right _ _).trans hΩ
+  have inv : ⌈1/ε⌉₊ ≤ Ω := (Nat.le_add_left _ _).trans hΩ
+  have hv : v ≤ Ω := io.length.ge.trans ((gis_io io ko js f a ε).trans l)
+  have hkk := (gis_ko io ko js f a ε).trans l
+  have hk : k ≤ Ω := ko.length.ge.trans hkk
+  obtain ⟨up,ha,hD,_,rows⟩ := grid_dimensions (d:=d) he big hv hk inv
+  have ax := radius_pos (tolerance_pos v k d he)
+  have toY : X ≤ Y := Nat.le_self_pow (by decide : 64 ≠ 0) _
+  have two := (show 2 ≤ 3 by decide).trans (big.trans up)
+  obtain ⟨tol,weights,tables,enc⟩ := gauss_poly X L A d (mS A^d) v k (scalarBits ε)
+    ko.items.length two (l.trans up) ha hD rows (hv.trans up) (hk.trans up)
+    ((gis_eps io ko js f a ε).trans (l.trans up)) (hkk.trans up)
+  have sqY : X^128 = Y^2 := pow_mul X 64 2
+  refine ⟨big.trans (up.trans toY),up.trans toY,hk.trans (up.trans toY),?_,?_,?_,
+    (tis_grid_le ax io ko js f hd a ε).trans enc,?_⟩
+  · rw [cgrid_cost,ctol_val,cradius_val,← Nat.add_assoc]
+    have first := (Nat.add_le_add (ctol_cost v k d ε) (cradius_cost (fits_tol v k d ε))).trans tol
+    have second := (cweights_cost A ax).trans (weights.trans_eq sqY)
+    have yy : Y ≤ Y^2 := Nat.le_self_pow (by decide) _
+    refine (Nat.add_le_add (first.trans yy) second).trans ?_
+    rw [← mul_two,pow_succ Y 2]
+    exact Nat.mul_le_mul_left _ (two.trans toY)
+  · have hsc (i : K) (j : J i) := gis_mono io ko js f a ε i j
+    have ht := ctabs_cost g io ko js f hd (S := midS A) (L := L) (fits_point ax)
+      (fun i j => (Nat.le_add_left _ _).trans ((Nat.le_add_right _ _).trans (hsc i j)))
+      (fun i j => (Nat.le_add_left _ _).trans (hsc i j)) (gis_js io ko js f a ε)
+    rw [io.length] at ht
+    exact ht.trans (tables.trans_eq sqY)
+  · exact (half_cost_tol v k d ε).trans ((Nat.le_mul_of_pos_left _ (by decide : 0 < 5)).trans
+      ((Nat.le_add_right _ _).trans tol))
+  · refine (double_inv he).trans ((Nat.mul_le_mul two (inv.trans up)).trans ?_)
+    rw [← sq]
+    exact Nat.pow_le_pow_right ((show 1 ≤ 2 by decide).trans two) (by decide : 2 ≤ 64)
+
+private lemma combine_grid {R g t h s o e : ℕ} (big : 3 ≤ R)
+    (hg : g ≤ R^3) (ht : t ≤ R^2) (hh : h ≤ R) (hs : s ≤ R^e) (ho : o ≤ R^1100) :
+    g + (t + h + ((t+1)*s + o)) ≤ R^(e+1102) := by
+  have pos : 1 ≤ R := by omega
+  have two : 2 ≤ R := by omega
+  have lift (i : ℕ) (hi : i ≤ 1100) : R^i ≤ R^(e+1100) :=
+    Nat.pow_le_pow_right pos (hi.trans (Nat.le_add_left _ _))
+  have depth := grid_depth two (ht.trans (Nat.pow_le_pow_right pos (by decide : 2 ≤ 128)))
+  have mid : (t+1)*s ≤ R^(e+1100) := by
+    rw [Nat.add_comm e,pow_add]
+    exact Nat.mul_le_mul depth hs
+  have small := Nat.add_le_add (hg.trans (lift _ (by decide)))
+    (Nat.add_le_add (Nat.add_le_add (ht.trans (lift _ (by decide)))
+      (hh.trans ((pow_one R).symm.le.trans (lift 1 (by decide)))))
+      (Nat.add_le_add mid (ho.trans (lift _ le_rfl))))
+  have five : 5 ≤ R^2 := (by decide : 5 ≤ 3^2).trans (Nat.pow_le_pow_left big _)
+  refine small.trans ?_
+  rw [show e + 1102 = e + 1100 + 2 by omega,pow_add R (e+1100)]
+  exact (show ∀ x : ℕ, x + (x + x + (x + x)) ≤ x*5 by intro x; omega) _ |>.trans
+    (Nat.mul_le_mul_left _ five)
+
+private lemma base_bound {Y a b c β : ℕ} (big : 3 ≤ Y) (ha : a ≤ Y) (hb : b ≤ Y)
+    (hc : c ≤ Y^β) : a + b + c ≤ Y^(β+2) := by
+  have u : 1 ≤ Y^β := Nat.one_le_pow _ _ (by omega)
+  rw [pow_add,sq]
+  have c' := hc.trans (Nat.le_mul_of_pos_right _ (by omega : 0 < Y))
+  have ab : Y ≤ Y^β * Y := Nat.le_mul_of_pos_left _ u
+  refine (Nat.add_le_add (Nat.add_le_add (ha.trans ab) (hb.trans ab)) c').trans ?_
+  rw [← mul_assoc]
+  exact (show ∀ x : ℕ, x+x+x ≤ x*3 by intro x; omega) _ |>.trans (Nat.mul_le_mul_left _ big)
+
+private lemma lift_count {a b c e : ℕ} (h : c ≤ a^e) (ha : a ≤ b) : c ≤ b^e :=
+  h.trans (Nat.pow_le_pow_left ha e)
+
+/-- Use either the width estimate from the encoded tables or an independent
+bound on the actual panel product. The two routes share the same readout. -/
+theorem grid_price [∀ k, DecidableEq (J k)] (io : Order I) (ko : Order K)
+    (js : ∀ k, Order (J k)) (he : 0 < ε)
+    (f : ∀ k, J k → Monomial I) (hd : ∀ k j, (f k j).degree ≤ d) (a : K → ℚ)
+    (event : (K → Bool) → Bool) (Ω β : ℕ)
+    (hΩ : gaussInputSize io ko js f a ε + ⌈1/ε⌉₊ ≤ Ω)
+    (width : let g := theGrid (Fintype.card I) (Fintype.card K) d he
+             let Y := gridBudget Ω d
+             3 ≤ Y → Ω ≤ Y →
+             tableInputSize g.weights (fun _ => Roster.indices g.size_pos) io ko js
+               (g.localTables f hd) a (ε/2) ≤ Y →
+             PanelCost.size (widths (g.localTables f hd) a) ≤ Y^β) :
+    (cestimate io ko js he f hd a event).cost ≤
+      Ω^((d+1)*(3*d+37)*64*(β+2)*(18620*2^d+1102)) := by
+  let g := theGrid (Fintype.card I) (Fintype.card K) d he
+  let Y := gridBudget Ω d
+  let R := Y^(β+2)
+  obtain ⟨big,up,hk,grid,tabs,fee,enc,inv⟩ := front io ko js he f hd a hΩ
+  have inc : Y ≤ R := Nat.le_self_pow (by omega : β+2 ≠ 0) _
+  have prod := width big up enc
+  have base := base_bound big enc inv prod
+  have solve := (tables_bit_cost g.weights (fun _ => Roster.indices g.size_pos) io ko js
+    (ε:=ε/2) (by positivity) (g.localTables f hd) a).2.trans (Nat.pow_le_pow_left base _)
+  have outputs := outCount_le g.weights (fun _ => Roster.indices g.size_pos) io ko js
+    (ε:=ε/2) (by positivity) (g.localTables f hd) a
+  have ht : 2^Fintype.card K ≤ R := by
+    have patterns := (panel_parameters (widths (g.localTables f hd) a)).1
+    rw [Fintype.card_fun,Fintype.card_bool] at patterns
+    exact patterns.trans ((Nat.le_add_left _ _).trans base)
+  have price := freq_poly R _ _ ((by decide : 2 ≤ 3).trans (big.trans inc))
+    (lift_count outputs base) (hk.trans inc) ht
+  have collapse : R^(18620*2^d+1102) = Ω^((d+1)*(3*d+37)*64*(β+2)*(18620*2^d+1102)) := by
+    simp only [R,Y,← pow_mul,Nat.mul_assoc]
+  simp only [cestimate,bind_cost,gridReadout_cost]
+  rw [cgrid_val,ctabs_val,← collapse]
+  exact combine_grid (big.trans inc) (grid.trans (Nat.pow_le_pow_left inc _))
+    (tabs.trans (Nat.pow_le_pow_left inc _)) (fee.trans inc) solve
+    ((freq_cost _ _ event).trans price)
+
 /-- **Theorem 2, bit time.** The instrumented twin `cestimate` returns exactly `Normal.estimate`
 (whose error is bounded by `Normal.estimate_spec`) and is charged at most
 `(L + ⌈1/ε⌉) ^ gaussE k d` bit operations, `L = gaussInputSize ..`, `k` the number of
@@ -852,162 +1195,22 @@ theorem gauss_bit_cost [∀ k, DecidableEq (J k)] (io : Order I) (ko : Order K)
     (cestimate io ko js he f hd a event).val = estimate io ko js he f hd a event ∧
     (cestimate io ko js he f hd a event).cost ≤
       (gaussInputSize io ko js f a ε + ⌈1/ε⌉₊) ^ gaussE (Fintype.card K) d := by
-  refine ⟨cestimate_val io ko js he f hd a event, ?_⟩
-  simp only [cestimate, bind_cost, cgrid_val]
-  rw [ctabs_val]
-  refine le_trans (Nat.add_le_add_left (Nat.add_le_add_left
-    (Nat.add_le_add_left (freq_cost (Fintype.card K) _ event) _) _) _) ?_
-  rw [cgrid_cost, Nat.add_assoc, Nat.add_assoc]
-  obtain ⟨L, hL⟩ : ∃ L, L = gaussInputSize io ko js f a ε := ⟨_, rfl⟩
-  obtain ⟨E, hE⟩ : ∃ E, E = ⌈1/ε⌉₊ := ⟨_, rfl⟩
-  rw [← hL, ← hE]
-  have hL2 : 2 ≤ L := hL ▸ gis_two io ko js f a ε
-  have hE1 : 1 ≤ E := by rw [hE]; exact Nat.ceil_pos.mpr (by positivity)
-  set Λ := L + E with hΛ
-  have hΛ3 : 3 ≤ Λ := by omega
-  have hΛ2 : 2 ≤ Λ := by omega
-  have hv : Fintype.card I ≤ L := by rw [hL, ← io.length]; exact gis_io io ko js f a ε
-  have hk : Fintype.card K ≤ L := by rw [hL, ← ko.length]; exact gis_ko io ko js f a ε
-  have hkk : ko.items.length ≤ L := hL ▸ gis_ko io ko js f a ε
-  have hsε : scalarBits ε ≤ L := hL ▸ gis_eps io ko js f a ε
-  set v := Fintype.card I
-  set k := Fintype.card K
-  -- the radius
-  have hA0 := radius_pos (tolerance_pos v k d he)
-  set A := radius (Grid.tolerance v k d ε) with hAdef
-  have hAb : A ≤ 256 * max 1 (v * k * d) * E := by
-    have := radius_le_bound (v := v) (k := k) (d := d) he
-    rw [hE, one_div]; exact this
-  have hd1 : d + 1 ≤ Λ ^ d := succ_le_pow_self hΛ2 d
-  have h256 : 256 ≤ Λ ^ 8 := (by decide : 256 ≤ 2 ^ 8).trans (Nat.pow_le_pow_left hΛ2 8)
-  have hM : max 1 (v * k * d) ≤ Λ * Λ * Λ ^ d := by
-    have h1 : v * k * d ≤ Λ * Λ * Λ ^ d := Nat.mul_le_mul (Nat.mul_le_mul (by omega) (by omega))
-      (by omega)
-    have h2 : 1 ≤ Λ * Λ * Λ ^ d := Nat.one_le_iff_ne_zero.mpr (by positivity)
-    omega
-  have hAΛ : A ≤ Λ ^ (d + 11) := by
-    calc A ≤ 256 * max 1 (v * k * d) * E := hAb
-      _ ≤ Λ ^ 8 * (Λ * Λ * Λ ^ d) * Λ := Nat.mul_le_mul (Nat.mul_le_mul h256 hM) (by omega)
-      _ = Λ ^ (d + 11) := by ring
-  have hmΛ : mS A ≤ Λ ^ (3 * d + 37) := by
-    calc mS A = 16 * A ^ 3 := rfl
-      _ ≤ Λ ^ 4 * (Λ ^ (d + 11)) ^ 3 :=
-          Nat.mul_le_mul ((by decide : 16 ≤ 2 ^ 4).trans (Nat.pow_le_pow_left hΛ2 4))
-            (Nat.pow_le_pow_left hAΛ 3)
-      _ = Λ ^ (3 * d + 37) := by rw [← pow_mul, ← pow_add]; congr 1; ring
-  set Q := (d + 1) * (3 * d + 37) with hQ
-  set X := Λ ^ Q with hX
-  have hΛX : ∀ e, e ≤ Q → Λ ^ e ≤ X := fun e he => Nat.pow_le_pow_right (by omega) he
-  have hX1 : Λ ≤ X := (pow_one Λ).symm.le.trans (hΛX 1 (by rw [hQ]; nlinarith))
-  have hX2 : 2 ≤ X := by omega
-  have hX3 : 3 ≤ X := by omega
-  have hAX : A ≤ X := hAΛ.trans (hΛX _ (by rw [hQ]; nlinarith))
-  have hdX : d ≤ X := (show d ≤ Λ ^ d by omega).trans (hΛX _ (by rw [hQ]; nlinarith))
-  have hWX : mS A ^ d ≤ X := (Nat.pow_le_pow_left hmΛ d).trans
-    ((pow_mul Λ (3 * d + 37) d).symm.le.trans (hΛX _ (by rw [hQ]; nlinarith)))
-  obtain ⟨q1, q2, q3, q4⟩ := gauss_poly X L A d (mS A ^ d) v k (scalarBits ε) ko.items.length hX2
-    (by omega) hAX hdX hWX (by omega) (by omega) (by omega) (by omega)
-  -- the individual charges
-  set g := theGrid v k d he with hg
-  have c1 := ctol_cost v k d ε
-  have c2 := cradius_cost (fits_tol v k d ε)
-  have c3 := cweights_cost A hA0
-  have c4 := ctabs_cost g io ko js f hd (S := midS A) (L := L) (fits_point hA0)
-    (fun k j => by rw [hL]; have := gis_mono io ko js f a ε k j; omega)
-    (fun k j => by rw [hL]; have := gis_mono io ko js f a ε k j; omega)
-    (fun k => hL ▸ gis_js io ko js f a ε k)
-  have hT := tables_bit_cost g.weights (fun _ => Roster.indices g.size_pos) io ko js
-    (ε := ε/2) (by positivity) (g.localTables f hd) a
-  have hO := outCount_le g.weights (fun _ => Roster.indices g.size_pos) io ko js
-    (ε := ε/2) (by positivity) (g.localTables f hd) a
-  have hB := size_le_pow_widths g.weights (fun _ => Roster.indices g.size_pos) io ko js
-    (g.localTables f hd) a (ε / 2)
-  have hL' := tis_grid_le hA0 io ko js f hd a ε
-  rw [← hL] at hL'
-  set L' := tableInputSize g.weights (fun _ => Roster.indices g.size_pos) io ko js
-    (g.localTables f hd) a (ε / 2)
-  set B := PanelCost.size (widths (g.localTables f hd) a)
-  set E' := ⌈1 / (ε / 2)⌉₊
-  have hE' : E' ≤ 2 * E := by
-    rw [hE, Nat.ceil_le]
-    have := Nat.le_ceil (1 / ε)
-    push_cast
-    calc 1 / (ε / 2) = 2 * (1 / ε) := by field_simp
-      _ ≤ _ := by linarith
-  set Y := X ^ 64 with hY
-  have hXY : X ≤ Y := (pow_one X).symm.le.trans (Nat.pow_le_pow_right (by omega) (by omega))
-  have hY3 : 3 ≤ Y := by omega
-  have hL'Y : L' ≤ Y := hL'.trans q4
-  have hE'Y : E' ≤ Y := by
-    have : 2 * E ≤ X * X := Nat.mul_le_mul (by omega) (by omega)
-    have h2 : X * X ≤ Y := by
-      rw [hY, ← pow_two]; exact Nat.pow_le_pow_right (by omega) (by omega)
-    omega
-  have hBY : B ≤ Y ^ (2 * k) := by
-    refine hB.trans ?_
-    rw [pow_mul]
-    refine Nat.pow_le_pow_left ?_ k
-    have : 3 * Y ≤ Y ^ 2 := by rw [pow_two]; exact Nat.mul_le_mul_right _ hY3
-    omega
-  set R := Y ^ (2 * k + 2) with hR
-  have hbase : L' + E' + B ≤ R := sum_three_le hY3 hL'Y hE'Y hBY
-  have hYR : Y ≤ R := (pow_one Y).symm.le.trans (Nat.pow_le_pow_right (by omega) (by omega))
-  have hR2 : 2 ≤ R := by omega
-  have hct : (ctables g.weights (fun _ => Roster.indices g.size_pos) io ko js (ε := ε/2)
-      (by positivity) (g.localTables f hd) a).cost ≤ R ^ (18620 * 2 ^ d) :=
-    hT.2.trans (Nat.pow_le_pow_left hbase _)
-  have hOR : outCount io ko (ε := ε/2) (by positivity) (g.localTables f hd) a ≤ R ^ 266 :=
-    hO.trans (Nat.pow_le_pow_left hbase _)
-  set O := outCount io ko (ε := ε/2) (by positivity) (g.localTables f hd) a
-  have hkR : k ≤ R := by omega
-  have hfreq := freq_poly R O k hR2 hOR hkR
-  have h6 : O * ((k + 1) + opB O) + opB O ≤ R ^ 1100 := hfreq
-  -- assemble
-  have hXR : X ≤ R := hXY.trans hYR
-  have f1 : X ^ 128 ≤ R ^ 128 := Nat.pow_le_pow_left hXR _
-  have f2 : X ^ 64 ≤ X ^ 128 := Nat.pow_le_pow_right (by omega) (by omega)
-  have hTt : 18620 * 2 ^ d + 1102 = 18620 * 2 ^ d + 1100 + 2 := by ring
-  have g1 : R ^ 128 ≤ R ^ (18620 * 2 ^ d + 1100) := Nat.pow_le_pow_right (by omega) (by omega)
-  have g2 : R ^ 1100 ≤ R ^ (18620 * 2 ^ d + 1100) := Nat.pow_le_pow_right (by omega) (by omega)
-  have g3 : R ^ (18620 * 2 ^ d) ≤ R ^ (18620 * 2 ^ d + 1100) :=
-    Nat.pow_le_pow_right (by omega) (by omega)
-  have g4 : 5 * R ^ (18620 * 2 ^ d + 1100) ≤ R ^ (18620 * 2 ^ d + 1102) := by
-    have h5 : 5 ≤ R ^ 2 := (by decide : 5 ≤ 3 ^ 2).trans (Nat.pow_le_pow_left (by omega) 2)
-    rw [hTt, pow_add R (18620 * 2 ^ d + 1100) 2, mul_comm (R ^ (18620 * 2 ^ d + 1100))]
-    exact Nat.mul_le_mul_right _ h5
-  have hfin : R ^ (18620 * 2 ^ d + 1102) = Λ ^ gaussE k d := by
-    rw [hR, hY, hX, ← pow_mul, ← pow_mul, ← pow_mul]
-    congr 1
-    simp only [gaussE, hQ]; ring
-  rw [← hfin]
-  have hc5 : (cweights (cradius (ctol v k d ε).val).val).cost ≤ weightsB A := by
-    rw [ctol_val, cradius_val]; exact c3
-  have hc2 : (cradius (ctol v k d ε).val).cost ≤ opB (2 * tolG v k d ε + 2) +
-      (8 * (2 * tolG v k d ε + 2) + 13) ^ 2 := by rw [ctol_val]; exact c2
-  have hc4 : (ctabs g io ko js f hd).cost ≤
-      ko.items.length * (2 * ko.items.length +
-        L * (L + tableB' v (mS A ^ d) (mS A) (midS A) d L L + 2) + 2) := by
-    rw [io.length] at c4; exact c4
-  have q1' : 5 * opB (2 * tolG v k d ε) + (opB (2 * tolG v k d ε + 2) +
-      (8 * (2 * tolG v k d ε + 2) + 13) ^ 2) ≤ X ^ 64 := q1
-  have hR128 : X ^ 128 ≤ R ^ (18620 * 2 ^ d + 1100) := f1.trans g1
-  have hfront : (ctol v k d ε).cost + (cradius (ctol v k d ε).val).cost ≤
-      R ^ (18620 * 2 ^ d + 1100) := by omega
-  have hw' : (cweights (cradius (ctol v k d ε).val).val).cost ≤ R ^ (18620 * 2 ^ d + 1100) := by
-    omega
-  have ht' : (ctabs g io ko js f hd).cost ≤ R ^ (18620 * 2 ^ d + 1100) := by omega
-  have hct' : (ctables g.weights (fun _ => Roster.indices g.size_pos) io ko js (ε := ε/2)
-      (by positivity) (g.localTables f hd) a).cost ≤ R ^ (18620 * 2 ^ d + 1100) := hct.trans g3
-  have h6' : O * ((k + 1) + opB O) + opB O ≤ R ^ (18620 * 2 ^ d + 1100) := h6.trans g2
-  rw [← Nat.add_assoc]
-  refine le_trans (Nat.add_le_add hfront (Nat.add_le_add hw' (Nat.add_le_add ht'
-    (Nat.add_le_add hct' h6')))) ?_
+  refine ⟨cestimate_val io ko js he f hd a event,
+    grid_price io ko js he f hd a event _ (2*Fintype.card K) le_rfl ?_⟩
+  intro g Y big _ enc
+  refine (size_le_pow_widths g.weights (fun _ => Roster.indices g.size_pos) io ko js
+    (g.localTables f hd) a (ε/2)).trans ?_
+  rw [pow_mul]
+  refine Nat.pow_le_pow_left ?_ _
+  have three : 3*Y ≤ Y^2 := by rw [sq]; exact Nat.mul_le_mul_right _ big
+  refine le_trans ?_ three
   omega
 
 #print axioms cweights_val
 #print axioms cweights_cost
 #print axioms cgrid_val
 #print axioms cgrid_cost
+#print axioms ctabs_depth
 #print axioms ctabs_val
 #print axioms ctabs_cost
 #print axioms cestimate_val

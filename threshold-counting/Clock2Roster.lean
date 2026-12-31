@@ -59,9 +59,12 @@ lemma cprodQ_cost {α : Type} (f : α → Counted ℚ) (l : List α) {c s : ℕ}
 namespace ProductPanel
 variable {K : Type} [DecidableEq K] [Fintype K] {b : K → ℕ} {ε : ℚ}
 
-/-- The block list of one comparison, charged per created cell. -/
+/-- The `n+1` operation, index generation, two signed copies and the
+optional tag. Each emitted cell pays for its source visits and writing. -/
+abbrev blockWork (n : ℕ) := 16 * (opB (n + 2) + 1)
+
 def cblocks (n : ℕ) : Counted (List (Block n)) := do
-  tick ((blocks n).length * (n + 2))
+  tick ((blocks n).length * blockWork n)
   pure (blocks n)
 
 lemma blocks_length (n : ℕ) : (blocks n).length = 2 * (n+2) - 1 := by
@@ -70,12 +73,12 @@ lemma blocks_length (n : ℕ) : (blocks n).length = 2 * (n+2) - 1 := by
 /-- Instrumented `boxes`: every created box charged one cell per comparison plus one. -/
 def cboxes (b : K → ℕ) (k : ℕ) : List K → Counted (List (Box b))
   | [] => do
-    tick (k+1)
+    tick (k+5)
     pure [fun _ => none]
   | i :: is => do
     let r ← cboxes b k is
     let bl ← cblocks (b i)
-    tick (r.length * bl.length * (k+1))
+    tick (r.length * bl.length * (k+5))
     pure (r.flatMap fun p => bl.map fun q => Function.update p i q)
 
 omit [Fintype K] in
@@ -95,7 +98,7 @@ lemma boxes_length_list (b : K → ℕ) (l : List K) :
 
 omit [Fintype K] in
 lemma cboxes_cost (b : K → ℕ) (k : ℕ) (l : List K) {S : ℕ} (hS : ∀ i ∈ l, b i ≤ S) :
-    (cboxes b k l).cost ≤ (l.length + 1) * ((boxes b l).length * (k+1) + (2 * S + 3) * (S + 2)) := by
+    (cboxes b k l).cost ≤ (l.length + 1) * ((boxes b l).length * (k+5) + (2 * S + 3) * blockWork S) := by
   induction l with
   | nil => simp [cboxes, boxes]
   | cons i l ih =>
@@ -106,23 +109,28 @@ lemma cboxes_cost (b : K → ℕ) (k : ℕ) (l : List K) {S : ℕ} (hS : ∀ i �
       rw [boxes_length_list, boxes_length_list]; simp [mul_comm]
     have h1 : (boxes b l).length ≤ (boxes b (i :: l)).length := by
       rw [e]; exact Nat.le_mul_of_pos_right _ hp
-    have h2 : (blocks (b i)).length * (b i + 2) ≤ (2 * S + 3) * (S + 2) := by
-      rw [blocks_length]; (gcongr; omega)
-    have e3 : (boxes b l).length * (blocks (b i)).length * (k + 1) =
-        (boxes b (i :: l)).length * (k+1) := by rw [e, blocks_length]
+    have h2 : (blocks (b i)).length * blockWork (b i) ≤ (2 * S + 3) * blockWork S := by
+      rw [blocks_length]
+      unfold blockWork opB
+      gcongr; omega
+    have e3 : (boxes b l).length * (blocks (b i)).length * (k + 5) =
+        (boxes b (i :: l)).length * (k+5) := by rw [e, blocks_length]
     simp only [cboxes, bind_cost, tick_cost, pure_cost, cboxes_val, cblocks, bind_val, pure_val,
       List.length_cons]
     rw [e3, Nat.succ_mul (l.length + 1)]
-    have h3 : (l.length + 1) * ((boxes b l).length * (k+1) + (2 * S + 3) * (S + 2)) ≤
-        (l.length + 1) * ((boxes b (i :: l)).length * (k+1) + (2 * S + 3) * (S + 2)) := by
+    have h3 : (l.length + 1) * ((boxes b l).length * (k+5) + (2 * S + 3) * blockWork S) ≤
+        (l.length + 1) * ((boxes b (i :: l)).length * (k+5) + (2 * S + 3) * blockWork S) := by
       gcongr
     omega
 
-/-- Volume of a box: the block lengths are read from the table of powers of two (one lookup
-in a table of `b i + 2` entries) and multiplied. -/
+/-- Read the successive-update box. For `some (_,j)` the width is 1 or
+`2^(j-1)`. Allow a test, counter and doubling per bit at full width;
+this does not assume a cached table of powers. -/
+abbrev widthWork (n : ℕ) := (n + 2) * (4 * opB (n + 2) + 1)
+
 def cvolume (ko : Order K) (p : Box b) : Counted ℕ :=
   cprodM (fun i => do
-    tick (b i + 2)
+    tick (ko.items.length + widthWork (b i))
     pure (width (p i))) ko.items
 
 omit [DecidableEq K] in
@@ -132,10 +140,13 @@ lemma cvolume_val (ko : Order K) (p : Box b) : (cvolume ko p).val = volume p := 
 
 omit [DecidableEq K] in
 lemma cvolume_cost (ko : Order K) (p : Box b) :
-    (cvolume ko p).cost ≤ ko.items.length * ((∑ i, b i) + 2 + opB (∑ i, b i)) := by
+    (cvolume ko p).cost ≤ ko.items.length * (ko.items.length + widthWork (∑ i, b i) + opB (∑ i, b i)) := by
   have hb : ∀ i, b i ≤ ∑ i, b i := fun i => single_le_sum (fun _ _ => Nat.zero_le _) (mem_univ i)
   refine cprodM_cost _ _ (fun i _ => ?_) (fun i _ => ?_) (fun i _ => ?_) ?_
-  · simp only [bind_cost, tick_cost, pure_cost]; have := hb i; omega
+  · simp only [bind_cost, tick_cost, pure_cost, Nat.add_zero]
+    unfold widthWork opB
+    have := hb i
+    gcongr
   · exact width_pos _
   · exact (width_bound _).trans (pow_le_pow_of (hb i))
   · simp only [bind_val, pure_val]
@@ -181,10 +192,18 @@ lemma cbias_val (ko : Order K) (b : K → ℕ) (ε : ℚ) :
   rw [hS, hc, hP, hη]
   simp only [rosterPrimes, rosterShifts, pow_two]
 
+/-- One index roster, a residue range for each prime, and a shift range
+per residue. Use the proved prime ceiling; zero counts still pay for
+every enclosing range that is actually traversed. -/
+abbrev rangeReads (K Q : ℕ) :=
+  lengthScan K + K * (1 + lengthScan (32 * (K+1)^2) +
+    32 * (K+1)^2 * (1 + lengthScan Q + 3*Q))
+
 /-- Instrumented `samplingList`: for every prime index the prime by trial division and the
 weight `K⁻¹ p⁻¹ Q⁻¹`; for every residue `j` the product `m j` and its quotient by the prime; for
 every shift one addition, one reduction modulo `m` and one cell. -/
-def csamplingList {m : ℕ} (hm : 0 < m) (K Q : ℕ) : Counted (List (Fin m × ℚ)) :=
+def csamplingList {m : ℕ} (hm : 0 < m) (K Q : ℕ) : Counted (List (Fin m × ℚ)) := do
+  tick (rangeReads K Q)
   cflatMapM (fun i : Fin K => do
     let p ← cprimeAt i
     let k1 ← cinv (K : ℚ)
@@ -210,32 +229,48 @@ lemma csamplingList_val {m : ℕ} (hm : 0 < m) (K Q : ℕ) :
   rw [← List.map_coe_finRange_eq_range (n := Q), List.map_map]
   rfl
 
-/-- Instrumented `raw`: the volume, the test for the singleton period and the sampled list. -/
-def craw (ko : Order K) (p : Box b) (ε : ℚ) : Counted (List (Fin (volume p) × ℚ)) := do
-  let v ← cvolume ko p
-  let t ← neqc v 1
+/-- Run the residue sampler at the computed period. The equality changes
+only the index of the returned column. -/
+def samplePeriod {m : ℕ} (hm : 0 < m) (v : ℕ) (hv : v = m) (primes shifts : ℕ) :
+    Counted (List (Fin m × ℚ)) :=
+  let r := csamplingList (m := v) (by rw [hv]; exact hm) primes shifts
+  hv ▸ r
+
+lemma samplePeriod_eq {m : ℕ} (hm : 0 < m) (v : ℕ) (hv : v = m) (primes shifts : ℕ) :
+    samplePeriod hm v hv primes shifts = csamplingList hm primes shifts := by
+  subst v; rfl
+
+/-- The two measured loop bounds in the last two fields of `cbias`. -/
+abbrev sampleCounts (b : K → ℕ) (ε : ℚ) := (rosterPrimes b ε, rosterShifts b ε)
+
+/-- Compute one period, share it between the singleton test and the
+sampler, and use the prime and shift counts returned by setup. -/
+def craw (ko : Order K) (p : Box b) (counts : ℕ × ℕ) : Counted (List (Fin (volume p) × ℚ)) := do
+  let v := cvolume ko p
+  tick v.cost
+  let t ← neqc v.val 1
   if t then do
     tick 1
     pure [(⟨0, volume_pos p⟩, (1 : ℚ))]
-  else csamplingList (volume_pos p) (rosterPrimes b ε) (rosterShifts b ε)
+  else samplePeriod (volume_pos p) v.val (cvolume_val ko p) counts.1 counts.2
 
-lemma craw_val (ko : Order K) (p : Box b) (ε : ℚ) : (craw ko p ε).val = raw p ε := by
-  simp only [craw, bind_val, cvolume_val, neqc_val, raw]
+lemma craw_val (ko : Order K) (p : Box b) (ε : ℚ) : (craw ko p (sampleCounts b ε)).val = raw p ε := by
+  simp only [craw, bind_val, samplePeriod_eq, cvolume_val, neqc_val, raw]
   by_cases h : volume p = 1
   · simp [h]
   · simp only [h, decide_false, Bool.false_eq_true, ite_false, csamplingList_val]
     rfl
 
 /-- Instrumented `supportIndices`: projection to indices and deduplication, comparing indices. -/
-def csupp (ko : Order K) (p : Box b) (ε : ℚ) : Counted (List (Fin (volume p))) := do
-  let r ← craw ko p ε
-  tick r.length
+def csupp (ko : Order K) (p : Box b) (counts : ℕ × ℕ) : Counted (List (Fin (volume p))) := do
+  let r ← craw ko p counts
+  tick (2*r.length)
   cdedup (fun x y => neqc x.val y.val) (r.map Prod.fst)
 
 lemma fin_eqc {n : ℕ} (x y : Fin n) : (neqc x.val y.val).val = decide (x = y) := by
   simp [Fin.ext_iff]
 
-lemma csupp_val (ko : Order K) (p : Box b) (ε : ℚ) : (csupp ko p ε).val = supportIndices p ε := by
+lemma csupp_val (ko : Order K) (p : Box b) (ε : ℚ) : (csupp ko p (sampleCounts b ε)).val = supportIndices p ε := by
   simp only [csupp, bind_val, tick, craw_val]
   rw [cdedup_val _ fin_eqc]; rfl
 
@@ -248,29 +283,49 @@ lemma rowsOf_eq (he : 0 < ε) (p : Box b) (l : List (Fin (volume p))) (h : l = s
     rowsOf he p l h = rows he p := by
   subst h; rfl
 
-/-- Instrumented `rows`: the computed support indices, tagged with their box (one cell each). -/
-def crowsP (ko : Order K) (he : 0 < ε) (p : Box b) : Counted (List (Tests b ε)) :=
-  ⟨rowsOf he p (csupp ko p ε).val (by exact csupp_val ko p ε),
-    (csupp ko p ε).cost + (csupp ko p ε).val.length⟩
+/-- The proof links the stored loop bounds to the support specification;
+`csupp` itself sees only the measured pair. Pay visits and writes for
+attachment and row mapping, and the source visit during concatenation. -/
+def crowsP (ko : Order K) (he : 0 < ε) (counts : ℕ × ℕ) (hc : counts = sampleCounts b ε)
+    (p : Box b) : Counted (List (Tests b ε)) :=
+  let r := csupp ko p counts
+  ⟨rowsOf he p r.val (by unfold r; rw [hc, csupp_val]), r.cost + 5*r.val.length⟩
 
-lemma crowsP_val (ko : Order K) (he : 0 < ε) (p : Box b) : (crowsP ko he p).val = rows he p :=
+lemma crowsP_eq (ko : Order K) (he : 0 < ε) (counts : ℕ × ℕ) (hc : counts = sampleCounts b ε) :
+    crowsP ko he counts hc = crowsP ko he (sampleCounts b ε) rfl := by
+  subst counts; rfl
+
+lemma crowsP_val (ko : Order K) (he : 0 < ε) (p : Box b) : (crowsP ko he (sampleCounts b ε) rfl p).val = rows he p :=
   rowsOf_eq he p _ (csupp_val ko p ε)
 
 /-- One comparison of two rows: block by block for the boxes, then the two indices. -/
 def ctestEq (ko : Order K) (x y : Tests b ε) : Counted Bool :=
-  ⟨decide (x = y), ko.items.length * ((∑ i, b i) + 2) + opCost x.2.val.val y.2.val.val⟩
+  ⟨decide (x = y), ko.items.length * (2 * ko.items.length + (opB (∑ i, b i) + 3)) + opCost x.2.val.val y.2.val.val⟩
+
+/-- Count the generated boxes, then pay for parallel scans of the setup
+keys and widths for the sampler, box list and each volume. -/
+abbrev widthReads (k boxes : ℕ) := lengthScan boxes + boxes + (4 + boxes) * k * (3*k + 1)
 
 /-- The instrumented roster: sampler parameters, boxes, rows of every box, concatenation,
 deduplication. -/
-def croster (ko : Order K) (b : K → ℕ) (he : 0 < ε) : Counted (List (Tests b ε)) := do
-  let _ ← cbias ko b ε (Fintype.card (Box b))
-  let bx ← cboxes b ko.items.length ko.items
-  let l ← cflatMapM (crowsP ko he) bx
-  cdedup (ctestEq ko) l
+def croster (ko : Order K) (b : K → ℕ) (he : 0 < ε) : Counted (List (Tests b ε)) :=
+  let boxesRun := cboxes b ko.items.length ko.items
+  let cb := boxesRun.val.length
+  let params := cbias ko b ε cb
+  let counts := params.val.2.2
+  have hc : counts = sampleCounts b ε := by
+    unfold counts params cb boxesRun
+    rw [cboxes_val, PanelCost.boxes_length, cbias_val]
+  do
+    tick boxesRun.cost
+    tick (widthReads ko.items.length cb)
+    tick params.cost
+    let l ← cflatMapM (crowsP ko he counts hc) boxesRun.val
+    cdedup (ctestEq ko) l
 
 theorem croster_val (ko : Order K) (b : K → ℕ) (he : 0 < ε) :
     (croster ko b he).val = (panelRoster ko b he).items := by
-  simp only [croster, bind_val, cflatMapM_val, cboxes_val, crowsP_val]
+  simp only [croster, bind_val, crowsP_eq, cflatMapM_val, cboxes_val, crowsP_val]
   rw [cdedup_val _ (fun x y => rfl)]
   simp only [panelRoster]
   rw [Roster.fromList_items]
@@ -283,12 +338,13 @@ lemma cflatMapM_length {α β : Type} (f : α → Counted (List β)) (l : List �
   exact List.sum_map_le_mul _ _ h
 
 abbrev sampB (K Q G : ℕ) : ℕ :=
-  K * (primeB K + 5 * opB G + 32 * (K+1)^2 * (2 * opB G + Q * (2 * opB G + 1) + Q) +
+  rangeReads K Q + K * (primeB K + 5 * opB G + 32 * (K+1)^2 * (2 * opB G + Q * (2 * opB G + 1) + Q) +
     32 * (K+1)^2 * Q)
 
 lemma csamplingList_cost {m : ℕ} (hm : 0 < m) {S : ℕ} (hmS : m ≤ 2 ^ S) (K Q : ℕ) {G : ℕ}
     (hG : S + 32 * (K+1)^2 + Q + K + 1 ≤ G) : (csamplingList hm K Q).cost ≤ sampB K Q G := by
-  unfold csamplingList
+  simp only [csamplingList, bind_cost, tick_cost, sampB]
+  refine Nat.add_le_add_left ?_ _
   refine (cflatMapM_cost _ _ fun i _ => ?_).trans (by rw [List.length_finRange])
   set P := 32 * (K+1)^2
   have hp := prime_bound i
@@ -368,11 +424,11 @@ lemma csamplingList_cost {m : ℕ} (hm : 0 < m) {S : ℕ} (hmS : m ≤ 2 ^ S) (K
     (cflatMapM g (List.range (primeAt i))).val.length ≤ _
   omega
 
-abbrev crawB (k S K Q G : ℕ) : ℕ := k * (S + 2 + opB S) + opB S + 1 + sampB K Q G
+abbrev crawB (k S K Q G : ℕ) : ℕ := k * (k + widthWork S + opB S) + opB S + 1 + sampB K Q G
 
 lemma craw_cost (ko : Order K) (p : Box b) (ε : ℚ) {G : ℕ}
     (hG : (∑ i, b i) + 32 * (rosterPrimes b ε + 1)^2 + rosterShifts b ε + rosterPrimes b ε + 1 ≤ G) :
-    (craw ko p ε).cost ≤
+    (craw ko p (sampleCounts b ε)).cost ≤
       crawB ko.items.length (∑ i, b i) (rosterPrimes b ε) (rosterShifts b ε) G := by
   have c1 := cvolume_cost ko p
   have hv := volume_bound p
@@ -380,13 +436,12 @@ lemma craw_cost (ko : Order K) (p : Box b) (ε : ℚ) {G : ℕ}
   have c3 := csamplingList_cost (volume_pos p) hv (rosterPrimes b ε) (rosterShifts b ε) hG
   unfold crawB
   by_cases h : volume p = 1
-  · simp only [craw, bind_cost, neqc_cost, cvolume_val, neqc_val, h, decide_true,
-      ite_true, tick_cost, pure_cost]
+  · simp only [craw, bind_cost, tick_cost, neqc_cost, cvolume_val, neqc_val, h, decide_true,
+      ite_true, pure_cost]
     rw [h] at c2; omega
-  · simp only [craw, bind_cost, neqc_cost, cvolume_val, neqc_val, h, decide_false,
+  · simp only [craw, bind_cost, tick_cost, neqc_cost, samplePeriod_eq, cvolume_val, neqc_val, h, decide_false,
       Bool.false_eq_true, ite_false]
     omega
-
 lemma raw_length_le (ko : Order K) (he : 0 < ε) (p : Box b) :
     (raw p ε).length ≤ PanelCost.draws (∑ i, b i) (PanelCost.size b) ⌈ε⁻¹⌉₊ :=
   (List.single_le_sum (fun _ _ => Nat.zero_le _) _
@@ -398,30 +453,30 @@ lemma supportIndices_length (p : Box b) (ε : ℚ) :
   unfold supportIndices
   exact ((List.dedup_sublist _).length_le).trans (by rw [List.length_map])
 
-abbrev crowsB (k S K Q G D : ℕ) : ℕ := crawB k S K Q G + D + D * (D * opB S + 1) + D
+abbrev crowsB (k S K Q G D : ℕ) : ℕ := crawB k S K Q G + 2*D + D * (D * (opB S + 1) + 2) + 5*D
 
 lemma crowsP_cost (ko : Order K) (he : 0 < ε) (p : Box b) {G : ℕ}
     (hG : (∑ i, b i) + 32 * (rosterPrimes b ε + 1)^2 + rosterShifts b ε + rosterPrimes b ε + 1 ≤ G) :
-    (crowsP ko he p).cost ≤ crowsB ko.items.length (∑ i, b i) (rosterPrimes b ε)
+    (crowsP ko he (sampleCounts b ε) rfl p).cost ≤ crowsB ko.items.length (∑ i, b i) (rosterPrimes b ε)
       (rosterShifts b ε) G (PanelCost.draws (∑ i, b i) (PanelCost.size b) ⌈ε⁻¹⌉₊) := by
   set D := PanelCost.draws (∑ i, b i) (PanelCost.size b) ⌈ε⁻¹⌉₊
   have hr := raw_length_le ko he p
   have c1 := craw_cost ko p ε hG
-  have hrl : ((craw ko p ε).val.map Prod.fst).length ≤ D := by
+  have hrl : ((craw ko p (sampleCounts b ε)).val.map Prod.fst).length ≤ D := by
     rw [List.length_map, craw_val]; exact hr
   have c2 := cdedup_cost (fun x y : Fin (volume p) => neqc x.val y.val) fin_eqc
-    ((craw ko p ε).val.map Prod.fst) (c := opB (∑ i, b i)) fun x _ y _ =>
+    ((craw ko p (sampleCounts b ε)).val.map Prod.fst) (c := opB (∑ i, b i)) fun x _ y _ =>
       opCost_nat (x.isLt.le.trans (volume_bound p)) (y.isLt.le.trans (volume_bound p))
-  have c3 : (csupp ko p ε).val.length ≤ D := by
+  have c3 : (csupp ko p (sampleCounts b ε)).val.length ≤ D := by
     rw [csupp_val]; exact (supportIndices_length p ε).trans hr
-  have c4 : ((craw ko p ε).val.map Prod.fst).length *
-      (((craw ko p ε).val.map Prod.fst).length * opB (∑ i, b i) + 1) ≤
-      D * (D * opB (∑ i, b i) + 1) := Nat.mul_le_mul hrl (by gcongr)
-  have e : (crowsP ko he p).cost = (csupp ko p ε).cost + (csupp ko p ε).val.length := rfl
+  have c4 : ((craw ko p (sampleCounts b ε)).val.map Prod.fst).length *
+      (((craw ko p (sampleCounts b ε)).val.map Prod.fst).length * (opB (∑ i, b i) + 1) + 2) ≤
+      D * (D * (opB (∑ i, b i) + 1) + 2) := Nat.mul_le_mul hrl (by gcongr)
+  have e : (crowsP ko he (sampleCounts b ε) rfl p).cost = (csupp ko p (sampleCounts b ε)).cost + 5*(csupp ko p (sampleCounts b ε)).val.length := rfl
   rw [e]
   simp only [csupp, bind_cost, tick_cost] at c3 ⊢
   rw [craw_val] at hrl
-  have : (craw ko p ε).val.length ≤ D := by rw [craw_val]; exact hr
+  have : (craw ko p (sampleCounts b ε)).val.length ≤ D := by rw [craw_val]; exact hr
   unfold crowsB
   omega
 
@@ -510,8 +565,8 @@ lemma cbias_cost (ko : Order K) (b : K → ℕ) (ε : ℚ) (cb : ℕ) {G : ℕ}
   omega
 
 abbrev rosterB2 (k S B D K Q G Gs : ℕ) : ℕ :=
-  biasB k G + (k + 1) * (B^2 * (k + 1) + (2 * S + 3) * (S + 2)) +
-    B^2 * (crowsB k S K Q Gs D + D) + D * (D * (k * (S + 2) + opB S) + 1)
+  widthReads k (B^2) + biasB k G + (k + 1) * (B^2 * (k + 5) + (2 * S + 3) * blockWork S) +
+    B^2 * (crowsB k S K Q Gs D + D) + D * (D * (k * (2 * k + (opB S + 3)) + opB S + 1) + 2)
 
 theorem croster_cost (ko : Order K) (b : K → ℕ) (he : 0 < ε) {G : ℕ}
     (hk : ko.items.length + 1 ≤ G) (hS : (∑ i, b i) ≤ G)
@@ -525,20 +580,20 @@ theorem croster_cost (ko : Order K) (b : K → ℕ) (he : 0 < ε) {G : ℕ}
   have c1 := cbias_cost ko b ε (Fintype.card (Box b)) hk hS hcb hε
   have c2 := cboxes_cost b ko.items.length ko.items hbS
   rw [PanelCost.boxes_length] at c2
-  have c2' : (ko.items.length + 1) * (Fintype.card (Box b) * (ko.items.length + 1) + (2 * (∑ i, b i) + 3) * ((∑ i, b i) + 2)) ≤
-      (ko.items.length + 1) * ((PanelCost.size b)^2 * (ko.items.length + 1) + (2 * (∑ i, b i) + 3) * ((∑ i, b i) + 2)) := by gcongr
-  have c3 : (cflatMapM (crowsP ko he) (boxes b ko.items)).cost ≤
+  have c2' : (ko.items.length + 1) * (Fintype.card (Box b) * (ko.items.length + 5) + (2 * (∑ i, b i) + 3) * blockWork (∑ i, b i)) ≤
+      (ko.items.length + 1) * ((PanelCost.size b)^2 * (ko.items.length + 5) + (2 * (∑ i, b i) + 3) * blockWork (∑ i, b i)) := by gcongr
+  have c3 : (cflatMapM (crowsP ko he (sampleCounts b ε) rfl) (boxes b ko.items)).cost ≤
       (PanelCost.size b)^2 * (crowsB ko.items.length (∑ i, b i) (rosterPrimes b ε) (rosterShifts b ε) (samplerG b ε) (PanelCost.draws (∑ i, b i) (PanelCost.size b) ⌈ε⁻¹⌉₊) + (PanelCost.draws (∑ i, b i) (PanelCost.size b) ⌈ε⁻¹⌉₊)) := by
     refine (cflatMapM_cost _ _ (c := crowsB ko.items.length (∑ i, b i) (rosterPrimes b ε) (rosterShifts b ε)
       (samplerG b ε) (PanelCost.draws (∑ i, b i) (PanelCost.size b) ⌈ε⁻¹⌉₊) + (PanelCost.draws (∑ i, b i) (PanelCost.size b) ⌈ε⁻¹⌉₊)) fun p _ => ?_).trans ?_
     · have := crowsP_cost ko he p (G := samplerG b ε) le_rfl
-      have h2 : (crowsP ko he p).val.length ≤ (PanelCost.draws (∑ i, b i) (PanelCost.size b) ⌈ε⁻¹⌉₊) := by
+      have h2 : (crowsP ko he (sampleCounts b ε) rfl p).val.length ≤ (PanelCost.draws (∑ i, b i) (PanelCost.size b) ⌈ε⁻¹⌉₊) := by
         rw [crowsP_val]; unfold rows
         rw [List.length_map, List.length_attach]
         exact (supportIndices_length p ε).trans (raw_length_le ko he p)
       omega
     · rw [PanelCost.boxes_length]; exact Nat.mul_le_mul_right _ hB
-  have hlen : (cflatMapM (crowsP ko he) (boxes b ko.items)).val.length ≤ (PanelCost.draws (∑ i, b i) (PanelCost.size b) ⌈ε⁻¹⌉₊) := by
+  have hlen : (cflatMapM (crowsP ko he (sampleCounts b ε) rfl) (boxes b ko.items)).val.length ≤ (PanelCost.draws (∑ i, b i) (PanelCost.size b) ⌈ε⁻¹⌉₊) := by
     rw [cflatMapM_val, List.length_flatMap]
     refine le_trans ?_ (PanelCost.enumeration ko b he).1
     refine List.sum_le_sum fun p _ => ?_
@@ -546,18 +601,24 @@ theorem croster_cost (ko : Order K) (b : K → ℕ) (he : 0 < ε) {G : ℕ}
     rw [List.length_map, List.length_attach]
     exact supportIndices_length p ε
   have c4 := cdedup_cost (ctestEq ko) (fun x y => rfl)
-    (cflatMapM (crowsP ko he) (boxes b ko.items)).val (c := ko.items.length * ((∑ i, b i) + 2) + opB (∑ i, b i))
+    (cflatMapM (crowsP ko he (sampleCounts b ε) rfl) (boxes b ko.items)).val (c := ko.items.length * (2 * ko.items.length + (opB (∑ i, b i) + 3)) + opB (∑ i, b i))
     fun x _ y _ => by
       unfold ctestEq
       have := opCost_nat (x.2.val.isLt.le.trans (volume_bound x.1))
         (y.2.val.isLt.le.trans (volume_bound y.1))
       simp only; omega
-  have c4' : (cflatMapM (crowsP ko he) (boxes b ko.items)).val.length *
-      ((cflatMapM (crowsP ko he) (boxes b ko.items)).val.length * (ko.items.length * ((∑ i, b i) + 2) + opB (∑ i, b i)) + 1) ≤
-      (PanelCost.draws (∑ i, b i) (PanelCost.size b) ⌈ε⁻¹⌉₊) * ((PanelCost.draws (∑ i, b i) (PanelCost.size b) ⌈ε⁻¹⌉₊) * (ko.items.length * ((∑ i, b i) + 2) + opB (∑ i, b i)) + 1) := Nat.mul_le_mul hlen (by gcongr)
-  simp only [croster, bind_cost, cboxes_val]
+  have c4' : (cflatMapM (crowsP ko he (sampleCounts b ε) rfl) (boxes b ko.items)).val.length *
+      ((cflatMapM (crowsP ko he (sampleCounts b ε) rfl) (boxes b ko.items)).val.length * (ko.items.length * (2 * ko.items.length + (opB (∑ i, b i) + 3)) + opB (∑ i, b i) + 1) + 2) ≤
+      (PanelCost.draws (∑ i, b i) (PanelCost.size b) ⌈ε⁻¹⌉₊) * ((PanelCost.draws (∑ i, b i) (PanelCost.size b) ⌈ε⁻¹⌉₊) * (ko.items.length * (2 * ko.items.length + (opB (∑ i, b i) + 3)) + opB (∑ i, b i) + 1) + 2) := Nat.mul_le_mul hlen (by gcongr)
+  have hwidth : widthReads ko.items.length (boxes b ko.items).length ≤
+      widthReads ko.items.length ((PanelCost.size b)^2) := by
+    rw [PanelCost.boxes_length]
+    unfold widthReads lengthScan
+    gcongr
+  have hcount := PanelCost.boxes_length ko b
+  rw [hcount] at hwidth
+  simp only [croster, bind_cost, crowsP_eq, cboxes_val, tick_cost, hcount]
   unfold rosterB2
   omega
-
 end ProductPanel
 end ThresholdCounting

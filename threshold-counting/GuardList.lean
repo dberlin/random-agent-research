@@ -1,6 +1,7 @@
 module
 
 public import GuardPanel
+public import FamilySetup
 
 @[expose] public section
 
@@ -205,23 +206,23 @@ private theorem rounded_counts (a : Roster Ω) (w : Ω → ℚ) (hw : ∀ p, 0 �
 
 end Round
 
-variable [Fintype Ω] [Nonempty Ω]
+variable [Fintype Ω]
 
-def labels (Ω : Type) [Fintype Ω] [Nonempty Ω] : Roster Ω :=
-  Roster.fromList (panelOrder Ω).items
-    (by
-      obtain ⟨o⟩ := ‹Nonempty Ω›
-      exact List.ne_nil_of_mem ((panelOrder Ω).all o))
-    (panelOrder Ω).unique (panelOrder Ω).all
+/-- Enumerate the answer patterns from the comparison order. The same stored
+list drives the draw count and the order used for breaking ties. -/
+def labelTable (K : Type) [Fintype K] [DecidableEq K] : Counted (Roster (K → Bool)) :=
+  let o := panelOrder K
+  let rs := FamilySetup.rows o.items
+  ⟨Roster.fromList rs.val (List.ne_nil_of_mem (FamilySetup.rows_all o (fun _ => false)))
+    (FamilySetup.rows_unique o) (FamilySetup.rows_all o), rs.cost⟩
 
 /-- The occurrences are actual input words, not formal labels. The empty
 prefix supplies the label distribution, independently of the desired event. -/
-def sample (μ : D → Bool → ℚ) (v : Finset D → (D → Bool) → Ω → ℚ) (n : ℕ) :
+def sample (roster : Roster Ω) (μ : D → Bool → ℚ) (v : Finset D → (D → Bool) → Ω → ℚ) (n : ℕ) :
     Fin n → D → Bool :=
-  let draws := rationalDraws (labels Ω) diagonal (v ∅ (fun _ => false)) n
+  let draws := rationalDraws roster diagonal (v ∅ (fun _ => false)) n
   fun j => recover μ v (draws.2 j) (panelOrder D).items
 
-omit [Nonempty Ω] in
 private theorem sum_atom (μ : D → Bool → ℚ) (out : (D → Bool) → Ω) (event : Ω → Bool) :
     (∑ o, if event o then atom μ out o else 0) =
       eventMass (A := fun _ : D => Bool) μ (event ∘ out) := by
@@ -230,18 +231,18 @@ private theorem sum_atom (μ : D → Bool → ℚ) (out : (D → Bool) → Ω) (
   rw [sum_comm]
   simp [eventMass]
 
-private theorem sample_upper (hw : ∀ i b, 0 ≤ μ i b) (total : ∀ i, ∑ b, μ i b = 1)
+private theorem sample_upper (roster : Roster Ω) (hw : ∀ i b, 0 ≤ μ i b) (total : ∀ i, ∑ b, μ i b = 1)
     (hδ : 0 ≤ δ) (good : ∀ s x o, |v s x o - atom (fixed μ s x) out o| ≤ δ)
     (nn : ∀ o, 0 ≤ v ∅ (fun _ => false) o) (one : ∑ o, v ∅ (fun _ => false) o = 1)
     {n : ℕ} (hn : 0 < n) (event : Ω → Bool) :
-    eventFrequency (A := fun _ : D => Bool) (sample μ v n) (event ∘ out) ≤
+    eventFrequency (A := fun _ : D => Bool) (sample roster μ v n) (event ∘ out) ≤
       eventMass (A := fun _ : D => Bool) μ (event ∘ out) +
         Fintype.card Ω * ((n : ℚ)⁻¹ + (2 * Fintype.card D + 1) * δ) := by
   let w := v ∅ (fun _ => false)
   let x := fun o => recover μ v o (panelOrder D).items
-  let r := rationalDraws (labels Ω) diagonal w n
+  let r := rationalDraws roster diagonal w n
   let f := fun o => if event (out (x o)) then (n : ℚ)⁻¹ else 0
-  obtain ⟨disc, count⟩ := rounded_counts (labels Ω) w nn one n
+  obtain ⟨disc, count⟩ := rounded_counts roster w nn one n
   change ∑ j, f (r.2 j) ≤ _
   rw [count, ← sum_atom]
   let slack := (n : ℚ)⁻¹ + (2 * Fintype.card D + 1) * δ
@@ -280,18 +281,18 @@ private theorem sample_upper (hw : ∀ i b, 0 ≤ μ i b) (total : ∀ i, ∑ b,
 /-- A rational conditional estimator for finite-output tests gives a supported
 list. The absolute error bound charges one rounding unit per label, the root
 error, and two errors per prefix step. -/
-theorem sample_spec (hw : ∀ i b, 0 ≤ μ i b) (total : ∀ i, ∑ b, μ i b = 1)
+theorem sample_spec (roster : Roster Ω) (hw : ∀ i b, 0 ≤ μ i b) (total : ∀ i, ∑ b, μ i b = 1)
     (hδ : 0 ≤ δ) (good : ∀ s x o, |v s x o - atom (fixed μ s x) out o| ≤ δ)
     (nn : ∀ o, 0 ≤ v ∅ (fun _ => false) o) (one : ∑ o, v ∅ (fun _ => false) o = 1)
     {n : ℕ} (hn : 0 < n) :
-    let xs := sample μ v n
+    let xs := sample roster μ v n
     (∀ j, 0 < wordMass (A := fun _ : D => Bool) μ (xs j)) ∧
     ∀ event : Ω → Bool, |eventFrequency (A := fun _ : D => Bool) xs (event ∘ out) -
       eventMass (A := fun _ : D => Bool) μ (event ∘ out)| ≤
         Fintype.card Ω * ((n : ℚ)⁻¹ + (2 * Fintype.card D + 1) * δ) := by
   intro xs
   refine ⟨fun j => (recover_word hw total good _).1, fun event => ?_⟩
-  have upper := sample_upper hw total hδ good nn one hn
+  have upper := sample_upper roster hw total hδ good nn one hn
   let neg := fun o => !event o
   have emp : eventFrequency (A := fun _ : D => Bool) xs (event ∘ out) +
       eventFrequency (A := fun _ : D => Bool) xs (neg ∘ out) = 1 := by
@@ -423,7 +424,7 @@ theorem prefixLaw_spec (hw : ∀ i b, 0 ≤ μ i b) (total : ∀ i, ∑ b, μ i 
   exact hq ξ hξ h1
 
 def construct (t : ℝ) {ε : ℚ} (he : 0 < ε) :=
-  sample μ (prefixLaw L E θ β τ sparse μ t (accuracy_pos D (K → Bool) he))
+  sample (labelTable K).val μ (prefixLaw L E θ β τ sparse μ t (accuracy_pos D (K → Bool) he))
     (length (K → Bool) ε)
 
 /-- Explicit single-family construction. As in the guard estimator, the real
@@ -447,7 +448,7 @@ theorem construct_spec (hw : ∀ i b, 0 ≤ μ i b) (total : ∀ i, ∑ b, μ i 
     rw [sum_singleton, sum_singleton] at h'
     exact h'.trans (by linarith only [hξ])
   have hn := length_pos (K → Bool) he
-  obtain ⟨supp,err⟩ := sample_spec hw total hξ.le good (h ∅ (fun _ => false)).1
+  obtain ⟨supp,err⟩ := sample_spec (labelTable K).val hw total hξ.le good (h ∅ (fun _ => false)).1
     (h ∅ (fun _ => false)).2.1 hn
   exact ⟨supp, fun event => ⟨eventFrequency_mem hn xs _,
     (err event).trans (error_budget D (K → Bool) he)⟩⟩

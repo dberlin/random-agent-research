@@ -2,6 +2,7 @@ module
 
 public import MixedClockEst
 public import ClockCompress
+public import FamiliesClock
 
 @[expose] public section
 
@@ -9,7 +10,7 @@ public import ClockCompress
 # The instrumented recursion of Theorem 6
 
 `cmSel` is the instrumented twin of `mSel`: at every node the list length and the accuracies
-are computed (`paramCost`, one more division for the child accuracy), the selection is run with
+are computed (`compressionSetup`, one more division for the child accuracy), the selection is run with
 `cgselect` on the stored tests; children are estimated by the mean algorithm (`ctermEst`) at
 fuel `0` and by the recursive list and `cempEst` otherwise.
 
@@ -32,25 +33,59 @@ def ctester (p : I → ℚ) : Tester (Sup p) (MT R0 I M) where
 def cchd' (p : I → ℚ) (t : MT R0 I M) (S : Finset I) (x y : Word (Sup p)) : Counted (MT R0 I M) :=
   cchild io mo t S (emb x) (emb y)
 
+/-- A row of the supported product law. Store the original probability for
+mean requests, its complement for draws and the ordered positive support. -/
+abbrev LawBank {I : Type} (p : I → ℚ) := ∀ i, ℚ × ℚ × Roster (Sup p i)
+
+def lawSpec {I : Type} {p : I → ℚ} (hp : ∀ i, 0 ≤ p i ∧ p i ≤ 1) : LawBank p :=
+  fun i => (p i, 1 - p i, letters hp i)
+
+/-- At most four accesses to a possibly pinned probability, two subtractions
+(including the one inside `letters`), two positivity comparisons and the
+construction of the at-most-two-letter roster. -/
+def lawCell {I : Type} {p : I → ℚ} (hp : ∀ i, 0 ≤ p i ∧ p i ≤ 1) (n : ℕ) (i : I) :
+    Counted (Option (ℚ × ℚ × Roster (Sup p i))) :=
+  ⟨some (lawSpec hp i), 4 * (4 * n + 4) + 8 + 2 * opCost 1 (p i) +
+    opCost 0 (1 - p i) + opCost 0 (p i)⟩
+
+def prepareLaw {I : Type} [DecidableEq I] (io : Order I) {p : I → ℚ}
+    (hp : ∀ i, 0 ≤ p i ∧ p i ≤ 1) : Counted (LawBank p) :=
+  let rows := Families.cfillD (Q := fun i => Option (ℚ × ℚ × Roster (Sup p i)))
+    (lawCell hp io.items.length) (fun _ => none) io.items
+  have full (i) : (rows.val i).isSome := by
+    simp only [rows, Families.cfillD_val, lawCell, Option.isSome_some]
+  ⟨fun i => (rows.val i).get (full i), rows.cost⟩
+
+lemma prepareLaw_val {I : Type} [DecidableEq I] (io : Order I) {p : I → ℚ}
+    (hp : ∀ i, 0 ≤ p i ∧ p i ≤ 1) : (prepareLaw io hp).val = lawSpec hp := by
+  funext i
+  apply Option.some.inj
+  simp only [prepareLaw, Option.some_get, Families.cfillD_val, lawCell]
+
+/-- Row fetches in the initial word bank and the coordinate candidate sets. -/
+abbrev rosterReads (n m : ℕ) := n * n * (m + 1)
+
 /-- Instrumented `mSel`. -/
 def cmSel (O : MeanOracle R) (reval : R0 → J → Bits I → Counted ℚ) (ex : Finset M)
-    {p : I → ℚ} (hp : ∀ i, 0 ≤ p i ∧ p i ≤ 1) :
+    {p : I → ℚ} (law : LawBank p) :
     (n : ℕ) → (ρ : ℚ) → 0 < ρ → {U : Type} → (us : Roster U) → (U → MT R0 I M) →
     Counted (Fin (count io.items.length us.items.length ρ) → Word (Sup p))
   | 0, ρ, hρ, _, us, tests => do
-    tick (paramCost io.items.length us.items.length ρ)
+    tick (compressionSetup io.items.length us.items.length ρ +
+      rosterReads io.items.length (count io.items.length us.items.length ρ))
     cgselect (cchd' io mo p)
-      (ctermEst io jo mo O reval ex p (ProductPanel.budget io.items.length us.items.length ρ))
-      (supWeight p) (letters hp) io ρ hρ us tests
+      (ctermEst io jo mo O reval ex (fun i => (law i).1) (ProductPanel.budget io.items.length us.items.length ρ))
+      (fun i a => if a.val then (law i).1 else (law i).2.1) (fun i => (law i).2.2) io ρ hρ us tests
   | n+1, ρ, hρ, _, us, tests => do
-    tick (paramCost io.items.length us.items.length ρ +
-      opCost (ProductPanel.budget io.items.length us.items.length ρ) 2)
+    tick (compressionSetup io.items.length us.items.length ρ +
+      opCost (ProductPanel.budget io.items.length us.items.length ρ) 2 +
+      rosterReads io.items.length (count io.items.length us.items.length ρ))
     cgselect (cchd' io mo p)
       (fun t => do
-        let sub ← cmSel O reval ex hp n (ProductPanel.budget io.items.length us.items.length ρ / 2)
+        let sub ← cmSel O reval ex law n (ProductPanel.budget io.items.length us.items.length ρ / 2)
           (_root_.half_pos (budget_pos (roster_pos us) hρ)) single (fun _ => t)
         cempEst io jo mo reval (ProductPanel.budget io.items.length us.items.length ρ) sub t)
-      (supWeight p) (letters hp) io ρ hρ us tests
+      (fun i a => if a.val then (law i).1 else (law i).2.1) (fun i => (law i).2.2) io ρ hρ us tests
 
 theorem cmSel_val (O : MeanOracle R) {F0 : R0 → Test I J M}
     {reval : R0 → J → Bits I → Counted ℚ}
@@ -58,7 +93,7 @@ theorem cmSel_val (O : MeanOracle R) {F0 : R0 → Test I J M}
     {p : I → ℚ} (hp : ∀ i, 0 ≤ p i ∧ p i ≤ 1) (n : ℕ) :
     ∀ (ρ : ℚ) (hρ : 0 < ρ) {U : Type} (us : Roster U) (tests : U → Test I J M)
       (ttests : U → MT R0 I M), (∀ u, Rep F0 (ttests u) (tests u)) →
-      (cmSel io jo mo O reval ex hp n ρ hρ us ttests).val = mSel O io mo ex hp n ρ hρ us tests := by
+      (cmSel io jo mo O reval ex (lawSpec hp) n ρ hρ us ttests).val = mSel O io mo ex hp n ρ hρ us tests := by
   induction n with
   | zero =>
     intro ρ hρ U us tests ttests hrep

@@ -9,32 +9,43 @@ could compute from the returned list. Read the stored Boolean column once. -/
 namespace ThresholdCounting.EmpiricalAnswer
 open Counted Finset ProductPanel
 
-set_option exponentiation.threshold 798 in
-private lemma length_bound {m L E P : ℕ} (hL : 2 ≤ L) (hE : 1 ≤ E)
-    (hp : P ≤ 2 * L + 2) (hm : m ≤ (L + E + P) ^ 266) : m ≤ (L + E) ^ 798 := by
+private lemma absorb_width {m L E P s b : ℕ} (hL : 2 ≤ L) (hE : 1 ≤ E)
+    (hp : P ≤ 2 * L + 2) (hm : m ≤ (L + E + P) ^ s) (hb : 3*s = b) : m ≤ (L + E) ^ b := by
   have h3 : 3 ≤ L + E := by omega
   have h9 : 9 * (L + E) ≤ (L + E)^3 := by
     calc 9 * (L + E) = 3 * 3 * (L + E) := by ring
       _ ≤ (L + E) * (L + E) * (L + E) := by gcongr
       _ = _ := by ring
-  exact hm.trans ((Nat.pow_le_pow_left (show L + E + P ≤ (L + E)^3 by omega) 266).trans_eq
-    (by rw [← pow_mul]))
+  rw [← hb,pow_mul]
+  exact hm.trans (Nat.pow_le_pow_left (show L + E + P ≤ (L + E)^3 by omega) s)
 
-set_option exponentiation.threshold 5000 in
-private lemma final_cost {X m t d : ℕ} (hX : 2 ≤ X) (hm : m ≤ X^798)
-    (ht : t ≤ X^(55860 * 2^d)) : t + runB m (m + 1) ≤ X^(55861 * 2^d) := by
+private lemma length_bound {m L E P : ℕ} (hL : 2 ≤ L) (hE : 1 ≤ E)
+    (hp : P ≤ 2 * L + 2) (hm : m ≤ (L + E + P) ^ 266) : m ≤ (L + E) ^ 798 :=
+  absorb_width (s:=266) (b:=798) hL hE hp hm (by decide)
+
+private lemma read_bound {X m : ℕ} (hX : 2 ≤ X) (hm : m ≤ X) :
+    runB m (m + 1) ≤ X^32 := by
   have : Fact (2 ≤ X) := ⟨hX⟩
   have : Fact (1 ≤ 1) := ⟨le_rfl⟩
-  have : Pw X 1 m 798 0 := ⟨by simpa only [pow_zero, mul_one] using hm⟩
-  have h : runB m (m + 1) ≤ X^5000 := by
-    unfold runB fractionB scanB sumB
-    exact Pw.bound1 X _ hX (by decide)
-  have hq : 1 ≤ 2^d := Nat.one_le_pow _ _ (by decide)
-  have h' := h.trans (Nat.pow_le_pow_right (show 0 < X by omega)
-    (show 5000 ≤ 55860 * 2^d by omega))
-  calc t + runB m (m + 1) ≤ 2 * X^(55860 * 2^d) := by omega
-    _ ≤ X^(55860 * 2^d) * X := by rw [mul_comm 2]; exact Nat.mul_le_mul_left _ hX
-    _ ≤ _ := by rw [← pow_succ]; exact Nat.pow_le_pow_right (by omega) (by omega)
+  have : Pw X 1 m 1 0 := ⟨by simpa using hm⟩
+  unfold runB fractionB scanB sumB
+  exact Pw.bound1 X _ hX (by decide)
+
+private lemma absorb_read {X m t a b c q : ℕ} (hX : 2 ≤ X) (hq : 1 ≤ q)
+    (ha : a ≠ 0) (hb : a*32 ≤ b) (hc : b+1 = c)
+    (hm : m ≤ X^a) (ht : t ≤ X^(b*q)) : t + runB m (m+1) ≤ X^(c*q) := by
+  have pos : 1 ≤ X := by omega
+  have h := read_bound (hX.trans (Nat.le_self_pow ha X)) hm
+  rw [← pow_mul] at h
+  have hr := h.trans (Nat.pow_le_pow_right pos (hb.trans (Nat.le_mul_of_pos_right _ hq)))
+  refine (Nat.add_le_add ht hr).trans ?_
+  rw [← mul_two,← hc,add_mul,one_mul,pow_add]
+  exact Nat.mul_le_mul_left _ (hX.trans (Nat.le_self_pow (by omega : q ≠ 0) X))
+
+private lemma final_cost {X m t d : ℕ} (hX : 2 ≤ X) (hm : m ≤ X^798)
+    (ht : t ≤ X^(55860 * 2^d)) : t + runB m (m + 1) ≤ X^(55861 * 2^d) :=
+  absorb_read (a:=798) (b:=55860) (c:=55861) (q:=2^d) hX Nat.one_le_two_pow
+    (by decide) (by decide) (by decide) hm ht
 
 variable {I K : Type} {A : I → Type} {J : K → Type} {d : ℕ} {ε : ℚ}
     [Fintype I] [DecidableEq I] [Fintype K] [DecidableEq K] [Unique K] [∀ i, Fintype (J i)]
@@ -65,10 +76,10 @@ theorem table_answer [∀ i, Fintype (A i)] [∀ i, DecidableEq (A i)]
   obtain ⟨-,hi,ha,hc⟩ := single_spec hpos (tables w letters io ko js he f a).1 test
     (ctables w letters io ko js he f a) (fun j => hv.2 j default)
     (p := eventMass w test) (ε := ε) (hevent.trans (by linarith))
-  exact ⟨hi,ha,hc.trans (final_cost (by omega) hm
+  exact ⟨hi,ha,hc.trans (final_cost (X:=tableInputSize w letters io ko js f a ε + ⌈1/ε⌉₊)
+    (m:=outCount io ko he f a) (d:=d) (hL.trans (Nat.le_add_right _ _)) hm
     (single_comparison_bit_cost w letters io ko js he f a))⟩
 
-set_option exponentiation.threshold 798 in
 theorem mono_answer (c : Cube) (io : Order I) (ko : Order K) (js : ∀ i, Order (J i))
     (f : ∀ i, J i → Monomial I) (hd : ∀ i j, ((f i j).support c).card ≤ d) (a : K → ℚ)
     (he : 0 < ε) (hr : ε ≤ 1) :
@@ -91,13 +102,14 @@ theorem mono_answer (c : Cube) (io : Order I) (ko : Order K) (js : ∀ i, Order 
     (mis_len io ko js f a ε) (mis_eps io ko js f a ε)
     ((mis_bits io ko js f a ε).trans (Nat.le_self_pow (by decide) _))
     (mono_widths_sum_le c f hd a) (monoCq_le _ hL)
-  have hm := length_bound hL hE hp hcount
+  have hm := length_bound (L:=L) (m:=G.mcount io ko he) (P:=PanelCost.size G.widths) hL hE hp hcount
   obtain ⟨hv,-,hevent,hcost⟩ := monomial_bit_cost c io ko js f hd a he hr
   have hpos : 0 < G.mcount io ko he :=
     count_pos (roster_pos (panelRoster ko G.widths he)) (precision_pos _ he)
   obtain ⟨-,hi,ha,hc⟩ := single_spec hpos (monoSolve c io ko js f hd a he).1 test
     (cmonoSolve c io ko js f hd a he) (fun j => hv.2 j default) hevent
-  exact ⟨hi,ha,hc.trans (final_cost (by omega) hm hcost)⟩
+  exact ⟨hi,ha,hc.trans (final_cost (X:=L+⌈1/ε⌉₊) (d:=d)
+    (m:=G.mcount io ko he) (hL.trans (Nat.le_add_right _ _)) hm hcost)⟩
 
 #print axioms table_answer
 #print axioms mono_answer

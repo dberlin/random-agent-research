@@ -139,9 +139,8 @@ lemma csum_costG (f : P → Counted ℚ) (l : List P) {c s G : ℕ} (hc : ∀ p 
 
 lemma cfirstMinimum_costG (cost : P → Counted ℚ) (p : P) (l : List P) {c G : ℕ}
     (hc : ∀ p, (cost p).cost ≤ c) (hs : ∀ p, Fits (cost p).val G) :
-    (cfirstMinimum cost p l).cost ≤ l.length * (2 * c + opB G) := by
-  refine (cfirstMinimum_cost cost p l hc hs).trans (Nat.mul_le_mul_left _
-    (Nat.add_le_add_left (Nat.pow_le_pow_left (by omega) 2) _))
+    (cfirstMinimum cost p l).cost ≤ l.length * (2 * c + opB G + 1) := by
+  exact cfirstMinimum_cost cost p l hc hs
 
 /-- The first supported symbol of least score. -/
 def cpick (w : P → ℚ) (score : P → Counted ℚ) (letters : Roster P) : Counted P := do
@@ -162,7 +161,7 @@ lemma cpick_val (w : P → ℚ) (score : P → Counted ℚ) (letters : Roster P)
 lemma cpick_cost (w : P → ℚ) (score : P → Counted ℚ) (letters : Roster P) {c G al : ℕ}
     (hw : ∀ a, Fits (w a) G) (hc : ∀ p, (score p).cost ≤ c)
     (hs : ∀ p, Fits (score p).val G) (hl : letters.tail.length + 1 ≤ al) :
-    (cpick w score letters).cost ≤ al * (opB G + 1) + al * (2 * c + opB G) := by
+    (cpick w score letters).cost ≤ al * (opB G + 1) + al * (2 * c + opB G + 1) := by
   unfold cpick
   simp only [bind_cost]
   have h1 := (ccandidates_cost w (letters.head :: letters.tail) hw).trans
@@ -208,7 +207,7 @@ lemma csearch_cost (w : ∀ i, A i → ℚ) (letters : ∀ i, Roster (A i))
     (hw : ∀ i a, Fits (w i a) G) (hc : ∀ s x, (E s x).cost ≤ c)
     (hs : ∀ s x, Fits (E s x).val G) (hl : ∀ i, (letters i).tail.length + 1 ≤ al) :
     (csearch w letters E is).cost ≤
-      is.length * (al * (opB G + 1) + al * (2 * c + opB G) + 1) := by
+      is.length * (al * (opB G + 1) + al * (2 * c + opB G + 1) + 1) := by
   induction is with
   | nil => simp [csearch]
   | cons i is ih =>

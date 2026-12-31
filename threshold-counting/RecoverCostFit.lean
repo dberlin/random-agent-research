@@ -20,9 +20,9 @@ variable {m t : ℕ}
 
 /-- Explicit bound for the walk phase. -/
 abbrev phaseB (q ℓ t m M P e G : ℕ) : ℕ :=
-  M + (4 * G + 5) ^ 2 + (M + 2) * (2 * (4 * G + 5) ^ 2) + 2 * (4 * G + 5) ^ 2 +
-    2 * (4 * G + 5) ^ 2 + (P + 1) * ((2 * P + 2) * (6 * (4 * G + 5) ^ 2)) +
-    (M + 1) * (2 * (4 * G + 5) ^ 2) + enumB q ℓ t m M e G
+  counterB M G + (4 * G + 5) ^ 2 + (M + 2) * (3 * (4 * G + 5) ^ 2) + 2 * (4 * G + 5) ^ 2 +
+    2 * (4 * G + 5) ^ 2 + primeSearchB P G +
+    (M + 1) * (3 * (4 * G + 5) ^ 2) + enumB q ℓ t m M e G
 
 /-- The parameters of the walk phase on a pool of size `M`. -/
 abbrev phaseP (t M : ℕ) : ℕ := 16 * t ^ 2 * Nat.clog 2 (M + 1)
@@ -88,15 +88,12 @@ theorem cwalkPhase_cost (A : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u 
     (by simp only [phaseNat] at hN; omega) hpl
   have h8 := cwalkEnum_cost A f u pl hpl (phaseQ t pl.length) (phaseL t pl.length) hM hf hG
     (by simp only [phaseNat] at hN; omega)
-  simp only [cwalkPhase, bind_cost, tick_cost, cnat_cost, cnat_val, cpowN_val,
+  have hscan := counterCost_le (show pl.length ≤ 2 ^ G by simp only [phaseNat] at hN; omega)
+  simp only [cwalkPhase, cwalkPhaseKnown, bind_cost, tick_cost, cnat_cost, cnat_val, cpowN_val,
     cclog_val (show 1 < 2 by norm_num), cprimeSearch_val, hPdef]
   rw [cclog_val (show 1 < primeSearch (phaseP t pl.length) by exact hq2)]
   simp only [phaseB]
-  change _ ≤ pl.length + (4 * G + 5) ^ 2 + (pl.length + 2) * (2 * (4 * G + 5) ^ 2) + 2 * (4 * G + 5) ^ 2 +
-    2 * (4 * G + 5) ^ 2 + (phaseP t pl.length + 1) * ((2 * phaseP t pl.length + 2) * (6 * (4 * G + 5) ^ 2)) +
-    (pl.length + 1) * (2 * (4 * G + 5) ^ 2) + enumB (phaseQ t pl.length) (phaseL t pl.length) t m pl.length e G
-  have e2 : (pl.length + 1 + 1) * (2 * (4 * G + 5) ^ 2) = (pl.length + 2) * (2 * (4 * G + 5) ^ 2) := by ring
-  rw [e2] at h2
+  rw [Nat.add_assoc pl.length 1 1, show (1 : ℕ) + 1 = 2 by rfl] at h2
   simp only [cclog, phaseQ, phaseL] at h2 h7 h8 ⊢
   omega
 
@@ -107,11 +104,10 @@ abbrev fitB (t m M e G : ℕ) : ℕ :=
 
 theorem cfitSearch_cost' (A : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u : ℕ) {e G : ℕ}
     (hM : ∀ i k, Fits (A i k) e) (hf : ∀ i, Fits (f i) e)
-    (hG : candG m t e (scalarBits u) ≤ G) (hD : detBits (t + 1) (gramBits t e) ≤ G)
+    (hG : candG m t e (scalarBits u) ≤ G)
     (hu : scalarBits u + 1 ≤ G) (htG : t + m ≤ G)
     (hN : phaseNat t (poolList A u).length ≤ 2 ^ G) :
     (cfitSearch A f u).cost ≤ fitB t m (poolList A u).length e G := by
-  have heG : e ≤ G := by simp only [candG, resBits] at hG; omega
   have hz : opCost (t : ℚ) 0 ≤ (4 * G + 5) ^ 2 := opCost_le' (Fits.natSelf t) Fits.zero
     (by omega) (Nat.zero_le _)
   have hpass := cpass_cost A f u 0 (D := 0) (G := G) hM hf (fun _ => Fits.zero)
@@ -119,7 +115,7 @@ theorem cfitSearch_cost' (A : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u
       have hr : (e + 0 + 1) * t ≤ (e + solBits t e + 1) * t := Nat.mul_le_mul_right _ (by omega)
       simp only [candG, resBits] at hG ⊢
       omega)
-  have hpool := cpoolList_cost A u hM heG hD hu
+  have hpool := cpoolList_cost A u hM hu
   have hlen := poolList_length_le A u
   have hG2 : (2 : ℕ) ≤ 2 ^ G := by
     have : 2 ^ 1 ≤ 2 ^ G := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -137,13 +133,15 @@ theorem cfitSearch_cost' (A : Matrix (Fin m) (Fin t) ℚ) (f : Fin m → ℚ) (u
     split
     · next h =>
       have := cwalkPhase_cost A f u (poolList A u) (by omega) hM hf hG hN
+      simp only [cwalkPhase, bind_cost, tick_cost] at this
       simp only [fitB]
       omega
     · have := cfindSome_cost (fun i => cwalkCandidate A f u (fun _ => i)) (poolList A u)
         (c := candB m t e G) (fun i _ => cwalkCandidate_cost A f u _ hM hf hG)
       have h3 : (poolList A u).length * (candB m t e G + 1) ≤ m * (candB m t e G + 1) :=
         Nat.mul_le_mul_right _ hlen
-      simp only [fitB]
+      have hscan := counterCost_le (hlen.trans hm2)
+      simp only [fitB, phaseB]
       omega
 
 end ThresholdCounting.Recover

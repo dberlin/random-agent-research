@@ -205,7 +205,7 @@ lemma bound_succ {T N h nj nm len e e0 c0 pB rb m m' k' Ec : ℕ} (h2T : 2 ≤ T
 
 lemma bound_param {T N h rb : ℕ} {ρ : ℚ} (h2T : 2 ≤ T) (hρ : Fits ρ rb) (a0 : N ≤ T)
     (a8 : h ≤ T) (a11 : rb ≤ T) :
-    paramCost N h ρ + opCost (ProductPanel.budget N h ρ) 2 ≤ T^21 := by
+    compressionSetup N h ρ + opCost (ProductPanel.budget N h ρ) 2 ≤ T^21 := by
   have c1 := paramCost_le (n := N) (h := h) hρ
   have c2 := opCost_fits ((budget_fits (n := N) (h := h) hρ).mono
       (Nat.le_add_right _ 1)) (Fits.two.mono (by omega : 1 ≤ 2 * rb + 2 * N + h + 6 + 1))
@@ -214,9 +214,30 @@ lemma bound_param {T N h rb : ℕ} {ρ : ℚ} (h2T : 2 ≤ T) (hρ : Fits ρ rb)
   have : Pw T 1 N 1 0 := ⟨by simpa using a0⟩
   have : Pw T 1 h 1 0 := ⟨by simpa using a8⟩
   have : Pw T 1 rb 1 0 := ⟨by simpa using a11⟩
-  have b : paramB rb N h + opB (2 * rb + 2 * N + h + 6 + 1) ≤ T^21 :=
+  have b : lengthScan N + lengthScan h + opB (2 * rb + 2 * N + h + 6 + 1) + paramB rb N h ≤ T^21 :=
     Pw.bound1 T _ h2T (by decide)
+  unfold compressionSetup
   omega
+
+lemma node_setup {T N h rb : ℕ} {ρ : ℚ} (h2T : 2 ≤ T) (hρ : Fits ρ rb)
+    (hn : N ≤ T) (hh : h ≤ T) (hb : rb ≤ T) (hm : count N h ρ ≤ T^2) :
+    compressionSetup N h ρ + opCost (ProductPanel.budget N h ρ) 2 +
+      rosterReads N (count N h ρ) ≤ T^22 := by
+  have ha := bound_param h2T hρ hn hh hb
+  have hx : 1 ≤ T := by omega
+  have hc : count N h ρ + 1 ≤ T^3 := by
+    calc
+      _ ≤ 2 * T^2 := by have : 1 ≤ T^2 := Nat.one_le_pow _ _ hx; omega
+      _ ≤ T * T^2 := Nat.mul_le_mul_right _ h2T
+      _ = _ := (pow_succ' T 2).symm
+  have hr : rosterReads N (count N h ρ) ≤ T^21 := by
+    refine (Nat.mul_le_mul (Nat.mul_le_mul hn hn) hc).trans ?_
+    rw [← pow_two, ← pow_add]
+    exact Nat.pow_le_pow_right hx (by decide)
+  calc
+    _ ≤ 2 * T^21 := by omega
+    _ ≤ T * T^21 := Nat.mul_le_mul_right _ h2T
+    _ = _ := (pow_succ' T 21).symm
 
 end bounds
 
@@ -236,7 +257,7 @@ theorem cmSel_cost (O : MeanOracle R) {F0 : R0 → Test I J M}
       32 * (io.items.length + 1)^2 * (us.items.length + 1) * ⌈1/ρ⌉₊ ≤ T →
       jo.items.length ≤ T → mo.items.length ≤ T → c0 ≤ T → e0 ≤ T → pB ≤ T →
       len ≤ T → e ≤ T → rb ≤ T →
-      (cmSel io jo mo O reval ex hp f ρ hρ us tests).cost ≤
+      (cmSel io jo mo O reval ex (lawSpec hp) f ρ hρ us tests).cost ≤
         T ^ ((KM + KO * O.expo) * (2^(f+1) - 1)) := by
   have hn : io.items.length = Fintype.card I := io.length
   have hW : ∀ i a, Fits (supWeight p i a) (pB + 1) := supWeight_fits hpB
@@ -299,7 +320,7 @@ theorem cmSel_cost (O : MeanOracle R) {F0 : R0 → Test I J M}
     have hC : ∀ u S x y, (cchd' io mo p (tests u) S x y).cost ≤ tchildB N mo.items.length len e :=
       fun u S x y => cchild_cost io mo (hb u) S (emb x) (emb y)
     have hsel := cgselect_cost (us := us) (tests := tests) ha hW io ρ hρ hC hE
-    have hpar := bound_param (N := N) (h := h) h2T hrb hNT hhT hrbT
+    have hpar := node_setup (N := N) (h := h) h2T hrb hNT hhT hrbT hm
     have hloop := bound_zero (m := count N h ρ) h2T hOb1 hNT hnj hnm hl he he0 hm hkT hhT hc0
       hpb hrbT
     rw [← hn] at hsel
@@ -308,12 +329,12 @@ theorem cmSel_cost (O : MeanOracle R) {F0 : R0 → Test I J M}
         _ = T^(400 * O.expo) := by rw [← pow_mul]; ring_nf
     have hy := hloop.trans (Nat.mul_le_mul_left (T^400) hO20)
     rw [← pow_add] at hy
-    have hpow1 : T^21 ≤ T^(400 + 400 * O.expo) := Nat.pow_le_pow_right h1T (by omega)
+    have hpow1 : T^22 ≤ T^(400 + 400 * O.expo) := Nat.pow_le_pow_right h1T (by omega)
     have e1 : (KM + KO * O.expo) * (2^(0+1) - 1) = 500 + 400 * O.expo := by simp [KM, KO]
     rw [e1]
     simp only [cmSel, bind_cost, tick_cost]
-    calc _ ≤ T^21 + T^(400 + 400 * O.expo) :=
-          Nat.add_le_add ((Nat.le_add_right _ _).trans hpar) (hsel.trans hy)
+    calc _ ≤ T^22 + T^(400 + 400 * O.expo) :=
+          Nat.add_le_add ((Nat.add_le_add_right (Nat.le_add_right _ _) _).trans hpar) (hsel.trans hy)
       _ ≤ T^(400 + 400 * O.expo) * 2 := by omega
       _ ≤ T^(400 + 400 * O.expo) * T := Nat.mul_le_mul_left _ h2T
       _ = T^(401 + 400 * O.expo) := by rw [← pow_succ]; ring_nf
@@ -347,11 +368,11 @@ theorem cmSel_cost (O : MeanOracle R) {F0 : R0 → Test I J M}
       (2 * rb + 2 * N + h + 6) m' k' with hEc
     have hE : ∀ u S x y,
         ((fun t => do
-          let sub ← cmSel io jo mo O reval ex hp f (γ / 2) hγ2 single (fun _ => t)
+          let sub ← cmSel io jo mo O reval ex (lawSpec hp) f (γ / 2) hγ2 single (fun _ => t)
           cempEst io jo mo reval γ sub t : MT R0 I M → Counted ℚ)
           (cchd' io mo p (tests u) S x y).val).cost ≤ Ec ∧
         Fits ((fun t => do
-          let sub ← cmSel io jo mo O reval ex hp f (γ / 2) hγ2 single (fun _ => t)
+          let sub ← cmSel io jo mo O reval ex (lawSpec hp) f (γ / 2) hγ2 single (fun _ => t)
           cempEst io jo mo reval γ sub t : MT R0 I M → Counted ℚ)
           (cchd' io mo p (tests u) S x y).val).val
           (empS jo.items.length mo.items.length (2 * len) (e + 1) e0 m' k') := by
@@ -366,7 +387,7 @@ theorem cmSel_cost (O : MeanOracle R) {F0 : R0 → Test I J M}
         (hc0.trans hTsq) (he0.trans hTsq) (hpb.trans hTsq) (le_sq_of (by omega) (by omega)) (le_sq_of (by omega) (by omega))
         (le_sq_of (by omega) (by omega))
       have c2 := cempEst_spec io jo mo hc hf hb' hγf hg
-        (cmSel io jo mo O reval ex hp f (γ / 2) hγ2 single
+        (cmSel io jo mo O reval ex (lawSpec hp) f (γ / 2) hγ2 single
           (fun _ => tchild (tests u) S (emb x) (emb y))).val
       refine ⟨?_, ?_⟩
       · simp only [bind_cost, cchd', cchild_val]
@@ -377,10 +398,10 @@ theorem cmSel_cost (O : MeanOracle R) {F0 : R0 → Test I J M}
       fun u S x y => cchild_cost io mo (hb u) S (emb x) (emb y)
     have hsel := cgselect_cost (us := us) (tests := tests)
       (cest := fun t => do
-          let sub ← cmSel io jo mo O reval ex hp f (γ / 2) hγ2 single (fun _ => t)
+          let sub ← cmSel io jo mo O reval ex (lawSpec hp) f (γ / 2) hγ2 single (fun _ => t)
           cempEst io jo mo reval γ sub t) ha hW io ρ hρ hC hE
     rw [← hn] at hsel
-    have hpar := bound_param (N := N) (h := h) h2T hrb hNT hhT hrbT
+    have hpar := node_setup (N := N) (h := h) h2T hrb hNT hhT hrbT hm
     obtain ⟨hloop, hemp⟩ := bound_succ (m := count N h ρ) (m' := m') (k' := k') (Ec := Ec) h2T
       hNT hnj hnm hl he he0 hm hkT hhT hc0 hpb hrbT hm4
     have hEc' : Ec ≤ T^(2 * P) + T^400 := by
@@ -393,7 +414,7 @@ theorem cmSel_cost (O : MeanOracle R) {F0 : R0 → Test I J M}
         _ = (KM + KO * O.expo) * 1 := (mul_one _).symm
         _ ≤ P := Nat.mul_le_mul_left _ this
     have hloop1 : _ ≤ T^400 * (Ec + 1) := hloop.trans_eq (by rw [pow_one])
-    have fin := final_arith2 (B := 400) (P := P) (Ec := Ec) h2T (by simp only [KM] at hP1; omega) (by decide : 21 ≤ 400) hpar
+    have fin := final_arith2 (B := 400) (P := P) (Ec := Ec) h2T (by simp only [KM] at hP1; omega) (by decide : 22 ≤ 400) hpar
       (hsel.trans hloop1) hEc'
     have hpow : 2^(f+1+1) - 1 = 2 * (2^(f+1) - 1) + 1 := by
       have := Nat.one_le_two_pow (n := f+1)

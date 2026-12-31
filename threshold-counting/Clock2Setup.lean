@@ -103,14 +103,15 @@ def rowOrder (letters : ∀ i, Roster (A i)) (io : Order I) (s : Finset I) :
       simp [this]
     · funext k; simp
 
-/-- Instrumented `wordsOn`: every created word is charged one cell per coordinate plus one. -/
+/-- Each extension pays for the word, coordinate, prefix and letter visits,
+    temporary cell and append read/write. Rosters are nonempty. -/
 def cwordsOn (n : ℕ) (letters : ∀ i, Roster (A i)) : List I → Counted (List (Word A))
   | [] => do
     tick (n+1)
     pure [fun i => (letters i).head]
   | i :: l => do
     let r ← cwordsOn n letters l
-    tick (r.length * (letters i).items.length * (n+1))
+    tick (r.length * (letters i).items.length * (n+6))
     pure (r.flatMap fun x => (letters i).items.map fun a => Function.update x i a)
 
 lemma cwordsOn_val (n : ℕ) (letters : ∀ i, Roster (A i)) (l : List I) :
@@ -120,7 +121,7 @@ lemma cwordsOn_val (n : ℕ) (letters : ∀ i, Roster (A i)) (l : List I) :
   | cons i l ih => simp [cwordsOn, wordsOn, ih]
 
 lemma cwordsOn_cost (n : ℕ) (letters : ∀ i, Roster (A i)) (l : List I) :
-    (cwordsOn n letters l).cost ≤ (l.length + 1) * ((wordsOn letters l).length * (n+1)) := by
+    (cwordsOn n letters l).cost ≤ (l.length + 1) * ((wordsOn letters l).length * (n+6)) := by
   induction l with
   | nil => simp [cwordsOn, wordsOn]
   | cons i l ih =>
@@ -132,19 +133,18 @@ lemma cwordsOn_cost (n : ℕ) (letters : ∀ i, Roster (A i)) (l : List I) :
       rw [e]; exact Nat.le_mul_of_pos_right _ hp
     simp only [cwordsOn, bind_cost, tick_cost, pure_cost, cwordsOn_val, List.length_cons]
     rw [← e]
-    have h2 : (l.length + 1) * ((wordsOn letters l).length * (n+1)) ≤
-        (l.length + 1) * ((wordsOn letters (i :: l)).length * (n+1)) := by gcongr
-    have h3 : (wordsOn letters (i :: l)).length * (n + 1) ≤
-        (wordsOn letters (i :: l)).length * (n + 1) := le_rfl
-    nlinarith
+    have h2 : (l.length + 1) * ((wordsOn letters l).length * (n+6)) ≤
+        (l.length + 1) * ((wordsOn letters (i :: l)).length * (n+6)) := by gcongr
+    rw [Nat.add_mul (l.length + 1) 1, one_mul, Nat.add_zero]
+    exact Nat.add_le_add_right (ih.trans h2) _
 
 /-- Instrumented row enumeration: the coordinate filter (one membership test per coordinate),
 the words, and the restriction of every word to the scope. -/
 def crowList (n : ℕ) (letters : ∀ i, Roster (A i)) (io : Order I) (s : Finset I) :
     Counted (List (∀ k : s, A k)) := do
-  tick (io.items.length * (s.card + 1))
+  tick (io.items.length * (s.card + 2))
   let W ← cwordsOn n letters (io.items.filter fun i => decide (i ∈ s))
-  tick (W.length * (s.card + 1))
+  tick (W.length * (s.card + 2))
   pure (W.map fun x k => x k)
 
 lemma crowList_val (n : ℕ) (letters : ∀ i, Roster (A i)) (io : Order I) (s : Finset I) :
@@ -152,9 +152,9 @@ lemma crowList_val (n : ℕ) (letters : ∀ i, Roster (A i)) (io : Order I) (s :
   simp [crowList, cwordsOn_val, rowOrder, rowList]
 
 lemma crowList_cost (n : ℕ) (letters : ∀ i, Roster (A i)) (io : Order I) (s : Finset I) :
-    (crowList n letters io s).cost ≤ io.items.length * (s.card + 1) +
-      (io.items.length + 1) * ((rowOrder letters io s).items.length * (n+1)) +
-      (rowOrder letters io s).items.length * (s.card + 1) := by
+    (crowList n letters io s).cost ≤ io.items.length * (s.card + 2) +
+      (io.items.length + 1) * ((rowOrder letters io s).items.length * (n+6)) +
+      (rowOrder letters io s).items.length * (s.card + 2) := by
   have h := cwordsOn_cost n letters (io.items.filter fun i => decide (i ∈ s))
   have hl : (io.items.filter fun i => decide (i ∈ s)).length ≤ io.items.length :=
     List.length_filter_le _ _
@@ -163,8 +163,8 @@ lemma crowList_cost (n : ℕ) (letters : ∀ i, Roster (A i)) (io : Order I) (s 
   simp only [crowList, bind_cost, tick_cost, pure_cost, cwordsOn_val]
   rw [e] at h ⊢
   have h2 : ((io.items.filter fun i => decide (i ∈ s)).length + 1) *
-      ((rowOrder letters io s).items.length * (n+1)) ≤
-      (io.items.length + 1) * ((rowOrder letters io s).items.length * (n+1)) := by gcongr
+      ((rowOrder letters io s).items.length * (n+6)) ≤
+      (io.items.length + 1) * ((rowOrder letters io s).items.length * (n+6)) := by gcongr
   omega
 
 end words
@@ -177,11 +177,12 @@ entry read at its address) and the cap (maximum of the absolute scaled numerator
 def ctableSetup (n : ℕ) (letters : ∀ i, Roster (A i)) (io : Order I) (t : RationalTable A d) :
     Counted (ℕ × ℕ) := do
   let R ← crowList n letters io t.scope
+  tick (2 * R.length)
   let D ← cprodM (fun r => do
-    tick (addrCost letters io t.scope + scalarBits (t.entry r))
+    tick (wordAddr letters io t.scope + scalarBits (t.entry r))
     pure (t.entry r).den) R
   let C ← cmaxM (fun r => do
-    tick (addrCost letters io t.scope + scalarBits (t.entry r))
+    tick (wordAddr letters io t.scope + scalarBits (t.entry r))
     let q ← ndivc D (t.entry r).den
     let z ← imulc (t.entry r).num q
     pure z.natAbs) R
@@ -211,6 +212,7 @@ bound, the width (binary logarithm by halving) and the powers of two up to `2^(w
 def ccompSetup (n : ℕ) (letters : ∀ i, Roster (A i)) (io : Order I) (js : ∀ i, Order (J i))
     (f : ∀ i, J i → RationalTable A d) (a : K → ℚ) (i : K) : Counted (ℕ × ℕ) := do
   let ps ← cmapM (fun j => ctableSetup n letters io (f i j)) (js i).items
+  tick (3 * (js i).items.length)
   let P ← cprodM (fun p => pure p.1) ps
   let cd ← nmulc (a i).den P
   let q0 ← ndivc cd (a i).den
@@ -256,7 +258,8 @@ lemma ccompSetup_val (n : ℕ) (letters : ∀ i, Roster (A i)) (io : Order I) (j
 /-- The whole setup: every comparison in the given order. -/
 def csetup (n : ℕ) (letters : ∀ i, Roster (A i)) (io : Order I) (ko : Order K)
     (js : ∀ i, Order (J i)) (f : ∀ i, J i → RationalTable A d) (a : K → ℚ) :
-    Counted (List (ℕ × ℕ)) :=
+    Counted (List (ℕ × ℕ)) := do
+  tick ko.items.length
   cmapM (ccompSetup n letters io js f a) ko.items
 
 omit [Fintype K] [DecidableEq K] in
@@ -276,13 +279,15 @@ lemma termOrder_length' (ko : Order K) (js : ∀ i, Order (J i)) :
 precision `ε / (4 · #boxes)`, the number of summands, the local accuracy and the phase
 precision `log₂ ⌈1/δ⌉ + 1`. -/
 def cparams (ko : Order K) (js : ∀ i, Order (J i)) (ε : ℚ) (ws : List ℕ) : Counted (ℚ × ℕ) := do
+  let terms := (termOrder ko js).items
+  tick (3 * ws.length + 7 * terms.length)
   let cb ← cprodM (fun w => do
     let x ← naddc w 2
     let y ← nmulc 2 x
     nsubc y 1) ws
   let c4 ← cmul 4 cb
   let ρ ← cdiv ε c4
-  let len ← csumN (fun _ => pure 1) (termOrder ko js).items
+  let len ← csumN (fun _ => pure 1) terms
   let e8 ← cmul 8 cb
   let l1 ← cadd len 1
   let dn ← cmul e8 l1
@@ -290,7 +295,8 @@ def cparams (ko : Order K) (js : ∀ i, Order (J i)) (ε : ℚ) (ws : List ℕ) 
   let iδ ← cdiv 1 δ
   let c ← cceil iδ
   let lg ← clog2 c c
-  pure (ρ, lg + 1)
+  let phaseBits ← naddc lg 1
+  pure (ρ, phaseBits)
 
 lemma cardBox_eq (ko : Order K) (b : K → ℕ) :
     ((ko.items.map b).map fun w => 2 * (w + 2) - 1).prod = Fintype.card (Box b) := by
@@ -338,8 +344,9 @@ lemma rowOrder_length (letters : ∀ i, Roster (A i)) (io : Order I) (t : Ration
 
 /-- Bound for preparing one table. -/
 abbrev tabB (n alpha V : ℕ) : ℕ :=
-  n * (n+1) + (n+1) * (V * (n+1)) + V * (n+1) + V * ((n * alpha + 1 + V) + opB V) +
-    V * ((n * alpha + 1 + V + 2 * opB V) + opB V)
+  n * (n+2) + (n+1) * (V * (n+6)) + V * (n+2) + 2 * V +
+    V * ((n * n + (n * alpha + 1) + V) + opB V) +
+    V * ((n * n + (n * alpha + 1) + V + 2 * opB V) + opB V)
 
 lemma ctableSetup_cost (letters : ∀ i, Roster (A i)) (io : Order I) (t : RationalTable A d)
     {alpha V : ℕ} (ha : ∀ i, (letters i).items.length ≤ alpha) (hV : 2 * t.bits ≤ V) :
@@ -348,10 +355,10 @@ lemma ctableSetup_cost (letters : ∀ i, Roster (A i)) (io : Order I) (t : Ratio
   set R := (rowOrder letters io t.scope).items with hR
   have hRl : R.length ≤ V := (rowOrder_length letters io t).trans (by omega)
   have hs : t.scope.card ≤ n := by rw [hn, io.length]; exact card_le_univ _
-  have hrd : ∀ r : (∀ k : t.scope, A k), addrCost letters io t.scope + scalarBits (t.entry r) ≤
-      n * alpha + 1 + V := fun r => by
-    have h1 : addrCost letters io t.scope ≤ n * alpha + 1 := by
-      rw [hn, io.length]; exact addrCost_le ha io t.scope
+  have hrd : ∀ r : (∀ k : t.scope, A k), wordAddr letters io t.scope + scalarBits (t.entry r) ≤
+      n * n + (n * alpha + 1) + V := fun r => by
+    have h1 : wordAddr letters io t.scope ≤ n * n + (n * alpha + 1) := by
+      rw [hn, io.length]; exact wordAddr_le ha io t.scope
     have h2 := entry_bits_le t r
     omega
   have hden : t.den ≤ 2 ^ V := table_den_le t hV
@@ -363,9 +370,9 @@ lemma ctableSetup_cost (letters : ∀ i, Roster (A i)) (io : Order I) (t : Ratio
   rw [← hR, ← hn] at c1
   have hP : (R.map fun r => (t.entry r).den).prod = t.den := (rowOrder letters io t.scope).prod_eq _
   let g : (∀ k : t.scope, A k) → Counted ℕ := fun r => do
-    tick (addrCost letters io t.scope + scalarBits (t.entry r))
+    tick (wordAddr letters io t.scope + scalarBits (t.entry r))
     pure (t.entry r).den
-  have c2 : (cprodM g R).cost ≤ R.length * ((n * alpha + 1 + V) + opB V) := by
+  have c2 : (cprodM g R).cost ≤ R.length * ((n * n + (n * alpha + 1) + V) + opB V) := by
     refine cprodM_cost g R (fun r _ => ?_) (fun r _ => ?_) (fun r _ => ?_) ?_
     · simp only [g, bind_cost, tick_cost, pure_cost]; exact hrd r
     · exact Rat.den_pos _
@@ -373,12 +380,12 @@ lemma ctableSetup_cost (letters : ∀ i, Roster (A i)) (io : Order I) (t : Ratio
     · simp only [g, bind_val, pure_val, hP]; exact hden
   have hgv : (cprodM g R).val = t.den := by simp only [cprodM_val, g, bind_val, pure_val, hP]
   let h : ℕ → (∀ k : t.scope, A k) → Counted ℕ := fun D r => do
-    tick (addrCost letters io t.scope + scalarBits (t.entry r))
+    tick (wordAddr letters io t.scope + scalarBits (t.entry r))
     let q ← ndivc D (t.entry r).den
     let z ← imulc (t.entry r).num q
     pure z.natAbs
   have c3 : (cmaxM (h t.den) R).cost ≤
-      R.length * ((n * alpha + 1 + V + 2 * opB V) + opB V) := by
+      R.length * ((n * n + (n * alpha + 1) + V + 2 * opB V) + opB V) := by
     refine cmaxM_cost _ R (fun r _ => ?_) (fun r _ => ?_)
     · have hq : t.den / (t.entry r).den ≤ 2 ^ V := (Nat.div_le_self _ _).trans hden
       have e1 := opCost_nat hden (hed r)
@@ -389,18 +396,18 @@ lemma ctableSetup_cost (letters : ∀ i, Roster (A i)) (io : Order I) (t : Ratio
       omega
     · simp only [h, bind_val, pure_val, ndivc_val, imulc_val]
       exact (le_sup (f := fun r => (t.scaled r).natAbs) (mem_univ r)).trans (table_cap_le t hV)
-  simp only [ctableSetup, bind_cost, pure_cost, crowList_val]
+  simp only [ctableSetup, bind_cost, tick_cost, pure_cost, crowList_val]
   rw [← hR]
-  change (crowList n letters io t.scope).cost + ((cprodM g R).cost +
-    ((cmaxM (h (cprodM g R).val) R).cost + 0)) ≤ _
+  change (crowList n letters io t.scope).cost + (2 * R.length + ((cprodM g R).cost +
+    ((cmaxM (h (cprodM g R).val) R).cost + 0))) ≤ _
   rw [hgv]
-  have c4 : R.length * ((n * alpha + 1 + V) + opB V) ≤ V * ((n * alpha + 1 + V) + opB V) :=
+  have c4 : R.length * ((n * n + (n * alpha + 1) + V) + opB V) ≤ V * ((n * n + (n * alpha + 1) + V) + opB V) :=
     Nat.mul_le_mul_right _ hRl
-  have c5 : R.length * ((n * alpha + 1 + V + 2 * opB V) + opB V) ≤
-      V * ((n * alpha + 1 + V + 2 * opB V) + opB V) := Nat.mul_le_mul_right _ hRl
-  have c6 : n * (t.scope.card + 1) ≤ n * (n+1) := by gcongr
-  have c7 : (n + 1) * (R.length * (n + 1)) ≤ (n+1) * (V * (n+1)) := by gcongr
-  have c8 : R.length * (t.scope.card + 1) ≤ V * (n+1) := Nat.mul_le_mul hRl (by omega)
+  have c5 : R.length * ((n * n + (n * alpha + 1) + V + 2 * opB V) + opB V) ≤
+      V * ((n * n + (n * alpha + 1) + V + 2 * opB V) + opB V) := Nat.mul_le_mul_right _ hRl
+  have c6 : n * (t.scope.card + 2) ≤ n * (n+2) := by gcongr
+  have c7 : (n + 1) * (R.length * (n + 6)) ≤ (n+1) * (V * (n+6)) := by gcongr
+  have c8 : R.length * (t.scope.card + 2) ≤ V * (n+2) := Nat.mul_le_mul hRl (by omega)
   unfold tabB
   omega
 
@@ -441,8 +448,8 @@ lemma scoreBound_le (f : ∀ i, J i → RationalTable A d) (a : K → ℚ) (i : 
 
 /-- Bound for preparing one comparison. -/
 abbrev compB (lj n alpha V : ℕ) : ℕ :=
-  lj * (tabB n alpha V + 1) + lj * opB V + 3 * opB V + lj * (2 * opB V + opB V) + opB V +
-    (V + 1) * (2 * opB V) + (V + 2) * (opB (V + 3) + 1)
+  lj * (tabB n alpha V + 4) + lj * opB V + 3 * opB V + lj * (2 * opB V + opB V) + opB V +
+    (V + 1) * (3 * opB V) + (V + 2) * (opB (V + 3) + 1)
 
 omit [DecidableEq K] in
 lemma ccompSetup_cost (letters : ∀ i, Roster (A i)) (io : Order I) (js : ∀ i, Order (J i))
@@ -500,7 +507,7 @@ lemma ccompSetup_cost (letters : ∀ i, Roster (A i)) (io : Order I) (js : ∀ i
     · simp only [bind_val, ndivc_val, nmulc_val]; rw [hS]; exact hS_le
     · rw [List.length_map]; exact Nat.mul_le_mul_right _ hl
   have hw : widths f a i ≤ V := (width_le_tableV f a i).trans (tableV_le f a i)
-  have c4 : ∀ sb, sb = scoreBound (frac f a) i → (clog2 sb sb).cost ≤ (V + 1) * (2 * opB V) := by
+  have c4 : ∀ sb, sb = scoreBound (frac f a) i → (clog2 sb sb).cost ≤ (V + 1) * (3 * opB V) := by
     rintro sb rfl
     refine (clog2_cost _ _ hsb).trans (Nat.mul_le_mul_right _ ?_)
     have := Nat.log_mono_right (b := 2) hsb
@@ -526,13 +533,15 @@ lemma ccompSetup_cost (letters : ∀ i, Roster (A i)) (io : Order I) (js : ∀ i
       scoreBound (frac f a) i := (scoreBound_frac f a i).symm
   have hwe : (clog2 (scoreBound (frac f a) i) (scoreBound (frac f a) i)).val = widths f a i :=
     clog2_val _ _ le_rfl
-  simp only [ccompSetup, bind_cost, pure_cost, nmulc_cost, ndivc_cost, naddc_cost, h1, bind_val,
+  simp only [ccompSetup, bind_cost, tick_cost, pure_cost, nmulc_cost, ndivc_cost, naddc_cost, h1, bind_val,
     cprodM_val, pure_val, nmulc_val, ndivc_val, csumN_val, naddc_val, hP, hS, hcd', hsbe, hwe]
   have := c3 _ rfl
   have := c4 _ rfl
   have := c5 _ rfl
   simp only [zero_add] at c2
   unfold compB
+  rw [Nat.mul_add lj (tabB n alpha V) 4]
+  rw [Nat.mul_add lj (tabB n alpha V) 1] at c1
   omega
 
 omit [DecidableEq K] in
@@ -541,13 +550,18 @@ lemma csetup_cost (letters : ∀ i, Roster (A i)) (io : Order I) (ko : Order K)
     (js : ∀ i, Order (J i)) (f : ∀ i, J i → RationalTable A d) (a : K → ℚ) {alpha lj : ℕ}
     (ha : ∀ i, (letters i).items.length ≤ alpha) (hl : ∀ i, (js i).items.length ≤ lj) :
     (csetup io.items.length letters io ko js f a).cost ≤
-      ko.items.length * (compB lj io.items.length alpha (tableBits f a) + 1) :=
-  cmapM_cost _ _ fun i _ => ccompSetup_cost letters io js f a i ha (hl i)
+      ko.items.length * (compB lj io.items.length alpha (tableBits f a) + 2) := by
+  simp only [csetup, bind_cost, tick_cost]
+  have h := cmapM_cost (ccompSetup io.items.length letters io js f a) ko.items
+    (fun i _ => ccompSetup_cost letters io js f a i ha (hl i))
+  rw [Nat.mul_add _ _ 2]
+  rw [Nat.mul_add _ _ 1] at h
+  omega
 
 /-- Bound for the scalar parameters. -/
 abbrev paramsB (k len G : ℕ) : ℕ :=
-  k * (3 * opB G + opB G) + len * (0 + opB G) + 7 * opB (3 * G + 5) +
-    (8 * (3 * G + 5) + 13) ^ 2 + (3 * G + 7) * (2 * opB (3 * G + 6))
+  3 * k + 7 * len + k * (3 * opB G + opB G) + len * (0 + opB G) + 7 * opB (3 * G + 5) +
+    (8 * (3 * G + 5) + 13) ^ 2 + (3 * G + 7) * (3 * opB (3 * G + 6)) + opB (3 * G + 6)
 
 omit [(i : K) → Fintype (J i)] in
 lemma cparams_cost (ko : Order K) (js : ∀ i, Order (J i)) (ε : ℚ) (b : K → ℕ) {G : ℕ}
@@ -627,15 +641,18 @@ lemma cparams_cost (ko : Order K) (js : ∀ i, Order (J i)) (ε : ℚ) (b : K �
     have := Nat.log_mono_right (b := 2) hc
     rwa [Nat.log_pow (by decide)] at this
   simp only [cparams, bind_cost, pure_cost, cmul_cost, cdiv_cost, cadd_cost, cmul_val,
-    cdiv_val, cadd_val, cceil_val]
-  change (cprodM g (ko.items.map b)).cost + _ ≤ _
-  rw [hcbv, hlv]
-  have k10 : (Nat.log 2 ⌈(1 : ℚ) / (ε / (8 * cb * (len + 1)))⌉₊ + 1) * (2 * opB ((3 * G + 5) + 1)) ≤
-      (3 * G + 7) * (2 * opB (3 * G + 6)) := Nat.mul_le_mul_right _ (by omega)
+    cdiv_val, cadd_val, cceil_val, tick_cost, List.length_map, naddc_cost]
+  change 3 * ko.items.length + 7 * (termOrder ko js).items.length +
+    ((cprodM g (ko.items.map b)).cost + _) ≤ _
+  rw [hcbv, hlv, clog2_val _ _ le_rfl]
+  have k10 : (Nat.log 2 ⌈(1 : ℚ) / (ε / (8 * cb * (len + 1)))⌉₊ + 1) * (3 * opB ((3 * G + 5) + 1)) ≤
+      (3 * G + 7) * (3 * opB (3 * G + 6)) := Nat.mul_le_mul_right _ (by omega)
   have k11 : opB ((3 * G + 5) + 1) = opB (3 * G + 6) := rfl
   rw [k11] at k9 k10
   have k12 : opB (3 * G + 5) = (4 * (3 * G + 5) + 5) ^ 2 := rfl
-  simp only [one_div] at k9 k10 k7 k8 ⊢
+  have k13 := opCost_nat (hlog.trans (Nat.lt_two_pow_self (n := 3 * G + 6)).le)
+    (Nat.one_le_two_pow (n := 3 * G + 6))
+  simp only [one_div] at k9 k10 k7 k8 k13 ⊢
   unfold paramsB
   omega
 

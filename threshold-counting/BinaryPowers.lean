@@ -1,6 +1,6 @@
 module
 
-public import Monomials
+public import MonoTheorem1
 public import ClockModel
 public import RationalLoop
 
@@ -15,6 +15,25 @@ def bit (c : Cube) (n : ℕ) : ℕ := if c.active n then 1 else 0
 
 def normalize (c : Cube) (m : Monomial I) : Monomial I :=
   ⟨m.coeff, m.powers.map fun p => (p.1, bit c p.2)⟩
+
+/-- Normalization preserves the number of factors but may shorten their digits. -/
+lemma powerSize_le (c : Cube) (m : Monomial I) :
+    (normalize c m).powerSize ≤ m.powerSize := by
+  simp only [Monomial.powerSize, normalize, List.map_map, Function.comp_def]
+  refine List.sum_map_mono _ _ _ fun p _ => ?_
+  unfold bit
+  split <;> simp
+
+lemma input_le (c : Cube) (io : Order I) (ko : Order K) (js : ∀ i, Order (J i))
+    (g f : ∀ i, J i → Monomial I) (a : K → ℚ) (ε : ℚ)
+    (h : ∀ i j, g i j = normalize c (f i j)) :
+    monoInputSize io ko js g a ε ≤ monoInputSize io ko js f a ε := by
+  unfold monoInputSize
+  refine Nat.add_le_add_right (Nat.add_le_add_right (Nat.add_le_add_left ?_ _) _) _
+  refine List.sum_map_mono _ _ _ fun i _ => Nat.add_le_add_left ?_ _
+  refine List.sum_map_mono _ _ _ fun j _ => ?_
+  rw [h]
+  exact Nat.add_le_add_right (Nat.add_le_add_left (powerSize_le c (f i j)) _) _
 
 lemma small (c : Cube) (m : Monomial I) (p : I × ℕ) (hp : p ∈ (normalize c m).powers) :
     p.2 ≤ 1 := by

@@ -9,6 +9,48 @@ recursive compressor `ccompress`, the twin of `ProductPanel.compress`. -/
 namespace ThresholdCounting
 open Counted Finset
 
+/-- A charged run retaining the number of rows as data. The index `n` is
+only the specification; downstream loops inspect `size`, not `n`. -/
+structure SizedRun (n : ℕ) (α : Type) extends Counted α where
+  size : ℕ
+  size_eq : size = n
+
+namespace SizedRun
+variable {n : ℕ} {α β γ : Type}
+
+def indices (r : SizedRun n α) : List (Fin n) :=
+  Eq.mp (congrArg (fun m => List (Fin m)) r.size_eq) (List.finRange r.size)
+
+lemma indices_eq (r : SizedRun n α) : r.indices = List.finRange n := by
+  obtain ⟨v, m, rfl⟩ := r
+  rfl
+
+/-- Use the recorded row count for a scan of a single word column. -/
+def scan (r : SizedRun n (Fin n → α))
+    (k : ∀ m, (Fin m → α) → Counted γ) : Counted γ := do
+  let p ← r.toCounted
+  k r.size (fun j => p (Fin.cast r.size_eq j))
+
+lemma scan_eq (r : SizedRun n (Fin n → α)) (k : ∀ m, (Fin m → α) → Counted γ) :
+    r.scan k = (r.toCounted >>= k n) := by
+  obtain ⟨v, m, rfl⟩ := r
+  rfl
+
+/-- Run a consumer at the returned size, reindexing both answer columns
+by the same erased equality. -/
+def readout (r : SizedRun n ((Fin n → α) × (Fin n → β)))
+    (k : ∀ m, ((Fin m → α) × (Fin m → β)) → Counted γ) : Counted γ := do
+  let p ← r.toCounted
+  k r.size (fun j => p.1 (Fin.cast r.size_eq j), fun j => p.2 (Fin.cast r.size_eq j))
+
+lemma readout_eq (r : SizedRun n ((Fin n → α) × (Fin n → β)))
+    (k : ∀ m, ((Fin m → α) × (Fin m → β)) → Counted γ) :
+    r.readout k = (r.toCounted >>= k n) := by
+  obtain ⟨v, m, rfl⟩ := r
+  rfl
+
+end SizedRun
+
 namespace Roster
 variable {P Q : Type}
 
@@ -42,7 +84,7 @@ arithmetic operations. -/
 def cdrawScore (a : Roster P) (K : P → P → ℚ) (w : P → Counted ℚ) (c : P → ℕ) (j : ℕ) (q : P) :
     Counted ℚ := do
   let s ← csum (fun p => do
-    tick (3 * a.items.length)
+    tick (3 * a.items.length + j)
     let wp ← w p
     let t ← cmul j wp
     let u ← csub (c p) t
@@ -56,7 +98,7 @@ lemma cdrawScore_val (a : Roster P) (K : P → P → ℚ) (w : P → Counted ℚ
   simp [cdrawScore, drawScore, Roster.total, csum_val, Roster.items]
 
 abbrev termS (M Ws Ks : ℕ) : ℕ := (M + (M + Ws) + 1) + Ks
-abbrev termB (L M cw Ws Ks : ℕ) : ℕ := 3 * L + cw + 3 * (4 * termS M Ws Ks + 5)^2
+abbrev termB (L M cw Ws Ks : ℕ) : ℕ := 3 * L + M + cw + 3 * (4 * termS M Ws Ks + 5)^2
 abbrev scoreS (L M Ws Ks : ℕ) : ℕ := (1 + (termS M Ws Ks + 1) * L) + Ks + 1
 abbrev scoreB (L M cw Ws Ks : ℕ) : ℕ :=
   sumB L (termB L M cw Ws Ks) (termS M Ws Ks) + 2 * (4 * scoreS L M Ws Ks + 5)^2 + 2 * L
@@ -74,7 +116,7 @@ lemma cdrawScore_fits (hL : a.items.length ≤ L) (hw : ∀ p, Fits (w p).val Ws
     (hK : ∀ p q, Fits (K p q) Ks) (hc : ∀ p, c p ≤ M) (hj : j ≤ M) (q : P) :
     Fits (cdrawScore a K w c j q).val (scoreS L M Ws Ks) := by
   have s := csum_fits' (fun p => do
-    tick (3 * a.items.length)
+    tick (3 * a.items.length + j)
     let wp ← w p
     let t ← cmul j wp
     let u ← csub (c p) t
@@ -87,13 +129,13 @@ lemma cdrawScore_cost (hL : a.items.length ≤ L) (hcw : ∀ p, (w p).cost ≤ c
     (q : P) : (cdrawScore a K w c j q).cost ≤ scoreB L M cw Ws Ks := by
   have tf := fun p => cdrawScore_term_fits hw hK hc hj p q
   have s := csum_fits' (fun p => do
-    tick (3 * a.items.length)
+    tick (3 * a.items.length + j)
     let wp ← w p
     let t ← cmul j wp
     let u ← csub (c p) t
     cmul u (K p q)) a.items hL (s := termS M Ws Ks) (fun p _ => by simpa using tf p)
   have cs := csum_cost' (fun p => do
-    tick (3 * a.items.length)
+    tick (3 * a.items.length + j)
     let wp ← w p
     let t ← cmul j wp
     let u ← csub (c p) t
@@ -127,8 +169,10 @@ def crationalDraws (a : Roster P) (K : P → P → ℚ) (w : P → Counted ℚ) 
   | j+1 => do
     let prev ← crationalDraws a K w j
     let q ← cfirstMinimum (cdrawScore a K w prev.1 (j+1)) a.head a.tail
-    tick (a.items.length + opCost (prev.1 q) 1)
-    pure (fun p => prev.1 p + if p = q then 1 else 0, Fin.cons q prev.2)
+    let old := prev.1 q
+    tick (j + 3 + opCost old 1 + opCost j 1)
+    let updated := old + 1
+    pure (Function.update prev.1 q updated, Fin.cons q prev.2)
 
 lemma crationalDraws_val (a : Roster P) (K : P → P → ℚ) (w : P → Counted ℚ) (m : ℕ) :
     (crationalDraws a K w m).val = rationalDraws a K (fun p => (w p).val) m := by
@@ -137,6 +181,13 @@ lemma crationalDraws_val (a : Roster P) (K : P → P → ℚ) (w : P → Counted
   | succ j ih =>
     simp only [crationalDraws, rationalDraws, bind_val, pure_val, ih, cfirstMinimum_val,
       cdrawScore_val]
+    have update (c : P → ℕ) (q : P) : Function.update c q (c q + 1) =
+        fun p => c p + if p = q then 1 else 0 := by
+      funext p
+      by_cases eq : p = q
+      · subst p; simp
+      · simp [eq]
+    rw [update]
 
 lemma rationalDraws_count_le (a : Roster P) (K : P → P → ℚ) (w : P → ℚ) (m : ℕ) (p : P) :
     (rationalDraws a K w m).1 p ≤ m := by
@@ -147,7 +198,7 @@ lemma rationalDraws_count_le (a : Roster P) (K : P → P → ℚ) (w : P → ℚ
     split <;> omega
 
 abbrev drawB (L M cw Ws Ks : ℕ) : ℕ :=
-  L * (2 * scoreB L M cw Ws Ks + (4 * scoreS L M Ws Ks + 5)^2) + L + (4 * M + 5)^2
+  L * (2 * scoreB L M cw Ws Ks + (4 * scoreS L M Ws Ks + 5)^2 + 1) + (M + 3 + (4 * M + 5)^2 + (4 * M + 5)^2)
 
 lemma crationalDraws_cost {a : Roster P} {K : P → P → ℚ} {w : P → Counted ℚ}
     {L M cw Ws Ks : ℕ} (hL : a.items.length ≤ L) (hcw : ∀ p, (w p).cost ≤ cw)
@@ -162,12 +213,13 @@ lemma crationalDraws_cost {a : Roster P} {K : P → P → ℚ} {w : P → Counte
     have h2 := cfirstMinimum_cost (cdrawScore a K w (crationalDraws a K w j).val.1 (j+1))
       a.head a.tail (fun q => cdrawScore_cost hL hcw hw hK hc hj q)
       (fun q => cdrawScore_fits hL hw hK hc hj q)
-    have h3 : a.tail.length * (2 * scoreB L M cw Ws Ks + (4 * scoreS L M Ws Ks + 5)^2) ≤
-        L * (2 * scoreB L M cw Ws Ks + (4 * scoreS L M Ws Ks + 5)^2) :=
+    have h3 : a.tail.length * (2 * scoreB L M cw Ws Ks + (4 * scoreS L M Ws Ks + 5)^2 + 1) ≤
+        L * (2 * scoreB L M cw Ws Ks + (4 * scoreS L M Ws Ks + 5)^2 + 1) :=
       Nat.mul_le_mul_right _ (a.tail_length_le.trans hL)
     have h4 := fun q => opCost_le' (Fits.natLe (hc q)) Fits.one (G := M) le_rfl (Nat.zero_le _)
     have h5 := h4 (cfirstMinimum (cdrawScore a K w (crationalDraws a K w j).val.1 (j+1))
       a.head a.tail).val
+    have h6 := opCost_le' (Fits.natLe (show j ≤ M by omega)) Fits.one (G := M) le_rfl (Nat.zero_le _)
     simp only [crationalDraws, bind_cost, tick_cost, pure_cost, drawB] at h1 ⊢
     rw [Nat.succ_mul]
     omega
@@ -183,7 +235,9 @@ def cmeasure (us : Roster U) (tests : U → CTest A) (S : Finset I) (cest : CTes
   let s ← csum (fun u => do
     let c ← cchild (tests u) S x y
     cest c) us.items
-  cdiv s us.items.length
+  let h := us.items.length
+  tick (lengthScan h)
+  cdiv s h
 
 omit [Fintype I] in
 lemma cmeasure_val' (us : Roster U) (tests : U → Test A) (S : Finset I)
@@ -201,7 +255,7 @@ lemma cmeasure_val (us : Roster U) (tests : U → CTest A) (S : Finset I)
 
 abbrev measS (h Ks : ℕ) : ℕ := (Ks + 1) * h + h
 abbrev measB (n len h Ks Ec : ℕ) : ℕ :=
-  sumB h (childB n len + Ec) Ks + (4 * measS h Ks + 5)^2
+  sumB h (childB n len + Ec) Ks + (lengthScan h + (4 * measS h Ks + 5)^2)
 
 section
 variable {us : Roster U} {tests : U → CTest A} {cest : CTest A → Counted ℚ}
@@ -235,20 +289,58 @@ lemma cmeasure_cost (S : Finset I) (hh : us.items.length ≤ h) (ht : ∀ u, Bdd
     (fun u _ => by simpa using (hE _ (cchild_bdd S x y (ht u))).2)
   have d := opCost_le' s (Fits.natLe hh) (G := measS h Ks) (Nat.le_add_right _ _)
     (Nat.le_add_left _ _)
-  simp only [cmeasure, bind_cost, cdiv_cost]
-  exact Nat.add_le_add c d
+  simp only [cmeasure, bind_cost, tick_cost, cdiv_cost]
+  have scan : lengthScan us.items.length ≤ lengthScan h := by unfold lengthScan; gcongr
+  exact Nat.add_le_add c (Nat.add_le_add scan d)
 
 end
 
-/-- Instrumented `weight`: one lookup in the letter table and one division. -/
+/-- Each of the two possible pins (the fixed prefix and the signed key)
+can scan the mask and its word before reaching the letter table. -/
+abbrev weightReads (n alpha : ℕ) := 4 * n + 4 + alpha
+
+/-- Instrumented `weight`: a possibly pinned marginal and a division. -/
 def cweight (w : ∀ i, A i → ℚ) (letters : ∀ i, Roster (A i)) (i : I) (m : ℕ)
     (p : Fin m × A i) : Counted ℚ := do
-  tick (letters i).items.length
+  tick (weightReads (Fintype.card I) (letters i).items.length)
   cdiv (w i p.2) m
 
-omit [Fintype I] [DecidableEq I] in
+omit [DecidableEq I] in
 lemma cweight_val (w : ∀ i, A i → ℚ) (letters : ∀ i, Roster (A i)) (i : I) (m : ℕ)
     (p : Fin m × A i) : (cweight w letters i m p).val = weight w i p := rfl
+
+/-- Materialize the selected words. The draw history and previous word
+array each have at most m updates. The new word adds one coordinate
+update, not a thunk that reruns a search. -/
+def selectedWords (hm : 0 < m) (D : Fin m → Word A) (i : I) (J : Fin m → Fin m × A i) :
+    Counted (Fin m → Word A) :=
+  ccache (Roster.indices hm) fun j => do
+    tick (2 * m + 2)
+    let p := J j
+    let word := D p.1
+    pure (Function.update word i p.2)
+
+omit [Fintype I] in
+lemma selectedWords_val (hm : 0 < m) (D : Fin m → Word A) (i : I) (J : Fin m → Fin m × A i) :
+    (selectedWords hm D i J).val = fun j => extend D i (J j) := by
+  simp only [selectedWords, ccache_val, bind_val, pure_val, extend]
+
+private lemma fill_fixed {P Q : Type} [DecidableEq P] (v : P → Counted Q) (c : ℕ)
+    (h : ∀ p, (v p).cost = c) (p : P) (l : List P) :
+    (cfill v p l).cost = (l.length + 1) * (c+1) := by
+  induction l generalizing p with
+  | nil => simp [cfill, h]
+  | cons q l ih =>
+    simp only [cfill, bind_cost, tick_cost, pure_cost, h, ih, List.length_cons]
+    rw [Nat.succ_mul (l.length + 1)]
+    omega
+
+omit [Fintype I] in
+lemma selectedWords_cost (hm : 0 < m) (D : Fin m → Word A) (i : I) (J : Fin m → Fin m × A i) :
+    (selectedWords hm D i J).cost = m * (2 * m + 2 + 1) := by
+  unfold selectedWords ccache
+  rw [fill_fixed _ (2*m+2) (fun _ => by simp only [bind_cost, tick_cost, pure_cost, Nat.add_zero])]
+  exact congrArg (· * (2*m+2+1)) (Roster.indices_length hm)
 
 variable [∀ i, DecidableEq (A i)]
 
@@ -257,14 +349,13 @@ def cstep (w : ∀ i, A i → ℚ) (letters : ∀ i, Roster (A i)) (us : Roster 
     (tests : U → CTest A) (cest : CTest A → Counted ℚ) (S : Finset I) (i : I) (hm : 0 < m)
     (D : Fin m → Word A) : Counted (Fin m → Word A) := do
   let a := (Roster.indices hm).pairs (letters i)
-  tick (a.items.length + 1)
+  tick (2 * lengthScan m + 2 * a.items.length + 1)
   let x := extend D i
   let K ← ccache a fun p => ccache a fun q => do
-    tick (2 * (Fintype.card I + 1))
+    tick (2 * (m + Fintype.card I + 1))
     cmeasure us tests (insert i S) cest (x p) (x q)
   let J ← crationalDraws a K (cweight w letters i m) m
-  tick (m * (Fintype.card I + 2))
-  pure (fun j => x (J.2 j))
+  selectedWords hm D i J.2
 
 lemma cstep_val (w : ∀ i, A i → ℚ) (letters : ∀ i, Roster (A i)) (us : Roster U)
     (tests : U → CTest A) (cest : CTest A → Counted ℚ) (est : Test A → ℚ × ℕ)
@@ -272,15 +363,15 @@ lemma cstep_val (w : ∀ i, A i → ℚ) (letters : ∀ i, Roster (A i)) (us : R
     (D : Fin m → Word A) :
     (cstep w letters us tests cest S i hm D).val =
       (step w letters us (fun u => erase (tests u)) est S i hm D).1 := by
-  simp only [cstep, step, bind_val, pure_val, ccache_val, crationalDraws_val, Roster.cache_eq,
+  simp only [cstep, step, bind_val, selectedWords_val, ccache_val, crationalDraws_val, Roster.cache_eq,
     measure_eq, cmeasure_val _ _ _ _ est hest, cweight_val]
 
-abbrev cellB (n len h Ks Ec : ℕ) : ℕ := 2 * (n + 1) + measB n len h Ks Ec
+abbrev cellB (m n len h Ks Ec : ℕ) : ℕ := 2 * (m + n + 1) + measB n len h Ks Ec
 
 abbrev stepB (n alpha h len m W Ks Ec : ℕ) : ℕ :=
-  (m * alpha + 1) + (m * alpha) * ((m * alpha) * (cellB n len h Ks Ec + 1) + 1) +
-    m * drawB (m * alpha) m (alpha + (4 * (W + m) + 5)^2) (W + m) (measS h Ks) +
-    m * (n + 2)
+  (2 * lengthScan m + 2 * (m * alpha) + 1) + (m * alpha) * ((m * alpha) * (cellB m n len h Ks Ec + 1) + 1) +
+    m * drawB (m * alpha) m (weightReads n alpha + (4 * (W + m) + 5)^2) (W + m) (measS h Ks) +
+    m * (2*m + 2 + 1)
 
 section
 variable {w : ∀ i, A i → ℚ} {letters : ∀ i, Roster (A i)} {us : Roster U}
@@ -293,37 +384,37 @@ lemma cstep_cost (ha : ∀ i, (letters i).items.length ≤ alpha) (hW : ∀ i a,
     (S : Finset I) (i : I) (hm : 0 < m) (D : Fin m → Word A) :
     (cstep w letters us tests cest S i hm D).cost ≤
       stepB (Fintype.card I) alpha h len m W Ks Ec := by
-  simp only [cstep, bind_cost, tick_cost, pure_cost, stepB]
+  simp only [cstep, bind_cost, tick_cost, selectedWords_cost, stepB]
   set a := (Roster.indices hm).pairs (letters i) with ha'
   have hL : a.items.length ≤ m * alpha := by
     rw [ha', Roster.pairs_length, Roster.indices_length]
     exact Nat.mul_le_mul_left _ (ha i)
   have c1 : ∀ p q, (do
-      tick (2 * (Fintype.card I + 1))
+      tick (2 * (m + Fintype.card I + 1))
       cmeasure us tests (insert i S) cest (extend D i p) (extend D i q) : Counted ℚ).cost ≤
-      cellB (Fintype.card I) len h Ks Ec := fun p q => by
+      cellB m (Fintype.card I) len h Ks Ec := fun p q => by
     have := cmeasure_cost (insert i S) hh ht hE (extend D i p) (extend D i q)
     simp only [bind_cost, tick_cost, cellB]; omega
   have c2 := fun p => ccache_cost a (fun q => (do
-      tick (2 * (Fintype.card I + 1))
+      tick (2 * (m + Fintype.card I + 1))
       cmeasure us tests (insert i S) cest (extend D i p) (extend D i q) : Counted ℚ)) (c1 p)
   have c2' : ∀ p, (ccache a (fun q => (do
-      tick (2 * (Fintype.card I + 1))
+      tick (2 * (m + Fintype.card I + 1))
       cmeasure us tests (insert i S) cest (extend D i p) (extend D i q) : Counted ℚ))).cost ≤
-      (m * alpha) * (cellB (Fintype.card I) len h Ks Ec + 1) := fun p =>
+      (m * alpha) * (cellB m (Fintype.card I) len h Ks Ec + 1) := fun p =>
     (c2 p).trans (Nat.mul_le_mul_right _ hL)
   have c3 := (ccache_cost a _ c2').trans (Nat.mul_le_mul_right _ hL)
   have kf : ∀ p q, Fits ((ccache a fun p => ccache a fun q => (do
-      tick (2 * (Fintype.card I + 1))
+      tick (2 * (m + Fintype.card I + 1))
       cmeasure us tests (insert i S) cest (extend D i p) (extend D i q) : Counted ℚ)).val p q)
       (measS h Ks) := fun p q => by
     simp only [ccache_val]
     exact cmeasure_fits (insert i S) hh ht hE _ _
-  have wc : ∀ p, (cweight w letters i m p).cost ≤ alpha + (4 * (W + m) + 5)^2 := fun p => by
+  have wc : ∀ p, (cweight w letters i m p).cost ≤ weightReads (Fintype.card I) alpha + (4 * (W + m) + 5)^2 := fun p => by
     have := opCost_le' (hW i p.2) (Fits.natSelf m) (G := W + m) (Nat.le_add_right _ _)
       (Nat.le_add_left _ _)
     have := ha i
-    simp only [cweight, bind_cost, tick_cost, cdiv_cost]; omega
+    simp only [cweight, bind_cost, tick_cost, cdiv_cost, weightReads]; omega
   have wf : ∀ p, Fits (cweight w letters i m p).val (W + m) := fun p =>
     (hW i p.2).div (Fits.natSelf m)
   have c4 := crationalDraws_cost hL wc wf kf m (le_refl m)
@@ -393,21 +484,30 @@ def paramCost (n h : ℕ) (ρ : ℚ) : ℕ :=
     opCost ρ (max 1 (n : ℚ)) + opCost (ρ / max 1 (n : ℚ)) (ρ / max 1 (n : ℚ)) +
     opCost 16 h + opCost ((ρ / max 1 (n : ℚ))^2) (16 * h)
 
+def compressionSetup (n h : ℕ) (ρ : ℚ) : ℕ :=
+  lengthScan n + lengthScan h + paramCost n h ρ
+
 /-- Instrumented `compress`. -/
 def ccompress (w : ∀ i, A i → ℚ) (letters : ∀ i, Roster (A i)) (order : Order I)
     (d : ℕ) (ρ : ℚ) (hp : 0 < ρ) {U : Type} (us : Roster U) (tests : U → CTest A) :
-    Counted (Fin (count order.items.length us.items.length ρ) → Word A) :=
-  match d with
-  | 0 => do
-    tick (count order.items.length us.items.length ρ * (order.items.length + 1) + 1)
-    pure (fun _ i => (letters i).head)
-  | d+1 => do
-    tick (paramCost order.items.length us.items.length ρ)
-    let cest := fun l : CTest A => do
-      let sub ← ccompress w letters order d (budget order.items.length us.items.length ρ)
-        (budget_pos (roster_pos us) hp) single (fun _ => l)
-      crealMean l sub
-    cloop w letters us tests cest (count_pos (roster_pos us) hp) order.items
+    SizedRun (count order.items.length us.items.length ρ)
+      (Fin (count order.items.length us.items.length ρ) → Word A) :=
+  let n := order.items.length
+  let h := us.items.length
+  let m := count n h ρ
+  let run : Counted (Fin m → Word A) := match d with
+    | 0 => do
+      tick (compressionSetup n h ρ)
+      tick (m * (n + 1) + 1)
+      pure (fun _ i => (letters i).head)
+    | d+1 => do
+      tick (compressionSetup n h ρ)
+      let child := budget n h ρ
+      let cest := fun l : CTest A =>
+        (ccompress w letters order d child
+          (budget_pos (roster_pos us) hp) single (fun _ => l)).scan fun _ => crealMean l
+      cloop (m := m) w letters us tests cest (count_pos (roster_pos us) hp) order.items
+  ⟨run, m, rfl⟩
 
 /-- The instrumented compressor returns exactly the list of `compress`. -/
 theorem ccompress_val (w : ∀ i, A i → ℚ) (letters : ∀ i, Roster (A i)) (order : Order I)
@@ -420,7 +520,7 @@ theorem ccompress_val (w : ∀ i, A i → ℚ) (letters : ∀ i, Roster (A i)) (
     rw [ccompress, compress]
     simp only [bind_val]
     exact cloop_val w letters us tests _ _ (fun l => by
-      simp only [bind_val, crealMean_val, ih]) _ _
+      simp only [SizedRun.scan_eq, bind_val, crealMean_val, ih]) _ _
 
 end ProductPanel
 end ThresholdCounting

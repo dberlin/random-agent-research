@@ -28,8 +28,7 @@ def cphase (δ : ℚ) : Counted ℕ := do
   let a ← cdiv 1 δ
   let c ← cceil a
   let l ← clog2 c c
-  tick 1
-  pure (l + 1)
+  naddc l 1
 
 lemma cphase_val (δ : ℚ) : (cphase δ).val = phasePrecision δ := by
   simp [cphase, cceil_val, clog2_val _ _ le_rfl, phasePrecision]
@@ -48,7 +47,7 @@ lemma phasePrecision_bits {δ : ℚ} {G : ℕ} (hd : Fits δ G) (hp : 0 < δ) :
   rw [Nat.log_pow (by norm_num)] at h
   unfold phasePrecision; omega
 
-abbrev phaseB (G : ℕ) : ℕ := opB G + (8 * G + 13) ^ 2 + (G + 2) * (2 * opB (G + 1)) + 1
+abbrev phaseB (G : ℕ) : ℕ := opB G + (8 * G + 13) ^ 2 + (G + 2) * (3 * opB (G + 1)) + opB (G + 1)
 
 lemma cphase_cost {δ : ℚ} {G : ℕ} (hd : Fits δ G) (hp : 0 < δ) : (cphase δ).cost ≤ phaseB G := by
   have c1 := opCost_fits (Fits.one.mono (Nat.zero_le G)) hd
@@ -58,9 +57,12 @@ lemma cphase_cost {δ : ℚ} {G : ℕ} (hd : Fits δ G) (hp : 0 < δ) : (cphase 
   have c3 := clog2_cost ⌈1 / δ⌉₊ ⌈1 / δ⌉₊ hc
   have hl := Nat.log_mono_right (b := 2) hc
   rw [Nat.log_pow (by norm_num)] at hl
-  have c3' : (Nat.log 2 ⌈1 / δ⌉₊ + 1) * (2 * opB (G + 1)) ≤ (G + 2) * (2 * opB (G + 1)) :=
+  have c3' : (Nat.log 2 ⌈1 / δ⌉₊ + 1) * (3 * opB (G + 1)) ≤ (G + 2) * (3 * opB (G + 1)) :=
     Nat.mul_le_mul_right _ (by omega)
-  simp only [cphase, bind_cost, cdiv_cost, cceil_val, tick_cost, pure_cost, cdiv_val, phaseB]
+  have c4 := opCost_nat (hl.trans (Nat.lt_two_pow_self (n := G + 1)).le)
+    (Nat.one_le_two_pow (n := G + 1))
+  simp only [cphase, bind_cost, cdiv_cost, cceil_val, naddc_cost, cdiv_val, phaseB]
+  rw [clog2_val _ _ le_rfl]
   omega
 
 def cdround (k : ℕ) (q : ℚ) : Counted ℚ := do
@@ -149,6 +151,7 @@ variable {p : I → ℚ}
 /-- Instrumented `empEst`. -/
 def cempEst (reval : R0 → J → Bits I → Counted ℚ) (γ : ℚ) {m : ℕ} (D : Fin m → Word (Sup p))
     (t : MT R0 I M) : Counted ℚ := do
+  tick (SizedRun.storeReads m)
   let g ← cdiv γ 4
   let k ← cphase g
   let s ← csum (fun j => do
@@ -167,7 +170,7 @@ lemma cempEst_val {F0 : R0 → Test I J M} {reval : R0 → J → Bits I → Coun
     cangle_val io jo mo hr h, cdround_val, empEst]
 
 abbrev empB (n nj nm len e c0 e0 rb m k : ℕ) : ℕ :=
-  opB (rb + 2) + phaseB (rb + 2) +
+  SizedRun.storeReads m + opB (rb + 2) + phaseB (rb + 2) +
     sumB m (tangB n nj nm len e c0 e0 + turnB k (tangS nj nm len e e0))
       (turnS k (tangS nj nm len e e0)) +
     opB ((turnS k (tangS nj nm len e e0) + 1) * m + m) +
@@ -211,7 +214,7 @@ lemma cempEst_spec {reval : R0 → J → Bits I → Counted ℚ} {c0 e0 : ℕ}
   have rf := dround_fits qf k
   have ek : (cphase (γ / 4)).val = k := cphase_val _
   constructor
-  · simp only [cempEst, bind_cost, cdiv_cost, cdiv_val, ek, empB]
+  · simp only [cempEst, bind_cost, tick_cost, cdiv_cost, cdiv_val, ek, empB]
     simp only [f] at sc c3 c4
     omega
   · simp only [cempEst, bind_val, cdiv_val, ek, cdround_val]
@@ -224,7 +227,7 @@ def ctermConst (reval : R0 → J → Bits I → Counted ℚ) (ex : Finset M) (t 
     Counted ℚ := do
   let s ← ctabSum io jo reval t (fun _ => false)
   let r ← csum (fun a => (⟨if a ∈ ex then (t.rots a).u / 2 else 0,
-      mo.items.length + (if a ∈ ex then opCost (t.rots a).u 2 else 0)⟩ : Counted ℚ)) mo.items
+      2 * mo.items.length + (if a ∈ ex then opCost (t.rots a).u 2 else 0)⟩ : Counted ℚ)) mo.items
   let x ← cadd s r
   cfract x
 
@@ -252,10 +255,11 @@ def ctermRots (reval : R0 → J → Bits I → Counted ℚ) (ex : Finset M) (t :
     Counted (List (Finset I × ℚ)) := do
   let tc ← ctermConst io jo mo reval ex t
   let c2 ← cmul 2 tc
-  tick (mo.items.length * (mo.items.length + 1))
+  tick (mo.items.length * (2 * mo.items.length + 1))
   let rs ← cmapM (fun a => do
       let r ← credTurn (t.rots a).u
       pure ((t.rots a).mask, r)) (mo.items.filter fun a => a ∉ ex)
+  tick 1
   pure ((∅, c2) :: rs)
 
 omit [Fintype I] in
@@ -292,7 +296,7 @@ lemma ctermEst_val (O : MeanOracle R) {F0 : R0 → Test I J M}
 
 abbrev tcX (nj nm len e e0 : ℕ) : ℕ := tabS nj len e0 + (e + 2) * nm + 1
 abbrev tcB (n nj nm len e c0 e0 : ℕ) : ℕ :=
-  tabB n nj len c0 e0 + sumB nm (nm + opB (e + 1)) (e + 1) + opB (tcX nj nm len e e0) +
+  tabB n nj len c0 e0 + sumB nm (2 * nm + opB (e + 1)) (e + 1) + opB (tcX nj nm len e e0) +
     2 * (4 * (tcX nj nm len e e0 + 1) + 5) ^ 2
 
 section costs
@@ -307,13 +311,13 @@ lemma ctermConst_spec (hc : ∀ r j y, (reval r j y).cost ≤ c0)
     Fits (ctermConst io jo mo reval ex t).val (tcX jo.items.length mo.items.length len e e0) := by
   obtain ⟨sc, sf⟩ := ctabSum_spec io jo hc hf h.1 (fun _ => false)
   let rf := fun a : M => (⟨if a ∈ ex then (t.rots a).u / 2 else 0,
-      mo.items.length + (if a ∈ ex then opCost (t.rots a).u 2 else 0)⟩ : Counted ℚ)
+      2 * mo.items.length + (if a ∈ ex then opCost (t.rots a).u 2 else 0)⟩ : Counted ℚ)
   have rff : ∀ a, Fits (rf a).val (e + 1) := fun a => by
     simp only [rf]
     split
     · exact (h.2 a).div Fits.two
     · exact Fits.zero
-  have rfc : ∀ a, (rf a).cost ≤ mo.items.length + opB (e + 1) := fun a => by
+  have rfc : ∀ a, (rf a).cost ≤ 2 * mo.items.length + opB (e + 1) := fun a => by
     simp only [rf]
     split
     · have := opCost_fits ((h.2 a).mono (by omega : e ≤ e + 1)) (Fits.two.mono (by omega))
@@ -353,7 +357,7 @@ lemma credTurn_spec {u : ℚ} {e : ℕ} (hu : Fits u e) :
     exact (Fits.two.mul (fits_fract f1)).mono (by omega)
 
 abbrev rotsB (n nj nm len e c0 e0 : ℕ) : ℕ :=
-  tcB n nj nm len e c0 e0 + opB (tcX nj nm len e e0) + nm * (nm + 1) + nm * (redB e + 1)
+  tcB n nj nm len e c0 e0 + opB (tcX nj nm len e e0) + nm * (2 * nm + 1) + nm * (redB e + 1) + 1
 
 omit [Fintype I] [Fintype J] [Fintype M] in
 lemma ctermRots_cost {t : MT R0 I M} {len e : ℕ} (hc : ∀ r j y, (reval r j y).cost ≤ c0)

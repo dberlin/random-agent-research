@@ -107,23 +107,30 @@ lemma ccommonDen_cost (o : Order D') (i : ι')
   rw [Nat.succ_mul]
   omega
 
+/-- Each denominator scan and the selected coefficient can fetch both
+levels of a successive-update matrix. Include the threshold and row visit. -/
+abbrev matrixReads (m v : ℕ) := (v + 3) * (m + v + 1)
+
 /-- One instrumented cleared summand: `none` is the threshold, `some r` the `r`-th literal
 read through the Boolean substitution `cy`. -/
-def csubVal (o : Order D') (cy : (X → Bool) → D' → Counted Bool) (i : ι') :
+def csubVal [Fintype ι'] (o : Order D') (cy : (X → Bool) → D' → Counted Bool) (i : ι') :
     Option D' → (X → Bool) → Counted ℤ
   | none, _ => do
+      tick (matrixReads (Fintype.card ι') o.items.length)
       let cd ← ccommonDen o W θ i
       let q ← ndivc cd (θ i).den
+      tick (opCost ((θ i).num : ℚ) 0)
       imulc (-(θ i).num) (q : ℤ)
   | some r, x => do
       let bit ← cy x r
       tick 1
+      tick (matrixReads (Fintype.card ι') o.items.length)
       let cd ← ccommonDen o W θ i
       let q ← ndivc cd (W i r).den
       imulc (if bit then (W i r).num else 0) (q : ℤ)
 
 omit [DecidableEq D'] in
-lemma csubVal_val (o : Order D') {y : (X → Bool) → D' → Bool}
+lemma csubVal_val [Fintype ι'] (o : Order D') {y : (X → Bool) → D' → Bool}
     (cy : (X → Bool) → D' → Counted Bool) (hy : ∀ x r, (cy x r).val = y x r)
     (i : ι') (j : Option D') (x : X → Bool) :
     (csubVal W θ o cy i j x).val = (clearFractions (row W θ) i j).value (y x) := by
@@ -136,14 +143,25 @@ lemma csubVal_val (o : Order D') {y : (X → Bool) → D' → Bool}
     rfl
 
 /-- Charge of one instrumented cleared summand. -/
-abbrev subB (n V cb : ℕ) : ℕ := (n + 4) * opB V + cb
+abbrev subB (n V cb : ℕ) : ℕ := (n + 4) * opB V + (matrixReads V n + cb)
+
+lemma subB_reads (n V cb : ℕ) : matrixReads V n ≤ subB n V cb := by
+  unfold subB
+  omega
+
+lemma subB_width (n V cb : ℕ) : V+1 ≤ subB n V cb := by
+  refine le_trans ?_ (subB_reads n V cb)
+  unfold matrixReads
+  nlinarith
 
 omit [DecidableEq D'] in
-lemma csubVal_cost (o : Order D') (cy : (X → Bool) → D' → Counted Bool) {n cb : ℕ}
-    (hn : o.items.length ≤ n) (hcy : ∀ x r, (cy x r).cost ≤ cb) (i : ι')
+lemma csubVal_cost [Fintype ι'] (o : Order D') (cy : (X → Bool) → D' → Counted Bool) {n cb : ℕ}
+    (hm : Fintype.card ι' ≤ V) (hn : o.items.length ≤ n) (hcy : ∀ x r, (cy x r).cost ≤ cb) (i : ι')
     (h : scalarBits (θ i) + ∑ r, scalarBits (W i r) ≤ V) (j : Option D') (x : X → Bool) :
     (csubVal W θ o cy i j x).cost ≤ subB n V cb := by
   obtain ⟨hd, hnum, hWd, hWn, -, hcd⟩ := row_bounds W θ i h
+  have hread : matrixReads (Fintype.card ι') o.items.length ≤ matrixReads V n :=
+    Nat.mul_le_mul (Nat.add_le_add_right hn _) (Nat.add_le_add_right (Nat.add_le_add hm hn) _)
   have c0 := ccommonDen_cost W θ o i h
   have hc0 : (ccommonDen o W θ i).cost ≤ (n + 1) * opB V :=
     c0.trans (Nat.mul_le_mul_right _ (by omega))
@@ -160,7 +178,8 @@ lemma csubVal_cost (o : Order D') (cy : (X → Bool) → D' → Counted Bool) {n
       refine opCost_fits (Fits.int ?_) (Fits.int ?_)
       · rw [Int.natAbs_neg]; exact hnum
       · rw [Int.natAbs_natCast]; exact hqv
-    simp only [csubVal, bind_cost, ndivc_cost, imulc_cost, ndivc_val]
+    have e3 : opCost ((θ i).num : ℚ) 0 ≤ opB V := opCost_fits (Fits.int hnum) Fits.zero
+    simp only [csubVal, bind_cost, tick_cost, ndivc_cost, imulc_cost, ndivc_val]
     unfold subB
     omega
   | some r =>
@@ -224,51 +243,6 @@ variable (W : ι → D → ℚ) (β : K → ι → ℚ) (τ : K → ℚ)
     (hd : ∀ i, (rowSupport E i).card ≤ d)
     (p : SparseProjections L E (realVec θ) e (fun _ => true) t u)
 
-/-- The identity substitution of the bottom layer: one charged bit read. -/
-def cidBits (x : D → Bool) (r : D) : Counted Bool := ⟨x r, 1⟩
-
-/-- **The instrumented twin of the substituted guard scores.** `cy` is the instrumented
-Boolean table of the patched second layer. -/
-def gscore (z : Term L) (a : SparseKey E z.1.val)
-    (cy : (D → Bool) → ι → Counted Bool)
-    (hcy : ∀ x i, (cy x i).val = patchBits p z a x i)
-    {n cb : ℕ} (hcb : 1 ≤ cb)
-    (hD : Fintype.card D ≤ n) (hι : Fintype.card ι ≤ n)
-    (hcyc : ∀ x i, (cy x i).cost ≤ cb) :
-    CScore (fun _ : D => Bool) (max 1 d) (column D (I := z.1.val) (K := K))
-      (dataBits W θ β τ + 1) (subB n (dataBits W θ β τ) cb) where
-  score := tables W β τ hd p z a
-  cval := fun k => match k with
-    | .inl i => csubVal W θ (panelOrder D) cidBits i.val
-    | .inr l => csubVal β τ (panelOrder ι) cy l
-  val_val := by
-    rintro (i | l) j x
-    · exact csubVal_val W θ (panelOrder D) cidBits (fun _ _ => rfl) i.val j x
-    · exact csubVal_val β τ (panelOrder ι) cy hcy l j x
-  val_cost := by
-    rintro (i | l) j x
-    · exact csubVal_cost W θ (panelOrder D) cidBits
-        ((panelOrder D).length.le.trans hD) (fun _ _ => hcb) i.val
-        (dataBits_bottom W θ β τ i.val) j x
-    · exact csubVal_cost β τ (panelOrder ι) cy
-        ((panelOrder ι).length.le.trans hι) hcyc l
-        (dataBits_top W θ β τ l) j x
-  val_abs := by
-    rintro (i | l) j x
-    · exact (clear_abs W θ i.val j x).trans
-        (scoreBound_le W θ i.val (dataBits_bottom W θ β τ i.val))
-    · exact (clear_abs β τ l j (patchBits p z a x)).trans
-        (scoreBound_le β τ l (dataBits_top W θ β τ l))
-
-/-! ### The explicit input size and the closed cost -/
-
-/-- Explicit input size of one substituted panel call: the coordinates, the two layers of
-rational data, the marginals and the accuracy. -/
-def execSize (W : ι → D → ℚ) (θ : ι → ℚ) (β : K → ι → ℚ) (τ : K → ℚ)
-    (μ : D → Bool → ℚ) (δ : ℚ) : ℕ :=
-  2 + Fintype.card D + Fintype.card ι + Fintype.card K +
-    (∑ j, ∑ v, scalarBits (μ j v)) + dataBits W θ β τ + scalarBits δ
-
 lemma two_le_scalarBits (q : ℚ) : 2 ≤ scalarBits q := by
   unfold scalarBits; omega
 
@@ -306,6 +280,65 @@ lemma card_mul_le_data (W : ι → D → ℚ) (θ : ι → ℚ) (β : K → ι �
       omega
   unfold dataBits
   omega
+
+omit [DecidableEq D] [DecidableEq ι] [DecidableEq K] in
+lemma rows_le_data (W : ι → D → ℚ) (θ : ι → ℚ) (β : K → ι → ℚ) (τ : K → ℚ) :
+    Fintype.card ι ≤ dataBits W θ β τ ∧ Fintype.card K ≤ dataBits W θ β τ := by
+  have h := card_mul_le_data W θ β τ
+  rw [Nat.mul_succ, Nat.mul_succ] at h
+  omega
+
+/-- The identity substitution of the bottom layer: charge the word lookup and visit. -/
+def cidBits (x : D → Bool) (r : D) : Counted Bool := ⟨x r, Fintype.card D + 1⟩
+
+/-- **The instrumented twin of the substituted guard scores.** `cy` is the instrumented
+Boolean table of the patched second layer. -/
+def gscore (z : Term L) (a : SparseKey E z.1.val)
+    (cy : (D → Bool) → ι → Counted Bool)
+    (hcy : ∀ x i, (cy x i).val = patchBits p z a x i)
+    {n cb : ℕ} (hcb : 1 ≤ cb)
+    (hD : Fintype.card D ≤ n) (hι : Fintype.card ι ≤ n)
+    (hcyc : ∀ x i, (cy x i).cost ≤ cb) :
+    CScore (fun _ : D => Bool) (max 1 d) (column D (I := z.1.val) (K := K))
+      (dataBits W θ β τ + 1) (subB n (dataBits W θ β τ) (n + cb)) where
+  score := tables W β τ hd p z a
+  cscope := fun k => match k with
+    | .inl _ => fun j => ⟨j.elim ∅ (fun u => {u}), matrixReads (dataBits W θ β τ) n⟩
+    | .inr _ => fun j => ⟨j.elim ∅ (rowSupport E), matrixReads (dataBits W θ β τ) n⟩
+  scope_val := by rintro (_ | _) j <;> rfl
+  scope_cost := by rintro (_ | _) j <;> exact subB_reads _ _ _
+  widthPrice := dataBits W θ β τ + 1
+  width_le := subB_width _ _ _
+  cval := fun k => match k with
+    | .inl i => csubVal W θ (panelOrder D) cidBits i.val
+    | .inr l => csubVal β τ (panelOrder ι) cy l
+  val_val := by
+    rintro (i | l) j x
+    · exact csubVal_val W θ (panelOrder D) cidBits (fun _ _ => rfl) i.val j x
+    · exact csubVal_val β τ (panelOrder ι) cy hcy l j x
+  val_cost := by
+    rintro (i | l) j x
+    · exact csubVal_cost W θ (panelOrder D) cidBits (rows_le_data W θ β τ).1
+        ((panelOrder D).length.le.trans hD) (fun _ _ => Nat.add_le_add hD hcb) i.val
+        (dataBits_bottom W θ β τ i.val) j x
+    · exact csubVal_cost β τ (panelOrder ι) cy (rows_le_data W θ β τ).2
+        ((panelOrder ι).length.le.trans hι) (fun x r => (hcyc x r).trans (Nat.le_add_left _ _)) l
+        (dataBits_top W θ β τ l) j x
+  val_abs := by
+    rintro (i | l) j x
+    · exact (clear_abs W θ i.val j x).trans
+        (scoreBound_le W θ i.val (dataBits_bottom W θ β τ i.val))
+    · exact (clear_abs β τ l j (patchBits p z a x)).trans
+        (scoreBound_le β τ l (dataBits_top W θ β τ l))
+
+/-! ### The explicit input size and the closed cost -/
+
+/-- Explicit input size of one substituted panel call: the coordinates, the two layers of
+rational data, the marginals and the accuracy. -/
+def execSize (W : ι → D → ℚ) (θ : ι → ℚ) (β : K → ι → ℚ) (τ : K → ℚ)
+    (μ : D → Bool → ℚ) (δ : ℚ) : ℕ :=
+  2 + Fintype.card D + Fintype.card ι + Fintype.card K +
+    (∑ j, ∑ v, scalarBits (μ j v)) + dataBits W θ β τ + scalarBits δ
 
 /-! ### Counting the index types of one call -/
 

@@ -124,37 +124,84 @@ lemma addrCost_le {letters : ∀ i, Roster (A i)} {alpha : ℕ}
   have := Nat.mul_le_mul_right alpha h2
   omega
 
-/-- Charged evaluation of one cleared integer summand. For the threshold: one division and one
-product. For a table: the address, reading the entry, and four operations (the entry over the
-table denominator, then over the common denominator). -/
-def cval (letters : ∀ i, Roster (A i)) (io : Order I) (f : ∀ i, J i → RationalTable A d)
-    (a : K → ℚ) (r : Σ i, Option (J i)) (x : Word A) : Counted ℤ :=
+/-- A repaired word is a successive-update dictionary. Allow one full
+lookup per scope coordinate, in addition to computing the table address. -/
+def wordAddr (letters : ∀ i, Roster (A i)) (io : Order I) (s : Finset I) : ℕ :=
+  io.items.length * io.items.length + addrCost letters io s
+
+omit [(i : I) → DecidableEq (A i)] [(i : I) → Fintype (A i)] in
+lemma wordAddr_le {letters : ∀ i, Roster (A i)} {alpha : ℕ}
+    (ha : ∀ i, (letters i).items.length ≤ alpha) (io : Order I) (s : Finset I) :
+    wordAddr letters io s ≤ Fintype.card I * Fintype.card I + (Fintype.card I * alpha + 1) := by
+  rw [wordAddr, io.length]
+  exact Nat.add_le_add_left (addrCost_le ha io s) _
+
+/-- Scan the setup list in parallel with its key order. -/
+def scaleRow {K : Type} [DecidableEq K] (i : K) : List K → List (ℕ × ℕ) → ℕ × ℕ
+  | j :: js, v :: vs => if i = j then v else scaleRow i js vs
+  | _, _ => (0,0)
+
+lemma scaleRow_map {K : Type} [DecidableEq K] (f : K → ℕ × ℕ) (i : K)
+    (l : List K) (hi : i ∈ l) : scaleRow i l (l.map f) = f i := by
+  induction l with
+  | nil => simp at hi
+  | cons j l ih =>
+    by_cases h : i = j
+    · subst j; simp [scaleRow]
+    · simp only [List.map_cons, scaleRow, ite_eq_right h]
+      exact ih (by simpa [h] using hi)
+
+def scales {K : Type} [DecidableEq K] (ko : Order K) (vs : List (ℕ × ℕ)) (i : K) :=
+  scaleRow i ko.items vs
+
+lemma scales_map {K : Type} [DecidableEq K] (ko : Order K) (f : K → ℕ × ℕ) :
+    scales ko (ko.items.map f) = f := funext fun i => scaleRow_map f i _ (ko.all i)
+
+/-- Scan the stored key and scale lists, then clear the selected entry
+with one division and one multiplication. No table product is rebuilt. -/
+def cvalFrom (den : K → ℕ) (k : ℕ) (letters : ∀ i, Roster (A i)) (io : Order I)
+    (f : ∀ i, J i → RationalTable A d) (a : K → ℚ) (r : Σ i, Option (J i)) (x : Word A) : Counted ℤ :=
   match r with
-  | ⟨i, none⟩ => ⟨-(a i).num * ((commonDen (frac f a) i / (a i).den : ℕ) : ℤ),
-      iop (commonDen (frac f a) i) (a i).den +
-        iop (a i).num ((commonDen (frac f a) i / (a i).den : ℕ) : ℤ)⟩
+  | ⟨i, none⟩ =>
+      let z := den i
+      ⟨-(a i).num * ((z / (a i).den : ℕ) : ℤ),
+        3*k + 1 + iop z (a i).den + iop (a i).num 0 + iop (a i).num ((z / (a i).den : ℕ) : ℤ)⟩
   | ⟨i, some j⟩ =>
-      ⟨(f i j).scaled (fun k => x k) * ((commonDen (frac f a) i / (f i j).den : ℕ) : ℤ),
-        addrCost letters io (f i j).scope + scalarBits ((f i j).entry fun k => x k) +
-          iop (f i j).den ((f i j).entry fun k => x k).den +
-          iop ((f i j).entry fun k => x k).num
-            (((f i j).den / ((f i j).entry fun k => x k).den : ℕ) : ℤ) +
-          iop (commonDen (frac f a) i) (f i j).den +
-          iop ((f i j).scaled fun k => x k) ((commonDen (frac f a) i / (f i j).den : ℕ) : ℤ)⟩
+      let z := den i
+      let y := (f i j).entry fun t => x t
+      ⟨y.num * ((z / y.den : ℕ) : ℤ), 3*k + 1 + wordAddr letters io (f i j).scope +
+        scalarBits y + iop z y.den + iop y.num ((z / y.den : ℕ) : ℤ)⟩
+
+abbrev cval (k : ℕ) (letters : ∀ i, Roster (A i)) (io : Order I)
+    (f : ∀ i, J i → RationalTable A d) (a : K → ℚ) :=
+  cvalFrom (commonDen (frac f a)) k letters io f a
+
+private lemma scale_chain (z : ℤ) {n t D : ℕ} (hn : 0 < n) (h : n ∣ t) (ht : t ∣ D) :
+    z * ((D / n : ℕ) : ℤ) = z * ((t / n : ℕ) : ℤ) * ((D / t : ℕ) : ℤ) := by
+  have e : D / n = t / n * (D / t) := by
+    apply Nat.eq_of_mul_eq_mul_left hn
+    rw [Nat.mul_div_cancel' (h.trans ht), ← Nat.mul_assoc, Nat.mul_div_cancel' h,
+      Nat.mul_div_cancel' ht]
+  rw [e, Nat.cast_mul, mul_assoc]
 
 omit [Fintype K] [DecidableEq K] [(i : I) → DecidableEq (A i)] [Fintype I] in
-lemma cval_val (letters : ∀ i, Roster (A i)) (io : Order I) (f : ∀ i, J i → RationalTable A d)
+lemma cval_val (k : ℕ) (letters : ∀ i, Roster (A i)) (io : Order I) (f : ∀ i, J i → RationalTable A d)
     (a : K → ℚ) (r : Σ i, Option (J i)) (x : Word A) :
-    (cval letters io f a r x).val = (clearFractions (frac f a) r.1 r.2).value x := by
-  rcases r with ⟨i, _ | j⟩ <;> rfl
+    (cval k letters io f a r x).val = (clearFractions (frac f a) r.1 r.2).value x := by
+  rcases r with ⟨i, _ | j⟩
+  · rfl
+  · let y := fun t : (f i j).scope => x t
+    have hd : ((f i j).entry y).den ∣ (f i j).den :=
+      dvd_prod_of_mem (fun v => ((f i j).entry v).den) (mem_univ y)
+    exact scale_chain _ (Rat.den_pos _) hd (commonDen_dvd (frac f a) i (some j))
 
-abbrev evB (n alpha V : ℕ) : ℕ := (n * alpha + 1) + V + 4 * opB V
+abbrev evB (k n alpha V : ℕ) : ℕ := 3*k + 1 + (n * n + (n * alpha + 1)) + V + 3 * opB V
 
 omit [DecidableEq K] [(i : I) → DecidableEq (A i)] in
-lemma cval_cost {letters : ∀ i, Roster (A i)} {alpha : ℕ}
+lemma cval_cost (k : ℕ) {letters : ∀ i, Roster (A i)} {alpha : ℕ}
     (ha : ∀ i, (letters i).items.length ≤ alpha) (io : Order I)
     (f : ∀ i, J i → RationalTable A d) (a : K → ℚ) (r : Σ i, Option (J i)) (x : Word A) :
-    (cval letters io f a r x).cost ≤ evB (Fintype.card I) alpha (tableBits f a) := by
+    (cval k letters io f a r x).cost ≤ evB k (Fintype.card I) alpha (tableBits f a) := by
   rcases r with ⟨i, _ | j⟩
   · have hc := commonDen_le f a i
     have hsb : scalarBits (a i) ≤ tableBits f a :=
@@ -163,33 +210,25 @@ lemma cval_cost {letters : ∀ i, Roster (A i)} {alpha : ℕ}
       (natAbs_cast_le ((rat_den_le (a i)).trans (two_pow_mono hsb)))
     have h2 := iop_le ((rat_num_le (a i)).trans (two_pow_mono hsb))
       (natAbs_cast_le ((Nat.div_le_self _ (a i).den).trans hc))
-    simp only [cval]
+    have h3 := iop_le ((rat_num_le _).trans (two_pow_mono hsb)) (show (0 : ℤ).natAbs ≤ 2 ^ tableBits f a from Nat.zero_le _)
+    simp only [cval, cvalFrom]
     unfold evB; omega
   · have hc := commonDen_le f a i
     have hb : 2 * (f i j).bits ≤ tableBits f a := (bits_le_tableV f a i j).trans (tableV_le f a i)
     have hb1 : (f i j).bits ≤ tableBits f a := by omega
     have he := entry_bits_le (f i j) (fun k => x k)
-    have hden : (f i j).den ≤ 2 ^ tableBits f a :=
-      ((Nat.le_mul_of_pos_right _ (Nat.succ_pos _)).trans (f i j).bits_bound).trans
-        (two_pow_mono hb)
-    have hsc : ((f i j).scaled fun k => x k).natAbs ≤ 2 ^ tableBits f a :=
-      ((((f i j).fraction.bound x).trans (Nat.le_succ _)).trans
-        ((Nat.le_mul_of_pos_left _ (f i j).den_pos).trans (f i j).bits_bound)).trans
-        (two_pow_mono hb)
-    have h0 := addrCost_le ha io (f i j).scope
-    have h1 := iop_le (natAbs_cast_le hden)
+    have h0 := wordAddr_le ha io (f i j).scope
+    have h1 := iop_le (natAbs_cast_le hc)
       (natAbs_cast_le ((rat_den_le _).trans (two_pow_mono (he.trans hb1))))
     have h2 := iop_le ((rat_num_le _).trans (two_pow_mono (he.trans hb1)))
-      (natAbs_cast_le ((Nat.div_le_self _ ((f i j).entry fun k => x k).den).trans hden))
-    have h3 := iop_le (natAbs_cast_le hc) (natAbs_cast_le hden)
-    have h4 := iop_le hsc (natAbs_cast_le ((Nat.div_le_self _ (f i j).den).trans hc))
-    simp only [cval]
+      (natAbs_cast_le ((Nat.div_le_self _ ((f i j).entry fun k => x k).den).trans hc))
+    simp only [cval, cvalFrom]
     unfold evB; omega
 
 omit [DecidableEq K] [(i : I) → DecidableEq (A i)] [Fintype I] in
-lemma cval_abs (letters : ∀ i, Roster (A i)) (io : Order I) (f : ∀ i, J i → RationalTable A d)
+lemma cval_abs (k : ℕ) (letters : ∀ i, Roster (A i)) (io : Order I) (f : ∀ i, J i → RationalTable A d)
     (a : K → ℚ) (r : Σ i, Option (J i)) (x : Word A) :
-    (cval letters io f a r x).val.natAbs ≤ 2 ^ ((∑ i, widths f a i) + 1) := by
+    (cval k letters io f a r x).val.natAbs ≤ 2 ^ ((∑ i, widths f a i) + 1) := by
   rw [cval_val]
   have h1 : ((clearFractions (frac f a) r.1 r.2).value x).natAbs ≤ scoreBound (frac f a) r.1 := by
     rw [clearFractions, Int.natAbs_mul, Int.natAbs_natCast]
@@ -205,7 +244,7 @@ lemma cval_abs (letters : ∀ i, Roster (A i)) (io : Order I) (f : ∀ i, J i �
 /-- Reading one table entry for the final comparison. -/
 def crow (letters : ∀ i, Roster (A i)) (io : Order I) (f : ∀ i, J i → RationalTable A d)
     (i : K) (x : Word A) (j : J i) : Counted ℚ :=
-  ⟨(f i j).value x, addrCost letters io (f i j).scope + scalarBits ((f i j).value x)⟩
+  ⟨(f i j).value x, wordAddr letters io (f i j).scope + scalarBits ((f i j).value x)⟩
 
 /-- One original rational comparison `a i ≤ ∑ j, f i j`, evaluated on a word. -/
 def ccompare (letters : ∀ i, Roster (A i)) (io : Order I) (js : ∀ i, Order (J i))
@@ -221,7 +260,7 @@ lemma ccompare_val (letters : ∀ i, Roster (A i)) (io : Order I) (js : ∀ i, O
   simp only [ccompare, bind_val, cle_val, csum_val, crow, comparisons, h]
 
 abbrev cmpB (n alpha V lj : ℕ) : ℕ :=
-  sumB lj (n * alpha + 1 + V) V + opB (V + (V + 1) * lj)
+  sumB lj (n * n + (n * alpha + 1) + V) V + opB (V + (V + 1) * lj)
 
 omit [DecidableEq K] [(i : I) → DecidableEq (A i)] in
 lemma ccompare_cost {letters : ∀ i, Roster (A i)} {alpha lj : ℕ}
@@ -234,8 +273,8 @@ lemma ccompare_cost {letters : ∀ i, Roster (A i)} {alpha lj : ℕ}
     have := (bits_le_tableV f a i j).trans (tableV_le f a i)
     unfold RationalTable.value; omega
   have hc : ∀ j ∈ (js i).items, (crow letters io f i x j).cost ≤
-      Fintype.card I * alpha + 1 + tableBits f a := fun j _ => by
-    have := addrCost_le ha io (f i j).scope
+      Fintype.card I * Fintype.card I + (Fintype.card I * alpha + 1) + tableBits f a := fun j _ => by
+    have := wordAddr_le ha io (f i j).scope
     have := hb j
     simp only [crow]; omega
   have hs : ∀ j ∈ (js i).items, Fits (crow letters io f i x j).val (tableBits f a) :=
