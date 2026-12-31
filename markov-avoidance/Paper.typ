@@ -1,4 +1,4 @@
-#set document(title: "Deterministic approximation of fixed-width DNF under a Markov law")
+#set document(title: "Deterministic approximation of fixed-width DNF under a Markov law", author: "Daniel Berlin")
 #set page(paper: "us-letter", margin: (x: 1.01in, y: 0.91in), numbering: "1")
 #set text(size: 11pt, font: "Libertinus Serif")
 #set par(justify: true, leading: 0.54em)
@@ -15,6 +15,7 @@
 #align(center)[#text(size: 19pt, weight: "bold", hyphenate: false)[Deterministic approximation of fixed-width DNF \
 under a Markov law]
 
+Daniel Berlin#footnote[The compression and potential estimates are formalized in Lean. Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/markov-avoidance")[github.com/dberlin/random-agent-research/tree/main/markov-avoidance].] \
 22 December 2026]
 
 *Abstract.* A forbidden event on a finite Markov path specifies sets of allowed states at a bounded number of times. For an explicit rational chain and a list of such events, we give a deterministic fully polynomial approximation scheme for the probability of their union. For the complement we obtain additive accuracy and a path in the support whenever the estimate is positive. At each state we retain actual prefixes, comparing them only by the restrictions they impose on the future. This lowers the arity of the events in the inner products used for compression. Conditioning on one event at a time gives relative accuracy for the union, even when it is exponentially unlikely. Applications include counting unsafe paths in directed acyclic graphs and finding accepted inputs of deterministic branching programs. If every genuine acceptance makes at most $d$ queries beyond the number of distinct bits read, additive estimation of genuine acceptance takes time polynomial in the explicit size, $2^d$ and the reciprocal error.
