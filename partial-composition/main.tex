@@ -39,12 +39,21 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)b(g))$, where $b$ is constant-error approximate degree with a bound on the entire Boolean cube. For total $f$ and $2^{-\deg(f)}\le\epsilon\le1/3$, we obtain $b_\epsilon(f\circ g)=\Theta(b_\epsilon(f)b(g))$ for ordinary composition. For the upper bound we approximate a coordinatewise smooth rounding of a degree-$d$ polynomial to constant error in degree $O(d)$, uniformly on the whole real cube. For the lower bound we compress the spectral construction of Pednekar and Podder to the two legal output sets. A signed extension of the low-degree moments permits this compression with constant loss. As an application, for each $\epsilon>0$ we obtain partial functions of bounded approximate degree $\Omega(n^{1-\epsilon})$ with a unique constant-width certificate on every legal input, for both outputs. Without the global bound these functions have constant exact degree on the promise. Lifted by Sherstov's pattern matrix method, they give communication problems with unambiguous nondeterministic complexity $O(\log n)$ for both outputs and bounded-error quantum communication complexity $\Omega(n^{1-\epsilon})$. Allowing width $w=\exp(O((\log\log n)^2))$, we obtain linear bounded approximate degree and linear quantum communication complexity, with unambiguous cost $O(w)$. Both output indicators extend to total functions of linear approximate degree computed by polynomial-size monotone circuits of depth $O(\log\log n)$.
-
-Without a global bound, exact degree on the promise composes multiplicatively. Constant-error degree $u$ admits no composition upper bound in terms of the two degrees alone. We prove the sharp arity-independent lower bound $u(f\circ g)=\Omega(u(f)u(g)^{1/3})$ and construct matching examples. We also prove $u(f\circ g)=\Omega(u(f)^2u(g)/n)$ for every partial outer function on $n$ bits and every partial inner function, and a lower bound for unequal blocks that lets us omit any set of inner degrees at a cost of one outer degree each. Thus $u$ composes multiplicatively up to constants when $u(f)$ is linear in $n$. For the two central layers on $2m-1$ bits the composition degree is within a factor of three of the inner degree at error $1/(6m)$.
-For unequal positive inner costs $w_i=b(g_i)$ and arbitrary partial $f$ on $n$ bits, we bound the composition degree by $O(b_w(f)\log\log(4+n))$, where $b_w$ charges each monomial the sum of its variable costs. The loss is constant for a bounded joint profile across cost scales. The doubly logarithmic loss is necessary for a common tensor product of linear rounding maps, not known to be necessary for composition. On complete Hamming layers with arbitrary labels the hardest pair of oppositely labeled layers determines the degree up to absolute factors. The same formula gives the sharp cost of robust approximation with a separate margin in each coordinate, even with square certificates for both bounds. Both composition bounds allow wildcards.
-In the reverse direction, putting $D=b(f\circ(g_i)_i)$ and $P=\sum_i w_i$, we prove $b_w(f)=O(\min\{D\log(2+D),D^{2/3}P^{1/3}\})$. The logarithmic loss is sharp for partial outer functions even with total inners. For total functions we exhibit a loss of order at least $\sqrt{\log D}$ at polynomial arity.
-For independent signs we also determine the critical weighted Fourier degree for approximation in $\ell_1$, and characterize the Gaussian transition under an infinitesimality hypothesis. Requiring mass one doubles the limiting error; requiring nonnegativity does not change it. The results listed in Section~\ref{sec:lean} are formalized in Lean.\footnote{Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/partial-composition}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/partial-composition}}.}
+Bounded approximate degree multiplies up to constant factors under
+block composition: $b(f\circ g)=\Theta(b(f)b(g))$.
+This holds even when both Boolean functions are defined only on
+promises. The approximating polynomial must take values in $[-1,1]$
+on the entire Boolean cube. If we require accuracy only on the promise
+and impose no bound elsewhere, the resulting degree $u$ satisfies
+the sharp lower bound $u(f\circ g)=\Omega(u(f)u(g)^{1/3})$.
+No upper bound depends only on $u(f)$ and $u(g)$.
+The composition theorem, the lower bound and matching examples are
+formalized in Lean.\footnote{Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/partial-composition}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/partial-composition}}.}
+The distinction can be nearly linear. For every fixed $\epsilon>0$
+we construct partial functions on $n$ bits with bounded approximate
+degree $\Omega(n^{1-\epsilon})$ but constant exact degree on the
+promise. A fixed list of constant-size certificates for the two
+outputs contains exactly one match for each legal input.
 \end{abstract}
 
 \section{The composition theorem}
