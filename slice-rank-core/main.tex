@@ -15,16 +15,20 @@ and common factor spaces for slice rank}
 \begin{document}
 \maketitle
 \begin{abstract}
-For $s$ tensors of fixed order, one box of original coordinates preserves every rank defined by a family of partitions, truncated at $q$, for all linear combinations over all field extensions. Its sides are linear in $s$ and polynomial in $q$. Every decomposition on the box with fewer than $q$ terms extends to the original tensor without changing any observed factor value. Fixed linear maps extend all singleton factors. A single ground-field space on each axis captures the essential singleton factors over all extensions. The proof separates tensors from sums of subspaces generated on overlapping sets of axes. It gives the exact restriction bounds asked for in Karam's Conjectures 11.2, 11.4 and 11.5.
-
-For extending every given decomposition in each fixed order $d\ge4$ the sharp worst side length over every field is $\Theta_d (s q^{p_{d-1}})$, where $p_n=\sum_{j=1}^n b_j$, the first four $b_j$ are $1,1,\frac{3}{2},2$ and $b_{j+2}=2b_j$ for $j\ge3$. Two lists of bipartitions force every coordinate of a zero--one example to remain; one list suffices for $s\ge2$. The proof bounds joint ranks of whole families of slices. Preserving just the feasibility of prescribed lists has the same sharp power in order four and still requires an exponent exponential in the order. These lower bounds do not concern minimum partition rank alone.
-
-For minimum ranks we save a factor $\sqrt{q}$ in every order $d\ge4$. In order four the sharp side length for preserving the ranks is $\Theta(s q^3)$, even for ordinary partition rank alone. Over finite fields the same nested boxes give a constant-factor approximation to truncated analytic rank for all combinations over all finite extensions. For extending decompositions at most $e$ terms above their family minimum the sharp order-four answer is $\Theta\left(s q^3 \sqrt{1+\min(e,q)}\right)$.
-
-The local matrix problem in this proof has different sharp answers over the ground field and at a generic point. At zero slack the worst number of column tests is $\lfloor\log_2(m+1)\rfloor$ over arbitrary fields and $\left(\frac{1}{2}+o(1)\right)\log_2 m$ generically, for a space of dimension $m$. We characterize equality in Yang's mean-rank inequality and give a characteristic-free proof of the dimension-dependent rank comparison of Tyagi.
-
-For slice rank we obtain the sharp order. Write $r=d-1$ for order $d\ge3$. The one-variable factors in all minimum decompositions of a tensor of slice rank $k$ span at most $\binom{k+r-1}{r}$ dimensions per axis. For simultaneous restriction the side bound is $s \binom{q+r-1}{r}$. Fixed linear maps decode the box to tables admitting exactly the original lists of prescribed one-variable factors of length below $q$. Examples from minimum covers of antichains show that the exponents and the linear dependence on $s$ are necessary over every field. Adapting the flag and energy method of Methawisal's preprint, we prove Karam's Conjecture 11.7 for slice rank: one completion agreeing on all tuples of distinct labels has rank at most $O(d^4 \log^2 d)$ times the largest rank on pairwise disjoint boxes. If $t\ge1$ singleton directions are forbidden and at least one remains, the loss is at most $t^t$ times a polynomial in $d$, and examples approach $t^t$. The main rank bounds, including the singleton-family comparison and its sharpness examples, are formalized in Lean.\footnote{Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/slice-rank-core}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/slice-rank-core}}.}
-
+Over every field, the essential slice rank of an order-$d$ tensor is at most
+$O(d^4\log^2 d)$ times its disjoint slice rank. This proves the slice rank case
+of Karam's Conjecture~11.7. The essential rank is the least slice rank
+obtainable by changing entries with repeated indices. The disjoint rank is
+the largest slice rank on a box with pairwise disjoint sides.
+We also prove Karam's Conjectures 11.2, 11.4 and 11.5 on coordinate restrictions.
+For $s$ tensors of fixed order, a single box preserves every rank defined by
+a family of partitions, truncated at $q$, for all linear combinations over
+all field extensions. Its side lengths are linear in $s$ and polynomial in $q$.
+For slice rank, $s\binom{q+d-2}{d-1}$ coordinates per axis suffice, and this
+order of growth is sharp for fixed $d\ge3$.
+The slice rank comparison and the simultaneous restriction bounds have
+been formalized in Lean.\footnote{Lean source:
+\href{https://github.com/dberlin/random-agent-research/tree/main/slice-rank-core}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/slice-rank-core}}.}
 \end{abstract}
 
 \section{Two problems with the same exponent}
