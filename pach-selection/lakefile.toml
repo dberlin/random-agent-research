@@ -132,6 +132,7 @@ roots = [
   "PachTransverse", "PachSwapCenter", "PachSwapDeterminant", "PachTransverseDual", "PachRayDensity",
   "PachRayStrict", "PachSwapMatrix", "PachSwapAngle", "PachRayDeterminant", "PachRayRegular",
   "PachRayLargest", "PachLargestMinimum", "PachTheoremTwelve", "OrthocenterFaces",
-  "PachConeMinimax", "PlanarExact", "FaceExplicitTheorem", "FaceLinearFinal"
+  "PachConeMinimax", "PlanarExact", "FaceExplicitTheorem", "FaceLinearFinal",
+  "PachRefineSampleFinal"
 ]
 leanOptions = { warningAsError = true }

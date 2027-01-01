@@ -40,19 +40,35 @@ The sharp asymptotic and the exact planar constant have been formalized in Lean.
 
 Put $d=k+1$, where $k\ge1$. A transversal of $X_1,\dots,X_d \subseteq \R^k$ chooses one point $x_i$ from each $X_i$. Its rainbow simplex is the \textbf{closed} convex hull $\conv\{x_1,\dots,x_d\}$, possibly degenerate. Let $c_k$ be the supremum of the $c$ such that for every $n\ge1$ and every choice of $n$-point sets $X_i$, there are $Y_i \subseteq X_i$ with $\lvert Y_i\rvert\ge c n$ and a single point $p$ in the simplex of every transversal of the $Y_i$. The sets need not be disjoint.
 
+Define $c_k^{\mathrm B}$ analogously for arbitrary Borel probability laws on $\R^k$: each retained set must be closed and have mass at least $c$ under its own law. The point must belong to the closed simplex of every retained transversal, not just almost every one. Taking uniform laws on finite sets gives $c_k^{\mathrm B}\le c_k$.
+
 Write $\kappa_k=\pi^{k/2}/\Gamma(1+k/2)$ for the volume of the Euclidean unit ball in $\R^k$. Write $\rho_k$ for the normalized solid angle at a vertex of a regular $k$-simplex.
 
-\textbf{Theorem 1.} As $k$ tends to infinity,
+\textbf{Theorem 1.} For every fixed $\varepsilon>0$, as $k$ tends to infinity,
 \[
- \lim_{k \to \infty} \sqrt{k}c_k^{1/k} = \sqrt{\frac{e}{2\pi}}.
+ \max_{u\in\{c_k,c_k^{\mathrm B}\}}
+ \left|\ln u-\frac{k}{2}\ln\frac{e}{2\pi k}\right|
+ =O_\varepsilon(k^{14/15+\varepsilon}).
 \]
-Equivalently $c_k=(e/(2 \pi k))^{k/2} \exp(o(k))$.
+In particular, taking $\varepsilon<1/15$ gives $c_k=(e/(2\pi k))^{k/2}\exp(o(k))$ and
+\[
+ \lim_{k\to\infty}\sqrt{k}\,c_k^{1/k}
+ =\lim_{k\to\infty}\sqrt{k}\,(c_k^{\mathrm B})^{1/k}
+ =\sqrt{\frac{e}{2\pi}}.
+\]
 For every $k\ge1$ we also have the explicit bounds
 \[
  \alpha_{\ast} \mathrel{:=} \frac{e^{-1/96} d!}{2 d^{d+1} \kappa_k (2d)^k}, \quad \alpha_0\mathrel{:=}\max(\alpha_{\ast}, \alpha_{+}) \le c_k \le \rho_k,
 \]
 where $\alpha_{+}$ is given explicitly in Theorem 2$'$.
-For nonempty finite sets of arbitrary sizes one can retain at least $\alpha_0 \lvert X_i\rvert$ points of each color. If every original transversal is affinely independent, the common point can be taken in the interior of every retained simplex. For arbitrary Borel probability measures $\mu_1,\dots,\mu_d$ on $\R^k$ there are closed sets $Y_i$ with $\mu_i(Y_i)\ge\alpha_0$ and a point in every closed rainbow simplex of the $Y_i$. In all these lower bounds one may also use $\exp(-O(d^{1-\nu}))/(k! \kappa_d)$ uniformly as $k$ grows, with $\nu=10^{-9}/16$.
+For nonempty finite sets of arbitrary sizes one can retain at least $\alpha_0 \lvert X_i\rvert$ points of each color. More generally, for finite indexed lists with positive weights summing to one in each color, one can retain weight at least $\alpha_0$ in each. If every original transversal is affinely independent, the common point can be taken in the interior of every retained simplex. For arbitrary Borel probability measures $\mu_1,\dots,\mu_d$ on $\R^k$ there are closed sets $Y_i$ with $\mu_i(Y_i)\ge\alpha_0$ and a point in every closed rainbow simplex of the $Y_i$.
+
+For every $\varepsilon>0$ there are $A\ge0$ and $k_0$ depending only on $\varepsilon$ such that for every $k\ge k_0$ all three conclusions hold with $\alpha_0$ replaced by the same fraction
+\[
+ \alpha_\varepsilon(k)=\frac{\exp(-A d^{14/15+\varepsilon})}{k!\,\kappa_d},
+ \qquad d=k+1.
+\]
+In particular $\alpha_\varepsilon(k)\le c_k^{\mathrm B}\le c_k$ in this range.
 
 Stirling gives $\kappa_k^{1/k} \simeq \sqrt{2 \pi e/k}$ and $(k!)^{1/k} \simeq k/e$ with ratios tending to one. Thus $\sqrt{k} \alpha_{\ast}^{1/k} \to 1/\left( 2e \sqrt{2\pi e}\right)$. Theorem 2$'$ improves this limit by a factor $2e^{3/2}$: $\sqrt{k} \alpha_{+}^{1/k} \to 1/\sqrt{2\pi}$ since $(d!/d^d)^{1/k}\to1/e$. Theorem 2$''$ further gives $c_k\ge(2 \pi k)^{-k/2} k^{-O(1)}$. Theorem 7 gives $\sqrt{k} \rho_k^{1/k}\to\sqrt{e/(2\pi)}$, and Theorem 10 gives the exact upper comparison. The sharp form of Theorem 2 below removes the remaining factor $\sqrt{e}$ in the exponential base: $\sqrt{k}(k! \kappa_d)^{-1/k}\to\sqrt{e/(2\pi)}$.
 
@@ -737,9 +753,219 @@ Use the compact normalization of Proposition 2. All transversals at the maximizi
 \]
 using $V\ge b^k/(2e k!)$. Here $-k \ln b=O\left( \sqrt{d}(\ln d)^4\right)$ by Theorem 2$'$, $\ln H=O\left( \sqrt{d}e^{4u_0}(\ln d)^3\right)$ and hence $\ln H\le d^{0.51}$ by the covering estimate, and $(k+m)h=O(d e^{-u_0})$. The binomial estimate $\ln N=O(d(1+u_0))$ gives $(d/m)\ln(C^2 N)=O(d(1+u_0)e^{-u_0})$. Thus all logarithmic losses fit within $O(d^{1-\nu})$ since $u_0=2\nu \ln d$. The common open ray persists under sufficiently close approximation by a realized normalization, and we undo the invertible map and the positive row rescalings. This proves the sharp form. \hfill $\square$
 
+\section{A smaller loss at the sharp base}
+
+\textbf{Theorem 2 (quantitative refinement).} For each $\varepsilon>0$ there exist $A\ge0$ and $k_0$ such that for every $k\ge k_0$, under just the hypotheses of Proposition 2, one can retain weight at least $\alpha_\varepsilon(k)$ in each list with a common open ray.
+
+We will sample a basis using only its squared determinant. The main issue is to choose some rows before knowing the weights in a determinant inequality. We test every vector in a subspace, so that the test survives intersection with the exact orthogonal complement of the rows already chosen.
+
+\subsection{A comparison of moments}
+
+Fix $0<e_0<1/100$ and set
+\[
+ \begin{gathered}
+ \delta_0=d^{-2/5},\qquad \delta=4\delta_0,\qquad x=\ln(1/\delta),\qquad
+ a=1/6-e_0,\qquad \lambda=\delta^a,\qquad \gamma=\lambda^2,\\
+ s=a+e_0/4,\qquad f=1/4-e_0/2,\qquad \ell=a/2+e_0/4,\\
+ h'=a+e_0,\qquad h=a/2+e_0,\qquad b=5/12,\qquad v=2b .
+ \end{gathered}
+\]
+Thus $d\lambda=O(d^{14/15+2e_0/5})$. Constants may depend on $e_0$. In quadratic forms we write vectors as columns. For each color $i$ let $Q_{ij}$ be a finite list of positive semidefinite matrices of trace at most one, with $y_{ij}y_{ij}^{\top}\le Q_{ij}$. Suppose weights $L_{ij}\ge0$ of sum at most one per color give
+\[
+ \begin{gathered}
+ B_i=\sum_j L_{ij}Q_{ij},\qquad B'_i=\sum_j L_{ij}y_{ij}y_{ij}^{\top},\\
+ \sum_i B_i\le I,\qquad
+ \xi=d-\sum_i\tr B_i\le d^{-8},\qquad \tr B'_i\ge1-10\delta^2 .
+ \end{gathered}
+\]
+Let $K_i=\conv\{\pm y_{ij}\}_j$, $D_i=K_i+\delta B_2$ for the unit ball $B_2$, $r_i=(|D_i|/\kappa_d)^{1/d}$ and $s_i=\max(r_i,\delta^f)$. Write $F=\sum_i\ln r_i$ and $S=\sum_i\ln(s_i/r_i)$. Call a color narrow if $r_i<\delta^\ell$; let $m$ be their number. Put $P=\{i:r_i<\delta^f\}$ and $p=|P|$.
+
+We claim there are probability mixtures $N_i$ of the respective lists such that for some $c_0>0$,
+\begin{equation}\label{eq:moment-comparison}
+ \ln\sqrt{[z_1\cdots z_d]\det\Bigl(\sum_i z_iN_i\Bigr)}
+ \ \ge\ F+S+
+ \begin{cases}
+ c_0 m x-O(d\lambda),& F+S\ge-d,\\
+ 0.4d,& F+S<-d .
+ \end{cases}
+\end{equation}
+The coefficient increases in positive semidefinite order in each matrix, by rank-one expansion. Thus we can use $B_i$, any $yy^\top$ for $y\in K_i$, or averages of these: each is dominated by an available mixture, by convexity of squared linear functionals.
+
+The grouped coefficient estimate above holds with individual $q_i\in(0,1]$: eliminating pair $i$ costs $\exp(-q_i)$ and uses the substitution $v_i=q_i u_i$. In any orthonormal basis $u_j$ put $D^*_{ji}=u_j^\top B_i u_j$ and $c=1-\xi$. Row and column sums are at most one with total deficit $\xi$. There is a doubly stochastic matrix $W\le D^*/c$ entrywise. Indeed, the sum of $D^*$ in any rectangle of $r$ rows and $t$ columns is at least $r+t-d-\xi$. After division by $c$ this is at least $r+t-d$ whenever that integer is positive, as required by the bipartite flow cuts. Write $W$ as an average of permutations. In an eigenbasis of $\sum_i z_iB_i$, Jensen's inequality gives determinant at least $c^d\prod_i z_i$ for $z_i>0$. Taking all $q_i=1$ and zero rank-one terms proves the second case of \eqref{eq:moment-comparison}, since $-d/2+(d/2)\ln c\ge-0.6d$ eventually.
+
+Henceforth $F+S\ge-d$. Then $F\ge-O(d)$ and $m=O(d/x)$, since $\delta\le r_i\le1+\delta$ and $-\ln s_i\ge-f\ln r_i-\delta$.
+
+\subsection{An orthogonal extension}
+
+Choose a probability second moment $H_i$ on $K_i$ maximizing $\ln\det C_i$ for $C_i=dH_i+\delta^2 I$. Differentiation toward $yy^\top$ gives $y^\top C_i^{-1}y\le\tr(C_i^{-1}H_i)\le1$ for $y\in K_i$. Thus $D_i$ lies in both $2C_i^{1/2}B_2$ and $2B_2$, so $\ln\det C_i\ge2d\ln r_i-2d\ln2$ and $\tr C_i\le(1+\delta^2)d$. Clip its eigenvalues to $[\delta^v,1]$ to form $T_i$ and put $M_i=T_i^{-1}$. Then $M_i\le I+C_i^{-1}$, so $M_i^{1/2}D_i\subseteq3B_2$. The mean of $\ln\det M_i$ is $O(d)$ by the determinant bound and $\ln^+ t\le t$.
+
+Call a subspace $L$ admissible when \emph{every} unit vector $u\in L$ satisfies
+\begin{equation}\label{eq:subspace-test}
+ d^{-1}\sum_i\ln(u^\top T_i u)\le-2(b-h)x .
+\end{equation}
+For a subspace $V$ with orthonormal basis matrix $U$ set
+$G(V)=\sum_i\ln\det(U^\top M_iU)/(2dx)$. Interlacing gives $0\le G(V)\le O(d/x)$.
+
+First mark any prescribed $n\le m$ colors. We can fix a row $y_{ij}$ in all but $O(n/x)$ of those colors with log parallelotope volume at least $-O(n)$. For $n=0$ this is immediate. Otherwise put $e_i=1-\tr B'_i$ and $R=(I-\sum B'_i)/(d-n+\sum e_i)$ with sums over the marked colors. Use $B'_i+e_iR$ there and $d-n$ copies of $R$ elsewhere. They have unit traces and sum to the identity. By Gurvits \cite{G} the coefficient is at least $d!/d^d$. Since $R\le I/(d-n)$, replacing the free copies by this upper bound gives the integral of the squared marked volume times $(d-n)!/(d-n)^{d-n}$. Thus the integral is at least $\exp(-O(n))$ by Stirling. Represent each fill $e_iR$ by auxiliary unit rows of total mass $e_i$. By Hadamard, terms using at least $\lceil Cn/x\rceil$ auxiliary rows contribute at most $2^n(\max e_i)^{\lceil Cn/x\rceil}$, negligible for large fixed $C$. The product mass is at most $\prod(1+e_i)\le\exp(O(n))$. Choose a remaining tuple with squared volume at least $\exp(-O(n))$ and drop its auxiliary rows, which cannot decrease volume.
+
+Start with $P$ marked. Let $J$ be the current marked set, $V$ the span of the fixed rows and $\Delta_0$ their volume. While some admissible $L\subseteq V^\perp$ has $\sum_{i\notin J}\tr(P_LB_i)\ge d\delta^s$, append an unmarked row $X=y_{ij}$ with $\|P_LX\|^2\ge\delta^s/2$ and mark its color. Such a row exists since $\sum_i\tr(B_i-B'_i)=O(d\delta^2)$ and the total mass is at most $d$. Put $u=P_LX/\|P_LX\|$. For every $w\in V$ and every metric index $i$,
+\[
+ (X-w)^\top M_i(X-w)\ge\frac{|u^\top X|^2}{u^\top T_i u}.
+\]
+Minimizing over $w$ gives the Schur factor for the enlarged metric Gram determinant. Half the mean log metric Gram determinant is $\ln\Delta_0+xG(V)$; it increases by at least $(b-h-s/2)x-O(1)$ by \eqref{eq:subspace-test}. Since $\Delta_0\le1$, the number $j$ of extensions is $O(d/x)$. At termination every admissible $L$, without the orthogonality constraint, has
+\[
+ \sum_{i\notin J}\tr(P_LB_i)\le p+j+d\delta^s .
+\]
+Indeed $L\cap V^\perp$ remains admissible, and each lost dimension costs at most one by $\sum_i B_i\le I$.
+
+For $q$ fixed rows let $F_\perp$ sum the log volume radii in dimension $d-q$ of the projections of the remaining $D_i$ onto $V^\perp$. Write $g=\ln\Delta_0+F_\perp-F-S$. Fibers parallel to $V$ have volume at most $\kappa_q3^q/\sqrt{\det(U^\top M_i U)}$ by the ellipsoid inclusion. Fubini and Stirling give
+\[
+ g\ge\ln\Delta_0+xG(V)-\sum_{i\ \mathrm{fixed}}\ln r_i-S
+       -\frac q2\ln(d/q)-O(q+q^2x/d).
+\]
+Indeed $\ln(\kappa_q\kappa_{d-q}/\kappa_d)\le(q/2)\ln(d/q)+O(q)$. Rescaling the remaining log radii by $d/(d-q)$ costs $O(q)$ since $F\ge-O(d)$; omitted metric terms cost at most $bq^2x/(d-q)$. Take zero entropy for $q=0$. Maximizing $q\ln(d\delta^s/q)$ gives $q\ln(d/q)\le sxq+O(d\delta^s)$. Each dropped prescribed row costs at most $x$. Consequently
+\[
+ g\ge\big((f-s/2)p+(b-h-s)j\big)x-O(p+j+d\delta^s).
+\]
+
+Let $r(J)$ be the supremum of the unmarked trace over admissible spaces. If $m\le C_0(p+j+d\delta^s)$ keep this choice. Otherwise begin again by marking all narrow colors, with no further extension. Then $r(J)\le p+2j+d\delta^s$ by adding back at most $j$ traces, and the fiber bound gives $g\ge(\ell-s/2)mx-O(m+d\delta^s)$. Since $\ell>s/2$, choose $C_0$ sufficiently large. Using $f-s/2>a$, $b-h-s>a$, $c\to1$ and $x\delta^s=o(\lambda)$, either choice gives, for some fixed $\eta>0$,
+\begin{equation}\label{eq:projection-gain}
+ g\ge(a/c)x r(J)+\eta x(m+|J|)-O(d\lambda).
+\end{equation}
+
+\subsection{Completing the determinant}
+
+Apply the simultaneous Steiner argument of Theorem 2$'''$ in $V^\perp$ to obtain a projected determinant at least $\exp F_\perp$ in absolute value. Lift the selected vectors to $D_i$ and expand the unfixed rows as sums from $K_i$ and $\delta B_2$. A term with $t$ ball rows has absolute value at most $\delta^t\Delta$, where $\Delta$ is the volume of its other rows. Since the sum of $\lambda^t$ over subsets is at most $\exp(d\lambda)$, some retained set $I_0$ of $d-t$ rows $y_i$ has
+\begin{equation}\label{eq:retained-minor}
+ \ln\Delta^2\ge2(F+S+g)+2(1-a)tx-2d\lambda .
+\end{equation}
+Set the missing $y_i$ to zero. Take $q_i=1$ for narrow, marked or missing colors, $\lambda$ otherwise, and $\gamma_i=q_i^2$. Mix $y_i y_i^\top,H_i,B_i$ with relative weights $1,q_i,q_i$. Applying the grouped estimate with perturbations $q_i(H_i+B_i)$ and using $\ln(1+2q_i)\le2q_i$ shows that the log coefficient is at least
+\[
+ \inf_{z>0}\ln\frac{\det A}{\prod_i z_i}-3(m+|J|+t+d\lambda),
+ \qquad A=\sum_i z_i\big(y_i y_i^\top+\gamma_i(H_i+B_i)\big).
+\]
+Scale the positive weights so $w_i=\min(z_i,\delta^{-h'})$ sum to $d$ over nonnarrow colors only. This is possible since $m=O(d/x)$. On narrow colors take $w_i=\min(z_i,1/\lambda)$, so $\lambda\sum_i w_i\le d\lambda+m$.
+
+Write $\alpha_j$ for the decreasing eigenvalues of $A$ and use the permutations from $W$ in that eigenbasis. Assign the last $n$ positions to colors $R$ under each permutation, with $n$ to be chosen below. Since $\alpha_j\ge\sum_iD^*_{ji}\gamma_i z_i$, Jensen bounds $\ln\alpha_j$ below by the permutation average of $\ln(c\gamma_i z_i)$ at bottom positions. At higher positions apply the same argument to $\ln(1+\lambda\alpha_j)$, leaving $\ln(\alpha_j/(1+\lambda\alpha_j))$ to bound.
+
+For each permutation take $I_1\subseteq I_0\setminus R$. For the first $|I_1|$ positions use the positive eigenvalues of $\sum_{i\in I_1} w_i y_i y_i^\top$. Their product is at least $\Delta^2\prod_{i\in I_1}w_i$ by deleting unit-bounded rows. In the remaining high positions use lower bounds $0<a_j\le\min(1,\alpha_j)$ specified below. Monotonicity of $r/(1+\lambda r)$ and the trace bound cost at most $\lambda(\sum_i w_i+d)$ in log denominators. Thus $\ln(\det A/\prod_i z_i)$ is at least $\ln\Delta^2-2d\lambda-m$ plus the mean log of
+\begin{equation}\label{eq:weight-product}
+ \prod_{i\in R}(c\gamma_i)
+ \prod_{i\in I_1}\frac{w_i(1+\lambda c\gamma_i z_i)}{z_i}
+ \prod_{i\notin R\cup I_1}\frac{1+\lambda c\gamma_i z_i}{z_i}
+ \prod_{|I_1|<j\le d-n}a_j .
+\end{equation}
+Unclipped $I_1$ factors are at least one and clipped narrow ones at least $c$. Clipped nonnarrow factors cost $O(x)$ each and number at most $d\delta^{h'}$, for a total $O(d\lambda)$. All $\ln c$ losses cost $O(d\xi)$.
+
+Put $D(z)=\sum_i\min(vx,\ln^+(\gamma/z_i))$. First suppose $D(z)\ge h'dx$. Let $\bar H=\sum_{i\ \mathrm{nonnarrow}} w_i H_i$ have decreasing eigenvalues $\nu_j$. Since $\bar H+\delta^2I$ is a convex combination of the corresponding $C_i$, log determinant concavity and the trace bound imply $\sum_j\ln^-(\nu_j+\delta^2)\le2\ell dx+O(d)$, where $\ln^- t=\max(0,-\ln t)$. Take the $n$ positions with $\alpha_j<\gamma\delta^{3/2}$ at the bottom. Each uses at least $1.5x-\ln2$ of this budget since $A\ge\gamma\bar H$. Take $I_1=\{i\in I_0\setminus R:z_i\ge\gamma\}$ and $a_j=\min(\gamma,\alpha_j)$ in the middle. Since $a_j\ge(\gamma/2)\min(1,\nu_j+\delta^2)$ there, their log product is at least
+\[
+ (d-n-|I_1|)\ln\gamma-2\ell dx+1.5nx-O(d).
+\]
+Pair one $\gamma$ with each outside factor ($i\notin R\cup I_1$) of \eqref{eq:weight-product}. Small $z_i<\gamma$ outside $R$ gain at least their capped deficit; every other outside color is missing and loses at most $3ax-\ln c$. The bottom loses at most $(v+2a)nx$ apart from the $\ln c$ terms, counting missed deficits. Beyond the missing costs the gain is at least
+\[
+ (h'-2\ell)dx+(1.5-v-2a)nx-O(d)\ge0
+\]
+eventually. The missing costs and $3t$ are absorbed by \eqref{eq:retained-minor}.
+
+Otherwise use the bottom eigenspace $L$ with $\alpha_j<\gamma^2\delta^v$. For a unit $u\in L$ clip $z_i/\gamma$ to $[\delta^v,1]$, obtaining $t_i$. Then
+\[
+ d^{-1}\sum_i t_i u^\top T_i u
+ \le u^\top A u/\gamma^2+\delta^2+2\delta^v\le4\delta^v.
+\]
+Use $T_i\le I$ at the lower clip and $T_i\le dH_i+(\delta^2+\delta^v)I$ elsewhere. As $-\sum_i\ln t_i=D(z)<h'dx$ and $h'<2h$, Jensen proves \eqref{eq:subspace-test}. Take $I_1=I_0\setminus R$ and $a_j=\gamma^2\delta^v$ in the middle. Outside factors are now missing; each paired cost is at most $(5a+v)x-\ln c$, strictly below $2(1-a)x$ with room to absorb $3$ for large $d$ because $7a+v<2$. The expected number of bottom colors outside $J$ is at most $r(J)/c$ by the marginal bound for $W$. The resulting cost $2axr(J)/c+O(d\xi)$ is covered by twice \eqref{eq:projection-gain}. In both cases the term $2\eta x(m+|J|)$ absorbs the remaining linear costs in $m+|J|$ and leaves a positive multiple of $mx$. Together with \eqref{eq:retained-minor} this proves \eqref{eq:moment-comparison}.
+
+\subsection{From the given rows to the moment lists}
+
+Use the aggregate isotropic unit rows of Proposition 2 with their original weights $p(X)$, treating repeated rows by index. We describe one color. For an index set $T$ write $V(T)$ for the volume of the symmetric convex hull of its rows and zero, enlarged by $\delta_0 B_2$. Choose $T_0$ maximizing
+\[
+ d^{12}p(T)-2\ln V(T).
+\]
+The ratio of any two such volumes is at most $(2/\delta_0)^d$. Comparing with the full list gives $p(T_0)\ge1-d^{-10}+d^{-12}$ eventually. Also $V(T_0)\le2V(T)$ whenever $p(T)\ge p(T_0)-d^{-12}$.
+
+For each $X$ in $T_0$ distribute its weight uniformly over $X+\delta_0B_2$. Partition the union by the set of balls containing a point, ignoring null cells. On each cell the density $F_A$ is constant; let $A$ be a representative. Keep cells with $F_A\ge d^{-12}/V(T_0)$. The discarded mass is at most $d^{-12}$ by volume. Write $L_A$ for each kept cell's mass and $\nu_A$ for its conditional distribution on the original indices. Thus
+\[
+ \sum_A L_A\nu_A(X)\le p(X),\qquad \sum_A L_A\ge1-d^{-10},\qquad
+ \nu_A(X)\le\frac{d^{12}V(T_0)}{\kappa_d\delta_0^d}p(X).
+\]
+Every row in its support lies within $\delta_0$ of $A$.
+
+For each center separately, abbreviate $\nu_A$ to $\nu$. There is a mask $0\le w(X)\le1$ with, for $C=d^{12}$,
+\[
+ Q_A=\sum_X\nu(X)w(X)XX^\top,\qquad
+ w(X)XX^\top\le C Q_A,\qquad \sum_X\nu(X)(1-w(X))\le d/C .
+\]
+Indeed, for $0<t<1$ maximize $\sum_X w(X)$ on the compact set given by $t\le w(X)\le1$ and $(w(X)-t)XX^\top\le C Q_A$, which contains the constant mask $t$. For each positive-mass row put $L_X=X^\top Q_A^\dagger X$, using the inverse on the range and zero on its orthogonal complement. Then $XX^\top\le L_X Q_A$ and $\sum_X\nu(X)w(X)L_X=\rank Q_A\le d$. If $w(X)<1$, we must have $w(X)L_X\ge C$: otherwise increasing just this coordinate slightly preserves its inequality and only increases the right side of all the others. This proves the mass bound. Pass to a convergent subsequence as $t$ decreases to zero.
+
+Write the mask as $w_A$ and put $y_A=\sum_X\nu_A(X)w_A(X)X$. Jensen gives $y_Ay_A^\top\le Q_A$. All supporting rows are within $2\delta_0$ of one another, so $\|y_A\|\ge(1-2\delta_0^2)(1-d/C)$ by taking the inner product with any one of them. Domination by the original laws gives $\sum_i B_i\le I$ and the total trace deficit is at most $d(d^{-10}+d/C)$. Thus all hypotheses of \eqref{eq:moment-comparison} hold. Let $T$ be the union of the kept supports in one color. Then $p(T)\ge p(T_0)-d^{-12}$. Each row in $T$ is within $2\delta_0+d/C$ of some $y_A$, so its symmetric hull enlarged by $\delta_0 B_2$ lies in $D_i$. In particular
+\[
+ V(T_0)\le2V(T)\le2\kappa_d s_i^d,\qquad
+ \nu_A(X)\le 2d^{12}(s_i/\delta_0)^d p(X).
+\]
+
+Draw centers independently with the probabilities in the mixtures $N_i$ of \eqref{eq:moment-comparison}. Within each center use the row sublaw $\nu_Aw_A$ and rescale the row to $X'=X/s_i$. Let $Z$ be the integral of the squared determinant of the resulting row matrix $D$. By the squarefree coefficient identity and $\sum_i\ln s_i=F+S$,
+\[
+ \ln\sqrt Z\ge
+ \begin{cases}
+ c_0 m x-O(d\lambda),&F+S\ge-d,\\
+ 0.4d,&F+S<-d .
+ \end{cases}
+\]
+
+\subsection{Choosing nearly centered shifts}
+
+Tilt these independent sublaws by $(\det D)^2/Z$. Put
+\[
+ L=4\ln d,\qquad t_0=L/k+8L^2\sqrt{\ln d/d},\qquad
+ \beta=1/(1+4(1+L)t_0).
+\]
+Use the cell of Theorem 2$'$ with $b=\beta$ translated by minus its centroid as in Theorem 2$'''$. Denote it by $Q$ in the row under consideration. Its volume is $V\ge\beta^k/(2e k!)$, and $z_j\le\beta/d$, $|z_j|\le\beta L/d$, $|\sum_j z_j|\le\beta/d$ with $z_i=0$.
+
+Given the rows and centers, choose shifts independently with means of norm at most $d^{-3}$, densities at most $d^{O(1)}$ relative to uniform measure on $Q$, and support satisfying, for the other rescaled rows $B$,
+\begin{equation}\label{eq:two-shift-tests}
+ |\langle X-A,s_i zB\rangle|\le\delta_0^2/d,\qquad
+ \|zB\|\le C_1(\ln d)^2\|B\|_F/d .
+\end{equation}
+For the first test together with $|zu|\le d^{-3}$ for any unit column $u$, the uniform probability is at least $d^{-15}$ for large $d$. Indeed convolve the centered two-dimensional linear image with the uniform rectangle of those half-widths. As in Theorem 2$'''$, Prékopa's theorem \cite{Pr} and Jensen give density at zero at least the reciprocal support area, even for a singular image. The two original coordinates are bounded by $O(L\delta^{-f})$ since $\|B\|_F\le\sqrt d\,\delta^{-f}$. Multiplying by the rectangle area proves the claim.
+
+For the norm test first omit the caps and condition on the sum of the $r_j$ in the cell of Theorem 2$'$. Use the exponential representation of Theorem 2$''$. With probability $1-O(d^{-50})$ the sum of the independent mean-one exponentials exceeds $k/2$ and
+\[
+ \left\|\sum_j(E_j-1)(B_j-\bar B)\right\|
+ \le C_2(\ln d)^2\|B\|_F ,
+\]
+where $\bar B$ is the row average. Indeed truncate at $100\ln d$, use the second moment bound $\|B\|_F^2$ (the common means cancel), then apply bounded differences to the norm with squared ranges summing to at most $10^4(\ln d)^2\|B\|_F^2$. The row-average term and the centroid correction cost $O(\|B\|_F/d)$ in $zB$. Restoring the caps costs a bounded conditioning factor by the cell volume bound. Thus the intersection with both scalar tests still has probability at least $d^{-16}$. Among laws supported on \eqref{eq:two-shift-tests} with density relative to uniform at most $d^{16}$, the means form a compact convex set by weak compactness. It meets the closed ball of radius $d^{-3}$: otherwise separate by a unit column $u$ and condition on that intersection, a contradiction.
+
+\subsection{Sampling and trimming}
+
+Use the replacement test of Theorem 2$'$ with the entire $Q$ before trimming, and call the draw light when the original mass retained is below $\alpha$. Fix $B$ and the own center $A$; the other shifts integrate to one. At fixed direction $\theta=(X'-zB)/\|X'-zB\|$ all light contributing indices together have original mass below $\alpha$, by the largest-cutoff argument of Theorem 2$'''$. This nesting concerns $p$, not the conditional law $\nu_A$.
+
+Write $Z_{A,B}=\sum_X\nu_A(X)w_A(X)|\det(X',B)|^2$. Applying the mask inequality to the cofactor column gives
+\[
+ w_A(X)|\det(X',B)|\le\sqrt{C Z_{A,B}} .
+\]
+For the second determinant factor, radial projection gives
+$|\det(X',B)|\,\mathrm dz=\|X'-zB\|^d\,\mathrm dS(\theta)$ with ordinary surface measure. By \eqref{eq:two-shift-tests} and $s_i\le 1+\delta$, the point $s_i(X'-zB)$ lies in the ball of center $A$ and squared radius
+\[
+ R^2=\delta_0^2(1+(2+W_0)/d),\qquad
+ W_0=C_3(\ln d)^4\delta_0^{-2}d^{-1}\sum_j s_j^{-2}
+\]
+for a sufficiently large constant $C_3$. The segment from zero to this point lies in $[0,A]+R B_2$. Cover this tube by $d^2+1$ balls of radius $R+2/d^2$ by subdividing the segment $[0,A]$, since $\|A\|\le2$. Its volume is at most $d^{O(1)}\kappa_d\delta_0^d\exp(W_0)$. The integral over directions of the $d$th power of the tube's radial function is $d$ times its volume. Rescaling by $1/s_i$ costs $s_i^{-d}$, which cancels the corresponding power in the bound on $\nu_A(X)/p(X)$.
+
+Summing the original light masses at each direction therefore bounds the integral of the squared determinant on light draws for this $A,B$ by
+\[
+ d^{O(1)}\exp(W_0)\,\frac{\alpha\kappa_d}{V}\sqrt{Z_{A,B}} .
+\]
+Averaging over centers and other rows costs at most $\sqrt Z$ in place of $\sqrt{Z_{A,B}}$ by Cauchy--Schwarz, as their mass is at most one. Divide by $Z$ to obtain the tilted light probability per color. Separating narrow colors gives
+\[
+ W_0=O((\ln d)^4)\left(d^{(2+2\ell)2/5}+m d^{(2+2f)2/5-1}\right)
+     =o(d\lambda)+o(1)m,
+\]
+since $2+2\ell+a<5/2$ and $2+2f<5/2$. In the second case of \eqref{eq:moment-comparison} use $m\le d$. Since $-k\ln\beta=O(\sqrt d(\ln d)^4)$, choosing $\alpha=\exp(-C_4d\lambda)/(k!\,\kappa_d)$ for sufficiently large $C_4$ makes each probability at most $1/(2d)$.
+
+Finally use the trimming argument of Theorem 2$'''$ with $b=\beta$ and $\tau=t_0$. Conditional on the rows, centers and own shift, every tested vector has zero own entry, so the other shifts remain independent in its product with the shift matrix. The same Hoeffding bound $2d^{-7}$ applies to each test. With positive probability no color is light, every own shift passes and at least half of each candidate mass survives. Contraction and the minimum principle give a common open ray. Transport it back from the limiting normalization as in Proposition 2. Absorb the factor two in the loss constant and take $e_0=\min(\varepsilon,1/200)$, so $2e_0/5\le\varepsilon$. This proves the quantitative refinement. \hfill $\square$
+
 \section{From cones to closed simplices}
 
-\textbf{Finite classes.} Give the points of each finite list arbitrary positive weights of sum one. If all transversals are affinely independent, apply whichever of Proposition 2 and Theorem 2$'$ gives the larger fraction to the lifts $(x,1)$. The common vector is a strictly positive linear combination of the lifts in each retained transversal. Its last coordinate is therefore positive. Divide by that coordinate to obtain $(p,1)$; the coefficients now sum to one and give strictly positive barycentric coordinates for $p$ in every retained simplex. The same proof applies to the fractions of Theorem 2$''$ and the sharp form of Theorem 2 for sufficiently large dimensions. Uniform weights $1/\lvert X_i\rvert$ give the stated size bound without any equality of class sizes.
+\textbf{Finite classes.} Give the points of each finite list arbitrary positive weights of sum one. If all transversals are affinely independent, apply whichever of Proposition 2 and Theorem 2$'$ gives the larger fraction to the lifts $(x,1)$. The common vector is a strictly positive linear combination of the lifts in each retained transversal. Its last coordinate is therefore positive. Divide by that coordinate to obtain $(p,1)$; the coefficients now sum to one and give strictly positive barycentric coordinates for $p$ in every retained simplex. The same proof applies to the fractions of Theorem 2$''$, the sharp form of Theorem 2 and its quantitative refinement for sufficiently large dimensions. Uniform weights $1/\lvert X_i\rvert$ give the stated size bound without any equality of class sizes.
 
 For arbitrary lists perturb the indexed points by amounts tending to zero so that every transversal becomes affinely independent. This is possible since each forbidden determinant is a nonzero polynomial in the indexed coordinates and there are finitely many. Pass to a subsequence with fixed retained indices. The common points lie in a fixed bounded ball containing all perturbed points, so pass further to a convergent subsequence. Closed simplex containment passes to the limit: for any convergent sequence of vertex tuples and witnesses one can pass to a subsequence of the barycentric coefficients in the compact probability simplex. This yields the required containment for each original retained tuple, but no strictness is asserted in this limit.
 
@@ -753,7 +979,7 @@ Pass to a subsequence with $p_j \to p$. By a further diagonal subsequence, for e
 \[
  \mu_i(Y_i) \ge \mu_i(\limsup_j q_j^{-1}(Y_{i,j})) \ge \limsup_j \mu_i(q_j^{-1}(Y_{i,j})) \ge \alpha_0.
 \]
-Conversely every neighborhood of any $y_i \in Y_i$ contains a rational basis ball containing $y_i$ meeting $Y_{i,j}$ for all sufficiently large $j$. Thus we can approximate each chosen $y_i$ by points of $Y_{i,j}$ along the same subsequence for all colors. Passing to the limit in closed simplex containment gives $p \in \conv\{y_1,\dots,y_d\}$ for every such tuple. The argument works unchanged with the fractions of Theorem 2$''$ and the sharp form of Theorem 2. This finishes the lower bound in Theorem 1. \hfill $\square$
+Conversely every neighborhood of any $y_i \in Y_i$ contains a rational basis ball containing $y_i$ meeting $Y_{i,j}$ for all sufficiently large $j$. Thus we can approximate each chosen $y_i$ by points of $Y_{i,j}$ along the same subsequence for all colors. Passing to the limit in closed simplex containment gives $p \in \conv\{y_1,\dots,y_d\}$ for every such tuple. The argument works unchanged with the fractions of Theorem 2$''$, the sharp form of Theorem 2 and its quantitative refinement. This finishes the lower bound in Theorem 1. \hfill $\square$
 
 
 \section{Simultaneous symmetrization}
@@ -919,11 +1145,16 @@ Weak separation now gives a nonzero $f_i$ nonnegative on every $K_j$ with $j\ne 
 
 Consequently $x \mapsto (a_i(x))_i$ is a linear isomorphism onto the coordinate-sum-zero space. Each class $i$ maps into the cone of vectors with nonnegative coordinates outside $i$. These are exactly the tangent cones generated by $e_j-e_i$ for $j\ne i$. Pull back the centered coordinate simplex under this isomorphism and restore the translation. Each selected hull therefore lies in $p+T_i$ for a single simplex. Their normalized volumes in the original ball are at least $c-\epsilon$. Lemma 6 and the same ball estimate bound their geometric mean by $U_k$. Let $\epsilon$ tend to zero. \hfill $\square$
 
-By Stirling, $\sqrt{k} U_k^{1/k}\to\sqrt{e/(2\pi)}$. Together with the sharp lower bound this proves the limit in Theorem 1. In fact $1/(k! \kappa_d)$ and $U_k$ differ by a bounded factor, so
+For fixed $\varepsilon>0$ the quantitative refinement and the transfer to laws give, eventually,
 \[
- \ln c_k=\frac{k}{2} \ln \frac{e}{2\pi k} + O(k^{1-\nu}), \quad \nu=10^{-9}/16.
+ \frac{\exp(-A d^{14/15+\varepsilon})}{k!\,\kappa_d}
+ \le c_k^{\mathrm B}\le c_k\le U_k .
 \]
-The same rate holds for the worst case over arbitrary Borel probability laws: equal-weight finite lists are a special case. The exact upper comparison with $\rho_k$ is proved in Theorem 10.
+By Stirling, $U_k k!\,\kappa_d=\sqrt d\,(\kappa_d/\kappa_k)(k/d)^{k/2}$ stays bounded above and away from zero, and
+\[
+ -\ln(k!\,\kappa_d)=\frac{k}{2}\ln\frac{e}{2\pi k}+O(\ln k).
+\]
+Taking logarithms proves the error bounds and hence the limits in Theorem 1. The exact upper comparison with $\rho_k$ is proved in Theorem 10.
 
 \textbf{A formulation for arbitrary color laws.} In fact, with $T_i$ the labeled tangent cones of a single nondegenerate auxiliary simplex as in Lemma 6,
 \[
@@ -1633,6 +1864,10 @@ The Lean sources use the namespace \nolinkurl{PachSelection}. Import \nolinkurl{
 
 \textbf{Theorem 1.} In \nolinkurl{LogHeadline}, \nolinkurl{LogLift.theorem1_bounds} gives $\max(\alpha_{\ast},\alpha_{+})\le c_k\le\rho_k$ for every $k\ge1$. The lower half, \nolinkurl{ExactFloor.lower}, also applies to weighted lists, nonempty finite sets of unequal sizes and arbitrary Borel probability laws. The finite conclusions give interior containment if every original transversal is affinely independent. Otherwise the assertion is about closed simplices. For laws the selected sets are closed. The upper half uses \nolinkurl{LogLift.finite_upper}; it does not assert that $\rho_k$ is attainable as a selection guarantee.
 
+\textbf{Quantitative refinement of Theorems 1 and 2.} Import \nolinkurl{PachRefineSampleFinal}. In the namespace \nolinkurl{PachSelection.Refine}, \nolinkurl{quantitative_rays} proves the weighted common-ray bound under the basis hypothesis. For each $\varepsilon>0$, \nolinkurl{quantitative_selection} supplies one $A\ge0$ and one eventual range for weighted lists, arbitrary nonempty finite sets and Borel laws, including the finite interior clauses and both lower bounds on the constants. The two log errors follow in \nolinkurl{quantitative_rates}, separately as \nolinkurl{selectionConstant_log_error} and \nolinkurl{measureSelectionConstant_log_error}; \nolinkurl{selectionConstant_log_asymptotic} gives the finite big-$O$ form. These results are unconditional.
+
+The proof supplies both inputs to \nolinkurl{sample_rays}: \nolinkurl{stable_centers} constructs the finite conditional laws and \nolinkurl{comparison_eventually} proves \eqref{eq:moment-comparison}. The local masks in \nolinkurl{local_mask} bound the cofactor separately at each center. The formal proof uses the symmetric truncation described below for the shifts. The two tests in \nolinkurl{shift_law}, the radial estimate in \nolinkurl{masked_fiber} and the simultaneous selection in \nolinkurl{finite_retention} are combined with the quantitative loss estimates in \nolinkurl{compared_retention}.
+
 \textbf{Proposition 2 and Theorem 2$'$.} For the original construction, \nolinkurl{projectiveCube_overlap_lt}, \nolinkurl{badCube_two_signs_lt} and \nolinkurl{exists_good_transversal} prove overlap, integration and the weighted union step. \nolinkurl{commonPoint_of_replacements} gives simultaneous affine containment from the entry bounds. For Proposition 2, \nolinkurl{frameWeight_floor} gives $d!/d^d$ from Gurvits’ mixed-discriminant inequality with the squarefree coefficient convention. \nolinkurl{integral_floorDensity}, \nolinkurl{FloorCube.cube_mass} and \nolinkurl{badCube_floorDensity_lt} give the chart normalization, Jensen estimate and strict two-sign bound. \nolinkurl{weighted_rays_star} proves Proposition 2 under that inequality: \nolinkurl{star_anchor} controls all failures together, and \nolinkurl{star_hasCommonRay} transports the retained rows to a common ray. \nolinkurl{WeightedRays.nonzero} makes nonvanishing explicit.
 
 For Theorem 2$'$, \nolinkurl{exists_balanced_frame} constructs a limiting unit frame and positive product law from unit rows with all transversals nonsingular and positive original probabilities. It proves isotropy and all square-root marginal inequalities at once. \nolinkurl{exists_balanced_frame_payment} identifies the adjugate cofactors and averages the replacement cost. \nolinkurl{shiftLightEvent_prob_sum_le_euclidean} proves the two-sign probability bound for a fixed injective row map in orthonormal coordinates, including the Jacobian and the exact ball integral. \nolinkurl{exists_balanced_frame_light} constructs the charts, proves the determinant identity and combines the estimates for every color and measurable trim with the other shifts fixed. \nolinkurl{RowCoordinates.rescale_center} proves the same-sign replacement formula. \nolinkurl{shift_l1_bound} and \nolinkurl{shift_sum_pos} prove the minimum principle. \nolinkurl{shifted_positive_ray} and \nolinkurl{commonPoint_of_shifted_cells} give simultaneous containment from the bounds on the shift, its square, the replacement rows and their products with the shift.
@@ -1659,7 +1894,7 @@ With $F\ge-d$, \nolinkurl{thin_dimension_bounds} proves $x \sum_i l_i\le48d^2$, 
 
 \nolinkurl{selectionConstant} is the supremum of the fractions guaranteed for every common finite color size. For Theorem 7, \nolinkurl{upper_sample} controls the hull of every subset of one sample. \nolinkurl{rainbow_corner_frame} and \nolinkurl{upper_cone_basis} put all selected hulls into a single translated family. The proof of \nolinkurl{tree_det_bound} expands by choices of one outgoing edge or the constant row. The choice determinants are nonnegative by the maximum principle on the segment from the identity. Evaluation at unit weights and replacement of one row give the total mass and each edge marginal $1/d$, avoiding tree enumeration. \nolinkurl{coeff_simplex_volume_scaled} and \nolinkurl{ballConeVolume_prod_le} supply the volume estimate. \nolinkurl{selectionConstant_upper} proves the stated upper bound for every $k>0$.
 
-For the sharp lower bound, \nolinkurl{exists_radial_frame} maximizes the weighted geometric mean of the squared transversal determinants using the original product law. \nolinkurl{exists_cappedRows} and \nolinkurl{CappedRows.masked_moments} supply the retained bodies and their aggregate moment deficit. \nolinkurl{enlarged_determinant_bound} completes the projected determinant, and \nolinkurl{NormalizedRows.det_lower} cancels the product of volume radii. The subsequent estimates apply to those same rescaled rows, not to a new sampling law.
+For the earlier $d^{1-\nu}$ loss, with $\nu=1/16000000000$, \nolinkurl{exists_radial_frame} maximizes the weighted geometric mean of the squared transversal determinants using the original product law. \nolinkurl{exists_cappedRows} and \nolinkurl{CappedRows.masked_moments} supply the retained bodies and their aggregate moment deficit. \nolinkurl{enlarged_determinant_bound} completes the projected determinant, and \nolinkurl{NormalizedRows.det_lower} cancels the product of volume radii. The subsequent estimates apply to those same rescaled rows, not to a new sampling law.
 
 The formal argument uses a symmetric truncation in place of the shell. Put $b=\exp(-d^{-1/8})$ and $L=4 \ln d$. In the simplex $\sum_j x_j=b$, require $0\le x_j\le b L/d$ for all $d$ coordinates, including the slack coordinate. In the other $k$ coordinates set $z_j=b/d-x_j$. Swapping any coordinate with the slack preserves volume, so the mean is zero. Each cap removes a fraction at most $(1-L/d)^k$, leaving volume at least $b^k/(2 k!)$ eventually. The slack condition gives $\sum_j z_j\ge-b/d$, the only side needed for the positive ray. \nolinkurl{exists_shift_body} proves these facts. \nolinkurl{shift_density_entropy} and \nolinkurl{centered_shift_scaled} give the conditional laws in \nolinkurl{NormalizedRows.light_law}. The radial integral and simultaneous trimming in \nolinkurl{weighted_light_retention} retain a common ray. \nolinkurl{eventually_trim_schedule} uses the product threshold $d^{-5/4}$, and \nolinkurl{cap_schedule} absorbs the losses, including $-k \ln b\le d^{7/8}$, in $O(d^{1-\nu})$.
 
