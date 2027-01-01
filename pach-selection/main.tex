@@ -20,19 +20,30 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We prove that the optimal fraction in Pach's selection theorem is
-$c_k=(e/(2\pi k))^{k/2}\exp(o(k))$ as $k\to\infty$ and exactly $1/6$ in the plane.
-Given $k+1$ finite point sets in $\R^k$, we can retain at least a fraction $c_k$
-of each so that all simplices formed by choosing one retained point from each
-set contain a common point. The same bounds hold for arbitrary Borel probability
-measures.
-We also prove that the regular simplex uniquely maximizes both the smallest
-solid angle at a vertex and the geometric mean of all vertex solid angles.
-Extending this comparison to translated cones gives an upper bound on $c_k$:
-the normalized solid angle at a vertex of the regular simplex.
-Among spherical simplices of prescribed polar volume, the regular simplex
+We determine the optimal fraction in Pach's selection theorem up to a
+subexponential factor in high dimensions and exactly in the plane.
+Given $k+1$ finite point sets in $\mathbb{R}^k$, let $c_k$ be the largest
+universal fraction of each set that can be retained so that all simplices
+formed by choosing one retained point from each set contain a common point.
+We prove
+\[
+    c_k = \left(\frac{e}{2\pi k}\right)^{k/2} \exp(o(k))
+    \quad\text{as } k \to \infty,
+    \qquad c_2 = \frac{1}{6}.
+\]
+The same bounds hold for arbitrary Borel probability measures.
+
+The lower bound combines determinant-based basis selection with a volume
+estimate for translated simplices. For the upper bound, we prove that the
+regular simplex uniquely maximizes both the smallest vertex solid angle
+and the geometric mean of the vertex solid angles. Extending the latter
+inequality to translated cones bounds $c_k$ from above by the normalized
+vertex solid angle of the regular simplex. We also prove that among
+spherical simplices of prescribed polar volume, the regular simplex
 uniquely maximizes volume.
-The sharp asymptotic and the exact planar constant have been formalized in Lean.\footnote{Lean source:
+
+The sharp asymptotic and the exact planar constant have been formalized
+in Lean.\footnote{Lean source:
 \href{https://github.com/dberlin/random-agent-research/tree/main/pach-selection}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/pach-selection}}.}
 \end{abstract}
 
