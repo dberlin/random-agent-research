@@ -158,5 +158,9 @@ roots = ["PartialComposition", "CubeDegree", "Rounding", "DiskBounds", "EllipseG
   "WorstBudget", "WorstPotential", "WorstWindow", "WorstMatrix", "WorstRaw",
   "WorstPin", "WorstFiber", "WorstLabels", "WorstLayout", "WorstLocal",
   "WorstRecord", "WorstCharges", "WorstProfile", "WorstStep", "WorstForcing",
-  "WorstProduct", "WorstProjection", "WorstDistance", "WorstThreshold", "WorstSharp"]
+  "WorstProduct", "WorstProjection", "WorstDistance", "WorstThreshold", "WorstSharp",
+  "PromiseAdaptiveLogarithm", "PromiseCodeMatching", "SmallLowerTotal",
+  "PromiseEndpointConverse", "PromisePriceCombined", "PromisePopulationSwaps",
+  "PromiseQuotientSharp", "PromiseExtractionLogSeed", "PromiseSharpLogs",
+  "PromiseSuffixBound", "PromiseSuffixPeak"]
 leanOptions = { warningAsError = true }

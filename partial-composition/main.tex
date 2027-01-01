@@ -20,6 +20,9 @@
 \newtheorem*{slotview}{Theorem (degree on the full promise)}
 \newtheorem*{slotgate}{Lemma (one complete word among broken slots)}
 \newtheorem*{signedtransfer}{Lemma (composition at high precision)}
+\newtheorem*{cubebound}{Theorem (sharp cube-root bound on the promise)}
+\newtheorem*{adaptiveprofile}{Proposition (adaptive precision for total inner functions)}
+
 \newtheorem*{linearouter}{Theorem (composition without a global bound)}
 \newtheorem*{queryonly}{Proposition (linear quantum query complexity)}
 \newtheorem*{linearlift}{Corollary (lifting Theorem 2$''$)}
@@ -38,8 +41,9 @@
 \begin{abstract}
 For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)b(g))$, where $b$ is constant-error approximate degree with a bound on the entire Boolean cube. For total $f$ and $2^{-\deg(f)}\le\epsilon\le1/3$, we obtain $b_\epsilon(f\circ g)=\Theta(b_\epsilon(f)b(g))$ for ordinary composition. For the upper bound we approximate a coordinatewise smooth rounding of a degree-$d$ polynomial to constant error in degree $O(d)$, uniformly on the whole real cube. For the lower bound we compress the spectral construction of Pednekar and Podder to the two legal output sets. A signed extension of the low-degree moments permits this compression with constant loss. As an application, for each $\epsilon>0$ we obtain partial functions of bounded approximate degree $\Omega(n^{1-\epsilon})$ with a unique constant-width certificate on every legal input, for both outputs. Without the global bound these functions have constant exact degree on the promise. Lifted by Sherstov's pattern matrix method, they give communication problems with unambiguous nondeterministic complexity $O(\log n)$ for both outputs and bounded-error quantum communication complexity $\Omega(n^{1-\epsilon})$. Allowing width $w=\exp(O((\log\log n)^2))$, we obtain linear bounded approximate degree and linear quantum communication complexity, with unambiguous cost $O(w)$. Both output indicators extend to total functions of linear approximate degree computed by polynomial-size monotone circuits of depth $O(\log\log n)$.
 
-Without a global bound, exact degree on the promise composes multiplicatively. Constant-error degree $u$ admits no composition upper bound in terms of the two degrees alone. We prove $u(f\circ g)=\Omega(u(f)^2u(g)/n)$ for every partial outer function on $n$ bits and every partial inner function, and a lower bound for unequal blocks that lets us omit any set of inner degrees at a cost of one outer degree each. Thus $u$ composes multiplicatively up to constants when $u(f)$ is linear in $n$. For the two central layers on $2m-1$ bits the composition degree is within a factor of three of the inner degree at error $1/(6m)$.
+Without a global bound, exact degree on the promise composes multiplicatively. Constant-error degree $u$ admits no composition upper bound in terms of the two degrees alone. We prove the sharp arity-independent lower bound $u(f\circ g)=\Omega(u(f)u(g)^{1/3})$ and construct matching examples. We also prove $u(f\circ g)=\Omega(u(f)^2u(g)/n)$ for every partial outer function on $n$ bits and every partial inner function, and a lower bound for unequal blocks that lets us omit any set of inner degrees at a cost of one outer degree each. Thus $u$ composes multiplicatively up to constants when $u(f)$ is linear in $n$. For the two central layers on $2m-1$ bits the composition degree is within a factor of three of the inner degree at error $1/(6m)$.
 For unequal positive inner costs $w_i=b(g_i)$ and arbitrary partial $f$ on $n$ bits, we bound the composition degree by $O(b_w(f)\log\log(4+n))$, where $b_w$ charges each monomial the sum of its variable costs. The loss is constant for a bounded joint profile across cost scales. The doubly logarithmic loss is necessary for a common tensor product of linear rounding maps, not known to be necessary for composition. On complete Hamming layers with arbitrary labels the hardest pair of oppositely labeled layers determines the degree up to absolute factors. The same formula gives the sharp cost of robust approximation with a separate margin in each coordinate, even with square certificates for both bounds. Both composition bounds allow wildcards.
+In the reverse direction, putting $D=b(f\circ(g_i)_i)$ and $P=\sum_i w_i$, we prove $b_w(f)=O(\min\{D\log(2+D),D^{2/3}P^{1/3}\})$. The logarithmic loss is sharp for partial outer functions even with total inners. For total functions we exhibit a loss of order at least $\sqrt{\log D}$ at polynomial arity.
 For independent signs we also determine the critical weighted Fourier degree for approximation in $\ell_1$, and characterize the Gaussian transition under an infinitesimality hypothesis. Requiring mass one doubles the limiting error; requiring nonnegativity does not change it. The results listed in Section~\ref{sec:lean} are formalized in Lean.\footnote{Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/partial-composition}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/partial-composition}}.}
 \end{abstract}
 
@@ -75,6 +79,11 @@ Sherstov's robustification theorem \cite[Theorem 6.2]{robust} approximates the v
 
 \paragraph{Changing the margin.}
 For any fixed $0<a<1$, an input margin $a$ can be raised to $1/3$ at a constant degree cost while retaining the unit bound. Let $M_k(t)$ be the expected majority of $k$ independent signs of mean $t$, for odd $k$. This is an odd polynomial of degree at most $k$, bounded by one on $[-1,1]$. For $t\ge a$ the probability of a wrong majority is at most $1/(ka^2)$ by the variance bound. Take $k\ge3/a^2$. We write $C_a$ for one such odd integer. Empty promises and constant functions have degree zero; conversely, degree zero forces at most one output.
+
+Ben-David's lecture notes \cite[\S4.6]{notes} state the composition
+upper bound in a discussion allowing partial functions. The issue
+addressed below is to bound the approximating polynomial also at
+inputs where a block violates its promise.
 
 \section{Rounding on the whole real cube}
 \begin{lemma}\label{le:tube}
@@ -1198,6 +1207,76 @@ With $r=\lfloor34\sum_i\eta_i\rfloor$ we have $\prod_i(1+17\eta_i)\le\exp(17\sum
 For any $E$ put $m=u(f)-|E|$ and $H=\sum_{i\notin E}1/d_i$. Then $m\le3D/t+70720tH$. If $m>0$, also $D\ge u(f)>0$ by substituting legal representatives of the two outputs in each block. Take $t=6D/m$ to get $m^2\le848640DH$. For identical nonconstant blocks take $E=\varnothing$; when $u(g)=0$ the desired lower bound is trivial. The matching upper bound for $n\le K u(f)$ follows from Proposition~\ref{pr:unb}(1) and $b(f)\le n$.
 \end{proof}
 
+\begin{cubebound}
+For a nonempty family of partial inner functions with $m_*=\min_i u(g_i)>0$,
+\[
+ u(f)m_*^{1/3}\le4668\,u(f\circ(g_i)_i).
+\]
+The exponent cannot be increased, even for identical blocks. For all integers $k\ge2$ and $d\ge k^2$ there are partial Boolean $f,g$ with
+\[
+ u(f)=d,\qquad k^3\le u(g)\le200k^3,\qquad u(f\circ g)\le1228dk.
+\]
+\end{cubebound}
+\begin{proof}
+\emph{A common interpolation parameter.}
+Write $D=u(f\circ(g_i)_i)$. For $0<h\le1$ put $a=1/(1+2h)$ and $b_*=\min_i u_a(g_i)$. Amplification above gives $b_*\ge hm_*/1536$. We show
+\[
+ u(f)\le3D/b_*+60D\sqrt h.
+\]
+Taking $h=m_*^{-2/3}$ proves the bound.
+
+As above take a polynomial of degree $L\le3D$ with legal error $1/9$. In each block the two normalized signed measures $\phi_\sigma$ agree below degree $b_*$ and have norm at most $1+4h$. Write $\phi_\sigma=(1+e)\mu-e\nu$ with $0\le e\le2h$ and $\mu,\nu$ probabilities on the indicated output fibre. Thus $\rho_\sigma(w)=\phi_\sigma+w(\mu-\phi_\sigma)$ is a probability for $1\le w\le1+1/(2h)$.
+
+For each outer string $z$ average the polynomial against the product of the rows $\rho_{z_i}(w)$ to get $F_z(w)$ of degree at most $L$. Its coefficient of $w^j$ has degree at most $j+\lfloor L/b_*\rfloor$ in $z$: besides the $j$ changed rows only blocks of degree at least $b_*$ can reveal their signs. For legal $z$ we have $|F_z|\le10/9$ throughout the indicated interval and $|F_z(1)-f(z)|\le1/9$.
+
+Map the interval to $[-1,1]$ by $y=4h(w-1)-1$. On $|w|=32$ the sum of distances from $y$ to the two foci is at most $2+264h$. Thus the logarithm of the ellipse parameter is at most $\operatorname{arcosh}(1+132h)\le20\sqrt h$. Applying maximum modulus to the polynomial in $(\zeta+\zeta^{-1})/2$ divided by $\zeta^L$ outside the unit disk gives $|F_z(w)|\le(10/9)\exp(20L\sqrt h)$. By Cauchy's estimate, truncating after $j=\lfloor20L\sqrt h\rfloor$ at $w=1$ costs at most $(10/9)e^{j+1}32^{-j}/31\le2/9$. This proves the claim without using a bound at illegal strings.
+
+\emph{A gate for the examples.}
+Set $h=k^2$, $m=200h$, $r=2d$, $a=128k$ and $q=mk$. With $T_a$ the Chebyshev polynomial, let
+\[
+ A=T_a(1+1/m)\ge1+a^2/m\ge65,\qquad
+ P(t)=\frac{A-T_a(1+1/m-t)}{A+1}.
+\]
+Then $P(0)=0$ and $31/32\le P\le1$ on $[1/m,1]$. The probability of at least $2r$ successes in $4r$ trials with success probability $P(t)$ is $t^{2r}R(t)$ for a polynomial $R$ of degree at most $4ra$. On this interval the failure probability is at most $2^{4r}32^{-2r}\le1/8$. By uniform continuity on $[-2,2]$, fix $0<\eta\le1$ so that
+\[
+ |t^{2r}R(v)-1|\le1/6\qquad(1/m\le t\le1,\ |v-t|\le\eta).
+\]
+
+\emph{The inner promise.}
+Take $m$ disjoint $k$-bit parities $z_i$ and write $\tau(z)=m^{-1}\sum_i z_i$. Add two banks of bits indexed by $b=\pm1$, using the affine $0,1$ convention. In bank $b$ use the linear readout
+\[
+ A_b=H^{-1}\sum_{x\in\{\pm1\}^m}\sum_{j=1}^N\sum_{l=1}^H \tau(x)V_{b,x,j,l},
+ \qquad q\le\eta H,\qquad 4q^2 3^{m+H}\le N/6.
+\]
+The output is $b$ when $b\sum_i z_i\ge2$ and $|A_b-\tau(z)|\le\eta$; the opposite bank is unrestricted. Exact interpolation of the majority flag on the $q$ parity inputs gives $u(g)\le q$.
+
+Suppose a legal approximant has degree $l<hk$. Averaging on parity fibres leaves a polynomial $F(y,V_+,V_-)$ of degree at most $e=\lfloor l/k\rfloor<h$ in the parity signs $y$ and at most $l$ in the banks, since only complete parities survive. Write $E_j(z)$ for a bank with precisely the $H$ bits at $(z,j)$ set. Fix $b,z$, listing bank $b$ first, and put
+\[
+ L(y,V)=\sum_{j=1}^N\bigl(F(y,E_j(z),V)-F(y,0,V)\bigr).
+\]
+If $-b\sum y_i\ge2$ and $V$ is valid for $-b$, then $|L(y,V)|\le4l^2$. Indeed switch each group $(z,j)$ on independently with probability $p$. The average has degree at most $l$ in $p$, norm at most two on $[0,1]$, and derivative $L$ at zero. Apply Markov's inequality.
+
+A degree-$t$ polynomial on $s$ bits bounded by $B$ at weights at most $t$ is bounded by $3^s B$ at the all-ones corner: inclusion-exclusion bounds the coefficient of each set $U$ by $2^{|U|}B$. Erase marks of $V=E_1(y)$; any $l$ erasures preserve validity since $l/H\le\eta$. Applying this observation in the $H$ erasure bits gives $|L(y,0)|\le3^H4l^2$. Next start at the constant $-b$ string and change coordinates towards $z$. Any $e$ changes preserve the opposite sign condition. Extrapolating in these $m$ bits gives $|L(z,0)|\le3^{m+H}4l^2\le N/6$. When $b\sum z_i\ge2$ each $E_j(z)$ is valid for $b$, so averaging in $j$ gives $|F(z,0,0)-b|\le1/2$ for both signs.
+
+Symmetrizing this blank slice and taking its odd part gives an odd polynomial $O$ of degree below $h$ in $t=\sum z_i/2$, with $1/2\le O(t)\le3/2$ at the integers $1,\ldots,100h$. Indeed layer averages of multilinear monomials in the bit convention are falling-factorial ratios. Interpolate $tO(t)$ at $\pm1,\pm9$ by $A_0+B_0t^2$. Then $A_0=(81O(1)-9O(9))/80\in[1/4,2]$ and $|B_0|\le1$. The quotient
+\[
+ S(t)=\frac{tO(t)-A_0-B_0t^2}{(t^2-1)(t^2-81)}
+\]
+is a polynomial of degree below $2h$ with $|S(\pm100j)|\le4/(100j)^2$ for $1\le j\le h$. Its centered $2h$-th difference with step $100$ vanishes. Dividing by the largest, central binomial coefficient gives $|S(0)|\le2\sum_{j\ge1}1/(2500j^2)\le4/2500$, contradicting $|S(0)|=A_0/81\ge1/324$. Thus $u(g)\ge hk$.
+
+\emph{The outer promise.}
+Choose $K$ bounding $|R|$ on the symmetric interval up to the largest absolute bank readout, then a prime $p>\max\{12dK,d^2\}$. For each polynomial $a\in\mathbb F_p[X]$ of degree below $d$, form the word $c_a(x,\psi)=\psi(a(x))$ indexed by all $x\in\mathbb F_p$ and all sign functions $\psi$ on the field, except that at $x=0$ use $\psi(0)$ for every message. Give this word label $\ell_a=+1$ if $a(0)=0$ and $-1$ otherwise. Averaging over $\psi$ tests equality, so distinct words have normalized inner product at most $\delta=d/p$ by root counting. Evaluations at any $d$ distinct nonzero field points recover the message; equality indicators are affine in individual coordinates, giving degree at most $d$ by summing the corresponding products. For any monomial of degree below $d$, adding $\prod_x(1-X/x)$ over its distinct nonzero evaluation points bijects the zero-secret and one-secret fibres while preserving that monomial. Their expectations therefore agree below degree $d$, proving $u(f)=d$.
+
+\emph{Decoding.}
+For candidate $a$ let $S_a,T_a,U_a$ be the normalized inner products of $c_a$ with, respectively, the exact flags, the parity means and the readouts from bank $c_a(i)$ in block $i$. The choice of bank is fixed for each candidate. For the correct message $S_a=1$, $1/m\le T_a\le1$ and $|U_a-T_a|\le\eta$; otherwise $|S_a|\le\delta$. The normalized codewords raised to tensor power $r$ have absolute off-diagonal Gram row sums at most $p^d\delta^r\le1$. Testing against the tensor power of the parity means, normalized by the square root of the word length before tensoring, gives $\sum_a |T_a|^{2r}\le2$. Thus
+\[
+ \sum_a\ell_a S_a T_a^{2r}R(U_a)
+\]
+has error at most $1/6+2\delta K\le1/3$ and degree at most $q+2rk+4ra\le1228dk$. No bound off the composition promise is needed.
+\end{proof}
+
+In particular the general product lower bound fails: the ratio to $u(f)u(g)$ can be $O(k^{-2})$.
+
 The next proposition shows that Proposition~\ref{pr:unb}(1) fails with $u(f)$ in place of $b(f)$: the upper bound needs the global bound on the outer function.
 
 \begin{proposition}\label{pr:slice}
@@ -1268,6 +1347,12 @@ For $\mathrm{OR}_k$, equal to $-1$ only at $|x|=0$, and every $k\ge1$,
 Indeed the signed error $1/(6m)$ becomes $1/(12m)$ in the $0,1$ convention. For error $\eta$ from $2^{-k}$ to $1/3$, the small-error degree of OR is $\Theta(\sqrt{k\log(1/\eta)})$ \cite[Theorem~1 and Section~2.2]{wolf}. Below that range use monotonicity at $2^{-k}$ and exact degree at most $k$ (for $k=1$ use nonconstancy). Apply Theorem~\ref{th:slice}.
 
 \subsection{Unequal costs on symmetric promises}\label{sec:weighted}
+For two complete Hamming layers with equal coordinate costs, the
+degree lower bound goes back to Nayak and Wu
+\cite[Theorem~1.1]{nw}. Podder, Yao and Ye
+\cite[Theorem~1.14 and Lemma~6.3]{pyy} give the hardest-pair
+characterization for arbitrary symmetric promises with equal costs.
+We extend this characterization to unequal block costs.
 
 Count $+1$ as a one. Suppose $\dom f$ is a union of whole Hamming layers and $f$ is constant on each, with label $f_a$ on layer $a$. The inner blocks need not have equal sizes or identical functions. Assume both outputs occur in every block and sort the costs $w_i=b(g_i)$ in decreasing order. For any decreasing positive vector $v$ put
 \[
@@ -1484,6 +1569,13 @@ Only the opposite complete layers used in $B$ are needed for this direction; oth
 \end{proof}
 
 \subsection{Unequal costs on arbitrary promises}\label{sec:profile}
+Sherstov \cite[\S3]{weightedprecedent} introduced the same weighted
+monomial degree for total outer functions. His composition bounds
+use threshold degree or inner approximation at an error depending
+on the outer function. Here the prices are the constant-error bounded
+approximate degrees of the inner functions. We also ask how much
+of the weighted degree can be recovered from the composition
+(Section~\ref{sec:unequal-recovery}).
 
 For positive real costs $w_i$ write $\deg_w p$ for the maximum of $\sum_i w_i\alpha_i$ over monomials $x^\alpha$ of $p$, with degree zero for constants. Define $b_w(f)$ by replacing ordinary degree with $\deg_w$ in the definition of $b(f)$. Multilinearization still cannot increase cost.
 
@@ -1608,6 +1700,31 @@ We have $0\le\Phi\le1$ on $[0,1]$ and $\Phi(1)=1$, but the vanishing order at ze
  \le\exp(Cr|1-z|),
 \]
 by splitting at $2^j|1-z|=1$. This only obstructs an argument using these scalar bounds; it gives no lower bound on the loss in weighted rounding.
+
+\begin{adaptiveprofile}
+Let the $g_i$ be total and nonconstant. Set $w_i=b(g_i)$, $W=b_w(f)$ and $D=b(f\circ(g_i)_i)$. Fix a multilinear witness $P$ of price $W$ before choosing the precisions. Ignore unused wires and now use increasing bins $I_j=\{i:2^j\le w_i<2^{j+1}\}$, with $J$ the occupied indices. Put $d_j=\max_{S\in\operatorname{supp}\widehat P}|S\cap I_j|$. For arbitrary $0\le\delta_j\le1/64$ put $b_i'=b_{\delta_j}(g_i)$ in bin $j$, $H_j=\max_{i\in I_j} b_i'/w_i$ and $H=\max_{j\in J}H_j$. Then
+\[
+ D\le267HW+192\sum_{j\in J}H_j 2^j d_j\sqrt{\delta_j}
+ \le W\Bigl(267H+192\sum_{j\in J} H_j\sqrt{\delta_j}\Bigr).
+\]
+In particular the common precision $1/(64|J|^2)$ gives $D\le291HW$ for nonempty $J$. Ordinary and wildcard composition coincide here.
+\end{adaptiveprofile}
+\begin{proof}
+Empty maxima are zero and the constant case is immediate. Put $N=\lfloor\log_2 W\rfloor$. Choose degree-$b_i'$ witnesses $u_i$. Totality gives $1-2\delta_j\le|u_i|\le1$ on every input. In one bin substitute
+\[
+ h_i(t)=u_i(1-(1-u_i^2)t)^{-1/2},\qquad
+ k_j=\lceil16d_j\sqrt{\delta_j}\rceil+9+N-j.
+\]
+Truncate the whole bin polynomial in the common parameter $t$ through $k_j$ and evaluate at one. For $\delta_j=0$ take $k_j=0$. Without truncation the substitution gives the exact signs.
+
+On $|t|\le2$ the binomial series gives
+$|h_i(t)-\operatorname{sgn}u_i|\le2\delta_j+(1-8\delta_j)^{-1/2}-1\le12\delta_j$.
+Thus $h_i=(\zeta_i+\zeta_i^{-1})/2$ with $1\le|\zeta_i|\le1+10\sqrt{\delta_j}$. A class polynomial of degree $d_j$ and cube norm $M$ then has modulus at most $M(1+10\sqrt{\delta_j})^{d_j}$. Indeed apply maximum modulus on the product of annuli with reciprocal radii, using inversion to move each boundary point to its outer circle. On the common radial line $\zeta_i=\lambda e^{\mathrm i\theta_i}$ divide by $\lambda^{d_j}$ and apply maximum modulus outside the unit disk. Cauchy's estimate bounds the discarded sum at one by $M2^{j-N-9}$ since $10\le16\log 2$.
+
+Every step preserves multilinearity and the degree bounds in the remaining variables, and exact substitution is contractive. Thus the total uniform error is at most $\prod_{j\in J}(1+2^{j-N-9})-1\le e^{1/256}-1\le1/128$. The result has norm at most $33/32$ and legal signed value at least $1/3-1/128$. Applying $(3v-v^3)/2$ restores norm one and margin $1/3$.
+
+The coefficient of $t^s$ in $h_i$ has degree at most $(1+2s)b_i'$. Thus before the cubic the degree is at most $HW+4\sum_j H_j 2^j k_j$. Use $\sum_{j=0}^N 2^j(10+N-j)\le22W$ and $2^j d_j\le W$ to obtain the two inequalities.
+\end{proof}
 
 \subsection{Fractional changes on arbitrary promises}\label{sec:packing}
 
@@ -1878,9 +1995,619 @@ Indeed the sum over dyadic $x$ is at most $2/c$ per row, so use more than $4/(c\
 
 Finally in the moderate deviation regime apply \eqref{eq:smoothLaw} with $V=1$ and then let $\eta\downarrow0$. For the reverse bound scale costs to $T=1$, take $t=x+5$, $A=4$ in \eqref{eq:lawtilt}. All coordinates are active eventually. For $0\le u\le t$, $\Delta(u)=R-R_u$ satisfies $1\le\Delta'(u)=\sum_i h_i^2(1-q_i(u)^2)\le e^{2tH}$ by the hyperbolic tangent formula, and $V_t\le\Delta'(t)$. Thus $R_t+4<R-x$ and the log error is at least $-4t-\int_0^t u\Delta'(u)\,du+O(1)$, as required.\hfill$\square$
 
+\section{Recovering unequal costs: the losses and their witnesses}\label{sec:unequal-recovery}
+
+Here the ratio is in the direction opposite to the upper bound of
+Section~\ref{sec:profile}. Write
+\[
+ D=b(f\circ(g_j)_j),\qquad w_j=b(g_j),\qquad W=b_w(f),\qquad P=\sum_j w_j.
+\]
+Use ordinary composition unless specified otherwise. Assume that the inner
+domains are nonempty. Substitute constant inner outputs in the outer promise
+and remove those wires before defining $W$ and $P$. We assume
+every remaining block attains both signs. In particular every legal outer
+input is reachable. Let $I_i=\{j:v_i\le w_j<2v_i\}$, $v_i=2^i$, and let $G$
+count the occupied bins. We use increasing prices here. The same arguments
+allow nominal dyadic prices within fixed factors of actual prices, with
+constants depending only on those factors.
+
+\begin{theorem}[Reverse comparison]\label{th:unequal-recovery}
+For arbitrary partial functions,
+\begin{equation}\label{eq:unequal-main}
+ W=O\left(\min\{GD,\ D\log(2+D),\ D^{2/3}P^{1/3}\}\right).
+\end{equation}
+The bounds on $W$ also hold with the wildcard degree in place of $D$.
+The linear loss in $G$ is sharp even if all functions are total. With a
+partial outer and total inners the loss can be $\Omega(\log(2+D))$.
+There are also all-total examples with $n$ outer wires, $n=D^{O(1)}$, and
+$W/D=\Omega(\sqrt{\log D})=\Omega(\sqrt{\log n})$.
+\end{theorem}
+The last example will have a simultaneous lower bound on the number of
+selected coordinates in every expensive suffix of a character. We give a
+matching ceiling for that type of witness. This does not close the gap
+between $\sqrt{\log D}$ and $\log D$ for unrestricted total functions.
+
+\subsection{A price bound from individual Walsh layers}\label{sec:price-density}
+
+Let $L_i$ average physical inputs in bin $i$ by the independent legal laws
+of Lemma~\ref{le:wave}, conditional on the signs. Write $\Pi_k$ for the
+uniform Walsh projection on the signs in this bin onto characters of size
+$k$. The proof using Lemma~\ref{le:extract}, applied just in this bin,
+gives on the subspace of physical degree at most $h$
+\begin{equation}\label{eq:layer-transfer}
+ \|\Pi_k L_i\|_{\infty\to\infty}\le (C h/(v_i k))^k\qquad(k\ge1).
+\end{equation}
+Only the lower bound on prices is needed here. The exact product average
+$L$ has unit norm and preserves legal margins. We can ignore a constant
+outer function, so $D\ge1$. Combine all bins with $v_i>BD$ into a single
+group and retain just its constant projection. By \eqref{eq:layer-transfer}
+this costs error at most $\sum_{k\ge1}(C/(Bk))^k<1/500$ on degree $D$,
+for a fixed sufficiently large $B$. This step needs no sensitive edge in
+the outer promise. In each remaining bin retain degrees at most
+$m_i=\lceil C_0D/v_i\rceil$. The discarded errors sum to less than $1/500$
+for sufficiently large absolute $C_0$: the tails are bounded by
+$\sum_{k>m_i}(C/C_0)^k$, and $D/v_i$ increases geometrically downwards
+from at least $1/B$. Such estimates telescope on disjoint factors: fixing
+all other arguments, an operation in one bin does not raise the degree in
+any still physical variables. The product error is bounded by the product
+of one plus the individual errors, minus one. Rescale and apply a fixed
+margin amplifier. Each retained bin costs $O(D)$, proving the first two
+bounds in \eqref{eq:unequal-main}.
+
+For the last bound, keep the single constant projection on the very
+expensive group. In a remaining bin of size $n_i$ put
+\[
+ \tau_i=1+\lceil\log_2(BD/v_i)\rceil,\qquad
+ h_{ik}=\left\lfloor c v_i k^{3/2}/\sqrt{n_i}\right\rfloor.
+\]
+For each $\tau_i\le k\le n_i$ extend each scalar output row of $\Pi_k L_i$
+from physical degree at most $h_{ik}$ to all physical functions by
+Hahn--Banach. Its norm is at most $(Cc\sqrt{k/n_i})^k$. Project the
+extension back onto the \emph{exact} $k$-th Walsh layer. This keeps the
+agreement on the specified subspace. By Parseval and Cauchy--Schwarz the
+projection has norm at most $\binom{n_i}{k}^{1/2}\le(en_i/k)^{k/2}$.
+Thus the resulting map $E_{ik}$ has full operator norm at most $e^{-8k}$
+for a small absolute $c$. Subtract $\sum_{k\ge\tau_i}E_{ik}$ from $L_i$.
+The total errors sum to less than $1/500$ since the $\tau_i$ are distinct
+positive integers. In particular one does not pay a constant error per bin
+for the first layer.
+
+In a surviving tensor of output layers $k_i$ on a physical monomial
+spending $d_i$ bits in bin $i$, each $k_i\ge\tau_i$ forces $d_i>h_{ik_i}$.
+Indeed no other extended layer projects onto that one. For this set of
+indices $J$, H\"older gives
+\begin{equation}\label{eq:layer-holder}
+ \sum_{i\in J}v_i k_i
+ \le\left(\sum_{i\in J}\frac{v_i k_i^{3/2}}{\sqrt{n_i}}\right)^{2/3}
+       \left(\sum_{i\in J}v_i n_i\right)^{1/3}
+ \le (D/c)^{2/3}P^{1/3}.
+\end{equation}
+The smaller layers cost at most $\sum v_i(\tau_i-1)\le4BD$ in nominal
+prices, by $\sum_{l\ge0}(l+1)2^{-l}=4$. Actual prices cost less than twice
+as much. As before, rescale and amplify. If $P<D$ use instead $W\le P$ by
+extending the outer labels arbitrarily. This proves the asserted universal
+bounds; wildcard lower bounds follow by restriction. For example if
+$P=O(GW)$ the loss is at most $O(\sqrt G)$.
+
+\paragraph{A test with many representations.}
+Consider a forest of complete binary trees with $L$ leaves in all and $G$
+levels. Price the signs at level $i$ from the leaves within fixed factors
+of $2^i$. Require every parent to be the product of its children and return
+the parity of the roots. On consistent inputs substituting every vertex by
+the product of its descendant leaves gives $W=\Omega(L)$ by parity
+orthogonality; also $P=O(GL)$. Hence $D=\Omega(L/\sqrt G)$, both on this
+promise and if inconsistent assignments are all given the label $+1$.
+Yet a character equal to the leaf parity on the promise can use any one
+whole level alone. The weighted obstruction need not give a positive
+minimum count at each expensive threshold.
+
+\subsection{Quotient prices and populations}\label{sec:price-quotient}
+
+We give a version of the price bound which need not count all the wires.
+Suppose $f$ is total and delete irrelevant wires. Then $w_j\le D$ by
+fixing the other blocks to a sensitive edge. There is a signed measure
+$\varphi$ of total variation one with $\langle\varphi,f\rangle>1/2$
+annihilating every character of price less than $W$. Otherwise finite
+uniform-norm duality gives a polynomial of smaller price with absolute
+error at most $1/2$; division by $3/2$ contradicts the definition of $W$.
+For a partial outer the following witness argument still applies if such a
+measure on legal labels and the price cap are given, but neither is
+assumed for the first part of Theorem~\ref{th:unequal-recovery}.
+
+Identify characters with subsets under symmetric difference, write
+$\psi(S)=\langle\varphi,\chi_S\rangle$, and let $K$ be any subgroup of the
+character group. Put
+\begin{equation}\label{eq:price-quotient}
+ W_K=\min\{w(S):\psi(S+Z)\ne0\text{ for some } Z\in K\}.
+\end{equation}
+For a local subset $U\subseteq I_i$ let $\rho_i(U)$ be its class modulo
+$K$, and $\ell_i(c)$ the minimum size of a local representative of $c$.
+Call $S$ active if $\psi(S)\ne0$ and $\ell_i(\rho_i(S\cap I_i))\le m_i$
+for every $i$, with $m_i=\lceil C_0D/v_i\rceil$ for a sufficiently large
+absolute $C_0$. These are caps on minimum lengths, not on all representatives.
+Let $R_{ik}$ count the classes of minimum length $k\ge1$ occurring in this
+bin among active $S$, and $B_i=\max_k kR_{ik}^{1/k}$, zero if none.
+
+\begin{proposition}\label{pr:price-quotient}
+For every such $K$ and witness,
+\begin{equation}\label{eq:price-active}
+ W_K=O\left(D^{2/3}\left(\sum_i v_iB_i\right)^{1/3}\right).
+\end{equation}
+If each element of $K$ agrees up to sign on $\operatorname{supp}\varphi$
+with some character of price at most $A$, then $W\le A+W_K$. If there are
+$h_i$ distinct nonzero one-wire classes in bin $i$, then $B_i\le e h_i$.
+\end{proposition}
+\begin{proof}
+The last assertion follows since a shortest representation has no zero or
+repeated letters, so $R_{ik}\le\binom{h_i}{k}$. The discount $A$ is charged
+just once in \eqref{eq:price-quotient}, since a sum of discounts from
+different bins is still in $K$.
+
+Projection onto a union of $r$ local cosets has norm at most $\sqrt r$,
+independently of their sizes. Indeed for $N=\ker\rho_i$ its convolution
+kernel under normalized counting measure is
+$|N|1_{N^\perp}\sum_{c}\chi_{U_c}$ with one representative per coset.
+On $N^\perp$ these characters are orthonormal, so the asserted bound
+follows by Cauchy--Schwarz. This is the usual Fourier projection estimate
+on a quotient; compare the Boolean projection setting of
+\href{https://arxiv.org/abs/2302.00233}{Defant et al.}
+
+Amplify the physical polynomial to error at most $1/16$ on legal inputs in
+degree $d=O(D)$ and pretruncate each $L_i$ through $m_i$ as above, writing
+$U_i$ for the result. Put $\tau_i=1+\lceil\log_2(D/v_i)\rceil$. For a
+nonempty set of the $R_{ik}$ active cosets at length $k\ge\tau_i$, take
+all those cosets together. On physical degree
+$h=\lfloor c v_i k R_{ik}^{-1/(2k)}\rfloor$ the full ordinary Walsh tail
+from $k$ through $m_i$ of $L_i$ has norm at most
+$(C' c R_{ik}^{-1/(2k)})^k$ by \eqref{eq:layer-transfer}. Extend its rows
+and project to the indicated union of cosets. The resulting map has norm
+at most $e^{-8k}$ for small enough $c$, and agrees there with the projection
+of $U_i$ on degree at most $h$: the union contains no character smaller
+than $k$. Subtract these maps from $U_i$. Extensions can introduce larger
+ordinary sizes, but only within cosets of capped minimum length. As before
+the product output differs from the legal average by less than $1/32$ and
+therefore pairs nontrivially with $\varphi$.
+
+Take one contributing character and one contributing physical monomial.
+For its local minimum lengths $k_i\ge\tau_i$ we have
+$d_i>c v_i k_i R_{ik_i}^{-1/(2k_i)}\ge c v_i k_i^{3/2}/\sqrt{B_i}$.
+Replacing each local pattern by a minimum representative changes the full
+character by an element of $K$. Hence $W_K\le2\sum_i v_i k_i$; applying
+\eqref{eq:layer-holder} with $B_i$ gives the desired estimate plus $O(D)$.
+If $\sum v_iB_i<D$, use $k_i\le B_i$ directly to remove that term.
+\end{proof}
+
+\begin{proposition}[Independent populations]\label{pr:price-populations}
+Suppose each occupied bin is a union of at most $h$ populations and the
+outer promise and labels are invariant under permutations within each
+population independently. Then $W=O(D\log(2+h))$.
+\end{proposition}
+\begin{proof}
+Average the pretruncated output in each bin over the permitted permutations;
+this preserves the promise guarantee and is contractive. As above discard
+all bins above $BD$ together. In bin $i$ let $r_i$ be the dimension of
+the invariant polynomials through degree $m_i$. Give this space a Euclidean
+norm between the sup norm and $r_i$ times the sup norm, using the
+coefficient norm in an Auerbach basis multiplied by $\sqrt{r_i}$. Project
+orthogonally to the successive increments of the ordinary degree filtration.
+Each projection has sup norm at most $r_i$ and kills all smaller degrees.
+For physical degree at most $c v_i k$, the $k$-th increment of the
+symmetrized pretruncation thus has norm at most $r_i e^{-8k}$ by dropping
+all smaller degrees in \eqref{eq:layer-transfer} and taking $c$ small.
+Extend in an Auerbach basis of that increment: each coefficient extends by
+Hahn--Banach and summing costs at most another factor $r_i$. Subtract the
+extensions for $k\ge C(1+\log r_i+\log(BD/v_i))$.
+The errors sum geometrically as before. Each surviving tensor has cost
+$O(D+\sum_i v_i\log r_i)$; one may instead leave any bin merely
+pretruncated, paying $O(D)$ for it.
+
+The orbit of a monomial is determined by the counts in the populations,
+so $r_i\le\binom{m_i+h}{h}$. Leave the $O(\log(2+h))$ bins with
+$v_i>D/h$ merely pretruncated. For the rest,
+$\log r_i\le h\log(C'D/(h v_i))$ and $\sum v_i\log r_i=O(D)$ by the
+dyadic series. Rescale and amplify to finish. The proof needs no
+permutation symmetry of the physical blocks.
+\end{proof}
+
+\subsection{A logarithmic loss for the lower bound}\label{sec:price-code}
+
+We now give examples for actual compositions, not obstructions to linear
+maps. Let $G$ tend to infinity, $d=4^G$, $v_i=2^i$ for $0\le i<G$, and
+$L=\lfloor10^{-5}Gd\rfloor$. We first construct a polynomial $p$ with
+\begin{equation}\label{eq:price-annulus}
+ \begin{gathered}
+ \|p\|_{[-1,1]^G}\le1,\qquad \deg p\le8d,\qquad
+ v\cdot\alpha>L\quad(t^\alpha\text{ occurring}),\\
+ p(t)=1+o(1)\quad(t_i\ge1/v_i\text{ in the cube}).
+ \end{gathered}
+\end{equation}
+All error estimates in this construction are uniform on the indicated sets.
+
+Use normalized circle measure $dm$. Put
+$K_s(\theta)=s^{-1}|\sum_{j=0}^{s-1}e^{ij\theta}|^2$ and
+$H_s=2K_{2s}-K_s$. Then $\int|H_s|\,dm\le3$ and
+$\widehat H_s$ lies in $[0,1]$, equals one through frequency $s$ and
+vanishes from $2s$ on, by the triangular coefficients of $K_s$. Put
+\[
+ d\sigma=\delta_0-H_{2L}\,dm,\qquad
+ y_i(\theta)=\frac{d}{32}\sin(v_i\theta)\frac{K_{v_i}(\theta)}{v_i}.
+\]
+The order of $y_i$ is less than $2v_i$ and $\sum |y_i|\le d$: on
+$0<|\theta|\le\pi$ the factor after $d/32$ is bounded by
+$\min(v_i|\theta|,\pi^2/(v_i|\theta|))$, with sum at most $2+2\pi^2$.
+Integrate the real part of the Taylor polynomial for $\exp(i\langle y,t\rangle)$
+through degree $8d$ against $\sigma$. The common cutoff preserves exact
+annihilation of every coefficient of weight at most $L$. The Taylor error
+is at most $4d^{8d+1}/(8d+1)!=o(1)$ and the coefficient sum in absolute
+value is at most $4e^d$.
+
+Write $q$ for the nearest integer to $(d/32)\sum_i v_i t_i$. Since $K_v/v$
+is the average of $\cos((j-k)\theta)$ over $0\le j,k<v$, the phase differs
+from $q\theta$ by at most $|\theta|/2+C d^{5/2}|\theta|^3$. On
+$|\theta|\le d^{1/10}/L$ this is $o(1)$; outside, the variation of
+$\sigma$ is $O(d^{-1/10})$ by $K_s\le\pi^2/(s\theta^2)$. The polynomial
+therefore equals $1-\widehat H_{2L}(q)+o(1)$ throughout the cube. On the
+stated plateau $q>4L$. Divide by the maximum of one and the cube norm to
+obtain \eqref{eq:price-annulus}.
+
+\paragraph{The code.}
+Take $B=d^2$, $m=\lfloor BL/8\rfloor$ and a fixed nonzero
+$b\in\mathbb F_2^m$. Class $i$ has $N_i=2^{Bv_i}$ columns in
+$\mathbb F_2^m$, and an auxiliary class has $N_*=m^3$ columns of price
+one. The sign word $c_a$ evaluates the characters of these columns at
+$a\in\mathbb F_2^m$. We can require that no subset of nominal price at
+most $L/64$ sums to $b$, and that different words have absolute normalized
+inner product at most $\delta_i=2^{-Bv_i/4}$ in class $i$ and $1/10$ in
+the auxiliary class. Indeed choose all columns independently uniformly.
+There are at most $(1+L)^{G+1}2^{BL/64}$ candidate subsets since
+$\log_2 N_*\le B$, and each nonempty one succeeds with probability
+$2^{-m}$. Hoeffding's inequality and a union bound over word pairs give
+the correlation bounds since $N_i\delta_i^2=2^{Bv_i/2}$ and $N_*=m^3$.
+
+The outer function is defined on the words only, with value $(-1)^{b\cdot a}$.
+Use identity inners in class zero and the auxiliary class, and majority of
+$v_i-1$ signs in the other classes. Their actual prices are $\Theta(v_i)$
+by the adjacent central layers in Section~\ref{sec:weighted} and the exact
+upper bound. Under uniform messages every cheaper character has zero
+pairing with the required label unless its columns sum to $b$. Consequently
+$W=\Omega(L)$ at actual prices.
+
+\paragraph{A polynomial on the entire physical cube.}
+Let $t^{(i)}$ be the vectors of raw block means and $t^{(*)}$ the auxiliary
+signs. Write $T_{a,i}=\langle c_{a,i},t^{(i)}\rangle/N_i$,
+$U_a=\langle c_{a,*},t^{(*)}\rangle/N_*$ and take
+\begin{equation}\label{eq:price-selector}
+ Q=\sum_a(-1)^{b\cdot a} U_a^{200d}p(T_a)^4.
+\end{equation}
+Its degree is at most $232d$. The correct message on a legal tuple has
+$U_a=1$ and $T_{a,i}\ge1/v_i$. For each occurring $\alpha$, the unit
+vectors $\bigotimes_i(c_{a,i}/\sqrt{N_i})^{\otimes\alpha_i}$ have
+absolute off-diagonal Gram row sums at most
+$2^m\prod_i\delta_i^{\alpha_i}\le2^{-BL/8}$. Pairing with the analogous
+tensor of the $t^{(i)}$ gives $\sum_a |T_a^\alpha|^2\le2$.
+Hence $\sum_a|p(T_a)|^2\le32e^{2d}$. When all $|T_{a,i}|\le e^{-10d}$,
+$|p(T_a)|\le4e^{-9d}$, so their fourth powers sum to $o(1)$.
+In any class at most $2e^{20d}$ messages exceed this threshold: for $r$
+such words the Gram estimate gives $r e^{-20d}<1+(r-1)\delta_i$.
+Similarly at most one message has $|U_a|>.8$, since $2(.8)^2>1.1$.
+The remaining visible terms contribute at most
+$2G e^{20d}(.8)^{200d}=o(1)$. Thus $|Q|\le1+o(1)$ everywhere and the
+legal signed value is $1+o(1)$. This proves $D=O(d)$; the already proved
+$W=O(GD)$ gives $D=\Theta(d)$ and $W=\Theta(Gd)$. Actual dyadic bins
+number $\Theta(G)$ since each nominal price changes by a bounded factor.
+
+\paragraph{Making the outer function total.}
+For either code in this section, take $M$ copies and return the product
+of their labels if every word is legal, $+1$ otherwise. The inners are
+already total. With $n$ outer signs and $l$ physical bits per copy, take
+$M=n^4$; here $l\le n^2$. The physical degree is $O(Md+\sqrt M\,l)=O(Md)$.
+Indeed apply Theorem~\ref{th:main} to parity of the $M$ partial compositions
+and separately to AND of their exact validity tests of degree at most $l$.
+Amplify the former to signed margin $.9$ and the latter to the same margin,
+then rescale the latter to a selector $A\in[0,1]$. If the former is $R$,
+$1-A+AR$ is bounded by one everywhere and has signed margin at least
+$.95\cdot.9-.05$ on valid inputs and value at least $.9$ otherwise.
+This avoids a logarithmic cost for separately improving all $M$ factors.
+For the weighted lower bound pair with the product of the hidden characters
+on independent uniform legal words. Every contributing monomial must pay
+the one-copy representation cost in \emph{every} copy; this is exact
+orthogonality, not tensoring imperfect dual correlations. Thus the first
+code gives all-total loss $\Theta(G)$ in occupied bins. Its large arity
+is why this does not assert the same loss in $\log D$ after totalization.
+
+\subsection{Simultaneous suffix constraints at polynomial arity}\label{sec:price-suffix-example}
+
+For the second family use $d=2^{100G}$, $V=v_{G-1}$,
+$k_i=\lfloor d/(64\sqrt G\,v_i)\rfloor$. The polynomial in
+\eqref{eq:price-annulus} is replaced by one with the same degree, norm and
+plateau, but satisfying
+\begin{equation}\label{eq:price-suffix-support}
+ \sum_{i\ge r}\alpha_i>k_r\qquad(0\le r<G)
+\end{equation}
+for each monomial. In independent angle coordinates use
+\[
+ y_i=\frac d{\sqrt G}\sin\theta_i\prod_{j<i}\cos\theta_j,
+ \qquad \sigma=\bigotimes_i(\delta_0-H_{k_i}\,dm).
+\]
+The sum of squares before the factor $d/\sqrt G$ is
+$1-\prod_i\cos^2\theta_i$, so $\sum|y_i|\le d$. The order of $y^\alpha$
+in $\theta_r$ is at most $\sum_{i\ge r}\alpha_i$, proving the required
+annihilation. Use the common Taylor cutoff $8d$ as before, now with
+variation at most $4^G=d^{.02}$. Outside the box $|\theta_i|\le a=d^{-3/4}$
+the variation is $O(G4^G/(a k_{G-1}))=o(1)$. Inside, with $q_i$ the nearest
+integer to $dt_i/\sqrt G$, the phase differs from $\sum q_i\theta_i$ by
+at most $Ga/2+C d G^{3/2}a^3$, still $o(1)$ after multiplication by $4^G$.
+The real polynomial equals $\prod_i(1-\widehat H_{k_i}(q_i))+o(1)$
+uniformly, which proves the norm and plateau after rescaling as before.
+
+Now write the message in independent parts of lengths
+$m_i=\lceil k_i\log_2 d\rceil$. Use $N=d^{100}$ columns per class, uniform
+on the prefix of message parts through that class and zero later. Use $N$
+auxiliary columns on the full message, this time with inner parity of $V$
+bits, counted at the last level. Let $b$ have a nonzero part at every level.
+With positive probability different prefixes have absolute normalized
+correlation at most $\delta=d^{-30}$ in each main class and different
+messages have correlation at most $.1$ in the auxiliary class. This follows
+as above since $N\delta^2=d^{40}$ and $\sum m_i=O(d\log d)$. Moreover
+every subset summing to $b$ uses at least $k_r/500$ columns of levels
+$\ge r$ for every $r$. Project to part $r$: each nonempty fixed subset of
+such columns sums to the specified part with probability $2^{-m_r}$, and
+there are at most $((G+1)N+1)^{\lceil k_r/500\rceil}\le d^{.3 k_r}$
+small subsets. Union bound over $r$. Thus, putting $v_{-1}=0$, every
+representation costs at least a constant times
+$\sum_r(v_r-v_{r-1}) k_r=\Omega(d\sqrt G)$, including auxiliary columns.
+
+In \eqref{eq:price-selector} use the exact auxiliary parities and replace
+$200d$ by $J=128\log_2 d$. The physical price is at most
+$32d+JV=O(d)$. Put $\rho=d^{-8}$. At most $2\rho^{-2}$ prefixes per class
+have correlation above $\rho$ in modulus, by the same Gram estimate.
+The last class sees complete messages, so those visible there contribute
+at most one unit term plus $2\rho^{-2}(.8)^J=o(1)$.
+
+For each remaining message let $r-1$ be its last visible class, or $r=0$
+if none. There are at most $1+2G\rho^{-2}$ resulting prefixes. Freeze one
+such prefix and substitute the earlier correlations into $p$. The resulting
+polynomial $P_0$ in the suffix variables still satisfies
+\eqref{eq:price-suffix-support} at all $s\ge r$, has sup norm at most one,
+and has coefficients bounded by $(64d^2)^{|\alpha|}$ by iterated Markov
+inequalities on the real cube. For a suffix monomial form the tensor of
+normalized codewords with multiplicities $\alpha_i$, $i\ge r$, over all
+completions of this prefix. For a fixed completion at most
+$2^{\sum_{i\ge s}m_i}\le d^{4k_s}$ others first differ at $s$, since
+$\sum_{i\ge s} k_i\le3k_s$. Their Gram entries are bounded by
+$\delta^{\sum_{i\ge s}\alpha_i}\le d^{-30 k_s}$. The row sums off the
+diagonal are $o(1)$, giving $\sum_a|T_{a,\ge r}^{\alpha}|^2\le2$ on the
+completions. On the current candidates all suffix correlations are at most
+$\rho$ in modulus. Their monomial $\ell_4$ norm is thus at most
+$2^{1/4}\rho^{|\alpha|/2}$, and Minkowski bounds the $\ell_4$ norm of
+$P_0$ by
+\[
+ 2^{1/4}\sum_{j>k_r}(64Gd^2\sqrt\rho)^j=d^{-\Omega(k_r)}.
+\]
+This is negligible even after summing fourth powers over all the prefixes.
+Thus the same global norm and legal margin estimates hold. Totalize as
+above. With $n=(G+1)N$ and $M=n^4$, the final physical degree is between
+$M$ and $O(Md)$: for the lower restrict to two opposite legal physical
+inputs per copy, substituting literals of a new sign in each copy. The
+result is parity of $M$ signs. Both $\log D$ and $\log(nM)$ are
+$\Theta(G)$, proving the last assertion of Theorem~\ref{th:unequal-recovery}.
+
+\subsection{A sharp ceiling for cumulative witnesses}\label{sec:price-suffix-upper}
+
+The simultaneous constraints above afford a stronger comparison than a
+single weighted gap. To see that the ceiling applies to arbitrary physical
+approximants we first give an exact probability path. Here $u$ is the
+promise-only absolute-error-$1/3$ degree, not the globally bounded degree.
+
+\begin{lemma}[Exact endpoint transfer]\label{le:price-path}
+For any nonconstant $g:X\to\{-1,1\}$ on a subset of a sign cube there are
+probability laws $\rho_t$ on $X$ for all real $t$, supported on the negative
+fibre at zero and the positive fibre at some $0<T\le C/u(g)$. On each
+physical polynomial of degree $e$ their expectation is a trigonometric
+polynomial of order at most $e$.
+\end{lemma}
+\begin{proof}
+Fix $c=.1$, $\epsilon=10^{-4}$. For each integer $r\ge1$ with
+$C_*r<u(g)$, for a sufficiently large absolute $C_*$, there exist
+probabilities $\alpha,\beta$ matching moments through $2r$, with
+$(\E_\alpha g-\E_\beta g)/2\ge1-\epsilon$ and
+\begin{equation}\label{eq:price-orient}
+ \E_\beta g p^2\le\E_\alpha g p^2+2c\E_\alpha p^2\qquad(\deg p\le r).
+\end{equation}
+Indeed maximize over probability laws of $(x,s)\in X\times\{-1,1\}$
+and minimize over polynomials $q$ of degree at most $2r$ and sums $H$ of
+squares of degree-at-most-$r$ polynomials the payoff
+$\E[s(g(1+H)-q)+cH]$. The finite-dimensional minimax theorem applies by
+compactness of the probability simplex and affinity in both arguments.
+The inner infimum forces $\E sp=0$ through degree $2r$, hence fair $s$,
+and $\E(sg+c)p^2\ge0$ through degree $r$. The conditional laws given
+$s=+1,-1$ give the claim unless the value is below $1-\epsilon$.
+In that case reversing the order gives
+$|g(1+H)-q|+cH<1-\epsilon$ on $X$, hence $H<10$, $|q|<12$ and
+$gq>\epsilon$. Amplifying $q/12$ on $X$ contradicts the choice of $r$.
+
+Take the real $L^2$ spaces on the two supports. Moment matching identifies
+isometrically their degree-at-most-$r$ subspaces $V$, including all
+zero-norm relations. Use the orthogonal increments of the degree filtration
+on each side. Write $A,B$ for the full sign multipliers by $g$ and $e$
+for the common constant unit vector. We have
+$\|Ae-e\|,\|Be+e\|\le.02$ and $B\le A+.2I$ as forms on $V$.
+Let $U(t)$ rotate the two copies of increment $j<r$ by $(r-j)t$, fixing
+the remaining spaces. Physical coordinate multiplication links only
+increments whose indices differ by at most one. Each link involving a
+moving increment is identical on the two sides, since its matrix elements
+use moments through $2r$. Thus conjugation by $U(t)$ inserts only the
+\emph{difference} of the two angles on each such link. Every entry of a
+conjugated coordinate has order at most one and, by multiplication, every
+entry for degree $e'$ has order at most $e'$.
+
+For $0\le t\le t_1=2\arctan(3/2)/r$ let $R_t$ map the first space to the
+second by $\tan((r-j)t/2)$ on matched increments $j<r$, zero elsewhere.
+Reflection in its graph is $U(t)\operatorname{diag}(I,-I)$. The restriction
+of $Z=A\oplus B$ to the graph pulls back to $K_t=A+R_t^*BR_t$.
+At $t_1$ write $R=R_{t_1}$, $K=K_{t_1}$. Identify the range of $R$ back
+in the first space, so $0\le R\le1.5I$. For a unit vector $h$ in the
+negative space of $A$ and $x=\langle h,Rh\rangle$,
+\[
+ \langle Rh,B Rh\rangle\le1.2\|Rh\|^2-2x^2\le1.8x-2x^2\le.405,
+\]
+using \eqref{eq:price-orient} and $A\le I-2hh^*$. Thus the old negative
+space has form at most $-.595I$. Also $Re=1.5e$ and
+$\|Ke+1.25e\|\le.065$. Since $|\langle h,e\rangle|\le.01$, the cross term
+$|\langle h,Ke\rangle|<.078$, while $\langle e,Ke\rangle\le-1.185$.
+The span with $e$ is therefore negative definite and the negative index
+has increased. Continuity gives a singular $K_T$ at some $0<T\le t_1$.
+
+There is a unit vector $v$ in the graph with $Zv$ orthogonal to it. Its
+reflection interchanges $(v-Zv)/\sqrt2$ and $(v+Zv)/\sqrt2$, of opposite
+labels. Start $U(t)$ at $\operatorname{diag}(I,-I)(v-Zv)/\sqrt2$.
+Squared coordinates in the two probability spaces, multiplied by their
+respective point masses and added, give the required laws. Taking
+$r=\lfloor u(g)/(2C_*)\rfloor$ proves the time estimate when positive;
+otherwise mix two opposite legal point masses with weights
+$(1\pm\cos t)/2$.
+\end{proof}
+
+This all-time legal assertion cannot have $b$ in place of $u$: Bernstein
+applied to a promise-only approximant gives $T\ge1/u$. In particular the
+two central layers have $u=1$ even when $b$ is large.
+
+\begin{theorem}[Cumulative witnesses]\label{th:price-suffix}
+Use $G$ occupied dyadic price classes with $u(g_j)\gtrsim v_i$ in class
+$i$, in particular the actual price classes for total inners. Let
+$\varphi$ have total variation one on legal outer inputs and correlation
+at least $1/2$ with $f$. Suppose that for each occupied $s$ every character
+$S$ with $\langle\varphi,\chi_S\rangle\ne0$ uses at least $k_s$ wires in
+classes $i\ge s$. Then
+\begin{equation}\label{eq:price-suffix}
+                      \sum_s v_s k_s=O(D\sqrt G).
+\end{equation}
+The order is sharp, including for the polynomial-arity all-total examples.
+\end{theorem}
+\begin{proof}
+Amplify the physical approximant to error $1/8$ in degree $d=O(D)$.
+For sign $y_j$ use the independent law of Lemma~\ref{le:price-path} at
+$T_j(1+y_jv_i t_i)/2$ in bin $i$. Pair the resulting expectation with
+$\varphi$ to obtain $p(t)$. It is a finite exponential polynomial with real
+frequencies of $\ell_1$ norm at most $L=O(d)$, bounded by one on real
+space, with $p((1/v_i)_i)\ge3/8$. Thus
+\begin{equation}\label{eq:price-type}
+ |p(x+ih)|\le\exp(L\|h\|_\infty).
+\end{equation}
+Indeed restrict to $x+zh$ and multiply by $\exp(iL\|h\|_\infty z)$ in the
+upper half-plane, then use the bounded analytic maximum principle. Each
+block factor is even in its parameter plus $y_j$ times an odd part. Hence
+on any analytic substitution where the variables of a suffix vanish at a
+point, $p$ vanishes to order at least $k_s$ there. Also if $k_s>0$,
+freezing earlier coordinates and setting $t_i=xv_s/v_i$ in that suffix
+shows $v_s=O(L)$ by Cauchy's derivative estimate at radius $1/L$.
+
+\paragraph{A common family of real poles.}
+Discard thresholds with $k_s=0$ and split the remaining dyadic exponents
+modulo three. In one nonempty class write $s_0>\cdots>s_{H-1}$ and
+$u_j=v_{s_j}$, so $u_{j+1}\le u_j/8$. Put $V=u_0$, $\eta=1/64$,
+$a=\eta/V$ and $\lambda=1/(8\sqrt H)$. Use the rational functions
+\[
+ r_0(z)=z/a,\qquad r_{j+1}=r_j-u_j^2/r_j,\qquad
+ R_j=\frac{r_j^2+\lambda^2u_j^2}{r_j^2-u_j^2}.
+\]
+Each $r_j$ maps the upper half-plane into itself, since
+$\Im(w-u^2/w)=(1+u^2/|w|^2)\Im w$. For each bin $i$ put
+\[
+ X_i(z)=v_i^{-1}\prod_{j:\,s_j\le i}\frac{R_j(z)}{R_j(\mathrm i)}.
+\]
+These are suffix products, possibly empty. At $\mathrm i$ we have
+$r_j(\mathrm i)=\mathrm i y_j$ with $y_j\ge1/a$, so
+$0<R_j(\mathrm i)\le1$ and $\sum_j(1-R_j(\mathrm i))\le
+2a^2\sum_j u_j^2\le3\eta^2$. Every normalizing product is at least $1/2$.
+
+For $|t|\le u/2$ the equation $w-u^2/w=t$ has two distinct roots,
+both with $u/2\le|w|\le2u$ by the reverse triangle inequality.
+They have the same imaginary sign as $t$ and sum to $t$. Thus each
+backward step preserves the sum of imaginary parts, and the spacing of
+the $u_j$ permits the next step. Pulling $\mathrm i\lambda u_j$ back
+through $r_j$ gives $2^j$ distinct points $\zeta$ in the upper half-plane
+with $|\zeta|\le2\eta$ and
+$\sum_\zeta\Im\zeta=a\lambda u_j$. Different levels are disjoint: at an
+earlier level $b$ a backward value has modulus at least $u_b/2$, whereas
+the target has modulus $\lambda u_b$. At each such point all $X_i$
+with $i\ge s_j$ vanish, since no factor has a pole in the upper half-plane.
+
+The real poles can only be zeros of $r_l$, $1\le l\le H$: a pole of
+$r_j$ is removable for $R_j$, and $r_j=\pm u_j$ gives $r_{j+1}=0$.
+Pulling back zero as above gives disjoint sets of simple real zeros.
+At each level the residues $A_p=1/r_l'(p)$ of $1/r_l$ are positive
+and sum to $a$. Indeed the two inverse derivative weights
+$w^2/(w^2+u^2)$ sum to one since the roots have product $-u^2$.
+
+At a zero $p$ of $r_l$, a product starting at $b<l$ satisfies
+\[
+ \prod_{j=b}^{l-1}R_j=\frac{r_b}{r_l}
+       \prod_{j=b}^{l-1}(1+\lambda^2u_j^2/r_j^2).
+\]
+The last product at $p$ is at most $\exp(4H\lambda^2)<2$ and
+$|r_b(p)|\le2u_b\le2v_i$. If $l<H$, then $R_l(p)=-\lambda^2$
+and all subsequent factors equal one, since infinity is fixed by the
+recursion. Products starting at $b\ge l$ have no pole there. Hence
+$M_p=\max_i|\operatorname{Res}_p X_i|$ is at most $8A_p$ at the last
+level and $8\lambda^2 A_p$ at earlier levels. In particular
+$\sum_p M_p\le8a(1+H\lambda^2)\le9a$, with no charge per coordinate.
+
+By real partial fractions, since the $X_i$ are bounded at infinity,
+$\max_i|\Im X_i(z)|\le U(z)=\sum_p M_p\Im z/|z-p|^2$ in the upper
+half-plane. Divide $p(X(z))$ by
+$\exp(\mathrm i L\sum_{p_0}M_{p_0}/(z-p_0))$, of modulus $\exp(LU(z))$.
+By \eqref{eq:price-type} the quotient is bounded by one. Jensen's formula
+after mapping the half-plane to the disk at $\mathrm i$ bounds the sum of
+$\log|(\zeta+\mathrm i)/(\zeta-\mathrm i)|$ with multiplicities by
+$\log(8/3)+LU(\mathrm i)$. Each weight is $\gtrsim\Im\zeta$; hence
+$a\lambda\sum_j u_j k_{s_j}\lesssim 1+aL$. Since $V=O(L)$ this gives
+$\sum_j u_j k_{s_j}=O(D\sqrt H)$. Sum over the three residue classes.
+In the second code use the product signed law on independent messages
+after totalization; each nominal suffix count is multiplied by $M$.
+Fix an integer $c\ge0$ with $2^{i-c}\le w_j\le 2^i$ on nominal level $i$,
+including the auxiliary parities. At every occupied actual bin $s$ with
+$s+c<G$, the same law therefore forces at least $Mk_{s+c}/500$ wires
+in actual bins $\ge s$. Take zero for the other thresholds. The first
+$G-c$ nominal levels occupy at least $(G-c)/(c+1)$ such bins, since at
+most $c+1$ levels can land in one bin. As $2^s k_{s+c}\gtrsim d/\sqrt G$,
+the cumulative sum is $\Omega(Md\sqrt G)$, proving sharpness.
+\end{proof}
+
+The analytic part also applies to an ordinary degree-$d$ real polynomial
+of cube norm one, nonnegligible at $(1/v_i)_i$, with the monomial suffix
+orders in \eqref{eq:price-suffix-support}. Substitute
+$\sin(v_i\arcsin(1/v_i)t_i)$ for its coordinates. The result obeys
+\eqref{eq:price-type} with $L\le\pi d/2$ and the same zeros. Conversely,
+\eqref{eq:price-annulus} demonstrates why one weighted order alone cannot
+replace all the cumulative hypotheses.
+
 \section{Lean formalization}\label{sec:lean}
 \sloppy
-The accompanying Lean~4 project, built on Mathlib, checks the results listed below. The theorem names below refer to the registered sources, with the common namespace \texttt{PartialComposition} omitted. In the formal setting a point of the cube is a map to \texttt{Bool}, with \texttt{true} read as $+1$. \texttt{Deg x d p} says that $p$ is a polynomial of degree at most $d$ in the coordinate functions \texttt{x}. \texttt{bdeg f} is $b(f)$, defined as the least degree of a polynomial bounded by one on the whole cube with margin $1/3$ on the promise. \texttt{udeg B f $\epsilon$} is $u_\epsilon$, defined as an infimum, so $u_0$ is \texttt{udeg B f 0}. \texttt{sdeg} is $\deg_\pm$. \texttt{composition} and \texttt{wildcard} are the two promises of Theorem~\ref{th:main}, with block coordinates \texttt{blocks J}. \texttt{Nonconstant f} means that both outputs occur on the promise.
+The Lean~4 proofs use Mathlib. We omit the common namespace \texttt{PartialComposition}. In the formal setting a point of the cube is a map to \texttt{Bool}, with \texttt{true} read as $+1$. \texttt{Deg x d p} says that $p$ is a polynomial of degree at most $d$ in the coordinate functions \texttt{x}. \texttt{bdeg f} is $b(f)$, defined as the least degree of a polynomial bounded by one on the whole cube with margin $1/3$ on the promise. \texttt{udeg B f $\epsilon$} is $u_\epsilon$, defined as an infimum, so $u_0$ is \texttt{udeg B f 0}. \texttt{sdeg} is $\deg_\pm$. \texttt{composition} and \texttt{wildcard} are the two promises of Theorem~\ref{th:main}, with block coordinates \texttt{blocks J}. \texttt{Nonconstant f} means that both outputs occur on the promise.
+
+\paragraph{Promise bounds and unequal costs.}
+Lean checks the sharp cube-root bound and its matching examples, the
+adaptive precision bound for total inner functions, and both cases of
+Corollary~9$'$. It also checks \eqref{eq:unequal-main} for ordinary and
+wildcard composition and Propositions~\ref{pr:price-quotient}
+and~\ref{pr:price-populations}. Lean verifies the sharp logarithmic loss
+for partial outer functions with total inners, and sharpness in $G$ for
+total functions.
+
+In Lemma~\ref{le:price-path}, \texttt{Endpoint.promise\_bridge}
+constructs a path with \mbox{$T u(g)\le 4\pi\cdot 3^{36}$},
+and \texttt{Endpoint.Bridge.converse}
+proves $T u(g)\ge 1$ for every such path.
+
+For Theorem~\ref{th:price-suffix}, \texttt{Suffix.cumulative} proves
+the cumulative witness bound. The proof for total inner functions uses
+their actual dyadic prices. The matching examples for total functions
+at polynomial arity are verified in \texttt{Sharp.sharp\_occupied}
+and \texttt{Sharp.log\_example}.
+For the ordinary-polynomial variant, \texttt{Suffix.fixed\_peak} counts
+powers with multiplicity and allows every fixed $\tau>0$ with
+$|p((1/v_i)_i)|\ge\tau$.
 
 For Theorem~1$'$, \texttt{Spectral.weighted\_adjacency} in \texttt{WeightedLower.lean} proves the adjacency lower bound for any outer promise and positive inner degrees. For real unit vectors supported on the legal negative and positive inputs respectively, the absolute bilinear form of $S_w$ is at most $192\cdot3^{12}$ times the ordinary composition degree. The proof differentiates a scalar matrix coefficient of the product evolution and uses both frequency bounds, including at degree zero.
 
@@ -1980,7 +2707,7 @@ For the changed basis, \texttt{RowBasis.term\_basis} preserves the local minima 
 On assignments, \texttt{fixed\_unique} excludes unrestricted competitors. In \texttt{Signal}, \texttt{translate\_live} and \texttt{routed\_swap} transfer zero-slot collisions to all routings. Theorems \texttt{product\_floor} and \texttt{routed\_degree} give the numerical floor and both exact degrees on routed supports. Theorems \texttt{support\_orthogonal}, \texttt{Access.promise\_sign} and \texttt{linear\_promise\_degrees} give the sign and approximation bounds. The finite reserve, failure count and erasure guarantee are proved in \texttt{Access.every\_restriction}, \texttt{Access.many\_failures} and \texttt{Access.erasure}.
 For high precision, \texttt{ParityPrice.half\_mask} finds the weight interval. Theorems \texttt{free\_flip}, \texttt{information\_set} and \texttt{parity\_seed} give the legal parity restriction. Theorems \texttt{packed\_rails}, \texttt{pin} and \texttt{orient\_degree} give the disjoint blocks and the parity certificate, including cancellation outside the promise. Theorems \texttt{half\_width} and \texttt{linear\_exact\_degree} give the width comparison for $0\le\epsilon<1/M$. The larger reserve is checked in \texttt{Access.exact\_restriction}, \texttt{Access.exact\_failures} and \texttt{Access.exact\_erasure}. On complementary pairs, \texttt{Pairs.paired\_iff} gives the equivalence and \texttt{Pairs.cutoff} proves both sides of the sharp threshold.
 
-For Proposition~\ref{pr:small}, \texttt{SmallError.small\_composition} gives a single constant for all finite block families and $0<\epsilon\le1/3$, for ordinary composition. The matching lower bound and total case of Corollary~9$'$ are not formalized. In \texttt{Unbounded}, \texttt{total\_outer\_product} proves Proposition~\ref{pr:unb}(3); \texttt{slice\_gap\_lower} and \texttt{slice\_bdeg\_growth} give the lower bound of Proposition~\ref{pr:slice} and its consequence for the central layers. The total OR application of Theorem~\ref{th:slice} is \texttt{TotalOr.signed\_central}, conditional on the small-error OR estimate of \cite{wolf} in the zero-one convention.
+For Proposition~\ref{pr:small}, \texttt{SmallError.small\_composition} gives a single constant for all finite block families and $0<\epsilon\le1/3$, for ordinary composition. In \texttt{Unbounded}, \texttt{total\_outer\_product} proves Proposition~\ref{pr:unb}(3); \texttt{slice\_gap\_lower} and \texttt{slice\_bdeg\_growth} give the lower bound of Proposition~\ref{pr:slice} and its consequence for the central layers. The total OR application of Theorem~\ref{th:slice} is \texttt{TotalOr.signed\_central}, conditional on the small-error OR estimate of \cite{wolf} in the zero-one convention.
 
 The logarithmic-width query result is \texttt{Quantum.signed\_query\_list}. Its proof uses a direct comparison of states. For $N\ge2^{128}$ it fixes one list before quantifying over finite workspaces and algorithms. Each color has density at least $1/8192$, and every algorithm with $2^{71}t<N$ bit queries fails to achieve success $2/3$ on some legal input.
 
@@ -1989,6 +2716,12 @@ For Proposition~\ref{pr:lift}, \texttt{Pattern.pattern\_lower} proves the factor
 Theorem \texttt{Isolation.Seed.communication} treats the DNF-based lists of Proposition~\ref{pr:upcc}. The numerical list of Theorem~2$''$ is covered by \texttt{Pattern.numerical\_prices}. For general protocols, \texttt{Pattern.supplied\_communication} takes the factorization-norm inequality as a hypothesis. In the finite pure-state model, \texttt{Pattern.Entangled.listed} proves the communication bounds directly for listed promises, and \texttt{Pattern.Entangled.numerical} treats the numerical family. Neither proof assumes a reduction of arbitrary protocols to that model.
 
 \small
+\section*{Methodology and contact}
+OpenAI Codex agents assisted with developing the arguments, searching
+the literature, drafting the exposition and writing the Lean proofs.
+Lean~4 with Mathlib checked the results listed in Section~\ref{sec:lean}.
+Correspondence: \href{https://github.com/dberlin}{Daniel Berlin on GitHub}.
+
 \begin{thebibliography}{99}
 \setlength{\itemsep}{2pt}
 \bibitem{robust} A. A. Sherstov. \href{https://theoryofcomputing.org/articles/v009a018/}{Making polynomials robust to noise}. Theory of Computing 9 (2013), 593--615.
@@ -2003,5 +2736,13 @@ Theorem \texttt{Isolation.Seed.communication} treats the DNF-based lists of Prop
 \bibitem{hls} P. H{\o}yer, T. Lee and R. \v{S}palek. \href{https://arxiv.org/abs/quant-ph/0611054v2}{Negative weights make adversaries stronger}. arXiv:quant-ph/0611054, version 2 (2007).
 \bibitem{wolf} R. de Wolf. \href{https://arxiv.org/abs/0802.1816v2}{A note on quantum algorithms and the minimal degree of $\varepsilon$-error polynomials for symmetric functions}. Quantum Information and Computation 8 (2008), 943--950.
 \bibitem{direct} A. A. Sherstov. \href{https://web.cs.ucla.edu/~sherstov/pdf/qsdpt.pdf}{Strong direct product theorems for quantum communication and query complexity}. SIAM J. Comput. 41 (2012), 1122--1165.
+\bibitem{nw} A. Nayak and F. Wu. \href{https://arxiv.org/abs/quant-ph/9804066}{The quantum query complexity of approximating the median and related statistics}. STOC 1999, pp.~384--393.
+\bibitem{weightedprecedent} A. A. Sherstov. \href{https://arxiv.org/abs/0910.1862v1}{The intersection of two halfspaces has high threshold degree}. arXiv:0910.1862v1 (2009).
+\bibitem{pyy} S. Podder, P. Yao and Z. Ye.
+\href{https://arxiv.org/abs/2309.11279v1}{On the fine-grained query complexity of symmetric functions}.
+\href{https://doi.org/10.1007/s00037-025-00263-w}{Computational Complexity} (2025).
+The numbering here follows arXiv:2309.11279v1.
+\bibitem{notes} S. Ben-David.
+\href{https://cs.uwaterloo.ca/~s4bendav/CS867QIC890/CS867QIC890W21week4notes.pdf}{CS 867/QIC 890, week 4 lecture notes}, University of Waterloo, Winter 2021.
 \end{thebibliography}
 \end{document}

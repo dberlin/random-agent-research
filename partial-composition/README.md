@@ -8,6 +8,8 @@ For arbitrary partial Boolean functions $f,g$, we prove $b(f\circ g)=\Theta(b(f)
 
 Without a global bound, exact degree on the promise composes multiplicatively. Constant-error degree $u$ admits no composition upper bound in terms of the two degrees alone. We prove $u(f\circ g)=\Omega(u(f)^2u(g)/n)$ for every partial outer function on $n$ bits and every partial inner function, and a lower bound for unequal blocks that lets us omit any set of inner degrees at a cost of one outer degree each. Thus $u$ composes multiplicatively up to constants when $u(f)$ is linear in $n$. For the two central layers on $2m-1$ bits the composition degree is within a factor of three of the inner degree at error $1/(6m)$.
 
+The sharp arity-independent bound without a global constraint is $u(f\circ g)=\Omega(u(f)u(g)^{1/3})$, with [matching examples](PromiseCodeMatching.lean). For unequal inner costs the paper gives [adaptive upper bounds](PromiseAdaptiveLogarithm.lean) and [reverse bounds](PromisePriceCombined.lean). The [cumulative witness bound](PromiseSuffixBound.lean) and [matching examples at polynomial arity](PromiseSharpLogs.lean) are formalized in Lean.
+
 ## 1. The composition theorem
 
 Write $\mathcal C_n=\{-1,1\}^n$. A partial Boolean function $f$ has domain $\operatorname{dom} f\subseteq\mathcal C_n$ and values in $\{-1,1\}$. Define $b(f)$ as the least degree of a real polynomial $p$ satisfying
