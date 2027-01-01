@@ -1,0 +1,445 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\conv}{conv}
+\title{Gaussian maxima, the biorthogonal code conjecture,\\and the isoperimetry of polytopes with $2d$ facets}
+\author{Daniel Berlin}
+\date{\vspace{-3em}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove the Gaussian case of the 1966 biorthogonal code conjecture of Landau and Slepian. Among $2d$ equiprobable equal-energy signals in $d$ dimensions, the biorthogonal code uniquely minimizes decoding error in white Gaussian noise at every positive signal-to-noise ratio, up to orthogonal transformations and relabeling. The proof gives a stronger distributional comparison. For any $2d$ unit vectors $u_i$ and a standard Gaussian vector $G$ in $\R^d$, the maximum of $\langle u_i,G\rangle$ is stochastically dominated by $\|G\|_\infty$. Equality at a single positive threshold forces the vectors to form an orthoplex. No symmetry is assumed. The orthoplex therefore uniquely maximizes mean width among convex hulls of $2d$ points on the unit sphere. We also prove that among convex $d$-polytopes with at most $2d$ facets, $d\ge2$, the cube alone minimizes surface area at fixed volume, and give a quantitative bound for arbitrary facet counts.\footnote{Planned source location: \href{https://github.com/dberlin/random-agent-research/tree/main/gaussian-orthoplex}{\nolinkurl{github.com/dberlin/random-agent-research/gaussian-orthoplex}}.}
+\end{abstract}
+
+\section{The comparison and the coding problem}
+Let $X\sim N(0,I_d)$, let $\phi$ and $\Phi$ be the standard normal density and distribution function, and write
+\[
+ M_U=\max_{1\le i\le 2d}\langle u_i,X\rangle,\qquad
+ F_U(t)=\Pr\{M_U\le t\},\qquad q(t)=2\Phi(t)-1.
+\]
+Here $U=(u_1,\ldots,u_{2d})$ is a list of unit vectors in $\R^d$. We call $U$ an \emph{orthoplex} if it consists of both signs of each member of an orthonormal basis. For the coordinate orthoplex $O$, we have $M_O=\|X\|_\infty$.
+
+\begin{theorem}\label{th:main}
+For every $d\ge1$, every $U$ and every $t>0$,
+\begin{equation}\label{eq:main}
+ F_U(t)\ge q(t)^d.
+\end{equation}
+At each such $t$, equality holds if and only if $U$ is an orthoplex.
+\end{theorem}
+
+Thus $M_U\le_{\rm st}M_O$: for $t\le0$ the distribution function of $M_O$ is zero. Uniqueness need not hold there, since a single antipodal pair already forces $F_U(0)=0$. The theorem requires neither antipodal symmetry nor a spanning assumption.
+
+Lean~4 verifies Theorem~\ref{th:main}, the decoding formula and optimum in Corollary~\ref{cor:codes}, the comparisons for expected maxima and Gaussian mean width, and the Gaussian measure, volume and surface-area bounds, including the equality cases and the arbitrary-facet bounds of Proposition~\ref{prop:count}.
+
+In 1966 Landau and Slepian \cite[\S IV, p.~1257]{ls} suggested that the biorthogonal code is optimal among $2d$ points in $d$ dimensions; see also \cite[\S VII]{su}. They considered a class of radially decreasing noise densities. We prove the assertion for additive white Gaussian noise, with uniqueness at each positive signal-to-noise ratio. The energy is fixed for each signal, not just on average.
+
+\begin{corollary}[Biorthogonal codes]\label{cor:codes}
+Let $J$ be uniform on $\{1,\ldots,2d\}$, independent of $X$, and observe $a u_J+\sigma X$, where $a,\sigma>0$. Put $\lambda=a/\sigma$. The maximum probability of correct decoding satisfies
+\begin{equation}\label{eq:code}
+ P_{\rm c}(U)=\frac{e^{-\lambda^2/2}}{2d}\E e^{\lambda M_U}
+ \le \int_0^\infty \phi(x-\lambda)q(x)^{d-1}\,dx,
+\end{equation}
+with equality exactly for an orthoplex.
+\end{corollary}
+\begin{proof}
+After division by $\sigma$, the density for label $i$ relative to standard Gaussian measure is $\exp(\lambda\langle u_i,x\rangle-\lambda^2/2)$. Selecting any label with largest density maximizes the conditional success probability, even in case of ties. Integrating the maximum with the common prior gives the identity in \eqref{eq:code}; see also \cite[p.~488, (2.3)]{bal}. By Tonelli's theorem,
+\[
+ \E e^{\lambda M_U}=\int_{-\infty}^{\infty}\lambda e^{\lambda x}\Pr\{M_U>x\}\,dx.
+\]
+This is finite since $|M_U|\le\|X\|_2$. Theorem~\ref{th:main} bounds it by the corresponding integral for $O$, strictly unless $U$ is an orthoplex. The density of $M_O$ on $(0,\infty)$ is $2d\phi(x)q(x)^{d-1}$, giving the stated value.
+\end{proof}
+
+\paragraph{Rank constraints and related work.}
+Mulgund \cite[Problem 7.2, p.~24]{mul} asks, for $d\ge3$, $n\ge d+2$ and $t>0$, to minimize $\Pr\{\max_i Z_i\le t\}$ over centered Gaussian vectors with unit variances and covariance rank at most $d$, and to characterize the minimizing matrices. He notes partial results in footnote~4. The feasible covariance matrices are precisely the Gram matrices of $n$ unit vectors in $\R^d$, by positive semidefinite factorization with zero padding if necessary. Theorem~\ref{th:main} answers the case $n=2d$: the minimizing matrices are simultaneous row and column permutations of
+\[
+ \begin{pmatrix}I_d&-I_d\\-I_d&I_d\end{pmatrix}.
+\]
+Corollary~\ref{cor:codes} answers the corresponding exponential-moment question \cite[Open problem 8.2]{weak} for $n=2d$, $d\ge2$. Without the rank constraint the extremizer is a regular simplex \cite[Theorem 1.1]{mul}; its rank $2d-1$ exceeds $d$ for $d>1$. The simplex coding result follows already from the smoothed comparison in \cite{weak}; see also \cite{su} on equality.
+
+For antipodal pairs, \eqref{eq:main} is the Gaussian rectangle inequality of \v{S}id\'ak and Khatri \cite{sidak,khatri}. Balitskiy, Karasev and Tsigler \cite[Lemma 3.1 and Theorem 3.2]{bkt} used Gaussian half-space intersections to study decoding and proved optimality of orthogonal directions for antipodal pairs of prescribed lengths. Without a pairing assumption, Koide \cite[Theorem 1.2]{koide} obtained the unique orthoplex optimum for all sufficiently large thresholds and all sufficiently large signal strengths, as the case $k=d$ of a result for $d+k$ points.
+
+In dimension two, conditioning on the Gaussian radius reduces the comparison to covering a circle by equal arcs, whose union is largest for equally spaced centers. In dimension three the octahedral comparison follows by integrating the spherical cap bound of Fejes T\'oth \cite[p.~27, (4)]{ft}, as noted in \cite[\S7]{mul}; Landau and Slepian \cite[pp.~1256--1257]{ls} treated the corresponding code.
+
+Aquila \cite{aq5} proved the all-threshold comparison and coding result in dimension five, together with a sharp affine bound in the number of facets for five-dimensional isoperimetry and explicit large-parameter ranges in higher dimensions. In dimension four, Aquila \cite{aqcap,aq4} obtained the Gaussian comparison from a theorem on equal caps on the three-sphere and proved the eight-facet isoperimetric inequality. Our argument works in all dimensions. It does not give a cap comparison at each radius. Section~\ref{sec:count} gives a different, multiplicative bound in terms of the facet count.
+
+Landau and Slepian \cite[p.~1249]{ls} report Weber's local optimality
+result for the biorthogonal code. On the geometric side, Osting and
+Viator \cite{ov} proved that the cube strictly locally minimizes the
+isoperimetric ratio among polytopes combinatorially equivalent to it.
+Our comparison is global and does not prescribe the combinatorial type.
+
+\paragraph{Proof idea.}
+Following Mulgund's strategy of studying a derivative at a minimizer through conditional sections \cite[\S\S2--5]{mul}, we vary the normals in the fixed ambient space, so no perturbation can increase the rank beyond $d$. The resulting facet centroid identities turn a sum of one-dimensional inequalities into a second-moment bound. The key is to normalize each section by its mass at the supporting hyperplane: after weighting by facet mass, the correction in the one-dimensional inequality contributes the same amount for each of the $2d$ facets. We give the geometric argument first.
+
+\section{A comparison of second moments}
+Write $P_U=\{x:\langle u_i,x\rangle\le1\text{ for all }i\}$. For $c\ge0$ put
+\[
+ \begin{aligned}
+ \rho_c(x)&=e^{-c\|x\|_2^2/2},&
+ Z_U(c)&=\int_{P_U}\rho_c(x)\,dx,\\
+ Q=Q(c)&=\int_{-1}^1\rho_c(x)\,dx,&
+ r=r(c)&=\frac1Q\int_{-1}^1 x^2\rho_c(x)\,dx.
+ \end{aligned}
+\]
+We use $\rho_c$ in any dimension, including one. Integrating $(x\rho_c(x))'$ gives
+\begin{equation}\label{eq:r}
+ 1-cr=\frac{2\rho_c(1)}Q>0.
+\end{equation}
+For $c>0$ the change of variables $x\mapsto\sqrt c\,x$ gives
+\begin{equation}\label{eq:ratio}
+ R_U(c):=\frac{Z_U(c)}{Q(c)^d}=\frac{F_U(\sqrt c)}{q(\sqrt c)^d}.
+\end{equation}
+We also use $c=0$ for bounded $P_U$, so $R_U(0)=\vol(P_U)/2^d$ and $r(0)=1/3$.
+
+The following is the one-dimensional estimate. Its proof occupies Section~\ref{sec:scalar}.
+\begin{lemma}\label{le:scalar}
+Let $H:\R\to[0,\infty)$ be measurable and log-concave, positive on a neighborhood of $[-1/2,1]$, with $H(1)=1$. For $c=0$ assume $\int_{-\infty}^1(1+x^2)H(x)\,dx<\infty$. For $c>0$ the corresponding Gaussian integrals are finite automatically: a supporting line of $\log H$ at $1$ bounds $H$ by an exponential. Set
+\[
+ Z=\int_{-\infty}^1\rho_c(x)H(x)\,dx,\qquad A=Z/Q,
+\]
+and let $Y$ have density $\rho_c H/Z$ on $(-\infty,1]$. Then
+\begin{equation}\label{eq:scalar}
+ \E(Y^2+Y)\ge r(2-A).
+\end{equation}
+Equality holds exactly when $H=\ind_{[-1,1]}$ almost everywhere on $(-\infty,1]$.
+\end{lemma}
+
+\begin{proposition}\label{prop:moment}
+Suppose $U$ minimizes $Z_U(c)$ among lists of $2d$ unit vectors, with $Z_U(c)<\infty$. If $T$ has density $\rho_c/Z_U(c)$ on $P_U$, then
+\begin{equation}\label{eq:moment}
+ \E\|T\|_2^2\ge dr,
+\end{equation}
+with equality exactly for an orthoplex.
+\end{proposition}
+\begin{proof}
+For $d=1$ the minimizing list has both signs, and the assertion is immediate. Take $d\ge2$. Write $P=P_U$, $D=Z_U(c)$. For $c=0$, $P$ is bounded: an unbounded $P$ contains a ray from the origin (take a limit of normalized points escaping to infinity), and adding the unit ball to this ray stays in $P$, giving infinite volume. The normals are distinct. Otherwise replace a repeated normal by a new unit vector $v$. For small $\epsilon>0$, $(1+\epsilon)v$ satisfies every old inequality strictly but violates the new one. This removes a ball of positive mass without adding any points.
+
+\paragraph{Facet variations.}
+Let $D_i=P\cap\{x:\langle u_i,x\rangle=1\}$ and write $dS$ for Euclidean surface measure. Set
+\[
+ \theta_i=D^{-1}\int_{D_i}\rho_c\,dS,\quad
+ v=\sum_i\theta_i u_i,\quad B=\sum_i\theta_i u_i u_i^\top,\quad S=\tr B=\sum_i\theta_i.
+\]
+Each $\theta_i>0$ since $u_i$ satisfies the other inequalities strictly. We claim
+\begin{equation}\label{eq:center}
+ D^{-1}\int_{D_i}x\rho_c(x)\,dS(x)=\theta_i u_i.
+\end{equation}
+For $w\perp u_i$, replace $u_i$ by $(u_i+\epsilon w)/\|u_i+\epsilon w\|_2$. In coordinates $x=y+s u_i$, $y\perp u_i$, only the upper cutoff changes, from $1$ to
+\[
+ a_\epsilon(y)=\sqrt{1+\epsilon^2\|w\|_2^2}-\epsilon\langle w,y\rangle.
+\]
+For $c=0$ all the perturbed polyhedra lie in a fixed ball: boundedness gives $\min_{\|z\|_2=1}\max_j\langle u_j,z\rangle>0$, and small perturbations preserve half this bound. In this case we may insert the indicator of a fixed closed ball containing all these polyhedra in its interior in every integral below.
+
+The change in mass is the integral over $y$ of the signed integral from $1$ to $a_\epsilon(y)$ of $\rho_c(y+s u_i)$ times the indicators of the other constraints. For almost every $y$ they are locally constant at $s=1$: a nonparallel equality there cuts out a proper hyperplane in $u_i^\perp$, and the opposite normal gives strict inequality. The auxiliary ball, if used, has a null boundary in this slice. After division by $\epsilon$ the inner integral is bounded in absolute value by $C_w(1+\|y\|_2)\rho_c(y)$, restricted to a bounded set for $c=0$. Dominated convergence gives the derivative $-\int_{D_i}\langle w,x\rangle\rho_c(x)\,dS(x)$. It vanishes by minimality. The normal coordinate is identically one on $D_i$, proving \eqref{eq:center}.
+
+Integrating the derivatives of $\rho_c$ and of $x_j\rho_c$ over $P$ now gives
+\begin{equation}\label{eq:matrix}
+ c\E T=-v,\qquad c\E TT^\top=I_d-B.
+\end{equation}
+Indeed the boundary terms are the facet integrals times the outward normals, with \eqref{eq:center} for the second identity. Intersections of distinct facets are surface-null, irrespective of simplicity. For unbounded $P$ apply the divergence theorem first inside a ball of radius $L$; the extra boundary terms are $O_d((1+L)L^{d-1}e^{-cL^2/2})$ and vanish since $c>0$. All volume and facet integrands are absolutely integrable.
+
+\paragraph{Sections normal to the facets.}
+Let $g_i(s)$ be the integral of $\rho_c(y)$ over $y\in u_i^\perp$ such that $y+s u_i$ satisfies all constraints except the $i$th, retaining the auxiliary ball for $c=0$. This function is log-concave by the marginal property of Pr\'ekopa \cite{pre}: the integrand is a log-concave function of $(y,s)$, being a Gaussian or constant times the indicator of a convex set.
+
+For completeness, to integrate out one coordinate of a log-concave function, let $f_0,f_1$ be two one-dimensional slices of positive finite integrals $m_0,m_1$, and $f_p$ the slice at the convex combination with weights $1-p,p$, $0<p<1$. Let $x_j(u)$ be the quantile of $f_j/m_j$ for $0<u<1$. Each density is positive and continuous in the interior of its interval of support, so $x'_j=m_j/f_j(x_j)$. Changing variables along $x_p=(1-p)x_0+px_1$ and using the arithmetic-geometric mean inequality gives
+\[
+ \int f_p\ge\int_0^1 f_p(x_p)x'_p\,du
+ \ge\int_0^1 f_0(x_0)^{1-p}f_1(x_1)^p(x'_0)^{1-p}(x'_1)^p\,du
+ =m_0^{1-p}m_1^p.
+\]
+A zero integral is trivial. Iteration proves the assertion here since every partial integral is finite.
+
+For $-1/2\le s\le1$, the point $s u_i$ satisfies all the other inequalities strictly. Thus $H_i=g_i/g_i(1)$ is positive on a neighborhood of this interval. The marginal $Y_i=\langle u_i,T\rangle$ has density $\rho_c(s)g_i(s)/D$ on $s\le1$, and $\theta_i=\rho_c(1)g_i(1)/D$. Consequently the parameter of Lemma~\ref{le:scalar} is
+\[
+ A_i=\frac{D}{Qg_i(1)}=\frac{1-cr}{2\theta_i}.
+\]
+Multiplying \eqref{eq:scalar} by $\theta_i$ and summing over the $2d$ normals yields
+\begin{equation}\label{eq:sum}
+ \E(T^\top B T+\langle v,T\rangle)\ge 2rS-dr(1-cr).
+\end{equation}
+
+\paragraph{Completing the square.}
+Let $\Delta$ be the left side of \eqref{eq:sum} minus the right side. For $c>0$ set $p=1-cr$. By \eqref{eq:matrix},
+\[
+ c\Delta=S-\tr(B^2)-\|v\|_2^2-2(1-p)S+dp(1-p).
+\]
+Since $S=\tr B=d-c\E\|T\|_2^2$, this is exactly
+\begin{equation}\label{eq:square}
+ c\bigl(\E\|T\|_2^2-dr\bigr)
+ =c\Delta+\|B-pI_d\|_{\rm F}^2+\|v\|_2^2,
+\end{equation}
+where $\|L\|_{\rm F}^2=\tr(L^\top L)$. Every term on the right is nonnegative. When $c=0$, \eqref{eq:matrix} gives $v=0$ and $B=I_d$ directly, so $\E\|T\|_2^2-dr=\Delta\ge0$ without division by $c$.
+
+In either case equality requires $B=(S/d)I_d$ and equality in every scalar inequality, since all weights are positive. Hence $Y_i\ge-1$ almost surely for every $i$. If $-u_i$ were missing, $-u_i$ would satisfy every inequality strictly, and an open subset of $P$ would have $\langle u_i,x\rangle<-1$. Thus the normals form $d$ antipodal pairs. Choose one representative of each and multiply it by the square root of the sum of the two weights. The square matrix $L$ with these columns satisfies $LL^\top=(S/d)I_d$, so its columns are orthogonal. This proves necessity. For $O$ the law is a product of $d$ copies of the one-dimensional law on $[-1,1]$, giving equality.
+\end{proof}
+
+\section{From moments to probabilities and volume}
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+For fixed $U$, differentiation gives
+\begin{equation}\label{eq:deriv}
+ \frac{d}{dc}\log R_U(c)=\frac12\bigl(dr(c)-\E\|T\|_2^2\bigr).
+\end{equation}
+On compact subintervals of $c>0$, the differentiated integrands are bounded by a quadratic times a fixed integrable Gaussian. For bounded $P_U$ the same formula holds from the right at $c=0$ by bounded convergence. Thus at any minimizing list for fixed $c>0$, the derivative in \eqref{eq:deriv} is nonpositive and is strictly negative unless the list is an orthoplex. Equivalently, at $t=\sqrt c$, \eqref{eq:ratio}, \eqref{eq:r} and \eqref{eq:matrix} give
+\[
+ \frac{F_U'(t)}{F_U(t)}=\frac{S}{t}\le \frac{d(1-cr)}{t}
+ =\frac{2d\phi(t)}{q(t)}.
+\]
+
+Suppose $R_{U_0}(c_0)<1$ for some $c_0>0$. By the union bound,
+\[
+ 1-2d(1-\Phi(\sqrt c))\le F_U(\sqrt c)\le1,
+\]
+so $R_U(c)\to1$ uniformly as $c\to\infty$. Choose $b>c_0$ such that $R_U(b)>R_{U_0}(c_0)$ for every $U$. Minimize $R_U(c)$ jointly on $(S^{d-1})^{2d}\times[c_0,b]$. This is a continuous function on a compact set: the indicators defining $F_U(\sqrt c)$ converge off a finite union of limiting hyperplanes, so dominated convergence applies. At a minimizing pair $(U,c)$ we have $c<b$ and $R_U(c)<1$. Keeping $U$ fixed, the right derivative must be nonnegative, whereas \eqref{eq:deriv} makes it strictly negative because $R_O\equiv1$. This contradiction proves \eqref{eq:main}. If $R_U(c)=1$ at a positive $c$, it is now a minimum in both variables. The derivative vanishes and Proposition~\ref{prop:moment} forces an orthoplex. The converse follows by rotational invariance.
+\end{proof}
+
+\begin{corollary}[Circumscribed polyhedra]\label{cor:volume}
+If a polyhedron $K\subseteq\R^d$ with at most $2d$ facets contains the ball of radius $t>0$ about the origin, then
+\[
+ \gamma_d(K)\ge q(t)^d,\qquad \vol(K)\ge(2t)^d,
+\]
+where $\gamma_d$ is standard Gaussian measure. Equality in either inequality holds exactly for orthogonal images of $[-t,t]^d$.
+\end{corollary}
+\begin{proof}
+First consider $K=tP_U$. The Gaussian assertion is Theorem~\ref{th:main}. For volume we can assume $P_U$ bounded, as an unbounded $P_U$ has infinite volume. Taking $c\downarrow0$ in \eqref{eq:ratio} gives $R_U(0)\ge1$. If $R_U(0)=1$, then $U$ minimizes $Z_U(0)$ and $R_U'(0+)\ge0$. By \eqref{eq:deriv} and Proposition~\ref{prop:moment} at $c=0$, this forces an orthoplex.
+
+In general write the facet inequalities with distinct unit normals and offsets at least $t$. For $K=\R^d$ both inequalities are strict. Otherwise decrease the offsets to $t$ and repeat normals as needed to obtain $tP_U\subseteq K$. If any offset was larger than $t$, a small ball about $(t+\epsilon)u_i$ for that normal and sufficiently small $\epsilon>0$ lies in the difference. Equality therefore requires all offsets to be $t$ and the padded list to be an orthoplex, with no repetitions.
+\end{proof}
+
+The relation between the small-threshold minimum and circumscribed volume for general facet counts is discussed in \cite{scope}. For volume alone the ball can of course be translated. We next drop the inball constraint using Lindel\"of's reduction; see Ball, B\"or\"oczky and Naor \cite[\S1.1 and Theorem 8]{bbn} for the history, including the centrally symmetric case, and a proof of the reduction.
+
+\begin{corollary}[Isoperimetry]\label{cor:iso}
+Let $K$ be a full-dimensional convex $d$-polytope with at most $2d$ facets, $d\ge2$. Its surface area satisfies
+\[
+ S(K)\ge 2d\,\vol(K)^{(d-1)/d},
+\]
+with equality exactly for cubes.
+\end{corollary}
+\begin{proof}
+Write the facet inequalities as $\langle u_i,x\rangle\le b_i$ with unit normals. Let $P$ have the same inequalities with all offsets replaced by one, and $K_s$ with offsets $b_i+s$. Boundedness of $K$ implies $\min_{\|z\|_2=1}\max_i\langle u_i,z\rangle>0$, since otherwise $K$ contains a ray. Thus $P$ and all $K_s$ for $0\le s\le1$ lie in a common ball. Since $K+sP\subseteq K_s$, Brunn--Minkowski \cite{gardner} gives
+\[
+ \vol(K_s)^{1/d}\ge \vol(K)^{1/d}+s\vol(P)^{1/d}.
+\]
+Indeed, write $a=\vol(K)^{1/d}$, $b=\vol(P)^{1/d}$. The convex hull of $(K/a)\times\{0\}$ and $(P/b)\times\{1\}$ has sections of volume at least one between the two levels, by the marginal argument in Proposition~\ref{prop:moment} applied to its indicator. Its section at $sb/(a+sb)$ is $(K+sP)/(a+sb)$.
+
+The right derivative of $\vol(K_s)$ at zero equals $S(K)$. To see this, increase the offsets one by one. For row $i$ the added volume divided by $s$ is the integral over $y\in u_i^\perp$, $0\le z\le1$, of the other constraints' indicators at $y+(b_i+sz)u_i$, with offsets either $b_j$ or $b_j+s$. The integrand is supported over a bounded set of $y$ and converges almost everywhere to the indicator of the original facet in these coordinates. Indeed, nonparallel ties are null and an opposite facet lies strictly away. Dominated convergence and summation give the derivative. Consequently
+\[
+ S(K)\ge d\,\vol(K)^{(d-1)/d}\vol(P)^{1/d}
+ \ge 2d\,\vol(K)^{(d-1)/d}
+\]
+by Corollary~\ref{cor:volume}. Equality forces $P$ to be a cube. Every distinct normal defines a facet of $P$ at its point of tangency, so $K$ is a rectangular box. For its side lengths $\ell_j$ we have $S(K)=2\vol(K)\sum_j\ell_j^{-1}$. The arithmetic-geometric mean inequality gives equality precisely when all lengths coincide.
+\end{proof}
+
+\begin{corollary}[Expected maximum and mean width]\label{cor:width}
+For $K_U=\conv\{u_1,\ldots,u_{2d}\}$, let $w(K_U)$ denote its mean width, the spherical average of its projection length. Then
+\[
+ \frac{\E\|X\|_2}{2}\,w(K_U)=\E M_U\le\int_0^\infty(1-q(t)^d)\,dt,
+ \qquad \E\|X\|_2=\sqrt2\,\frac{\Gamma((d+1)/2)}{\Gamma(d/2)}.
+\]
+Equality holds exactly for an orthoplex.
+\end{corollary}
+\begin{proof}
+The projection length in direction $z$ is $h(z)+h(-z)$, where $h(z)=\max_i\langle u_i,z\rangle$. In polar coordinates the direction of $X$ is uniform and independent of its radius, whose density is proportional to $s^{d-1}e^{-s^2/2}$ on $s>0$. Integrating with $s^2/2$ as variable gives the displayed mean radius and homogeneity gives the identity for width; see also \cite{klz}. Finally $\E M_U\le\E\max(M_U,0)=\int_0^\infty(1-F_U(t))\,dt$. Theorem~\ref{th:main} gives the bound, strictly for a nonorthoplex, and $M_O\ge0$.
+\end{proof}
+
+\section{The one-dimensional inequality}\label{sec:scalar}
+Keep $c\ge0$ fixed and write $K(x)=x^2+x$. For $h>0$ let $r_h$ be the second moment of density proportional to $\rho_c$ on $[-h,h]$, so $r_1=r$. This moment increases with $h$, since the newly included points have larger $x^2$. Integrating the derivative of $(x^3-h^2x)\rho_c(x)$ gives $(3+ch^2)r_h=h^2+c\E X_h^4$ for a variable $X_h$ with this density. Since $0\le X_h^4\le h^2X_h^2$,
+\begin{equation}\label{eq:rbound}
+ \frac{h^2}{3+ch^2}\le r_h\le\frac{h^2}3.
+\end{equation}
+
+\begin{lemma}[A tilted interval]\label{le:tilt}
+If $W$ has density proportional to $e^{\alpha w}\rho_c(w)$ on $[-h,h]$, then
+\begin{equation}\label{eq:tilt}
+ \E W^2\ge r_h+\tfrac13(\E W)^2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+First tilt a uniform variable on $[-a,a]$ by $e^{\alpha w}$. Its normalizing factor is $D(a)=\sinh z/z$, $z=\alpha a$, interpreted as one at zero. For $z\ne0$, put $L(z)=\coth z-1/z$. Differentiating the integral for $D(a)$ once and twice in $\alpha$ and dividing by $D(a)$ gives the two moments
+\[
+ aL(z),\qquad a^2(1-2L(z)/z).
+\]
+Differentiation is justified by bounded support, locally uniformly in $\alpha$. At zero tilt the desired inequality is equality. Otherwise, after dividing by $a^2$ and multiplying by $3z^2\sinh^2z$, it becomes $F(z)\ge0$, where
+\[
+ F(z)=(z^2+5)\sinh^2z-z^2-4z\sinh z\cosh z.
+\]
+Indeed $G(x)=8F(x/2)=(x^2+20)\cosh x-8x\sinh x-3x^2-20$ satisfies $G^{(4)}(x)=x^2\cosh x$, with $G^{(j)}(0)=0$ for $0\le j\le3$. Integration on $x\ge0$ and evenness prove the claim.
+
+The untilted density on $[-h,h]$ is a mixture of these uniform laws: for $|w|\le h$ use
+\[
+ \rho_c(w)=\rho_c(h)+\int_{|w|}^h ca\rho_c(a)\,da.
+\]
+Thus the mixing measure $\nu$ is proportional to $2h\rho_c(h)\delta_h+2ca^2\rho_c(a)\,da$ on $(0,h]$. Under the tilt it becomes $d\nu_\alpha=D\,d\nu/\int D\,d\nu$. As $D(a)=\int_0^1\cosh(\alpha au)\,du$ is nondecreasing, $\int a^2\,d\nu_\alpha\ge\int a^2\,d\nu$ by nonnegative covariance. Here and below the covariance sign follows by averaging $(f(x)-f(y))(g(x)-g(y))$ over two independent copies and dividing by two. Average the uniform inequality over $\nu_\alpha$: the term $a^2/3$ contributes at least $r_h$, and Jensen's inequality on the conditional means gives \eqref{eq:tilt}.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{le:scalar}]
+For any weight $H$ as in the lemma, or any of the interval weights below, write
+\[
+ I(H)=\frac1Q\int_{-\infty}^1(K(x)-2r)\rho_c(x)H(x)\,dx+rA^2
+ =A\bigl(\E K(Y)-2r+rA\bigr).
+\]
+We need $I(H)\ge0$. The quadratic term allows us to compare weights even when their masses do not match.
+
+\paragraph{Reduction to intervals.}
+For $-1/2\le s\le1/2$ put $b=-1-s$, $\lambda=\log H(s)/(s-1)$ and
+\[
+ M_s(x)=e^{\lambda(x-1)}\ind_{[b,1]}(x).
+\]
+On $[s,1]$ the secant through $(s,\log H(s))$ and $(1,0)$ lies below $\log H$, and to the left of $s$ its extension lies above $\log H$ wherever $H>0$. Since $M_s$ vanishes below $b$, $b\le s$ and $K(x)-K(s)=(x-b)(x-s)$, we have
+\begin{equation}\label{eq:cross}
+ (K(x)-K(s))(H(x)-M_s(x))\ge0\qquad(x\le1).
+\end{equation}
+At $s=-1/2$ we have $M_s\le H$, with strict inequality just to the left of $s$. The masses of $M_s$ vary continuously, by continuity of $\log H$ on $[-1/2,1/2]$ and dominated convergence on $[-3/2,1]$. If one matches the mass of $H$, integration of \eqref{eq:cross} gives $I(H)\ge I(M_s)$, with equality only if the weights agree almost everywhere, since the polynomial has only finitely many roots. Otherwise $A>A_*$, where $A_*$ is the normalized mass of $M_{1/2}$, and \eqref{eq:cross} gives
+\[
+ I(H)-I(M_{1/2})\ge (3/4-2r)(A-A_*)+r(A^2-A_*^2)>0
+\]
+by \eqref{eq:rbound}. It remains to treat interval weights.
+
+\paragraph{Existence and stationarity.}
+Consider $M(x)=e^{\lambda(x-1)}\ind_{[b,1]}(x)$ on the slightly larger parameter set $-2\le b\le1/2$, $\lambda\in\R$. Keep $A,Y$ for its normalized mass and associated random variable. For $b=1/2$ we have $K\ge3/4>2r$ on the interval. As $\lambda\to-\infty$, $A\to\infty$ uniformly in $b$, by integrating over $[1/2,3/4]$; since $K\ge-1/4$, this makes $I(M)>0$. As $\lambda\to+\infty$, $Y\to1$ in probability uniformly in $b$: for $0<\delta<1/2$ the mass below $1-\delta$ is at most $3e^{-\lambda\delta}$, while $[1-\delta/2,1]$ contributes at least $(\delta/2)\rho_c(1)e^{-\lambda\delta/2}$. Thus $\E K(Y)\to2$ uniformly by boundedness, again giving $I(M)>0$.
+
+Since $(b,\lambda)=(-1,0)$ gives zero, a global minimum is attained on a compact rectangle. Differentiating the integrals (the integrands and their tilt derivatives are continuous on compact parameter ranges) yields
+\begin{align*}
+ \partial_b I&=-Q^{-1}\rho_c(b)e^{\lambda(b-1)}\bigl(K(b)-2r(1-A)\bigr),\\
+ \partial_\lambda I&=A\E\bigl[(Y-1)(K(Y)-2r(1-A))\bigr].
+\end{align*}
+At $b=-2$ the first derivative is strictly negative since $K(-2)=2>2r$. Hence every minimum is interior and satisfies
+\begin{equation}\label{eq:stat}
+ K(b)=2r(1-A),\qquad \E[(1-Y)(Y-b)(Y+b+1)]=0.
+\end{equation}
+Put $m=(1+b)/2$, $h=1-m$, $W=Y-m$ and $\alpha=\lambda-cm$. Then $W$ has density proportional to $e^{\alpha w}\rho_c(w)$ on $[-h,h]$. With $\E_*$ denoting expectation after further weighting by $h^2-W^2$ and normalizing, \eqref{eq:stat} becomes
+\begin{equation}\label{eq:means}
+ A=1+\frac{m(1-2m)}r,\qquad \E_*W=-3m,\qquad 3|m|<h.
+\end{equation}
+The last inequality is strict since the weighted law is supported in the interior up to null sets. Pairing $w$ and $-w$ shows that $\E_*W$ has the sign of $\alpha$, vanishing only at $\alpha=0$.
+
+\paragraph{Positive midpoint.}
+Suppose $m>0$, so $\alpha<0$. Integrating the derivative of $(h^2-w^2)e^{\alpha w}\rho_c(w)$ gives
+\[
+ \alpha=c\E_*W+2\E_*\frac{W}{h^2-W^2}
+ \le -3m(c+2/h^2).
+\]
+Indeed $w/(h^2-w^2)-w/h^2$ is odd and nonnegative for $0<w<h$, so its weighted expectation is nonpositive under the negative tilt; the weight cancels the singularity. Hence $-\lambda\ge2cm+6m/h^2$. By symmetry the integral of $e^{\alpha w}\rho_c(w)$ on $[-h,h]$ is at least that of $\rho_c(w)$. The latter is at least $hQ$ by substituting $w=hx$, since $h<1$. Thus
+\[
+ A=\frac{e^{-\lambda h-cm^2/2}}Q\int_{-h}^h e^{\alpha w}\rho_c(w)\,dw,
+ \qquad \log A\ge 2cmh+5m/h-cm^2/2,
+\]
+where $\log h=-\log(1+m/h)\ge-m/h$. But $3m<h$ implies $0<m<1/4$, and
+\[
+ 2ch+5/h-cm/2>(c+3)(1-2m)\ge (1-2m)/r.
+\]
+For the strict step the difference is $c(1-m/2)+5/h-3+6m>0$; the other step is \eqref{eq:rbound}. This contradicts $\log A\le A-1$ and \eqref{eq:means}.
+
+\paragraph{Negative midpoint.}
+Suppose $m=-s<0$. Now $h=1+s$, $\alpha>0$ and $\E W\ge\E_*W=3s$. Indeed, conditional on $|W|=u$, the mean is $u\tanh(\alpha u)$, increasing in $u$, whereas the additional weight $h^2-u^2$ is decreasing. By \eqref{eq:means}, $s(1+2s)<r\le1/3$, so $s<1/4$. Lemma~\ref{le:tilt} gives $\E W^2\ge r_h+3s^2\ge r+3s^2$. Substitution gives
+\begin{align*}
+ I(M)/A&=\E W^2-r+(1-2s)\E W-s^2-2s\\
+ &\ge 3s^2+3s(1-2s)-s^2-2s=s(1-4s)>0,
+\end{align*}
+which excludes a minimum.
+
+Thus $m=0$, forcing $\alpha=0$ and $(b,\lambda)=(-1,0)$. This unique minimizing interval gives $I=0$. The equality condition in the reduction now proves the lemma, including the converse by symmetry.
+\end{proof}
+
+\section{Dependence on the number of facets}\label{sec:count}
+The same calculation gives a bound for an arbitrary number of normals. It is sharp at $2d$; we do not identify the optimum for other counts. For $t>0$ define
+\[
+ p(t)=1-t^2r(t^2)=\frac{2t\phi(t)}{q(t)},\qquad
+ w(t)=p(t)(1-p(t)),\qquad C=\frac12\int_0^\infty w(s)\,\frac{ds}{s}.
+\]
+For $z>-1$ put
+\[
+ b_z(t)=\frac{\sqrt{1+4z w(t)}-1}{2},\qquad
+ J_z(t)=\int_t^\infty b_z(s)\,\frac{ds}{s}\quad(t\ge0).
+\]
+Here $0<p<1$, so $0<w\le1/4$ and the radicand is positive. By \eqref{eq:rbound} we have $1-p(t)\le t^2/3$, and at infinity $p(t)=O(te^{-t^2/2})$. Thus $0<C<\infty$ and $J_z(0)$ converges absolutely since $|b_z|\le2|z|w$.
+
+\begin{proposition}\label{prop:count}
+Let $d\ge2$, $m\ge1$, $z=m/(2d)-1$. For a list $U$ of $m$ unit vectors in $\R^d$, with $F_U$ and $P_U$ defined using all $m$ rows, we have
+\[
+ F_U(t)\ge q(t)^d e^{-dJ_z(t)}\quad(t>0),\qquad
+ \vol(P_U)\ge 2^d e^{-dJ_z(0)}.
+\]
+For a full-dimensional convex $d$-polytope $K$ with $m$ facets,
+\begin{equation}\label{eq:count}
+ \frac{S(K)^d}{d^d\vol(K)^{d-1}}\ge 2^d e^{-dJ_z(0)}
+ \ge 2^d e^{(2d-m)C}.
+\end{equation}
+All these bounds are strict for $m\ne2d$. Equality with the last expression holds exactly for cubes.
+\end{proposition}
+\begin{proof}
+Fix $t>0$, put $c=t^2$ and abbreviate $p=p(t)$. At a minimizing list the facet and section arguments of Proposition~\ref{prop:moment} apply unchanged until the summation. The last term on the right of \eqref{eq:sum} becomes $-(m/2)rp$, since each row contributes $-rp/2$. With $\Delta$ the resulting nonnegative difference, completing the square now gives
+\[
+ c\Delta+\|B-pI_d\|_{\rm F}^2+\|v\|_2^2
+ =dp-S+dzp(1-p).
+\]
+Write $y=S/d-p$. The squared matrix norm is at least $(S-dp)^2/d$ by Cauchy--Schwarz on the diagonal. Hence
+\[
+ y+y^2\le zw(t),\qquad
+ t\frac{d}{dt}\log R_U(t^2)=S-dp=dy\le d b_z(t),
+\]
+where the derivative is for this fixed list, by \eqref{eq:deriv} and \eqref{eq:matrix}.
+
+Suppose $m\ne 2d$, since otherwise the result follows from Theorem~\ref{th:main} and Corollaries~\ref{cor:volume} and~\ref{cor:iso}. In fact $y<b_z(t)$. Equality would force $\Delta=0$, so every section would attain equality in Lemma~\ref{le:scalar}. Thus $A_i=1$ and $\theta_i=p/2$ for every $i$, giving $y=zp$. But then $y+y^2-zw=z(1+z)p^2\ne0$.
+
+Consequently $R_U(t^2)e^{dJ_z(t)}$ has strictly negative logarithmic derivative at every minimizing list. It tends uniformly to one as $t\to\infty$ by the union bound with $m$ rows. A value below one would give a joint minimum below one on $(S^{d-1})^m\times[t_0,T]$ for some $0<t_0<T$, attained away from $T$, just as in the proof of Theorem~\ref{th:main}. This contradicts the sign of the right derivative. A value equal to one would now be a minimum, again impossible.
+
+Taking $t\downarrow0$ in \eqref{eq:ratio} and using monotone convergence gives the volume bound. If equality held, $P_U$ would be bounded and volume-minimizing. Since $b_z(t)/t^2\to z/3$ at zero, the right derivative at $c=0$ would satisfy
+\[
+ 0\le \left.\frac{d}{dc}\right|_{0+}
+ \bigl(\log R_U(c)+dJ_z(\sqrt c)\bigr)
+ =\frac12\left(\frac{d(1-z)}3-\E\|T\|_2^2\right).
+\]
+Here $T$ is uniform on $P_U$. Conversely, at $c=0$ the identities $B=I_d$, $v=0$ and the $m$-row version of \eqref{eq:sum} give
+$\E\|T\|_2^2\ge 2d/3-m/6=d(1-z)/3$.
+Thus every scalar inequality is an equality, so $\theta_i=1/2$ for all $i$ and $d=S=m/2$, a contradiction.
+
+Apply the reduction in Corollary~\ref{cor:iso} with the $m$ facet normals to obtain the first inequality of \eqref{eq:count}. Finally $b_z=zw-b_z^2$, so
+\[
+ -dJ_z(0)=(2d-m)C+d\int_0^\infty b_z(s)^2\,\frac{ds}{s}.
+\]
+The integral is positive for $z\ne0$. At $z=0$ the equality statement is Corollary~\ref{cor:iso}.
+\end{proof}
+
+\section*{Methodology and contact}
+OpenAI Codex agents assisted with developing the geometric argument,
+checking prior work, drafting the paper and writing the formal proofs.
+Lean~4 with Mathlib checked the results specified after Theorem~\ref{th:main}.
+Correspondence: \href{https://github.com/dberlin}{Daniel Berlin on GitHub}.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{aqcap} W. Aquila. \href{https://github.com/wrenaquila7-sys/papers/blob/79cfd269fac9173e1cea84fff3b00e018ec4b9f5/papers/new-equal-caps-three-sphere/main.tex}{Equal caps on the three-sphere and rank-constrained Gaussian maxima}. December 2026. GitHub, \texttt{wrenaquila7-sys/papers}, revision \texttt{79cfd269fac9}.
+\bibitem{aq4} W. Aquila. \href{https://github.com/wrenaquila7-sys/papers/blob/79cfd269fac9173e1cea84fff3b00e018ec4b9f5/papers/new-four-polytope-isoperimetry/main.tex}{Isoperimetry for four-polytopes and the volume of the $600$-cell}. December 2026. Same revision as \cite{aqcap}.
+\bibitem{aq5} W. Aquila. \href{https://github.com/wrenaquila7-sys/papers/blob/79cfd269fac9173e1cea84fff3b00e018ec4b9f5/papers/new-five-polytope-isoperimetry/main.tex}{Isoperimetry for five-polytopes and the biorthogonal code in dimension five}. December 2026. Same revision as \cite{aqcap}.
+\bibitem{bal} A. V. Balakrishnan. A contribution to the sphere-packing problem of communication theory. \emph{J. Math. Anal. Appl.} \textbf{3} (1961), 485--506.
+\bibitem{bkt} A. Balitskiy, R. Karasev and A. Tsigler. Optimality of codes with respect to error probability in Gaussian noise. arXiv:1701.07986 (2017).
+\bibitem{bbn} K. Ball, K. J. B\"or\"oczky and A. Naor. Approximate isoperimetry for convex polytopes. \emph{Mathematika} (2026), doi:10.1112/mtk.70070. Numbering as in arXiv:2509.13898v1.
+\bibitem{ft} L. Fejes T\'oth. Extremum properties of the regular polyhedra. \emph{Canad. J. Math.} \textbf{2} (1950), 22--31.
+\bibitem{gardner} R. J. Gardner. The Brunn--Minkowski inequality. \emph{Bull. Amer. Math. Soc.} \textbf{39} (2002), 355--405.
+\bibitem{klz} Z. Kabluchko, A. E. Litvak and D. Zaporozhets. Mean width of regular polytopes and expected maxima of correlated Gaussian variables. \emph{J. Math. Sci. (N.Y.)} \textbf{225} (2017), 770--787.
+\bibitem{khatri} C. G. Khatri. On certain inequalities for normal distributions and their applications to simultaneous confidence bounds. \emph{Ann. Math. Statist.} \textbf{38} (1967), 1853--1867.
+\bibitem{koide} A. Koide. Optimal spherical codes in the orthoplex range: error constants and Gaussian thresholds. Figshare, December 4, 2026. doi:10.6084/m9.figshare.35222833.v1.
+\bibitem{ls} H. J. Landau and D. Slepian. On the optimality of the regular simplex code. \emph{Bell System Tech. J.} \textbf{45} (1966), 1247--1272. doi:10.1002/j.1538-7305.1966.tb01696.x.
+\bibitem{weak} A. Mulgund. Stochastic domination of Gaussian maxima: a resolution of the Weak Simplex Conjecture. arXiv:2607.14087v4 (2026).
+\bibitem{mul} A. Mulgund. Stochastic domination of Gaussian maxima by the regular simplex. arXiv:2609.28452v2 (2026).
+\bibitem{pre} A. Pr\'ekopa. On logarithmic concave measures and functions. \emph{Acta Sci. Math. (Szeged)} \textbf{34} (1973), 335--343.
+\bibitem{scope} SCOPE. \href{https://github.com/SCOPE-Science/SCOPE2026/blob/0f62f804e87c7a112e8c322dc0c32e2c67aba268/2026/10/04/small-threshold-rank-constrained-gaussian-maxima-are-governed-by--d208eae303a2/RESULT.md}{Small-threshold rank-constrained Gaussian maxima are governed by circumscribed-polytope volume}. October 4, 2026. GitHub, \texttt{SCOPE-Science/SCOPE2026}, revision \texttt{0f62f804e87c}.
+\bibitem{sidak} Z. \v{S}id\'ak. Rectangular confidence regions for the means of multivariate normal distributions. \emph{J. Amer. Statist. Assoc.} \textbf{62} (1967), 626--633.
+\bibitem{su} M. Su, K. Yang, H. Xu and C.-L. I. The equality cases of the Weak Simplex Conjecture. arXiv:2608.19093 (2026).
+\bibitem{ov} B. Osting and R. Viator.
+\href{https://arxiv.org/abs/2610.30463}{Local optimality of the $d$-cube for Laplacian eigenvalues}.
+arXiv:2610.30463 (2026).
+\end{thebibliography}
+\end{document}
