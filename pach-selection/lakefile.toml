@@ -131,6 +131,7 @@ roots = [
   "PachLemmaSix", "PlackettSupports", "PlackettLocal", "PlackettNeighborhood", "PachOrthocentric",
   "PachTransverse", "PachSwapCenter", "PachSwapDeterminant", "PachTransverseDual", "PachRayDensity",
   "PachRayStrict", "PachSwapMatrix", "PachSwapAngle", "PachRayDeterminant", "PachRayRegular",
-  "PachRayLargest", "PachLargestMinimum", "PachTheoremTwelve", "OrthocenterFaces"
+  "PachRayLargest", "PachLargestMinimum", "PachTheoremTwelve", "OrthocenterFaces",
+  "PachConeMinimax", "PlanarExact", "FaceExplicitTheorem", "FaceLinearFinal"
 ]
 leanOptions = { warningAsError = true }

@@ -11,7 +11,7 @@ and Extremal Solid Angles of Simplices]
 
 Daniel Berlin]
 
-*Abstract.* For $k+1$ finite point sets in $RR^k$, Pach’s selection constant is the largest universal fraction of each color one can retain so that all rainbow simplices have a point in common. We prove $c_k=(e/(2 pi k))^(k/2) exp(o(k))$. The lower bound holds also for arbitrary Borel probability measures. A capped power of the determinant selects a basis. We translate simplex-shaped replacement sets and compensate the cost of concentrating the translations by a radial volume integral. To handle arbitrary colors we complete a large partial determinant using aggregate isotropy and a rank-sensitive coefficient estimate. For the upper bound we prove that, among simplices, the regular simplex uniquely maximizes both the smallest solid angle and the geometric mean of all vertex solid angles. The product bound persists when all vertex cones are moved to a common apex anywhere in the unit ball, giving $c_k<=rho_k$, the regular vertex angle. We also prove that a spherical simplex of prescribed polar volume has greatest volume when regular. We obtain the minimum-angle comparison in codimension three, in codimension four for $k>=139$, and in every codimension for orthocentric simplices. The sharp asymptotic for the finite selection constant is formalized in Lean.#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/pach-selection")[github.com/dberlin/random-agent-research/tree/main/pach-selection].]
+*Abstract.* Given $k+1$ finite point sets in $RR^k$, what fraction of each can we always retain so that all rainbow simplices have a point in common? We prove that the optimal fraction is $c_k=(e/(2 pi k))^(k/2) exp(o(k))$ and that $c_2=1/6$. Both results hold for arbitrary Borel probability measures. We prove that the regular simplex uniquely maximizes both the smallest solid angle and the geometric mean of its vertex solid angles. The product bound persists when all vertex cones are moved to a common apex anywhere in the unit ball, giving $c_k<=rho_k$, the regular vertex angle. We also prove that a spherical simplex of prescribed polar volume has greatest volume when regular. For angles along faces, we prove the minimum-angle comparison in codimension three, in codimension four for $k>=25$, for nonobtuse dihedrals up to a positive linear fraction of the dimension, and in every codimension for orthocentric simplices. The sharp asymptotic, the exact planar constant and these face comparisons are formalized in Lean.#footnote[Lean source: #link("https://github.com/dberlin/random-agent-research/tree/main/pach-selection")[github.com/dberlin/random-agent-research/tree/main/pach-selection].]
 
 = The selection constant
 
@@ -31,11 +31,55 @@ For nonempty finite sets of arbitrary sizes one can retain at least $alpha_0 abs
 
 Stirling gives $kappa_k^(1/k) tilde.eq sqrt(2 pi e/k)$ and $(k!)^(1/k) tilde.eq k/e$ with ratios tending to one. Thus $sqrt(k) alpha_*^(1/k) -> 1/(2e sqrt(2pi e))$. Theorem 2′ improves this limit by a factor $2e^(3/2)$: $sqrt(k) alpha_+^(1/k) -> 1/sqrt(2pi)$ since $(d!/d^d)^(1/k)->1/e$. Theorem 2″ further gives $c_k>=(2 pi k)^(-k/2) k^(-O(1))$. Theorem 7 gives $sqrt(k) rho_k^(1/k)->sqrt(e/(2pi))$, and Theorem 10 gives the exact upper comparison. The sharp form of Theorem 2 below removes the remaining factor $sqrt(e)$ in the exponential base: $sqrt(k)(k! kappa_d)^(-1/k)->sqrt(e/(2pi))$.
 
-*Context.* Pach \[P\] proved positive-fraction selection with interior containment for disjoint sets in general position. Fox, Pach and Suk \[FPS, Theorem 1.6\] obtained the lower bound $2^(-O(k^2 log(k+1)))$ for closed simplices with disjoint equal-sized classes in joint general position. Karasev, Kynčl, Paták, Patáková and Tancer \[KKPPT, Theorems 2 and 5\] gave the upper bound $exp(-(1/2-o(1)) k ln k)$ and a version of selection for Borel probability measures. Here we determine the next term as well: $ln c_k=-(k/2) ln k+(k/2)ln(e/(2pi))+o(k)$.
+*Context.* Pach \[P\] proved positive-fraction selection with interior containment for disjoint sets in general position. Fox, Pach and Suk \[FPS, Theorem 1.6\] obtained the lower bound $2^(-O(k^2 log(k+1)))$ for closed simplices with disjoint equal-sized classes in joint general position. Karasev, Kynčl, Paták, Patáková and Tancer \[KKPPT, Theorems 2 and 5\] gave the upper bound $exp(-(1/2-o(1)) k ln k)$ and a version of selection for Borel probability measures. A separate #link("https://github.com/1337isnot1337/solved-conjectures/tree/main/results/pach-selection-constant")[argument by Claude and Cinna Davis] gives a lower bound of order $exp(-O(k ln k))$. We also use isotropic normalization and a determinant-square estimate. Here we determine the next term as well: $ln c_k=-(k/2) ln k+(k/2)ln(e/(2pi))+o(k)$.
 
-*Extremal angles.* Karasev et al. \[KKPPT, Question 7\] ask whether the regular simplex maximizes the minimum vertex angle. Akopyan and Karasev \[AK, Conjectures 2.1 and 2.2\] relate this to spherical volume under a polar volume constraint. They prove the minimum-angle statement in dimension three and a local result in dimension four. Theorems 8 and 9 below answer both questions in every dimension. Theorem 10 handles a further issue in selection: the common point need not be the center of the ball. None of these comparisons asserts that $c_k=rho_k$.
+*Extremal angles.* Karasev et al. \[KKPPT, Question 7\] ask whether the regular simplex maximizes the minimum vertex angle. Akopyan and Karasev \[AK, Conjectures 2.1 and 2.2\] relate this to spherical volume under a polar volume constraint. They prove the minimum-angle statement in dimension three and a local result in dimension four. Theorems 8 and 9 below answer both questions in every dimension. Theorem 10 handles a further issue in selection: the common point need not be the center of the ball. Theorem 1′ below gives equality for $k=2$; the comparison does not imply equality in general.
 
-Cao, Qi and Wang \[CQW, Theorem 4.1\] allow arbitrary weights on tuples and do not optimize dimension dependence. At full density their product bound also implies a positive fraction in each class. Here we work with product laws and require independence only for transversals in the open-cone argument. Their §4.1 also uses a common vector that survives independent replacements of basis vectors. Our task is to control the fraction sharply as dimension grows. Higher powers of the determinant and a comparison for thin convex hulls give the sharp asymptotic.
+Cao, Qi and Wang \[CQW, Theorem 4.1\] allow arbitrary $[0,1]$-valued tuple weights under joint general position, even within colors and do not optimize dimension dependence. At full density their product bound also implies a positive fraction in each class. Here we work with product laws and require independence only for transversals in the open-cone argument. Their §4.1 also uses a common vector that survives independent replacements of basis vectors. Our task is to control the fraction sharply as dimension grows. Higher powers of the determinant and a comparison for thin convex hulls give the sharp asymptotic.
+
+= The exact planar constant
+For one law, #link("https://boletin.math.org.mx/pdf/2/9/BSMM%282%29.9.28-32.pdf")[Ceder, Theorem 3] gives a partition into six equal sectors. #link("https://www.combinatorics.org/ojs/index.php/eljc/article/download/v13i1n10/pdf")[Bukh, Proposition 1 and Figure 1b] uses alternating sectors to obtain triangles containing the center. We need a cover for two prescribed laws that works for every third law.
+
+*Theorem 1′.* In the plane $c_2=1/6$. In fact, given just two Borel probability measures $mu_1,mu_2$, we can fix a point $p$ and at most six triples $(A_j,B_j,C_j)$ of closed sectors at $p$ such that
+$ mu_1(A_j) >= 1/6, quad mu_2(B_j) >= 1/6, quad union.big_j C_j = RR^2. $
+For each triple the opening angles sum to $pi$ and every triangle with vertices in its three sectors contains $p$. Sectors include the vertex and may be rays or half-planes.
+
+Indeed, once we have the triples, any third probability measure assigns mass at least $1/6$ to some $C_j$. For finite nonempty sets this retains at least $ceil(abs(X_i)/6)$ points of each color. Conversely Theorem 10 gives $c_2 <= rho_2 = (pi/3)/(2 pi)$. The point and the list of choices in the lower bound are independent of the third color.
+
+== Opposite thirds
+
+First suppose both measures are absolutely continuous and positive on every open disk. Choose axes so some horizontal line bisects both. For a unit normal each projected median is unique and continuous in the normal: bracket it between two levels giving strict inequalities and use nullity of the boundary lines. The difference of the medians changes sign when the normal is reversed.
+
+Write $U_i(h),D_i(h)$ for the masses above and below height $h$. The heights at which all four exceed $1/3$ form a bounded open interval $(l,r)$ containing the common median. At $l$ at least one lower mass equals $1/3$; at $r$ at least one upper mass does. For $p=(t,h)$ and $h in (l,r)$ set $s=(x-t)/(y-h)$. Define slopes $a_i,b_i,c_i,d_i$ by
+$ mu_i\{y>h,s<=a_i\}=mu_i\{y>h,s>=b_i\}=mu_i\{y<h,s<=c_i\}=mu_i\{y<h,s>=d_i\}=1/3. $
+These are unconditional masses. All slopes are continuous in $(t,h)$ by the same bracketing argument. For fixed $h$ the upper slopes decrease strictly from $+infinity$ to $-infinity$ as $t$ increases, and the lower slopes increase strictly from $-infinity$ to $+infinity$. To see this, test each fixed slope $q$: the event $s<=q$ means $x<=t+q(y-h)$ above and $x>=t+q(y-h)$ below. Moving the intercept sweeps an open strip of positive mass, and the limiting masses follow by monotone convergence.
+
+There are therefore unique continuous crossing abscissae $T(h),V(h)$, defined respectively by
+$ a_1=c_2 quad "and" quad b_2=d_1. $
+Here the subscripts on slopes denote colors. As $h$ decreases to $l$, if $D_2(l)=1/3$ then $c_2$ tends to $+infinity$ at every fixed $t$, forcing $T$ to tend to $-infinity$. If $D_1(l)=1/3$ then $d_1$ tends to $-infinity$, forcing $V$ to tend to $+infinity$. Indeed at the endpoint every finite slope cuts off strictly less than the full mass on that side. Any crossing not forced to diverge extends continuously to a finite crossing there, since both relevant side masses still exceed $1/3$. Thus $T<V$ near $l$. At $r$ the alternatives are $T -> +infinity$ if $U_1(r)=1/3$ and $V -> -infinity$ if $U_2(r)=1/3$, so $T>V$ near $r$. Take a height with $T=V$ and use this common abscissa.
+
+Measure angles by the direction $(-cos u,sin u)$. On each half-turn the slope $-cot u$ increases from $-infinity$ to $+infinity$. Let $theta_0=0$, choose $theta_1 in (0,pi)$ at slope $a_1=c_2$ and $theta_2 in (pi,2pi)$ at slope $b_2=d_1$, and set $theta_3=2pi$. The first and last intervals have mass $1/3$ for the first law, and their translates by $pi$ have mass $1/3$ for the second. Subtraction gives the middle third for both. This argument does not require the middle interval to have width at most $pi$.
+
+== A covering walk
+
+Write $[u,v]$ for the closed sector swept from angle $u$ to angle $v$. Split each interval $[theta_i,theta_(i+1)]$ into equal first-law masses at $alpha_i$, and independently split its opposite into equal second-law masses at $beta_i+pi$. Extend all three sequences by the rule $theta_(i+3)=theta_i+2pi$, and likewise for $alpha,beta$. For each $i$ modulo three take the following two rows, discarding a row if the last interval ends before it starts on the real line:
+#table(columns: (auto,1fr,1fr,1fr), align: center, stroke: none,
+  [], [$A$], [$B$], [$C$],
+  [I], [$[alpha_(i-1),theta_i]$], [$[theta_i+pi,beta_i+pi]$], [$[beta_i,alpha_(i-1)+pi]$],
+  [II], [$[theta_i,alpha_i]$], [$[beta_(i-1)+pi,theta_i+pi]$], [$[alpha_i+pi,beta_(i-1)+2pi]$])
+Every retained row has the required first two masses. For $a<=d<=b<=a+pi$, consider the sectors $[a,d], [d+pi,b+pi], [b,a+pi]$. Unless a vertex is $p$, the negative middle displacement points between the outer two in a half-turn. If the outer vectors are opposite their segment contains $p$; otherwise the negative middle vector is a nonnegative combination of them. This proves containment and the widths sum to $pi$. Row I has $a=alpha_(i-1),d=theta_i,b=beta_i$; row II starts at $beta_(i-1)+pi$ and interchanges the first two colors.
+
+To see coverage, lift the six last intervals to successive steps, allowing backward steps:
+$ beta_i &-> alpha_(i-1)+pi -> beta_(i-2)+2pi -> alpha_(i-3)+3pi \
+ &-> beta_(i-4)+4pi -> alpha_(i-5)+5pi -> beta_(i-6)+6pi = beta_i+2pi. $
+These are alternately rows I and II with the index decreasing by one, up to full turns. For every level strictly above the start and at most the end, the first visit to or above it uses a forward step crossing it. Thus the retained steps cover a full turn, including the initial direction by periodicity. No ordering of the two splits within a third is needed.
+
+== Passing to arbitrary laws
+
+Apply the construction to $X_i+G_i/n$, where $X_i$ has law $mu_i$ and $G_i$ is an independent standard planar Gaussian. There is a fixed closed ball about zero with exterior probability less than $1/6$ for both smoothed laws uniformly in $n$, by the bound $norm(X_i)+norm(G_i)$. Some third sector contains zero; its first two sectors meet this ball. Thus the corresponding triangle puts the common vertex in the ball.
+
+Pass to a subsequence with fixed retained labels, convergent vertices, and convergent starting directions and widths in $[0,pi]$ for each of the finitely many sectors. A convergent sequence of points in moving sectors lands in the limiting sector: write the displacement as a radius times the direction at a fraction of the opening and extract a convergent subsequence of fractions. Conversely every point in the limiting sector is approximated along the entire subsequence by fixing that radius and fraction. Each point of the plane occurs in one third sector infinitely often, so the limiting third sectors cover. Approximating each transversal and passing to a subsequence of its barycentric coefficients proves containment in the limit. Finally the upper limit of the indicators of $X_1+G_1/n in A_j^(n)$ is at most the indicator of $X_1 in A_j$. Reverse Fatou gives $mu_1(A_j)>=1/6$, and likewise for $B_j$. No boundary-null assumption on the original laws is needed.
+
 
 = A common ray and a normalization
 
@@ -747,113 +791,285 @@ The argument does not show that an arbitrary simplex has a face with this simult
 
 = Global comparisons beyond three facets
 
-*Theorem 13.* Put $n=k+1$ and $4<=q<=n-2$. Write $x_(i j)=-u_i dot u_j$ off the diagonal for the outward unit facet normals and $M=max_(i!=j) x_(i j)$. The smallest internal angle along codimension-$q$ faces is at most its regular counterpart, with equality only for the regular simplex, in each of the following cases:
+*Theorem 13.* Let $n=k+1$, $4<=q<=n-2$. For the outward unit facet normals put $X=(x_(i j))$, with $x_(i j)=-u_i dot u_j$ off the diagonal and zero diagonal. Write $X_I$ for a principal submatrix and $w_i$ for the normalized facet areas. The least internal angle along codimension-$q$ faces is at most the regular value $p(n,q)$, with equality only up to similarity to a regular simplex, in each of these cases:
 
-- $q=4$ and $n>=140$, with no other condition;
-- $M<=1/(100 q^4)$, allowing either sign of the correlations;
-- all dihedral angles are nonobtuse and $k>=400 q^6$.
+- $q=4$ and $n>=26$, without any further hypothesis;
+- in each row the positive parts of any $q-1$ off-diagonal entries sum to at most $1/2000$;
+- on every nonempty $I$ of size at most $q$, $norm(X_I)_"op"<=10^(-4)$ and, if $X_I$ is entrywise nonnegative, $1^top X_I 1<=10^(-8) abs(I)$. The latter test may be dropped if $q max_i w_i<=0.001$;
+- all dihedral angles are nonobtuse, and either $k>=4000 q^2$ or $n-q>=10^10 q(1+ln q)$.
 
-The thresholds are sufficient, not claimed optimal. The argument uses both the positive dependence among the normals and the nonlinear correction to the pairwise approximation of a four-dimensional orthant probability.
+In particular either $max_(i!=j) x_(i j)<=1/(2000(q-1))$ or the single restricted norm test with $10^(-8)$ suffices, even with both signs present. The last range allows codimension of order $k/ln k$. The conclusions concern the minimum, not the product.
 
-== Choosing a set of facets
+Write $s=1/(n-1)$, $M=max_(i!=j) x_(i j)$, $H_(i j)=x_(i j)-s$ off the diagonal, $H_(i i)=0$, $y_i=(1+s)(w_i-1/n)$. By the area identity of Theorem 11,
+$ X w=w, quad H w=y, quad T:=w^top y=norm(y)^2/(1+s), quad w_i<=M/(1+M), quad M>=s. $
+Every proper subfamily of normals is independent: pair them with the edges from a vertex on all the corresponding facets. Its angle $p_I$ is also the *positive* orthant probability for covariance $A_I="Id"-X_I$, by symmetry. We seek a strict witness $p_I<p(n,q)$ whenever the normals are not regular. Regular normals determine a regular simplex: translate the incenter to zero and scale the inradius to one.
 
-Use the weights $w_i$ of Theorem 11. Put $s=1/(n-1)$, $H_(i j)=x_(i j)-s$, $y_i=(1+s)(w_i-1/n)$ and $U=max_i y_i$. Then
-$ sum_(j!=i) w_j x_(i j)=w_i, quad sum_(j!=i) w_j H_(i j)=y_i, quad sum_i w_i y_i>=0. $
-In particular $w_i<=M/(1+M)$ and $M>=s$. Suppose the normals are not regular. For $I$ of size $r$ let $S_I,B_I$ be the sums over its unordered pairs of $H_(i j)$ and of its positive part respectively. Write $Y_I,D_I,W_I$ for the sums on $I$ of $y_i,max(0,-y_i),w_i$ respectively.
+== A cut of a spherical triangle with Gaussian noise
 
-For a positive $epsilon$ put $a_r=(q-r)(1+epsilon)+1/5$. Start with a maximizing pair for
-$ P=max_(i<j) (H_(i j)+a_2 (y_i+y_j)). $
-Averaging over partners of an index with $y_i=U$, with weights $w_j/(1-w_i)$, gives
-$ P >= (a_2+frac(1-a_2 w_i,1-w_i))U >= (a_2+frac(1-a_2 M,1-M))U. $
-In the ranges where this device is used the last coefficient is positive. If $U=0$ all weights are equal and some centered entry is positive, again giving $P>0$. By summing the pair bound,
-$ B_I<=binom(r,2)P+(r-1)a_2 D_I. $
+We need a way to extend a triple of facets without losing too much of its angular deficit. Let $D$ be uniform on a full-dimensional closed spherical triangle in an open hemisphere of $S^2$. If $v$ is a unit vector with $v dot EE D>=0$ and $lambda>=0$, then
+$ EE F(lambda v dot D)>=1/2-min(1/18,0.017 lambda^3), quad F(y)=EE Phi(chi_3 y)=1/2+frac(arctan y+y/(1+y^2),pi). $
+Here $Phi$ is the standard normal distribution function and $chi_3$ an independent standard Gaussian length in three dimensions. Differentiating the integral gives $F'(y)=2/(pi(1+y^2)^2)$.
 
-Extend $I$ by an outside index maximizing $S_(I union \{j\})+a_(r+1) Y_(I union \{j\})$. The increase over $S_I+a_r Y_I$ is at least its average with weights $w_j/(1-W_I)$. By the row identities this average is
-$ (1/(1-W_I)-1-epsilon)Y_I + frac(a_(r+1)(sum_i w_i y_i-sum_(i in I) w_i y_i)-sum_(i<j in I)(w_i+w_j)H_(i j),1-W_I). $
-Bound the positive part sum $Y_I+D_I$ by $r U$, keep the negative part separately and use the estimate on $B_I$. For $r M<1$ the increase is at least
-$ -(epsilon r+frac(a_(r+1) r M,1-r M))U - frac(r(r-1) M,1-r M)P +(epsilon-frac(r M+2M(r-1)a_2,1-r M)) D_I. $
-The nonzero terminal coefficient $a_q$ keeps track even of a low-weight index added at the last step.
+In gnomonic coordinates $D(z)=(z,1)/sqrt(1+norm(z)^2)$ the support is compact convex and the angular weight is $f=(1+norm(z)^2)^(-3/2)$. Uniform planar probability is $1/2$-concave by Brunn–Minkowski. Apply Fradelizi–Guédon localization (#link("https://arxiv.org/abs/0807.0080")[§4, Theorem \[FG\]]) to probabilities of this concavity on the support, with nonnegative integral of $f v dot D$, maximizing the integral of $f$ times the asserted lower bound minus $f F(lambda v dot D)$. Both integrands are continuous and the objective is linear. An atom satisfying the constraint suffices immediately; otherwise it suffices to treat an affine nonnegative density on a segment with equality in the mean constraint.
 
-For $q=4$, $n>=140$ and $M<=c=0.051$ the following refinement keeps the signs of internal edges. Use $(a_2,a_3,a_4)=(2.78,1.70,0.60)$, so $epsilon_r=a_r-a_(r+1)-1$ equals $0.08,0.10$ respectively. Then $P>=3.66U$ and $0<P<0.335$ since $U<=M$. Write $l=1/n$, $T=sum_i w_i y_i=sum_i y_i^2/(1+s)$ and $V=sum_(i in I) w_i y_i$. Drop subscripts on the subset sums. The pair bound gives
-$ sum_(i<j in I)(w_i+w_j)H_(i j)<= (r-1) W P-a_2 ((r-2)V+W Y). $
-At $r=2$ use $V<=l Y+T$; at $r=3$ use $V>=l Y$ and $T>=0$. The exact average above gives an increase of at least
-$ -epsilon_r Y+frac(((1+a_2)W+b_r l)Y-(r-1) W P,1-W), quad (b_2,b_3)=(-1.70,2.18). $
-For $Y<=0$, $W<=r l$ and the coefficient of $Y$ is at most $-epsilon_r+((1+a_2)r+b_r)/(140-r)<0$. For $Y>=0$ substitute $W=r l+Y/(1+s)$. The coefficient $(1+a_2)r+b_r$ is positive. Complete the square in $((1+a_2)Y^2-(r-1)P Y)/(1+s)$. In either case the loss is at most
-$ epsilon_r r U+frac(r(r-1)/140+(r-1)^2 dot 0.335/(4 dot 3.78),1-3c) P. $
-Summing gives a loss below $0.33P$. Hence $S>=0.67P-0.60Y>0$ since $Y<=4U$. Let the positive centered edges have count $m>=1$ and degrees $d_i<=h$, using $h=3$ in general and $h=2$ if two opposite centered edges are negative. Then $B<=m P-2.78 sum_(i in I)d_i y_i$. For $delta_h=0.60/(2.78 h)$ it follows that
-$ S-delta_h B >= (0.67-m delta_h-(4h-2m)delta_h dot 2.78/3.66)P>0, $
-since the coefficient is smallest at $m=1$.
+On the great-circle arc the weighted density is $a_0 cos theta+b_0 sin theta$: measured from the closest point of the line to the planar origin the line coordinate is proportional to the tangent, the Jacobian to the squared secant and $f$ to the cubed cosine. Unless identically zero the cut coordinate can be written as a positive multiple of $sin theta$ on $[-a,b]$, $a,b>0$, $a+b<pi$, by the mean constraint. Absorb the multiplier (at most one) in $lambda$. Extend the density by zero. Its difference from its reflection on the positive side has the sign of $b_0$ on the common interval, then the opposite sign by the zero sine moment. The sine on the unmatched tail is at least as large as on the common interval since $a+b<pi$. If $b_0>=0$, the decreasing ratio $(F(lambda x)-1/2)/x$ for $x>0$ therefore gives expectation at least $1/2$ (symmetry for $b_0=0$).
 
-== Four facets with small correlations
+Otherwise $b>a$, $c=-b_0/a_0>0$, $b<=arctan(1/c)$. Put $A=sin a$, $B=sin b$. In $x=sin theta$ the density up to scale is
+$ p(x)=1-c x/sqrt(1-x^2), quad -A<=x<=B, quad 0<A<B<1, quad c B<=sqrt(1-B^2). $
+For $x>0$, $p(x)-p(-x)$ changes from negative to positive. Its integral is nonpositive by the zero first moment, and remains so after weighting by the decreasing $1-F(lambda x)$. Thus $EE F(lambda x)>=Pr(x>=0)$.
 
-Let $p(x)$ be the negative orthant probability for four coordinates with correlations $-x_e$ on the six pairs $e$. For each $e$ let $f$ be the opposite pair and $z_e$ minus its conditional correlation given the coordinates of $e$ equal to zero. As in Theorem 11, differentiation gives a boundary density times a bivariate probability, hence
-$ -8 pi partial_e p=frac(1-(2/pi)arcsin z_e,sqrt(1-x_e^2)). $
-In particular $p$ decreases in the entries $x_e$ along any coordinatewise increasing segment of positive definite arrays.
+*The constant bound.* Set $L=integral_0^B p(x) dif x$, $d=1/(2L)$, $v=sqrt(1-B^2)$, $z=c B<=v$. Concavity gives $1-x/B<=p(x)<=1-c x$ on $[0,B]$, hence $c<=d<=1/B$. Compared to $(1-d x)_+$ on the positive side, $p$ has equal mass and crosses from above to below by concavity, so its first moment is no larger. On the negative side $p(-x)<=1+d x$ for $0<=x<=A$. Indeed centering gives $B^2-A^2>=2c B^3/3$, and
+$ sqrt(1-A^2)>=sqrt(v^2+2z(1-v^2)/3)>=2z-2z^2/(1+v)=2c L. $
+For the second inequality substitute $z=v u$. The degree-$(5,5)$ Bernstein coefficients of $50((3v^2+2z(1-v^2))(1+v)^2-12z^2(1+v-z)^2)$, rows indexed by the degree in $v$, are
+$ mat(0,0,0,0,0,0; 0,4,8,12,16,20; 15,27,33,33,27,15; 75,99,93,69,39,15; 240,272,208,120,56,40; 600,600,360,120,0,0). $
+This identity follows by expansion. The model $1-d x$ on $[-1/(2d),1/d]$ is centered. Its negative part fills the pointwise density bound nearest zero first. Since the actual negative first moment in magnitude is no larger, neither is the negative-side mass. Thus the positive fraction is at least $4/9$.
 
-For $M<=c=0.051$ interpolate the selected set by $x_e(t)=s+t H_e$, $0<=t<=1$. Put $j=5$ for $h=3$ and $j=4$ for $h=2$. Since $S>0$ and $B<=j c$, the negative entries have total magnitude at most $j t c$. Positive entries are at most $c v$ for $v=0.15+0.85t$ since $s<=1/139$. In conditioning on an edge, either explained variance and the absolute covariance correction are bounded respectively by
-$ L(t)=frac(c^2(2v^2+j^2 t^2),1-j c), quad C(t)=frac(c^2(2v^2+j t v+j^2 t^2/4),1-j c). $
-For the variance use the inverse operator norm and the sum of squares of the two cross entries. For the covariance each of the two pairings of the four cross entries is a sum of disjoint products. Bound each magnitude by $c v$ plus its negative part; products of negative parts sum to at most $(j t c)^2/4$. The two coefficients from the inverse block have absolute sum at most $1/(1-j c)$.
+*The cubic bound.* Scale $x$ by $B$ and put $t=A/B$. The density on $[-t,1]$ is $1-h(x)x$, with $h$ even, nondecreasing in $abs(x)$ and at most one. Centering implies $(1-t^2)/2<=(1+t^3)/3$, so $t>=1/2$. The mass is at least $(1+t)^2/2$ by integrating separately on $[-t,t]$ and $[t,1]$. Replacing $h$ by its $x^2$-weighted mean $3(1-t^2)/(2(1+t^3))$ can only increase the unnormalized integral of $(1/2-F(lambda B x))(1-h(x)x)$: use reversed Chebyshev against the decreasing ratio $(F(lambda B x)-1/2)/x$ in $abs(x)$. The replacement density is centered and its difference from reflection is negative then positive on the positive side. Put $g(y)=1/2-F(y)+2y/pi$. The ratio $(4y^3/(3pi)-g(y))/y$ increases for $y>0$ since its numerator vanishes at zero and has second derivative $(8y/pi)(1-(1+y^2)^(-3))>=0$. Integrating against the single crossing and canceling the linear term thus bounds the loss by $4(lambda B)^3/(3pi)$ times the affine third moment integral divided by the original mass. The third moment integral divided by $(1+t)^2/2$ equals
+$ frac(-1+3t-3t^3+t^4,10(1-t+t^2))<=0.04. $
+Indeed $7-17t+2t^2+15t^3-5t^4$ has second derivative at least $34$ on this interval and value $1/81$, slope $-7/27$ at $2/3$. Now $0.16/(3pi)<0.017$, proving the cut estimate.
 
-Thus $abs(z_e)<=(c max(v,j t)+C(t))/(1-L(1))$, a convex upper bound with endpoint bounds $(z_0,z_1)=(0.0087,0.333)$ for $j=5$ and $(0.0084,0.252)$ for $j=4$. By convexity of $arcsin x-x$ on the positive axis,
-$ integral_0^1 abs(arcsin z_e-x_f) dif t <= A:=frac(integral_0^1 (C(t)+j c L(t)) dif t,1-L(1))+frac(arcsin z_0-z_0+arcsin z_1-z_1,2). $
-The inverse square root excess hurts only for $H_e<0$, when $-j t c<=x_e(t)<=s$. As $(1-x^2)^(-1/2)-1<=0.55 x^2$ through $abs(x)=0.255$, its integrated cost per unit magnitude is at most $D'=0.55(1+0.64 arcsin z_1)(0.15^2+j^2/3)c^2$. Integrating with $sum_e abs(H_e)<=2B$ gives
-$ 8 pi(p(s)-p(x)) >= (1-2s/pi)S - (2/pi) sum_("opposite pairs") H_e H_f -(1.28 A+D') B. $
-The sum is over three unordered pairs. Positive-positive contributions total at most $c B/2$. For $h=2$ the negative magnitudes total at most $B<=4c$, so their pair products total at most $B^2/4<=c B$. For $h=3,2$ respectively, $1.28 A+D'$ plus $0.32c,0.96c$ respectively is below $0.070,0.082$, both strictly below the corresponding $(1-0.64/139)delta_h$.
+== Four facets: excluding a large pair
 
-== Four facets with moderate correlations
+Take $0<s<=0.04$, $m=6.16s$. Put $Delta=8pi(1/16-p)$ for a four-coordinate orthant probability. Differentiating the density in a symmetric covariance pair gives its mixed spatial derivative by Fourier transformation. Integrating twice over the orthant gives the density integral with both coordinates zero. Thus decreasing entries of $X$ along a positive definite covariance segment increases $p$, and
+$ partial_e Delta=frac(2 theta_e,pi sqrt(1-x_e^2)), quad theta_e=arccos z_e, $
+where $z_e$ is minus the conditional correlation on the opposite edge given the coordinates of $e$ zero. On the regular path $x_e=u$, $z_e=u/(1-2u)$, so integration gives
+$ Delta_"reg"<=6(arcsin s-s^2/pi)<=6s-1.6s^2 $
+using $arcsin s-s<=0.17s^3$ by the series.
 
-Suppose $0.051<=M<0.275$. Choose $x_(1 2)=M$. The weighted sum of $x_(1 j)+x_(2 j)$ outside this pair is $(w_1+w_2)(1-M)$, so some third index has nonnegative sum. Order the pair so that $a=x_(1 3)>=abs(x_(2 3))$. Some fourth index has $sum_(i<=3)x_(i 4)>=0$: its weighted average over candidates has numerator $sum_(i<=3)w_i(1-sum_(j<=3,j!=i)x_(i j))>=0$.
+Assume there is no strict witness. For every triple write $R=sum_e arcsin x_e$. In its three-span, the cone of positive inequalities cuts out a spherical triangle in an open hemisphere (use the sum of the three normals). Each of these normals pairs positively with the angular centroid. By positive dependence some outside normal pairs negatively. Its perpendicular residual has positive length. Apply the cut estimate with the negative projection divided by that length as $lambda v$, using the independent Gaussian in the residual direction. Rejection has conditional probability at least $4/9$. Theorem 11 gives triple probability $1/8-R/(4pi)$, so on this extension $Delta>=(10/9)R-pi/18$. Consequently
+$ R<=tau:=0.1575+5.4s<=0.3735. $
+A maximizing pair $12$ extends to a third index with $x_(1 3)+x_(2 3)>=0$ since the outside weighted sum is $(w_1+w_2)(1-M)$. Thus $arcsin M<=tau$. Every raw triple sum is also at most $tau$: otherwise it exceeds $M$, so each two entries sum positively, and odd monotonicity of $arcsin x-x$ gives $R$ at least the raw sum.
 
-For an upper bound on the probability decrease $x_(2 3)$ to $-a$ and decrease the three entries to the fourth vertex to $b,c,d$ of sum zero. Here $d$ is a scalar, not the number of colors. This triple lies in the triangle with vertices the permutations of $M(-2,1,1)$. The resulting array and the interpolations below are positive definite by the Schur complement: the leading triangle at scale $0<=u<=1$ has entries $r=u M,w=u a,-w$ in the $x$ convention. Its covariance has eigenvalue $1-r$ along $(1,1,0)$; on the orthogonal complement subtracting $(1-r) I$ leaves diagonal $(2r,r)$ and determinant $2(r^2-w^2)>=0$. The squared norm of the star vector is at most $6M^2<1-M$. The segment from the original array to the decreased one is positive definite by convexity.
+Suppose $M>=m$. Relabel the chosen pair so $w=x_(1 3)>=abs(x_(2 3))$. Decrease $x_(2 3)$ to $-w$, obtaining the model covariance
+$ C=mat(1,-M,-w; -M,1,w; -w,w,1), quad delta=1-2w^2/(1+M)>0. $
+For $Y$ Gaussian with this covariance, $C^(-1) EE[Y mid Y>=0]$ is a positive multiple of
+$ alpha=(pi/2+theta,pi/2-theta,arccos((M-w^2)/(1-w^2))), quad sin theta=w sqrt(frac(1-M,(1+M)(1-w^2))), $
+with $theta in [0,pi/2]$. Integrate the negative density gradient on the orthant: each coordinate is proportional to the remaining bivariate probability conditional on that coordinate being zero. The original triple covariance times $alpha$ is entrywise positive as well. Indeed the last coordinate is at most $pi/2-theta$ since $(M-w^2)/(1-w^2)>=w/(1+w)>=sin theta$, so any two sum to at most $pi$, while each is at least $arccos(0.374)>1.187>0.374pi$. Positive dependence therefore gives an outside star $(x_(i 4))_(i<=3)$ with nonnegative scalar product with $alpha$. Decrease one entry to obtain a vector $t$ with $alpha dot t=0$.
 
-Write $Delta=8 pi(1/16-p)$. Start with just the star $t=(b,c,d)$ at the fourth vertex. We claim
-$ Delta_"star">=-0.2 M^3. $
-By sign expansion $Delta_"star"=sum_i arcsin t_i-(pi/2)E_4$, where $E_4$ is the expected product of all four signs. Interpolate the star by $v t$ from $v=0$ to one. Differentiating the sign integral by summing the mixed spatial derivatives on the orthants gives, with $j,l$ complementary to $i$ in the triple,
-$ frac(dif E_4,dif v)=(2/pi)^2 sum_i frac(t_i,sqrt(1-v^2 t_i^2)) arcsin frac(v^2 t_j t_l,sqrt((1-v^2(t_i^2+t_j^2))(1-v^2(t_i^2+t_l^2)))). $
-Indeed the two differentiated signs give a factor four at zero, and the remaining conditional covariance is $-v^2 t_j t_l/(1-v^2 t_i^2)$, cancelling the sign from differentiating $-v t_i$. Each summand has the sign of $b c d$ and $E_4(0)=0$. With two negative entries every magnitude is at most $M$, $sum_i arcsin t_i>=0$ and $abs(b c d)<=M^3/4$. The inner argument has magnitude at most $M^2/(1-2M^2)<0.09$, so use $arcsin x<=1.01x$ for $0<=x<=0.09$. Since $1.01/(sqrt(1-M^2)(1-2M^2))<1.25$, integration gives $abs(E_4)<=(2/pi)^2 1.25 M^3/4$.
+Writing $(i,j,l)=t/M$, the explained variance of coordinate four in the model is $Q=M^2 Q_0$, where elimination gives
+$ Q_0=frac((i+j)^2,2(1-M))+frac((i-j)^2,2(1+M))+frac((l+w(i-j)/(1+M))^2,delta). $
+The coordinates are at most one. With just one positive coordinate this vector lies in the convex hull of zero and the vectors with one unit positive coordinate and one balancing negative coordinate. With two positive coordinates $b,d$ and remaining index $h$, the raw triple caps give
+$ b+d<=(T_0-r)/M, quad T_0=0.1575+5.4 min(0.04,M/6.16), $
+where $r=-w,w,M$ for $h=1,2,3$ respectively. Thus by convexity of $Q_0$ take zero and, for each $h$, the choices $(1,0),(0,1),(1,v),(v,1)$ with $v=min(1,max(0,(T_0-r)/M-1))$, balancing the last coordinate. This enlarges the polygon if the cap is below one.
 
-With one negative entry write the triple as $(x,y,-x-y)$, $0<=x,y<=M$. The derivative gives $-E_4>=(2/pi)^2 x y(x+y)$. Also
-$ arcsin(x+y)-arcsin x-arcsin y=integral_0^x integral_0^y frac(u+v,(1-(u+v)^2)^(3/2)) dif v dif u <= (2/pi)x y(x+y). $
-Indeed $(1-t^2)^(-3/2)<=1+2.4t^2$ through $0.55$ by convexity in $t^2$ and the endpoint values. Integration gives coefficient $(1+1.2(x^2+x y+y^2))/2<2/pi$. Thus this case gives nonnegative star deficit. These bounds include zero entries by continuity.
+Here and below we give the subdivisions and bounds for the finite interval calculations; arithmetic conventions are specified at the end of the four-facet proof. Divide $[0,0.374]$ for $M$ and $[0,1]$ for $w/M$ into $100$ and $16$ equal intervals. Set $v=1$ on the first $M$ interval. Taking the maximum over these twelve vertices in each cell gives $Q<0.465$. Hence the model covariance is positive definite, justifying all decreases by the straight segment from the original covariance. Conditional on the model triangle, the fourth Gaussian has mean term $-t^top C^(-1)Y$ and independent noise of variance $1-Q$. The conditional expectation of that term on the positive orthant is zero. Its linear functional has length $sqrt(Q)$ in standard Gaussian coordinates. Thus retention is at most $1/2+0.017(Q/(1-Q))^(3/2)$ by the cubic estimate. The model triple has $R=arcsin M$, giving
+$ Delta/M>=1+M^2/6+3M^4/40-0.017(pi-2 arcsin M) M^2 (Q_0/(1-M^2 Q_0))^(3/2). $
+On the same cells this lower bound exceeds by more than $0.011$ the smaller of
+$ 6/6.16-frac(1.6 min(M,0.2464),6.16^2), quad (6 dot 0.04-1.6 dot 0.04^2)/M $
+(omit the second on the first cell). This minimum bounds $Delta_"reg"/M$ from above since $s<=min(0.04,M/6.16)$. This contradiction leaves $M<m$.
 
-Now grow the remaining triangle as $x_(1 2)=u M=r$, $x_(1 3)=u a=w$, $x_(2 3)=-w$, for $0<=u<=1$. Write $N_(i j)$ for minus the conditional covariance on the opposite pair. Two-dimensional elimination gives
-$ N_(1 2)=d+g(b-c), quad N_(1 3)=c+E b-F d, quad N_(2 3)=b+E c+F d, $
-$ g=frac(w,1+r), quad E=frac(r-w^2,1-w^2), quad F=frac(w(1-r),1-w^2), quad 0<=g,E,F<=M. $
-The products of conditional standard deviations for edges 12 and 13 are at least $D_0$ below, and for 23 at least $D_1$:
-$ D_0=sqrt((1-2M^2)(1-5M^2)), quad D_1=sqrt((1-2M^2)(1-frac((5+4w)M^2,1-w^2))). $
-Indeed the variance explained in the remaining triangle coordinate is $2w^2/(1+r)$ or $(r^2+w^2-2r w^2)/(1-w^2)$, both at most $2M^2$ since $w<=r$. The variance explained at vertex four is a convex quadratic in the star, maximized at a vertex of its triangle. For a conditioning edge with entry $x=r,w$ the possibilities are $(5-4x)M^2/(1-x^2)$ and $2M^2/(1-x)$, at most $5M^2$. For edge 23 use $x=-w$, accounting for the weaker second bound.
+== Averaging opposite entries
 
-For the third adverse term keep the dependence on the star. Let $alpha$ be the barycentric weight at $(-2,1,1)M$. The product of conditional standard deviations for edge 23 is concave in the star: a fixed positive factor times the square root of one minus a positive semidefinite quadratic form. At this vertex the explained variance at vertex four is $2M^2/(1+w)$, so the denominator is at least $1-2M^2>0.83$. At the other two vertices it is at least $D_1>0.65$. The numerator $-N_(2 3)$ in units of $M$ is $2-E-F<=2$ at the first and at most $-0.45$ at the others. Thus the positive part of the ratio is at most
-$ M frac((2alpha-0.45(1-alpha))_+,0.83alpha+0.65(1-alpha))<=2alpha M/0.83, $
-since $2(0.83-0.65)/0.83<0.45$. Its arcsine is at most $alpha arcsin(2M/0.83)$.
+Consider any four-set of raw sum $2t>=6s$. Write $a=x_(1 2)$, $A=x_(3 4)$, $b=x_(1 3)$, $B=x_(2 4)$, $c=x_(1 4)$, $C=x_(2 3)$. The average of the two triple sums containing $a$ is $t+(a-A)/2$, so each opposite difference has magnitude at most $2(tau-3s)<=0.507$. We show that averaging each opposite pair to its mean can only increase $p$.
 
-The constant derivative terms on 13 and 23 cancel. Write $lambda=a/M$, so $w=lambda r$. At the common scale $M/sqrt(1-r^2)$, the adverse arcsine sum is at most
-$ arcsin frac((N_(1 2))_+,D_0)+lambda arcsin frac((N_(1 3))_+,D_0)+lambda alpha arcsin(2M/0.83). $
-This majorant is convex on the star triangle. In units of $M$ the first two positive-part numerators at the three vertices, in order of the position of the $-2$, are
-$ (1-3g,1-2E-F), quad (1+3g,0), quad (0,1+E+2F). $
-All are between zero and two; put $z=M/D_0$, so $2z<0.758$. At the first vertex $g=lambda r/(1+r)$ and $E>=r/(1+r)$. Using $arcsin'>=1$ gives
-$ arcsin z+lambda(arcsin(2M/0.83)+arcsin z-5r z/(1+r)) <= 2arcsin z+arcsin(2M/0.83)-5r z/(1+r). $
-The parenthesis is nonnegative since $D_0>0.72$. At the other vertices the sum is at most $arcsin(2z)$, which also suffices: $arcsin(2z)-arcsin(2M/0.83)<=1.54 dot 2z(1-0.72/0.83)$ by the derivative bound through $0.758$, and $2-5r/(1+r)>0.92$. Put $J(M)=1-(2/pi)(2arcsin z+arcsin(2M/0.83))$, decreasing and positive through $0.275$. Integrating with $r=u M$ and $1+r<=1+M$ gives
-$ Delta>=M(J(M)+(5/pi)z M/(1+M)-0.2 M^2). $
-On each consecutive interval $[a,b]$ with endpoints
-$ 0.051,0.054,0.06,0.085,0.15,0.2,0.24,0.26,0.27,0.273,0.274,0.2745,0.275, $
-the lower bound $a(J(b)+5 z(a)a/(pi(1+a))-0.2 b^2)$ exceeds $0.0433$. Here $z(a)$ denotes $z$ evaluated at $M=a$. For example, bound the square roots between adjacent multiples of $10^(-12)$ by squaring, use $3.14159<pi<3.14160$ and the first 23 terms of the arcsine series with tail at most $x^47/(1-x^2)$ through $0.758$. This gives lower bounds above $0.04339$ on the first interval and $0.04358$ on the last, and above $0.044$ on the others.
+Fix the means and maximize $p$ in the compact box of entries at most $m$ and opposite differences of magnitude at most $0.510$, without further triple constraints. If all means are positive, all absolute entries are at most $m$ and $3m<1$. Otherwise choose any nonpositive mean $-h=(a+A)/2$, ordering $a>=A$. Put
+$ d=a-A, quad p_1=(b+B)/2, quad p_2=(c+C)/2, quad r=b-B, quad u=c-C, quad K=b B+c C. $
+The determinant bound below applies even if $d$ is not the largest difference. Hence the entire box is positive definite by connectedness: at its center the eigenvalues are $1-t$ and $1+t-2x$ for the three means $x$, all positive since $3s<=t<=3m$.
 
-== A large pair and completion of the comparison
+At a noncentral maximizer relabel so $d>0$ is the largest absolute difference, now allowing either sign of $h$. Write $A_1=sqrt(1-a^2)$, $A_2=sqrt(1-A^2)$, $D$ for the square root of the determinant, $e,f$ for the edges of $a,A$. Elimination gives $theta_e=pi/2-arctan y_e$, $y_e=L_e/(D A_1)$ and likewise for $f$ with $A_2$, where
+$ L_e=(1-a^2)A+2p_1 p_2+r u/2+a K, quad L_f=(1-A^2)a+2p_1 p_2-r u/2+A K, $
+$ L_f-L_e=d R, quad R=1+a A-K-r u/d. $
+We claim $theta_e/A_1>theta_f/A_2$, contradicting maximality by slightly decreasing $a$ and increasing $A$. For $h<0$, $A_1<A_2$ and $R>=1-6m^2-2m>0$: here $d<=2m$, $a A>=-m^2$ and $p_1+p_2>=-m$, $p_i<=m$ imply $K<=5m^2$. Now $(pi/2-arctan(L/(D v)))/v$ decreases in $L$ and in $v>0$, the latter since $theta-sin theta cos theta>0$.
 
-For $M>=0.275$ choose a maximizing pair and a third index as before. The triple formula gives probability at most $1/8-(arcsin M)/(4 pi)$ since $x_(1 3)+x_(2 3)>=0$. Work in the span of the three normals with one extra orthogonal dimension. Intersect its unit ball with the three inward halfspaces. The centroid $c$ lies in the three-span by reflection and $u_i dot c<0$ on each of the three indices. Hence $sum_j w_j u_j=0$ supplies an outside index with $u_j dot c>0$. We may now choose the extra dimension along the orthogonal component of this fourth normal: the centroid is unchanged. Its inward halfspace misses the centroid. By Grünbaum's centroid inequality \[Gr; TC, (1.1)\], the complementary halfspace takes at least $(4/5)^4$ of the body. Angular probabilities are volume fractions by radial integration. Thus
-$ Delta>=1.1808 arcsin(0.275)-0.0904 pi>0.044, $
-using $arcsin x>=x+x^3/6$ and $pi<3.142$. At the regular array the conditional $z_e$ are nonnegative along the path from independence. For $n>=140$ its deficit is at most $6s/sqrt(1-s^2)<=6/sqrt(139^2-1)<0.0432$. This proves the first assertion in all ranges.
+For $h>=0$ it suffices to show
+$ R A_2(A_1+A_2)/2+h L_f > h A_1 theta_f D (1+(y_e^2+y_e y_f+y_f^2)/3). $
+Indeed $A_1-A_2=2h d/(A_1+A_2)$, so this first gives $y_f>y_e$. Jensen for $1/(1+x)$ at $x=y^2$ along the interval gives $theta_e-theta_f>=(y_f-y_e)/(1+(y_e^2+y_e y_f+y_f^2)/3)$, proving the claim by rearrangement.
 
-== A growing range of codimensions
+*Bounds for the box.* Tile $0<=h<=0.3728$, $0<=d/2<=0.255$ by rectangles $[l,H] times [o,P]$ of width $0.02$, clipping the last intervals. Set $m_0=0.2464$, $J=0.3728-l$. Since $p_1+p_2>=h+3s$ and $p_i<=6.16s$, we have $h<=9.32s$, $abs(p_i)<=m_0$, $abs(r)+abs(u)<=2J$. Thus $abs(r u)<=J^2$, $-J^2<=K<=2m_0^2$ and, when $d$ is largest, $abs(r u)/d<=J$. By concavity on $h/9.32<=s<=0.04$,
+$ p_1 p_2>=6.16s(h-3.16s)>=p_0:=min(0.4225l^2,m_0(l+0.12-m_0)). $
+Put $a_0=max(H-o,P-l)$, $b_0=H+P$, $U=sqrt(1-b_0^2)$, $V=sqrt(1-a_0^2)$, $W=sqrt(1-max(0,l-P,o-H)^2)$. Then $U<=A_2$, $V<=A_1<=W$. Expansion gives the determinant
+$ A_1^2 A_2^2-2(1+a A)(p_1^2+p_2^2)+8h p_1 p_2-(1-a A)(r^2+u^2)/2+d r u+(b B-c C)^2. $
+It is bounded below by
+$ D_-^2:=U^2 V^2-4(1+H^2)m_0^2+8 min(H p_0,l p_0)-2(1+P^2)J^2-2P J^2. $
+The rectangles give $D_->0.499$. After positive definiteness follows, block determinant comparison gives $D<=D_+:=W sqrt(1-(l+o)^2)$. Let $K_0=max(2m_0^2,J^2)$ and set
+$ L=min((o-H)(1-(l+o)^2),(o-H)U^2)+2p_0-J^2/2-2b_0 m_0^2, $
+$ E=max(b_0-2p_0+J^2/2+a_0 K_0,-(l+o)V^2+2m_0^2+J^2/2+a_0 K_0), $
+$ G=max(-L,max(0,P-l)+2m_0^2+J^2/2+b_0 J^2), quad N=max(0,-L). $
+Then $L_f>=L$, $abs(L_e)<=E$, $abs(L_f)<=G$. Write $T_0=((E/V)^2+(G/U)^2+E G/(U V))/3$ and $R_0=1+l^2-P^2-2m_0^2-J>0$. The difference in the sufficient inequality is bounded below on these rectangles by
+$ R_0 U(U+V)/2-H N-H W(1.571+N/(U D_-)) max_(D in \{D_-,D_+\}) (D+T_0/D)>0.023, $
+using convexity for the last maximum. This proves the averaging assertion.
 
-Suppose $M<=1/(100 q^4)$. Use the weighted subset argument with $epsilon=1/(2q)$. Then $a_2<q$, $P>=(q-1)U$, and the coefficients of $D_I$ are nonnegative since $(q M+2q^2 M)/(1-q M)<1/(2q)$. The total coefficient lost on $U$, including the terminal $q/5$, is at most $q/4+q^3 M/(1-q M)+q/5<=0.46q$. The loss on $P$ is at most $q^3 M/(1-q M)<0.003$. Hence $S>=0.3P+D/5$, while $B<=q^2(P/2+D)$, so $S>=B/(5q^2)>0$.
+== The three opposite means
 
-On the regular-to-selected segment the sum of the absolute pair entries is at most $2 binom(q,2)M$, since the total is positive. Write $d_i$ for the sum of absolute off-diagonal entries in row $i$; then $sum_i d_i<=2q^2 M$. By $2abs(a b)<=a^2+b^2$ the covariance is between the diagonal matrices with entries $1-d_i$ and $1+d_i$ in positive semidefinite order. Compare the Gaussian density to the corresponding diagonal densities, bounding the determinant prefactor in the opposite direction to the quadratic exponent. Integrating on any orthant slice with two coordinates set to zero gives a ratio to the independent integral between $exp(plus.minus 2 sum_i d_i)$: the factors are square roots of $1 plus.minus d_i$ or their inverses and $d_i<1/2$. By the mixed derivative formula this integral is the magnitude of the pair derivative. Its relative error is at most $5q^2 M$. Thus the directional deficit is at least the independent derivative magnitude times $S-10q^2 M B>0$ throughout the segment.
+In the averaged array let $x,y,z$ be the three means, $x+y+z=t$, and $C=1-x^2-y^2-z^2-2x y z>0$ the common triangle determinant. For an edge with entry $x$ the negative conditional correlation is $Z_x=((1-x^2)x+2y z+x(y^2+z^2))/C$, and
+$ Z_x-Z_y=(x-y)(1-t)(1+t-2z)/C, quad sin theta_x=D sqrt(1-x^2)/C. $
+Hence $theta_x/sqrt(1-x^2)=(D/C) theta_x/sin theta_x$ decreases in the ordering of $x$, since $theta/sin theta$ increases with $theta$. At fixed sum, transferring from a smaller to a larger parameter increases $p$. Suppose each parameter is at most $s+ell$ with $0<ell<=5.16s$ and $t>=3s+0.265ell$. By the eigenvalues above the transfer domain is positive definite. The largest probability occurs with two parameters $s+ell$ and the third $t-2(s+ell)$. Decreasing the third to $s-1.735ell$ can only increase it further.
 
-Finally suppose all $x_(i j)>=0$ and $M>1/(100 q^4)$. Any $q$-set containing a maximizing pair has probability at most $2^(-q)(1-(2/pi)arcsin M)$ by setting all other correlations to zero. The same density comparison for the full regular orthant gives probability at least $2^(-q)exp(-2q^2 s)$ for $k>=400 q^6$. This is strictly larger, since $exp(-v)>=1-v$ and $2/pi>1/2$. The normal characterization in Theorem 11 gives uniqueness up to similarity. #h(1fr) $square$
+Even this endpoint has probability strictly below regular. Put $b=1.735$, $X=1+5.16v$, $Y=1-5.16b v$, $x=s X$, $y=s Y$ for $0<=v<=1$. For parameters $(x,x,y)$ put $H=1-y-2x^2$, $Z=x(1+y)/H$, $U=y+2x Z$. The derivative of $Delta$ in $v$ is a positive factor independent of $v$ times
+$ J(s,v)=2 arccos(Z)/sqrt(1-x^2)-b arccos(U)/sqrt(1-y^2). $
+On the $20 times 100$ equal cells of $[0,0.04] times [0,1]$, $partial_s J < -0.176$. For this calculation use
+$ Z_s=(X(1+y)+x Y+Z(Y+4x X))/H, quad U_s=Y+2(X Z+x Z_s), $
+$ f=arccos(Z)/sqrt(1-x^2), quad f_s=f x X/(1-x^2)-Z_s/sqrt((1-x^2)(1-Z^2)), $
+and likewise for $y,U$. At $s=0.04$ enclose $J$ on each of $1024$ equal $v$ intervals. Every nonempty prefix sum of their lower endpoints exceeds $0.404$ (full sum above $7.59$). The integral of this step-function lower bound is therefore positive up to every positive endpoint, also inside a cell by linearity. Integrate to $ell/(5.16s)$ to obtain the assertion.
 
-The unrestricted comparison remains open here in codimension four for $6<=n<140$ and in intermediate codimensions $q>=5$ outside the stated cases.
+Under no strict witness it follows, taking $ell=m-s$, that *every* raw four-sum is at most $A=(6+10.32 dot 0.265)s$. This nonlinear consequence will control the choice of the initial pair.
+
+== Choosing four facets
+
+Write $z=0.265$ and put
+$ a=frac(2n,(n-4)(1-z)-4), quad b=frac((n-4)a-n,n-3), quad c=z a, quad P=max_(i<j) (H_(i j)+a(y_i+y_j)). $
+These coefficients are positive. Unless regular, $P>0$: at a maximum $y_i>0$, averaging over partners by weights gives $P>=(a+(1-a w_i)/(1-w_i))y_i>0$ since $w_i<1/2$. If the maximum is zero all weights are equal, so some $H_(i j)>0$ by the row identities.
+
+For any pair of total weight $r$ and entry $x$, sample two outside indices independently in proportion to the weights. Count an edge between coincident samples as $-1$, the negative inner product, not the zero matrix diagonal. By positive dependence the expected raw four-sum is
+$ x+frac(2r(1-x),1-r)-frac(w_1^2+w_2^2-2w_1 w_2 x,(1-r)^2)<=A, $
+since even a repetition costs at most $5m-1<=A$. Set $W_0=M/(1+M)<=1/5$. The final numerator is $(w_1^2+w_2^2)(1-x)+x(w_1-w_2)^2<=W_0 r(1-x)+M W_0^2$. Using $1-r>=3/5$ and $M<=1/4$ yields $x+(5/3)r(1-x)/(1-r)<=A+1/36$. Put $C=1-A-1/36>0$. Thus $u=1-8r/3>0$ and $x<=1-C(3/8+5/(8u))$. Applying the arithmetic–geometric mean inequality to the terms in $u$ and $1/u$ gives
+$ P<=1-s-2a s-3C/8+3a(1+s)/8-sqrt(15C a(1+s))/4<0.446. $
+
+For the current set $I$ of size $r$ let $S=sum_(i<j in I) H_(i j)$, $Y=sum_(i in I)y_i$, $W=sum_(i in I) w_i$, $V=sum_(i in I) w_i y_i$. Start with a maximizing pair and twice extend by maximizing $S+a_r Y$ at the new size, where $(a_2,a_3,a_4)=(a,b,c)$. Put $epsilon_r=a_r-a_(r+1)-1$. The weighted outside average of the gain is
+$ -epsilon_r Y+frac(W Y+a_(r+1)(T-V)-sum_(i<j in I)(w_i+w_j)H_(i j),1-W). $
+The last sum is at most $(r-1)W P-a((r-2)V+W Y)$ by the pair bound. For $r=2$ use $T-V>=-Y/n$; for $r=3$ use $V=Y/n+sum_(i in I)y_i^2/(1+s)$ to get $a V+c(T-V)>=(a-c)Y/n+a Y^2/(3(1+s))$. Since $epsilon_2=(2(1+a)-b)/(n-2)$ and $epsilon_3=(3+4a-c)/(n-3)$, the gain is at least
+$ frac(D_r(1+s)(W-r/n)^2-(r-1)W P,1-W), quad D_2=1+a+epsilon_2, quad D_3=1+a+epsilon_3+a/3. $
+With $L_2=0.111$, $L_3=0.355$, this is at least $-L_r P$ by completing the square, since
+$ 4D_r(1+s)(L_r(1-r/n)-(r-1)r/n)-0.46(L_r+r-1)^2>0.023. $
+For this and the bound on $P$ divide $[0,0.04]$ for $s$ into $200$ equal intervals. Use $1/n=s/(1+s)$, $a=2(1+s)/((1-3s)(1-z)-4s)$, $b=((1-3s)a-(1+s))/(1-2s)$ and the displayed formulas for $epsilon_r$ after multiplying numerator and denominator by $s$.
+
+Thus $S+c Y>=0.534P>2z P$, so $S/2>z ell$ for $ell=P-a Y/2$. By adding opposite pair bounds each centered opposite mean is at most $ell$, hence $S/2<=3ell$ and $ell>0$. Replacing $ell$ by $min(ell,m-s)$ preserves both bounds on the means and the strict lower bound on $S/2$. The selected raw sum is greater than $6s$ and the three means sum to $3s+S/2>3s+z ell$. The preceding two comparisons give a strict witness, a contradiction.
+
+*Reproducing the interval bounds.* All decimals in the proof are rational. For the four grids use enclosing intervals with endpoints rounded down and up to multiples of $10^(-12)$ at each operation. For products take the extremes of the four endpoint products; square by the minimum and maximum absolute values (minimum zero across zero); divide by multiplying by the interval of reciprocal endpoints in reverse order. Use monotone endpoints for minima and maxima and enclose each square root by adjacent grid points by squaring. Use $3.141592653589<=pi<=3.141592653590$ (Machin's formula with twelve terms of each arctangent series and the next-term error). For $arcsin x$ use $x sum_(j=0)^18 c_j (x^2)^j$ by Horner's rule, $c_0=1$, $c_j=c_(j-1)(2j-1)^2/(2j(2j+1))$. All interval arguments here have $abs(x)<=1/2$, so add $[-3,3] dot 10^(-12)$ for the tail, bounded by $2^(-39)/(1-1/4)$. Use $arccos x=pi/2-arcsin x$. The tests use whole cells, not point samples.
+
+== Growing codimensions: a section criterion
+
+For a positive definite Gram matrix $A$ of $q$ unit normals set
+$ D(A)=det A max_(t>0) frac(product_i t_i^2,(t^top A t/q)^q). $
+At a maximizer normalized to $t^top A t=q$ the unit vector $z=sum_i t_i u_i/sqrt(q)$ satisfies $sqrt(q)t_i u_i dot z=1$, as in Theorem 8. Compactness on the normalized nonnegative orthant gives existence and the product forces positivity. The section of the normal cone at $z dot x=1$ has vertices $sqrt(q)t_i u_i$ and centroid $z$. Its volume is proportional to $sqrt(D(A))$ by the pyramid determinant. The corresponding section of the positive dual has volume inversely proportional to this quantity by the centered-simplex volume product. By radial maximization in Theorem 8 its angle is at most that of a centered regular section of this latter volume, strictly increasing in volume by dilation. At the regular matrix $A_0=(1+s)"Id"-s J$, $J$ all ones, constant $t$ is optimal since at fixed sum it maximizes the product and minimizes the energy. Thus $D(A)>D(A_0)$ suffices for a strict witness.
+
+Write $delta=q/n$, $r_0=1-(q-1)s$. Under the restricted norm test with $sigma=10^(-4)$, partition the indices into at most $4n/q$ blocks of size at most $floor(q/2)$. Every rectangular block has norm at most $sigma$ by the union test. By Cauchy–Schwarz and $X w=w$, $1<=norm(X)_"op"<=(4n/q)sigma$, hence $delta<=0.0004$. Under $q max_i w_i<=0.001$ we have $delta<=0.001$ directly. In either case $r_0>=0.999$.
+
+On a $q$-set $I$ with $A=A_I$ and least eigenvalue at least $0.998$, the all-ones trial gives
+$ ln(D(A)/D(A_0)) >= frac(2S,r_0(1+s))-0.998^(-2) sum_(i<j in I) H_(i j)^2. $
+Indeed linearize the negative logarithm of the energy by convexity. The linear term of $ln det$ is $-2s S/((1+s)r_0)$ by the regular inverse; its absolute second derivative on the segment is at most $0.998^(-2) "tr"(H_I^2)$. For the restricted norm test and general $t>=1$ entrywise, put $F=t^top X_I t-sum_i(t_i^2-1)$. Then
+$ ln(D(A)/D(A_0)) >= frac(F-q(q-1)s,r_0)-norm(X_I)_F^2. $
+Here discard $2sum_i ln t_i>=0$, use $det A_0<=1$, linearize the energy term as before, and use $ln det A>=-norm(X_I)_F^2$ by the log series, trace zero and the norm bound. The Frobenius norm counts each edge twice.
+
+== Choosing a set when the weights are small
+
+Put $m=max_i w_i$, $epsilon=q m$. Assume $epsilon<=0.001$ and either the restricted norm test or the positive-row test. In the latter case the weight condition follows automatically: the largest $q-1$ positive parts in row $i$ contribute at most $m/2000$ to the weighted sum, and every remaining entry is at most $1/(2000(q-1))$. Thus $epsilon<=q/((q-1)1999)$. Also $abs(y_i)<=1.2m$.
+
+Use new constants $b=1+5epsilon$, $c=q/8$, $C=b(q-1)+c$, $a_r=b(q-r)+c$. For $abs(I)=r<=q$ put
+$ F(I)=S+a_r Y=sum_(i<j in I) K_(i j)+C Y, quad K_(i j)=H_(i j)-b(y_i+y_j) $
+off the diagonal, $K_(i i)=0$. Write $P$ for the maximum over all such sets including the empty set, $U=max_i y_i$. Then $0.875q<=C<=1.13q$, $P>=C U$ by singletons, and $P>0$ unless regular by the equal-weight argument above.
+
+At any size take a size maximizer with $F>=0$. Put $Z=P+q Y^-$, $Y^-=max(-Y,0)$. An independent half-subset has expected score $(F+C Y)/4<=P$. Hence $Y^+<=5P/q$, $abs(Y)<=5Z/q$, $sum_(i in I) abs(y_i)<=2q U+Y^-<=3Z$. Summing the scores of the two classes of any signs $xi_i$ gives
+$ Q=sum_(i<j in I) K_(i j) xi_i xi_j<=4P-F-C Y<=4Z. $
+For independent fair signs $EE Q=0$, $EE Q^2=sum_(i<j in I)K_(i j)^2$, $EE Q^4<=15(EE Q^2)^2$. Indeed only even degrees survive: paired edges cost at most $3(EE Q^2)^2$, and four-cycles at most $3 "tr"(abs(K_I)^4)<=12(EE Q^2)^2$ with entrywise absolute values. Interpolation gives $norm(Q)_2<=sqrt(15)norm(Q)_1<=8sqrt(15) Z$. Thus by Cauchy–Schwarz $sum_(i,j in I) abs(K_(i j))<=44q Z$ and $sum_(i,j in I) abs(H_(i j))<=51q Z$.
+
+Let $d_i=sum_(j in I) H_(i j)$, $g_i=F(I)-F(I without \{i\})=d_i+(a_r+b)y_i-b Y$ for $i in I$, $L=sum_(i in I) w_i g_i$, $N=sum_(i in I) g_i^-$. Since $sum_(i in I) g_i=2F-C Y<=2Z$, $L<=m(2Z+N)$. Exchange $i$ for an outside index and average the comparison with weights $w_j/(1-W)$. Expanding both stars and using $H w=y$ gives
+$ (1-W)g_i>=-(b-1)(Y-y_i)-b W y_i-L+b V+a_r T+sum_(l in I) w_l H_(i l). $
+Summing negative parts with $V>=Y/n$ yields
+$ (1-epsilon)N<=5epsilon(5+3)Z+3b epsilon Z+epsilon(2Z+N)+b epsilon Z/q+51epsilon Z. $
+Thus $N<=0.10Z$, $L<=2.1m Z$. For $r<q$ the outside average of the gain on adjoining one index is
+$ frac(-(b-1)Y-L+2b V+a_(r+1)T,1-W)>=-28m P. $
+For $Y>=0$ use $Y<=5P/q$: the loss is at most $(25+2.1)m P/(1-epsilon)<28m P$. For $Y<0$ use $5epsilon>=(2.1m q+2b/n)/(1-epsilon)$. Start at any size attaining $P$ and use a size maximizer at each step. The successive maxima stay positive and at size $q$ give $F>=0.972P$, so $S=F-c Y>=0.347P+(q/8)Y^->=Z/8$.
+
+For this last set the norm test gives $norm(X_I)_"op"<=0.0001$. Under the positive-row test, write $D_i=sum_(l in I) x_(i l)$ for $i in I$. In the exchange comparison the outside average of $sum_(l in I without \{i\}) x_(j l)$ has numerator
+$ sum_(l in I without \{i\}) w_l (1-sum_(j in I without \{i\}) x_(j l))-w_i D_i>=-w_i D_i. $
+Consequently $(1-W+w_i)D_i>=-c((1-W)y_i+V-T)>=-1.2c m$, so $D_i>=-0.151epsilon$. The absolute row sums are at most $2/2000+0.151epsilon<=0.001151$. In both cases $norm(X_I)_"op"<=0.001151$, hence $norm(K_I)_"op"<=0.001151+(q-1)s+2b q dot 1.2m<0.005$.
+
+Take the signs of a centered Gaussian with covariance $"Id"+K_I/0.005$. The two-sign formula of Theorem 11 and $Q<=4Z$ give $(2/(0.005pi))sum_(i<j in I) K_(i j)^2<=4Z$. Also $sum_(i<j in I)(y_i+y_j)^2<=2q dot 1.2m dot 3Z<=0.0072Z$. It follows that
+$ sum_(i<j in I) H_(i j)^2<=(sqrt(0.01pi)+1.005 sqrt(0.0072))^2 Z<0.070Z. $
+The first section estimate now gives a strict witness.
+
+== Large weights: varying the trial lengths
+
+Assume the restricted norm and nonnegative-block tests, and $q max_i w_i>0.001$. Choose $c$ with $sum_i min(1,c w_i)=q$ by continuity, put $a=c w$, $H_0=\{i:a_i>=1\}$, $h=abs(H_0)$, $L=H_0^c$, $m=q-h$. Then $X a=a$, $h<q$ and $sum_(i in L) a_i=m$. Put $V=sum_(i in L)(a_i-delta)^2$, $C=h+V$. We have $C>=3.6 dot 10^(-7)$: if $h=0$ then $c=q$ and some $a_i-delta>0.0006$. Moreover
+$ h+sum_(i in L)a_i^2=q delta+(1-delta)^2 h+V>=q(q-1)s+0.999C. $
+Always include $H_0$ with trial lengths $a_i$. Select $m$ light indices with lengths one by a binary vector $z$ on $L$. Expanding at $a$ using $X a=a$, the second section estimate has energy saving
+$ F=h+sum_(i in L)a_i^2+B(z), quad B(z)=2Delta(z)+(z-a_L)^top X_L(z-a_L), quad Delta(z)=a_L^top(z-a_L). $
+Choose $z$ maximizing the modified score $G=B+Delta$ among binary choices and write $P=G(z)$.
+
+*Rounding.* Every fractional $y in [0,1]^L$ of sum $m$ has $G(y)<=P+e$, $e=12b$, $b=10^(-8)$. Indeed maximize on this compact polytope. If the fractional coordinates $R$ are nonempty, let $p$ be their vector, $r=sum_i p_i$ a positive integer at most $q$. Small variations of sum zero on $R$ are feasible in both directions. Thus $X_R$ is negative semidefinite on the sum-zero space and $x_(i j)>=0$ there by testing $e_i-e_j$. Round two fractional coordinates at a time along their difference to one of the two endpoints with probabilities preserving both means. Each step removes at least one fractional coordinate; only the product of the chosen pair decreases in conditional expectation among products of distinct entries. Thus the final covariance $K$ has off-diagonal entries at most zero, row sums zero, $K_(i i)=p_i(1-p_i)$. The Laplacian quadratic form gives $K<=2 "diag"(p)$ in semidefinite order. For $T="Id"-p 1^top/r$, $K=T K T^top$ and $T$ maps into the sum-zero space. Hence the expected score loss is
+$ -"tr"(X_R K)<=-2 "tr"(X_R T "diag"(p) T^top)=2p^top X_R p/r. $
+For independent rounded sets $U,W$, $p^top X_R p=EE 1_U^top X_R 1_W$. By nonnegativity this is bounded by the expected full sum on $J=U union W$. For $abs(J)<=q$ that sum is at most $2b r$; otherwise average the given bound on uniform $q$-subsets of $J$ to get at most $b abs(J)(abs(J)-1)/(q-1)<=6b r$, since $abs(J)<=2r<=2q$. This proves the rounding bound even when $R$ has more than $q$ elements.
+
+*Centered variation.* Write $B=B(z)$, $Delta=Delta(z)$. For $y=(z+a_L)/2$, $G(y)=P/4+3Delta/4$, so $B>=-4e/3$. Now let $R$ be the selected light indices with $a_i<=1/2$. Each other selected index is heavy or contributes more than $0.2$ to $V$. Each row of $X_I$ has squared norm at most $sigma^2$, so
+$ norm(X_I)_F^2<=norm(X_R)_F^2+2sigma^2(h+5V). $
+If $R$ is nonempty put $M="Id"-1 1^top/abs(R)$ there. Take signs $xi$ of a centered Gaussian with covariance $"Id"+X_R/sigma$. Their covariance $K$ has diagonal one and off-diagonal entries $(2/pi) arcsin(x_(i j)/sigma)$. Its norm is at most two: expand $(2/pi)arcsin$ entrywise on the entire covariance in positive powers with coefficients summing to one. Each Hadamard power has norm at most two by iterating the Schur product with a correlation matrix, a positive unital map preserving the order bounds $plus.minus 2 "Id"$. Thus
+$ EE xi^top M X_R M xi >= frac(2,pi sigma) norm(X_R)_F^2-4sigma. $
+Indeed $"tr"(X_R K)$ gives the positive term, while $M K M-K$ has rank at most two and norm at most two, as both terms lie between zero and $2 "Id"$.
+
+Perturb $y$ on $R$ by $M xi/8$. The sum is unchanged, the original coordinates there are in $[1/2,3/4]$, and the perturbation has magnitude at most $1/4$. The expected linear variation vanishes. Apply rounding and subtract $G(y)$ to obtain
+$ (2 norm(X_R)_F^2/(pi sigma)-4sigma)/64<=3B/4+e. $
+For empty $R$ this follows from $B>=-4e/3$. Consequently
+$ norm(X_I)_F^2<=(pi sigma/2)(48B_+ +64e+4sigma)+10sigma^2 C<=0.008 B_+ +6.5 dot 10^(-8)+10^(-7) C. $
+The numerator $F-q(q-1)s$ is at least $0.999C+B_+-1.6 dot 10^(-7)$, positive and strictly larger than this cost since $C>=3.6 dot 10^(-7)$. The second section estimate finishes the restricted norm case.
+
+== Nonobtuse dihedrals
+
+Here $X$ is entrywise nonnegative. Write $h=n-q$, $eta=q/h$. For any $I$ of size $r<=q$, $d=X_I 1$, we have
+$ ln(2^r p_I)<=-sum_i d_i/pi. $
+Indeed along $"Id"-t X_I$, $0<=t<=1$, the precision matrix is entrywise nonnegative with diagonal at least one by the Neumann series: the spectral radius of $X_I$ equals its largest eigenvalue by nonnegativity, and is below one. Integrating the density in two positive coordinates costs at most $pi/2$ times the boundary density integral, by discarding all cross terms involving those coordinates in the exponent. Thus each pair derivative of the logarithm in the covariance is at least $2/pi$. Integrate along the path.
+
+For independent standard half-normals with sum $S_j$ over $j$ terms, regular covariance rescaled to $"Id"-J/n$ gives
+$ p(n,q)=2^(-q) sqrt(n/h) EE exp(-S_q^2/(2h)). $
+In particular $ln(2^q p(n,q))>=-q^2/(2h)$ by Jensen and $EE S_q^2<=q^2$. If $k>=4000 q^2$ and the positive-row test fails, a $q$-set containing the offending star has $sum_i d_i>2/2000$, so the logarithmic upper bound is strictly smaller. Otherwise the positive-row proof applies.
+
+Finally assume $h>=10^10 q(1+ln q)$ and argue by induction on $q$. For zero or one facet the probabilities are constant, for two use $M>=s$, and for three use Theorem 11. Assume no strict witness. Fix $1<=r<=q$ normals. Project the rest to their orthogonal complement and normalize. The new normals span in rank $n-r-1$ with positive dependence, hence are simplex normals (the weighted slacks of $u_i dot z<=1$ map the polytope affinely onto a probability simplex). The unnormalized Gram is the Schur complement of $A_I$, with nonpositive off-diagonal entries since $A_I^(-1)$ is entrywise nonnegative. Choose a completion by induction; $h$ is unchanged. Given any fixed first $r$ Gaussian coordinates $y>=0$, the remaining means are $-X_(I^c,I) A_I^(-1)y<=0$ with precisely the Schur covariance. The chosen completion thus has conditional orthant probability at most $p(n-r,q-r)$. Integrating gives
+$ p_I>=p(n,q)/p(n-r,q-r)>=2^(-r) exp(-eta r). $
+For $r=q$ no projection is needed. For the ratio tilt $S_(q-r)$ by the decreasing exponential of its negative square in the regular formula. Its mean only decreases, to at most $q-r$. Add the independent $S_r$ with mean at most $r$ and second moment at most $r^2$. Jensen on the remaining exponential gives the bound since $2(q-r)r+r^2<=2q r$ and the square-root factor is at least one.
+
+We obtain $sum_i d_i<=pi eta r$. To control a high row sum, tilt a Gaussian $Y$ of covariance $A_I$ by $v>=0$. Completing the square and then moving the off-diagonal covariances up to zero gives
+$ p_I<=exp(v^top A_I v/2) Pr(Y>=-A_I v)<=exp(norm(v)^2/2) product_i Phi((A_I v)_i). $
+The same boundary derivative applies at arbitrary fixed thresholds. By concavity $ln Phi(y)<=-ln 2+sqrt(2/pi)y$. Taking $v=sqrt(2/pi)(d-1)_+$ gives $ln(2^r p_I)<=-norm((d-1)_+)^2/pi$. Since $d_i^2<=2d_i+2(d_i-1)_+^2$, it follows that
+$ norm(X_I 1)^2<=4pi eta abs(I). $
+This holds on *every* subcollection. For a nonnegative unit vector $v$ on $m<=q$ indices, order the coordinates decreasingly and put $v_(m+1)=0$. Expand the smaller coordinate in each pair into successive differences, and enlarge the upper triangle to the whole corresponding principal block. With $[j]$ denoting the first $j$ indices this gives
+$ v^top X_I v<=2 sum_(j=1)^m (v_j-v_(j+1)) v_([j])^top X_([j]) 1<=4sqrt(pi eta) sum_(j=1)^m v_j (sqrt(j)-sqrt(j-1)). $
+By Cauchy–Schwarz this is at most $4sqrt(pi eta(1+ln q))<10^(-4)$. Absolute values reduce all Rayleigh quotients to this case. Also $pi eta<10^(-8)$. The restricted norm and nonnegative-block tests therefore apply, completing the induction and the proof of Theorem 13. #h(1fr) $square$
+
+The unrestricted codimension-four cases $5<=k<=24$ remain open here.
+
+= A linear range for nonobtuse simplices
+
+The logarithm in the last range of Theorem 13 comes from converting bounds on row sums to an operator norm bound. It is not necessary for the angle comparison.
+
+*Theorem 13′.* There is an absolute $c>0$ such that if all dihedral angles are nonobtuse, $2<=q<=n-2$ and $q/n<=c$, the minimum internal angle along codimension-$q$ faces is at most $p(n,q)$, with equality precisely for a regular simplex up to similarity.
+
+The proof here is asymptotic. The Lean proof gives the explicit range $q/n<=10^(-12)$.
+
+Use the notation of Theorem 13, writing $delta=q/n$, $Q=q(q-1)s$, $r=1-(q-1)s$, $A="Id"-X_I$ on a $q$-set and $A_0$ for the regular covariance. For trial lengths $t>=1$ put $F=q-t^top A t$. The section criterion gives a strict witness if $D(A)>D(A_0)$. In particular, as $delta$ and $norm(H_I)_"op"$ tend to zero, the first section estimate gives
+$ ln(D(A)/D(A_0)) >= 2S/(r(1+s))-O(norm(H_I)_F^2). $
+
+== Reduction and choice of a block
+
+If the theorem fails, take a sequence of nonregular nonobtuse simplices with every $q$-angle at least regular and $delta -> 0$. Replace each by a failing example with the same $n-q$ and smallest possible failing codimension at most the current $q$. The ratio $delta$ still tends to zero. By the dihedral comparison and Theorem 11 we may assume $q>=4$.
+
+Put $eta=q/(n-q)$. For *every* set $U$ of $k$ facets, $1<=k<=q$, the projection and regular ratio argument at the end of Theorem 13 gives
+$ 2^(-k) exp(-eta k)<=p(n,q)/p(n-k,q-k)<=p_U<=2^(-k) exp(-1/pi sum_(i,j in U) x_(i j)). $
+Here the diagonal is zero. Indeed the projected simplex is nonobtuse and has the same $n-q$; minimality supplies the completion for $q-k>=2$, and for zero or one remaining facet the probabilities are constant. Thus the sum on each block is at most $pi eta k$. In particular $M=max_(i!=j) x_(i j)<=pi eta -> 0$. On every such block $X_U$ is entrywise nonnegative with norm below one by positive definiteness of its covariance.
+
+First suppose $epsilon=q max_i w_i -> 0$. Use the small-weight selector of Theorem 13 up to, but not including, its terminal norm estimate. That calculation required no sign or norm test. It gives a $q$-set $I$, $Z>0$, $S>=Z/8$, $sum_(i in I) abs(y_i)<=3Z$, and for the centered selector matrix $K$ with off-diagonal entries $H_(i j)-(1+5epsilon)(y_i+y_j)$ and zero diagonal,
+$ xi^top K_R xi<=8Z $
+for every $R subset.eq I$ and every sign vector, by filling the remaining signs independently with mean zero. Also $q sum_(i in I) y_i^2=O(epsilon Z)$ since $abs(y_i)<=1.2 max_j w_j$. Use trial lengths one, so $F-Q=2S>=Z/4$.
+
+Otherwise pass to a subsequence on which $q max_i w_i$ is bounded away from zero. As in Theorem 13 choose $a$ proportional to $w$ with $sum_i min(1,a_i)=q$. Put $H_0=\{i:a_i>=1\}$, $h=abs(H_0)$, $L=H_0^c$, $a'=a_L$, $m=q-h=sum_(i in L) a_i$, $V=sum_(i in L)(a_i-delta)^2$ and $C=h+V$. Then $C$ is bounded below by a positive constant (if $h=0$ use $a=q w$) and
+$ h+norm(a')^2=q delta+(1-delta)^2 h+V>=Q+(1-o(1))C. $
+Include the heavy indices with lengths $a_i$ and select $m$ light ones with lengths one. For their binary indicator $z$ on $L$, recall
+$ F=h+norm(a')^2+B(z), quad B(z)=2Delta(z)+(z-a')^top X_L(z-a'), quad Delta(z)=(a')^top(z-a'). $
+Maximize $G=B+Delta$ over the binary choices and write $P=G(z)$. The rounding argument of Theorem 13 gives $G(y)<=P+e$ throughout the fractional cube slice of sum $m$, with $e=12pi eta=o(1)$: its only block input is the sum bound just proved, with $b=pi eta$. In particular the argument still applies if the fractional support has more than $q$ elements.
+
+Write $B=B(z)$ and $D_0=C+B_+$. At $y=(z+a')/2$ we have $P-G(y)=3B/4$, so $B>=-4e/3$ and $F-Q>=(1-o(1))D_0$. For any nonempty subset $R$ of selected light indices with $a_i<=1/2$, let $P_R$ project off its ones vector. Both perturbations $y plus.minus P_R xi/8$ on $R$ are feasible for any signs: the original coordinates are in $[1/2,3/4]$ and the changes have magnitude at most $1/4$. Averaging gives
+$ xi^top P_R X_R P_R xi<=48B+64e=O(D_0). $
+
+== A determinant comparison
+
+Now $X$ denotes the selected $q$-block, entrywise nonnegative with norm below one. We control all nearly singular modes at once. For any trial $t>=1$ and positive semidefinite $S_0$ put $t'_i=sqrt(t_i^2+(S_0)_(i i))$. Cauchy–Schwarz gives $t'_i t'_j>=t_i t_j+(S_0)_(i j)$, so $(t')^top A t'<=t^top A t+"tr"(A S_0)$. Hadamard gives $product_i (t'_i)^2>=det("diag"(t_i^2)+S_0)$. Linearizing the negative logarithm of the energy at $r$ and using $det A_0<=1$ proves
+$ ln(D(A)/D(A_0)) >= (F-Q)/r+ln det A+ln det("diag"(t_i^2)+S_0)-"tr"(A S_0)/r. $
+In the eigenbasis of $X$ give $S_0$ eigenvalue $x/(1-x)$ for eigenvalues $x>=0.001$ and zero otherwise. Eventually
+$ ln det A+ln det("Id"+S_0)-"tr"(A S_0)/r>=-0.501norm(X)_F^2+0.10 sum_i norm(X_(i dot))^3. $
+Indeed add the zero trace of $X$. Each high mode contributes $x-x/r>=-0.001x^2$ eventually, while for $0<=x<0.001$ the series gives $ln(1-x)+x>=-0.501x^2+0.10x^3$. For $x=-u<=0$, $ln(1+u)-u>=-u^2/2+u^3/6$ on $[0,1]$ by integrating $t^2/(1+t)$. The sum of the cubed absolute eigenvalues dominates $sum_i ((X^2)_(i i))^(3/2)$ by Jensen in the spectral decomposition. We write $X_(i dot)$ for row $i$.
+
+Use the original trial lengths of the rounded selection, or all ones for the small-weight selector. In the latter case call all indices light. Put $d_i=(X 1)_i$. Choose $tau -> 0$ with $M+delta=o(tau)$ and let $J$ consist of light indices with $d_i>tau$. Increase their lengths by $u=tau/8$. This increases $F$ by at least $2u sum_(i in J) d_i-(2u+u^2)abs(J)$ by nonnegativity. For the determinant with $S_0$, discard by monotonicity all diagonal increases above the identity except $alpha=2u+u^2$ on $J$. These add at least
+$ (alpha-alpha^2/2)abs(J)-1000alpha norm(X)_F^2 $
+to $ln det("Id"+S_0)$. Indeed conjugate the increment by $("Id"+S_0)^(-1/2)$, use $ln(1+y)>=y-y^2/2$ and $"tr"("Id"-("Id"+S_0)^(-1))=sum_(x>=0.001) x<=1000norm(X)_F^2$. The quadratic trace is at most $alpha^2 abs(J)$ by rank and norm. The net cost per changed coordinate is $(2+o(1))u^2+O(delta u)<u tau$. Hence, with $F$ still the original saving,
+$ ln(D(A)/D(A_0)) >= (F-Q)/r+u sum_(i in J)d_i-0.502norm(X)_F^2+0.10 sum_i norm(X_(i dot))^3. $
+The squared entries incident to $J$ cost at most $2M sum_(i in J)d_i=o(u) sum_(i in J)d_i$.
+
+For the rounded selection the loss incident to heavy indices is at most $0.904h$ after the cubic saving: a heavy row of norm $v<=1$ costs at most $1.004v^2-0.10v^3<=0.904$, counting both orientations but taking the saving once. Light rows outside $J$ with $a_i>1/2$ number $O(V)$ and have norms at most $tau$. On the remaining $R$ the restricted matrix has norm at most $tau$ by row sums. If $R$ is nonempty, use the projected signs of Theorem 13 with covariance before taking signs $"Id"+X_R/tau$. The same rank-two estimate gives
+$ 2 norm(X_R)_F^2/(pi tau)-4tau <= EE xi^top P_R X_R P_R xi <= O(D_0). $
+Thus $norm(X_R)_F^2=O(tau(D_0+tau))=o(D_0)$, also for empty $R$. Since $F-Q>=(1-o(1))D_0$ and $D_0>=h$, the logarithmic section ratio is strictly positive.
+
+For the small-weight selector let $R$ be the complement of $J$ in $I$. Then $norm(K_R)_"op"<=tau+O(epsilon+delta)=o(1)$ by the row sums of $X_R$ and the entrywise perturbation defining $K_R$. Choose $rho>0$ tending to zero with $rho>=norm(K_R)_"op"$. Take signs of a centered Gaussian with covariance $"Id"+K_R/rho$. The two-sign formula and the subcollection sign bound give
+$ 2 norm(K_R)_F^2/(pi rho)<=EE xi^top K_R xi<=8Z. $
+Hence $norm(H_R)_F^2=o(Z)$ by the bound on $q sum_(i in I) y_i^2$. If $J$ is empty use the first section estimate directly since $norm(H_I)_"op"<=tau+O(delta)$. Otherwise $norm(X_R)_F^2<=o(Z)+O(delta^2)$ and $delta^2=o(u sum_(i in J)d_i)$ since $u=tau/8$ and some $d_i>tau$. Use the last determinant bound with $F-Q=2S>=Z/4$, again giving strict positivity. This contradicts the assumed failure in both cases. Regular simplices attain the benchmark. #h(1fr) $square$
 
 = Spherical vertex angles at prescribed volume
 
@@ -890,11 +1106,25 @@ $ 1+f_n(x)-2 f_a(x)=(1-f_a(x))^2-2(x(1-x))^a>0, $
 since $1-f_a(x)>=2x(1-x)$. Thus $EE T^(n/2)<1/4+p/2$. Log-convexity gives $q^n<=p^(n-2)(EE T^(n/2))^2$, strictly below the limiting product. For example $r=1/2$ gives uniform $T$, hence $p=1/(n+1)$ and $q=1/n$. The clustered examples have a *smaller* minimum in the limit, and do not contradict Theorem 14 or the Euclidean product bound. #h(1fr) $square$
 
 #heading(numbering: none)[Formal proof coverage]
-Import `PachSelection` for the finite selection limit and the sharp lower bound for probability measures. The separate all-dimension lower estimates and angle comparisons are only partly formalized. For the original construction, `projectiveCube_overlap_lt`, `badCube_two_signs_lt` and `exists_good_transversal` prove overlap, integration and the weighted union step. `commonPoint_of_replacements` gives simultaneous affine containment from the entry bounds.
+*Planar and face results.* Lean proves the planar selection bound of Theorem 1′ (`OppositeThirds.planar_sixth`) and both planar constants equal $1/6$ (`selectionConstant_two` and `measureSelectionConstant_two`). It verifies all four cases of Theorem 13 directly from the vertices (`FacetSimplex.explicit_vertices`) and Theorem 13′ for $q/n<=10^(-12)$ (`FacetSimplex.nonobtuse_linear_faces`), including uniqueness.
+
+The Lean sources use the namespace `PachSelection`. Import `PachSelection` for the sharp finite limit and the lower bound for probability measures. The results below also use separate modules; for example, `LogHeadline` gives the two-sided estimate in every positive dimension, `PachConeMinimax` gives the translated-cone formula, and `SurfaceTetrahedron` gives the comparison at fixed spherical volume. We distinguish statements with explicit hypotheses from the proofs that supply or bypass them.
+
+*Theorem 1.* In `LogHeadline`, `LogLift.theorem1_bounds` gives $max(alpha_*,alpha_+)<=c_k<=rho_k$ for every $k>=1$. The lower half, `ExactFloor.lower`, also applies to weighted lists, nonempty finite sets of unequal sizes and arbitrary Borel probability laws. The finite conclusions give interior containment if every original transversal is affinely independent. Otherwise the assertion is about closed simplices. For laws the selected sets are closed. The upper half uses `LogLift.finite_upper`; it does not assert that $rho_k$ is attainable as a selection guarantee.
+
+*Proposition 2 and Theorem 2′.* For the original construction, `projectiveCube_overlap_lt`, `badCube_two_signs_lt` and `exists_good_transversal` prove overlap, integration and the weighted union step. `commonPoint_of_replacements` gives simultaneous affine containment from the entry bounds. For Proposition 2, `frameWeight_floor` gives $d!/d^d$ from Gurvits’ mixed-discriminant inequality with the squarefree coefficient convention. `integral_floorDensity`, `FloorCube.cube_mass` and `badCube_floorDensity_lt` give the chart normalization, Jensen estimate and strict two-sign bound. `weighted_rays_star` proves Proposition 2 under that inequality: `star_anchor` controls all failures together, and `star_hasCommonRay` transports the retained rows to a common ray. `WeightedRays.nonzero` makes nonvanishing explicit.
 
 For Theorem 2′, `exists_balanced_frame` constructs a limiting unit frame and positive product law from unit rows with all transversals nonsingular and positive original probabilities. It proves isotropy and all square-root marginal inequalities at once. `exists_balanced_frame_payment` identifies the adjugate cofactors and averages the replacement cost. `shiftLightEvent_prob_sum_le_euclidean` proves the two-sign probability bound for a fixed injective row map in orthonormal coordinates, including the Jacobian and the exact ball integral. `exists_balanced_frame_light` constructs the charts, proves the determinant identity and combines the estimates for every color and measurable trim with the other shifts fixed. `RowCoordinates.rescale_center` proves the same-sign replacement formula. `shift_l1_bound` and `shift_sum_pos` prove the minimum principle. `shifted_positive_ray` and `commonPoint_of_shifted_cells` give simultaneous containment from the bounds on the shift, its square, the replacement rows and their products with the shift.
 
-For the sharp bound, `pairedDet_capacity` proves the grouped coefficient inequality for arbitrary real rows and positive semidefinite perturbations, including singular pencils. `pairedDet_groupedSlices` supplies all hypotheses of the coefficient induction. In particular `stable_coeff_one_or_zero` approximates linear-coefficient extraction by a difference of two evaluations above the real axis. `disk_limit` propagates zeros along complex lines, also handling specialization to the real boundary. Affinity in the remaining rank-one variables and coefficient signs persist at every step.
+For Theorem 2′, `PlusCell.theorem2_prime_cell` gives the uncentered cell and $V>=b^k/(2 e k!)$ for $k>=1$. Fix the other shifts in their cells and the other unit rows. `PlusPerm.theorem2_prime_trimming` bounds the two failure probabilities for the uniform own shift by $2d^(-7)$ and $d^(-8)$. Under Gurvits, `exists_plus_draw` gives one tuple and simultaneous shifts in the frame closure, retaining original mass at least $alpha_+$ per colour. If every original transversal is nonsingular, `weighted_rays_plus_nonzero` uses the same premise to give one nonzero ray for all retained transversals. `theorem2_prime` yields the same fraction for weighted lists, finite sets and Borel laws, including closed-hull containment for degenerate inputs. These uses of `Gurvits` need no external assumption: `ExactFloor.gurvits` proves the coefficient estimate for positive semidefinite trace-one matrices summing to the identity. `ExactFloor.explicit_rays` gives both fractions for weighted lists with every transversal a basis. `alphaStar_limit` and `alphaPlus_limit` give the two normalized limits.
+
+For the examples, `orthonormal_frame_moments` computes $Z$, all replacement moments and the tilted marginals. `radial_identity_optimal` proves fixed-law optimality on the orbit closure under aggregate isotropy. `orthonormal_frame_joint_max` proves maximality over both the orbit closure and all auxiliary laws. `singleton_retention` retains mass $1/d$ on each colour of any nonsingular choice. `minor_original_moments` and `minor_mixed_moments` give the two strict gaps, the latter after mixing with $I/3$ in proportion $3/23$. `minor_basis_frames` realizes both examples by explicit lists of sizes $3,4,4$, with every transversal a basis. For independent Haar frames on the orthogonal group, `haar_transformed_transversals` proves simultaneous nonsingularity for every choice of one column per colour, for each fixed family of invertible linear maps. `haar_normalized_transversals` allows subsequent normalization. For positive definite trace-one matrices, `haar_mixed_frames` applies their square roots to the frames. Squared column lengths are positive probabilities summing to one per colour. The normalized columns have the prescribed second moments, and almost surely every transversal is a basis.
+
+*Theorems 2″ and 2‴.* From the sharp form of Theorem 2, `theorem2_double_prime` gives $alpha_1$ eventually with $C_0=0$, and `selectionConstant_polynomial_remainder` gives the stated consequence for $c_k$. Theorem `theorem2_triple_prime` gives a single sublinear loss and the normalized limit without a volume hypothesis. Both results include weighted rays under the basis hypothesis and closed-hull conclusions for affine lists and laws.
+
+For the density consequences, `LiftBound.density_rate` assumes a coupling up to sign, $ln M=o(d)$ and $M sqrt(d) xi=o(1)$. `inverse_square_mesh` allows $xi=d^(-2)$ when $M=o(d^(3/2))$; `moment_rate` allows that mesh under the directional second-moment bound $c/d$ and $ln M=o(d)$. The deletion allowance is $2/d^3$. These are sufficient conditions on hull volumes, not extra hypotheses on the Borel selection theorem. For compactly supported absolutely continuous laws with lift density at most $M$, `density_selection` gives the obstruction $M rho_k$ and `density_samples` allows arbitrarily small additive error for sufficiently large samples. `LiftBound.Cap.matching_base` constructs examples in joint general position for all sufficiently large dimensions and all sufficiently large color sizes in each such dimension, with lift coupling density at most six at mesh $d^(-2)$, second moments at least $I/(3d)$, obstruction $4 rho_k$ and a matching lower exponential base.
+
+*Theorem 2, sharp form.* For the sharp bound, `pairedDet_capacity` proves the grouped coefficient inequality for arbitrary real rows and positive semidefinite perturbations, including singular pencils. `pairedDet_groupedSlices` supplies all hypotheses of the coefficient induction. In particular `stable_coeff_one_or_zero` approximates linear-coefficient extraction by a difference of two evaluations above the real axis. `disk_limit` propagates zeros along complex lines, also handling specialization to the real boundary. Affinity in the remaining rank-one variables and coefficient signs persist at every step.
 
 `momentPencil_coefficient` identifies the squarefree coefficient with the integral of the squared determinant for independent finite row laws. `determinant_recovery` turns a lower bound on the perturbed determinant into a bound on hull determinants, including the mass cost. `exists_large_row_determinant` proves the fallback directly for subprobabilities from the matrix and trace bounds. `spectral_mixed_prod_le` proves the mixed spectral comparison. `largeProjector_average` gives the overlap at the spectral cutoff. `forcedProjector_mixed_trace_le` bounds the loss from intersecting with the old span’s orthogonal complement. `exists_simultaneous_forced_rows` constructs all $q_0=ceil(ell/64)$ rows of the simultaneous branch from the moment laws. It proves span growth, the residual and projected distance bounds, and at least $q_0 d/2048$ surviving incidences when $2048 q_0<=d$. `ForcedRows.history` recovers the actual positive-weight rows in construction order. `det_gramOn_eq_prod` factors the Gram determinant even for dependent rows. `RowHistory.grams` bounds the selected Gram determinant below by $t^(2 q_0)$ and, for each color $i$, the Gram determinant of the projected good directions by $t^(2 a_i)$, where $t=sqrt(ell/d)/32$ and $a_i$ counts those directions. `ForcedRows.volume_bounds` uses the actual selected span. If $t>0$, $norm(x)<=R$ and $norm(E_i x)<=rho$ throughout a body, each translated fiber has volume at most $kappa_(q_0-a_i) R^(q_0-a_i) kappa_(a_i) (rho/t)^(a_i)$. The same factor times the volume of the orthogonal projection bounds the volume of the body. This includes $a_i=0$.
 
@@ -918,7 +1148,25 @@ For arbitrary Borel probability laws, `exists_finite_grid` gives finite approxim
 
 For Theorem 1, `ballKappa_step` uses actual Euclidean ball volumes and `factorial_ball_log_bound` bounds the logarithmic error by a two-dimensional recurrence. `selectionConstant_lower`, `selectionConstant_log_rate` and `selectionConstant_limit` prove the sharp lower bound, quantitative log rate and normalized limit for the finite constant itself. The last two have no geometric hypotheses.
 
-For Theorems 8 and 10, `exists_polar_sections` constructs the common unit axis and identifies the sections. `det_contact_compensation` and `det_contact_compensation_eq_iff` give the normalized determinant bound and its equality case. For Theorem 10, `ApexSection.apexProduct` proves the product bound and its equality characterization in every positive dimension. It uses Euclidean Prékopa–Leindler from dimension two and the weak equal-volume simplex–ball comparison on sections of dimension at least two. `ApexGap.concavity` proves ray log-concavity in sorted gap coordinates. `ApexSection.replacement` integrates the comparison on displaced parallel slices, with intervals treated directly. `selectionConstant_le_regularSolidAngle` gives the corollary by simultaneous sampling; `regularSolidAngle_expectation` gives the exact angle formula. For Proposition 2, `frameWeight_floor` gives $d!/d^d$ from Gurvits’ mixed-discriminant inequality with the squarefree coefficient convention. `integral_floorDensity`, `FloorCube.cube_mass` and `badCube_floorDensity_lt` give the chart normalization, Jensen estimate and strict two-sign bound. `weighted_rays_star` proves Proposition 2 under that inequality: `star_anchor` controls all failures together, and `star_hasCommonRay` transports the retained rows to a common ray. `WeightedRays.nonzero` makes nonvanishing explicit. For Theorem 2′, `PlusCell.theorem2_prime_cell` gives the uncentered cell and $V>=b^k/(2 e k!)$ for $k>=1$. Fix the other shifts in their cells and the other unit rows. `PlusPerm.theorem2_prime_trimming` bounds the two failure probabilities for the uniform own shift by $2d^(-7)$ and $d^(-8)$. Under Gurvits, `exists_plus_draw` gives one tuple and simultaneous shifts in the frame closure, retaining original mass at least $alpha_+$ per colour. Under the same premise, `weighted_rays_plus_nonzero` gives one nonzero ray for all retained nonsingular transversals. `theorem2_prime` yields the same fraction for weighted lists, finite sets and Borel laws, including closed-hull containment for degenerate inputs. For the examples, `orthonormal_frame_moments` computes $Z$, all replacement moments and the tilted marginals. `radial_identity_optimal` proves fixed-law optimality on the orbit closure under aggregate isotropy. `orthonormal_frame_joint_max` proves maximality over both the orbit closure and all auxiliary laws. `singleton_retention` retains mass $1/d$ on each colour of any nonsingular choice. `minor_original_moments` and `minor_mixed_moments` give the two strict gaps, the latter after mixing with $I/3$ in proportion $3/23$. `minor_basis_frames` realizes both examples by explicit lists of sizes $3,4,4$, with every transversal a basis. For independent Haar frames on the orthogonal group, `haar_transformed_transversals` proves simultaneous nonsingularity for every choice of one column per colour, for each fixed family of invertible linear maps. `haar_normalized_transversals` allows subsequent normalization. For positive definite trace-one matrices, `haar_mixed_frames` applies their square roots to the frames. Squared column lengths are positive probabilities summing to one per colour. The normalized columns have the prescribed second moments, and almost surely every transversal is a basis. Inverse frames, high moments and further angle comparisons remain open in Lean.
+In `PachUnequalSelection`, `sharp_all_classes` gives the same uniform loss $exp(-A d^(1-nu))$ in the numerator for weighted lists, unequal finite sets and Borel probability laws, with $nu=1/16000000000$ and one absolute $A>=0$. In `PachBorelRate`, `measureSelectionConstant_limit` gives the corresponding limit for the worst case over laws. In `SelectionRemainder`, `VolumeRatio.logarithmic_error` shows that both logarithms differ from the same leading term by $o(k/(ln k)^A)$ for every fixed real $A$.
+
+*Lemma 3 through Corollary 5.* In `OrthantWitness`, `lemma3` proves the volume bound and `lemma3_equality` exhibits the sum-norm ball; the latter is not a uniqueness statement. `proposition4_elementary` uses the elementary symmetry fraction. `proposition4` takes `FuLi` as a premise, while `SymmetryPublic` supplies `fu_li` and gives `separated_exact` directly with the binomial ratio $b_d$. `symmetryFactor_lower` gives $(16/27)^d<=b_d$. The finite obstruction and Corollary 5 also follow from the stronger unit-ball estimates, by `finite_obstruction`, `corollary5` and `corollary5_min`.
+
+*Lemma 6 and Theorem 7.* `lemma6` uses one common translation in a nonempty compact convex body. `theorem7` bounds both $c_k$ and the geometric mean by $U_k$ and gives the strict comparison with $sqrt(e) rho_k$; `regularSolidAngle_limit` gives the limiting base. `translated_cone_minimax` identifies $c_k$ with the infimum over tuples of compactly supported absolutely continuous probability laws of the supremum over one labeled nondegenerate simplex and one common apex. `selectionConstant_le_response` gives one inequality. For the converse, `smooth_capture` keeps track of the original indices even at coincident centers, and `ConeFamily.rainbow` works directly with closed cones. Neither extremum is assumed attained.
+
+*Theorem 8.* `exists_polar_sections` constructs the common axis. `PolarComparison.theorem8` assumes the equal-volume simplex–ball comparison in section dimensions at least two. `BallSection.fejes_toth` proves this weak comparison by edge centering. `PolarComparison.fixed_dual_surface` gives the regular maximizer in positive spherical dimension at each prescribed dual spherical volume $0<p<1/2$, with equality precisely up to orthogonal congruence.
+
+*Theorems 9 and 10.* `det_contact_compensation` and `det_contact_compensation_eq_iff` give the normalized determinant estimate and its equality case. The original `ApexSection.apexProduct`, `theorem9` and `selectionConstant_le_regularSolidAngle` take Euclidean Prékopa–Leindler for $k>=2$ and the weak simplex–ball comparison for $k>=3$ as inputs. `ApexGap.concavity` uses the former; `ApexSection.replacement` compares displaced parallel slices, treating intervals directly. The alternate proof uses `LogLift.marginal`, obtained by compact truncation and Brunn–Minkowski, in place of general Prékopa–Leindler. With `BallSection.fejes_toth` this gives `LogLift.theorem10` for every positive dimension and every common apex $p$, with equality exactly for $p=0$ and a regular simplex. Setting $p=0$ gives `LogLift.vertex_mean` and `LogLift.vertex_minimum`. `LogLift.euclidean_surface` expresses both in normalized spherical area. `regularSolidAngle_expectation` gives the exact regular angle formula.
+
+*Theorems 11–13.* `FacetSimplex` uses labeled vertices and outward unit facet normals. Its parameter is $k-1$, so the number of normals is $n=k+1$. `Orthant.plackett` in `PlackettPublic` supplies the Gaussian derivative used in `FacetSimplex.theorem11_global` in `PachThreeGlobal`, including $k=3$. For $n>=5$, `global_stability` and `optimal_coefficient` give the codimension-three stability estimate and the optimal order $n^(-2)$. `local_deficit` and `local_maximin` give strict local maximality up to similarity for $2<=q<=k-1$ in normal Gram coordinates; `vertex_local` transfers it to the labeled vertices.
+
+`orthocentric_faces` identifies a minimizing set of largest parameters for concurrent altitudes, for $2<=q<=k$, including the obtuse case. For the earlier ranges in `theorem13` the additional four-dimensional centroid premise is supplied by `Orthant.grunbaum_four`. `angle_maximin` in `PlackettSimplex` gives the comparison for $4<=q<=n-2$ under any one of the three hypotheses: $q=4$ and $n>=140$; $M<=1/(100 q^4)$; or nonobtuse dihedrals and $k>=400 q^6$. Equality in each comparison characterizes regularity. `four_attainment` treats all simplices in the first range; `growing_maximin`, using the same Gaussian derivative, concerns the admissible class when $1/(n-1)<=1/(100 q^4)$ or $400 q^6<=k$, not all simplices.
+*Theorem 14 and Proposition 15.* Here the fixed quantity is the spherical volume itself. `Spherical.maximin_volume` applies `Spherical.theorem14` with the derivative supplied by `Orthant.plackett`. `Spherical.fixed_surface_maximin` gives the unique regular maximizer up to congruence for the least vertex angle of a spherical tetrahedron at every $0<p<1/2$. `Simplex.volume_surface` and `Simplex.angle_surface` identify the Gaussian quantities with spherical volume and tangent-space area.
+
+For the geometric mean, `Spherical.proposition15` gives a strict counterexample for $n>=4$ and regular correlation $0<=r<1$. `prescribed_counterexamples` realizes each $2^(-n)<=p<1/2$ by genuine simplices of exactly that volume. Their deletion product tends to $p^(n-2)(1/4+p/2)^2$ while one angle tends to $p$. `Planar.product` and `Cluster.planar_maximum` bound and attain that product for coplanar systems. They do not assert maximality over all spherical simplices.
+
+#heading(numbering: none)[Methodology and contact]
+OpenAI Codex agents developed arguments, searched the literature, drafted the manuscript and wrote the formal proofs. Lean 4 with Mathlib checked the results listed above. Correspondence: Daniel Berlin on GitHub.
 
 #heading(numbering: none)[References]
 #show link: underline
