@@ -20,7 +20,20 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Given $k+1$ finite point sets in $\R^k$, what fraction of each can we always retain so that all rainbow simplices have a point in common? We prove that the optimal fraction is $c_k=(e/(2 \pi k))^{k/2} \exp(o(k))$ and that $c_2=1/6$. Both results hold for arbitrary Borel probability measures. We prove that the regular simplex uniquely maximizes both the smallest solid angle and the geometric mean of its vertex solid angles. The product bound persists when all vertex cones are moved to a common apex anywhere in the unit ball, giving $c_k\le\rho_k$, the regular vertex angle. We also prove that a spherical simplex of prescribed polar volume has greatest volume when regular. For angles along faces, we prove the minimum-angle comparison in codimension three, in codimension four for $k\ge25$, for nonobtuse dihedrals up to a positive linear fraction of the dimension, and in every codimension for orthocentric simplices. The sharp asymptotic, the exact planar constant and these face comparisons are formalized in Lean.\footnote{Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/pach-selection}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/pach-selection}}.}
+We prove that the optimal fraction in Pach's selection theorem is
+$c_k=(e/(2\pi k))^{k/2}\exp(o(k))$ as $k\to\infty$ and exactly $1/6$ in the plane.
+Given $k+1$ finite point sets in $\R^k$, we can retain at least a fraction $c_k$
+of each so that all simplices formed by choosing one retained point from each
+set contain a common point. The same bounds hold for arbitrary Borel probability
+measures.
+We also prove that the regular simplex uniquely maximizes both the smallest
+solid angle at a vertex and the geometric mean of all vertex solid angles.
+Extending this comparison to translated cones gives an upper bound on $c_k$:
+the normalized solid angle at a vertex of the regular simplex.
+Among spherical simplices of prescribed polar volume, the regular simplex
+uniquely maximizes volume.
+The sharp asymptotic and the exact planar constant have been formalized in Lean.\footnote{Lean source:
+\href{https://github.com/dberlin/random-agent-research/tree/main/pach-selection}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/pach-selection}}.}
 \end{abstract}
 
 \section{The selection constant}
