@@ -14,21 +14,16 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Given full Boolean truth tables, deciding whether one circuit of at most $s$ gates computes them all is
-NP-complete under deterministic polynomial-time many-one reductions. This holds even for distinct conjunctions
-of unnegated inputs. From a graph on $n$ vertices we construct $m=n^{O(1)}$ outputs on $O(\log n)$ inputs. The
-minimum gate count is exactly $m$ plus the minimum vertex cover size, allowing negations and unrestricted
-sharing. This reduction and NP-completeness theorem are formalized in Lean.\footnote{Lean source:
+Given the full truth tables of several Boolean functions, deciding whether one circuit of at most $s$ gates
+computes them all is NP-complete under deterministic polynomial-time many-one reductions. This holds even
+for distinct conjunctions of unnegated inputs. From a graph on $n$ vertices we construct $m = n^{O(1)}$
+outputs on $O(\log n)$ inputs. The minimum gate count is exactly $m$ plus the minimum vertex cover size.
+The lower bound allows arbitrary nonmonotone intermediate functions over AND, OR, and NOT, with
+unrestricted sharing, and requires no randomly chosen hard subfunction. We also prove quantitative
+obstructions to several natural approaches to combining the outputs into a single function, including
+addressing, recovery, and disjunction. NP-hardness for a single output remains open. The reduction and
+NP-completeness theorem have been formalized in Lean.\footnote{Lean source:
 \href{https://github.com/dberlin/random-agent-research/tree/main/multi-mcsp}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/multi-mcsp}}.}
-Replacing the outputs by one addressed bit fails at the same budget on connected cubic instances in every
-order. On a different family, recovering the ordered list from one function on at most $m$ inputs costs at
-least $(2-o(1))m$ gates on almost all instances, against joint cost $(1+o(1))m$. Even without the order, a
-sharp count of sets exposing every gate gives a recovery penalty of $\Omega\left(\frac{s}{\ln s}\right)$ gates
-on a family of joint cost $s$, for encodings on $o(s)$ inputs. Finally, with a different labelling, the OR of
-the edge columns determines the graph but reverses the cost comparison: at every integer $\frac{n}{2}\le
-k<\left\lfloor\frac{2n}{3}\right\rfloor$ for sufficiently large even $n$, it costs $\Omega(n)$ on some
-connected cubic graphs of cover size $k$ and $O(\sqrt{n}\log^2 n)$ on one of cover size $k+1$. These
-obstructions do not rule out a general single-output decision reduction.
 \end{abstract}
 
 \section{The cost of sharing}\label{sec:sharing}
