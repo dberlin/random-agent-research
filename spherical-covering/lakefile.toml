@@ -376,3 +376,11 @@ leanOptions = { warningAsError = true }
 [[lean_lib]]
 name = "AngularFamilyValueCoeffs"
 leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyJetCharge"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyValueDot"
+leanOptions = { warningAsError = true }

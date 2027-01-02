@@ -24,7 +24,8 @@ For the dimension-46 angular family on `6 ≤ K ≤ 7`, generate the coefficient
 python -B certificates/angular_family.py --emit
 python -B certificates/angular_family_residual.py --emit
 python -B certificates/angular_family_value.py --emit
-lake build AngularFamilyPositive AngularFamilyNegative AngularFamilyReplay AngularFamilyValueCoeffs
+python -B certificates/angular_family_balance.py --emit
+lake build AngularFamilyPositive AngularFamilyNegative AngularFamilyReplay AngularFamilyValueDot
 ```
 
 The tail proofs assume bounds on the diagonal residuals. The generators check polynomial bounds and coefficient errors numerically. Lean verification of the individual certificate rows is still in progress.
