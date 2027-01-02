@@ -436,3 +436,7 @@ leanOptions = { warningAsError = true }
 [[lean_lib]]
 name = "AngularFamilyDividedTransfer"
 leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyDiagonal"
+leanOptions = { warningAsError = true }
