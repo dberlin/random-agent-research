@@ -412,3 +412,15 @@ leanOptions = { warningAsError = true }
 [[lean_lib]]
 name = "AngularFamilyCenter"
 leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyDividedFit"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyDividedPower"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyDivided"
+leanOptions = { warningAsError = true }
