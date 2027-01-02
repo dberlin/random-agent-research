@@ -356,3 +356,7 @@ leanOptions = { warningAsError = true }
 [[lean_lib]]
 name = "AngularFamilyDot"
 leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyWindow"
+leanOptions = { warningAsError = true }
