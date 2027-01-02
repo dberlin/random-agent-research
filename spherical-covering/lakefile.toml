@@ -360,3 +360,19 @@ leanOptions = { warningAsError = true }
 [[lean_lib]]
 name = "AngularFamilyWindow"
 leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyBatch"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyReplay"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyValue"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyValueCoeffs"
+leanOptions = { warningAsError = true }

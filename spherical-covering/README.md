@@ -17,3 +17,14 @@ python -B certificates/c16/replay.py
 ```
 
 The replay generates Lean sources under `.lake/c16` and checks them with the Lean kernel. Once generation has finished, `python -B certificates/c16/replay.py --resume --batch 2` can reuse completed batches. Generated sources and build caches are not included in this repository.
+
+For the dimension-46 angular family on `6 ≤ K ≤ 7`, generate the coefficient tables before building the optional proofs:
+
+```sh
+python -B certificates/angular_family.py --emit
+python -B certificates/angular_family_residual.py --emit
+python -B certificates/angular_family_value.py --emit
+lake build AngularFamilyPositive AngularFamilyNegative AngularFamilyReplay AngularFamilyValueCoeffs
+```
+
+The tail proofs assume bounds on the diagonal residuals. The generators check polynomial bounds and coefficient errors numerically. Lean verification of the individual certificate rows is still in progress.
