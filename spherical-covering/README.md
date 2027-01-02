@@ -57,4 +57,13 @@ done
 
 Lean proves that the packed integers equal the original signed coefficient layers packed in base $2^{768}$. This verifies the inputs, not the chart inequalities.
 
+The last radial row of the near chart has been verified for all 101 spatial controls over the full parameter interval. To replay it:
+
+```sh
+python -B certificates/angular_family_middle_slices.py near 76 --emit
+lake build +AngularMiddleProof.Family46MiddleNear76
+```
+
+The other rows are still being checked. A single row does not establish the full chart.
+
 `lake build AngularFamilyCertificate` verifies the scalar rows and checks that the diagonal, residual and chart certificates imply the angular inequalities throughout the closed interval. It does not replay those remaining certificates.
