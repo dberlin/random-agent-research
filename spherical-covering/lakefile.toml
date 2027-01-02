@@ -105,7 +105,7 @@ roots = ["SphericalCovering", "RadiusRanges", "FanTransfer", "SupportingPlane",
          "AngularRootQuotientLoss", "AngularRootRowLoss", "AngularRootCheckpoint",
          "AngularRootRowChain", "AngularCellCover", "AngularBandStability", "AngularBandDrift",
          "SmallDimensionCount", "SmallDimensionThree", "ChartParityFamily",
-         "AngularFamily", "AngularFamilyBox", "AngularFamilyJet",
+         "AngularFamily", "AngularFamilyBox", "AngularFamilyJet", "AngularFamilyDeriv",
          "ChartMiddleQuartic", "ChartMiddleHats", "ChartMiddleRows",
          "ChartMiddleCostTable", "ChartMiddleCostPower", "ChartMiddleCost",
          "ChartCompressWords", "ChartCompressRefine", "ChartCompressCoefficient",
@@ -298,4 +298,8 @@ leanOptions = { warningAsError = true }
 
 [[lean_lib]]
 name = "AngularFamilyProof"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilySupport"
 leanOptions = { warningAsError = true }
