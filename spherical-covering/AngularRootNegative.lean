@@ -36,7 +36,8 @@ theorem negative {T x : ℝ} {hr : Band.initial.Covers ((46:ℕ):ℝ) 6.5}
   · rw [hj]
     refine ExitBounds.aux ht.2 hs hm hc.1 hY ?_ ((φ.bj T ht).trans (by norm_num [eps]))
     exact b_average (n := 46) (φ := proposal.profile hr hb) (by norm_num) hx
-      (fun _ hy => AngularRoot.Cell.rayS_mem ht hx hf hy.le) (fun _ hu => (field_bounds hu).2.2.1)
+      (fun _ hy => AngularRoot.Cell.rayS_mem (by norm_num) ht hx hf hy.le)
+      (fun _ hu => (field_bounds hu).2.2.1)
 
 /-- It remains to check the bounded open interval between the two tails. -/
 def Middle : Prop :=

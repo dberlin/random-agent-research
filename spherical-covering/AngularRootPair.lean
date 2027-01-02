@@ -12,20 +12,20 @@ namespace SphericalCovering.AngularLoss.AngularRoot.Cell
 open Real Set Exterior Exterior.Diagonal ConeTransfer
 open Exterior.C16.Cone (capS capS_ray cap_average signed_lower negative_mass radicand_pos)
 
-variable {T x y : ℝ}
+variable {K T x y : ℝ}
 
-/-- The root node is outside the three exterior strips. The projection
-identity only needs the dimension and the two squared lengths. -/
-theorem rayS_mem (ht : T ∈ Icc (0:ℝ) 1) (hx : x ∈ SignedTangent.band 46)
-    (hf : T ≤ √6.5*x/46 + √((1-6.5/46)*(1-x^2/46))) (hy : 0 ≤ y) :
-    rayS 46 6.5 T x y ∈ Icc (0:ℝ) 1 := by
+/-- Projection on the full parameter interval, independent of the exterior strips. -/
+theorem rayS_mem (hK : K ∈ Icc (0:ℝ) 46) (ht : T ∈ Icc (0:ℝ) 1)
+    (hx : x ∈ SignedTangent.band 46)
+    (hf : T ≤ √K*x/46 + √((1-K/46)*(1-x^2/46))) (hy : 0 ≤ y) :
+    rayS 46 K T x y ∈ Icc (0:ℝ) 1 := by
   have hx' : x^2 < (46:ℝ) := sub_pos.mp (SignedTangent.rad_pos (by norm_num) hx)
-  have ha : (0:ℝ) ≤ 1-6.5/46 := by norm_num
+  have ha : 0 ≤ 1-K/46 := by linarith only [hK.2]
   have hb : 0 ≤ 1-x^2/46 := by linarith only [hx']
-  have he : (√6.5*(x+y)/46 + √(1-6.5/46)*√(1-x^2/46))^2 +
-      (√(1-6.5/46)*(x+y) - √6.5*√(1-x^2/46))^2/46 = 1+(2*x*y+y^2)/46 := by
+  have he : (√K*(x+y)/46 + √(1-K/46)*√(1-x^2/46))^2 +
+      (√(1-K/46)*(x+y) - √K*√(1-x^2/46))^2/46 = 1+(2*x*y+y^2)/46 := by
     rw [add_sq,sub_sq]
-    simp only [div_pow,mul_pow,sq_sqrt (by norm_num : (0:ℝ) ≤ 6.5),sq_sqrt ha,sq_sqrt hb]
+    simp only [div_pow,mul_pow,sq_sqrt hK.1,sq_sqrt ha,sq_sqrt hb]
     ring
   rw [sqrt_mul ha] at hf
   have hp := radicand_pos (n := 46) (by simpa using hx') y
@@ -34,33 +34,36 @@ theorem rayS_mem (ht : T ∈ Icc (0:ℝ) 1) (hx : x ∈ SignedTangent.band 46)
     (div_le_one (sqrt_pos.mpr hp)).mpr ?_⟩
   push_cast
   refine (add_le_add_left hf _).trans ?_
-  rw [show √6.5*x/46 + √(1-6.5/46)*√(1-x^2/46) + √6.5*y/46 =
-    √6.5*(x+y)/46 + √(1-6.5/46)*√(1-x^2/46) by ring]
+  rw [show √K*x/46 + √(1-K/46)*√(1-x^2/46) + √K*y/46 =
+    √K*(x+y)/46 + √(1-K/46)*√(1-x^2/46) by ring]
   exact le_sqrt_of_sq_le ((le_add_of_nonneg_right (by positivity)).trans_eq he)
 
-private lemma column (ht : T ∈ Icc (0:ℝ) 1) (hx : x ∈ SignedTangent.band 46) (hx₀ : x ≤ 0)
-    (hf : T ≤ √6.5*x/46 + √((1-6.5/46)*(1-x^2/46)))
+/-- Signed first moment of a monotone field, with the derivative charged
+only on the paired part of the negative ray. -/
+theorem signed_column (hK : K ∈ Icc (0:ℝ) 46) (ht : T ∈ Icc (0:ℝ) 1)
+    (hx : x ∈ SignedTangent.band 46) (hx₀ : x ≤ 0)
+    (hf : T ≤ √K*x/46 + √((1-K/46)*(1-x^2/46)))
     {a : ℕ → ℝ} {L U d : ℝ} (ha : ∀ u ∈ Icc (0:ℝ) 1, value 30 a u ∈ Icc L U)
     (hd : ∀ u ∈ Icc (0:ℝ) 1, deriv (value 30 a) u ∈ Icc 0 d) (hd₀ : 0 ≤ d) :
-    rayAverage 46 x (fun y => √6.5*(x+y)*angularZ 46 x y*value 30 a (rayS 46 6.5 T x y)) ∈
-      Icc (L*√6.5*SignedTangent.H 46 x) (U*√6.5*SignedTangent.H 46 x+d*6.5/46) := by
+    rayAverage 46 x (fun y => √K*(x+y)*angularZ 46 x y*value 30 a (rayS 46 K T x y)) ∈
+      Icc (L*√K*SignedTangent.H 46 x) (U*√K*SignedTangent.H 46 x+d*K/46) := by
   have hn : 3 < ((46:ℕ):ℝ) := by norm_num
   have hp : 0 < ((46:ℕ):ℝ) := by norm_num
-  have hk : (0:ℝ) ≤ 6.5 := by norm_num
+  have hk := hK.1
   have hx' : x ∈ SignedTangent.band ((46:ℕ):ℝ) := by simpa using hx
-  have hS : Continuous (capS 46 6.5 T x) := by unfold capS SignedTangent.rad; fun_prop
-  have hm : MapsTo (capS 46 6.5 T x) (Icc x √((46:ℕ):ℝ)) (Icc 0 1) := by
-    have h : MapsTo (capS 46 6.5 T x) (Ioo x √((46:ℕ):ℝ)) (Icc 0 1) := by
+  have hS : Continuous (capS 46 K T x) := by unfold capS SignedTangent.rad; fun_prop
+  have hm : MapsTo (capS 46 K T x) (Icc x √((46:ℕ):ℝ)) (Icc 0 1) := by
+    have h : MapsTo (capS 46 K T x) (Ioo x √((46:ℕ):ℝ)) (Icc 0 1) := by
       intro z hz
       rw [← (raySphere_image hp hx').1] at hz
       obtain ⟨y,hy,rfl⟩ := hz
       rw [capS_ray hp hx']
-      exact rayS_mem ht hx hf (le_of_lt hy)
+      exact rayS_mem hK ht hx hf (le_of_lt hy)
     simpa only [closure_Ioo hx'.2.ne,isClosed_Icc.closure_eq] using h.closure hS
-  have he (z : ℝ) : capS 46 6.5 T x z - capS 46 6.5 T x (-z) = 2*√6.5*z/((46:ℕ):ℝ) := by
+  have he (z : ℝ) : capS 46 K T x z - capS 46 K T x (-z) = 2*√K*z/((46:ℕ):ℝ) := by
     simp only [capS,SignedTangent.rad,neg_sq]
     ring
-  have hr := cap_average hn hx' (fun z => √6.5*z*value 30 a (capS 46 6.5 T x z))
+  have hr := cap_average hn hx' (fun z => √K*z*value 30 a (capS 46 K T x z))
   have hz (y : ℝ) : raySphere 46 x y = (x+y)*angularZ 46 x y := by
     rw [raySphere,div_eq_mul_inv]; rfl
   simp only [↓capS_ray hp hx',hz,← mul_assoc] at hr
@@ -87,9 +90,10 @@ theorem paired (ht : T ∈ Icc (0:ℝ) 1) (hx : x ∈ SignedTangent.band 46) (hx
     rayAverage 46 x (fun y => √6.5*(x+y)*angularZ 46 x y*value 30 proposal.C (rayS 46 6.5 T x y)) ∈
       Icc (-0.041:ℝ) 1.64 := by
   have hx' : x ≤ 0 := by linarith
-  have hh := column ht hx hx' hf (fun u hu => (field_bounds hu).1) (d := 16.629)
+  have hk : (6.5:ℝ) ∈ Icc (0:ℝ) 46 := by norm_num
+  have hh := signed_column hk ht hx hx' hf (fun u hu => (field_bounds hu).1) (d := 16.629)
     (fun u hu => ⟨by linarith only [(field_bounds hu).2.2.2.1.1],(field_bounds hu).2.2.2.1.2⟩) (by norm_num)
-  have hc := column ht hx hx' hf (fun u hu => (field_bounds hu).2.1) (d := 9.823)
+  have hc := signed_column hk ht hx hx' hf (fun u hu => (field_bounds hu).2.1) (d := 9.823)
     (fun u hu => ⟨by linarith only [(field_bounds hu).2.2.2.2.1],(field_bounds hu).2.2.2.2.2⟩) (by norm_num)
   obtain ⟨_,hp,hm⟩ := negative_mass (n := 46) (by norm_num) (x := x) (by simpa using hx) (by linarith)
   push_cast at hp hm

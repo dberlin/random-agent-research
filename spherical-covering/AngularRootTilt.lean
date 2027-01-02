@@ -28,7 +28,8 @@ theorem tilt {T x : ℝ} (ht : T ∈ Icc (0:ℝ) 1) (hx : x ∈ SignedTangent.ba
   have hn : 3 < (↑(46:ℕ):ℝ) := by norm_num
   obtain ⟨h₁,h₂⟩ := negative_ratio hn hx (by linarith only [hx₀])
   have hz := h₁.trans h₂
-  have hS (y : ℝ) (hy : 0 < y) : rayS 46 6.5 T x y ∈ Icc (0:ℝ) 1 := rayS_mem ht hx hf hy.le
+  have hS (y : ℝ) (hy : 0 < y) : rayS 46 6.5 T x y ∈ Icc (0:ℝ) 1 :=
+    rayS_mem (by norm_num) ht hx hf hy.le
   refine ⟨zMean_ray_lower hn hx hz ht.1 (by norm_num) (value_continuous 30 proposal.H) hS
     (fun _ hs => H_lower hs),?_⟩
   exact zMean_mem hn hx (zero_lt_one.trans_le hz) (.rayS hn hx (value_continuous 30 proposal.C))
