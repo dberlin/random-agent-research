@@ -520,3 +520,7 @@ leanOptions = { warningAsError = true }
 [[lean_lib]]
 name = "AngularFamilyShortBatch"
 leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyShortBatchCheck"
+leanOptions = { warningAsError = true }
