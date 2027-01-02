@@ -392,3 +392,11 @@ leanOptions = { warningAsError = true }
 [[lean_lib]]
 name = "AngularFamilyBalance"
 leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyValueHigh"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyLow"
+leanOptions = { warningAsError = true }
