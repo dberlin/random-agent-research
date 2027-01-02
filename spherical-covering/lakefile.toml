@@ -452,3 +452,15 @@ leanOptions = { warningAsError = true }
 [[lean_lib]]
 name = "AngularFamilyMiddleTransfer"
 leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyDividedShort"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyShort"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyShortSupport"
+leanOptions = { warningAsError = true }
