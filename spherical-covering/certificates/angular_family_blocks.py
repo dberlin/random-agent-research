@@ -1,8 +1,8 @@
 """Emit dimension-46 row proofs for the three diagonal residuals.
 
-AngularFamilyLow covers the first eight partial-derivative orders. Pair
-the other two channels in smaller blocks so the kernel can share moments
-without retaining two full batches. Orders from 256 onward are analytic.
+AngularFamilyLow covers the first eight partial-derivative orders. Split
+the later, denser orders into pairs to limit kernel memory. Orders from
+256 onward are analytic.
 Building a module in Lean, not generating it, verifies its comparisons.
 """
 from pathlib import Path
@@ -29,11 +29,14 @@ end {NS}
 
 def emit(directory):
     directory.mkdir(parents=True, exist_ok=True)
-    for prefix, first, size, module, checker, name, precision in (
-        ('FamilyUx', 8, 8, 'AngularFamilyReplay', 'Replay', 'uxFrom', 'b'),
-        ('FamilyUV', 0, 4, 'AngularFamilyValueBatch', 'JetBatch', 'uvFrom', 'bits'),
+    for prefix, starts, module, checker, name, precision in (
+        ('FamilyUx', range(8, 56, 8), 'AngularFamilyReplay', 'Replay', 'uxFrom', 'b'),
+        ('FamilyUx', range(56, 256, 2), 'AngularFamilyReplay', 'Replay', 'uxFrom', 'b'),
+        ('FamilyUV', range(0, 56, 4), 'AngularFamilyValueBatch', 'JetBatch', 'uvFrom', 'bits'),
+        ('FamilyUV', range(56, 256, 2), 'AngularFamilyValueBatch', 'JetBatch', 'uvFrom', 'bits'),
     ):
-        for start in range(first, 256, size):
+        size = starts.step
+        for start in starts:
             source = block(start, size, module, checker, name, precision)
             (directory / f'{prefix}{start}.lean').write_text(source, encoding='utf8', newline='\n')
 
