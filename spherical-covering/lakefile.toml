@@ -400,3 +400,11 @@ leanOptions = { warningAsError = true }
 [[lean_lib]]
 name = "AngularFamilyLow"
 leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyAssembly"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyValueBatch"
+leanOptions = { warningAsError = true }
