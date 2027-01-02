@@ -30,4 +30,9 @@ lake build AngularFamilyPositive AngularFamilyNegative AngularFamilyHigh Angular
 
 The tail proofs assume bounds on the diagonal residuals. The generators check polynomial bounds and coefficient errors numerically. Lean verification of the individual certificate rows is still in progress.
 
-For the partial derivative, `lake build AngularFamilyLow` verifies orders 0–7 and `AngularFamilyHigh` covers orders 256–1151 analytically. To replay the remaining orders individually by block, run `python -B certificates/angular_family_blocks.py`, then `lake build +AngularMiddleProof.FamilyUx8` for orders 8–15. Subsequent block names use the first order in each block, in steps of eight through `FamilyUx248`.
+Run `python -B certificates/angular_family_blocks.py` to generate the low-order proofs. Build each block separately to limit memory use. The number in a module name is the first order it checks.
+
+- Partial derivative: `lake build AngularFamilyLow` checks orders 0–7. Continue with `lake build +AngularMiddleProof.FamilyUx8`, in steps of eight through `FamilyUx248`.
+- Value and balance: start with `lake build +AngularMiddleProof.FamilyUV0`, in steps of four through `FamilyUV252`.
+
+`AngularFamilyHigh` and `AngularFamilyValueHigh` cover orders 256 and above analytically.
