@@ -46,4 +46,15 @@ for suffix in Scalars D{0..11} E{0..11} ''; do
 done
 ```
 
+To check the packed inputs against those same layers, run:
+
+```sh
+python -B certificates/angular_family_middle_prepack.py --emit
+for suffix in D{0,16,32,48,64} E{0,16,32,48,64} ''; do
+  lake build "+AngularMiddleProof.Family46MiddlePacked$suffix" || exit 1
+done
+```
+
+Lean proves that the packed integers equal the original signed coefficient layers packed in base $2^{768}$. This verifies the inputs, not the chart inequalities.
+
 `lake build AngularFamilyCertificate` verifies the scalar rows and checks that the diagonal, residual and chart certificates imply the angular inequalities throughout the closed interval. It does not replay those remaining certificates.

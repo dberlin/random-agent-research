@@ -512,3 +512,7 @@ leanOptions = { warningAsError = true }
 [[lean_lib]]
 name = "AngularFamilyShortCheck"
 leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyMiddlePrepack"
+leanOptions = { warningAsError = true }
