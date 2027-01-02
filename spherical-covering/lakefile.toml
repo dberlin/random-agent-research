@@ -303,3 +303,11 @@ leanOptions = { warningAsError = true }
 [[lean_lib]]
 name = "AngularFamilySupport"
 leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyC"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyResidual"
+leanOptions = { warningAsError = true }
