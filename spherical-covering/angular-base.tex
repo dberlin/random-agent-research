@@ -1,0 +1,543 @@
+\subsection{A common diagonal and the strip \texorpdfstring{$6\le K\le7$}{6 to 7}}\label{ab:main}
+We verify the scalar criterion of Section~\ref{ac:main} on the closed rectangle
+\[
+ 1/599\le t\le1/46,\qquad 6\le K\le7.
+\]
+Only the application to a simplex requires $1/t$ integral. We describe the
+calculation in detail here, then give the changes for the other strips.
+All file names in this subsection are relative to \texttt{certificates/uniform62/}.
+
+Use $w=(t-t_c)/t_w$ with $t_c,t_w$ the midpoint and half-width, and
+$\lambda=2K-13$; both variables run from $-1$ to $1$. Here $w$ is a scalar,
+not the Gaussian vector. Put $\xi=K-1$, $a=t\xi/(1-t)$, $R=\sqrt K$,
+$b=\xi/((1-t)R)$, $r=bT$ and $V=bS$. In these coordinates
+\[
+ V=(r+ay)Z,\qquad b(S-Y)=(r-\xi y)Z,\qquad v=R(x-r).
+\]
+Thus all radii have the same diagonal $x=r$, and $0\le r\le b\le R_{\max}=2.33$
+(the code's \texttt{R} is $R_{\max}$). Write
+\[
+ H(S)/b=\sum h_k V^k,\quad RC(S)=\sum c_k V^k,\quad B(S)=\sum B_k V^k.
+\]
+The degree in $V$ is 30. These coefficients and the scalar $L$ in
+$f=LG_0/M$ are tensor Chebyshev polynomials of degrees at most $(26,22)$ in
+$(w,\lambda)$. In \texttt{fit.py} the proposal uses $27\times23$ parameter
+nodes, solving first for $h_k,L$ on 32 diagonal nodes and then for $c_k,B_k$
+on 31 nodes. The final dyadic midpoints define the polynomials; neither
+accuracy of collocation nor conditioning of these solves is assumed. In
+particular the verification workers receive these coefficients as exact
+mantissa--exponent pairs.
+
+With $Z=(1+t(2xy+y^2))^{-1/2}$, all integrals below from zero to infinity, set
+\[
+ \begin{gathered}
+ J_{q,k}=\int Z^{n+q}V^k\,dy,\qquad Y_k=\int yZ^{n+1}V^k\,dy,\\
+ M=J_{0,0},\qquad N=J_{1,0}=M_1,\qquad G_0=(1-tx^2)^{-(1-t)/(2t)}.
+ \end{gathered}
+\]
+Multiplying out the conditional expectations gives the two numerators
+\begin{equation}\label{ab:raw}
+\begin{aligned}
+ \mathcal U&=M(R_1-1)=LG_0-M+
+ \sum_k\big[\xi h_k Y_k+\{r(c_k-h_k)-xc_k\}J_{1,k}\big],\\
+ \mathcal V&=Mj=\sum_k\big[c_kY_k-B_kJ_{0,k}+.22(x-r)c_kJ_{1,k}\big].
+\end{aligned}
+\end{equation}
+Together with $M,N,Q_0=5/(1-t)-6xN$ these are the fields to be
+approximated. At fixed $t$ they are polynomials in $r,\lambda$ with
+univariate functions of $x$ as coefficients. We shall divide by $x-r$
+polynomially, never by an interval containing zero.
+
+\paragraph{Moments at real nodes.}
+The beta integral and \cite[(C14)--(C15)]{Aquila} give
+\[
+ M(0)=\frac{\sqrt{\pi n}\,\Gamma((n-1)/2)}{2\Gamma(n/2)},\qquad
+ N(0)=\frac{\pi}{2(1-t)M(0)},\qquad M'(0)=N'(0)=-1.
+\]
+Here and below derivatives of moments are in $x$. To pass from coefficient
+$l$ to $l+2$ multiply by $(1+(l-1)t)/(l+2)$ for $M$ and $(1+lt)/(l+2)$
+for $N$. For $|x|\le u=3.5$ both degree-470 truncations have error
+$<10^{-100}$: start at $2,2u$ for the two parities and iterate
+$u^2(1+l/46)/(l+2)$. At orders 470 and 471 the bounds are $<7\cdot10^{-103}$
+and subsequent ratios are below $.3$. Similarly at $u=2.33$ degree 200
+has error $<10^{-67}$, with subsequent ratios below $.15$.
+For $M_{m,j}=\int y^j Z^{n+m}\,dy$ the remaining entries in
+\texttt{moments} follow by integrating the derivatives of
+$(y+x)Z^{n+m-2}$ and $y^{j-1}Z^{n+m-2}$:
+\begin{align*}
+ (1+(m-2)t)(1-tx^2)M_{m,0}&=(1+(m-3)t)M_{m-2,0}-tx &&(m\ge2),\\
+ (1+(m-2)t)(M_{m,j}+xM_{m,j-1})&=\mathbf1_{j=1}+(j-1)M_{m-2,j-2} &&(1\le j\le m),
+\end{align*}
+omitting the last term at $j=1$. Binomial expansion of $(r+ay)^k$ now
+supplies \eqref{ab:raw}.
+
+\paragraph{A holomorphic surrogate.}
+The ellipse for $w$ will cross $t=0$. We do not continue the gamma ratio
+through zero. Only for the error analysis replace $\log M(0)$ by
+\begin{equation}\label{ab:stirling}
+\begin{aligned}
+ &\tfrac12\log(\pi/2)+\left(\frac1{2t}-1\right)\log(1-t)+\tfrac12\\
+ &\quad+\sum_{j=1}^{45}\frac{\mathcal B_{2j}(2t)^{2j-1}}{2j(2j-1)}
+ \big((1-t)^{1-2j}-1\big),
+\end{aligned}
+\end{equation}
+where $\mathcal B_i$ are Bernoulli numbers, and define the surrogate for
+$N(0)$ by the same product identity. This is Stirling's expansion at
+$(n-1)/2,n/2$ with a removable singularity at $t=0$. On the positive real
+axis the absolute remainder in $\log\Gamma$ is bounded by the first omitted
+term (Stirling's remainder theorem). Since both arguments are at least
+$22.5$, this is at most $4\cdot90!/((2\pi)^{92}22.5^{91})<2\cdot10^{-58}$
+for each, using $|\mathcal B_{2j}|\le4(2j)!/(2\pi)^{2j}$. For $|t|\le.04$
+the terms before the sum other than $\tfrac12\log(\pi/2)$ have modulus
+$<.07$ by the log series; the sum is bounded by
+\[
+ 2\sum_{j=1}^{45}\frac{4(2j-2)!}{(2\pi)^{2j}}
+ (2\cdot.04/.96)^{2j-1}<.017.
+\]
+Thus both surrogate initial values have modulus below 2, and the errors in
+both real initial values are $<10^{-55}$.
+
+\paragraph{Majorants for interpolation.}
+For $|t|\le\tau\le.04$, $|x|\le u$, $\tau u^2<1$, put
+$G_{\rm maj}=(1-\tau u^2)^{-1/(2\tau)}$.
+The even series of $G_0$ starts at 1 and has the multiplier for $M$.
+Separating the first factor $1-t$ and comparing to the binomial series gives
+\[
+ |G_0|\le(1+\tau)G_{\rm maj},\qquad
+ |M|,|N|\le\big(2(1+\tau)+u\big)G_{\rm maj}\le12G_{\rm maj}
+\]
+for the ranges below, using the surrogate at complex $t$. For the odd
+terms use $(1+(2i+1)\tau)/(2i+3)\le(1+2i\tau)/(2i+2)$.
+The same moment bounds apply to the real replacement errors divided by
+$10^{-55}$, by linearity of the series in the initial values.
+
+For the propagation in \texttt{approx\_bound} put
+$z_a=r-ax$, $e_k=1+(k-1)t$, $f_k=1+kt$, $D_x=1-tx^2$. Then
+\begin{equation}\label{ab:rec}
+\begin{aligned}
+ Y_k&=(r^k+kaJ_{0,k-1})/e_k-xJ_{1,k},\\
+ J_{2,k}&=\big((1-t)J_{0,k}+ktz_aJ_{1,k-1}-txr^k\big)/(f_kD_x),\\
+ J_{0,k+1}&=z_aJ_{1,k}+a(r^k+kaJ_{0,k-1})/e_k,\\
+ J_{1,k+1}&=z_aJ_{2,k}+a(r^k+kaJ_{1,k-1})/f_k.
+\end{aligned}
+\end{equation}
+Indeed integrating the derivative of $(r+ay)^k Z^{n+k-1+q}$ gives
+$\int(y+x)Z^{n+1+q}V^k\,dy=(r^k+kaJ_{q,k-1})/(e_k+qt)$ for $q=0,1$.
+Use $V=(z_a+a(y+x))Z$ for the last two lines. For the second, integrate
+the derivative of $(y+x)Z^nV^k$ and substitute
+$t(y+x)^2=Z^{-2}-D_x$. Terms multiplied by $k$ vanish at $k=0$.
+These identities give holomorphic continuations for the surrogate fields
+by recurrence; they are affine in the starting moments, so the absolute
+recurrence also bounds their differences.
+
+Use $|r|\le2.34$, real $|\lambda|\le1$ and the following three modes,
+where an ellipse of radius $\rho$ is the image of $|\zeta|=\rho$ under
+$(\zeta+\zeta^{-1})/2$, with its interior:
+\[
+\begin{array}{c|ccc}
+ &w&u&\text{quantity bounded}\\\hline
+ 0&\text{ellipse }5&3.51&\text{surrogate}\\
+ 1&[-1,1]&3.5(2.6+1/2.6)/2&\text{real-parameter fields}\\
+ 2&[-1,1]&3.51&\text{replacement error}/10^{-55}
+\end{array}
+\]
+Take $\tau$ the rightmost $t$ and $t_-$ the leftmost. The program checks
+$t_->-.015$, $\tau<.04$, $1-\tau u^2>0$. Thus $|1+jt|\ge1+jt_->0$
+for $0\le j\le30$. Use $|a|\le6\tau/(1-\tau)$,
+$|z_a|\le2.34+u|a|$, and take absolute sums of calibration coefficients
+with weights $5^i$ for $T_i(w)$ in mode 0, unit weights otherwise.
+In \eqref{ab:raw} and $Q_0$ the external factors $x$ can be independent
+variables of modulus at most $u$. Applying these bounds to \eqref{ab:rec}
+and \eqref{ab:raw} gives a common majorant of
+\emph{twice} the program's \texttt{total} in each mode: its $40\cdot12G_{\rm maj}$
+covers $M,N,Q_0$ and the subtracted $M$, while the doubling covers
+$1+\tau$ on the $L G_0$ term without any normalization assumption on $L$.
+We therefore double each of the three error tests below.
+
+\paragraph{Interpolation including derivatives.}
+At $m$ nodes $\cos((2i+1)\pi/(2m))$, $0\le i<m$, interpolation uses the
+discrete cosine transform, with row $k$ equal to the values of $T_k$
+times $(2-\mathbf1_{k=0})/m$. Discrete orthogonality and Cauchy--Schwarz
+bound the operator norm on the real interval by $\sqrt{2m}$. For a
+function bounded by $B$ on the ellipse of radius $\rho$, Laurent expansion
+gives coefficients bounded by $2B\rho^{-j}$. At the nodes each omitted
+$T_j$ agrees with zero or with $\pm T_l$, $l<m$, by the cosine formula.
+The error is therefore at most $4B\rho^{1-m}/(\rho-1)$.
+
+Use 88 nodes in $w$ and, at those nodes, 158 nodes in $x/3.5$ for the
+moments and $G_0$. Multiply externally by $x$ \emph{after} interpolation,
+retaining degree 158. For partial derivatives in $x,r$ of total order
+at most two the tests, with $B=2\,\texttt{total}$ in each respective mode,
+give upper bounds
+\[
+ 20000\,B\,\frac{4\cdot5^{1-88}}{5-1},\qquad
+ 100 B\,158^4\,2.6^{-158},\qquad
+ 20000\,B\,10^{-55},
+ \qquad\text{each }<2\cdot10^{-20}.
+\]
+Indeed modes 0 and 2 allow Cauchy disks of radius $.01$. In mode 1 use
+Markov's inequality twice for $T_j$ and its alias ($j^2,j^4$), and
+Cauchy disks of radius $.01$ in $r$ and the independent external $x$.
+Even after the product rule each polynomial factor with its coefficient
+costs at most $4j^4$ times the coefficient bound for $j\ge158$.
+Summing uses $\sum_{j\ge158}(j/158)^4\,2.6^{158-j}<2$, giving the stated
+conservative factor 100. Compare first with the surrogate, interpolate
+it in $w$, return to the true functions at the $w$ nodes and interpolate
+in $x$ there. The $w$ norm is below 14. Including up to four partials
+in differentiation along $x=r$, the error is at most
+\[
+ 4(1+1+14+14)\,2\cdot10^{-20}<3\cdot10^{-18}.
+\]
+This also bounds the errors of first and second Taylor divided differences
+in $x$ about $r$, by the integral remainder, including at coincidence.
+
+\paragraph{The centre.}
+We give the independent normalization tests before using $p$ in the cone
+estimates. Write $h_c=1-t$ (not the conditional mean $h$), $m=M(x)$,
+$\nu=N(x)$ and
+\[
+ q_c=1-h_cxm,\qquad b_1=1-h_c\nu(x+m),\qquad d_1=q_c-Kb_1.
+\]
+The centre $h_0=K\ell_0$ has equation $Kh_c x_0N(x_0)=K-1$.
+In \texttt{centers.py} a tensor polynomial $\widehat x$ of bidegree
+$(12,12)$ is proposed from seven Newton steps starting at $2.1$ at
+each of $13\times13$ nodes. The coefficient sums (excluding the constant
+when bounding variation) certify $1.8<\widehat x<2.32$ and, with weights
+$2^{i+j}$ on the full sums, $|\widehat x|<3$, $|L|<1$ on the product of
+radius-2 ellipses. Evaluate the following twelve fields at $x=\widehat x$:
+\begin{equation}\label{ab:centre}
+\begin{gathered}
+ Kh_c x\nu-(K-1),\quad m-LG_0,\quad LG_0-(1-.179t)m,\\
+ 1-.938^2K(h_cm)^2,\quad K(h_cm)^2-1,\quad q_c,\quad -b_1,\quad
+ b_1+.16q_c,\quad d_1,\\
+ (.995h_cm)^2-K(.55d_1)^2,\quad K(.75d_1)^2-(h_cm)^2,\quad
+ -.995Kb_1-2q_cd_1.
+\end{gathered}
+\end{equation}
+The ellipses give $|t|<.025$, $|K|<8$, so
+$|m|,|\nu|\le(2(1+.025)+3)(1-.025\cdot9)^{-20}<1000$ and
+$|G_0|<200$ for the surrogate. Substitution bounds each field by $10^{18}$,
+the first by $10^5$. Interpolate on $92\times92$ nodes. The successive
+errors sum to at most $4\cdot2^{-91}(1+\sqrt{184})$ times the respective
+bound, hence below $3\cdot10^{-8}$ and, for the first, $10^{-19}$.
+Replacing initial values and using degree 200 at the real nodes adds
+less than $10^{-40}$: even on $|m|,|\nu|\le 2$, $|G_0|\le200$ the
+partial derivatives in $m,\nu$ are below $10^{10}$ by substitution,
+and the two interpolation norms multiply to at most 184.
+
+The absolute coefficient sum for the first interpolant plus $10^{-13}$
+is below $10^{-11}$. For each other interpolant keep both indices through
+13, convert to Bernstein degree 14 in both arguments and subtract the
+absolute omitted sum and $10^{-13}$ from every coefficient. The tested
+lower endpoints exceed $10^{-5}$. Here and below we use the nonnegative
+basis $\binom di s^i(1-s)^{d-i}$ on a linearly rescaled interval
+$0\le s\le1$; the coefficients of $\sum p_j s^j$ in it are
+$\sum_{j\le i}p_j\binom ij/\binom dj$, a factorial convolution.
+The basis sums to one.
+
+To transport the signs to $x_0$, substitute $v'=xy$ in $xN$.
+Its derivative on $[1.79,2.33]$ is at least
+\[
+ \int_{.5}^1\frac{(1+t)(v')^2}{x^3}
+ (1+t(2v'+(v')^2/x^2))^{-(n+3)/2}\,dv'
+ \ \ge\ \frac{.125}{2.33^3}e^{-1.066(1+.5/1.79^2)}>.002.
+\]
+The first test thus locates the root within $10^{-9}$ of $\widehat x$.
+Dropping $y^2$ gives $m,\nu<.6$ on this interval, and the derivative
+integrals are bounded in modulus by their values at zero, namely 1.
+Consequently $|q_c|,|b_1|\le1$, $|d_1|\le8$, $|d_1'|<34$;
+also $|G_0'|<100$. Differentiating \eqref{ab:centre} gives derivative
+bounds below 4000 for the last eleven entries, so their changes cost
+less than $4\cdot10^{-6}$. All eleven are positive at $x_0$.
+
+In particular $1-.179t<f_0<1$, so $f_0>.995$ and $L>0$.
+By \cite[(C15)]{Aquila}, $D_xM'=-q_c$, $D_xN'=xN-1$.
+Differentiate $h=R/(h_cm)$, $\ell=h-Rx\nu/m$, $f=LG_0/m$,
+using $D_xG_0'=h_c xG_0$. This gives at the root
+\[
+ \ell_0=\frac1{Rh_cm},\qquad
+ \ell'_0=\frac{b_1}{q_c},\qquad
+ \beta=\frac{f_0h_cm}{R d_1},\qquad
+ Q=-\frac{f_0Kb_1}{q_cd_1},
+\]
+where $\ell'_0$ is in $h$. The remaining signs therefore imply
+$.938<\ell_0<1$, $-.16<\ell'_0<0$, $.55<\beta<.75$ and $Q>2$.
+
+\paragraph{Diagonal cancellation.}
+Set $q_r=r/R_{\max}$. At each $w$ node and for each power of $\lambda$,
+use powers of $q_r$ and the Chebyshev basis in $x/3.5$.
+For input coefficients $a_j$ the quotient by $x-r$ has coefficients
+computed downwards from zeros above its degree by
+\[
+ b_{j-1}=2(a_j+rb_j)/3.5-b_{j+1}\quad(j\ge1),
+ \qquad b_0\gets b_0/2\quad\text{at the end}.
+\]
+The remainder is $a_0+rb_0-3.5b_1/2$ by the Chebyshev product rule.
+Dividing $\mathcal U$ twice and $\mathcal V$ once thus gives as remainders
+the approximations to $\mathcal U(r,r),\mathcal U_x(r,r),\mathcal V(r,r)$.
+In \texttt{check.py}, \texttt{bound\_diag} converts these and their
+total $r$ derivatives to Bernstein degree 190 on $0\le q_r\le1$.
+Summing absolute bounds over $\lambda$ powers, the node tests give
+\[
+\begin{array}{c|ccc}
+ &0&1&2\\\hline
+ \mathcal U(r,r)&3\cdot10^{-19}&3\cdot10^{-17}&4\cdot10^{-15}\\
+ \mathcal U_x(r,r)&8\cdot10^{-18}&10^{-15}&\\
+ \mathcal V(r,r)&2\cdot10^{-18}&3\cdot10^{-16}&
+\end{array}
+\]
+Multiply by 14 and add $3\cdot10^{-18}$ for the true fields.
+Here $M,N>.12$ by integrating on $[0,.5]$, using the lower bound
+$\exp(-(1+1/46)(2.33+.25)/2)$ for the integrands. Their derivative
+moduli of orders one and two are at most 1 and 2 by comparison at zero.
+Use the identities on the diagonal
+\begin{equation}\label{ab:diagonal}
+ M(F-1)=\mathcal U,\qquad N Rg=\mathcal U_x-(F-1)M',\qquad
+ Mj_0=\mathcal V .
+\end{equation}
+For example for $M A=D$ use successively
+$|A|\le |D|/.12$, $|A_r|\le(|D_r|+|A|)/.12$,
+$|A_{rr}|\le(|D_{rr}|+2|A_r|+2|A|)/.12$.
+Applying these rules also with $N$, and charging $b\le2.33$ per
+$T$ derivative, gives
+\[
+ |F-1|<7\cdot10^{-17},\qquad |Rg|<1.6\cdot10^{-15},\qquad
+ |j_0|<3\cdot10^{-16}.
+\]
+The required $T$ derivatives ($F',F'',g',j_0'$) are below
+$4\cdot10^{-12}$ in modulus.
+
+\paragraph{Off the diagonal: errors in the quotients.}
+For a field $A$ let $[A]_i$ be the remainder after subtraction of its
+Taylor polynomial in $x$ at $r$ through degree $i-1$, divided by
+$(x-r)^i$ and continuously extended. The two quotients from the division
+above approximate $[\mathcal U]_2,[\mathcal V]_1$. By \eqref{ab:diagonal}
+the fields actually needed are
+\begin{equation}\label{ab:quotients}
+\begin{aligned}
+ D_P&=\frac{MP}{(x-r)^2}
+      =[\mathcal U]_2-(F-1)[M]_2-Rg[N]_1,\\
+ D_j&=\frac{M(j-j_0)}{x-r}
+      =[\mathcal V]_1-j_0[M]_1 .
+\end{aligned}
+\end{equation}
+On $|x|\le3.5$ completing the square and extending integration to the
+whole line bounds $M,N$ by $4(1-3.5^2/46)^{-23}<6000$
+(use that $(1-ct)^{-1/t}$ increases in $t$). From
+$D_x A'=\gamma x A-1$, $D_x A''=\gamma A+(\gamma+2t)xA'$
+for $(A,\gamma)=(M,1-t),(N,1)$, both derivative orders are below
+$10^6$ in modulus. By Taylor's theorem the corrections in
+\eqref{ab:quotients} therefore cost less than $10^{-8}$.
+
+Here are the remaining error charges in \texttt{check.py}.
+\begin{itemize}[leftmargin=*,nosep]
+\item At each $w$ node retain 15 powers of $\lambda$ starting with the
+constant, 30 modes of $T_i(2q_r-1)$ and 72 modes of $T_j(x/3.5)$.
+Before the transverse conversion drop powers $q_r^l$ with $l\ge124$.
+The coefficient of $T_i(2q_r-1)$ in $q_r^l$ is
+$(2-\mathbf1_{i=0})\binom{2l}{l-i}/4^l$, by expanding
+$\cos^{2l}(\phi/2)$ at $2q_r-1=\cos\phi$.
+Charge absolute sums for every deletion, including entire rows if
+their sum is below $10^{-13}$ and the $x$ tails of $M,N,Q_0$.
+The tested total is less than $5\cdot10^{-9}$ per node.
+\item Quantize the fewer than 66000 retained entries per node to units
+$2^{-72}$, with certified errors below $2^{-71}$ per entry. Both this
+error sum and the preceding charge are multiplied by 14 for interpolation
+in $w$.
+\item The 88 by 88 cosine transform is performed on integers with
+matrix entries in units $2^{-100}$ within $2^{-99}$ of the exact ones.
+The quantized node rows have absolute sums below $2^{28}$ in real
+units. Thus the total error from this matrix is below $88^2\,2^{-71}$.
+Round the result down to units $2^{-68}$, dropping whole $w$ modes of
+absolute sum below $2^{-34}$. The exact integer sum of both losses is
+below $2^{148}$ in units $2^{-172}$.
+\end{itemize}
+Including the analytic errors and quotient corrections the total is
+below $2\cdot10^{-7}$ per field.
+
+\paragraph{The middle cone.}
+We work with a common tensor Bernstein basis in $q_r,x/3.5,w$,
+of degrees $48,71$ and nine above the last retained $w$ index.
+In \texttt{middle.py} each change-of-basis entry is in units $2^{-88}$
+and certified within $2^{-87}$; the remaining computations are integral.
+The error in each transformed basis \emph{function} is at most $2^{-87}$
+by partition of unity. Since the original functions have modulus at most
+one, the product error is below $4\cdot2^{-87}$. The retained coefficient
+sum is checked below $2^{42}$, so the additional field error is below
+$2^{-43}$, irrespective of intermediate Bernstein coefficient sizes.
+
+On $x/3.5\in[-.5,0],[0,1]$ use the full $w,q_r$ intervals.
+On $[-1,-.75],[-.75,-.5]$ split $w$ at $-.25,.25,.625$.
+Writing $h_x$ for the right endpoint in $x$ and $t_-$ for the left
+endpoint in $t$, one may restrict to
+\begin{equation}\label{ab:projection}
+ q_r\le T\le\sqrt{(1-Kt)(1-x^2t)}+\sqrt K\,xt
+ \le 1-t_-\big(3+h_x^2/2-\sqrt6\,h_x\big).
+\end{equation}
+Indeed in a unit-column realization $p_i$ of $G$, the functional
+$\sum y_i p_i\mapsto\sqrt{Kt}\sum y_i$ has norm at most one by
+\eqref{eq:M}. Its representing vector has projections $\sqrt{Kt}$ on
+$p_i$ and $T$ on the unit direction of $\sum W_i^\circ p_i$.
+The inner product of these two unit directions is $x\sqrt t$.
+Project perpendicular to $p_i$ and apply Cauchy--Schwarz, then AM--GM
+and $x\le h_x<0$. Round the resulting upper endpoint for $2q_r-1$
+upwards in units of $2^{-15}$.
+
+A lower bound for $M(1+2p)$ on $x\ge0$ is $M$ by the tangent inequality.
+On $x\le0$ we have $N>0$, hence $Q_0=5/(1-t)-6xN>0$ \emph{before}
+any minorization. In fact
+\[
+ M(K\ell-h)=R\left(\frac{K-1}{1-t}-KxN\right)\ge RQ_0,
+\]
+so $f_0<1$, $f>0$ and $2\beta R>1.1\sqrt6>2.67$ give the lower bound
+$-M+2.67Q_0$. Call the respective lower bounds $W_c$.
+The negative-side linear combination is rounded down, and $10^{-6}$
+covers all the errors above even for this combination.
+
+For each common Bernstein index the tests on the coefficients of
+$D_P,D_j,W_c,N$, denoted here by $d_p,e_j,W_b,N_b$, are
+\begin{equation}\label{ab:cone}
+ d_p,W_b>0,\qquad 7N_b^2<500d_pW_b,\qquad
+ 100e_j^2<18d_pW_b .
+\end{equation}
+Use lower bounds for $d_p,W_b$ and upper bounds for $|e_j|,|N_b|$,
+each worsened by $10^{-6}$ rounded upwards. For $\lambda$ take the
+constant term with the sum of absolute nonconstant terms as error;
+if necessary use each half of $[-1,1]$ separately, summing signed
+monomial ranges. These tests cover both halves including their endpoints.
+For fixed arguments a field error can be inserted as the same constant
+in every coefficient, by partition of unity. The inequalities then pass
+to the functions: the cone $z^2\le c d W$, $d,W\ge0$ is convex by
+Cauchy--Schwarz. Since $vz=R(x-r)N/M$, \eqref{ab:quotients} now gives
+\begin{equation}\label{ab:target}
+ P\ge0,\qquad (vz)^2\le500(1+2p)P,\qquad
+ (j-j_0)^2\le.18(1+2p)P
+\end{equation}
+on the whole feasible middle interval, with equality in the vanishing
+terms at the diagonal.
+
+\paragraph{Support and the two tails.}
+We give the estimates used in \texttt{tails.py}, adapting the tail
+argument of \cite[\S17, positive and negative tails]{Aquila}.
+Use 64 equal closed cells in $\lambda$ and 16 in $w$, with the polynomials
+in powers of these variables and Bernstein degree $d_B=36$ in
+$V\in[0,R_{\max}]$. Form derivative differences before interval evaluation.
+Restrict the value coefficients to $[0,b_{\max}]$, with $b_{\max}$ taken
+at the upper $K$ endpoint and $t=1/46$. Indeed $b$ increases in both
+parameters. For $\alpha=b_{\max}/R_{\max}$ the restriction matrix in
+row $l$, column $i\le l$ is
+$\binom li\alpha^i(1-\alpha)^{l-i}$ by the binomial theorem.
+Undo the scaling to $H,C,B$; write subscripts $-,+$ for the resulting
+lower and upper bounds. The tests give $H_->0$, $C_-\le0\le C_+$ and
+positive derivatives $H',C'$ (in $S$) by the consecutive differences
+on the original interval. Denote the upper derivative bound for $C$ by
+$C'_+$. At index $l$ the restricted $B$ coefficient exceeds
+$.44+5(b_{\max}l/(b d_B)-.938)$, proving
+\[
+ B(S)>.44+5(S-.938)\ge .44+5(S-\ell_0)\qquad(0\le S\le1).
+\]
+
+Put $u_*=3.5$. For $x\ge u_*$, $z\le1$ since $Z\le1$;
+$\ell\le\ell(0)=h(0)\le R$ by the signs and convexity lemma of
+\cite{Aquila} and the second moment on the half-sphere. Hence
+$h=\ell+Rxz\le R(1+x)$. Dropping $y^2$ in $M$ yields
+$M\le1/((1-2t)x)$, so
+\[
+ f/x\ge f_+=L(1-2t)\exp((1-t)u_*^2/2).
+\]
+Write $C_a=\max(-C_-,C_+)$, $B_a=\max(-B_-,B_+)$.
+Since $0\le v\le Rx$, $S\le1$ and $YH(S)\ge0$, the defining formulas give
+\begin{align*}
+ P/x&\ge P_+=f_+-(1.01+H_+)/u_*-(C_a+.00001)R,\\
+ (1+2p)/x&\ge W_+=2f_+-1.01/u_*-1.5R(1+1/u_*),\\
+ |j-j_0|/x&\le J_+=C_a R(1/u_*+\theta)+(B_a+.005)/u_* .
+\end{align*}
+Here we used $f_0<1$, $\beta<.75$ and the diagonal bounds.
+The interval tests give $P_+,W_+>0$, $K<500P_+W_+$ and
+$J_+^2<.145P_+W_+$, which suffice for \eqref{ab:target}.
+
+For $x\le-u_*$ set $u=Rx$ and $X=Y+uZ$, with conditional expectation
+denoted by $E_x$. The symmetric density proportional to
+$(1-X^2/(nK))^{(n-3)/2}$ on $|X|\le\sqrt{nK}$ has second moment $K$;
+we retain $X\ge u$. Thus $E_xX^2\le K$ and the retained mass is at
+least $3/4$. Integrating the density times $X$ and using
+$M(0)\ge\sqrt{\pi/2}$ (compare its integrand to $e^{-y^2/2}$) gives
+\[
+ 0<h/R\le\frac{e^{-2(1-t)}}{(1-t)\,2M(0)\,(3/4)}<.09 .
+\]
+Since $Z=\sqrt{1-X^2/(nK)}/\sqrt{1-tx^2}$,
+$z\ge(1-t)/\sqrt{1-tx^2}\ge1$. Set
+\[
+ y_0=|u|z,\quad \lambda'=1/y_0,\quad \mu'=T/|u|,
+ \qquad 0\le\lambda',\mu'\le 1/(Ru_*),\qquad E_Z A=E_x(ZA)/z.
+\]
+Now $|vz|/y_0=1+A_0\mu'$ and $K\ell-h=Ky_0+(K-1)h$, so
+\[
+ (1+2p)/y_0\ge W_-=1.1K-1/(Ru_*)>0.
+\]
+
+Pair $X$ with $-X$ where both occur. The two arguments
+$S=(T+t|u|)Z+tX$ differ by $2tX$ for $X>0$, and the unpaired positive
+part accounts for the whole mean $h$. Monotonicity and the derivative
+bound therefore give
+\[
+ E_x XH(S)\ge0,\qquad .09 R C_-\le E_x XC(S)\le .09 R C_++tK C'_+ .
+\]
+Write $\widetilde C=C+g(T)$ and
+$D_-(s)=\min(0,s(A_0\widetilde C(s)-H(s)))$.
+Since $0\le TZ\le S$,
+\[
+ E_x[TZ(A_0\widetilde C(S)-H(S))]\ge E_x D_-(S)
+ \ge E_ZD_-(S)-t d_-,
+ \qquad d_-=H_+-A_0 C_-+1 .
+\]
+Indeed $-d_-\le D_-\le0$ on $[0,1]$ and
+$E_x(1-Z/z)_+\le E_x(X^2/(nK))\le t$ by the square-root formula.
+Insert $Y=X+|u|Z$ and $v=-|u|-A_0T$ in $P,j$. The preceding bounds
+give $P/y_0\ge E_Z P_-(S)$ and
+$-E_Z J_2(S)\le(j-j_0)/y_0\le E_Z J_1(S)$, where
+\begin{align*}
+ P_-(s)&=C(s)-10^{-9}+(1-t)H(s)
+           +\lambda'(D_-(s)-td_--1.01),\\
+ J_1(s)&=\gamma C(s)+\lambda'(.09R C_++tK C'_+-B_-+.005),\\
+ J_2(s)&=-\gamma C(s)+\lambda'(B_+-.09R C_-+.005),\qquad
+ \gamma=1-\theta(1+A_0\mu').
+\end{align*}
+In particular the allowance $10^{-9}$ exceeds $|g|$.
+
+For clarity, let $H_i,C_i$ be the restricted coefficients, and
+$v_l=l/(d_B+1)$. Elevate $H,C$ by one degree, using e.g.\
+$(1-v_l)C_l+v_l C_{l-1}$ (omit zero factors). In $P_-$ replace $D_-$
+by the polynomial with coefficients
+\[
+ \min\left(0,\frac{b_{\max}}b v_l
+       \big[A_0(C_{l-1}-10^{-9})-H_{l-1}\big]\right),
+\]
+taking zero at $l=0$. Before clipping, these are the product coefficients
+for $s(A_0(C(s)-10^{-9})-H(s))$. Clipping gives a lower bound by
+concavity of $\min(0,\cdot)$ and positivity of the basis.
+
+For every elevated index and all four corners of the
+$(\lambda',\mu')$ rectangle the coefficient tests are
+\[
+ P_->0,\qquad (1+A_0\mu')^2<500P_-W_-,\qquad
+ J_i^2<.18P_-W_-\quad(i=1,2).
+\]
+These expressions use bounds on a whole parameter cell. The quantities
+inside the cones are affine in the two rectangle variables. Convexity
+thus passes the tests first to all rectangle points, then through the
+Bernstein average and the probability average $E_Z$. The two one-sided
+bounds imply \eqref{ab:target} also on this tail.
+
+\paragraph{Replay.}
+From \texttt{certificates/}, with assertions enabled, run
+\begingroup\small
+\begin{verbatim}
+uv run --no-project -p 3.13 --with python-flint==0.9.0 python -B uniform62/verify.py
+\end{verbatim}
+\endgroup
+The checks use Arb at 320 bits and the exact integer operations described
+above; printed floating-point diagnostics do not enter any test.
+The centre, support, diagonal and cone tests give the hypotheses of
+Section~\ref{ac:main} on this strip, proving the asserted comparison
+including strictness off $G_*$.

@@ -1,0 +1,301 @@
+name = "sphericalCovering"
+defaultTargets = ["Proofs"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "Proofs"
+roots = ["SphericalCovering", "RadiusRanges", "FanTransfer", "SupportingPlane",
+         "AngularLoss", "BernsteinCone", "SignedScore", "HullSupport", "RadialEnvelope",
+         "EqualityExamples", "AngularEnergy", "FrameBudget", "CoefficientChecks", "OrthantPrice",
+         "RegularMass", "FanMass", "CoverReduction", "RegularRidge", "BasisDensity",
+         "FanData", "DualOptimizer", "Triangulation", "PerturbedBases", "CoverStatement",
+         "LocalWitness", "ChartConcentration", "ChartGaussian", "AngularEntropy",
+         "ChartExitLaw", "SignedTilt", "SignedRegularCone", "SignedNegative",
+         "ChartCentroid", "ChartTransfer", "ChartRay", "ChartIdent",
+         "ChartProjection", "ChartErrors", "ChartUpper", "ChartRadius",
+         "ChartRadiusBox", "SignedRegularShape", "ChartExitTail", "ChartExitGrid",
+         "ChartRefine", "ChartMoving", "ChartSeries", "ChartQuotient", "ChartBudget",
+         "ChartAssembly", "ChartShared", "ChartMesh", "ChartPartition",
+         "ChartHighWide", "ChartHighDirect", "ChartHighPrice", "ChartHighTree",
+         "ChartHighFrame101", "ChartHighWitness101", "ChartHighFrameCell",
+         "ChartHighQuotientPoly", "ChartHighQuotientBall",
+         "ChartHighQuotientSeries", "ChartHighQuotientCap",
+         "ChartHighQuotient101", "ChartHighQuotientChecks",
+         "ChartHighQuotientLocal", "ChartHighQuotientDelta", "ChartHighQuotientPrice",
+         "ChartHighAnchor", "ChartHighAnchorModel", "ChartHighAnchorRows", "ChartHighSine",
+         "ChartHighRegularMass", "ChartHighRegularJet", "ChartHighRegularScale",
+         "ChartHighRegularBase", "ChartHighRegularTable", "ChartHighRegularPositive",
+         "ChartHighRegularSingle", "ChartHighRegular",
+         "ChartHighRowsKernel", "ChartHighRowsSamples", "ChartHighRowsQuartic",
+         "ChartHighRowsData", "ChartHighRowsMoment", "ChartHighRowsTest",
+         "ChartHighRowsChecks", "ChartHighRowsBand", "ChartHighRows101", "ChartHighRowsJoined",
+         "ChartHighTemplateBudget", "ChartHighTemplateCosts", "ChartHighTemplate", "ChartHighFrame101I44",
+         "ChartHighTemplateCap", "ChartHighTemplateQuotients", "ChartHighFrame101I44Caps",
+         "ChartHighTemplateGroup", "ChartHighTemplateFast", "ChartHighTemplateRange", "ChartHighTemplateTrim",
+         "ChartHighWindow101I45To56Data", "ChartHighWindow101I45To56",
+         "ChartHighRegularWindow", "ChartHighRegularWindowPrice", "ChartHighRegularWindowScale",
+         "ChartHighRegularWindow101I44Data",
+         "ChartHighRegularWindow101I45To56Data",
+         "ChartHighRegularWindow101I57To68Data", "ChartHighRegularWindow101I69To80Data",
+         "ChartHighRegularWindow101I81To83Data",
+         "ChartParity", "ChartParity105I45Data", "ChartParityMeshData", "ChartParityRows",
+         "ChartParityMesh", "ChartParityMeshDelta",
+         "ChartHighWindowRowsQuartic", "ChartHighWindowRowsMoment", "ChartHighWindowRows",
+         "ChartEarly", "ChartEarlyNodes", "ChartEarlyStep",
+         "ChartEarlyConcentration", "ChartEarlyConcentrationJet",
+         "ChartEarlyConcentrationOdd", "ChartEarlyConcentrationPrice", "ChartEarlyConcentrationJoins",
+         "ChartEarlyConcentrationMesh", "ChartEarlyConcentrationRadius",
+         "ChartEarlySharpPrice", "ChartEarlySharp", "ChartEarlySharpCells",
+         "ChartEarlySharpData", "ChartEarlySharpSlopes", "ChartEarlySharpJoins", "ChartEarlySharpKnots",
+         "ChartEarlySharpRank", "ChartEarlySharpZeroData", "ChartEarlySharpZeroPower",
+         "ChartEarlySharpZero", "ChartEarlySharpAdaptive", "ChartEarlySharpCut",
+         "ChartEarlyRaisedPanel", "ChartEarlyRadiusPanel",
+         "ChartEarlyPanelCells", "ChartEarlyPanelTree",
+         "ChartEarlyMeanWindow", "ChartEarlyQuarterStrips",
+         "ChartEarlyQuarterData", "ChartEarlyQuarterModels", "ChartEarlyQuarterTests",
+         "ChartEarlyQuarterChecks0", "ChartEarlyQuarterChecks1", "ChartEarlyQuarterChecks2",
+         "ChartEarlyQuarterChecks3", "ChartEarlyQuarterChecks4", "ChartEarlyQuarterChecks5",
+         "ChartEarlyQuarterLedger", "ChartEarlyQuarterMesh", "ChartEarlyQuarterPrice",
+         "ChartEarlyQuarterCells", "ChartEarlyQuarterRadius",
+         "ChartEarlySignedPack", "ChartEarlySignedPackLedger", "ChartEarlySignedPackMass",
+         "ChartEarlySignedPackPower", "ChartEarlySignedQuarterAnchors",
+         "ChartEarlySignedQuarterBank", "ChartEarlySignedQuarterData",
+         "ChartEarlySignedPackPrice", "ChartEarlySignedTransport", "ChartEarlySignedQuarterPrices",
+         "ChartEarlySignedQuarterRows", "ChartEarlySignedQuarter",
+         "ChartEarlyWideAnchor", "ChartEarlyWidePower", "ChartEarlyWideData", "ChartEarlyWideModels",
+         "ChartEarlyWideLedger", "ChartEarlyWideChecks0", "ChartEarlyWideChecks1", "ChartEarlyWideChecks2",
+         "ChartEarlyWideChecks3", "ChartEarlyWideChecks4", "ChartEarlyWideChecks5", "ChartEarlyWideChecks6",
+         "ChartEarlyWideTests", "ChartEarlyWideSemantics",
+         "ChartEarlySignedFamily", "ChartEarlySignedPanels", "ChartEarlySignedRange",
+         "ChartEarlySignedWideMesh", "ChartEarlySignedWidePrice", "ChartEarlySignedWideTail", "ChartEarlySignedWide",
+         "ChartEarlyWidePrice", "ChartEarlyWideCells", "ChartEarlyWideMesh", "ChartEarlyWideRadius",
+         "ChartEarlySignedRegular", "ChartEarlySignedMoments", "ChartEarlySignedScale",
+         "ChartEarlySignedData", "ChartEarlySigned", "ChartEarlySignedAnchorData",
+         "ChartEarlySignedAnchors", "ChartEarlySignedAnchorChecks", "ChartEarlySignedMass",
+         "ChartEarlySignedPower", "ChartEarlySignedBank", "ChartEarlySignedBankChecks",
+         "ChartEarlySignedMixed", "ChartEarlySignedRaised", "ChartEarlySignedRouting",
+         "ChartEarlySignedPrice", "ChartEarlySignedCharges", "ChartEarlySignedBands",
+         "ChartEarlySignedMesh", "ChartEarlySignedFits", "ChartEarlySignedScalar", "ChartEarlySignedDirect",
+         "ChartFallbackPairs", "ChartFallbackGram", "ChartFallbackCubic",
+         "ChartFallbackTangent", "ChartFallback", "AngularBandsMass", "AngularBandsDiagonal",
+         "AngularBands", "AngularBandsTail", "AngularBandsScale", "AngularBandsPolynomial",
+         "AngularRootTable", "AngularRoot", "AngularRootData", "AngularRootCell",
+         "AngularRootPolynomial", "AngularRootTicks", "AngularRootCharge", "AngularRootSeeds",
+         "AngularRootExpansion", "AngularRootRecurrence", "AngularRootStream",
+         "AngularRootColumn", "AngularRootCompile", "AngularRootCheck",
+         "AngularRootDiagonal", "AngularRootCut", "AngularRootHull", "AngularBandRays", "AngularRootRight",
+         "AngularRootPositive",
+         "AngularRootPair", "AngularRootTiltMean", "AngularRootTilt", "AngularRootExitBounds",
+         "AngularRootExit", "AngularRootNegativeScale", "AngularRootNegative",
+         "AngularRootMajorant", "AngularRootMiddleMassBounds", "AngularRootMiddleMass",
+         "AngularRootCorrection", "AngularRootMiddle",
+         "AngularRootDiffError", "AngularRootDivision", "AngularRootMiddleTail",
+         "AngularRootGuideTail", "AngularRootGuideTailDivided", "AngularRootFit",
+         "AngularRootExpandFit", "AngularRootOffAxis", "AngularRootBoxes", "AngularRootTransform",
+         "AngularRootTensor", "AngularRootPowers", "AngularRootExitStream",
+         "AngularRootDividedRow", "AngularRootQuotientTable", "AngularRootTruncation",
+         "AngularRootIntegerBasis", "AngularRootIntegerDot", "AngularRootIntegerMatrix",
+         "AngularRootIntegerScan", "AngularRootIntegerBatch", "AngularRootPowerStream",
+         "AngularRootScalarStream", "AngularRootScalarFit",
+         "AngularRootPowerTable", "AngularRootPowerCompile", "AngularRootQuotientStream",
+         "AngularRootQuotientLoss", "AngularRootRowLoss", "AngularRootCheckpoint",
+         "AngularRootRowChain", "AngularCellCover", "AngularBandStability", "AngularBandDrift",
+         "SmallDimensionCount", "SmallDimensionThree", "ChartParityFamily",
+         "AngularFamily", "AngularFamilyBox",
+         "ChartMiddleQuartic", "ChartMiddleHats", "ChartMiddleRows",
+         "ChartMiddleCostTable", "ChartMiddleCostPower", "ChartMiddleCost",
+         "ChartCompressWords", "ChartCompressRefine", "ChartCompressCoefficient",
+         "ChartCompressOrbit", "ChartCompressWitness", "ChartCompressTerms", "ChartCompress",
+         "ChartMiddleRegularPower", "ChartMiddleRegularMass",
+         "ChartMiddleRegular", "ChartMiddleRegularData", "ChartMiddleRegularPilot",
+         "ChartMiddleCoupled", "ChartMiddleCoupledModel", "ChartMiddleCoupledRows",
+         "ChartMiddleCoupledChoice", "ChartMiddleCoupled46", "ChartMiddleCoupledLaw",
+         "ChartMiddleCoupledPilot", "ChartMiddleCoupledBudget", "ChartMiddleCoupledCost",
+         "ChartMiddleCoupledBatch", "ChartMiddleCoupledBatch46",
+         "ChartMiddleBlock", "ChartMiddleCover", "ChartTableCover",
+         "ChartMiddleBlockSite", "ChartMiddleBlockPrice", "ChartMiddleBlockCosts",
+         "ChartMiddleBlockRows", "ChartMiddleBlockAssembly",
+         "ChartMiddleBlockLawData", "ChartMiddleBlockLawBase", "ChartMiddleBlockLawSound",
+         "ChartMiddleBlockLawLeftQ", "ChartMiddleBlockLawLeftN", "ChartMiddleBlockLawRightQ",
+         "ChartMiddleBlockLawRightN", "ChartMiddleBlockLawChecks", "ChartMiddleBlockLaw",
+         "ChartMiddleBlockMesh0", "ChartMiddleBlockMesh1", "ChartMiddleBlockMesh2",
+         "ChartMiddleBlockMesh3", "ChartMiddleBlockRegions", "ChartMiddleBlock46",
+         "ChartEdge", "ChartDerivBox", "ChartEndpoint", "ChartPrimitive",
+         "ChartAdaptive", "ChartCertified", "ChartFixed",
+         "FrameProbability", "Prekopa", "ComparisonInputs", "ChartOrbit", "FrameTest",
+         "AngularPolar", "AngularRatio", "AngularMoments", "AngularTest", "FrameAxial",
+         "SimplexEndpoint", "DifferenceMoments", "ScalarLogConcave", "SymmetricTails",
+         "TailMoments", "SignedTangent", "SignedSurvival", "AngularMean", "ChartGraphs",
+         "ChartInversion", "ChartMobius", "AngularAverage", "AngularExit", "AngularTilt",
+         "AngularRetention", "AngularDistortion", "AngularObservable", "AngularLinear",
+         "SignedExit", "ChartDirichlet", "AngularFields", "AngularChange", "AngularTaylor",
+         "AngularTransport", "SignedCentroid", "SignedCutoff", "ChartHermite", "SignedChange",
+         "SignedRow", "SignedAssembly", "AngularConditional", "ChartTest", "ChartDirect",
+         "AngularTangents", "ChartEnvelope", "AngularCenter", "ChartBoxes",
+         "ChartRaised", "AngularPartition", "AngularAssembly", "SignedPair", "ChartExitBounds",
+         "SignedPerp", "AngularCone", "SignedPerpLaw", "SignedUnit", "SignedIntensity", "SignedFrame",
+         "RegularMono", "ChartRectangles", "ChartCells", "SignedLoss", "RegularCount",
+         "SignedAverages", "ChartMoments", "SignedKernel", "SignedLaw", "SiteCount",
+         "SignedCoupling", "ChartMass", "SignedConditional", "ChartTaylor", "ChartLedger",
+         "SignedIBP", "SignedMoments", "SignedCross", "SignedTrace", "Exterior", "ExteriorFourth",
+         "ExteriorMoments", "SignedMeanPrice", "ExteriorCenter", "SignedExponential", "SignedThird",
+         "ExteriorTransport", "ExteriorAssembly", "ExteriorKernel", "SignedHalfIntegrals",
+         "ExteriorHigh", "ExteriorWeights", "ExteriorIndices", "SignedRegularMoments",
+         "SignedIntensityBounds", "SignedUniform", "SignedUniformNormal",
+         "SignedGaussianKernel", "SignedGaussianTable", "SignedGaussianFinite",
+         "SignedGaussianGrid7", "SignedGaussianGrid9", "SignedGaussianGrid13",
+         "SignedGaussianGrid20", "SignedGaussianGrid32", "SignedGaussianCosts", "SignedGaussianGridA",
+         "SignedGaussianTransfer", "SignedGate", "SignedGateTable", "SignedGateLarge",
+         "SignedTiltGrid", "SignedCalibration", "SignedCalibrationLarge", "SignedFiniteAssembly",
+         "SignedLargeAssembly", "SignedCertificate", "SignedTiltNormalizer", "SignedRegularRadial",
+         "SignedProductMoments", "SignedProductLaw", "SignedProductConvolution",
+         "SignedProductExpansion", "SignedProductCube", "SignedProductGrid", "SignedProductTable",
+         "SignedProductChunk00", "SignedProductChunk01", "SignedProductChunk02", "SignedProductChunk03",
+         "SignedProductChunk04", "SignedProductChunk05", "SignedProductChunk06", "SignedProductChunk07",
+         "SignedProductChunk08", "SignedProductChunk09", "SignedProductChunk10", "SignedProductChunk11",
+         "SignedProductChunk12", "SignedProductChunk13", "SignedProductChunk14", "SignedProductChunk15",
+         "ChartPi", "ChartPanels", "ChartJetBall", "ChartJetTypes", "ChartJetRow", "ChartJetPanel",
+         "ChartJetWeights", "ChartJetShift", "ChartJetPrice",
+         "FixedBoxSum", "SignedRegularTaylor", "SignedRegularBudget", "SignedRegularCheck",
+         "SignedRegularTable",
+         "SignedLargePrice", "SignedLargeTransfer", "SignedProductGridLargeCore", "SignedProductGridLarge",
+         "SignedProductGridLargeCheck", "SignedProductGridLarge0", "SignedProductGridLarge1",
+         "SignedProductGridLarge2", "SignedProductGridLarge3", "ExteriorC14Arithmetic", "ExteriorRootTable",
+         "ExteriorDiagonal", "ExteriorC14", "ExteriorC14Tail", "ExteriorIBP", "ExteriorBase", "ExteriorRoots",
+         "ExteriorC16", "ExteriorC16Guide", "ExteriorC16Arithmetic", "ExteriorC16Data",
+         "ExteriorC16Coefficients", "ExteriorC16Substitution", "ExteriorC16Propagation",
+         "ExteriorC16Row", "ExteriorC16Finite", "ExteriorC16Poly", "ExteriorC16Compiler",
+         "ExteriorC16Pilot", "ExteriorSupport", "ExteriorSupportCenter", "ExteriorSupportTable",
+         "ExteriorSupportFirst", "ExteriorSupportSecond", "ExteriorSupportThird", "ExteriorFieldCost",
+         "ExteriorJet", "ExteriorJetLift", "ExteriorMixed", "ExteriorDefect", "PackedSigns",
+         "ExteriorCertified", "ExteriorJetAssembly", "ExteriorCheb", "PackedMass",
+         "ExteriorPlane", "ExteriorSeries", "ExteriorWord", "ExteriorPlaneOps",
+         "ExteriorRowTransfer", "ExteriorChargeTransfer", "ExteriorLaurent",
+         "ExteriorLaurentGrid", "ExteriorLaurentField", "ExteriorLaurentSeries",
+         "ExteriorLaurentBudget", "ExteriorLaurentSource", "ExteriorLaurentInput", "ExteriorLaurentSeed",
+         "ExteriorLaurentRows", "ExteriorLaurentOutput", "ExteriorLaurentWitness",
+         "ExteriorLaurentReplay", "ExteriorCostRecurrence", "ExteriorCostRing", "ExteriorCostContract",
+         "ExteriorCostSeeds", "ExteriorCostMoments", "ExteriorCostApply", "ExteriorCostGrid",
+         "ExteriorCostCandidates", "ExteriorCostFinish", "ExteriorCostFirst",
+         "ExteriorCostSecond", "ExteriorCostThird",
+         "ExteriorConePrice", "ExteriorConeAux", "ExteriorConeCurvature", "ExteriorConeTransfer",
+         "ExteriorConeRegions", "ExteriorConeRight", "ExteriorConeMass", "ExteriorConePositive",
+         "ExteriorConeIntegrate", "ExteriorConeBeta", "ExteriorConeBetaTest", "ExteriorConeScale",
+         "ExteriorCostUpper", "ExteriorConeRootPrice", "ExteriorConeTail", "ExteriorConeNegative",
+         "ExteriorConeDiagonal", "ExteriorLaurentParts",
+         "ExteriorConeConvex", "ExteriorConePair", "ExteriorConeTilt", "ExteriorConeWeight",
+         "ExteriorConeRightFinish", "ExteriorConeLeftPrice", "ExteriorConeLeftAux",
+         "ExteriorConeCorners", "ExteriorConeEnvelope", "ExteriorConeLeftFinish",
+         "ExteriorRemaining", "ExteriorConeDivide", "ExteriorConeMomentModel",
+         "ExteriorConeGuideModel", "ExteriorConeMiddle", "ExteriorConeCells",
+         "ExteriorConeBernstein", "ExteriorConeCubic", "ExteriorConeElevation",
+         "ExteriorConeControl", "ExteriorConeCellPrice", "ExteriorConeEnvCheck",
+         "ExteriorConeCornerCheck", "ExteriorConeRealize", "ExteriorConeSnap",
+         "ExteriorConeLeftBridge", "ExteriorConeLeftReplay",
+         "ExteriorConeMiddleNet", "ExteriorConeMiddleWeight", "ExteriorConeMiddleBudget",
+         "ExteriorConeMassConvex", "ExteriorConeHorner", "ExteriorConeHermite",
+         "ExteriorConeHermiteFields", "ExteriorConeHornerSeeds", "ExteriorConeDefects",
+         "ExteriorConeStability", "ExteriorConeResidual", "ExteriorConeFieldBudget",
+         "ExteriorConeModel", "ExteriorConeAssembly", "ExteriorConeModelSums",
+         "ExteriorConeModelShifts", "ExteriorConeModelExact", "ExteriorConeModelCheck",
+         "ExteriorConeFiniteSeeds", "ExteriorConeTensor", "ExteriorConeChebLift",
+         "ExteriorPlaneCharge", "ExteriorConeProjection", "ExteriorConeHomogeneous",
+         "ExteriorConeProjectionSum", "ExteriorConeProjectionOps", "ExteriorConeHomogeneousLift",
+         "ExteriorConeProjectionBound", "ExteriorConePlaneRows", "ExteriorConePlaneSource",
+         "ExteriorConeScalarLift", "ExteriorConeBank", "ExteriorConeChebDerivative",
+         "ExteriorConeSeedInit", "ExteriorConeSeedODE", "ExteriorConeBankRows",
+         "ExteriorConeBankModel", "ExteriorConeSeedTransfer", "ExteriorConeSeedModes",
+         "ExteriorConeProjectionSlope", "ExteriorConeSeedOrigin", "ExteriorConeSeedSeries",
+         "ExteriorConeSeedCheck", "ExteriorConeFastNet", "ExteriorConeBackward",
+         "ExteriorConeSignedOutputs", "ExteriorConeBackwardError", "ExteriorConeSignedReduction",
+         "ExteriorConeBankCompact", "ExteriorConeSignedControl", "ExteriorConeChebElevation",
+         "ExteriorConeMiddleChart", "ExteriorConeMiddleOutput", "ExteriorConeTensorElevation",
+         "ExteriorConeSignedAllowance", "ExteriorConeSeriesError", "ExteriorConeIntegerElevation",
+         "ExteriorConeMiddleHead", "ExteriorConePlaneError", "ExteriorConeCleared",
+         "ExteriorConeOuter", "ExteriorConeSlab", "ExteriorConeBands",
+         "ExteriorConeBandInput", "ExteriorConeBandRadius", "ExteriorConeBandResidual",
+         "ExteriorConeBandSeries", "ExteriorConeBandSweep", "ExteriorConeSweepTransfer",
+         "ExteriorConeSeedWeights", "ExteriorConeSharpAllowance", "ExteriorConeSeedEnvelope",
+         "ExteriorConeRestrictionMatrix", "ExteriorConeHeadSlab", "ExteriorConeRestrict",
+         "ExteriorConeHalfError", "ExteriorConeBandFinish", "ExteriorConePowerLift",
+         "ExteriorConeContraction", "ExteriorConeContractNorm", "ExteriorConeSweepPrice",
+         "ExteriorPackedWeights", "ExteriorConeSwept", "ExteriorConeHalfBudget",
+         "ExteriorPlaneWeighted", "ExteriorConeSourceDeviation", "ExteriorConeProductError",
+         "ExteriorConeSourceLink", "ExteriorConeFactors", "ExteriorConePackedProduct",
+         "ExteriorConeMomentPack", "ExteriorConeMomentApprox", "ExteriorConeFieldApprox",
+         "ExteriorConeFieldApproxColumns", "ExteriorConePackedSum", "ExteriorConeChunk",
+         "ExteriorConeColumnChunks", "ExteriorConeLiftCharge", "ExteriorConeFieldApproxCache",
+         "ExteriorConeReferenceGrid", "ExteriorConeReference", "ExteriorConeSlabMass",
+         "ExteriorConeSourcePrice", "ExteriorConePhysicalError", "ExteriorConeCertifiedSource",
+         "SignedTiltDensity", "SignedRegularBoxes", "SignedRegularTransfer",
+         "AxisPolynomial", "AxisBarriers", "AxisCombine", "AxisCoefficients",
+         "ExteriorJensen", "ExteriorPolynomial", "ExteriorEntropy", "ExteriorLink",
+         "ExteriorReciprocal", "ExteriorArithmetic", "ExteriorSmall", "ExteriorExtended", "FixedBox",
+         "ExteriorInterval", "ExteriorTable", "FixedPower", "ExteriorAxis", "ExteriorAxisTable",
+         "SignedLocalization", "SignedSplit", "SignedSmoothing", "SignedDensity", "ExteriorSlope"]
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "C16Proof"
+srcDir = ".lake/c16"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "ChartHighAnchorChain"
+srcDir = ".lake/chart"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "ChartWindowProof"
+srcDir = ".lake/chart"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "ChartCoverProof"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "ChartParityProof"
+srcDir = ".lake/chart"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "ChartParityCover"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularMiddleProof"
+srcDir = ".lake/angular"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularScalarProof"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularIntegerProof"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularBoxProof"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularLatticeProof"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularCheckpointProof"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "ChartParityTable"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyProof"
+leanOptions = { warningAsError = true }

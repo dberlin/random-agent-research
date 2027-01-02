@@ -1,0 +1,1413 @@
+\section{A global bound from signed cap frames}\label{sig:main}
+
+\begin{proposition}\label{sig:bounds}
+For a covering by $m$ equal caps one has $m>\Psi_*(s)$ in each of
+\[
+ \begin{array}{r@{\qquad}l}
+ n\ge400 & 6\le K<n,\\
+ 322\le n\le365 & 18\le K\le50,\\
+ 366\le n\le399 & 18\le K\le120.
+ \end{array}
+\]
+In fact the finite calculation gives all the rectangles
+$7\le K\le U$, $N\le n\le399$ in the table, as well as
+$7\le K\le .15n$ for $321\le n\le399$ and
+$7\le K\le .30n$ for $348\le n\le399$.
+{\small
+\[
+\setlength{\arraycolsep}{2.7pt}
+\begin{array}{c|rrrrrrrrrrrrr}
+ U&8&10&12&15&18&20&24&25&30&31&40&50&120\\
+ N&216&229&241&255&267&274&284&287&297&299&312&322&351
+\end{array}
+\]
+}
+\end{proposition}
+
+The proof compares two quantities at an auxiliary threshold $t$, not at
+the covering height. Write $q$ for the upper tail of a coordinate on the
+sphere of radius $\sqrt n$. We will find a number $\delta_0$ on each
+parameter box such that
+\begin{equation}\label{sig:target}
+ \delta:=m q(t)/n-1>\delta_0\ \ge\ q(t)\Psi_*(s)/n-1.
+\end{equation}
+The right inequality involves only the regular cone. For the left one,
+we measure the spectral deficit of the frame of \emph{all} sites above
+$t$. A signed test on a second sphere forces a deficit. In the other
+direction, if $\delta$ is small, the active bases of the covering fan
+must nearly supply a full frame. This second step uses the whole fan;
+there is no claim of a simplex-by-simplex inequality here.
+
+We call the unbounded calculation case A and the finite calculation
+case B. A box has $k\le K\le u$, $n\ge N$, with $K<n$ always, $N=400$
+in A and $N\ge200$, $n\le399$ in B. Its endpoints are given below.
+Use the following notation throughout this section:
+\[
+ \begin{gathered}
+ p=n-1,\quad p_0=N-1,\quad \rho=1/N,\quad
+ \alpha=p/n,\quad \alpha_0=1-\rho,\\
+ \lambda=K-1,\quad a=\lambda/p,\quad d=1-a,\quad \kappa=K/d.
+ \end{gathered}
+\]
+Write $\mathbb E$ for expectation, with subscripts indicating a law or
+conditioning, and $\operatorname{av}_i$ for a uniform average. We use
+Pr\'ekopa's marginal theorem in its standard form: integration over a
+linear fiber preserves log concavity of a nonnegative log-concave
+function (including an indicator of a convex set as a factor). In
+particular survival functions of log-concave densities are log concave.
+For a nonnegative variable with log-concave survival $S$, $S(0)=1$,
+we have $S(x+y)\le S(x)S(y)$ by concavity of $\log S$. Integration in
+$x,y\ge0$ bounds its second moment by twice the squared mean.
+
+\subsection{A spherical threshold and its tangent loss}
+
+All coordinate densities $f_j$, even for $j=n-1,n-2$, use radius
+$\sqrt n$ and ambient dimension $j$. Thus $f_j(x)$ is proportional to
+$(1-x^2/n)^{(j-3)/2}$ on $|x|<\sqrt n$ and zero elsewhere. Write $q_j$
+for its upper tail, $f=f_n$, $q=q_n$. If $Z$ has density $f$, set
+\[
+ H(x)=\mathbb E[Z\mid Z\ge x],\qquad
+ L(x)=\mathbb E\left[Z-x\sqrt{\frac{n-Z^2}{n-x^2}}\;\middle|\;Z\ge x\right].
+\]
+Let $H^+$ be the tail mean with the density multiplied by
+$\sqrt{1-Z^2/n}$ and renormalized. Writing $J=qH$, $I=qL$, direct
+integration and differentiation give
+\[
+ J=(n-x^2)f/p,\quad I/J=1-\alpha x/H^+,\qquad
+ J_q=x,\quad I_q=1/H^+.
+\]
+Here $q$ is used as a variable. With $h=x/\sqrt n$ the substitution
+$Z/\sqrt n=(h+y)/\sqrt{1+2hy+y^2}$ gives
+\[
+ 1/H^+(x)=\sqrt n\int_0^\infty (1+2hy+y^2)^{-(n+1)/2}\,dy.
+\]
+Thus $1/H^+$ is strictly decreasing and convex. Both $1/q$ and $L$
+are convex in the increasing variable $H$, and $L$ decreases. Indeed
+the respective slopes are $1/(J-qJ_q)$ and $(I-qI_q)/(J-qJ_q)$.
+The positive denominator increases with $q$, and the second slope is
+the average of $I_{qq}/J_{qq}=(1/H^+)'(x)$ on $[0,q]$ with weight
+$-qJ_{qq}$ (using the running variable in the weight). The endpoint
+terms at zero vanish; this negative integrand decreases as $q$ increases.
+
+Consequently there is a unique $t>0$ with $H(t)=K L(t)$, since $H/L$
+goes from $1$ to $n$ on $[0,\sqrt n)$. Subscript 0 on $H,L$ denotes
+evaluation there. Put
+\[
+ c=1-t^2/n,\quad \theta=(na-t^2)/c,\quad \ell=c/t^2,\quad
+ r_t=f(t)/q(t),\quad t_0=(k-1)/\sqrt{k+1+\rho}.
+\]
+Under the tilted tail at $t$ the mean is $H^+_0=t\kappa/(\kappa-1)$,
+so the excess has mean $t/(\kappa-1)$ and variance between zero and
+the square of this mean. Integration by parts gives
+$\mathbb E[Z(Z-t)]=1-\mathbb E[Z^2]/n$ there. Substitution yields
+\begin{equation}\label{sig:root}
+ \frac{(\kappa-1)^2}{\kappa+1+(\kappa^2+1)/n}\le t^2
+ \le\frac{(\kappa-1)^2}{\kappa+\kappa^2/n}.
+\end{equation}
+In particular, by substituting $\kappa=pK/(n-K)$,
+\begin{align*}
+ t_0^2&\le\frac{(K-1)^2}{K+1+1/n}\le t^2<na=K-d, &
+ \ell&\le\frac{\kappa+1+2\kappa/n}{(\kappa-1)^2},\\
+ 5/6&\le\theta\le\frac{2(\kappa-1)}{\kappa+1}, &
+ d/c&=1-\theta/n,\qquad c/d\le1+2/n.
+\end{align*}
+For the $\theta$ bounds, $(na-y)/(1-y/n)$ decreases in $y$;
+at the upper endpoint of \eqref{sig:root} it is at least
+$(\kappa-1)/\kappa$, and at the lower endpoint it is
+$2n(\kappa-1)(n+\kappa)/[(n+\kappa-1)((n+2)\kappa+n)]$.
+Also $(na-t^2)/d\le2(\kappa-1)(n+\kappa)/[\kappa(\kappa+n)+n+1]\le2$.
+Since the extra tilt is decreasing on this tail, $H_0\ge H^+_0$.
+Translation to the right by $y\ge0$ reduces the density above $t$ by
+a factor at most $\exp(-(n-3)ty/(nc))$ by its log slope. Bounding
+the mean excess this way and using $H_0=c r_t/\alpha$ gives
+\begin{equation}\label{sig:haz}
+ \alpha\frac{\kappa}{\kappa-1}\le\frac{c r_t}{t}
+ \le\alpha\left(1+\frac{n\ell}{n-3}\right),\qquad
+ H_0 L_0\ge H_b:=\frac{\alpha_0^2 k}{k+1+\rho}.
+\end{equation}
+
+Define $C$ by $C L_0=t/(\theta c)$, and let
+\[
+ e(x)=q(t)/q(x)-1,\qquad b(x)=e(x)+C(H_0 L(x)-L_0 H(x)).
+\]
+Then $(qb)'=f D$ where $D=1-C H_0/H^++C L_0 x$ vanishes at $t$.
+Thus $b$ is the sum of the tangent remainders at $H_0$ of $1/q$ and
+$L$ in the variable $H$, with respective weights $q(t)$ and $CH_0$;
+in particular $b\ge0$. Moreover
+\begin{equation}\label{sig:eb}
+ e^2\le 2(1+e_+)b,\qquad
+ b(x)\ge\alpha^2[t(x-t)/c]^2/2\quad(x\ge t).
+\end{equation}
+Indeed $D'=C L_0(1-K(1/H^+)')$ and
+$D'(t)=C L_0(1+d/c)$ by differentiating the tilted mean. For $v\le t$,
+$D'(v)\ge D'(t)$ by convexity; for $v\ge t$,
+$D'(v)\ge(t/v)^2 D'(t)$ by scaling $y$ by $t/v$ in the differentiated
+integral. Also $f(v)\le(t/v)^2 f(t)$ on the right by the log slope
+and $(n-3)t^2/n\ge2$. On $[x,t]$ for $x<t$, $f(v)\le r_t q(x)$ by
+increasing hazard. From \eqref{sig:haz}, $r_t\le D'(t)$ since
+$1+d/c\ge2\alpha$ and
+$(\kappa+1+2\kappa/n)/(1-3/n)\le2(\kappa-1)$ for $n\ge200$, $\kappa\ge6$.
+So $(qb)_{qq}=D'/f\ge1/\max(q(x),q(t))$ between the two arguments.
+Integrate twice to obtain the first bound. For the second integrate
+$D(v)\ge(t/v)(v-t)D'(t)$ using $f(v)\ge f(x)$ on $[t,x]$ and
+$f(x)/q(x)\ge\alpha x/(1-x^2/n)$. This gives the coefficient
+$\alpha(1+d/c)/(2\theta)\ge\alpha^2/2$.
+
+\subsection{The regular cone and a product law}\label{sig:reg}
+
+Let $\varphi,Q$ be the standard normal density and upper tail. Project
+the regular cone perpendicular to its first generator. On the projected
+cone a standard Gaussian has positive coefficients $b_i$, $1\le i\le p$,
+with density proportional to
+$\exp[-d(\sum b_i^2+a(\sum b_i)^2)/2]$: the projected Gram subtracts
+$a^2\mathbf1\mathbf1^T$ from the corresponding principal submatrix.
+Put $V=p\sum b_i^2/(\sum b_i)^2$. Given the direction, the projected
+radius $R$ has law $\chi_p$. The first coordinate must exceed
+$a\sum b_i=hR$, with
+\[
+ h=\frac a{\sqrt{d(a+V/p)}},\qquad
+ z=\frac{h}{\sqrt{1+h^2}}=\frac{\lambda}{\sqrt{p(\lambda+dV)}}.
+\]
+Write $f_*=\mathbb E_R\varphi(hR)=\varphi(0)(1-z^2)^{p/2}$ and
+$g_*=\mathbb E_R[\varphi(hR)-hR Q(hR)]$. These are the unnormalized
+first-coordinate and first-coefficient means on completing the cone.
+The completion probability is $q(\sqrt n z)=\mathbb E_R Q(hR)$, and
+$g_*/f_*=I(\sqrt n z)/J(\sqrt n z)$ by independence of Gaussian radius
+and direction. By symmetry the Gram row sum $K$ makes the projected
+average of $f_*$ equal to $K$ times that of $g_*$. The reciprocal of
+the projected average completion probability is $\Psi_*(s)/n$: the
+projected probability is the normalized vertex link and the completed
+probability the normalized cone volume.
+
+Tilt the direction law by $f_*$ and call this the true law in this
+subsection. It is the direction law of the density
+\begin{equation}\label{sig:true}
+ \text{const.}\ \exp[-(d\textstyle\sum b_i^2+a(\sum b_i)^2)/2],\qquad b_i>0,
+\end{equation}
+since the radial multiplier $\exp(-h^2R^2/2)$ produces precisely this
+change. Define functions of $V$ by $F=1/f_*$, $G_*=q(\sqrt n z)/f_*$,
+$H_*=g_*/f_*$. Then $\mathbb E H_*=1/K$. At the unique $V_*$ with
+$H_*(V_*)=1/K$ one has $\sqrt n z(V_*)=t$, and undoing the tilt gives
+\begin{equation}\label{sig:price}
+ q(t)\Psi_*(s)/n=
+ \frac{\mathbb E F/F(V_*)}{\mathbb E G_*/G_*(V_*)}.
+\end{equation}
+
+For the needed curvature estimates, $G_*,H_*$ are positive constants
+times $\int_0^\infty y^j(1+2zy+y^2)^{-l}\,dy$, respectively for
+$(j,l)=(0,n/2),(1,(n+1)/2)$. Use the tail substitution above for the
+first, and $p\int_0^\infty(z+y)(1+2zy+y^2)^{-(n+1)/2}dy=1$ for the
+second. For either integral $U$, integration of the derivatives in $y$
+of $y^{j+2}(1+2zy+y^2)^{-l-1}$ and $y^{j+1}(1+2zy+y^2)^{-l}$ gives
+$0\le zU_{zz}/(-U_z)\le j+2$ and $-zU_z/U\le j+1$ (drop the terms
+with the extra $y$ in $z+y$). Hence in $V$, since
+$-z'/z=d/[2(\lambda+dV)]\le1/(2K)$, both functions increase strictly,
+$0\le-U''/U'\le3/(2k)$, and $G_*'/G_*\le1/(2k)$.
+
+In proportions $b_i/\sum b_i$, \eqref{sig:true} gives uniform simplex
+measure weighted by $(\lambda+dV)^{-p/2}$, decreasing in $V$. Thus
+$1\le V_*\le m_V:=\mathbb E V\le2$: use concavity of $H_*$ and the
+uniform mean $2p/(p+1)$ by simplex integration. In \eqref{sig:price}
+we may replace $V_*$ by $m_V$ for an upper bound, since $F$ decreases.
+By Taylor's formula, bounding $G_*'$ by $G_*'(1)$,
+\begin{equation}\label{sig:den}
+ \mathbb E G_*/G_*(m_V)\ge1-\sigma\operatorname{Var}(V),\qquad
+ \sigma=3/(8k^2).
+\end{equation}
+In B we also use $m_V-V_*\le\operatorname{Var}(V)/7$: indeed
+$H_*'(m_V)(m_V-V_*)\le H_*(m_V)-\mathbb E H_*$, and the latter is at
+most $H_*'(m_V)(3/28)e^{3/14}\operatorname{Var}(V)$ by the derivative
+bound and $m_V-1\le1$, $k\ge7$. For later use substitution gives
+\begin{equation}\label{sig:shape}
+ t^2=\frac{\lambda^2}{\alpha(\lambda+dV_*)},\quad
+ \theta=\frac{\lambda V_*}{\alpha(\lambda+V_*)},\quad
+ \ell=\frac{(1-K/n)(\lambda+V_*)}{\lambda^2}.
+\end{equation}
+
+\paragraph{Comparison variables.}
+Use a product law $\mathbb E_0$ with factors proportional to
+$\exp(-d b_i^2/2-\lambda m_b b_i)$ for $b_i>0$, where $m_b$ is their
+mean. The mean decreases continuously with the tilt (derivative minus
+the variance), so this parameter exists uniquely. Write
+\[
+ X_i=b_i/m_b,\quad S=\mathbb E_0 X_i^2,\quad v=S-1,\quad
+ w=\lambda/d,\quad \tau=\lambda m_b^2,\quad h=\overline X-1,
+\]
+where bars denote empirical averages. Integration by parts gives
+$j M_{j-1}=m_b^2(\lambda M_j+d M_{j+1})$ for $M_j=\mathbb E_0 X_i^j$.
+Thus $M_j/(j M_{j-1})$ decreases from 1 by log convexity of moments,
+$M_j\le j!$, $1\le S\le2$, and $\tau=w/(w+S)\ge(k-1)/(k+1)$.
+For $U_i=X_i-1$ one has $|\mathbb E_0 U_i^3|\le2$ and
+$\mathbb E_0 U_i^4\le9$ by $U_i\ge-1$, $M_3\le3S$, $M_4\le4M_3$;
+hence $\mathbb E_0|U_i|^3\le3$ by Cauchy. Put
+\[
+ Y_i=X_i^2-2S X_i+S=U_i^2-2vU_i-v,\quad
+ \Delta=V-S,\qquad Y=\overline Y-S h^2=\Delta\overline X^2,
+\]
+where $\overline Y$ averages the $Y_i$. Completing the square gives
+\begin{equation}\label{sig:norm}
+ \frac{d\mathbb P}{d\mathbb P_0}=\frac{e^{-p\tau h^2/2}}{Z_0},\quad
+ Z_0=\mathbb E_0 e^{-p\tau h^2/2}\ge(1+\tau v)^{-1/2}-2.25/p.
+\end{equation}
+For the inequality, with $g$ standard normal and $\phi$ the characteristic
+function of $U_i$, $Z_0=\mathbb E_g\Re\phi(g\sqrt{\tau/p})^p$.
+At argument $x$, put $a'=vx^2/2$. Then $\Re\phi\ge1-a'\ge e^{-a'}-(a')^2/2$
+and $|\Im\phi|\le |x|^3/2$ by centering. Taking the real part to power
+$p$ costs at most $p(a')^2/2$ relative to $e^{-pa'}$ by the slope bound
+on $[-1,1]$; the vertical segment to $\phi$ inside the unit disk costs
+at most $p(p-1)(\Im\phi)^2/2$ by Taylor's formula. Gaussian moments
+four and six give the respective costs $.375/p$ and $1.875/p$.
+
+\paragraph{Product moment calculation.}
+Here and below finite decimals in a test are rational. The case A
+boxes and inputs are as follows; columns run to the next start, the
+last to infinity. The penultimate row gives lower bounds in the final test.
+{\scriptsize
+\[
+\setlength{\arraycolsep}{1.7pt}
+\begin{array}{c|rrrrrrrrrr}
+ k&6&7&8&10&12&15&20&30&50&100\\ \hline
+ 1000m_2&2010&2120&2310&2460&2640&2870&3160&3460&3750&4006\\
+ j&4&4&4&4&4&4&7&7&9&9\\
+ 1000\nu/\gamma&1200&1200&1200&1200&1200&1200&1200&1200&1175&1155\\ \hline
+ 10^7\,\text{margin}&5984&13965&3416&9490&10547&4710&4320&3233&617&199\\
+ 10^6 N\delta_0\ \text{(ceil.)}&309773&318965&341725&356177&377253&405187&437974&474766&508285&540239
+\end{array}
+\]
+}
+The row for $N\delta_0$ is for identification only; it is not
+substituted into the proof. We use the following moment bounds:
+\begin{align*}
+ \text{A: }\quad &\mathbb E_0 Y_i^2\le m_2,\quad
+ \mathbb E_0 Y_i^3\ge0,\quad \mathbb E_0 Y_i^4\le6500,\\
+ &p\mathbb E_0 Y^2(1-2h)^2\le m_2(1-j/p);\\
+ \text{B: }\quad &p\mathbb E_0 Y^2(1-2h)^2\le m_2-j/p,\\
+ &p^2\mathbb E_0 Y^3(1-2h)^2\ge j_3>0,\qquad
+ p^2\mathbb E_0 Y^4(1-2h)^2\le j_4.
+\end{align*}
+We specify the entire calculation, including how to generate the
+constants for B. Set $z'=(w+S)/w^2$; $\tau X_i$ has density proportional
+to $\exp(-x-z'x^2/2)$ on the positive axis. Its successive moment ratios
+satisfy $R_l=l/(1+z'R_{l+1})$ by integration by parts. Start with
+$R_{33}\in[0,33]$, enclose backwards by intervals, put $M_0=M_1=1$,
+$S=R_2/R_1$, $M_l=M_{l-1}R_l/R_1$ for $l\ge3$. For the variance use
+\[
+ \mathbb E_0Y_i^2=S^2\{S[4+(R_3/R_2)(R_4/R_2-4)]-1\},
+\]
+using upper $S,R_4/R_2$ and lower $R_3/R_2$ for an upper bound
+($R_4/R_2<4$ is checked). Compute $U_l=\mathbb E_0 U_i^l$ by the binomial
+theorem with $U_0=1,U_1=0,U_2=v$. Two applications of
+$A_l\mapsto A_{l+2}-2vA_{l+1}-vA_l$ give in turn
+$B_l=\mathbb E_0 Y_i U_i^l$ and $Q_l=\mathbb E_0 Y_i^2 U_i^l$, setting
+$B_0=0$. For $s'=1/p$ use
+\begin{align*}
+ A_4&=s'U_4+3(1-s')v^2,\qquad A_5=(s')^2 U_5+10s'(1-s')vU_3,\\
+ A_6&=(s')^3 U_6+(s')^2(1-s')(15vU_4+10U_3^2)+15s'(1-s')(1-2s')v^3,\\
+ C_3&=s'B_3+3(1-s')v B_1,\qquad
+ C_4=(s')^2 B_4+s'(1-s')(4B_1 U_3+6B_2v),\\
+ D_2&=s'Q_2+(1-s')(Q_0 v+2B_1^2),\\
+ D_*&=-2SB_2+S^2 A_4-4(Q_1-2S C_3+S^2 A_5)+4(D_2-2S C_4+S^2 A_6).
+\end{align*}
+Indeed the first six quantities are $p^2$ times the expectations of
+$h^4,h^5,h^6,\overline Y h^3,\overline Y h^4,\overline Y^2 h^2$,
+respectively: expand by equal indices, omitting singleton indices by
+centering. Hence $p\mathbb E_0Y^2(1-2h)^2=Q_0+s'D_*$. Also in A,
+$p^3\mathbb E_0h^6\le721/p^2+175/p+15<16$ since $U_6\le1+M_6$.
+
+For a mesh $g$ and range $[l,r']$, use cells $[i,i+1]/g$ from
+$\lfloor gl\rfloor$ through $\lfloor gr'\rfloor$; one may omit the last
+if $gr'$ is an integer and it is already covered. Put
+$w_1=p_0(u-1)/(N-u)$ for finite $u$, infinity otherwise.
+\begin{itemize}
+\item In A use $g=40000$ on $[(w_1+1)/w_1^2,.28]$ (left endpoint zero
+for infinity), since $5\le w\le w_1$. Check the variance bound and the
+third and fourth moments, expanding $Y_i^l$ directly as
+$\sum_{h'=0}^l\sum_{j'=0}^{h'}\binom l{h'}\binom{h'}{j'}
+ S^{l-j'}(-2)^{h'-j'} M_{h'+j'}$ in expectation.
+Check $D_*\le-j Q_0$ on cells with $i/g\le(k+1)/(k-1)^2$ using
+$s'\in[0,1/399]$. These tests share 11200 cells.
+\item In B put $w_0=398(k-1)/(399-k)$, so $w_0\le w\le w_1$.
+Start $[s_0,s_1]=[1,2]$. Three times form cells with $g=60000$ on
+$[(w_1+s_0)/w_1^2,(w_0+s_1)/w_0^2]$, replacing $[s_0,s_1]$ by the
+hull of the $S$ intervals intersected with $[1,2]$. On the final pass
+use as $m_2$ the largest variance upper bound and as $j$ the least
+lower bound on $-D_*$, with $s'\in[0,1/199]$. Round these quantities
+and $s_0,s_1$ outwards in millionths.
+
+Use the resulting $z'$ range with $g=10000$ for the higher moments.
+With formal indeterminates $X,Z$ let
+\[
+ A(X,Z)=\sum_{\substack{a'\le4,\ 2a'+b'\le10\\a'+b'\ge2}}
+ \mathbb E_0(Y_i^{a'} U_i^{b'})\frac{X^{a'}Z^{b'}}{a'!b'!},
+\]
+using the same recursion from moments through ten. For $a'+b'\ge3$
+within these limits compute $p^2\mathbb E_0\overline Y^{a'}h^{b'}$ as
+\[
+ a'!b'!\sum_{l=1}^{\lfloor(a'+b')/2\rfloor}
+ (s')^{a'+b'-2-l}\frac{\prod_{j'=0}^{l-1}(1-j's')}{l!}
+ [X^{a'} Z^{b'}] A(X,Z)^l,
+\]
+by expanding $(1+A(s'X,s'Z))^p$ and using independence. Use
+$s'\in[1/398,1/199]$ and expand $(\overline Y-S h^2)^m(1-2h)^2$ for
+$m=3,4$. Take the least lower bound $j_3$ for the scaled cubic and the
+largest upper bound $j_4$ for the scaled quartic, rounding outwards in
+hundredths.
+\end{itemize}
+
+\paragraph{A conditional radial estimate.}
+Given $V$ under \eqref{sig:true}, $\overline X=R\chi_p/\sqrt p$ by
+radial integration, where $R^2=(w+S)/(w+V)$ lies in $[1/p,7/6]$ in A,
+$[1/p,8/7]$ in B. In B allow $P(y)=1-Ay+B y^2$ with $A>0$,
+$B\ge4A^2/3$, or $P=1$; in A take $P=1$. Write
+$P_m(\Delta)=\min_{u\le\Delta}P(u)$. For the nonconstant polynomial
+this is $P(\min(\Delta,A/(2B)))$: it equals $P(\Delta)$ for negative
+$\Delta$, and $\min_{0\le z\le1}P(z\Delta)$ for nonnegative $\Delta$.
+Then
+\begin{equation}\label{sig:radial}
+ \mathbb E[\overline X^4(1-2h)^2 P(Y)e^{p\tau h^2/2}\mid V]
+ \ge P_m(\Delta)\frac{e^{-b_*/p}}{\sqrt{1-\tau/2}},
+\end{equation}
+where $b_*=15$, or $12$ in B for $P=1$. In A the same bound with
+$b_*=49$ holds on replacing $\overline X^4(1-2h)^2$ by $\overline X^6$.
+
+Here are details to control the tails and the polynomial weight.
+For $y=\chi_p-\sqrt p$ the density at zero is at least
+$e^{-1/(6p)}/\sqrt\pi>.56$ by Stirling's upper bound for $\Gamma(p/2)$
+with log remainder $1/(6p)$ (also from the integral in
+\cite[Theorem~2.1]{Murawski} using $\arctan x\le x$). Its log relative
+to zero is $(p-1)\log(1+y/\sqrt p)-\sqrt p\,y-y^2/2$, at least $-1.1$
+on $[-1,0]$ by $\log(1-z)\ge-z-z^2/[2(1-z)]$. For $R\le.8$ in A,
+$R\le.7$ in B, use just this interval: $\overline X\le1$, and $R<1$ implies $\Delta>0$,
+so $Y=\Delta\overline X^2\le\Delta$ and $P(Y)\ge P_m(\Delta)$.
+After removing $P_m$ the integral is bounded below by
+$.08 R^6 e^{p\tau(1-R)^2/2}$ in A, $.1 R^6 e^{p\tau(1-R)^2/2}$ in B,
+using $.56e^{-1.1}(1-1/\sqrt p)^6$. Both exceed 2: the expression
+decreases in $R$ since $p\tau R(1-R)\ge6$ by the endpoint values, and
+it suffices to substitute the upper endpoint and the least $p,\tau$.
+
+Otherwise set $H=|R-1|$, $z=y^2/p$. Integrate on $|y|<\sqrt p$ and
+replace the two integrands at $\pm y$ by their geometric mean.
+Relative to $e^{-y^2+\tau y^2/2}$ extract
+$e^{p\tau H^2/2-1/(6p)}/\sqrt\pi$. The remaining factors for
+\eqref{sig:radial} apart from $P$ are
+\[
+ e^{\tau(R^2-1)y^2/2},\quad e^{y^2/2}(1-z)^{(p+3)/2},\quad
+ R^4\big|(3-2R)^2-4R^2z\big|.
+\]
+The first is at least $1-Hy^2$. The second (extended by zero) is at
+least $1-(1.5y^2+\eta y^4)/p$ with $\eta=.51,.514$ in A,B respectively:
+use the log bound through $z=1/2$ and a nonpositive lower bound beyond.
+For the third, $R^4(3-2R)^2\ge1-7H^2$, since for $u'=R-1$ the difference
+is $(u')^2[(2(u')^2+3u')^2-4u'+1]\ge0$ in this range.
+For the polynomial set $x=\Delta R^2$. Then $x-\Delta=-\Delta^2/(w+V)\le0$, so $P(x)\ge P_m(\Delta)$
+for either sign of $\Delta$. Writing
+$P(t')$ as the squared norm of $(1-At'/2,\sqrt{B-A^2/4}\,t')$, Cauchy
+at $x(1\pm\sqrt z)^2$ bounds the geometric mean below by
+\[
+ 1-Ax(1+z)+Bx^2(1-z)^2\ge P(x)(1-3z),
+\]
+since $3-4Ax+Bx^2\ge0$. For $3z\le1$ this is at least
+$P_m(\Delta)(1-3z)$; for $3z>1$ that lower bound holds by positivity
+of the geometric mean itself.
+
+The reference Gaussian has variance $1/(2-\tau)\le1$. Nonnegative
+factors bounded below by one minus nonnegative errors cost at most the
+sum of the errors. For $H\le H_b'$ in the following table the normalized
+integral after removing $P_m$ is therefore at least $1-H-7H^2-b/p$,
+using $1.5+3\eta+4\sup R^6$ and adding 3 for nonconstant $P$.
+\[
+\begin{array}{c|rrrrr}
+ &H_b'&b&b'&D&b_*\\ \hline
+ \mathrm A&.2&11.2&11.4&2.04&15\\
+ \mathrm B,\ P=1&.15&9.1&9.4&1.55&12\\
+ \mathrm B,\ P\ne1&.15&12.1&12.5&1.59&15
+\end{array}
+\]
+Its log is at least $-b'/p-D(H+7H^2)$ by the value at zero and the
+largest slope in $H+7H^2$. For explicit checks put $(p_b,T_b)=(399,5/7)$
+or $(199,3/4)$ respectively. Then $-p_b\log(1-b/p_b)<b'$,
+$(1-H_b'-7(H_b')^2-b/p_b)^{-1}<D$, and
+$b'+1/6+D^2/[2(T_b-14D/p_b)]<b_*$. Completing the square proves
+\eqref{sig:radial}. For $.7\le R\le.85$ in B instead extract
+$R^4(3-2R)^2\ge.7^4\cdot1.6^2$; the remaining polynomial loss is at most
+$4z$ since $4R^2/(3-2R)^2\le4$. Already
+$.7^4\cdot1.6^2(.7-12.1/199)e^{199\cdot.75\cdot.15^2/2}>1$.
+For the sixth power in A the last factor becomes $R^6\ge e^{-6.70H}$
+and the middle exponent $(p+5)/2$, costing $(2.5y^2+.51y^4)/p$.
+Use $\log(1-H-4.03/p)\ge-4.1/p-1.27H$ by the same slope check;
+$4.1+1/6+7.97^2/(2T_b)<49$.
+
+\paragraph{The price in A.}
+Put $T_k=(k-1)/(k+1)$ and
+\[
+ B_0=[(1+T_k)(1-T_k/2)]^{-1/2}-5.4\sqrt2/p_0,\qquad
+ W=\frac{m_2(1-j/p_0)}{(1-15/p_0)B_0}.
+\]
+By \eqref{sig:norm}, $Z_0/\sqrt{1-\tau/2}\ge B_0$ since
+$(1+\tau)(1-\tau/2)$ decreases for $\tau\ge1/2$; we have deliberately
+weakened $2.25$ to $5.4$. Changing measure in the weighted second moment
+and using \eqref{sig:radial} gives $p\mathbb E\Delta^2\le W$ since
+$j\le15$ and $e^{-15/p}\ge1-15/p$. Also $e^{-49/p_0}B_0>.8$, so
+\[
+ p\mathbb E(-\Delta)_+^3\le C_3^*:=
+ \frac{\left[(\sqrt{m_2(3m_2^2+6500/p_0)}/2)^{1/3}
+       +2\cdot16^{1/3}/\sqrt{p_0}\right]^3}{.8\sqrt{p_0}}.
+\]
+Indeed the sixth-power estimate applies to $(-Y)_+^3$ under the product
+law. Use Minkowski on $(-\overline Y+Sh^2)_+$ and
+$\mathbb E_0(-\overline Y)_+^3\le\mathbb E_0|\overline Y|^3/2$
+by the cubic sign. Cauchy and independence bound the absolute third
+moment by $\sqrt{m_2(3m_2^2+6500/p)}/p^{3/2}$.
+
+For $A'=\lambda/(\lambda+dV)$, $B'=\lambda/(\lambda+V)$,
+$-F'/F=A'B'/2$. With $z'=\sqrt{A'B'}$,
+\[
+ 4F''/F=(A'B')^2+2A'B'(2-A'-B')/V\le (z')^2(2-z')^2\le1.
+\]
+Expand at $m_V$. To the right the normalized second derivative is at most
+$1/4$; to the left at distance $y$ it is at most $e^{y/2}/4$. For
+$0\le y\le1$, $e^{y/2}-1-y/2\le.125y^2+.024 y^3$ by its series.
+Thus with $A_2=\mathbb E\Delta^2$, $D=|m_V-S|$,
+\[
+ \mathbb E F/F(m_V)\le1+.125(A_2-D^2)+.024(C_3^*/p+3D A_2).
+\]
+Indeed the derivative of $\mathbb E(u'-V)_+^3$ is bounded by $3A_2$
+between $S$ and $m_V$. Use $.072 D A_2-.125D^2\le2(.072)^2 A_2^2$.
+With \eqref{sig:den} this proves the right half of \eqref{sig:target} for
+\begin{equation}\label{sig:da}
+ \delta_0=\frac{.125W+.024 C_3^*+2(.072)^2 W^2/p_0+\sigma W}{p_0-\sigma W}.
+\end{equation}
+
+\paragraph{The price in B.}
+Put $\tau_0=w_0/(w_0+s_1)$, $\tau_1=w_1/(w_1+s_0)$ and
+\[
+ B_0=[(1+\tau_1(s_1-1))(1-\tau_0/2)]^{-1/2}-2.25\sqrt2/p_0,
+ \qquad W=\frac{m_2-j/p_0}{(1-12/p_0)B_0}.
+\]
+As before $p\mathbb E\Delta^2\le W$ (check $j<12m_2$). In particular
+\begin{equation}\label{sig:v0}
+ V_*\ge v_0:=s_0-\sqrt{W/p_0}-W/(7p_0)>1.45
+\end{equation}
+by the bound on $m_V-V_*$ and Cauchy; the numerical test is included
+below. For the weighted estimate put $x=1/(w+V)$, $y=1/(\lambda+V)$,
+$D=x+y$, $E=x^2+y^2$, $I=x^3+y^3$, $g=-F'/F=1/[2(1+V/w)(1+V/\lambda)]$.
+Differentiation gives
+\begin{align*}
+ F''/F&=g(g+D),\qquad -F'''/F=g(g^2+3gD+D^2+E),\\
+ F^{(4)}/F&=g\{g^3+6g^2D+g(7D^2+4E)+D^3+3DE+2I\}.
+\end{align*}
+At $S$, enclose $J_*=F''/(2F)$ and $A=-F'''/(6FJ_*)$ by
+$[J_0,J_1]$ and $[A_0,A_1]$, using separate endpoint bounds on $g,x,y$
+from $[w_0,w_1],[k-1,u-1],[s_0,s_1]$ in these positive expressions.
+For $i=0,\ldots,11$, let $l=i/12$, $r'=(i+1)/12$. Evaluate the fourth
+ratio with upper inputs $g,x,y$ at $V=(1-r')s_0+r'$, multiply by
+$e^{r'/2}((1-l)^4-(1-r')^4)/24$ and sum to obtain $R_4$.
+Indeed along this fraction of the displacement from $S$ to $V\ge1$ the
+argument is at least $(1-r')s_0+r'$ and $F/F(S)\le e^{r'/2}$.
+The integral Taylor remainder divided by $F(S)$ is thus at most
+$R_4\Delta^4$. Set $B=\max(R_4/J_0,4A_1^2/3)$, $P(y)=1-Ay+By^2$.
+We get
+\[
+ F(V)/F(S)\le1-g(S)\Delta+J_*\Delta^2 P_m(\Delta).
+\]
+Taylor gives this with $P(\Delta)$; for $\Delta>0$ the second divided
+difference decreases with $\Delta$ by $F'''<0$ and the integral formula,
+so one can minimize over all smaller displacements.
+For $\Delta<0$ we use $P(\Delta)$ itself, not the minimum over the
+segment, since the divided difference goes the other way there.
+Explicitly the transfer for the weighted bound is
+\begin{align*}
+ m_2-(j+A_0j_3-Bj_4)/p
+ &\ge p\mathbb E_0 Y^2(1-2h)^2P(Y)\\
+ &=p Z_0\mathbb E[\Delta^2\overline X^4(1-2h)^2P(Y)e^{p\tau h^2/2}]\\
+ &\ge pB_0(1-15/p)\mathbb E[\Delta^2P_m(\Delta)].
+\end{align*} With $j'=j+A_0 j_3-B j_4$ the moment bounds and
+$j'<15m_2$ give
+\[
+ p\mathbb E\Delta^2 P_m(\Delta)\le W_1:=
+ \frac{m_2-j'/p_0}{(1-15/p_0)B_0}.
+\]
+Put $L_1=J_1W_1$ and $L_b=e^{-1/2}g_2^2/2$, with $g_2$ evaluated at
+$V=2,w=w_0,\lambda=k-1$. For $D'=|m_V-S|\le1$ we have
+$F(S)/F(m_V)\le e^{D'/2}\le1+.65D'$, and the excess of $F(m_V)$ over
+its tangent approximation at $S$ is at least $L_b(D')^2 F(m_V)$, since
+$F''/F\ge g_2^2$ on this segment. Thus
+$\mathbb E F/F(m_V)\le1+L_1/p+(.65L_1)^2/(4L_b p^2)$ by completing
+the square. In B take
+\begin{equation}\label{sig:db}
+ \delta_0=\frac{L_1+(.65L_1)^2/(4L_b p_0)+\sigma W}{p_0-\sigma W},
+\end{equation}
+which proves the regular bound by \eqref{sig:den}.
+
+\subsection{The covering budget}
+
+Remove repetitions, which can only decrease $m$. The hull of the sites
+contains the ball of radius $\sqrt{K/n}$ by the support criterion.
+Use a compatible pulling triangulation of its boundary without new
+vertices and cone from zero. On each full cone $\mathcal C$ write $B$
+for the matrix of its $n$ unit generators $P_i$, $G=B^TB$, and
+$z=B^{-T}\mathbf1$. The supporting plane has positive height, so $B$
+is invertible and $|z|^2\le n/K$; equivalently we have the signed
+condition (M). Sample the cone by angular volume, then $X$ uniformly
+on its slice of radius $\sqrt n$, so the unconditional $X$ is uniform.
+Write $X=B A$, $Z_i=P_i\cdot X$.
+
+For a fixed site, the incident cones project along its line to a tiling
+of its orthogonal complement up to boundaries: every transverse vector
+plus a sufficiently large positive multiple of the site is in its star,
+and interior overlap of projected cones would lift to interior overlap
+for all sufficiently large multiples. On each projected cone the other
+coefficients are linear in the transverse vector $y$ and nonnegative.
+Hence membership in the original cone requires just $Z_i\ge T_i(y)$
+for a homogeneous linear threshold there. At a fixed transverse direction
+write $x_i$ for the corresponding exit on the sphere, i.e.
+$x_i/\sqrt{n-x_i^2}=T_i(y/|y|)$. Thus conditionally on the cone and the
+transverse direction $Z_i$ has density $f$ above $x_i$, normalized by
+$q(x_i)$, and
+\[
+ A_i=Z_i-x_i\sqrt{(n-Z_i^2)/(n-x_i^2)}.
+\]
+In particular the conditional means are $H(x_i),L(x_i)$. Integrating
+out $Z_i$ cancels $q(x_i)$ in $1+e(x_i)$, and summing over projected
+cones counts each site once. Therefore $\mathbb E\operatorname{av}_i e(x_i)=\delta$.
+
+Set $m_{\mathcal C}=\mathbb E_{\mathcal C} X$,
+$H_i=P_i\cdot m_{\mathcal C}$ and $L_i=\mathbb E_{\mathcal C} A_i$.
+Then $H_i L_i\le1/\alpha$. Indeed, multiplying $X$ by an independent
+$\chi_n/\sqrt n$ gives the Gaussian cone law. In that law the density
+at zero of the nonnegative coefficient $A_i$ equals the conditional
+mean of $Z_i$: at fixed transverse vector both unnormalized expressions
+are $\varphi(T_i(y))$. Its survival is log concave and starts at one,
+so lies below the exponential with that initial hazard. The product
+of the two Gaussian means is thus at most 1. Rescale using
+$\mathbb E\chi_n\ge\sqrt{n-1}$, which follows from
+$\mathbb E\chi_n\,\mathbb E\chi_{n-1}=n-1$ and Jensen.
+
+Define
+\begin{align*}
+ D_{\mathcal C}&=|m_{\mathcal C}-H_0z|^2+H_0^2(n/K-|z|^2),\qquad
+ D'=C\mathbb E D_{\mathcal C}/n,\\
+ Z_{\mathcal C}&=\mathbb E_{\mathcal C}\operatorname{av}_i b(x_i),\quad
+ \mu=\mathbb E Z_{\mathcal C},\quad
+ \beta=(2-1/(\alpha_0 H_b))^{-1}.
+\end{align*}
+Then
+\begin{equation}\label{sig:budget}
+ 0\le\mu/\beta+D'\le\delta.
+\end{equation}
+Indeed $H_iL_i/(H_0L_0)\le1/(\alpha_0H_b)=2-1/\beta$.
+If $H_i\le H_0$, convexity and decrease of $L$ give $L_i\ge L_0$.
+Otherwise the product $(H_i-H_0)(L_i-L_0)$ is positive only when both
+means exceed their reference values, in which case
+$H_i-H_0\le(1-1/\beta)H_0$ and $L_i-L_0$ is at most the expected
+$L$-tangent remainder by the negative slope. Thus
+$C(H_i-H_0)(L_i-L_0)\le(1-1/\beta)\mathbb E_{\mathcal C} b(x_i)$.
+Subtract this cross term from the expected loss and average. Using
+$\sum H_i L_i=|m_{\mathcal C}|^2$ and $\sum L_i=m_{\mathcal C}\cdot z$
+gives exactly $\delta-D'$ on the left of the resulting lower bound.
+
+For the contradiction assume $\delta\le\delta_0$ and put
+$\mu_0=\beta\delta_0$. Both $\mu_0,\delta_0$ are below $.0015$ in A,
+$.002$ in B. By \eqref{sig:eb} and Cauchy,
+$e_0=\mathbb E\operatorname{av}_i |e(x_i)|$ satisfies
+$e_0^2\le2\mu(1+(\delta+e_0)/2)$. The expected fraction of the active
+rays missed by $Z_i\ge t$ equals $\mathbb E\operatorname{av}_i(-e(x_i))_+$
+by nesting on each fiber, hence is $(e_0-\delta)/2\le m_0-\delta/2$ with
+\begin{equation}\label{sig:miss}
+ m_0=\begin{cases}
+ .72\sqrt{\mu_0}&\text{in A},\\
+ (\mu_0+\sqrt{\mu_0^2+8\mu_0(1+\delta_0/2)})/4&\text{in B}.
+ \end{cases}
+\end{equation}
+This follows by substitution in A and the quadratic formula in B.
+
+\subsection{A signed test on two spheres}
+
+For all sites together put
+\[
+ M(X)=\sum_{P_i\cdot X\ge t}P_iP_i^T,\qquad
+ \mathcal F=\frac1n\mathbb E\operatorname{tr}(d\mathrm{Id}-M(X))_+.
+\]
+The positive part acts on eigenvalues. We will prove
+\begin{equation}\label{sig:fl}
+ \mathcal F/d\ge B_f(1+\delta)-P_f\delta.
+\end{equation}
+Only the sign $\delta\ge0$ and the list of sites are needed here.
+The frame parameters $b,P_0,a_0$ (unrelated to the loss $b(x)$) are
+selected by the last band start not exceeding the box start $k$:
+{\small
+\[
+\setlength{\arraycolsep}{3pt}\begin{array}{c|rrr|rr@{\qquad}c|rrr}
+ \mathrm A&b&P_0&a_0&i\text{ range}&10^7 B_f&\mathrm B&b&P_0&a_0\\ \hline
+ 6 &2.50&.43&.170&70\text{--}140&645251&7 &2.55&.46&.178\\
+ 8 &2.45&.43&.170&34\text{--}92 &606596&9 &2.42&.45&.180\\
+ 15&2.35&.43&.170&15\text{--}41 &584550&13&2.33&.45&.184\\
+ 30&2.26&.43&.185&8\text{--}18  &579259&20&2.22&.45&.187\\
+ 50&2.20&.44&.185&0\text{--}10  &567322&32&2.18&.45&.190
+\end{array}
+\]
+}
+
+\paragraph{The pair bound.}
+For unit directional coordinates $A,B'$ of a uniform vector on the
+radius-$\sqrt n$ sphere in $p$ dimensions choose $b_0$ with
+$\Pr(|A|\ge b_0)=P_0$ and let $\sigma(A)=\mathbf1_{|A|\ge b_0}-P_0$.
+For $u'>0$ we have
+\begin{align*}
+ \mathbb E\sigma(A)\mathbf1_{B'\ge u'}&\ge-D_p u' f_p(u'),
+ &D_p&=b_0 f_{p-1}(b_0)/(p-3),\\
+ \mathbb E\sigma(A)\mathbf1_{A\ge u'}&=C_p(u'),
+ &C_p(u')&=\min\{(1-P_0)q_p(u'),P_0(1/2-q_p(u'))\}.
+\end{align*}
+For the first, symmetry replaces the indicator by half its two-sided
+version. Conditional on the radius in a plane containing the two
+directions, the angle modulo $\pi$ is uniform. Each event is a centered
+interval on this circle, possibly empty. Their intersection is smallest
+for perpendicular directions: then either the intervals or their
+complements are disjoint. In that case, with $v=1-y^2/n$, write
+\[
+ R(y)=\mathbb E[\sigma(A)\mid B'=y]=1-P_0-2\int_0^{b_0/\sqrt v} f_{p-1},
+ \qquad S(y)=(y f_p(y))'/f_p(y).
+\]
+Here $S=1-(p-3)y^2/(n-y^2)$ decreases on the positive half, and
+$R'/S'=b_0\sqrt v f_{p-1}(b_0/\sqrt v)/(p-3)\le D_p$.
+So $R-D_pS$ increases and has zero integral against $f_p$ on that
+half; its upper tail integral is nonnegative. Integrating $Sf_p$ gives
+the claim, and the diagonal follows by nesting. For $j=p,p-1$,
+\[
+ \sup_{y>0} y f_j(y)\le\sqrt{n/(j-3)}/\sqrt{2\pi\mathrm e}\le D_b,
+ \qquad D_b=.244\ \text{in A},\quad .246\ \text{in B},
+\]
+since $f_j(0)/\varphi(0)=\mathbb E\chi_{j-1}/\sqrt n\le1$ and
+$\log(1-z)\le-z$. Thus $D_p\le D_b/(n-4)$.
+
+\paragraph{Conditioning and clipping.}
+Take $Y$ uniform unit, $V$ conditionally uniform of length $\sqrt n$
+in $Y^\perp$, and set $B_2=b^2$, $h=\sqrt{t^2+B_2 c}$,
+$\lambda'=t/h$, $\eta=b\sqrt c/h$. Then
+$X=\lambda'\sqrt n Y+\eta V$ is uniform. In this construction write
+\[
+ \begin{gathered}
+ x_i=\sqrt n P_i\cdot Y,\quad l_i=\sqrt{1-x_i^2/n},\quad
+ a_i=(P_i-x_iY/\sqrt n)/l_i,\\
+ w_i=l_i^2/d,\quad B_i=a_i\cdot V,\quad u_i=\frac{t-\lambda'x_i}{\eta l_i}.
+ \end{gathered}
+\]
+Poles are null. The two frames at $\sqrt nY$ and $X$, divided by $d$
+and compressed to $Y^\perp$, are
+$N_Y=\sum_{x_i\ge t}w_i a_i a_i^T$ and
+$A_Y=\sum_{B_i\ge u_i}w_i a_i a_i^T$. Let $J=\{i:t\le x_i<h\}$.
+Project by $\Pi$ off the span of $a_i$ for $x_i\ge h$, precisely
+$u_i\le0$. On its range let $T$ act on an eigenvalue $z$ of
+$\Pi N_Y\Pi$ by $\max(1,z)^{-1/2}$, and put $T=0$ on the complement.
+Then $0\le T\le\mathrm{Id}$ and $TN_Y T\le\mathrm{Id}$. Writing
+$v_i=|Ta_i|^2$ gives the exact clipping cost
+\[
+ L_Y=\sum_J w_i(1-v_i)=\sum_J w_i-\operatorname{rank}\Pi+
+ \operatorname{tr}(\mathrm{Id}_\Pi-\Pi N_Y\Pi|_\Pi)_+.
+\]
+The last trace is bounded by the uncompressed deficit by the variational
+formula $\operatorname{tr}D_+=\max_{0\le P\le\mathrm{Id}}\operatorname{tr}(PD)$.
+Use $\operatorname{rank}\Pi\ge p-\#\{x_i\ge h\}$, charging just one for
+each deleted site.
+
+More precisely, condition on $x_i\ge t$ and put $R=(x_i^2-t^2)/c$.
+The survival is at most $e^{-\lambda_b y}$ at $y\ge0$, where
+$\lambda_b=(1-3\rho)/2$, since its density is proportional to
+$(1-y/n)^{(n-3)/2}/\sqrt{t^2+cy}$ on $(0,n)$, a decreasing tilt of
+this exponential. Integration of $[x(1-x^2/n)f(x)]'=(1-x^2)f(x)$ gives
+$\mathbb E[x_i^2\mid x_i\ge t]=1+t c r_t$. Hence
+\[
+ \mathbb E R=1-\alpha t^2/c+t r_t\ge1+\alpha t^2/[c(\kappa-1)],
+ \qquad \theta-\mathbb E R\le3/n.
+\]
+For the latter use $t^2/[c(\kappa-1)]=1-\theta/n-\theta/(\kappa-1)$
+and $\theta\le2(\kappa-1)/(\kappa+1)$. Take $\theta_b=5/6$ in A,
+$1$ in B by \eqref{sig:v0} and \eqref{sig:shape}. On $J$,
+$w_i-1=(c/d)(\theta-R)/n$. Adding back the deleted tail costs at most
+$\mathbb E[(R-\theta)\mathbf1_{R\ge B_2}]\le(B_2-\theta_b+1/\lambda_b)e_b$
+where $e_b=e^{-\lambda_b B_2}$. Consequently
+\begin{equation}\label{sig:clip}
+ \frac{\mathbb E L_Y}n\le\frac{\mathcal F}d+\delta+\frac{1+\delta}n L_c,
+ \quad L_c=1+(1+2\rho)[3\rho+(B_2-\theta_b+1/\lambda_b)e_b].
+\end{equation}
+
+Pair $A_Y-\mathrm{Id}$ with
+$S_Y=\sum_J w_i\sigma(B_i)T a_i a_i^TT$, centered given $Y$ and
+between $-P_0\mathrm{Id}$ and $(1-P_0)\mathrm{Id}$. The resulting
+$\mathbb E\operatorname{tr}((A_Y-\mathrm{Id})S_Y)/n$ lies between
+\begin{align*}
+ &\frac1n\mathbb E\sum_J w_i^2 C_p(u_i)v_i^2
+    -\frac{D_p}n\mathbb E\sum_{u_i>0}w_i u_i f_p(u_i),\\
+ &\frac{\mathcal F}d+(1-P_0)(\mathbb E\operatorname{tr} A_Y/n-p/n).
+\end{align*}
+For the first bound expand the pairing: the coefficients involve squares
+$(a_j^TTa_i)^2$; the nonpositive thresholds vanish, the diagonal uses
+$a_i^TTa_i\ge v_i$, and $\sum_J w_i(a_j^TTa_i)^2\le1$ for each $j$.
+The second uses the two spectral bounds on $S_Y$ separately on the
+positive and negative parts, then compression.
+
+\paragraph{Signed intensities.}
+Given $Z=P_i\cdot X$, the reverse law is
+$x_i=\lambda' Z+\eta\sqrt{1-Z^2/n}\,W$ with $W$ of density $f_p$, by
+rotation invariance. Thus $\mathbb E W^2=n/p$ and the same tail second
+moment as above gives
+\begin{align*}
+ \mathbb E\operatorname{tr}A_Y/n-p/n
+ &=\alpha\delta+\frac{1+\delta}{nd}
+   [K-1-(1-\eta^2/\alpha)t c r_t],\\
+ \frac1n\mathbb E\sum_i w_i u_i f_p(u_i)
+ &=\frac{(1+\delta)r_t t\eta^2}{d}
+  [1-(\lambda')^2 t^2/n+(2(\lambda')^2-\eta^2)c/p].
+\end{align*}
+Indeed the conditional density of $Z$ at $t$ given $x_i$ is
+$f_p(u_i)/(\eta l_i)$; multiply it by $(t-\lambda'x_i)(1-x_i^2/n)/d$
+and reverse conditioning, using the vanishing odd moments of $W$.
+Deleting $u_i\le0$ from this signed sum costs at most
+$D_b(1+\delta)(c/d)e_b$ after division by $n$, by the tail estimate.
+
+For each cell $[L,R]$ of $\ell$ put $H_f=1/(1+B_2L)$. In A let $k_f$
+be the frame band start and $W_f=1-2\rho-2/(k_f+1)$, in B put
+$W_f=(k-1)/(k+1)$. Both bound $t^2/[c(\kappa-1)]$ from below by
+\eqref{sig:shape}, and this ratio is at most one. In A take
+$[L,R]=[i,i+1]/500$ with the inclusive indices in the frame table;
+these cover by $\kappa-1=n(K-1)/(n-K)$ and the two ratio bounds.
+In B use mesh 1500 on
+\begin{equation}\label{sig:ell}
+ \left[(1-u/N)\frac{u-1+v_0}{(u-1)^2},\quad
+       (1-k/399)\frac{k+1}{(k-1)^2}\right]
+\end{equation}
+by \eqref{sig:shape}. Define
+\begin{align*}
+ T_f&=(1+2\rho)[2+B_2 H_f-(H_f-\rho)W_f],\\
+ C_f&=\frac{D_b(1+2\rho)}{1-4\rho}
+ \left[B_2 H_f\left(1+\frac{L}{1-3\rho}\right)
+ (1+B_2\rho+2/p_0)+D_b e_b\right].
+\end{align*}
+The trace excess is at most $\delta+(1+\delta)T_f/n$, and the pair
+error at most $(1+\delta)C_f/n$. In fact $\eta^2<\alpha$ here and
+$K-1=\alpha(t^2+\theta c)$. By \eqref{sig:haz} the first square bracket
+above divided by $c$ is at most
+$2+B_2(\lambda')^2-((\lambda')^2-1/n)W_f$; replace $(\lambda')^2$ by
+$H_f$ since $B_2>W_f$. For the second use its bracket at most
+$c(1+B_2/n+2/p)$ and the decrease of
+$(1+n\ell/(n-3))/(1+B_2\ell)$.
+
+\paragraph{A positive diagonal after clipping.}
+With $z=(x_i^2-t^2)/(B_2 c)$ on $J$, write $f_z=1-B_2 z/n$. Then
+\[
+ w_i=(c/d)f_z,\qquad u_i=U(\ell,z)/\sqrt{f_z},\qquad
+ U(\ell,z)=\frac{b(1-z)}{\sqrt{1+B_2\ell}+\sqrt{1+B_2\ell z}}.
+\]
+Here $0\le u_i\le b/2$ since $(1-z)^2\le f_z$. The expected counting
+density in $z$ divided by $n(1+\delta)$ is
+$(B_2/2)(c r_t/t) f_z^{(n-3)/2}/\sqrt{1+B_2\ell z}$ by change of
+variables. We need both sides of a density comparison. Use constants
+\[
+\begin{array}{c|rrrrrr}
+ &N_b&u_b&d_1&d_2&d_3&H_d\\ \hline
+ \mathrm A&400&1.25&1.51&.247&1.008&2048\\
+ \mathrm B&200&1.275&1.52&.245&1.02&1280
+\end{array}
+\]
+For $0\le y\le u_b$,
+\[
+ q_p(y)\ge Q(y),\qquad
+ 1/2-q_p(y)\ge(1-d_1/N_b)(1/2-Q(y)).
+\]
+In fact $f_p(0)/\varphi(0)$ is between $\sqrt{1-3/n}$ and
+$\sqrt{1-2/n}\le1-1/n$ by the chi bounds. The log ratio increases by
+at most $(2y^2-d_2y^4)/n$ using $\log(1-v)\le-v-v^2/2$. Its exponential
+factor is at most $1+d_3(2y^2-d_2y^4)/n$ since
+$\exp(2u_b^2/N_b)<d_3$. The polynomial is increasing here, so its
+average against the decreasing $\varphi$ on $[0,y]$ is at most its
+uniform average. Now $d_3(2u_b^2/3-d_2u_b^4/5)<1$ and
+$\sqrt{1-3/N_b}\ge1-d_1/N_b$, proving both comparisons.
+
+Write $L_a(y)=\min_{0\le v\le1}\{yv^2+a(1-v)\}$, equal to $y$ through
+$a/2$, then $a-a^2/(4y)$. The diagonal plus $a_0 L_Y$ before averaging
+is at least $\sum_J w_i L_{a_0}(w_i C_p(u_i))$. Put
+\[
+ (R_f,h_f)=\begin{cases}
+ (1,\alpha_0(1+W_f L))&\mathrm A,\\
+ (1+(k-1)v_0/[399(k-1+v_0)],\alpha_0^2 u/(u-1))&\mathrm B.
+ \end{cases}
+\]
+Then $c/d\ge R_f$ by \eqref{sig:shape} and $c r_t/t\ge h_f$ by
+\eqref{sig:haz}, since $\kappa/(\kappa-1)=\alpha K/(K-1)$.
+By increase, concavity and $L_{a_0}(0)=0$,
+$w_i L_{a_0}(w_i C)\ge R_f f_z^2 L_{a_0}(C)$ for $C\ge0$. In particular
+the combined density power is $f_z^{(n+1)/2}$, bounded below by
+\[
+ E_b(B_2z),\qquad E_b(y)=e^{-y/2}
+ \left[1-\frac1{N_b}\left(\frac y2+
+ \frac{(1+1/N_b)y^2}{4(1-y/N_b)}\right)\right]>0
+ \quad(0\le y\le B_2),
+\]
+by the lower log bound. For $z=j/H_d$, $z'=(j+1)/H_d$,
+$j=0,\ldots,H_d-1$, take
+\begin{align*}
+ C_j&=\min\left\{(1-P_0)Q\left(\frac{U(L,z)}{\sqrt{1-B_2 z'/N_b}}\right),
+ P_0(1-d_1/N_b)(1/2-Q(U(R,z')))\right\},\\
+ J_f&=R_f h_f\frac{B_2}{2H_d}\sum_j
+ \frac{E_b(B_2z')L_{a_0}(C_j)}{\sqrt{1+B_2 R z'}}.
+\end{align*}
+This is a lower sum by monotonicity of $U$ in both arguments. The
+normal comparisons apply at the true $u_i$ before rounding its bounds,
+so an upper enclosure beyond $u_b$ does not matter.
+Together with \eqref{sig:clip} the two pairing bounds now give
+\eqref{sig:fl} with
+\begin{equation}\label{sig:frame}
+ B_f=\min_{[L,R]}\frac{J_f-\rho((1-P_0)T_f+C_f+a_0 L_c)}{1+a_0},
+ \qquad P_f=\frac{1-P_0+a_0}{1+a_0}.
+\end{equation}
+In A use the rounded-down $B_f$ in the table and weaken $P_f$ to $.65$.
+
+\subsection{Signed trace and the common direction}
+
+Return to the active cone. Let $P_1=\mathrm{Id}-\mathbf1\mathbf1^T/n$,
+$L=P_1(G-d\mathrm{Id})P_1/d$, and put
+\[
+ t_{\mathcal C}=\operatorname{tr}|L|/n,\quad T=\mathbb E t_{\mathcal C},\qquad
+ x_{\mathcal C}=-\operatorname{tr} L/n=(|B\mathbf1|^2-nK)/(n^2d),\quad
+ x=\mathbb E x_{\mathcal C}.
+\]
+Let $Q_z$ project off the supporting normal $z$. Then
+$x_{\mathcal C}=(|z|^{-2}-K/n+|Q_z B\mathbf1/n|^2)/d\ge0$.
+The first numerator term is at most $K D_{\mathcal C}/(n H_0^2)$ since
+$|z|^{-2}\le1$. Since $|Q_z P_i|\le\sqrt d$ and
+$|Q_z m_{\mathcal C}|\le\sqrt{D_{\mathcal C}}$,
+\[
+ |Q_z B\mathbf1/n|\le\sqrt{D_{\mathcal C}}/(n L_0)+
+ \sqrt d\operatorname{av}_i |L_i/L_0-1|.
+\]
+Set $A_*=C H_0 L_0=tH_0/(c\theta)$. Use $A=t_0^2/2$, $H_l=.852$ in A
+and $A=k/2$, $H_l=H_b$ in B. Then $A_*\ge A$, $H_0 L_0\ge H_l$.
+Indeed $d A_*\ge(1-2/n)t^2/2$ and \eqref{sig:shape} together with
+$H_0\ge t\alpha K/(K-1)$ gives $d A_*\ge\alpha K/V_*\ge\alpha K/2$;
+here $d\le\alpha$.
+
+At an exit $y<t$, $0\le L(y)/L_0-1\le(b(y)+\sqrt{2b(y)})/A_*$ by
+\eqref{sig:eb} and monotonicity. Above $t$, put $v=1-L(y)/L_0\in[0,1]$.
+Then $e(y)\ge A_*v$ by $b\ge0$, so $A_*^2 v^2/(1+A_*v)\le2b(y)$.
+Since $\sum L_i=m_{\mathcal C}\cdot z\le n/\sqrt K$, we obtain
+\begin{align*}
+ \operatorname{av}_i |L_i/L_0-1|
+ &\le\min\{1+1/\sqrt{H_l},a_1\sqrt{Z_{\mathcal C}}+Z_{\mathcal C}/A\}
+ \le c_1\sqrt{Z_{\mathcal C}},\\
+ a_1&=\sqrt{2(1+A)}/A,\qquad
+ c_1=(a_1+\sqrt{a_1^2+4(1+1/\sqrt{H_l})/A})/2,
+\end{align*}
+by intersecting the two bounds after division by $\sqrt{Z_{\mathcal C}}$.
+Minkowski therefore gives
+\[
+ x\le\frac{D'}{d A_*}+
+ \left[\sqrt{\frac{KD'}{nd A_*}}+c_1\sqrt\mu\right]^2
+ \le\frac{D'}{(1-2\rho)A}+
+ \left[\sqrt{\frac{kD'}{A(N-2)}}+c_1\sqrt\mu\right]^2.
+\]
+In A use $K/t^2\le k/t_0^2$ by the root bound, in B use
+$d A_*\ge\alpha K/2$. In particular $x\le x_0$ where
+\begin{equation}\label{sig:x}
+ \frac{x_0}{\delta_0}=\begin{cases}
+ \displaystyle\frac1{(1-2\rho)A}+
+ \left(\sqrt{\frac{k}{A(N-2)}}+c_1\sqrt\beta\right)^2&\mathrm A,\\[6pt]
+ \displaystyle\max\left\{\frac1{(1-2\rho)A}+\frac{21k}{A(N-2)},
+ 1.05 c_1^2\beta\right\}&\mathrm B.
+ \end{cases}
+\end{equation}
+The second line uses $(u'+v')^2\le21(u')^2+1.05(v')^2$ and the joint
+budget \eqref{sig:budget}.
+
+We claim the complementary frame bound
+\begin{equation}\label{sig:fu}
+ \mathcal F/d\le m_0-\delta/2+T/2+(1/2+1/(k-1))x_0.
+\end{equation}
+In the splitting along $\mathbf1/\sqrt n$, write the blocks of $G$ as
+$(g,u'^T;u',H)$. Then $g=K+nd x_{\mathcal C}$ and
+$g-u'^T H^{-1}u'=n/|z|^2\ge K>d$. Completing a square in $G-d\mathrm{Id}$
+and dropping a positive rank-one matrix gives
+\[
+ \operatorname{tr}(\mathrm{Id}-G/d)_+\le\operatorname{tr}(\mathrm{Id}-C')_+,
+ \qquad C'=H/d-vv^T>0,\quad v=u'/\sqrt{d(g-d)}.
+\]
+If $J$ projects onto the eigenvalues of $C'$ below one, the increase
+from $\operatorname{tr}(\mathrm{Id}-H/d)_+$ is at most
+\[
+ v^TJv\le v^T(C')^{-1}v=\frac{g-n/|z|^2}{n/|z|^2-d}
+ \le\frac{nd x_{\mathcal C}}{K-d},
+\]
+by rank-one inversion. The compressed deficit is
+$n(t_{\mathcal C}+x_{\mathcal C})/2$. The active basis frame has the
+spectrum of $G$. Each missing active site costs at most one in the
+trace after division by $d$ by rank-one interlacing of nonnegative
+frames, and additions cannot increase the deficit. Average and use
+\eqref{sig:miss} to conclude \eqref{sig:fu}.
+
+\subsection{Centering the loss on the active rows}
+
+Write $\gamma=(u+1-2u\rho)/(u-1)$ for a finite box endpoint, $1$ on
+the infinite box, so $\gamma\le(\kappa+1)/(\kappa-1)$. Use $\nu$ in
+the A table, and in B use
+\[
+ \nu=\max\{1.16\gamma,\ 1+1/(.795t_0)-1/t_0^2+\rho+\sqrt u\,\rho/.795\}.
+\]
+Define $\phi(y)=y^2/(2+\nu|y|)$. At exit $x=x_i$ use
+$s_x=t(x-t)/c$, $Y_i=(t/c)(Z_i-d A_i-t)$. First,
+\begin{equation}\label{sig:positive}
+ b(x)\ge\alpha^2\gamma\phi(s_x)\qquad(x\ge0).
+\end{equation}
+For $x\ge t$ this follows from the proof of \eqref{sig:eb} retaining
+$2/\theta\ge\gamma$. For $0\le x<t$ take $u'=-s_x$,
+$l=(c/t)f(x)/q(x)$. The tilted mean at zero is
+$\sqrt{2n/\pi}/\mathbb E\chi_{n+1}\ge.795$ by Jensen. Convexity of
+$1/H^+$ and $H\ge H^+$ on positive tails give
+$t/H(x)\le1+(1-x/t)(t/.795-1)$. Consequently
+\[
+ \alpha/l=\frac{t}{H(x)}\left[1+(1+x/t)u'/n\right]\le1+D_1 u',
+ \qquad D_1=\frac1{.795t}-\frac1{t^2}+\frac1n+\frac{t}{.795 n},
+\]
+using $x/H(x)\le1$. With the derivative $D$ of the tangent loss above,
+$\partial_{u'} b=l(-D(x)-b)$ and $-D(x)\ge\alpha\gamma u'$.
+For $1+D_1\le\nu\le2$ one has
+$\phi(u')+(1+D_1u')\phi'(u')\le u'$: clearing denominators requires
+$3\nu\ge2+4D_1$, $\nu\ge1+D_1$. Thus $\alpha^2\gamma\phi(u')$ is a
+subsolution with the same initial zero, proving \eqref{sig:positive}
+by an integrating factor. In B the bound on $D_1$ uses decrease of the
+first two terms for $t\ge t_0>1.88$ and $t\le\sqrt u$. In A check
+$1+D_1$ with $n=N$ at $t_0$ and $\sqrt u$ (use $\sqrt N$ on the last
+box). These endpoints suffice because the derivative is negative at
+$1.88$ and its derivative changes from negative to positive just once.
+Above $\sqrt N$ use $D_1\le2\sqrt\rho/.795+\rho$.
+
+\paragraph{Coupling at the reference exit.}
+For $x\ge0$ put $U=(Z_i^2-x^2)/(1-x^2/n)$. Its conditional density on
+$(0,n)$ is proportional to
+\[
+ (1-U/n)^{(n-3)/2}/\sqrt{x^2+(1-x^2/n)U}.
+\]
+Write $\mathbb E_x$ for this law. At fixed $U$,
+$Z_i-d A_i=a\sqrt{x^2+(1-x^2/n)U}+d x\sqrt{1-U/n}$ has derivative
+between 0 and 1 in $x$. Denote $nY_i$ at $x=t$ by $R(U)$. Rationalizing
+the differences gives
+\begin{align*}
+ R(U)&=jU(\theta-D_2 U), &D_2&=(1-\theta/n)(cj+(1-c)v)v,\\
+ j&=1/(1+\sqrt{1+\ell U}), &v&=1/(1+\sqrt{1-U/n}).
+\end{align*}
+Center by the \emph{same} $h_*/n$ on every row, where
+$h_*=\mathbb E_t R=(nt/c)((1-1/\kappa)H_0-t)\ge0$.
+Since $D_2\ge(1-2/n)j/2$, the positive part is bounded by
+$\theta^2/[4(1-2/n)/2]$, hence by $h_b=2.02$ in A, $2.03$ in B.
+
+We give the scalar moment estimates uniformly in the conditioning $x$:
+\begin{equation}\label{sig:center}
+ \mathrm A:\quad \mathbb E_x R^2\le4.8,\quad \mathbb E_x R\ge-.41;
+ \qquad \mathrm B:\quad \mathbb E_x(R-1)^2\le1.95.
+\end{equation}
+The density of $U$ is a decreasing tilt of an exponential of rate
+$\lambda_b'=.496$ in A and $.492$ in B. In A, $D_2\ge.497j$ and
+$D_2\le v^2\le.265$ for $U\le n/10$. Thus for $b'=\theta/.265$ the
+negative part is bounded there by $.265 U(U-b')_+/2$ and everywhere
+by $U^2/2$. Integrate the increasing majorants under the exponential,
+adding the entire integral of $U^4/4$ above 40, which is below $.002$.
+For $l=\lambda_b'$ the mean negative part and total second moment are
+therefore bounded respectively by
+\begin{align*}
+ &(.265/2)e^{-lb'}(2/l^2+b'/l)+.002,\\
+ &(\theta^2/(4\cdot.497))^2+
+ (.265^2/4)e^{-lb'}(24/l^4+12b'/l^3+2(b')^2/l^2)+.002.
+\end{align*}
+The expressions are convex in $\theta$ by their positive-part integrals;
+substitution at $.83,2$ gives the stated bounds.
+
+In B it suffices by layer cake of the decreasing tilt to bound every
+prefix average against the exponential. Extend the squared loss by
+zero beyond $n$. For fixed $\ell,c,n$ it is convex in $\theta$, so use
+the two endpoints $1.45(k'-1)/(k'-1+1.45)$ and $2$ in each auxiliary
+band $[k',u']$ with consecutive endpoints
+$7,10,15,20,30,40,60,80,100,120$. Use \eqref{sig:ell} with $k',u'$,
+$N=200$, $v_0=1.45$, obtaining $[L,R']$. On each $[x',z']=[i,i+1]/40$,
+$0\le i<1600$, take
+\begin{align*}
+ j_0&=(1+\sqrt{1+R'z'})^{-1},\quad j_1=(1+\sqrt{1+Lx'})^{-1},\quad
+ v_1=(1+\sqrt{1-z'/200})^{-1},\\
+ d_0&=.99j_0/2,\qquad d_1=((1-u'/200)j_1+(u'/200)v_1)v_1.
+\end{align*}
+Indeed $j\in[j_0,j_1]$, $D_2\in[d_0,d_1]$ by $1-c=t^2/n\le u'/200$.
+Let $a_i$ be the larger endpoint square of
+$[j_0 x',j_1 z'][\theta-d_1 z',\theta-d_0 x']-1$ using interval
+multiplication. For $q'=e^{-.492/40}$ the checks are
+\[
+ (1-q')\sum_{i=0}^{m-1}a_i(q')^i <1.95(1-(q')^m),\qquad 1\le m\le1600.
+\]
+A step function's prefix averages lie between the adjacent endpoint
+averages (use the first value at zero). At $m=1600$ add to the left
+$e^{-40l}\sum_{i=0}^4(4!/(4-i)!)40^{4-i}/l^i$, $l=.492$, integrating
+$U^4$ over the remaining tail since $|R-1|\le U^2$ there. The least
+terminal slack after this addition is above $.05286$.
+
+\paragraph{Both signs of the exit.}
+Put $\varepsilon=(R-h_*)/n$. For $x>0$ the normalized density relative
+to the one at $t$ lies between $\min(x/t,t/x)$ and $\max(x/t,t/x)$:
+the unnormalized ratio varies monotonically from $t/x$ to 1.
+Consequently for $x\ge a't$, $a'=.4$ in A or $1/3$ in B,
+\[
+ |\mathbb E_x R-h_*|\le \sqrt{V_b}\,|x-t|/(a't),\qquad
+ V_b=4.8\ \text{or}\ 1.95,
+\]
+using \eqref{sig:center} at $t$ and subtracting 1 in B. Below $a't$,
+use $2.02+.41$ in A, $2\sqrt{1.95}$ in B. This gives
+$|\mathbb E_x\varepsilon|\le d_b |s_x|/(nt^2)$ with $d_b=5.5,4.2$.
+Also $\mathbb E_t(R-h_*)^2\le V_b$ and $\mathbb E_x(R-h_*)^2\le4V_b$
+by Minkowski. In the window $.9t\le x\le1.1t$ in A or
+$.85t\le x\le t/.85$ in B use the normalized ratio instead to get
+$\mathbb E_x(R-h_*)^2\le b_b$, $b_b=5.6,2.3$ respectively. Outside the
+window $|s_x|\ge a'' t^2$, $a''=.1,.15$, so in all cases
+\[
+ \mathbb E_x\varepsilon^2\le b_b/n^2+c_b\phi(s_x)/(nt^2),
+ \qquad c_b=5,2\quad\text{in A,B respectively}.
+\]
+Indeed $c_b N(a'')^2 t_0^2/(2+2a''t_0^2)>4V_b-b_b$, using
+$t_0>1.88$ in A, $t_0^2>4.49$ in B.
+
+By the fixed-$U$ derivative bound, $Y_i-h_*/n$ lies between
+$\varepsilon$ and $s_x+\varepsilon$. Both endpoint losses are at most
+$\phi(s_x)+\phi'(s_x)\varepsilon+\varepsilon^2$: use $0\le\phi''\le1$,
+so the first two terms sum to at least $-\varepsilon^2/2$, and
+$\phi(\varepsilon)\le\varepsilon^2/2$. Apply convexity, the preceding
+estimates, $|s_x\phi'(s_x)|\le2\phi(s_x)$ and \eqref{sig:positive}.
+
+For $x<0$, $Z_i-d A_i\le a\sqrt n\le t$, since
+$t(\sqrt n-t)=ct\sqrt n/(1+t/\sqrt n)\ge2c\ge na-t^2$. Thus $Y_i\le0$.
+Let $l'=\nu/\gamma$, $m'(K)=(.5-\rho)K+.5$. We have
+$0\le H(x)\le L(x)$, $L(x)\ge L(0)\ge.795$ by the same chi mean formula,
+and $\theta\le(K-1)/m'(K)$. Hence
+\begin{multline*}
+ l'b(x)-\mathbb E_x|Y_i-h_*/n|\ge-l'-h_b\rho\\
+ {}+\frac tc\left[.795\min\left\{l'm'(K)\frac K{K-1}-1,\ l'm'(K)\right\}-\sqrt K\right].
+\end{multline*}
+Indeed the linear expression in $H,L$ inside the brackets before
+bounding is $(l'K/\theta-d)L+(1-l'/\theta)H-t$; take its minimum
+at $H=0$ or $H=L$. Each bracket increases in $K$: the derivative is at least
+$.795l'(.5-\rho-1/(k-1)^2)-1/(2\sqrt k)>0$. In each box check at $k$
+that both brackets exceed $(l'+h_b\rho)/t_0$. This proves
+$\mathbb E_x\phi(Y_i-h_*/n)\le b(x)/\gamma$ by $\phi(y)\le|y|/\nu$.
+Combining the signs gives the conditional estimate
+\begin{equation}\label{sig:Z}
+ \mathbb E_{\mathcal C}\operatorname{av}_i\phi(Y_i-h_*/n)\le Z(Z_{\mathcal C}),\quad
+ Z(z)=\frac{1+c'\rho/t_0^2}{\alpha_0^2\gamma}z+b_b\rho^2,
+ \qquad c'=16,11\quad\text{in A,B}.
+\end{equation}
+The centering costs only order $N^{-2}$ additively and cancels exactly
+in pair differences.
+
+\subsection{A diagonal Gaussian score}
+
+Fix the cone and use the Gaussian coefficients $A$ of density
+proportional to $e^{-A^TGA/2}$ on the positive orthant. In this
+paragraph expectations of $A$ are Gaussian. Set $m_i=\mathbb E A_i$,
+$R_i=A_i(GA)_i-1$. Integration by parts gives
+$\mathbb E R_i f=\mathbb E A_i\partial_i f$ for polynomials; the boundary
+term vanishes by the factor $A_i$ and Gaussian decay. In particular
+\begin{equation}\label{sig:score}
+ \mathbb E R_i A_j=m_i\mathbf1_{i=j},\qquad
+ \operatorname{Cov}(R_i/m_i,R_j/m_j)=\mathbf1_{i=j}/m_i^2+G_{ij}(1+C_{ij}),
+\end{equation}
+by taking $f=1,A_j,R_j$, where $C$ is the covariance of $(A_i/m_i)_i$.
+Its diagonal is at most one by log concavity of each nonnegative
+marginal. Thus the entrywise product $G\circ C$ is positive semidefinite
+by the Schur product theorem and has trace at most $n$.
+
+Put $z_i=\mathbb E_{\mathcal C} b(x_i)$ in spherical variables. For a
+fixed Gaussian transverse vector the conditional coefficient mean is
+the normal excess mean $l(T_i)$ above the threshold $T_i$. For $u'\ge0$,
+the excess has density proportional to $e^{-u'y-y^2/2}$ on $y>0$, so
+its second moment $1-u'l(u')$ by parts is at most $2l(u')^2$. Hence
+$l(u')\ge2/(u'+\sqrt{(u')^2+8})$ and $1/l(u')^2\le (u')^2+4$.
+For $u'<0$ use decrease of $l$ (derivative minus the variance). Jensen
+therefore bounds $m_i^{-2}$ by $4+\mathbb E(T_i)_+^2$. In spherical
+variables $(T_i)_+\le(x_i)_+$ on the cone by the exit formula, and the
+independent radial multiplier has second moment one. Using
+\eqref{sig:eb} for $\mathbb E_{\mathcal C}(s_{x_i})_+^2$ gives
+\begin{equation}\label{sig:mi}
+ \frac1{(tm_i)^2}\le1+\frac4{t_0^2}+
+ \frac{2\sqrt{2z_i/\alpha_0^2}}{t_0^2}+\frac{2z_i}{\alpha_0^2 t_0^4}.
+\end{equation}
+
+Take independent uniform $i,j$ including ties. Write $h=e_i-e_j$ for
+the difference of coordinate unit vectors, $J=\operatorname{sign}L$
+(zero on the kernel), $B_h=h^T|L|h$, and
+\[
+ W'=Y_i-Y_j=(t/c)h^T(G-d\mathrm{Id})A,\qquad
+ \xi=(c/d)\|h^TJ\operatorname{diag}(1/(tm_i))R\|_2,
+\]
+where the norm is conditional Gaussian $L^2$. For the spherical law at
+fixed cone and pair put $\sigma^2=\mathbb E_{\mathcal C}(W')^2$ and
+$\psi=\mathbb E_{\mathcal C}\phi(W')$. Gaussian rescaling preserves the
+second moment of this linear difference. Its Gaussian cross moment with
+the variable defining $\xi$ is $B_h$ by \eqref{sig:score}, since $J$
+kills constants. Thus $B_h\le\sigma\xi$. Also
+$0\le B_h\le6$ since $|L|\le L+2P_1$ and
+$|P_i-P_j|^2\le4d$ by the common supporting coordinate.
+We have $\mathbb E_{ij}hh^T=2P_1/n$, $\mathbb E_{ij} B_h=2t_{\mathcal C}$
+and $t_{\mathcal C}\le2$ since $L\ge-P_1$, $\operatorname{tr} L\le0$.
+
+With $s'=2z/\alpha_0^2$ put
+\[
+ M(z)=2(1+2\rho)^2(1+6/t_0^2+2\sqrt{s'}/t_0^2+s'/t_0^4).
+\]
+Taking traces in \eqref{sig:score} gives
+$\mathbb E_{ij}\xi^2\le M(Z_{\mathcal C})$: use $J^2\le P_1$,
+\eqref{sig:mi}, Jensen and $\operatorname{tr}G= n$, $\operatorname{tr}(G\circ C)\le n$.
+We also need a pointwise decomposition $\xi^2\le M_0+e_{ij}$,
+$e_{ij}\ge0$ with $\mathbb E e_{ij}\le E(T)$, now averaging cones too.
+In A take
+\[
+ M_0=M(0),\qquad E(T)=M(\mu_0)-M(0)+2(1+2\rho)^2/t_0^2.
+\]
+Indeed $|Jh|^2\le2$, and $h^TJGJh\le h^TGh\le4d$ since
+$JP_1 G P_1J=d(J^2+L)$. These handle the first two terms of
+\eqref{sig:mi} and $G$ in the baseline. For $e_{ij}$ take the remaining
+nonnegative diagonal bound and the $G\circ C$ contribution, whose mean
+is bounded as above using concavity of $M$.
+
+In B refine the latter contribution by
+$G\circ C\le d\mathrm{Id}+(G-d\mathrm{Id})_+\circ C$ in semidefinite
+order. The product on the right has trace at most
+$\operatorname{tr}(G-d\mathrm{Id})_+$. In the block splitting used in
+\eqref{sig:fu}, the scalar and transverse blocks of $G-d\mathrm{Id}$
+are $K-d+nd x_{\mathcal C}$ and $dL$. Its cross vector is
+$\sqrt n P_1 B^T Q_z(B\mathbf1/n)$, of norm at most $nd\sqrt{x_{\mathcal C}}$
+since $\|BP_1\|^2\le\operatorname{tr}(P_1 G P_1)\le nd$ and
+$|Q_z(B\mathbf1/n)|^2\le d x_{\mathcal C}$. The off-diagonal block
+matrix alone has positive trace equal to that norm. By subadditivity,
+\[
+ \operatorname{tr}(G-d\mathrm{Id})_+/n\le (K-1)/(n-1)+
+ d(x_{\mathcal C}+\sqrt{x_{\mathcal C}}+t_{\mathcal C}/2).
+\]
+Absorb $d\mathrm{Id}$ in the baseline and average the remaining product
+as before to obtain in B
+\begin{align*}
+ M_0&=M(0)+2(1+2\rho)^2/t_0^2,\\
+ E(T)&=M(\mu_0)-M(0)+\frac{2(1+2\rho)^2}{t_0^2}
+ \left(\frac{u-1}{N-1}+T/2+x_0+\sqrt{x_0}\right).
+\end{align*}
+
+\paragraph{Pair loss and third moment.}
+First $\mathbb E_{ij}\psi\le2Z(Z_{\mathcal C})$. Put
+$g(x)=x/(2+\nu|x|)$ and $a(x)=1+\nu|x|$. We have
+\[
+ \phi(x)+\phi(y)-\phi(x-y)\ge
+ 2g(x)g(y)\left(1+\frac{2}{a(x)+a(y)}\right).
+\]
+For opposite signs this is an identity. For like signs replace $y$ by
+$-y$ in the identity and use
+$\phi(x+y)+\phi(x-y)\le2\phi(\sqrt{x^2+y^2})\le2\phi(x)+2\phi(y)$,
+since $u\mapsto\phi(\sqrt u)$ is concave and vanishes at zero.
+The right side is a positive semidefinite kernel: write
+$1/(a+b)=\int_0^\infty e^{-at}e^{-bt}\,dt$.
+Sum over all ordered pairs of the centered rows and use \eqref{sig:Z}.
+
+Second, $\mathbb E_{\mathcal C}|W'|^3\le2.67\sigma^3$. Independent
+Gaussian rescaling can only increase the absolute third moment by
+Jensen, and the resulting linear variable is log concave by marginalization.
+The required comparison follows from Murawski's shifted-exponential
+theorem \cite[Theorem~1.3]{Murawski}. We give the direct argument used
+in the formal proof, which needs only the two moments in question.
+
+\begin{lemma}\label{sig:third}
+For a real log-concave random variable $X$,
+$\mathbb E|X|^3\le 2.67(\mathbb E X^2)^{3/2}$.
+\end{lemma}
+\begin{proof}
+First take $X=E-y$ with $E$ a unit exponential. Write $u=y-1$.
+Integration gives $\mathbb EX^2=1+u^2$ and
+\[
+ \mathbb E|X|^3=
+ \begin{cases}
+  6-6y+3y^2-y^3,&y\le0,\\
+  12e^{-y}+u^3+3u-2,&y\ge0.
+ \end{cases}
+\]
+Use $(1+u^2)^{3/2}\ge(3v(1+u^2)-v^3)/2$ for $v\ge0$.
+For $y\le0$ or $y\ge2$, take $v=|u|$, using $e^y\ge5$ in the latter
+case. On $[0,2]$ take $v=1.05$ and put
+\[
+ D=2.67(3v(1+u^2)-v^3)/2-u^3-3u+2,\qquad
+ T=\sum_{k=0}^5 y^k/k!.
+\]
+Then $DT\ge12$, which suffices since $T\le e^y$. Here is a rational
+check: divide $DT-12$ by $(y-2/3)^2$, with quotient $Q$ and remainder
+$L$. By expansion $Q-2-y^3(8-y^3)/120$ has nonnegative coefficients
+and $2(y-2/3)^2+L$ has negative discriminant.
+
+For the general case we may assume a positive continuous density $f$:
+add an independent Gaussian of variance tending to zero and pass to the
+limit in both moments. Normalize $\mathbb EX^2=1$. Choose $c\in(-1,1)$
+so that $\int_c^\infty(x^2-1)f(x)\,dx=0$; the integral changes sign
+between the endpoints. The other half has the same balance, so after
+reflection it suffices to work on $[c,\infty)$.
+
+For $a\in[\max(c,0),1)$ set $d=\max(c,-a)$ and
+\[
+ r_a(x)=|x|^3-2.67-\frac{2.67-a^3}{1-a^2}(x^2-1),\qquad
+ R_d=\frac{2}{\sqrt{2-d^2}-d}.
+\]
+The exponential $g(x)=A e^{-R_dx}\mathbf1_{x\ge d}$ has the same
+quadratic balance for every $A>0$, and $\int r_a g\le0$ by the first
+part. On $[0,\infty)$ the roots of $r_a$ are $a$ and $b=b(a)>1$.
+It is negative between them and positive outside. The second root
+is continuous and tends to infinity
+as $a\uparrow1$, by factoring out $x-a$.
+
+Write $q_d(x)=\log f(x)+R_dx$. If $q_d(a)=q_d(b)$, choose
+$\log A=q_d(b)$. Concavity gives $f\ge g$ on $[a,b]$ and $f\le g$
+on the rest of $[d,\infty)$. On $[c,d)$ we have $r_a\le0$. Thus
+$r_a f\le r_a g$ throughout the half-line. This also works at the
+initial $a=\max(c,0)$ if $q_d(a)\ge q_d(b)$, since then $d=a$.
+
+By continuity the only remaining case is $q_d(a)<q_d(b)$ for all $a$.
+As $a\uparrow1$ we have $d=c$ eventually. Concavity and $b\to\infty$
+give $q_c(x)\le q_c(1)$ for $c\le x<1$ and $q_c(x)\ge q_c(1)$ for
+$x>1$. Taking $\log A=q_c(1)$ gives $(x^2-1)(f-g)\ge0$ on the
+half-line. Its integral is zero, hence $f=g$ there almost everywhere.
+In each case quadratic balance gives the claim.
+\end{proof}
+
+Cauchy applied to $|W'|/\sqrt{2+\nu|W'|}$ and
+$|W'|\sqrt{2+\nu|W'|}$ gives $\sigma^2\le\psi(2+2.67\nu\sigma)$.
+By monotonicity and $B_h\le\sigma\xi$,
+$B_h^2\le\psi(2\xi^2+2.67\nu B_h\xi)$, also when $\xi=0$.
+Take roots and average by Cauchy. Using concavity of $M$ and affinity
+of $Z$ gives
+\begin{equation}\label{sig:mixed}
+ T^2\le Z(\mu)[M(\mu)+1.335\nu\mathbb E B_h\xi].
+\end{equation}
+This holds also conditionally with $t_{\mathcal C},Z_{\mathcal C}$ in
+place of $T,\mu$. For $Z_{\mathcal C}\le.15$ use
+$\mathbb E_{ij} B_h^2\le12t_{\mathcal C}\le24$ and check
+$M(.15)+1.335\nu\sqrt{24M(.15)}<36$; above this use $36 Z(.15)>4$.
+Thus $\mathbb E t_{\mathcal C}^2\le36Z(\mu)$.
+
+For $U=\mathbb E\operatorname{av}_i (|L|_{ii})^2$, expand the square,
+using $|L|\mathbf1=0$:
+\[
+ \mathbb E B_h^2=2U+2\mathbb E t_{\mathcal C}^2+4\mathbb E\operatorname{tr} L^2/n^2
+ \le2U+3\mathbb E t_{\mathcal C}^2+4T/n.
+\]
+Indeed the positive eigenvalues sum to at most $nt_{\mathcal C}/2$,
+the negative ones have magnitude at most one. Write $v_i=Q_zP_i/\sqrt d$
+with mean $\bar v$. Then $|\bar v|^2\le x_{\mathcal C}$,
+$\operatorname{av}_i |v_i-\bar v|^2\le1$, and expanding the diagonal gives
+$L_{ii}=-x_{\mathcal C}-2\bar v\cdot(v_i-\bar v)$. Since
+$|L|_{ii}\le2+L_{ii}$, multiplying by $|L|_{ii}$ and using Cauchy gives
+$U\le2T+2\sqrt{Ux}$. Therefore
+\begin{align*}
+ \mathbb E B_h^2&\le V(T):=2(\sqrt{x_0}+\sqrt{x_0+2T})^2+108 Z(\mu_0)+4\rho T,\\
+ \mathbb E B_h\xi&\le2T\sqrt{M_0}+
+ \min\{\sqrt{V(T)E(T)},3E(T)/\sqrt{M_0}\}=:D(T).
+\end{align*}
+For the last line use $\sqrt{M_0+e}\le\sqrt{M_0}+\sqrt e$ and Cauchy,
+or the tangent at $M_0$ and $B_h\le6$.
+
+\subsection{Closing the inequalities and reproducing the finite tests}
+
+From \eqref{sig:fl} and \eqref{sig:fu}, since $P_f>1/2+B_f$,
+\[
+ T\ge T_0=2\left[B_f(1+\delta_0)-(P_f-1/2)\delta_0-m_0
+ -(1/2+1/(k-1))x_0\right].
+\]
+But the following two strict inequalities hold on all the boxes:
+\begin{equation}\label{sig:last}
+ T_0>0,\qquad
+ \mathcal D:=T_0^2-Z(\mu_0)[M(\mu_0)+1.335\nu D(T_0)]>0.
+\end{equation}
+This contradicts \eqref{sig:mixed}, because $V(T)/T,E(T)/T$ are
+nonincreasing for positive $T$, and hence the upper bound for $T^2$
+divided by $T^2$ decreases. Thus \eqref{sig:target} follows.
+
+Here are the remaining data for \eqref{sig:last}. In B form the
+increasing list of integers
+\[
+\begin{gathered}
+ 28,29,\ldots,124;\quad126,128,\ldots,202;\quad206,210,\ldots,302;\\
+ 310,318,\ldots,406;\quad422,438,454,470,480.
+\end{gathered}
+\]
+Use every consecutive pair $i,j$ as the closed box $[i/4,j/4]$ for
+$K$. The following entries, read across, are the successive lower
+endpoints $N$ for $n\le399$; the first column identifies the first
+$i$ in that row. No monotonicity in $N$ of the tests is needed.
+{\small
+\[
+\setlength{\arraycolsep}{3pt}
+\begin{array}{r|rrrrrrrrrr}
+ i&\multicolumn{10}{c}{N\text{ for successive boxes}}\\ \hline
+  28&211&212&214&216&218&220&222&224&224&226\\
+  38&227&229&230&232&233&235&236&238&239&241\\
+  48&242&244&245&247&247&248&249&250&251&253\\
+  58&254&255&256&257&258&259&260&261&262&263\\
+  68&264&265&266&267&268&269&270&271&272&273\\
+  78&273&274&274&275&276&276&277&278&278&279\\
+  88&280&280&281&282&282&283&284&284&285&286\\
+  98&286&287&287&288&288&289&290&290&291&291\\
+ 108&292&292&293&293&294&294&295&295&296&296\\
+ 118&297&297&298&298&298&299&300&301&302&303\\
+ 132&304&305&305&306&307&307&308&309&309&310\\
+ 152&311&311&312&312&313&314&314&315&315&316\\
+ 172&316&317&317&318&318&319&319&320&320&321\\
+ 192&321&322&322&322&323&324&325&326&326&327\\
+ 222&328&328&329&330&330&331&332&332&333&333\\
+ 262&334&334&335&335&336&336&337&337&338&338\\
+ 302&339&340&341&341&342&343&344&344&345&345\\
+ 382&346&346&347&348&349&350&351&351&&
+\end{array}
+\]
+}
+For each upper endpoint $U$ of Proposition~\ref{sig:bounds}, take the
+largest entry for $i<4U$. For the sloping endpoints the table satisfies
+$N\le321$ or $3(N-1)\le5i$, and $N\le348$ or $6(N-1)\le5i$ respectively;
+thus the left edge is already reached at the last omitted dimension.
+
+\paragraph{Arithmetic instructions.}
+In \texttt{certificates/}, the scripts \texttt{signed62.py} and
+\texttt{signed63.py} implement A and B respectively. Run
+with Python 3.13, \texttt{python-flint} 0.9.0 and assertions enabled.
+The following also specifies a replay without a search for the boxes.
+Use 112-bit Arb balls with outward endpoints for the operations above,
+including powers, exponentials and the normal integral
+$1/2-Q(y)=\operatorname{erf}(y/\sqrt2)/2$. Test a strict inequality only
+when the full difference ball has the required sign. Take the lower
+endpoint for a floor used as a lower bound and the upper for a ceiling
+used as an upper bound. For a scaled interval $[a,b]$ of positive
+length in case B, use cell indices $\\lfloor a_{\\rm lo}\\rfloor$ through
+$\\lceil b_{\\rm hi}\\rceil-1$, inclusive. In particular the product estimates are
+interval evaluations on whole cells, not samples of the density.
+
+In \eqref{sig:frame} put $D=10^{12}$. Round both positive factors
+$E_b(B_2z')$ and $\sqrt{1-B_2z'/N_b}$ down to multiples
+of $1/D$. Round $b(1-z)$ up, $b(1-z')$ down, $B_2 z$ down and $B_2 z'$
+up at that scale. In the two denominators of $U$ round each root down
+at the left endpoints and up at the right, using integer square root
+of $\lfloor D^2 x\rfloor$ for $\sqrt x$, adding one for an upper bound,
+then dividing by $D$. For the first normal argument round up to a
+multiple of $10^{-5}$, for the second down. Bound the normal integral
+at the first argument upwards and at the second downwards at scale $D$.
+Round each branch of $C_j$, then $L_{a_0}(C_j)$, then the entire summand
+downwards at scale $D$, with the right-end denominator rounded up.
+Thus discarded fractions are on the safe side even before summation.
+Using an extra unit in upward rounding is harmless. Minimize the resulting
+lower bounds over the indicated $\ell$ cells. In A take the floor at
+scale $10^7$ as tabulated; in B keep the ball bound.
+
+For each box compute \eqref{sig:da} or \eqref{sig:db} first, checking
+positive denominators, the indicated moment and rebate tests and, in B,
+$W<5$, $s_0-\sqrt{W/p_0}>1.5$, \eqref{sig:v0}. Check the bounds on
+$\delta_0,\mu_0$, the two negative-exit brackets, $1+D_1\le\nu<2$ by
+the endpoint rules, the two tests at $.15$, and $P_f>1/2+B_f$. Use
+\eqref{sig:miss}, \eqref{sig:x}, \eqref{sig:Z} in \eqref{sig:last}.
+The lower floors at scale $10^7$ of $\mathcal D$ in A appear in the
+moment table. In B all 178 boxes have $T_0>0$ and the least lower floor
+of $10^9\mathcal D$ is 65. These computations concern scalar inequalities
+only; the covering implication uses the preceding geometric and
+probabilistic arguments. This completes Proposition~\ref{sig:bounds}.

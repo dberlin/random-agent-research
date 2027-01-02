@@ -1,0 +1,18 @@
+\section{Angular comparison near the large-cap end}\label{ang:main}
+
+\begin{proposition}\label{ang:prop}
+Let $G$ be a positive definite $n\times n$ matrix with unit diagonal satisfying \eqref{eq:M}. In each of the following rectangles one has $\Psi_G\ge\Psi_*(1-K/n)$, strictly unless $G=G_*$:
+\[
+\begin{array}{c|rrrrrr}
+ K &[6,7]&[7,9]&[9,12]&[12,18]&[18,24]&[24,30]\\\hline
+ n_{\min}&46&46&67&101&181&251\\
+ n_{\max}&599&399&399&399&321&321
+\end{array}
+\]
+\end{proposition}
+
+The difficulty is to retain strictness for chambers arbitrarily close to the regular one. A uniform additive error in the price, however small, would lose precisely these chambers. We instead approximate auxiliary functions and subtract their values and first derivatives on the regular locus before estimating the error. This makes the loss proportional to the energy of the deformation. The argument extends the angular comparison of \cite[\S\S16--17]{Aquila}. We give the criterion first and then verify it on closed rectangles in the continuous variables $t=1/n$ and $K$. Only the geometric conclusion requires integral $n$.
+
+\input{angular-criterion}
+\input{angular-base}
+\input{angular-strips}

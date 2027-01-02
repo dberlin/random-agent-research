@@ -1,0 +1,182 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The simplex bound for coverings by equal spherical caps},pdfauthor={Daniel Berlin}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\allowdisplaybreaks[2]
+\title{The simplex bound for coverings by equal spherical caps}
+\author{Daniel Berlin}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove L.~Fejes T\'oth's simplex bound for coverings by
+congruent spherical caps in every dimension.
+If $m$ caps of angular radius $0<r<\pi/2$ cover $S^{n-1}$,
+$n\ge3$, then $mV\ge\Omega$, where $V$ is the normalized
+volume of a regular spherical simplex of circumradius $r$
+and $\Omega$ is the sum of its normalized vertex solid angles.
+Aquila established the bound for all radii when $n\le40$
+or $n\ge10^{10^{11}}$, and for a restricted range of radii
+in the intervening dimensions.
+To close this gap, we exploit cancellations across the entire covering
+fan to bound the number of caps directly, treating all $n\ge400$ at once.
+We use rigorous interval arithmetic to verify the estimates in this
+argument and the local comparisons for $41\le n\le399$.
+For $n\ge41$, we also prove that equality holds if and only
+if the cap centers are the $n+1$ vertices of a regular
+simplex or the $2n$ vertices of a regular cross-polytope,
+and the caps have the corresponding covering radius.
+A full Lean formalization is in progress (see Section~\ref{sec:verification}).\footnote{Lean source: \href{https://github.com/dberlin/random-agent-research/tree/main/spherical-covering}{\nolinkurl{github.com/dberlin/random-agent-research/tree/main/spherical-covering}}.}
+\end{abstract}
+
+\section{The bound and the two comparisons}\label{sec:main}
+Write $S^{n-1}$ for the unit sphere in $\mathbb R^n$. A cap of centre $p\in S^{n-1}$ and radius $r$ is the closed set
+\[
+ C(p,r)=\{x\in S^{n-1}:\langle p,x\rangle\ge\cos r\}.
+\]
+All spherical volumes, including those of links, are fractions of the area of the sphere on which they are measured. Given $n$ independent unit columns $p_i$ with Gram matrix $G$, let $T$ be the intersection of their positive hull with $S^{n-1}$. Let $V(T)$ be its volume and $L_i(T)$ the volume on $S^{n-2}$ of the directions at $p_i$ pointing into $T$. Put
+\[
+ \Psi_G=\frac{\sum_i L_i(T)}{V(T)},\quad
+ s=\sin^2r,\quad K=n\cos^2r=n(1-s),\quad
+ a=\frac{K-1}{n-1},\quad G_*=(1-a)I+a\mathbf1\mathbf1^\top.
+\]
+The eigenvalues of $G_*$ are $K$ and $1-a$ with multiplicities $1$ and $n-1$. Its columns in a Gram representation lie at angular distance $r$ from the direction of their sum. Thus $\Psi_*(s):=\Psi_{G_*}$ is the ratio for a regular spherical simplex of circumradius $r$.
+
+\begin{theorem}\label{thm:cover}
+Let $n\ge3$ and $0<r<\pi/2$. If $m$ caps of radius $r$ cover $S^{n-1}$, then
+\begin{equation}\label{eq:bound}
+ m\ge\Psi_*(\sin^2r).
+\end{equation}
+For $n\ge41$ equality holds precisely in the following two cases, up to isometry:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item $m=n+1$, the centres form a regular simplex, and $\cos r=1/n$;
+\item $m=2n$, the centres form a regular cross-polytope, and $\cos^2 r=1/n$.
+\end{enumerate}
+\end{theorem}
+
+Multiplication by the area fraction of a cap gives the density form of the conjecture of L.~Fejes T\'oth \cite[p.~34]{FT}; see \cite[\S6]{JM} and \cite[eq.~(5)]{Caps}. The parameter $n$ here is the ambient dimension. We use Aquila's results \cite{Caps,Four,Aquila} in the following precise form. The bound holds for $3\le n\le40$, and also for $n\ge10^{10^{11}}$. In every dimension it holds for $K\le6.0025$ and $K\ge4000$. For $K\le1$ the equality classification follows from \cite[Every dimension, part (a)]{Aquila}, which uses Schejter's bound $m\ge n+nK$ and its equality case \cite{Schejter}. For $n\ge22$ a stronger, local conclusion holds on certain intervals: subject to
+\begin{equation*}\tag{M}\label{eq:M}
+ y^\top G y\ge (K/n)(\mathbf1^\top y)^2\qquad(y\in\mathbb R^n),
+\end{equation*}
+we have $\Psi_G\ge\Psi_*(s)$, strictly unless $G=G_*$, for $1\le K\le6.0025$ or $s\le s_L(n)$ \cite[Intervals of radii, part (b)]{Aquila}. We use the latter interval only for $41\le n\le399$. There $s_L(n)=1-e(n)$, where one takes the last applicable column of
+\begin{equation}\label{eq:exterior}
+\begin{array}{c|rrrrrrrr}
+ n\text{ at least}&41&50&60&80&100&150&200&300\\\hline
+ e(n)&.380&.370&.360&.350&.340&.325&.310&.300
+\end{array}
+\end{equation}
+All terminating decimals specifying inequalities or intervals are exact.
+
+Our proof uses two different objects of comparison. A local comparison charges each chamber of a triangulation at least the regular ratio times its volume. It can use \eqref{eq:M} on \emph{signed} vectors, a consequence of a common supporting plane, not of containment of the vertices in an arbitrary cap. The second comparison instead bounds the number of centres directly. It uses cancellations across the complete fan; it gives no assertion about the price of a single chamber. This distinction lets us treat the entire unbounded range $n\ge400$ without a separate verification in each dimension.
+
+\subsection{From a covering to a complete fan}
+\begin{lemma}\label{lem:fan}
+For a covering as in Theorem~\ref{thm:cover}, there is a triangulation of $S^{n-1}$ whose vertices are exactly the distinct centres, whose chambers satisfy \eqref{eq:M}, and for which
+\begin{equation}\label{eq:fan}
+ \sum_T V(T)=1,\qquad \sum_T V(T)\Psi_{G(T)}=\#\{\text{distinct centres}\}.
+\end{equation}
+If $n\ge41$ and $K>1$, a local comparison strict off $G_*$ on all these chambers implies $m>\Psi_*(s)$.
+\end{lemma}
+\begin{proof}
+Remove repeated centres. The support function of their convex hull $B$ in each unit direction is at least $\cos r$, so $B$ contains the ball of radius $\cos r$ about zero. Each centre is exposed by the tangent plane to the unit ball there. Triangulate the boundary of $B$ without adding vertices: order the vertices once and, in each face, cone from the least vertex over the recursively triangulated facets not containing it. This restricts to the same triangulation on common faces, by induction on dimension. Radial projection is a homeomorphism from the boundary onto the sphere. The columns of each chamber lie on a supporting hyperplane $u^\top p_i=h$ with $\|u\|=1$ and $h\ge\cos r>0$. Affine independence on this plane gives linear independence. For every real $y$,
+\[
+ \Big\|\sum_i y_i p_i\Big\|^2\ge\Big\langle u,\sum_i y_i p_i\Big\rangle^2
+ =h^2\Big(\sum_i y_i\Big)^2,
+\]
+which gives \eqref{eq:M}. The chambers partition the sphere up to null boundaries. At each vertex their links likewise partition the unit tangent sphere, giving \eqref{eq:fan}.
+
+If all chambers had Gram matrix $G_*$, the interior dihedral angle $\theta$ at every codimension-two face would satisfy
+\[
+ \cos\theta=\frac{a}{1+(n-2)a}.
+\]
+Indeed the facet normals are the normalized dual columns, with Gram entries before normalization given by $G_*^{-1}$, and the interior angle supplements the angle between outward normals. Since $0<a<1$, the cosine lies between $0$ and $1/(n-1)<\cos(2\pi/5)$. Four such angles sum to less than $2\pi$ and five to more. A transverse circle around a codimension-two face must make a full turn, a contradiction. Thus at least one chamber pays strictly more, and \eqref{eq:fan} proves the claim even if the original list had repetitions.
+\end{proof}
+
+\subsection{Gaussian normalization}
+For $A\subset\mathbb R^n$ write $I_G(A)=\int_A\exp(-x^\top Gx/2)\,dx$. Let $O_0$ be the positive orthant and $O_1$ the union of the orthants having exactly one negative coordinate. Then
+\begin{equation}\label{eq:price}
+ \Psi_G=n+\frac{I_G(O_1)}{I_G(O_0)}.
+\end{equation}
+Indeed a standard Gaussian lies in the cone with probability $V(T)$. Writing the Gaussian as $\sum_i x_i p_i$ gives the common multiplier $(2\pi)^{-n/2}\sqrt{\det G}$ times $I_G(O_0)$. Freeing $x_i$ while retaining the other inequalities gives probability $L_i(T)$: projection onto $p_i^\perp$ removes this coordinate and leaves the cone of tangent directions, and the projected Gaussian is standard there. Summing counts $O_0$ exactly $n$ times and $O_1$ once, apart from null coordinate planes. In particular at $K=1$ the ratio is $2n$. At $\cos r=1/n$ the radial facets of a regular simplex give congruent regular chambers and hence ratio $n+1$ by \eqref{eq:fan}. Both polytopes really cover at the stated radii: their centred inradii are respectively $1/\sqrt n$ and $1/n$, by their facet equations.
+
+\subsection{How the intervals fit together}
+\begin{proof}[Proof of Theorem~\ref{thm:cover}]
+By the cited theorems we need only prove strictness for $n\ge41$ and $K>1$. In the local ranges below, apply Lemma~\ref{lem:fan}. For $41\le n\le399$ we already have the local comparison up to $6.0025$ and from $ne(n)$ onwards. For $41\le n\le45$ the direct calculation of Section~\ref{chart:main} covers $992\le1600s\le b_n$ with
+\[
+ (b_{41},b_{42},b_{43},b_{44},b_{45})=(1366,1372,1377,1382,1387).
+\]
+Here $992/1600=1-.38$ and $n(1-b_n/1600)\le6.0025$ in each case.
+
+For $46\le n\le399$, take the union of the applicable rows of the following table. These are the parts of the angular comparison of Section~\ref{ang:main} used here.
+\begin{center}
+\begin{tabular}{c@{\qquad}c@{\qquad}c@{\qquad}c}
+\toprule
+$n$&$K$&$n$&$K$\\\midrule
+$46$--$399$&$[6,7]$&$101$--$399$&$[12,18]$\\
+$46$--$399$&$[7,9]$&$181$--$321$&$[18,24]$\\
+$67$--$399$&$[9,12]$&$251$--$321$&$[24,30]$\\\bottomrule
+\end{tabular}
+\end{center}
+The other local calculations in Section~\ref{chart:main} extend from $K=k$ through $K=ne(n)$ as follows:
+\[
+\begin{array}{c|rrrrrr}
+ n&46\text{--}53&54\text{--}66&67\text{--}76&77\text{--}87&88\text{--}99&100\\\hline
+ k&8&9&10&11&12&12\\[3pt]
+ n&101\text{--}180&181\text{--}250&251\text{--}335&336\text{--}342&343\text{--}365&\\\hline
+ k&18&24&30&40&50&
+\end{array}
+\]
+Thus the local rows overlap through $n=321$. For $322\le n\le365$ the angular comparison reaches $18$, and the covering comparison of Section~\ref{sig:main} gives strictness for $18\le K\le50$, reaching every remaining local row. For $366\le n\le399$ the same argument reaches $120\ge .30n$. Finally for $n\ge400$ the covering comparison applies to every $K\ge6$, overlapping the initial local interval. All joins are inclusive. This proves strictness and leaves exactly the two stated equality cases for $n\ge41$.
+\end{proof}
+
+\input{angular}
+\input{charts}
+\input{signed}
+
+\section{Verification materials}\label{sec:verification}
+Run the checks from \texttt{certificates/} with Python 3.13, assertions enabled, and \texttt{python-flint} 0.9.0. They certify closed cells, not the printed decimals. We adapted Wren Aquila's fixed-point, graph and moment routines \cite{Aquila} (\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}) in \texttt{finite41/extended/} and \texttt{probe55/}, extending the tables, sharpening concentration bounds and adding interval drivers.
+
+In Lean we prove the bound and classify equality for all radii when
+$n\ge400$ and for $K\le6.0025$ when $n\ge41$. To check
+\texttt{UnitCapCover.calibrated} from the project root, run
+\texttt{python -B certificates/c16/replay.py}.
+
+For every $n\ge3$ we also prove the bound and classify equality for
+$K\le1+\pi/(5n)$. In fact, as soon as $K>1$, Schejter's bound gives
+$m\ge2n+1$ by integrality. Lean proves that $\Psi_*(1-K/n)$ first reaches
+$2n+1$ at a value $K_n$ with
+$1+\pi/(5n)<K_n<1+4\pi/(15n)$. Thus the bound is strict for
+$1<K<K_n$ and holds at $K_n$ as well. For $n=3$ and $K>4/3$ we have
+$m\ge8$. This proves the bound up to
+$K=(1+\sin(\pi/18))/(1-\sin(\pi/18))$, with strictness below that endpoint.
+
+Lean proves strictness for $n\ge41$ when $\sin^2 r\le 1-e(n)$
+as in~\eqref{eq:exterior}, for $322\le n\le399$ when $18\le K\le50$,
+and for $351\le n\le399$ when $18\le K\le120$.
+The verified charts also give strictness for $6.0025\le K\le6.5$ at $n=41$,
+for $9\le K\le10$ at $n=46$, and for $K\ge18$ at $n=101$.
+The general theorem \texttt{UnitCapCover.of\_tests} takes the remaining
+angular and chart tests and the low-dimensional comparison as inputs.
+
+\begin{thebibliography}{9}
+\bibitem{Caps} W.~Aquila, \emph{Coverings by equal spherical caps and the simplex bound}, \href{https://github.com/wrenaquila7-sys/papers/tree/0f2507c5b35bef0b699e949f323657c930ecd773/papers/new-sphere-cap-covering}{preprint}, December 2026.
+\bibitem{Four} W.~Aquila, \emph{The simplex bound for coverings of the four-sphere}, \href{https://github.com/wrenaquila7-sys/papers/tree/88c85e9a98303e7147497d976f1dc016292fc475/papers/new-four-sphere-covering}{preprint}, December 2026.
+\bibitem{Aquila} W.~Aquila, \emph{The simplex bound for spherical coverings through dimension 39 and in large dimensions}, \href{https://github.com/wrenaquila7-sys/papers/tree/a52d71fc0b2d624a623859bc9f56868069f5392e/papers/new-five-to-ten-sphere-covering}{preprint and ancillary files}, December 2026. References are to this revision.
+\bibitem{FT} L.~Fejes T\'oth, \emph{Neuere Ergebnisse in der diskreten Geometrie}, Elem. Math. \textbf{15} (1960), 25--36. \href{https://doi.org/10.5169/seals-20710}{doi:10.5169/seals-20710}.
+\bibitem{JM} C.~Jones and M.~McPartlon, \emph{Spherical discrepancy minimization and algorithmic lower bounds for covering the sphere}, Proc. SODA 2020, 874--891. \href{https://doi.org/10.1137/1.9781611975994.53}{doi:10.1137/1.9781611975994.53}. Section numbering follows \href{https://arxiv.org/abs/1907.05515v2}{arXiv:1907.05515v2}.
+\bibitem{Murawski} D.~Murawski, \emph{Comparing moments of real log-concave random variables}, \href{https://arxiv.org/abs/2211.05210}{arXiv:2211.05210}, 2022.
+\bibitem{Schejter} A.~Schejter, \emph{The vertex index of the Euclidean ball}, \href{https://hexagonmath.org/pdf/2612.02491v2}{Hexagon 2612.02491v2}, 2026.
+\end{thebibliography}
+\end{document}

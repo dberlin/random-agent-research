@@ -1,0 +1,1158 @@
+\section{Local comparison on finite intervals of the radius}\label{chart:main}
+
+\begin{proposition}\label{chart:prop}
+Let the columns $p_i$ be independent unit vectors, with Gram matrix $G$.
+In dimensions $41\le n\le45$ suppose they lie in a common cap of
+radius $r$. Then $\Psi_G\ge\Psi_*(s)$, with equality only for $G=G_*$,
+on
+\[
+  992\le1600s\le b_n,\qquad
+  (b_{41},\ldots,b_{45})=(1366,1372,1377,1382,1387).
+\]
+For $46\le n\le365$ assume \textup{(M)}. The same comparison and
+strictness hold on $K_{\min}\le K\le n(1-s_L(n))$, where
+\[
+\begin{array}{c|rrrrrr}
+ n&46\text{--}53&54\text{--}66&67\text{--}76&77\text{--}87&88\text{--}99&100\\
+ K_{\min}&8&9&10&11&12&12\\ \midrule
+ n&101\text{--}180&181\text{--}250&251\text{--}335&336\text{--}342&343\text{--}365&\\
+ K_{\min}&18&24&30&40&50&
+\end{array}
+\]
+Here $1-s_L(n)=e(n)$ is given by \eqref{eq:exterior}. In particular,
+the interval at $n=100$ is $[12,34]$.
+\end{proposition}
+
+We prove the proposition below. We use the analytic results of
+\cite{Aquila}, in particular the conditional moments, signs and
+convexity, concentration, regular-cone monotonicity, Gaussian ratio and
+Schl\"afli equations. We do not use its finite comparison outside its
+stated dimensions. There are two different estimates of a fourth-order
+remainder. For $n\ge46$ we integrate a polynomial against the uniform
+measure on a simplex. For $41\le n\le45$ we need the more detailed
+conditioning of \cite[\S14]{Aquila}. We give the common reductions first.
+All finite interval tests below include their endpoints.
+
+\subsection{Mean, exits and displacement}\label{chart:concentration}
+
+Write $\lambda=K/n$, $\alpha=(n-1)/n$, and let $U$ have columns $p_i$.
+Under (M) the functional $Uz\mapsto\sqrt\lambda\,\mathbf1^Tz$ has norm
+at most one. Complete its representing vector to a unit vector $e$ by
+adding a perpendicular component if necessary. Thus $p_i\cdot e=\sqrt\lambda$.
+The angular law is still on the original span, not the enlarged space.
+In the cap-only case take the given axis $e$; then $p_i\cdot e\ge\sqrt\lambda$.
+Let $M$ be the mean off-diagonal entry of $G$ and put
+\[
+ \mu=1-M,\quad G_M=\mu I+M\mathbf1\mathbf1^T,\quad
+ s_M=\alpha\mu,\quad K'=n(1-s_M),\quad Y=G_M-G,\quad
+ \epsilon^2=\sum_{i<j}Y_{ij}^2.
+\]
+The centroid $\bar p=U\mathbf1/n$ has squared norm $1-s_M\ge\lambda$.
+Suppose $\Psi_G\le\Psi_*(s)$. If $\epsilon=0$, strict decrease of
+$\Psi_*$ in $s$ gives $s_M=s$, hence $G=G_*$. Assume $\epsilon>0$ and set
+\[
+ Z=Y/\epsilon,\quad r_Z=Z\mathbf1,\quad \rho=|r_Z|=\sqrt{n-2}\,\chi,
+ \quad \Pi=I-\mathbf1\mathbf1^T/n,\quad N=\Pi Y .
+\]
+In pair coordinates let $\mathcal L$ consist of $(u_i+u_j)_{i<j}$ with
+$\sum u_i=0$, and $\mathcal E$ of vectors with zero incident sums.
+These spaces and the constants are orthogonal and span: the incidence
+matrix $F$ satisfies $FF^T=(n-2)I+\mathbf1\mathbf1^T$.
+The pair vector of $Z$ has sum zero and norm one; its $\mathcal L$
+projection has norm $\chi$, so $0\le\chi\le1$. Also
+\[
+ N\mathbf1=\epsilon r_Z,\quad N_{ii}=-\epsilon(r_Z)_i/n,\quad
+ \|N\|_F^2=S\epsilon^2,\quad S=2-\rho^2/n,\quad
+ \|N\|\le\|Y\|\le\nu\epsilon,\qquad \nu=\sqrt{2\alpha}.
+\]
+The last estimate uses trace zero: the other $n-1$ eigenvalues have
+squared sum at least the square of any one eigenvalue divided by $n-1$.
+
+For $X=U a$ uniform on the spherical simplex, follow the ray from $p_i$
+through $X$ to the opposite face and let $c_i$ be the cosine of its
+exit angle at the origin (the scalar product of $p_i$ and the exit point).
+A normalized nonnegative combination is in the same cap, so $c_i\ge1-2s$.
+For $-1<c<1$ put $d=1-c^2$ and
+\[
+ I_j(c)=\int_0^{\arccos c}\sin^{2j-1}v\,dv,\quad
+ h=\frac{d^{(n-1)/2}}{(n-1)I_{(n-1)/2}},\qquad
+ H=\frac{d^{n/2}}{nI_{n/2}},\quad g=h-c .
+\]
+The exit functions of \cite{Aquila} are
+\[
+ \psi=\frac{I_{(n-1)/2}(-1)}{I_{(n-1)/2}(c)},\quad
+ \ell=h(1-\alpha c/H),\quad L=\frac{Hg}{hd},\quad
+ \kappa_1=\frac1n-\frac{Hg}{d},\quad \kappa_2=\frac1n-H\ell .
+\]
+In expectations a function without argument denotes the vector of its
+values at $c_i$; bars denote expectation. The conditional moments give
+$\bar a=\bar\ell$, $U^T\bar X=\bar h$, $\Psi_G=\sum_i\bar\psi_i$, and
+\begin{equation}\label{chart:ident}
+ \mathbb E[(a-L)a^T]=\operatorname{diag}(\bar\kappa_1),\qquad
+ \mathbb E[(Ga-H)a^T]=\operatorname{diag}(\bar\kappa_2).
+\end{equation}
+Here $h,H,\psi$ increase, $\ell\ge1/n$ decreases, $L,\kappa_1,\kappa_2>0$,
+and $\ell,\psi$ are strictly convex in $h$. With primes in $h$ and
+subscripts $c$ for differentiation in $c$,
+\begin{equation}\label{chart:der}
+ \begin{aligned}
+ h_c&=(n-1)hg/d,& H_c&=nH(H-c)/d,& -\ell'&=\kappa_2/(Hg),\\
+ \psi'&=\psi/g,& \psi''&=\psi/(h_cg^2),&
+ \ell''&=\frac{(H-c)g-\kappa_2d}{(n-1)hHg^3}.
+ \end{aligned}
+\end{equation}
+
+Choose a reference $c_0$, not necessarily a root of an equation.
+Subscript $0$ means evaluation there. Normalize the concentration lemma
+of \cite{Aquila} by dividing prices and its multiplier by $\psi_0$. Put
+\begin{align*}
+ b&=-\ell'_0,\quad C=1/[g_0(\ell_0+h_0b)],\quad Q=Ch_0^2 b,\\
+ P(c)&=\psi(c)/\psi_0-1+C(h_0\ell(c)-\ell_0h(c)),\\
+ \Delta&=\Psi_*(s)/\psi_0-n+nCh_0(h_0/K-\ell_0).
+\end{align*}
+Let $2k$ be a positive lower bound for $\psi''/\psi_0$ on an interval
+containing the reference and all exits, with
+$1/g_0+2kh_0>C(n+1)/(2n^2h_0)$. Such a curvature bound is positive on
+any $[c_-,1)$, $c_->-1$, by \eqref{chart:der} and $g\le1-c$. Thus when
+the test holds without $2kh_0$ we may drop $k$ from the denominator below.
+Write $z_i=\bar h_i-h_0$, and let $U_i,B_i$ be the mean remainders above
+the tangents at $h_0$ of $\psi/\psi_0,\ell$, respectively. Both are
+nonnegative. In the notation of the concentration lemma,
+\[
+ P_i=\mathbb E P(c_i)=U_i+Ch_0B_i,\qquad
+ J_i=P_i-Cz_i B_i+Cbz_i^2 .
+\]
+Its proof gives $J_i\ge(k+Cb)\min(z_i^2,h_0^2)$ and
+\begin{equation}\label{chart:square}
+ \sum_iJ_i+C|\bar X-h_0e/\sqrt\lambda|^2
+ +2Ch_0\sum_i\bar\ell_i(p_i\cdot e/\sqrt\lambda-1)\le\Delta .
+\end{equation}
+Only the square uses the axis, so its perpendicular extension is harmless.
+The curvature estimate is used only between $c_0$ and actual exits,
+as in \cite[\S14]{Aquila}. Use an upper bound for $\Delta$ henceforth.
+For $\eta=\sqrt{\Delta/(k+Cb)}/h_0<1$ we have $|z_i|\le\eta h_0$,
+$J_i\ge(1-\eta)P_i$. Also $J_i\ge P_i-P_i^2/(4Q)$ by completing the
+square. Hence start with $w=\eta$ and twice set
+\[
+ w\gets\min\{w,\Delta/[4Q(1-w)]\},\qquad
+ \sum_iP_i\le f^2:=\Delta/(1-w).
+\]
+Indeed each preceding bound on $\sum P_i$ bounds every $P_i$.
+
+If $|F-F_0|\le B_F\sqrt P$, put $e_F=fB_F$; this bounds the square
+root of the sum of expected squared errors. For $\kappa_1$ only the
+deficit $(\kappa_{1,0}-\kappa_1)_+$ is needed. For $\ell$ we need only
+$|\bar\ell-\ell_0\mathbf1|$. If $f^2/Q+\eta\le1$, we may therefore use
+\begin{equation}\label{chart:mean}
+ e_\ell=\sqrt{b\Delta/C}.
+\end{equation}
+Indeed $0\le B_i\le f^2/(Ch_0)\le b(h_0+z_i)$, and
+\[
+ bJ_i/C-(B_i-bz_i)^2=bU_i/C+B_i[b(h_0+z_i)-B_i]\ge0.
+\]
+Sum and use \eqref{chart:square}. This does not bound the fluctuations
+of $\ell(c_i)$, much less those of $L(c_i)$.
+
+For $D_G\ge\|G\|$ we have
+$|n\ell_0\bar p-\bar X|\le\sqrt{D_G}\,e_\ell$. Projecting perpendicular
+to $e$ in \eqref{chart:square}, and using $\bar\ell_i\ge1/n$ in its last
+term for the longitudinal component, gives
+\begin{equation}\label{chart:disp}
+ 0\le s-s_M\le\delta:=
+ \left(\frac{\sqrt{\Delta/C}+\sqrt{D_G}\,e_\ell}{n\ell_0}\right)^2
+ +\lambda\left[\left(1+\frac{\Delta}{2Ch_0}\right)^2-1\right].
+\end{equation}
+Under (M) the square bracket term can be omitted, since
+$e\cdot\bar p=\sqrt\lambda$. Initially take $D_G=n$. This proves
+$K\le K'\le K+n\delta$ without using any bounds involving $\mu$.
+
+For $T=H-\mu L$, $J=\kappa_2-\mu\kappa_1$ obtain $e_T,e_J$ as above,
+using the resulting range of $\mu$ (the two endpoints suffice by convexity).
+Let $w_i=(N^TN)_{ii}/\epsilon^2$; then $0\le w_i\le1$, $\sum w_i=S$.
+We may take $W_2=S$ or $1+(S-1)^2$ as an upper bound on $\sum w_i^2$:
+move mass between fractional entries until at most one is fractional,
+increasing the sum of squares. Set
+\begin{align*}
+ \beta&=\kappa_{1,0}S-e_{\kappa_1}\sqrt{W_2}
+      +L_0\ell_0\rho^2-\nu L_0e_\ell\rho,\\
+ \sigma&=\sqrt{\beta+\nu^2e_L^2/4}-\nu e_L/2 .
+\end{align*}
+Whenever $\beta>0$ we have
+\begin{equation}\label{chart:radius}
+ \epsilon\le R:=e_T/\sigma+\rho e_J/(n\sigma^2).
+\end{equation}
+In fact, with $\Theta^2=\mathbb E|Na|^2$, \eqref{chart:ident} gives
+\[
+ \Theta^2=\epsilon^2\sum_iw_i\bar\kappa_{1,i}+\mathbb E(NL)^TNa
+ \ge\epsilon^2\beta-\nu\epsilon e_L\Theta .
+\]
+Here replacing $L$ by $L_0\mathbf1$ leaves $L_0\epsilon r_Z^TN\bar\ell$,
+so the estimate of the means suffices. Also $Na=\Pi(\mu I-G)a$ gives
+$\Theta^2=-\mathbb E T^TNa-\sum_iN_{ii}\bar J_i
+\le e_T\Theta+\epsilon\rho e_J/n$, since $\mathbf1^TN=0$ and
+$\operatorname{tr}N=0$. Combining this with $\Theta\ge\sigma\epsilon$
+proves \eqref{chart:radius}.
+
+\subsection{Gaussian test and graph sums}\label{chart:gaussian}
+
+For $u=K'$ use the regular matrix with off-diagonal $a_u=(u-1)/(n-1)$,
+namely $G_M$. Denote the integrals of $\exp(-\xi^TG_M\xi/2)$ on the
+positive orthant and on the union of the orthants with exactly one
+negative coordinate by $F_0,F_1$, and their normalized expectations by
+$\mathbb E_0,\mathbb E_1$. Put
+$V(\xi)=\xi^TZ\xi/2$, $W=\epsilon V$. The Gaussian ratio of \cite{Aquila}
+gives
+\[
+ \Psi_*(s_M)=n+F_1/F_0,\qquad
+ \frac{\Psi_G-n}{\Psi_*(s_M)-n}
+ =\frac{\mathbb E_1 e^W}{\mathbb E_0 e^W} .
+\]
+Both means of $W$ vanish by permutation invariance. For a minorant
+$e^w\ge1+w+pw^2+qw^3$ put
+\[
+ A=p\mathbb E_1 V^2-\tfrac12\mathbb E_0 V^2,\qquad
+ B=q\mathbb E_1V^3-\tfrac16\mathbb E_0V^3 .
+\]
+Using Taylor's theorem on the positive orthant, it suffices to prove
+\begin{equation}\label{chart:test}
+ A+\epsilon B>\epsilon^{-2}\mathbb E_0\mathcal R(W),\qquad
+ \mathcal R(w)=w^4\int_0^1\frac{(1-t)^3}{6}e^{tw}\,dt .
+\end{equation}
+This implies $\Psi_G>\Psi_*(s_M)\ge\Psi_*(s)$, the desired contradiction.
+Write $g_*(t)=(e^{-t}-1+t)/t^2=\int_0^1(1-v)e^{-tv}\,dv$, with the
+continuous value at zero. Convexity gives the pairs
+\[
+ q=-g_*'(t)=\frac{t-2+(t+2)e^{-t}}{t^3},\qquad p=g_*(t)+tq
+\]
+by the tangent inequality at $t$ evaluated at $-w$.
+
+For any symmetric moment functional write $m_{211}$, for example, for
+the moment of $\xi_1^2\xi_2\xi_3$. Its second moment of $V$ is
+\begin{equation}\label{chart:orbit}
+ E(1-\chi^2)+L_*\chi^2,\quad
+ E=m_{22}-2m_{211}+m_{1111},\qquad
+ L_*=E+(n-2)(m_{211}-m_{1111}).
+\end{equation}
+Indeed the pair covariance before centering is the sum of $E I$,
+$(m_{211}-m_{1111})F^TF$ and $m_{1111}\mathbf1\mathbf1^T$.
+Use the smaller of the two endpoint values in $\chi^2$ after forming
+$A$. For degree $j=3,4$ expand $V^j$ on ordered pairs, with factor
+$2^{-j}$. A partition $\tau$ of the $2j$ slots gives a multigraph with
+the blocks as vertices and the pairs as edges. Write $H_\tau$ for the
+sum of products of $Z$ entries over all labellings, with repetitions
+allowed. Its coefficient, before multiplication by $2^{-j}$, is
+\begin{equation}\label{chart:inversion}
+ \gamma_\tau(m)=\sum_{\pi\le\tau}m_{\operatorname{sizes}(\pi)}
+       \prod_{D\in\tau}(-1)^{b_D-1}(b_D-1)!,
+\end{equation}
+where $\pi$ refines $\tau$ and $b_D$ counts its blocks in $D$. This is
+partition inversion: the unrestricted sum for $\pi$ adds the sums with
+exact equality partitions coarser than $\pi$. The inverse factors follow
+by summing signed permutations by cycles on each block. Loops and
+single-edge components give zero. Each surviving type has multiplicity
+$2^j j!$ divided by the vertex automorphism count and the factorials of
+parallel-edge multiplicities. Thus, writing $r_i=(r_Z)_i$,
+$d_i=\sum_j Z_{ij}^2$, $D=\sum_i d_i^2$, $P_4=\sum_{ij}Z_{ij}^4$,
+the cubic sums and multiplicities are
+\[
+ \left(\sum_{ij}Z_{ij}^3,\ d^T r_Z,\ \sum_i r_i^3,\
+ \operatorname{tr} Z^3,\ r_Z^TZr_Z\right),\qquad (4,24,8,8,24).
+\]
+For clarity the quartic sums are listed in Table~\ref{chart:graphs};
+the degree column gives the block sizes in \eqref{chart:inversion}.
+These lists can also be obtained by appending each slot to each existing
+block or to a new block, starting with the empty partition.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Quartic sums. The last column bounds $\epsilon^2|H_i|$ for
+$\epsilon\le R$, $\epsilon\max|Z_{ij}|\le m$, $\rho\le y$;
+$B_2=R^2$, $M_2=m^2$, $z=y^2$.}\label{chart:graphs}
+\begin{tabular}{rllrr}
+\toprule
+$i$&$H_i$&Degrees&Count&Bound\\\midrule
+1 &$P_4$&44&8&$2M_2$\\
+2 &$\sum_{ij} Z_{ij}^3 r_j$&431&64&$\sqrt2 m R y$\\
+3 &$D$&422&48&$B_2+M_2$\\
+4 &$\sum_{ij} Z_{ij}^2(Z^2)_{ij}$&332&96&$B_2$\\
+5 &$d^TZr_Z$&3221&192&$2B_2y$\\
+6 &$\sum_{ij} Z_{ij}^2 r_i r_j$&3311&96&$B_2z$\\
+7 &$\sum_i d_i r_i^2$&4211&96&$B_2z$\\
+8 &$\operatorname{tr} Z^4$&2222&48&$4B_2$\\
+9 &$\sum_i (Z^3)_{ii}r_i$&3221&192&$B_2y$\\
+10 &$|Zr_Z|^2$&22211&192&$2B_2z$\\
+11 &$\sum_i r_i^4$&41111&16&$B_2z^2$\\
+12 &$\sum_i r_i^2(Zr_Z)_i$&32111&192&$\sqrt2 B_2yz$\\
+13 &$4$&2222&12&$4B_2$\\
+14 &$2\rho^2$&22211&48&$2B_2z$\\
+15 &$\rho^4$&221111&48&$B_2z^2$\\\bottomrule
+\end{tabular}
+\end{table}
+
+Here $d$ denotes the row-square vector when used in a matrix product.
+We have $d_i\le1$, $\sum d_i=2$, and
+\begin{equation}\label{chart:DP}
+ P_4\le D\le1+P_4/2,\qquad P_4\le2\max Z_{ij}^2.
+\end{equation}
+Indeed in $D$ the squares of the edge weights $Z_{ij}^2$ occur twice,
+and pairs of distinct adjacent edges occur as in the square of the
+weight sum. For row 2 use Cauchy to get $\sqrt{P_4 H_7}\le\sqrt{P_4}\rho$.
+For $i\ne j$,
+\[
+ (Z^2)_{ij}^2\le(d_i-Z_{ij}^2)(d_j-Z_{ij}^2).
+\]
+Summing and restoring the diagonal gives $H_8\le4-2D+P_4$; taking the
+arithmetic mean instead gives $|H_4|\le D-P_4\le1-P_4/2$.
+Also $|H_6|\le H_7\le\rho^2$. Deleting row and column $i$ gives a
+traceless minor of squared Frobenius norm $2(1-d_i)$, whence
+\[
+ |(Z^3)_{ii}|\le d_i\sqrt{2(1-d_i)(n-2)/(n-1)} .
+\]
+Since $2d_i^2(1-d_i)\le d_i/2$, this proves row 9. The other bounds
+follow by Cauchy, $\|Z\|\le\sqrt2$ and $D\le2$. Similarly the bounds
+on $\epsilon$ times the absolute cubic sums are
+\begin{equation}\label{chart:cub}
+ 2m,\quad y\sqrt{(1-4/n)B_2+M_2},\quad Ryz,\quad
+ 2\sqrt2 R,\quad\sqrt2 Rz .
+\end{equation}
+For the second subtract $2\mathbf1/n$ from $d$ before using Cauchy.
+These estimates do not divide by a positive lower cut for $\epsilon$.
+
+\subsection{Computing regular integrals in both parities}\label{chart:moments}
+
+We describe how to enclose the moments and the regular price, including
+how errors are propagated. Let $a$ now be the off-diagonal parameter,
+$\mu=1-a$, $A_m=1+(m-2)a$, $B_m=1+(m-1)a$. Use the regular cone
+probability $Q_m$ and total normalized link measure $N_m$ of
+\cite{Aquila}. For $Y_m=Q_m,N_m$ their initial values at zero are
+$2^{-m},2m\,2^{-m}$ respectively, and the Schl\"afli equations are
+\begin{equation}\label{chart:ode}
+ Y_m'=-\frac{m(m-1)Y_{m-2}}{4\pi A_m\sqrt{B_m B_{m-2}}}
+ \quad(m\ge2),
+\end{equation}
+with constant base functions at $m=0$ or $1$. Here the derivative is in
+$a$. The Gaussian integrals in dimension $m$ are the two components of
+\[
+ (2\pi)^{m/2}\mu^{(1-m)/2}B_m^{-1/2}(Q_m,N_m-mQ_m).
+\]
+For raw monomial integrals $M_j^{(m)}(v)$, $j=0,1$, use integration by
+parts. For a nonnegative exponent vector $v$ put
+\[
+ t_i=\begin{cases}
+ v_i M_j^{(m)}(v-e_i),&v_i>0,\\
+ M_j^{(m-1)}(v_{\widehat i})-M_{j-1}^{(m-1)}(v_{\widehat i}),&v_i=0,
+ \end{cases}\qquad M_{-1}=0 .
+\]
+The boundary term changes sign with the $i$th coordinate. The matrix
+$G_M^{(m)}$ has diagonal one and off-diagonal $a$. Thus
+\[
+ \sum_l(G_M^{(m)})_{il}M_j^{(m)}(v+e_l)=t_i,\qquad
+ M_j^{(m)}(v+e_i)=(t_i-a\textstyle\sum_l t_l/B_m)/\mu
+\]
+by inversion.
+A recursion step lowers degree by two or lowers degree and dimension
+by one. Hence for even degrees through six the only zero-degree bases
+needed are $n,n-2,n-4,n-6$; include $n-8$ for degree eight. Intermediate
+odd degrees do not require a second family of base integrals.
+
+For $n\ge46$ propagate $X_m=Y_m/\sqrt{B_m}$, satisfying
+\begin{equation}\label{chart:scaled}
+ B_m X_m'=-(m-1)X_m/2-m(m-1)X_{m-2}/(4\pi A_m).
+\end{equation}
+Omit the coupling term for $m=0,1$: at $m=0$ retain the factor
+$(1-a)^{-1/2}$ for $Q_0$, whereas at $m=1$ the pair is constant
+$(1/2,1)$. On $|a-c|\le r_0$ put $D_m=\sqrt{B_m(c)-|m-1|r_0}$.
+An upper bound on $|X_m|$ there is
+\[
+ M_m^+=\frac1{D_m}\left(|X_m(c)|\sqrt{B_m(c)}+
+ \frac{m(m-1)r_0 M_{m-2}^+}{4\pi(A_m(c)-(m-2)r_0)D_m}\right),
+\]
+with the same omission. Integrate the equation for $\sqrt{B_m}X_m$
+along a radius to see this. Use series in $(a-c)/r_0$, equating
+coefficients in \eqref{chart:scaled}, with geometric division by $A_m$.
+Through degree $J$ the error at absolute scaled distance $v<1$ is at
+most $M_m^+v^{J+1}/(1-v)$ by Cauchy's estimate. Add this error at every
+step and every target, not just at the final target.
+
+For $46\le n\le100$, propagate from zero to successive centers
+$a=(k+1/2-1)/(n-1)$ of unit intervals in $u=1+(n-1)a$, including the
+extra interval for displacement. Take $r_0=.85(c+1/(n-1))$, advancing
+by $.30r_0$ or directly for a remaining distance below $.34r_0$;
+$v<.35$, $c+r_0<1$. For $101\le n\le365$ use common targets $i/250$,
+$12\le i\le85$, for each parity through $t=398,399$, respectively.
+Take the midpoint-rounded radius $.8(c+1/(t-1))$ and step $.265625r_0$
+(round the new center to its midpoint). Evaluate targets within scaled
+distance $.27$, testing this also for the step. All denominators are
+separated from zero: $c\le.37$, $r_0<.81(c+1/(t-1))<1-c$. Use
+$5t+120$ bits and $J=4t+100$. Export balls with 60 decimal digits and
+outward radii, read at 144 bits, and use 160 bits on re-expansion.
+There is no interpolation between dimensions.
+
+At each target $u_c$ re-expand in $u-u_c$ by \eqref{chart:scaled} and
+form the series for each raw moment multiplied by
+$(u/u_c)^{n/2}/F_j(u_c)$, using the \emph{same} central denominator of
+dimension $n$ throughout the recurrence for that integral. Equivalently
+start with the common factor
+\[
+ (u/u_c)^{n/2}(\mu(u_c)/\mu(u))^{(n-1)/2}/X_n^Q(u_c)
+\]
+for $(X_n^Q,X_n^N-nX_n^Q)$; multiply the factor by $\mu/(2\pi)$ for
+each step down two dimensions and replace $n$ by $m$ in the subtraction.
+Divide the final one-negative results by $r_1=F_1(u_c)/F_0(u_c)$.
+The first power needs a square root for odd $n$, the second for even $n$.
+If $p_0,p_1$ are the two balanced degree-zero integrals then the regular
+price at $u$ is $(np_0+r_1p_1)/p_0$.
+
+Here are bounds for truncation \emph{after} taking the linear combinations
+in \eqref{chart:orbit} and \eqref{chart:inversion} for the cubic. On the
+complex disc $|u-u_c|\le u_c/2$ the real part of the quadratic form is
+at least half its central value, by the eigenvalues $u,(n-u)/(n-1)$
+and $u_c<n/2$. Thus the integrals are analytic there. If $b_*$ is a
+lower bound for the central least eigenvalue, a balanced raw monomial
+of degree $0,4,6$ has modulus at most
+\[
+ 3^{n/2}(2/b_*)^3 n(n+2)(n+4).
+\]
+Indeed the balancing power costs $(3/2)^{n/2}$, dilation costs $2^{n/2}$,
+and the central quadratic radius has the chi law independently of the
+cone event. Use its sixth moment, or the smaller lower moments.
+The coefficient sums are below $2^{12}$: in degree three in $V$ there
+are at most 203 refinements, each inversion weight at most four and
+multiplicity divided by eight at most three; \eqref{chart:orbit} gives
+the quadratic assertion directly.
+
+For $46\le n\le99$ take $b_*=.5$, giving a bound below $2^{105}$ before
+linear combination, and retain $L=70$ coefficients including degree zero.
+For $n=100$ take $.64$, $2^{106}$ and $L=62$. On $|u-u_c|\le1/2$ the
+moment tail is bounded by the combined bound times
+$\sum_{j\ge L}u_c^{-j}$, and the two degree-zero derivative tails by
+the uncombined bound times $\sum_{j\ge L}2j u_c^{-j}$. Both are covered by
+\[
+ 2^b u_c^{-L}/(1-1/u_c)<10^{-20},\qquad b=128,125
+\]
+respectively, checked at each center. For the shared targets use
+$b_*=.58$ ($u_c<.42n$), $H_*=(n-1)/500+.09<1$, $v=2H_*/u_c$.
+Here $(2/.58)^3 n(n+2)(n+4)<2^{40}$. Propose
+$L=\lceil(.80n+115)/\log_2(1/v)\rceil$ and check
+\[
+ v<1/2,\qquad 3^{n/2}2^{54}v^L(L+2)/[(1-v)H_*]<10^{-14}.
+\]
+This dominates the moment tails on $|u-u_c|\le H_*$ by the geometric
+sum. Check both endpoints including displacement before using this disc.
+For moment quotients use $p/q=r+(p-rq)/q$ with a midpoint proposal $r$,
+forming the polynomial difference first, charging $(1+|r|)$ times the
+common error in the numerator and the full error in the positive denominator.
+
+\subsection{The fourth-order estimate for dimensions 46 to 365}\label{chart:dirichlet}
+
+On a band $l\le K\le u$ let $u^+$ bound $u+n\delta$. Put
+$e_*=n/2+4$, $\gamma=(n-u^+)/((n-1)u^+)$ and use
+\[
+ m=\min\{R,(n-l+\omega)/(n-1)\},\qquad \omega\ge n\delta .
+\]
+Indeed $-\mu\le Y_{ij}\le2s-\mu$ by the cap constraint, and substituting
+$K\le K'\le K+\omega$ gives this entry bound. Write $\xi=S_\xi b$ on
+the positive orthant, $S_\xi=\sum\xi_i$, and let $b$ range over the
+probability simplex. With $v=n|b|^2-1\ge0$ and $\lambda'=K'/n$,
+\[
+ \xi^TG_M\xi=S_\xi^2\lambda'(1+\mu v/K'),\qquad
+ \xi^TG\xi\ge S_\xi^2(\lambda'-\delta).
+\]
+In the integral for $\mathcal R$ set $\theta=1-t$. The quadratic form
+$\theta G_M+(1-\theta)G$ is therefore bounded below on this orthant by
+$S_\xi^2\lambda'(1-n\delta/l)(1+\theta\gamma v)$, with $n\delta<l$.
+Make this replacement while the fourth power is still nonnegative.
+Integrate in $S_\xi$ with Jacobian $S_\xi^{n-1}$; the remaining measure
+on $b$ is uniform. In the denominator Jensen gives
+\[
+ \mathbb E_b(1+\mu v/K')^{-n/2}\ge
+ \left(1+\frac{n-l}{(n+1)l}\right)^{-n/2},
+\]
+since $\mathbb E_b v=(n-1)/(n+1)$. The radial integral ratio in the
+numerator contributes $n(n+2)(n+4)(n+6)(\lambda')^{-4}$. Thus the right
+side of \eqref{chart:test} is at most
+\begin{align*}
+ &\epsilon^2 n(n+2)(n+4)(n+6)(n/l)^4
+ \left(1+\frac{n-l}{(n+1)l}\right)^{n/2}
+ (1-n\delta/l)^{-e_*}\,\mathbb E_b[V(b)^4 h_*(v)],\\
+ &\hspace{30mm} h_*(v)=\int_0^1\frac{\theta^3}6(1+\theta\gamma v)^{-e_*}\,d\theta .
+\end{align*}
+For $n\le100$ replace the inverse power by its linear interpolant in
+$\theta$ at $j/12$, $0\le j\le12$, an upper bound by convexity.
+For node $a$ and each existing neighboring side its hat weight is
+$\sum_{i=0}^3\binom3i a^{3-i}(\pm1/12)^i/[72(i+1)(i+2)]$ by direct
+integration. For $n\ge101$ use the integral itself; at $X=\gamma v>0$,
+substitution gives
+\[
+ h_*(v)=\frac1{6X^4}\sum_{j=0}^3\binom3j(-1)^{3-j}
+ \frac{1-(1+X)^{1+j-e_*}}{e_*-1-j},\quad
+ h_*'(v)=\frac{(1+X)^{-e_*}/6-4h_*(v)}v .
+\]
+At zero the value is $1/24$. For either function interpolate at zero
+once and at $.81,1.33$ twice (value and derivative). Its fifth derivative
+is nonpositive, so the degree-four Hermite polynomial is an upper bound
+on \emph{all} $v\ge0$: the error has the sign of that derivative times
+$v(v-.81)^2(v-1.33)^2$. The same reasoning works with four positive
+double nodes and the ninth derivative.
+
+Expand the upper polynomial in $v+1=n|b|^2$. For an exponent pattern
+$p$ of weight eight, pad with zeros to length $n$ and set
+$A(p,0)=\prod p_i!$, $A(p,j)=\sum_{i=1}^n A(p+2e_i,j-1)$. In particular
+unused coordinates have multiplicity $n-\operatorname{length}(p)$ before
+padding. The Dirichlet integral gives
+\[
+ \mathbb E_b[b^p(n|b|^2)^j]=n^j A(p,j)/(n)_{8+2j},
+ \qquad (n)_k=n(n+1)\cdots(n+k-1).
+\]
+Combine these moments with the polynomial and \eqref{chart:inversion}
+\emph{before} taking absolute coefficients. Multiply by the last column
+of Table~\ref{chart:graphs} and by the common radial factor above (without
+$\epsilon^2$). In dimensions through 100 the implementation allows the
+additional nonnegative terms $2B_2z/n$ and $B_2yz\,y/n$ in rows 5 and 12.
+The cubic cost uses the absolute coefficients of $B$ in \eqref{chart:test}
+times \eqref{chart:cub}. The acceptance test is that the lower endpoint
+of $A$ exceeds the sum of the two upper costs for at least one pair.
+
+\subsection{Exit enclosures and the interval tests for dimensions 46 to 365}
+\label{chart:arb}
+
+Use $D_G=n$, omit the longitudinal term in \eqref{chart:disp}, test the
+curvature condition with $k$ dropped, $\eta<1$, $f^2/Q+\eta<1$, and use
+\eqref{chart:mean}. For a common interval take componentwise upper bounds
+$a_1,\ldots,a_6$ on
+\[
+ \left(\frac{e_{\kappa_1}}{\kappa_{1,0}},
+ -\frac{L_0\ell_0}{\kappa_{1,0}},\frac{\nu L_0e_\ell}{\kappa_{1,0}},
+ \frac{\nu e_L}{2\sqrt{\kappa_{1,0}}},\frac{e_T}{\sqrt{\kappa_{1,0}}},
+ \frac{e_J}{n\kappa_{1,0}}\right).
+\]
+For $x\le\rho\le y$ use $W_2\le2$ and test
+\[
+ \beta_*=2-y^2/n-\sqrt2 a_1-a_2 x^2-a_3y>0,
+ \quad \sigma_*=\sqrt{\beta_*+a_4^2}-a_4,
+ \quad R=a_5/\sigma_*+a_6 y/\sigma_*^2.
+\]
+Here $a_2<0$, and $\sqrt{b+t^2}-t$ decreases in $t$ for $b>0$. These
+are \eqref{chart:radius} with $\beta,\sigma$ scaled by $\kappa_{1,0}$
+and $\sqrt{\kappa_{1,0}}$ respectively.
+
+For $c\ge0$, $I_j(c)$ is half the incomplete beta integral at $d$ with
+parameters $j,1/2$; for $c<0$ subtract this from
+$\sqrt\pi\,\Gamma(j)/\Gamma(j+1/2)$. Use endpoint hulls for $h,H,\psi$
+and also for $g,H-c$. Indeed the latter are mean excesses for densities
+proportional to $(1-x^2)^{(n-3)/2},(1-x^2)^{(n-2)/2}$. For either
+density $p$ the ratio $p(x+t)/p(x)$ decreases in $x$ for $t\ge0$ by
+log concavity (extend by zero past 1). Integrating in $t$ shows that
+the hazard increases, hence the survival function is log concave;
+applying the same argument to it proves the mean-excess assertion.
+For $L,\kappa_1,\kappa_2$ use midpoint values plus the $c$-derivatives
+times a centered interval covering the cell, using \eqref{chart:der} and
+$(\log(H/h))_c=(nH-(n-1)h-c)/d$. Divide by $h_c$ for derivatives in $h$.
+
+\begin{lemma}\label{chart:deficit}
+For $0\le c<1$ the function $\kappa_1$ decreases strictly.
+\end{lemma}
+\begin{proof}
+Write $x=(h-c)/d$, $y=(H-c)/d$ and use dots for $c$-derivatives. Then
+\[
+ d\dot x=(n+1)cx+(n-1)dx^2-1,\qquad
+ d\dot y=(n+2)cy+ndy^2-1.
+\]
+At $y=x/2$ we have $d(\dot y-\dot x/2)=(cx-1)/2-(n-2)dx^2/4<0$
+since $cx\le c/(1+c)$. But $x\to1/(n+1)$, $y\to1/(n+2)$ as $c\to1$.
+Thus $2y>x$: every zero would cross strictly downwards and the function
+could not be positive near 1. Now put
+\[
+ F=\frac{d}{H}\frac{d}{dc}(Hx)
+ =(n+1)cx+dx[(n-1)x+ny]-1 .
+\]
+At a zero $\dot x=-nxy$; differentiating and substituting gives
+\begin{align*}
+ \dot F/x&=1-2(n-1)cx-ncy-2n(n-1)dxy\\
+ &=-(n-3)cx-ncy+dx[(n-1)x-n(2n-3)y]<0 .
+\end{align*}
+The expansion at 1 in the signs and convexity proof of \cite{Aquila}
+gives $\dot x(1)=-(n^2+3)/[(n+1)^2(n+3)]$ (the functions extend
+analytically there). Hence $\frac{d}{dc}(Hx)$ tends to
+$(2n^2-6)/[(n+1)^2(n+2)(n+3)]>0$. The same crossing argument gives
+$F>0$, proving the assertion since $\kappa_1=1/n-Hx$.
+\end{proof}
+
+\paragraph{Unit bands, $46\le n\le100$.}
+Use $[k,k+1]$ for $K_{\min}\le k<\lceil n(1-s_L(n))\rceil$, $k$ integral.
+Set $\omega=.15$ for $n<100$, $.10$ for $100$, and verify $n\delta<\omega$
+without using $\mu$. Use $l=k$, $u^+=k+1+\omega$. On the $c$-grid of
+denominator $M_g=40n$ cut the $K$ interval at midpoint-rounded averages
+of $h/\ell$ at consecutive reference nodes. Bracket the cuts at indices
+$\lfloor M_g/12\rfloor,3M_g/4$ ($500,2700$ at $100$); bisect to the
+first cut and advance in order, clipping to the band. Use the shared node
+of successive cuts as $c_0$. Verify the order and coverage; accuracy of
+the proposed cuts is immaterial. Bound $\Delta$ at the midpoint plus
+its $K$-derivative interval times the centered interval, differentiating
+the price quotient with the above errors.
+
+In the 12 mesh cells on each side of the reference, bound
+$|F-F_0|/\sqrt P$ by the supremum of $|F'|$ divided by
+$\sqrt{\inf\psi''/(2\psi_0)}$ on this window, by Taylor's theorem. For
+the deficit of $\kappa_1$ one may use $(-\kappa_1')_+$ on both sides:
+the window is positive and the left side has no deficit by
+Lemma~\ref{chart:deficit}. Elsewhere up to $.9$ take the lower bound on
+$P$ at the nearer endpoint by convexity, using hulls of exit cells in
+blocks of at most 128, bisecting if needed. Cover from $2k/n-1$.
+For $c\ge.9$ use $H,L,\kappa_1,\kappa_2\in[0,1]$ and
+$P\ge\psi(.9)/\psi_0-1+C(h_0/n-\ell_0)$ by the tail lemma of
+\cite{Aquila}. Take the six component bounds over all references of the
+band. Use equal $\chi$ intervals and $t=j/2$, $5\le j\le20$, in the
+minorant. For the moments at $K'$ test the four quarters of $[k,k+1]$
+and $[k+1,k+1+\omega]$ in the next expansion, retaining this band's
+concentration and quartic bounds on the latter interval.
+
+\paragraph{Shared charts, $101\le n\le365$.}
+Intersect the required $K$ interval with the charts
+$[1000+(4i-2)(n-1),1000+(4i+2)(n-1)]/1000$, $12\le i\le85$.
+On each intersection or bisected child write $K=k+wz$, $|z|\le1$.
+Take an affine reference $c_0=c+vz$ as follows. For
+$F(c)=1-\alpha c/H(c)$ start at $(k-1)/\sqrt{n(k+1)}$, and take four
+midpoint-rounded Newton steps for $F(c)=1/k$. Evaluate the slope once
+more to propose $v=w\,\operatorname{mid}(-1/(k^2 F'(c)))$, here with
+derivative in $c$. Test $0<c_0<.75$ throughout. Neither convergence nor
+an exact root is used.
+
+Put $d_0=1-c^2$, $U(z)=(1-c_0^2)/d_0-1$. For $j=(n-1)/2,n/2$ set
+\[
+ f_j=\frac{d_0^j}{2jI_j(c)},\quad A_j=f_j(1+U)^j,\quad
+ B_j=1-\frac{2jf_jv}{d_0}\int_0^z(1+U(y))^{j-1}\,dy .
+\]
+Then $B_j=I_j(c_0)/I_j(c)$ by differentiation. For powers $p=j,j-1$
+use the binomial polynomial through 21. With $u_1$ the coefficient
+$\ell^1$ norm of $U$, test $u_1(1+p/22)<.45$ and add the uniform error
+$2|\binom p{21}|u_1^{21}$, bounding the tail by successive ratios.
+A uniform error ball can be added to the constant coefficient even
+before integration: at each $z$ the integrated error lies in $z$ times
+this ball. Write the two pairs as $(a,b),(F,G_0)$ and put
+$E=F-\alpha c_0G_0$, $D_0=G_0/n-c_0E$. Thus $h_0=a/b$, $H_0=F/G_0$,
+$\ell_0=h_0E/F$ and $C=F/(h_0D_0)$. In particular, putting
+$T_0=I_{(n-1)/2}(c)/I_{(n-1)/2}(-1)$, form
+\[
+ \Delta=\frac{[(np_0+r_1p_1)T_0 b-np_0]K D_0 b+np_0a(F-KE)}
+ {p_0K D_0 b} .
+\]
+Build the numerator as a polynomial before interval evaluation; include
+the balanced series errors as uniform balls. For each quotient $A/B$
+use $r+(A-rB)/B$ with $r$ proposed from constant coefficients. Test
+$B>0$ on every cell of a uniform subdivision of $[-1,1]$ into
+$1,2,4,8$ or $16$ pieces; take the hull over the entire subdivision.
+Use the same rule for the reference functions and gap $g_0$.
+
+To control the moving reference, $\log\psi$ is convex in $h$ since
+its derivative $1/g$ increases. By the tangent inequality for $\ell$,
+with $x=(h-h_0)/g_0$,
+\[
+ P\ge e^x-1-x\ge x^2/(2+(-x)_+).
+\]
+For negative $x=-y$ use $e^{-y}\ge(2-y)/(2+y)$, obtained by
+differentiation after multiplication by $2+y$. To the left of all
+references one can also use $C(h_0\ell-\ell_0h)-1$ at the nearer endpoint
+since $\ell$ decreases and $h$ increases. To the right use $e^x-1-x$
+at a positive lower bound for $x$. Where direct division is weak, take
+an absolute $h$-derivative bound over the entire hull of exits and
+references and multiply by
+$\sqrt{g_0(2g_0+(h_0-h)_+)}$. This follows from the last display and
+the mean value theorem and works also at coincidence.
+
+Use a grid of denominator 4096, bracketing the references outwards and
+starting strictly below $2(k-w)/n-1$. Cover through $7/8$ in blocks of
+at most 256 cells; recursively bisect or charge the whole block. A
+derivative bound uses all intervening mesh cells. For a nonpositive
+block one may use $0\le L\le g/\sqrt d$ and $0\le\kappa_2\le1/n$.
+Indeed, integrating $(\sin^{n-1}v\cos v)'$ gives
+$(n-1)I_{(n-1)/2}-nI_{(n+1)/2}=c\,d^{(n-1)/2}\le0$.
+Since $I_{(n+1)/2}\le I_{n/2}$, we have
+$H/h=\alpha\sqrt d\,I_{(n-1)/2}/I_{n/2}\le\sqrt d$.
+For $c\ge7/8$ take $h\ge7/8$ in the
+right-side bound and use absolute differences $1,1,2,2$ for
+$L,\kappa_1,T,J$. Here $L\le\ell<1/(nH)$ for positive $c$ by the
+opposite monotonicities in the conditional moment formula of
+\cite{Aquila}, and $0<\mu<1$. Suggested upper bounds serve only to prune
+subdivision: a block must prove the bound or raise it on a terminal leaf.
+
+Use $l=k-w$, $u^+=k+w+n\delta$, $\omega=n\delta$, and the same moment
+enclosure for all $K'\in[l,u^+]$. At depth $d=0,1,2,3$ take
+$N=92,152,220,320$ respectively, $\chi$ cuts $(j/N)^2$, and minorants
+$t=j/2$, $4\le j\le23$. A failed cell requires both closed halves in
+$K$ to be proved afresh, or refusal at depth three. Depths two and three
+would use the four double nodes $.68,.90,1.18,1.52$; only depths zero
+and one are needed.
+
+\paragraph{Reproducible interval tests.}
+Paths here and below are relative to \texttt{certificates/}. Use Python
+3.13 with \texttt{python-flint==0.9.0} and assertions enabled. Keep
+\path{probe55/sharp/extended/solver/} in place for the moment and
+graph routines. Arb balls enclose every operation including special
+functions, series coefficients and powers. Midpoints select parameters,
+not inequalities. Test strict signs before displaying any floating-point
+values. The following are the finite test results; counts are of accepted
+cells, not samples at their centers.
+\[
+\begin{array}{c|rrr|rr}
+ n&\text{bits}&J&N&\text{bands or leaves}&\text{tests}\\\midrule
+ 46\text{--}97&480&300&180&834&750600\\
+ 98\text{--}99&704&420&180&46&41400\\
+ 100&640&340&160&22&17600\\
+ 101\text{--}365&160&\text{shared}&92,152&13543&1258436
+\end{array}
+\]
+In the last row there are 13439 initial chart intersections and 104
+first bisections. For reproduction run the following arguments after
+\texttt{python -B -u}, substituting each integer $n$ and its
+$K_{\min}$ and $k_{\rm last}=\lceil n(1-s_L(n))\rceil-1$:
+\begin{center}\small
+\begin{tabular}{ll}
+$46\le n\le97$&\texttt{low63/band.py} $n\ K_{\min}\ k_{\rm last}$ \texttt{180 40}\\
+$98\le n\le99$&\texttt{low63/refine.py} $n$ \texttt{12 34 180 40}\\
+$n=100$&\texttt{upper100/band.py 12 33 160}\\
+$101\le n\le365$&\texttt{high63/prepare.py 398}, then \texttt{high63/prepare.py 399},\\
+&then \texttt{high63/verify.py 101 365}.
+\end{tabular}
+\end{center}
+The two preparations generate the parity seeds from zero. The last
+loop checks successive chart endpoints as integers in thousandths of
+$K$. In the other rows each band has exactly $5N$ tests, including the
+incoming displacement interval in the next expansion.
+
+\subsection{The finer estimates in dimensions 41 to 45}\label{chart:finite}
+
+Here the given cap suffices, and we keep both terms in
+\eqref{chart:disp}. We specify the version of the analytic argument of
+\cite[\S14]{Aquila} used for these dimensions. Its dimension-dependent
+tests will all be performed at the actual $n$.
+
+\paragraph{Sharpening the exit interval.}
+Start on a band $s_-\le s\le s_+$ with all exits in $[1-2s_+,1)$.
+For $n\le43$ use $e_\ell=fB_\ell$ and $W_2=S$. For $n=44,45$ take the
+smaller mean bound in \eqref{chart:mean} whenever its test passes,
+$W_2=1+(S-1)^2$, and improve the lower enclosure of the last two terms
+of $\beta$ as follows. Write them as $q_2\chi^2-q_3\chi$, $q_2>0$.
+Take the larger lower endpoint from direct evaluation and from
+$(2q_2u-q_3)\chi-q_2u^2$ with $u$ the interval midpoint. The latter is
+a lower bound by $q_2(\chi-u)^2\ge0$.
+After a first displacement bound $\delta_0$ with $D_G=n$, use
+\[
+ n(s_--\delta_0)/(n-1)\le\mu\le ns_+/(n-1).
+\]
+Once \eqref{chart:radius} holds, we may also use
+$D_G=\min\{n,\max(\mu,K')+\nu R\}$ with upper bounds for the arguments.
+
+For an exit from $p_i$ write the exit point as $w/|w|$,
+$w=\sum_{j\ne i}b_jp_j$, $b_j\ge0$, $\sum b_j=1$, and put
+$B_0=\sum b_j^2$, $\theta=d_i$. The diagonal entries of the pair-space
+projectors onto $\mathcal E,\mathcal L$ are their ranks divided by
+$\binom n2$, namely $(n-3)/(n-1),2/n$. Consequently
+\[
+ g_e=\min\{1,\sqrt{(1-\chi^2)(n-3)/(n-1)}+\chi\sqrt{2/n}\}
+ \ \ge\ \max |Z_{ij}|.
+\]
+Cauchy on the incident and remaining entries separately gives
+\begin{align*}
+ -p_i\cdot w&\le D_*=R\min\{\sqrt{\theta B_0},g_e\}-M,\\
+ |w|^2&\ge L_*=M+(1-M)B_0
+       -R B_0\sqrt{2(1-\theta)(1-B_0)} .
+\end{align*}
+For the second use $\sum b_j^4\ge B_0^3$ by Jensen with weights $b_j$.
+For $u=-p_i\cdot w>0$, projecting perpendicular to the cap axis gives
+$|w|^2\ge 1-s+(u+1-s)^2/s$. Thus $(-c_i)_+^2$ is bounded by
+\[
+ \frac{s(D_*)_+^2}{(1-s)(1+(D_*)_+)^2+s(D_*)_+^2},
+ \qquad\text{and also by }\ (D_*)_+^2/L_*\quad\text{if }L_*>0 .
+\]
+The first expression increases in $s$ and $(D_*)_+$. Both bounds permit
+the lower endpoint for $M$. Certify a proposed upper bound $t$ for
+$(-c_i)_+$ by subdividing $[0,1]^2$ in $(B_0,\theta)$, accepting a box
+only if one upper bound is at most $t^2$ or $D_*\le0$. Bisect alternately
+in the two coordinates, at most nine times each. Failure to certify an
+improvement simply retains the old bound. For an accepted $t$ round
+$-t$ down to the mesh, retaining the reference window, and repeat the
+concentration estimates on the proved interval. Take minima with
+previous bounds. This is induction on proved bounds, not a fixed-point
+assumption. Use at most 14 improvements per $\chi$ cell, stopping also
+when the new left endpoint improves by at most eight grid units or the
+relative decrease of $R$ is below $.0005$.
+
+\paragraph{Fourth moments in raised Gaussian weights.}
+Write $S_\xi=\sum_i\xi_i$, $K_0=\Pi Z\Pi$, $q_0=1-\rho^2/n$ and
+$\kappa=\sqrt{2(n-2)q_0/(n-1)}$. Then $\|K_0\|_F^2=2q_0$ and
+$\|K_0\|\le\kappa$ by trace zero on $\mathbf1^\perp$. For a group with
+$s_M\le b_0\le s_+$ and displacement at most $\delta_+$ put
+$\lambda_0=1-\min(s_+,b_0+\delta_+)$, $\mu_b=nb_0/(n-1)$.
+Two upper bounds on $W$ on the positive orthant are
+\begin{align*}
+ U_1&=(\xi^TG_M\xi-\lambda_0 S_\xi^2)/2,\\
+ U_2&=\tfrac12 R_+\big(A_0|\Pi\xi|^2+\tau S_\xi^2\big),\qquad
+ A_0=\kappa+\rho^2/(n^2\tau),\quad \tau=1/100 ,
+\end{align*}
+for $R_+\ge R$. The first follows by cap projection, the second by
+expanding at $\Pi\xi$ and bounding the mixed term by
+$2\rho|\Pi\xi|S_\xi/n\le\rho^2|\Pi\xi|^2/(n^2\tau)+\tau S_\xi^2$.
+Interpolate $e^{tW}$ linearly in $t$ at the nodes
+\[
+ 0,1/32,\ldots,15/32,\quad 8/16,9/16,\ldots,1 .
+\]
+Convexity gives an upper bound. Integrate each hat against $(1-t)^3/6$
+exactly, giving positive weights $\omega_t$ summing to $1/24$.
+At every positive node choose either $U_1$ or $U_2$ independently
+\emph{before} expanding $V^4$. Because $S_\xi^2\ge|\xi|^2$, increasing
+$\mu$ to $\mu_b$ in the resulting exponent is also an upper estimate.
+The resulting weight is $\exp[-(m_2|\xi|^2+a_2S_\xi^2)/2]$, with
+\[
+ (m_2,a_2)=
+ \begin{cases}
+ ((1-t)\mu_b,(1-t)(1-\mu_b)+t\lambda_0),&U_1,\\
+ (\mu_b-tR_+A_0,1-\mu_b+tR_+(A_0/n-\tau)),&U_2 .
+ \end{cases}
+\]
+In the second line take common upper bounds on $R_+,A_0$ in the original
+majorant. Try this line only for group radius below $.7$ and require
+$m_2>1/50$, $a_2+m_2/n>1/200$ and a successful series enclosure.
+Otherwise use the first. For $m_2>0$ rescale to the regular parameter
+$a_2/(m_2+a_2)$ and multiply raw degree-eight moments by
+$(m_2+a_2)^{-(n+8)/2}$. When $m_2=0$ the first line has $a_2>0$;
+integration in $S_\xi$ gives the raw moment of pattern $p$ exactly as
+\[
+ \frac{\prod_i p_i!}{(n+7)!}\,
+ 2^{(n+6)/2}\Gamma((n+8)/2)a_2^{-(n+8)/2}.
+\]
+For the zero node use $\omega_0\mathbb E_0 V^4$; add the positive-node
+raw integrals of $V^4$ times their weights divided by a positive lower
+bound on $F_0$. This bounds $\epsilon^{-4}\mathbb E_0\mathcal R(W)$.
+The denominator replacement is justified by nonnegativity of the
+whole integral, not by signs of individual graph coefficients.
+
+\paragraph{Conditioning on two fourth-order sums.}
+Use \eqref{chart:inversion} on the resulting moment functional and
+retain the signs of the coefficients. We detail the ranges used to
+bound its sum over Table~\ref{chart:graphs}. Put
+$A_j=(j^2-3j+3)/(j(j-1))$ in this paragraph and $c_n=(n-2)/\sqrt{n(n-1)}$.
+The zero-sum fourth moment inequality in the graph ranges lemma of
+\cite{Aquila} is $\sum u_i^4\le A_j|u|^4$ for $j\ge9$ and $\sum u_i=0$.
+We apply it only at $j=n,n-1$. On a rectangle in $(D,P_4)$ discard
+inconsistent intervals by \eqref{chart:DP} and
+$D\ge4/n$, $P_4\ge2/\binom n2$. Let $k_0$ bound $\|K_0\|$ by taking
+the minimum of
+\[
+ \kappa,\quad(4-2D+P_4)^{1/4},\quad(2-P_4/2)^{1/2}
+\]
+with outward endpoint choices. Indeed $\|K_0\|\le\|Z\|$ and
+$\|Z\|^4\le H_8$. Removing the largest absolute eigencomponent
+$\lambda vv^T$ leaves squared Frobenius norm $2-\|Z\|^2$. The two
+diagonal and two off-diagonal residual entries on indices $i,j$
+contribute at least $2a^2+2(Z_{ij}-a)^2\ge Z_{ij}^2$ with
+$a=\lambda v_i v_j$. Use \eqref{chart:DP} for the last bound.
+In addition to the preceding inequalities, use the following
+intersections (a $\pm$ denotes a symmetric interval about its center):
+\begin{align*}
+ |H_4|&\le\min\{D-P_4,1-P_4/2,(n-2)/(n-1)\},\\
+ H_5&\in 2\rho^2/n\ \pm\sqrt{D-4/n}\, k_0\rho,\\
+ -\rho^2&\le H_6\le(n-2)\rho^2/n,\qquad
+ \rho^4/[n(n-1)]\le H_7\le\min(1,\sqrt D)\rho^2,\\
+ 4q_0^2/(n-1)+2\rho^4/n^2&\le H_8\le
+ 4q_0^2 A_{n-1}+4\kappa^2\rho^2/n+2\rho^4/n^2,\\
+ |H_9|&\le\rho\sqrt{2(n-2)(D-D^2/2)/(n-1)},\\
+ \rho^4/n&\le H_{10}\le k_0^2\rho^2+\rho^4/n,\qquad
+ \rho^4/n\le H_{11}\le A_n\rho^4,\\
+ H_{12}&\in\rho^4/n\ \pm c_n k_0\rho^3 .
+\end{align*}
+For the third bound on $|H_4|$, $D-P_4$ is the sum of ordered products
+of distinct adjacent edge weights. At a maximum on the weight simplex
+of smallest support no two supported edges are disjoint: transfer all
+their mass to one of them, since the objective is affine along that
+segment. A pairwise intersecting family has size at most $n-1$ (a star
+or a subfamily of a triangle), so Cauchy gives the bound. For $H_6$ use
+$(r_i+r_j)^2\le(n-2)(\rho^2-r_i^2-r_j^2)$; for $H_7$ use
+$r_i^2\le(n-1)d_i$ and $\max d_i\le\sqrt D$. For rows 5, 10 and 12 use
+$Zr_Z=K_0r_Z+(\rho^2/n)\mathbf1$, centering $d$ or $(r_i^2)_i$; the latter
+centered norm is at most $c_n\rho^2$. Splitting off $\mathbf1/\sqrt n$
+in the trace gives
+$H_8=\operatorname{tr}K_0^4+4|K_0r_Z|^2/n+2\rho^4/n^2$; apply the
+fourth moment inequality to the remaining eigenvalues. Row 9 follows
+from the deleted-minor estimate and $\sum d_i^3\ge D^2/2$.
+
+The absolute cubic sums are at most
+\[
+ \sqrt{2P_4},\quad \rho\sqrt{D-4/n},\quad c_n\rho^3,\quad
+ \min\{\sqrt{2(4-3D+P_4)},(2q_0+3\rho^2/n)k_0\},\quad k_0\rho^2 .
+\]
+Use Cauchy on the entries, centered rows and centered squares,
+respectively. For the trace use Cauchy on the off-diagonal part of
+$Z^2$, or expand the trace as
+$\operatorname{tr}K_0^3+3r_Z^TK_0r_Z/n$.
+For $\epsilon\in(a,b]$ with $a>0$, intersect $[-g_e,g_e]$ with
+$[-\mu/a,(2s-\mu)/a]$ to obtain $[-g_-,g_+]$ enclosing the entries.
+Thus $\sum Z_{ij}^3\in[-2g_-,2g_+]$ and $P_4\le2\max(g_-,g_+)^2$.
+For $a=0$ use only $g_e$. The rectangle endpoints are
+\[
+ \begin{array}{c|l}
+ D&0,.4,.7,.9,1,1.1,1.25,1.4,1.6,1.8,2\\
+ P_4&0,.15,.35,.6,.9,1.2,1.5,1.75,2 .
+ \end{array}
+\]
+On each surviving rectangle take the positive part of an upper bound
+for $-B$ times $b$ plus the positive part of the quartic upper bound
+times $b^2$. Maximize this sum over the rectangles. A lower bound for
+$A$ strictly above the maximum proves \eqref{chart:test} on $(a,b]$.
+A chain of such intervals from $R$ down to zero suffices; the minorant
+may differ between intervals. The search allows up to 12 intervals,
+trying lower endpoints zero or approximately $.5,.7,.85,.95$ times
+the upper one, rounded down to millionths as proposals. Each accepted
+lower endpoint is the next upper endpoint.
+
+\paragraph{Alternative cubic contraction.}
+The other test uses the conditioned quartic uniformly for $0<\epsilon\le R$
+and a tensor estimate of the cubic, so needs no positive cut. In pair
+coordinates put $b_e=\xi_i\xi_j$ for $e=\{i,j\}$ and
+$\mathcal T=q\mathbb E_1 b^{\otimes3}-\mathbb E_0 b^{\otimes3}/6$.
+Project the first $3-k$ slots onto $\mathcal E$ and the last $k$ onto
+$\mathcal L$, obtaining $\mathcal T_k$. With $d_k$ the dimension of
+the first slot's subspace, put $\vartheta_k=\|\mathcal T_k\|_F/\sqrt{d_k}$.
+Then
+\[
+ |B|\le\sum_{k=0}^3\binom3k\vartheta_k
+       (1-\chi^2)^{(3-k)/2}\chi^k
+\]
+for the cubic in \eqref{chart:test}.
+Indeed the Gram matrix of first-slot contractions is invariant under
+permutations and so is scalar on each pair subspace by the same
+three-orbital argument as \eqref{chart:orbit}. Its trace determines
+the scalar; apply Cauchy in the other two slots. The test subtracts
+this bound times $R$ and the quartic bound times $R^2$ from $A$.
+
+For reproducibility one can compute $\vartheta_k^2$ as a quadratic
+form on the seven degree-six patterns, with input
+$6q\,m^{(1)}_p-m^{(0)}_p$, the superscripts denoting normalized
+orthant moments. Choose a nonzero first-slot vector $a_0$ equal to the
+alternating square on four edges for $\mathcal E$ or the difference of
+two stars for $\mathcal L$. Write
+$M_p(f,g)=\sum_e a_0(e)\mathbf1_{\{\operatorname{pattern}(e,f,g)=p\}}$,
+where the pattern sorts the vertex multiplicities. With $s_0=n(n-1)(n-2)$
+and projectors $P_2,P_3$ of the last two slots, the entry at $p,q'$
+multiplied by $36s_0^2|a_0|^2$ is
+\[
+ \sum_{f,g,f',g'}M_p(f,g)(s_0P_2)_{ff'}M_{q'}(f',g')(s_0P_3)_{g'g}.
+\]
+This follows by contracting with $a_0$ and using the scalar just proved.
+The scaled entry is a polynomial of degree at most 14: the four free
+edges contribute at most eight labels, the two copies of $a_0$ at most
+one each. Off diagonal, $s_0P_i$ has degree at most two by
+$P_{\mathcal L}=F^T\Pi F/(n-2)$ and
+$P_{\mathcal E}=I-P_{\mathcal L}-\mathbf1\mathbf1^T/\binom n2$.
+A diagonal can cost one further degree but identifies two labels.
+Counting assignments with fixed coincidences gives falling factorials.
+Thus exact interpolation at $6,\ldots,20$ suffices for all
+$4\cdot7^2=196$ entries; check the same polynomials at $21,\ldots,24$.
+No quartic tensor table is required.
+
+\subsection{Integer interval calculation and join for dimensions 41 to 45}
+\label{chart:fixed}
+
+Use outward fixed-point intervals with endpoints in $2^{-b}\mathbb Z$,
+where $b$ is the precision in Table~\ref{chart:finitechecks}. Products
+and quotients use integer floor and ceiling after scaling, square roots
+use integer square root with outward rounding, and mesh endpoints and
+hat weights are rational. Use
+$\pi=16\arctan(1/5)-4\arctan(1/239)$ and
+$\arccos c=2\arctan\sqrt{(1-c)/(1+c)}$. For the latter arctangent
+reduce by reciprocation and by
+$\arctan x=2\arctan(x/(1+\sqrt{1+x^2}))$ to $|x|\le1/16$.
+Bound the alternating series error by the first omitted term.
+For exit integrals use $S_0=\arccos c$, $S_1=1-c$ and
+$S_j=((j-1)S_{j-2}-c d^{(j-1)/2})/j$ for the integral of $\sin^j$.
+This recurrence follows by parts and covers both parities.
+
+\paragraph{Regular moments and truncation.}
+Here propagate $Y_m$ in \eqref{chart:ode} directly, starting at zero
+and going in both directions to cover the requested arguments. Take
+\[
+ r_0=10^{-6}\left\lfloor10^6\cdot.9\min\{c+1/(n-1),1-c\}\right\rfloor .
+\]
+Advance by $r_0/2$ rounded down to millionths, stopping when the
+remaining distance to the target ($.975$ or $-1/n$) is at most $r_0/4$.
+Use only evaluations with $v=|a-c|/r_0\le.6$, checked also for the
+raised weights. On the complex disc of radius $r_0$ replace each factor
+$1+ja$ in the denominator of \eqref{chart:ode} by its positive lower
+modulus $1+jc-|j|r_0$. If $T_m$ bounds the resulting reciprocal of
+$A_m\sqrt{B_mB_{m-2}}$, then
+\[
+ M_m^+=|Y_m(c)|+m(m-1)r_0T_m M_{m-2}^+/(4\pi)
+\]
+bounds the disc modulus by integration, with the base constants at 0 or
+1. Use geometric and inverse-square-root series for the denominator,
+equate coefficients in \eqref{chart:ode}, and add
+$M_m^+v^{J+1}/(1-v)$ for a degree-$J$ evaluation. This also encloses
+the price $N_n/Q_n$ and its derivative by the quotient rule.
+
+For each mean cell compute derivatives divided by factorials through
+order $j_*$ both at its midpoint and on its full $a$ interval. The
+zeroth-order intervals for $Q_m,N_m$ are hulls of the endpoint values
+by \eqref{chart:ode}; obtain higher orders recursively from that
+equation. Carry these truncated series through the integration by parts,
+normalizations, graph forms and squared tensor norms. For any final
+combination $f$, interval $I$ and midpoint $a_c$, evaluate
+\[
+ \sum_{j<j_*}\frac{f^{(j)}(a_c)}{j!}(I-a_c)^j+
+ \frac{f^{(j_*)}(I)}{j_*!}(I-a_c)^{j_*}.
+\]
+Taylor's theorem thus bounds the remainder even after division and
+cancellation. Require positive lower bounds for the normalizing integrals.
+
+\paragraph{Concentration mesh.}
+Split the $s$ band into equal cells of width at most $1/32000$. Choose
+the reference on the $2/4000$ mesh by proximity of
+$1-h/(n\ell)$ to the cell midpoint. For clarity the fixed-point
+calculation multiplies $C,P,\Delta,k,Q$ above by $\psi_0$ throughout;
+the inequalities are unchanged. Evaluate the upper bound on $\Delta$
+by its midpoint value plus half the cell width times a derivative bound.
+With the reference fixed the derivative of the unnormalized expression
+is $\Psi_*'(s)+\psi_0 C h_0^2/(1-s)^2$. Evaluate $\Psi_*'$ by
+\eqref{chart:ode} and $da/ds=-n/(n-1)$; use monotonicity for its
+undifferentiated price factor.
+
+Use the exit grid $1/4000$ from the left bound rounded down through
+$c_t=.9$. On each cell enclose $h,H,\psi$ by their endpoints and the
+other functions by their formulas, intersecting three times with
+midpoint plus derivative times centered cell. The tail bounds from
+\cite{Aquila} for $c\ge c_t$ are
+\begin{align*}
+ &\psi''\ge\frac{\psi(c_t)(1+c_t)}{(n-1)(1-c_t)^2},\qquad
+ c_t\le H\le1,\qquad 1/n\le\ell\le1/(nc_t),\\
+ &\frac{c_t^2}{n+c_t^2}\le L\le\frac1{nc_t},\quad
+ 0\le\kappa_1\le\frac{n-(n-2)c_t^2}{n(n+c_t^2)},\quad
+ 0\le\kappa_2\le(1-c_t)/n .
+\end{align*}
+For the normalized $P$ use the same tail lower bound as on the unit
+bands. Take the minimum curvature over the proved interval, including
+the tail, and check the reference hypotheses in
+Section~\ref{chart:concentration}. On the 14 cells to each side of
+$c_0$ use the derivative method of Section~\ref{chart:arb} with lower curvature
+$\inf\psi''/\psi_0+Ch_0\max(0,\inf\ell'')$ for $P$; divide derivative
+magnitudes by the square root of half this bound. Outside this window
+use convexity of $P$ to take its minimum at the nearer endpoint. The
+left sweep takes hulls over at most four cells and the right sweep
+over at most 16, opening a block or charging the whole bound. Every
+improved left cut retains the reference window. Upper displacements
+are rounded outwards to billionths with an explicit endpoint comparison.
+
+\paragraph{Minorants and subdivisions.}
+Use 97 rational pairs near the tangents at $t=i/16$, $0\le i\le96$.
+For $|t|\le16$ enclose $g_*(t)$ and $-g_*'(t)$ by the sums through
+$j=90$ with terms $(-t)^j/(j+2)!$ and $(j+1)(-t)^j/(j+3)!$,
+respectively. The absolute errors are at most $2|t|^{91}/93!$ by
+geometric summation. Round the midpoint for $q$ to the nearest
+$10^{-15}$ and round a lower bound on $g_*(t)+tq-10^{-12}$ down to
+the same grid for $p$. To certify the rounded pair, bracket the minimum
+of $G(t)=g_*(t)+qt-p$ by rational $t_0,t_1$ with slopes $-u,v$,
+$u,v>0$, using the same sums (a proposed root rounded to $2^{-30}$
+plus and minus $2^{-20}$). Require both endpoint values nonnegative
+and
+\[
+ vG(t_0)+uG(t_1)-uv(t_1-t_0)\ge0.
+\]
+Indeed the left side divided by $u+v$ is the intersection height of
+the two supporting tangents. Convexity also handles the exterior of
+the bracket. This check, rather than the proximity of a pair to a
+tangent, certifies its use for all real arguments.
+
+Use equal $\chi$ cells of denominator $N_\chi$. Group consecutive
+cells for common raised-weight numerators by taking the floors of
+$N_\chi$ times the cuts
+\[
+ 0,.05,.10,.125,.15,.175,.20,.225,.25,.30,.40,.60,1 .
+\]
+For each group take the maximum displacement $\delta_+$ and cover
+$s_M$ by the grid cells of width $h$ with indices
+$\lfloor(s_--\delta_+)/h\rfloor$ through $\lceil s_+/h\rceil-1$.
+Share numerators over groups of $g$ consecutive mean cells aligned
+from the upper end. Take $b_0$ to be the group upper endpoint capped at
+$s_+$, and round $\delta_+$ upwards to $1/1600$ units in $\lambda_0$.
+The following schedule gives maximum band width, $h,g$ and $j_*$,
+respectively; bands do not cross a breakpoint:
+\[
+\begin{array}{c|cccc}
+ s\text{ zone}&\text{width}&h&g&j_*\\\midrule
+ {[.62,.70]}&1/50 &1/1600&4&12\\
+ {[.70,.80]}&1/100&1/1600&2&10\\
+ {[.80,1]}&1/200&1/3200&2&8
+\end{array}
+\]
+For the second majorant round the group radius and the first term of
+$A_0$ upwards to $10^{-8}$ units and check the direction. For a positive
+lower cut in $\epsilon$ round the proposed entry caps upwards to
+multiples of $1/64$ and check before intersecting with the unconditional
+bounds. Node choices, minorant selection and the target margin $.002$
+for possible band bisection are proposals only. The accepted inequality
+uses the lower endpoint of the lead minus both costs. In the alternative
+return to the tensor estimate the sign is taken after conversion of that
+lower endpoint and division by a checked positive floating normalizer:
+a positive result still requires a positive integer endpoint. Both
+subtracted costs are nonnegative. No rounded display of a margin is
+used to justify a sign.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Fixed-point comparison. The $K$ column is at $s=b_n/1600$.
+A change of $N_\chi$ takes effect at $1600s=1344$ for $n=43$ and
+$1348$ for $n=45$.}\label{chart:finitechecks}
+\begin{tabular}{rrrrrrrr}
+\toprule
+$n$&$b_n$&$K$&bits $b$&$J$&$N_\chi$&bands&positive tests\\\midrule
+41&1366&$4797/800$&440&420&60&25&35341\\
+42&1372&$1197/200$&464&440&60&27&36575\\
+43&1377&$9589/1600$&468&448&$60\to120$&28&43200\\
+44&1382&$1199/200$&480&460&80&29&45040\\
+45&1387&$1917/320$&488&468&$60\to80$&30&36356\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Reproduction.}
+Use a clean copy of \texttt{finite41/} with assertions enabled. The
+upstream inputs in \texttt{inputs.sha256} are relative to the
+\texttt{anc/} directory at the revision of \cite{Aquila}; retain their
+paths. In \texttt{extended/pat/} omit previously generated tables for
+41 through 45 since the generator keeps existing files. Run
+\begin{quote}\small\ttfamily
+python -I -S -B extended/solver/pattern\_interp.py 41 42 43 44 45\\
+python -I -S -B sharpen.py
+\end{quote}
+The first command uses the exact base contractions at 6 through 24;
+they can alternatively be generated by \texttt{pattern.py}'s
+\texttt{load\_or\_make} in a fresh table directory. The second prepares
+\texttt{sharp/} with only the concentration refinements for $44,45$.
+For each adjacent pair $A,B$ in the rows below run
+\texttt{extended/solver/verify\_ext.py} from \texttt{finite41/} for
+$41$--$43$, and from \texttt{finite41/sharp/} for $44,45$, using the
+following arguments with numerical substitutions (precision and order
+from Table~\ref{chart:finitechecks}):
+\begin{quote}\small\ttfamily
+$n$ $A$/1600 $B$/1600 --zones=1 --nchi=$N_\chi$ --ref=2\\
+--ncell=32000 --prec=$b$ --J=$J$ --target=0.002 --stop=1
+\end{quote}
+\[
+\begin{array}{c|r|l}
+ n&N_\chi&\multicolumn{1}{c}{\text{successive endpoints in units of }1/1600}\\\midrule
+41&60&992,1056,1120,1200,1248,1288,1320,1328,1360,1366\\
+42&60&992,1056,1136,1200,1240,1280,1320,1360,1372\\
+43&60&992,1056,1136,1200,1240,1280,1320,1344\\
+43&120&1344,1360,1368,1374,1377\\
+44&80&992,1080,1160,1240,1320,1360,1368,1376,1382\\
+45&60&992,1072,1152,1212,1276,1316,1348\\
+45&80&1348,1364,1372,1380,1387
+\end{array}
+\]
+This gives 139 bands and 196512 positive tests. The inputs for each
+dimension are generated at that dimension, not extrapolated signs.
+The left endpoint is $s_L(n)=.620$ and the right endpoints in
+Table~\ref{chart:finitechecks} all have $K\le2401/400$. Thus under
+(M) these intervals meet both exterior comparisons of
+\cite[Intervals of radii, part (b)]{Aquila}. For $46\le n\le365$ the
+tests of Section~\ref{chart:arb} reach the stated exterior endpoints.
+In every case \eqref{chart:test} excludes $\epsilon>0$, while the
+initial monotonicity argument treats $\epsilon=0$. This proves
+Proposition~\ref{chart:prop}.

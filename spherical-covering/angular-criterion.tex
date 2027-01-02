@@ -1,0 +1,412 @@
+\subsection{Reduction to scalar tests}\label{ac:main}
+We use the conditional law and tangent construction of
+\cite[\S\S16--17, (C1)--(C15)]{Aquila}. The tests below allow small
+errors of either sign on the regular diagonal. In particular, we do not
+need an exact stationary point there.
+
+Put $t=1/n$, $R=\sqrt K$, $A_0=(K-1)/(1-t)=na$, $b=A_0/R$,
+$d=1-a$, $D=G-G_*$, $U=\mathbf1^\top D\mathbf1$ and
+$\Pi=I-t\mathbf1\mathbf1^\top$. By \eqref{eq:M}, $D+d\Pi\succeq0$,
+so $U\ge0$. Let $\mu$ have density proportional to
+$\exp(-w^\top Gw/(2K))$ on the positive orthant. Set
+\[
+ W=\frac{\sqrt{nK}\,w}{\sqrt{w^\top Gw}},\qquad
+ S=t\mathbf1^\top W,\qquad q^2=\mathbb E|Dw|^2=\mathbb E|DW|^2.
+\]
+Indeed $w$ is $W$ times an independent $\chi_n/\sqrt n$, by polar
+coordinates in $G^{1/2}w/\sqrt K$. This factor has second moment one
+and mean $\sigma\ge1-t$ (use $\mathbb E\chi_n=(n-1)\mathbb E\chi_n^{-1}$
+and Jensen). Stars denote the law or geometry for $G_*$; in
+$q_*^2=\mathbb E_*|Dw|^2$ we retain $D$.
+
+Delete coordinate $i$ by setting it to zero in $w$, obtaining $w_{-i}$.
+Normalize this vector as for $W$ to obtain $W^\circ$, and write
+\[
+ T=T_i=t\mathbf1^\top W^\circ,\quad x=(GW^\circ)_i/R,\quad
+ r=bT,\qquad v=(DW^\circ)_i=R(x-r).
+\]
+Here and throughout the angular calculation $r$ is a transverse variable,
+not the cap radius. We have $|x|<\sqrt n$ by strict Cauchy--Schwarz,
+and $0\le S,T\le1$ by \eqref{eq:M}. More precisely, in a Gram
+representation there is a vector of norm at most one with projections
+$\sqrt{Kt}$ on every column: the functional assigning that value to
+each column is contractive by \eqref{eq:M}. Its projection on the unit
+direction represented by $W^\circ$ is $T$. Resolving along column $i$
+therefore gives
+\begin{equation}\label{ac:projection}
+ T\le t\sqrt K\,x+\sqrt{(1-Kt)(1-tx^2)}
+ \le 1-\tfrac12 t(\sqrt K-x)^2.
+\end{equation}
+
+Conditional on $W^\circ$, put $w_{-i}=\rho W^\circ$, $w_i=\rho Ry$.
+The volume element in these variables has radial factor $\rho^{n-1}$;
+integrating $\rho$ gives the law $Z^n\,dy/M$ on $y\ge0$, where
+\[
+ Z=(1+t(2xy+y^2))^{-1/2},\quad M_{m,j}=\int_0^\infty y^jZ^{n+m}\,dy,
+ \quad M_m=M_{m,0},\quad M=M_0,\quad N=M_1.
+\]
+With $Y=RyZ$ one has $W=ZW^\circ+Ye_i$, $S=TZ+tY$ and $(DW)_i=vZ$.
+Write $\mathbb E_x$ for this conditional expectation. Then
+\[
+ z=\mathbb E_x Z=N/M,\quad h=\mathbb E_x(GW)_i=\frac R{(1-t)M},
+ \quad \ell=\mathbb E_x Y=h-Rxz,
+\]
+by integrating $R(x+y)Z^{n+1}$. For a scalar $L_0>0$ set
+\[
+ G_0(x)=(1-tx^2)^{-(n-1)/2},\qquad f=L_0G_0/M.
+\]
+Freeing coordinate $i$ extends the integral in $y$ to the whole line,
+giving $2M(0)G_0(x)$ by completing the square. Hence by \eqref{eq:price}
+$\sum_i\mathbb E f(x_i)=L_0\Psi_G/(2M(0))$, where $x_i$ denotes the
+argument $x$ at exit $i$.
+
+Use subscript $0$ for evaluation at the root $h_0=K\ell_0$, that is,
+$x_0N(x_0)=(K-1)/(K(1-t))$. On $x>0$, $xN$ increases strictly by
+substituting $y=u/x$; it goes from zero to one at $x=\sqrt n$
+(where $Z=(1+y/\sqrt n)^{-1}$), and $K<n$.
+With primes on $f,\ell$ denoting differentiation in $h$, put
+\[
+ \beta=\frac{f'_0}{1-K\ell'_0},\qquad Q=-\beta Kh_0\ell'_0,
+ \qquad p=f-f_0+\beta(K\ell-h).
+\]
+By the Signs and convexity lemma of \cite{Aquila}, applied as in
+\cite[\S16, The conditional law]{Aquila}, $h$ increases strictly,
+$\ell$ decreases, and $f,\ell$ are convex in $h$. Thus for
+$\mathcal B_u=u-u_0-u'_0(h-h_0)$ we have
+$p=\mathcal B_f+\beta K\mathcal B_\ell\ge0$ when $\beta>0$.
+
+Take $\theta=.22$, $\varepsilon=10^{-10}$ and polynomials $H,C,B$
+(depending on $t,K$). Define as in \cite[(C1)]{Aquila}
+\begin{equation}\label{ac:fields}
+\begin{aligned}
+ R_1(T,x)&=f-\mathbb E_x[(S-Y)H(S)+vZC(S)],\\
+ F(T)&=R_1(T,r),& g(T)&=\frac{\partial_x R_1(T,r)}{Rz(r)},\\
+ P(T,x)&=R_1(T,x)-F(T)-vz(x)g(T),\\
+ j(T,x)&=\mathbb E_x[YC(S)-B(S)+\theta vZC(S)],&j_0(T)&=j(T,r).
+\end{aligned}
+\end{equation}
+Here $S=TZ+tY$ also for formal arguments. The following table is indexed
+by the left endpoint $k$ of each $K$ interval in Proposition~\ref{ang:prop}.
+\[
+\begin{array}{c|cccccccc}
+ k&l_-&l'&\beta_+&\delta&b_0&b_1^+&a_v&a_j\\\hline
+ 6&.938&.16&.75&.179&.44&5&500&.18\\
+ 7,9&1-.42/K&1.1/K&.85&.309&.46&1.7K&2000&.15\\
+ 12&1-.44/K+.32t&1.1/K&.85&.395&.47&1.7K&2500&.15\\
+ 18&1-.45/K+.28t&1.1/K&.85&.389&.455&1.7K&2000&.15\\
+ 24&1-.46/K+.24t&1.1/K&.90&.405&.47&1.7K&2500&.15
+\end{array}
+\]
+Require the centre and support tests
+\begin{equation}\label{ac:center}
+\begin{gathered}
+ l_-<\ell_0<1,\quad -l'<\ell'_0<0,\quad .55<\beta<\beta_+,
+ \quad Q>2,\quad 0<n(1-f_0)<\delta,\\
+ B(S)\ge b_0+b_1(S-\ell_0)\quad(0\le S\le1),\qquad 0\le b_1\le b_1^+,
+\end{gathered}
+\end{equation}
+the diagonal bounds (now primes denote $T$ derivatives)
+\begin{equation}\label{ac:diagonal}
+ |F-1|,\ |F'|,\ |F''|,\ |g|,\ |g'|,\ |j_0|,\ |j_0'|\le\varepsilon
+ \qquad(0\le T\le1),
+\end{equation}
+and for every feasible exit the cone tests
+\begin{equation}\label{ac:cone}
+ P\ge0,\qquad (vz)^2\le a_v(1+2p)P,\qquad
+ (j-j_0)^2\le a_j(1+2p)P.
+\end{equation}
+
+\subsection{The tangent excess}\label{ac:tangent}
+Suppose $\Psi_G\le\Psi_*(s)$. We use the following bounds, grouped by
+the constants needed in the proof. The first row allows $n\le599$;
+all the others use $n\le399$.
+\begin{equation}\label{ac:costs}
+\begin{array}{c|rrrrrrr}
+ k&\Delta_+&u_+&p_+&b_-&c_L&c_q&c_{\rm loss}\\\hline
+ 6&.18&.30&.19&.434&.000005&3450&.853\\
+ 7,9&.31&.40&.34&.436&.000003&16800&.896\\
+ 12,24&.41&.453&.455&.456&.0000021&23875&.970\\
+ 18&.39&.442&.44&.447&.000003&18800&.980
+\end{array}
+\end{equation}
+In the regular geometry $v=0$, $\sum_i\mathbb E_* h=nK\mathbb E_* S$
+and $\sum_i\mathbb E_*\ell=n\mathbb E_* S$ (here $S$ is taken in that
+geometry). Also $\sum_i(S-W_i)H(S)=0$ identically in either geometry.
+Thus the regular excess is
+\[
+ \Delta=\sum_i\mathbb E_*p(x_{*i})
+ =n(\mathbb E_*F(T_{*1})-f_0)<\delta+n\varepsilon<\Delta_+ .
+\]
+In particular $\sum_i\mathbb E(f-f_0)\le\Delta$.
+
+We detail the use of \cite[(C6)]{Aquila} with these constants. Set
+$m=\mathbb E W$, $z_i=(Gm)_i-h_0$, $u_i=z_i/h_0$,
+$P_i=\mathbb E p(x_i)$ (not the expectation of $P$). Then
+\[
+ \begin{aligned}
+ J_i&=P_i-(\beta/\ell_0)z_i(m_i-\ell_0)\\
+ &=\mathbb E\mathcal B_f+\beta K(1-u_i)\mathbb E\mathcal B_\ell+Qu_i^2,\\
+ \sum_i J_i&=\sum_i\mathbb E(f-f_0)
+ -\frac{\beta}{\ell_0}(m^\top Gm-2h_0\mathbf1^\top m+nh_0\ell_0)
+ \le\Delta ,
+ \end{aligned}
+\]
+the last bracket being at least $nK(t\mathbf1^\top m-\ell_0)^2$.
+For $u_i>1$ use $m_i(Gm)_i\le K/\sigma^2$: indeed the marginal
+density of $w_i$ at zero is $\mathbb E(Gw)_i/K$ by integration by
+parts, so its log-concave survival function is at most the exponential
+with this rate, and $\mathbb E w=\sigma m$. Using the tangent to $f$
+in the first expression for $J_i$ gives
+\[
+ J_i\ge\beta\left[(1+K|\ell'_0|)z_i-h_0
+ -\frac K{\sigma^2\ell_0}\frac{z_i-h_0}{z_i+h_0}\right]\ge Q .
+\]
+Indeed the bracket increases from $Q/\beta$ at $z_i=h_0$ since
+$2\sigma^2\ell_0^2>1$ ($\sigma\ge45/46$, $\ell_0>.93$).
+Thus every $J_i$ is nonnegative and no $u_i>1$ can occur. Now
+\[
+ |u_i|\le\sqrt{\Delta/Q}<u_+,\qquad
+ J_i\ge (1-(u_i)_+)P_i+Qu_i^2\ge P_i-P_i^2/(4Q).
+\]
+First $\sum_iP_i\le\Delta_+/(1-u_+)$, then
+$\sum_iP_i\le\Delta_+/(1-\Delta_+/(8(1-u_+)))<p_+$.
+
+The tangent for $f$ gives $\sum_i z_i\le\Delta/f'_0\le\Delta/\beta$;
+hence the tangent for $\ell$ gives
+$\mathbb E S\ge\ell_0-l'\Delta/(n\beta)$. This holds also with stars,
+in particular $\mathbb E_*S_*>.92$. Add the constant
+$\mathbb E_*j_0(T_{*1})$ to $B$ so that henceforth
+$\mathbb E_*j_0(T_{*i})=0$ for all $i$. This costs at most
+$\varepsilon$ in the support bound, leaves $j-j_0$ and $j_0'$ unchanged,
+and gives, with $\eta=10^{-5}\mathbf1_{\{q\le.2\}}$,
+\begin{equation}\label{ac:support}
+ \bar b=\mathbb E B(S),\qquad
+ \bar b-\eta\ge b_0-\frac{b_1^+l'\Delta_+}{.55n}
+                   -\varepsilon-10^{-5}>b_- .
+\end{equation}
+Here the minimum dimensions in table order are $46,46,101,181$.
+
+\subsection{Changing the probability law and the exit arguments}\label{ac:transport}
+We prove the following version of \cite[(C8)]{Aquila}:
+\begin{equation}\label{ac:change}
+\begin{aligned}
+ \sum_i\left(\mathbb E F(T_i)-\mathbb E_*F(T_{*i})
+             +\mathbb E[g(T_i)(DW)_i]\right)&\ge-c_L q^2-.2\eta U,\\
+ |(\mathbb E j_0(T_i))_i|&\le10^{-6}q .
+\end{aligned}
+\end{equation}
+For $q>.2$ the losses are at most $2n\varepsilon+\sqrt n\,\varepsilon q$
+and $2\sqrt n\,\varepsilon$, respectively, which suffice even for the
+smallest $c_L$ at $n\le399$ and for the first row at $n\le599$.
+
+Let $q\le.2$. Write $D_f,D_b$ for the relative entropies of $\mu$
+with respect to $\mu_*$ and conversely, and $\mathcal H$ for the
+$L^2$ distance of their square-root densities. Throughout, $d>.82$,
+$Kd>5$ (for $k=6$ use $d\ge39/45$). We need
+\begin{equation}\label{ac:entropy}
+ \mathcal H^2\le D_f\le q^2/(2Kd),\quad q_*\le2q,\quad
+ |D\mathbf1|\le3q,\quad D_b\le q^2 .
+\end{equation}
+We give the estimates to make explicit the uniformity of
+\cite[(C9)--(C12)]{Aquila}. The first two inequalities follow from
+$-\log u\ge1-u$ on the square root of the density ratio and the
+orthant Gaussian logarithmic Sobolev inequality used in (C9):
+the reference curvature is $d/K$ and the log likelihood gradient
+is $-Dw/K$. Thus $\mathcal H\le.32q$. Factoring the difference of
+densities and using Cauchy--Schwarz gives
+\[
+ |(\mathbb E-\mathbb E_*)V|\le
+ \mathcal H\sqrt{2(\mathbb E|V|^2+\mathbb E_*|V|^2)}
+\]
+for any vector statistic $V$. We record a short proof of the moment
+bound needed here. For a linear form $X$ of a log-concave random
+vector, let $Z=X-X'$ with $X'$ an independent copy. Unless $X$ is
+constant, symmetry and log concavity of $Z$ imply that
+$S(x)=\Pr(|Z|>x)$ is log concave for $x\ge0$ with $S(0)=1$.
+Thus $S(x+y)\le S(x)S(y)$. Integrating this inequality first with
+weight one and then with weight $xy$ gives
+\[
+ \mathbb E Z^2\le2(\mathbb E|Z|)^2,\qquad
+ \mathbb E Z^4\le6(\mathbb E Z^2)^2.
+\]
+Put $m_j=\mathbb E X^j$. Expanding the second inequality and using
+$\mathbb E(X^2-8m_1X+4m_1^2)^2\ge0$ to eliminate $m_3$ gives
+$m_4\le12m_2^2-8m_1^2m_2\le12m_2^2$. These bounds also hold for
+constant $X$. Applying Minkowski to the squared coordinates gives
+$\mathbb E|Dw|^4\le12q^4$, and likewise with stars. Hence
+$|q_*^2-q^2|\le\sqrt{24}\mathcal H\sqrt{q_*^4+q^4}$, with
+$\sqrt{24}\mathcal H<.314$. This gives $q_*\le2q$ and then
+$q_*\ge|\mathbb E_*DW_*|=|D\mathbf1|\mathbb E_*S_*$.
+
+For the reverse entropy a midpoint argument avoids a transport map.
+Write $\rho,\tau$ for the densities of $\mu,\mu_*$, respectively,
+$H_D(w)=w^\top Dw/(2K)$ and $C_D(w)=|Dw|^2/(2Kd)$. Set
+\[
+ A_D(x)=\log(\tau(x)/\rho(x))-C_D(x),\qquad B_D(y)=-C_D(y).
+\]
+Then
+\[
+ \log\tau(x)+A_D(x)+\log\rho(y)+B_D(y)
+ \le 2\log\tau((x+y)/2).
+\]
+Indeed the two normalization constants cancel, and
+\[
+ H_D(x)-H_D(y)=\frac{(x-y)^\top(Dx+Dy)}{2K}
+ \le\frac{d|x-y|^2}{4K}+C_D(x)+C_D(y).
+\]
+The first term is at most the midpoint gain of the regular quadratic
+potential. Applying Pr\'ekopa--Leindler to $\tau e^{A_D},\rho e^{B_D},\tau$
+and using Jensen's inequality gives
+\[
+ 0\ge\mathbb E_* A_D+\mathbb E B_D
+   =D_b-\frac{q_*^2+q^2}{2Kd}.
+\]
+The exponential factors may first be truncated from above and the
+truncation then removed by monotone convergence. This proves
+\eqref{ac:entropy}.
+
+On the same input $w$ compare
+\[
+ h_i^D=\frac{w_{-i}^\top Dw_{-i}}{w_{-i}^\top G_*w_{-i}},
+ \qquad T_i=T_{*i}(1+h_i^D)^{-1/2}.
+\]
+Both arguments belong to $[0,1]$ under either law by \eqref{eq:M}.
+Factoring the difference of squares gives
+\[
+ |T_i-T_{*i}|\le |h_i^D|,\qquad
+ |T_i-T_{*i}+\tfrac12 T_{*i}h_i^D|\le (h_i^D)^2 .
+\]
+For example, with $u=\sqrt{1+h_i^D}$ the second remainder equals
+$T_i(u-1)^2(u+2)/2$. Under the regular law put
+$Z_i^2=W_{*,-i}^\top G_* W_{*,-i}/(nK)$, where $W_{*,-i}$ deletes
+coordinate $i$ without renormalizing. We claim that for every bounded
+nonnegative function $J$ of the deleted direction,
+\[
+ \mathbb E_*[Z_i^4 J]\ge(1-4/n)\mathbb E_*J.
+\]
+Indeed, write $Q(w)=w^\top G_*w$ and $A_i=w_i(G_*w)_i$.
+Scaling coordinate $i$ by $s>0$ raises $Q$ by at most $(s^2-1)A_i$,
+since the off-diagonal entries are nonnegative. Changing variables
+and using $e^u\ge1+u$ gives
+\[
+ s^{-1}\mathbb E_*J\ge\mathbb E_*J+(1-s^2)\mathbb E_*[A_iJ]/(2K).
+\]
+The two sides agree at $s=1$, so $\mathbb E_*[A_iJ]=K\mathbb E_*J$.
+Now $Q(w)(1-Z_i^4)\le2(Q(w)-Q(w_{-i}))\le4A_i$.
+Radial independence and $\mathbb E_* Q=nK$ give the claim. Also
+\[
+ nK Z_i^2 h_i^D=(W_*-2W_{*i}e_i)^\top DW_*,
+\]
+whose square is at most $(nK/d)|DW_*|^2$ by reflection. Squaring
+and summing, with $J=(h_i^D)^2$ in the claim, gives
+$\|h^D\|_{2,*}\le q_*/\sqrt{(1-4/n)Kd}\le2q$; the norm denotes the
+root mean square of the Euclidean length.
+
+For the second line of \eqref{ac:change}, change law on the vector
+$(j_0(T_i))_i$, subtracting the constant introduced by centring
+inside the difference of expectations. Then change arguments under
+$\mu_*$. The two costs total at most
+$(.64\sqrt n+2)\varepsilon q<10^{-6}q$. For the $g$ term use
+$\sum_i g(T_i)(Dw)_i/\sigma$, whose expectation is unchanged by
+the radial identity. Changing law costs at most
+$.32\sqrt{10n}\,\varepsilon q^2/\sigma$ by the density bound and
+$q_*\le2q$. Changing arguments costs at most
+$\varepsilon\|h^D\|_{2,*}q_*/\sigma$. The remaining regular expectation
+is linear in $D$ and permutation invariant, so we may replace $D$ by
+its permutation average, with diagonal zero and off-diagonal entries
+$U/(n(n-1))$. This matrix has operator norm $U/n$, so the remaining
+cost is at most $\sqrt{K/d}\,\varepsilon U/\sigma$ since
+$\mathbb E_*|w|^2\le nK/d$.
+
+For $L_D=\sum_i(F(T_i)-1+\varepsilon)$ and its regular counterpart
+$L_{\ast}=\sum_i(F(T_{*i})-1+\varepsilon)$, we have
+$0\le L_D,L_{\ast}\le2n\varepsilon$. Write $s=\sqrt{\rho/\tau}$.
+Since $s-1\ge\log s$, expanding the square gives
+\[
+ s^2 L_D\ge L_D+ L_{\ast}\log(\rho/\tau)
+                   +2(s-1)(L_D-L_{\ast}).
+\]
+The log likelihood ratio is $-D_b-H_D+\mathbb E_*H_D$, so
+\[
+ \mathbb E L_D\ge\mathbb E_*L_D-2n\varepsilon q^2
+ -\operatorname{Cov}_*(L_{\ast},H_D)
+ -2\mathcal H\|L_D-L_{\ast}\|_{2,*}.
+\]
+Here $\|L_D-L_{\ast}\|_{2,*}\le2\sqrt n\,\varepsilon q$ by the
+argument bound. Taylor expansion gives
+\[
+ L_D\ge L_{\ast}-\tfrac12\sum_i F'(T_{*i})T_{*i}h_i^D
+                       -\tfrac32\varepsilon |h^D|^2 .
+\]
+In expectation the linear term costs at most $\varepsilon U/(2d)$
+by permutation averaging ($|h_i^D|\le U/(nd)$ after replacement),
+and the remainder costs at most $6\varepsilon q^2$. For the covariance
+with $L_{\ast}$ the same averaging gives
+$0\le\mathbb E_*H_D$ and
+$\mathbb E_*(L_{\ast}H_D)\le n\varepsilon U/d$:
+the averaged quadratic is nonnegative on the orthant and at most
+$U|w|^2/(2nK)$. In total the coefficients
+of $q^2$ and $U$, respectively, are at most
+\[
+ \varepsilon\left(\frac{.32\sqrt{10n}+4}{\sigma}+2n+6+
+             \frac{4\sqrt n}{\sqrt5}\right)<c_L,\qquad
+ \varepsilon\left(\frac{\sqrt{K/d}}{\sigma}+\frac1{2d}
+             +\frac nd\right)<.2\eta .
+\]
+This proves \eqref{ac:change}.
+
+\subsection{Closing the comparison}\label{ac:closure}
+Set
+\[
+ P_\Sigma=\sum_i\mathbb E P(T_i,x_i),\quad
+ \xi=\mathbb E[WC(S)],\quad e=\xi-\bar b\mathbf1,\qquad
+ z'=D(\xi-\eta\mathbf1).
+\]
+For a linear form $X$ in $w$ one has $\mathbb E X^2\le5(\mathbb E|X|)^2$
+as in \cite[(C13)]{Aquila}. Indeed, for an independent copy $X'$,
+$|X-X'|$ has log-concave survival function $A$ by symmetry and
+log-concavity of the marginal density in the nonconstant case.
+Then $A(u+v)\le A(u)A(v)$ for $u,v\ge0$; integrating gives
+$2\operatorname{Var} X\le2(\mathbb E|X-X'|)^2\le8(\mathbb E|X|)^2$.
+Radial independence and $\sigma\le1$ transfer the inequality to $W$.
+Since $\mathbb E|(DW)_i|=\mathbb E(|v|z)$ and
+$\mathbb E j(T_i,x_i)=(e+\theta D\xi)_i$, weighted Cauchy--Schwarz
+in \eqref{ac:cone}, using $\mathbb E(1+2p)\le1+2p_+$ at each exit,
+gives
+\[
+ \begin{aligned}
+ q^2&\le5a_v(1+2p_+)P_\Sigma=c_qP_\Sigma,\\
+ |e+\theta z'|&\le\sqrt{a_j(1+2p_+)P_\Sigma}
+                 +(10^{-6}+3\theta\,10^{-5})q .
+ \end{aligned}
+\]
+Here we used \eqref{ac:change} and, only when $\eta\ne0$,
+\eqref{ac:entropy} for $D\mathbf1$.
+
+Apply $D+d\Pi\succeq0$ to $\xi-\eta\mathbf1=e+(\bar b-\eta)\mathbf1$.
+Completing the square yields
+\[
+ (\bar b-\eta)(\mathbf1^\top D\xi-\eta U)
+ \ge-d|e|^2-e^\top z'
+ \ge-\frac{|e+\theta z'|^2}{4\theta(1-d\theta)} ,
+\]
+since the difference after clearing the denominator is
+$|(1-2d\theta)e-\theta z'|^2$. By \eqref{ac:support} and $d\le1$,
+the total fractional loss is bounded in each row of \eqref{ac:costs} by
+\[
+ \frac{(\sqrt{a_j(1+2p_+)}+
+           (10^{-6}+3\theta\,10^{-5})\sqrt{c_q})^2}
+      {4\theta(1-\theta)b_-}+c_Lc_q<c_{\rm loss}<1 .
+\]
+Finally, summing \eqref{ac:fields}, the $H$ correction vanishes and
+the $C$ correction contributes $\mathbf1^\top D\xi$. The linear
+term $vz g$ has expectation $\mathbb E[g(T_i)(DW)_i]$.
+Thus by \eqref{ac:change}
+\[
+ \frac{L_0}{2M(0)}(\Psi_G-\Psi_*(s))
+ \ge .8\eta U+(1-c_{\rm loss})P_\Sigma .
+\]
+For $D\ne0$, $q>0$ by the positive density on the open orthant,
+so $P_\Sigma>0$, a contradiction. Consequently
+\eqref{ac:center}--\eqref{ac:cone} suffice for
+Proposition~\ref{ang:prop}. It remains to verify these scalar tests.

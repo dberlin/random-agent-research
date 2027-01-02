@@ -1,0 +1,19 @@
+# The simplex bound for coverings by equal spherical caps
+
+**Work in progress.** The Lean formalization is being developed autonomously, and updates are pushed here as portions are completed. At any given time this checkout may or may not build or pass verification. We will update this README when the full formalization is complete.
+
+[Paper (PDF)](paper.pdf) · [LaTeX source](main.tex) · [Lean covering theorem](SphericalCovering.lean) · [Certificates](certificates/)
+
+Section 5 of the paper describes the results already verified in Lean. The general theorem `UnitCapCover.of_tests` still takes comparison hypotheses; it is not a complete machine-checked proof of the paper.
+
+## Reproduction
+
+Run commands from this directory. Build the paper with `pdflatex -no-shell-escape -halt-on-error main.tex`, repeating until references resolve. The resulting `main.pdf` is distributed as `paper.pdf`.
+
+Use the Lean version in `lean-toolchain` and the dependencies pinned in `lake-manifest.json`. `lake build` checks the default proof library. The larger certificate replays are separate targets. For `UnitCapCover.calibrated`, use Python 3.13 with `python-flint` 0.9.0 and GNU C++ on Linux:
+
+```sh
+python -B certificates/c16/replay.py
+```
+
+The replay generates Lean sources under `.lake/c16` and checks them with the Lean kernel. Once generation has finished, `python -B certificates/c16/replay.py --resume --batch 2` can reuse completed batches. Generated sources and build caches are not included in this repository.
