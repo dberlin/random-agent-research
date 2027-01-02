@@ -344,3 +344,15 @@ leanOptions = { warningAsError = true }
 [[lean_lib]]
 name = "AngularFamilyCharge"
 leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyBall"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyMoments"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyDot"
+leanOptions = { warningAsError = true }
