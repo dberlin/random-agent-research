@@ -496,3 +496,19 @@ leanOptions = { warningAsError = true }
 [[lean_lib]]
 name = "AngularFamilyCertificate"
 leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyShortRaw"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyShortStencil"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyDividedSparse"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyShortCheck"
+leanOptions = { warningAsError = true }
