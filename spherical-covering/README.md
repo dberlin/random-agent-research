@@ -38,4 +38,12 @@ Run `python -B certificates/angular_family_blocks.py` to generate the low-order 
 
 `AngularFamilyHigh` and `AngularFamilyValueHigh` cover orders 256 and above analytically.
 
-For the middle interval, `python -B certificates/angular_family_middle.py --emit` generates `AngularMiddleProof.Family46Middle` and reports the separate truncation and rounding bounds. These are interval arithmetic checks, not a Lean proof of the middle inequalities.
+For the middle interval, `python -B certificates/angular_family_middle.py --emit` generates the scalar data, 24 parameter layers and their aggregate `AngularMiddleProof.Family46Middle`. The reported truncation and rounding bounds are interval arithmetic checks, not a Lean proof of the middle inequalities. To limit memory, build the layers sequentially (Bash):
+
+```sh
+for suffix in Scalars D{0..11} E{0..11} ''; do
+  lake build "+AngularMiddleProof.Family46Middle$suffix" || exit 1
+done
+```
+
+`lake build AngularFamilyCertificate` verifies the scalar rows and checks that the diagonal, residual and chart certificates imply the angular inequalities throughout the closed interval. It does not replay those remaining certificates.

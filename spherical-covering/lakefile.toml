@@ -464,3 +464,35 @@ leanOptions = { warningAsError = true }
 [[lean_lib]]
 name = "AngularFamilyShortSupport"
 leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyDividedTail"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyDividedWeight"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyDividedMass"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyDividedContraction"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyDividedReduction"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyMiddleSafe"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyMiddleScalarCheck"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AngularFamilyCertificate"
+leanOptions = { warningAsError = true }
