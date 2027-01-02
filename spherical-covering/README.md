@@ -36,3 +36,5 @@ Run `python -B certificates/angular_family_blocks.py` to generate the low-order 
 - Value and balance: start with `lake build +AngularMiddleProof.FamilyUV0`, in steps of four through `FamilyUV252`.
 
 `AngularFamilyHigh` and `AngularFamilyValueHigh` cover orders 256 and above analytically.
+
+For the middle interval, `python -B certificates/angular_family_middle.py --emit` generates `AngularMiddleProof.Family46Middle` and reports the separate truncation and rounding bounds. These are interval arithmetic checks, not a Lean proof of the middle inequalities.
